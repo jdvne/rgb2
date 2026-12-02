@@ -11,6 +11,7 @@ public class NoteScreen extends Screen {
 	private final Checklist list;
 	private final Checklist.Item item;
 	private TextFieldWidget field;
+	private String draft; // survives window resizes, which rebuild the widgets
 
 	public NoteScreen(Checklist list, Checklist.Item item) {
 		super(Text.literal("Playtest note"));
@@ -21,8 +22,12 @@ public class NoteScreen extends Screen {
 	protected void init() {
 		field = new TextFieldWidget(textRenderer, width / 2 - 150, height / 2 - 10, 300, 20, Text.literal("note"));
 		field.setMaxLength(500);
-		Results.Entry e = Playtest.RESULTS.get(list.id(), item.id());
-		if (e != null) field.setText(e.note());
+		if (draft == null) {
+			Results.Entry e = Playtest.RESULTS.get(list.id(), item.id());
+			draft = e != null ? e.note() : "";
+		}
+		field.setText(draft);
+		field.setChangedListener(t -> draft = t);
 		addDrawableChild(field);
 		setInitialFocus(field);
 		addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> save()).dimensions(width / 2 - 100, height / 2 + 20, 98, 20).build());

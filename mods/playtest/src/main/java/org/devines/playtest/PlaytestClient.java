@@ -46,7 +46,15 @@ public class PlaytestClient implements ClientModInitializer {
 		HudRenderCallback.EVENT.register((ctx, tickCounter) -> PlaytestHud.render(ctx));
 
 		int[] tick = {0};
+		KeyBinding[] all = {pass, fail, skip, prev, next, run, note, lists, hide};
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			// Keybinds can still register while a screen (like the note box) is open, so typing "n", "y", "u", ";" ... would
+			// trigger them and reset the screen. While any screen is open: discard the presses and do nothing.
+			if (mc.currentScreen != null) {
+				for (KeyBinding k : all) while (k.wasPressed()) { /* discard */ }
+				Playtest.pumpCommands(mc);
+				return;
+			}
 			while (pass.wasPressed()) Playtest.mark(Results.State.PASS);
 			while (skip.wasPressed()) Playtest.mark(Results.State.SKIP);
 			while (fail.wasPressed()) {

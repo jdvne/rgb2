@@ -19,8 +19,8 @@ import org.devines.cheloniculture.block.IncubatorBlockEntity;
 public class IncubatorScreenHandler extends ScreenHandler {
 	/** Machine slot positions (relative to the GUI's top-left). Kept here so the screen can draw around them. */
 	public static final int[] SLOT_X = {26, 80, 134};
-	public static final int SLOT_Y = 96;
-	public static final int INV_TOP = 160;
+	public static final int SLOT_Y = 92;
+	public static final int INV_TOP = 158;
 
 	public final Inventory inventory;
 	public final PropertyDelegate data;
