@@ -4,6 +4,6 @@
 	"package": "org.devines.cheloniculture.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": ["LayEggGoalMixin", "MateGoalMixin", "TurtleEntityAccessor", "TurtleEntityMixin"],
-	"client": ["client.TurtleEntityRendererMixin", "client.TurtleRenderStateMixin"],
+	"client": ["client.LivingEntityRendererAccessor", "client.TurtleEntityRendererMixin", "client.TurtleRenderStateMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

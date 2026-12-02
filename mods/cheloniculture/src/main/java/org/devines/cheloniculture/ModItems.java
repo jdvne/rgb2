@@ -11,7 +11,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.item.GenomeScannerItem;
-import org.devines.cheloniculture.item.TagGunItem;
+import org.devines.cheloniculture.item.TaggingPliersItem;
 
 import java.util.function.Function;
 
@@ -20,7 +20,7 @@ public final class ModItems {
 	public static final Item RUBY = register("ruby", Item::new, new Item.Settings());
 	public static final Item RAW_OBSIDIAN = register("raw_obsidian", Item::new, new Item.Settings());
 	public static final Item GENOME_SCANNER = register("genome_scanner", GenomeScannerItem::new, new Item.Settings().maxCount(1));
-	public static final Item TAG_GUN = register("tag_gun", TagGunItem::new, new Item.Settings().maxCount(1));
+	public static final Item TAGGING_PLIERS = register("tagging_pliers", TaggingPliersItem::new, new Item.Settings().maxCount(1));
 
 	private static Item register(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Cheloniculture.MOD_ID, name));
@@ -34,7 +34,7 @@ public final class ModItems {
 			.displayName(Text.translatable("itemGroup.cheloniculture"))
 			.entries((context, entries) -> {
 				entries.add(GENOME_SCANNER);
-				entries.add(TAG_GUN);
+				entries.add(TAGGING_PLIERS);
 				entries.add(RAW_RUBY);
 				entries.add(RUBY);
 				entries.add(RAW_OBSIDIAN);

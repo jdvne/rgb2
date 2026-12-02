@@ -4,11 +4,12 @@
 	"item.cheloniculture.ruby": "Ruby",
 	"item.cheloniculture.raw_obsidian": "Raw Obsidian",
 	"item.cheloniculture.genome_scanner": "Genome Scanner",
-	"item.cheloniculture.tag_gun": "Tag Gun",
+	"item.cheloniculture.tagging_pliers": "Tagging Pliers",
 
-	"message.cheloniculture.tagged": "Turtle tagged. It will stay with you.",
+	"message.cheloniculture.tagged.left": "Tag clipped onto the turtle's left flipper.",
+	"message.cheloniculture.tagged.right": "Tag clipped onto the turtle's right flipper.",
+	"message.cheloniculture.need_name_tag": "The tagging pliers need a name tag in your inventory.",
 	"message.cheloniculture.untagged": "Tag removed. This turtle may swim away.",
-	"message.cheloniculture.named": "This turtle is tagged by its name tag.",
 	"message.cheloniculture.not_tagged": "This turtle has no tag.",
 	"message.cheloniculture.already_tagged": "This turtle is already tagged.",
 

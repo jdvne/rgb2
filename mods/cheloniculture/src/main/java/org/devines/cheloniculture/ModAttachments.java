@@ -16,9 +16,10 @@ public final class ModAttachments {
 		.persistent(Genome.CODEC)
 		.syncWith(PacketCodecs.codec(Genome.CODEC), AttachmentSyncPredicate.all()));
 
-	public static final AttachmentType<Boolean> TAGGED = AttachmentRegistry.create(id("tagged"), b -> b
-		.persistent(Codec.BOOL)
-		.syncWith(PacketCodecs.BOOLEAN, AttachmentSyncPredicate.all()));
+	/** Which flipper carries the ear tag: "left" or "right". Absent = not tagged with pliers. */
+	public static final AttachmentType<String> TAG_SIDE = AttachmentRegistry.create(id("tag_side"), b -> b
+		.persistent(Codec.STRING)
+		.syncWith(PacketCodecs.STRING, AttachmentSyncPredicate.all()));
 
 	/** On a mother turtle between mating and laying. */
 	public static final AttachmentType<Clutch.Parents> PENDING_PARENTS =

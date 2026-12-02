@@ -202,6 +202,12 @@ public final class ChelonicultureCommand {
 		check.accept(world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, ybox, e -> true).isEmpty(), "de-aging an adult must not drop resources");
 		young.discard();
 
+		// 7. tagging side: a turtle facing south (yaw 0) has its left to the east (+X); yaw 90 faces west, left is south (+Z)
+		check.accept(TurtleHooks.sideFor(0, 1, 0).equals("left"), "yaw 0: viewer to the east is on the turtle's left");
+		check.accept(TurtleHooks.sideFor(0, -1, 0).equals("right"), "yaw 0: viewer to the west is on the turtle's right");
+		check.accept(TurtleHooks.sideFor(90, 0, 1).equals("left"), "yaw 90: viewer to the south is on the turtle's left");
+		check.accept(TurtleHooks.sideFor(180, 1, 0).equals("right"), "yaw 180: viewer to the east is on the turtle's right");
+
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);
 		c.getSource().sendFeedback(() -> Text.literal(result), false);

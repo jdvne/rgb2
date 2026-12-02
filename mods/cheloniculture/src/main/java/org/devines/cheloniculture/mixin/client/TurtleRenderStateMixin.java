@@ -8,8 +8,13 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(TurtleEntityRenderState.class)
 public class TurtleRenderStateMixin implements TypeHolder {
 	@Unique private String chelo$type = "";
+	@Unique private int chelo$tagSide = 0;
 
 	@Override public String chelo$getType() { return chelo$type; }
 
 	@Override public void chelo$setType(String typeId) { this.chelo$type = typeId; }
+
+	@Override public int chelo$getTagSide() { return chelo$tagSide; }
+
+	@Override public void chelo$setTagSide(int side) { this.chelo$tagSide = side; }
 }

@@ -42,8 +42,25 @@ public final class TurtleHooks {
 	@Nullable
 	public static Genome genomeOf(TurtleEntity t) { return t.getAttached(ModAttachments.GENOME); }
 
-	/** Tagged = tagged with the Tag Gun, or named with a vanilla name tag. */
-	public static boolean isTagged(TurtleEntity t) { return t.hasCustomName() || Boolean.TRUE.equals(t.getAttached(ModAttachments.TAGGED)); }
+	/** Tagged = carries an ear tag from the Tagging Pliers, or was named with a vanilla name tag. */
+	public static boolean isTagged(TurtleEntity t) { return t.hasCustomName() || t.getAttached(ModAttachments.TAG_SIDE) != null; }
+
+	/**
+	 * Which flipper shows the ear tag ("left"/"right", the turtle's own left/right), or null if untagged.
+	 * Turtles tagged only by a vanilla name tag get a stable side derived from their UUID.
+	 */
+	@Nullable
+	public static String tagSide(TurtleEntity t) {
+		String side = t.getAttached(ModAttachments.TAG_SIDE);
+		if (side != null) return side;
+		return t.hasCustomName() ? ((t.getUuid().hashCode() & 1) == 0 ? "left" : "right") : null;
+	}
+
+	/** The turtle's side facing a viewer at offset (dx, dz) from it. Entity yaw 0 faces +Z, so its left is +X. */
+	public static String sideFor(float yawDegrees, double dx, double dz) {
+		double rad = Math.toRadians(yawDegrees);
+		return (Math.cos(rad) * dx + Math.sin(rad) * dz) >= 0 ? "left" : "right";
+	}
 
 	public static BlockPos homePos(TurtleEntity t) { return ((TurtleEntityAccessor) t).chelo$homePos(); }
 
