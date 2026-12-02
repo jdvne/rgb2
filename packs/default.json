@@ -9,6 +9,16 @@
   },
   "external": {
     "fabric-api": true,
-    "essential": true
+    "essential": true,
+
+    "sodium": true,
+    "sodium-extra": true,
+    "iris": true,
+    "lithium": true,
+    "ferrite-core": true,
+    "immediatelyfast": true,
+    "zoomify": true,
+    "yacl": true,
+    "fabric-language-kotlin": true
   }
 }

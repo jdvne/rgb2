@@ -31,29 +31,35 @@ def modrinth_versions(slug):
 
 
 def resolve_externals(update=False):
-    """Resolve enabled external mods (+ required deps) to pinned files. Keeps existing pins unless update."""
+    """Resolve enabled external mods (+ required deps) to pinned files. Keeps existing pins unless update.
+    Lock is keyed by Modrinth slug; deps are de-duplicated by project id."""
     lock = json.loads(LOCK.read_text()) if LOCK.exists() else {}
-    wanted = [s for s, on in MANIFEST.get("external", {}).items() if on]
-    result, queue = {}, list(wanted)
+    by_id = {e["id"]: s for s, e in lock.items() if "id" in e}
+    result, seen, queue = {}, set(), [s for s, on in MANIFEST.get("external", {}).items() if on]
     while queue:
-        slug = queue.pop(0)
-        if slug in result:
-            continue
+        ref = queue.pop(0)
+        slug = by_id.get(ref, ref)
         if slug in lock and not update:
             entry = lock[slug]
         else:
-            vs = [v for v in modrinth_versions(slug) if v["version_type"] == "release"] or modrinth_versions(slug)
+            proj = json.loads(http(f"https://api.modrinth.com/v2/project/{ref}"))
+            slug = proj["slug"]
+            vs = modrinth_versions(slug)
+            vs = [v for v in vs if v["version_type"] == "release"] or vs
             if not vs:
                 sys.exit(f"No {MANIFEST['loader']} {MANIFEST['minecraft']} build of '{slug}' on Modrinth")
             v = vs[0]
             f = next((x for x in v["files"] if x["primary"]), v["files"][0])
-            entry = {"version": v["version_number"], "filename": f["filename"], "url": f["url"], "size": f["size"],
+            entry = {"id": proj["id"], "version": v["version_number"], "filename": f["filename"], "url": f["url"], "size": f["size"],
                      "sha1": f["hashes"]["sha1"], "sha512": f["hashes"]["sha512"],
+                     "client": proj["client_side"], "server": proj["server_side"],
                      "deps": [d["project_id"] for d in v["dependencies"] if d["dependency_type"] == "required" and d.get("project_id")]}
             print(f"  resolved {slug} -> {entry['version']}")
+        if entry["id"] in seen:
+            continue
+        seen.add(entry["id"]); by_id[entry["id"]] = slug
         result[slug] = entry
-        for dep in entry.get("deps", []):
-            queue.append(dep)  # project ids work in place of slugs on the API
+        queue.extend(entry.get("deps", []))
     LOCK.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return result
 
@@ -120,7 +126,7 @@ def cmd_mrpack(_):
     ext = resolve_externals()
     version = (ROOT / "gradle.properties").read_text().split("mod_version=")[1].split()[0]
     files = [{"path": f"mods/{e['filename']}", "hashes": {"sha1": e["sha1"], "sha512": e["sha512"]},
-              "env": {"client": "required", "server": "required"}, "downloads": [e["url"]], "fileSize": e["size"]} for e in ext.values()]
+              "env": {"client": e.get("client", "required"), "server": e.get("server", "required")}, "downloads": [e["url"]], "fileSize": e["size"]} for e in ext.values()]
     index = {"formatVersion": 1, "game": "minecraft", "versionId": version, "name": MANIFEST["name"],
              "summary": MANIFEST.get("summary", ""), "files": files,
              "dependencies": {"minecraft": MANIFEST["minecraft"], "fabric-loader": MANIFEST["loaderVersion"]}}

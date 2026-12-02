@@ -4,6 +4,13 @@
 
 Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
 
+### What's in the pack
+- **Ours:** Cheloniculture, Pack Core
+- **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
+- **OptiFine-style extras:** Iris (shader support), Sodium Extra (video settings, FPS/coords overlays), Zoomify (zoom key)
+- **Multiplayer:** Essential (invite friends, no server needed)
+- **Libraries:** Fabric API, YACL, Fabric Language Kotlin
+
 ---
 
 ## 🐢 Friends: install & play (5 minutes, no coding)
