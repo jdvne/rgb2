@@ -6,7 +6,7 @@
   pack.py mrpack              build dist/<name>.mrpack that friends import into Prism
   pack.py lock [--update]     (re)resolve external mods from Modrinth into packs/<pack>.lock.json
 """
-import hashlib, json, os, shutil, sys, urllib.parse, urllib.request, zipfile
+import hashlib, json, os, re, shutil, sys, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -123,7 +123,7 @@ def cmd_mrpack(_):
              "summary": MANIFEST.get("summary", ""), "files": files,
              "dependencies": {"minecraft": MANIFEST["minecraft"], "fabric-loader": MANIFEST["loaderVersion"]}}
     out = ROOT / "dist"; out.mkdir(exist_ok=True)
-    target = out / f'{MANIFEST["name"].replace(" ", "")}.mrpack'
+    target = out / (re.sub(r"[^A-Za-z0-9]+", "-", MANIFEST["name"]).strip("-") + ".mrpack")
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("modrinth.index.json", json.dumps(index, indent=2))
         for j in local_jars():

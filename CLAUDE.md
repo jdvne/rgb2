@@ -1,4 +1,4 @@
-# Friendpack – agent guide
+# Rubies, Guns, and Briars – agent guide
 
 Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), Loom 1.17.x (newer needs Java 25 – don't bump).
 

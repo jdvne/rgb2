@@ -1,4 +1,4 @@
-# Friendpack
+# Rubies, Guns, and Briars
 
 Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
 
@@ -7,9 +7,9 @@ Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in
 ## 🐢 Friends: install & play (5 minutes, no coding)
 
 1. Install [Prism Launcher](https://prismlauncher.org/) (you already have it) and sign in with your Minecraft account.
-2. Download the latest **`Friendpack.mrpack`** from the [Releases page](../../releases/latest) (don't unzip it).
+2. Download the latest **`Rubies-Guns-and-Briars.mrpack`** from the [Releases page](../../releases/latest) (don't unzip it).
 3. In Prism: **Add Instance → Import** → drop in the `.mrpack` file (or paste its download link) → **OK**.
-4. Launch the new **Friendpack** instance. First launch downloads everything.
+4. Launch the new **Rubies, Guns, and Briars** instance. First launch downloads everything.
 5. **Join the host:** when the host says they're live, press **Esc → Invite/Friends** (provided by the [Essential](https://essential.gg) mod), accept the invite, and you're in. No port forwarding, no server addresses.
 
 **Updating:** when we announce a new release, download the new `.mrpack` and import it again as a new instance (or re-import over the old one if Prism offers). Everyone must be on the **same version** to play together; the version is in the file name on the Releases page and shown in the mod list.
@@ -20,7 +20,7 @@ Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in
 
 ## 🎮 Host: running a game with friends
 
-- **Quick (Essential):** launch Friendpack, open or create a world, press Esc → invite friends. Everyone needs the same pack version.
+- **Quick (Essential):** launch the pack, open or create a world, press Esc → invite friends. Everyone needs the same pack version.
 - **Dedicated server (optional):** `./dev server` runs the pack on `localhost:25565` in offline mode (dev only, not for exposing to the internet).
 
 ---
@@ -34,9 +34,9 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 | `./dev client [name]` | Dev client with all enabled mods (offline account). Run again with a different `name` for a 2nd player. |
 | `./dev server` | Dev server on `localhost:25565`; join from dev clients via Multiplayer → `localhost`. |
 | `./dev smoke` | **Headless boot test.** Starts the server, waits for "Done", stops it, fails on any exception. Fast loop for agents/CI. |
-| `./dev play` | Builds, installs into the Prism instance *Friendpack (dev)*, and launches it. Use this to test with real accounts + Essential. |
+| `./dev play` | Builds, installs into the Prism instance *Rubies, Guns, and Briars (dev)*, and launches it. Use this to test with real accounts + Essential. |
 | `./dev install` | Same as `play` without launching. |
-| `./dev pack` | Builds `dist/Friendpack.mrpack` (what friends import). |
+| `./dev pack` | Builds `dist/Rubies-Guns-and-Briars.mrpack` (what friends import). |
 | `./dev new-mod <id> "Name"` | Scaffolds `mods/<id>` and enables it in `packs/default.json`. |
 | `./dev new-synergy <modA> <modB>` | Scaffolds a glue module that only exists when both mods are in the pack. |
 | `./dev lock [--update]` | Pins third-party mods (Modrinth) in `packs/<pack>.lock.json`. |
@@ -52,7 +52,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 
 ### Releasing
 
-Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.2.0 && git push --tags`. GitHub Actions builds and attaches `Friendpack.mrpack` to a Release.
+Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.2.0 && git push --tags`. GitHub Actions builds and attaches `Rubies-Guns-and-Briars.mrpack` to a Release.
 
 ### Notes
 - The dev client is offline, so Essential/online play only works via `./dev play`.
