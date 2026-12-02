@@ -80,8 +80,8 @@
       "text": "Recipe book lists: pliers, scanner, incubator (+ raw ruby/obsidian smelting)"
     },
     {
-      "id": "brew_catalyst",
-      "text": "Brew a Mutation Catalyst: awkward potion + fermented spider eye",
+      "id": "brew_gene_catalyst",
+      "text": "Brew a Gene Catalyst: awkward potion + fermented spider eye",
       "hint": "Orange potion; shows in the creative tab too"
     },
     {

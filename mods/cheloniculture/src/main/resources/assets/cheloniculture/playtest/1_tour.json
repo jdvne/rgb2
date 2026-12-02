@@ -15,7 +15,7 @@
         "give @s cheloniculture:incubator",
         "give @s minecraft:coal 16",
         "give @s minecraft:seagrass 16",
-        "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:mutation_catalyst\"}] 2",
+        "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:gene_catalyst\"}] 2",
         "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:genetic_stabilizer\"}] 2"
       ]
     },

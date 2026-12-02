@@ -48,7 +48,6 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 	/** Synced numbers for the GUI: [0] burn ticks left, [1] burn total, then per clutch: eggs, progress, mother type index, father type index. */
 	public static final int DATA_COUNT = 2 + 4 * MAX_CLUTCHES;
 	public static final int BASE_HATCH_TICKS = 2400;
-	public static final double CATALYST_MULTIPLIER = 2.5, STABILIZER_MULTIPLIER = 0.2;
 
 	private DefaultedList<ItemStack> items = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
 	private List<IncubatorClutch> clutches = new ArrayList<>();
@@ -121,15 +120,15 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 	}
 
 	private void hatch(ServerWorld world, BlockPos pos, IncubatorClutch clutch) {
-		double mult = 1.0;
+		Genetics.Inheritance inheritance = Genetics.Inheritance.NORMAL; // potions change gene inheritance only, never mutation odds
 		ItemStack mod = items.get(SLOT_MODIFIER);
-		if (ModPotions.is(mod, ModPotions.MUTATION_CATALYST)) { mult = CATALYST_MULTIPLIER; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
-		else if (ModPotions.is(mod, ModPotions.GENETIC_STABILIZER)) { mult = STABILIZER_MULTIPLIER; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
+		if (ModPotions.is(mod, ModPotions.GENE_CATALYST)) { inheritance = Genetics.Inheritance.CATALYZED; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
+		else if (ModPotions.is(mod, ModPotions.GENETIC_STABILIZER)) { inheritance = Genetics.Inheritance.STABILIZED; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
 
 		for (int i = 0; i < clutch.eggs(); i++) {
 			TurtleEntity baby = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
 			if (baby == null) continue;
-			Genome g = Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), mult);
+			Genome g = Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), 1.0, inheritance);
 			TurtleHooks.setGenome(baby, g);
 			baby.setBreedingAge(-(int) (24000 / Gene.multiplier(g.level(Gene.GROWTH))));
 			baby.setHomePos(pos);
@@ -184,7 +183,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 	public static boolean accepts(int slot, ItemStack stack) {
 		return switch (slot) {
 			case SLOT_TAGS -> stack.isOf(Items.NAME_TAG);
-			case SLOT_MODIFIER -> ModPotions.is(stack, ModPotions.MUTATION_CATALYST) || ModPotions.is(stack, ModPotions.GENETIC_STABILIZER);
+			case SLOT_MODIFIER -> ModPotions.is(stack, ModPotions.GENE_CATALYST) || ModPotions.is(stack, ModPotions.GENETIC_STABILIZER);
 			case SLOT_FUEL -> fuelTicks(stack) > 0;
 			default -> false;
 		};

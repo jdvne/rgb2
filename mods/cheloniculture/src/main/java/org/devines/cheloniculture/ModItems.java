@@ -36,7 +36,7 @@ public final class ModItems {
 				entries.add(GENOME_SCANNER);
 				entries.add(TAGGING_PLIERS);
 				entries.add(ModBlocks.INCUBATOR_ITEM);
-				entries.add(ModPotions.stack(ModPotions.MUTATION_CATALYST));
+				entries.add(ModPotions.stack(ModPotions.GENE_CATALYST));
 				entries.add(ModPotions.stack(ModPotions.GENETIC_STABILIZER));
 				entries.add(RAW_RUBY);
 				entries.add(RUBY);
