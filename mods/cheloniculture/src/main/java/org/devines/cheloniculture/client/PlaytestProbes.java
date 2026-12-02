@@ -1,0 +1,40 @@
+package org.devines.cheloniculture.client;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ingame.HopperScreen;
+import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.text.TranslatableTextContent;
+import org.devines.cheloniculture.ModAttachments;
+import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.genetics.Genome;
+import org.devines.packcore.PackCore;
+
+/**
+ * Dev-only observers: announce what the player can currently see (via PackCore.signal) so the playtest checklist can tick
+ * items automatically. Costs nothing unless the playtest mod is installed (nobody listening).
+ */
+public final class PlaytestProbes {
+	public static void register() {
+		int[] n = {0};
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (!PackCore.hasSignalListeners() || mc.world == null || mc.player == null || ++n[0] % 20 != 0) return;
+			for (TurtleEntity t : mc.world.getEntitiesByClass(TurtleEntity.class, mc.player.getBoundingBox().expand(32), e -> true)) {
+				Genome g = TurtleHooks.genomeOf(t);
+				if (g == null) continue;
+				PackCore.signal("cheloniculture:type_seen:" + g.type());
+				String side = t.getAttached(ModAttachments.TAG_SIDE);
+				if (side != null) PackCore.signal("cheloniculture:tag_" + side);
+				if (t.hasCustomName()) PackCore.signal("cheloniculture:turtle_named");
+				if (g.bred() && t.isBaby()) {
+					PackCore.signal("cheloniculture:bred_baby_seen");
+					if (TurtleHooks.isTagged(t)) PackCore.signal("cheloniculture:tagged_baby_seen");
+				}
+			}
+			if (mc.currentScreen instanceof HopperScreen hs && hs.getTitle().getContent() instanceof TranslatableTextContent c
+				&& c.getKey().equals("block.cheloniculture.incubator")) PackCore.signal("cheloniculture:incubator_screen");
+		});
+	}
+
+	private PlaytestProbes() {}
+}

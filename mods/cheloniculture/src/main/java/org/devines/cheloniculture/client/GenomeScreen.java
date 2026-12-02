@@ -20,6 +20,7 @@ public class GenomeScreen extends Screen {
 	public GenomeScreen(TurtleEntity turtle) {
 		super(Text.translatable("screen.cheloniculture.genome"));
 		this.turtle = turtle;
+		org.devines.packcore.PackCore.signal("cheloniculture:scanner_opened");
 	}
 
 	@Override

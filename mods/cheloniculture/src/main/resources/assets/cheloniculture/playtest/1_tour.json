@@ -1,0 +1,144 @@
+{
+  "title": "1. Tour: items & looks",
+  "items": [
+    {
+      "id": "kit",
+      "text": "Grab the test kit (press ')",
+      "hint": "Scanner, pliers, incubator, vials, name tags, coal, seagrass",
+      "auto": {
+        "inventory_has": "cheloniculture:genome_scanner"
+      },
+      "run": [
+        "give @s cheloniculture:genome_scanner",
+        "give @s cheloniculture:tagging_pliers",
+        "give @s minecraft:name_tag 16",
+        "give @s cheloniculture:incubator",
+        "give @s cheloniculture:mutation_catalyst 4",
+        "give @s cheloniculture:genetic_stabilizer 4",
+        "give @s minecraft:coal 16",
+        "give @s minecraft:seagrass 16"
+      ]
+    },
+    {
+      "id": "tab",
+      "text": "Creative tab 'Cheloniculture' has every item + a scanner icon"
+    },
+    {
+      "id": "spawn",
+      "text": "Spawn every turtle type (press ')",
+      "hint": "They appear at your feet. Step back and look.",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture spawn sandy",
+        "cheloniculture spawn mossy",
+        "cheloniculture spawn sickly",
+        "cheloniculture spawn copper",
+        "cheloniculture spawn ruby",
+        "cheloniculture spawn obsidian"
+      ]
+    },
+    {
+      "id": "see_green",
+      "text": "Green turtle: vanilla look",
+      "auto": {
+        "signal": "cheloniculture:type_seen:green"
+      }
+    },
+    {
+      "id": "see_sandy",
+      "text": "Sandy: tan with sand grains",
+      "auto": {
+        "signal": "cheloniculture:type_seen:sandy"
+      }
+    },
+    {
+      "id": "see_mossy",
+      "text": "Mossy: dark with lime moss clumps",
+      "auto": {
+        "signal": "cheloniculture:type_seen:mossy"
+      }
+    },
+    {
+      "id": "see_sickly",
+      "text": "Sickly: pale with brown blotches",
+      "auto": {
+        "signal": "cheloniculture:type_seen:sickly"
+      }
+    },
+    {
+      "id": "see_copper",
+      "text": "Copper: orange with teal patina",
+      "auto": {
+        "signal": "cheloniculture:type_seen:copper"
+      }
+    },
+    {
+      "id": "see_ruby",
+      "text": "Ruby: red crystal facets",
+      "auto": {
+        "signal": "cheloniculture:type_seen:ruby"
+      }
+    },
+    {
+      "id": "see_obsidian",
+      "text": "Obsidian: dark purple with glowing cracks",
+      "auto": {
+        "signal": "cheloniculture:type_seen:obsidian"
+      }
+    },
+    {
+      "id": "baby_tex",
+      "text": "Baby turtles use the right textures too, no stretching",
+      "hint": "Press ' to spawn a baby sandy",
+      "run": [
+        "cheloniculture spawn sandy baby"
+      ]
+    },
+    {
+      "id": "scan_open",
+      "text": "Right-click a turtle with the Genome Scanner: screen opens",
+      "auto": {
+        "signal": "cheloniculture:scanner_opened"
+      }
+    },
+    {
+      "id": "scan_ui",
+      "text": "Scanner screen is readable: bars, cap marker, 5 slots, title color"
+    },
+    {
+      "id": "no_nametag",
+      "text": "Pliers with NO name tag in inventory refuse with a message",
+      "hint": "Drop your name tags first (Q), try it, pick them back up"
+    },
+    {
+      "id": "tag_left",
+      "text": "Pliers: stand on a turtle's LEFT, right-click",
+      "auto": {
+        "signal": "cheloniculture:tag_left"
+      }
+    },
+    {
+      "id": "tag_right",
+      "text": "Pliers: stand on a turtle's RIGHT, right-click",
+      "auto": {
+        "signal": "cheloniculture:tag_right"
+      }
+    },
+    {
+      "id": "tag_visual",
+      "text": "Ear tag is visible on the matching flipper (adult and baby)",
+      "hint": "Tan tag with brown rim and a small silver loop"
+    },
+    {
+      "id": "untag",
+      "text": "Sneak + right-click with pliers removes the tag"
+    },
+    {
+      "id": "named",
+      "text": "A turtle named by a plain vanilla name tag counts as tagged",
+      "auto": {
+        "signal": "cheloniculture:turtle_named"
+      }
+    }
+  ]
+}

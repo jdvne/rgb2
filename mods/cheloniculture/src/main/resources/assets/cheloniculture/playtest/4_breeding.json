@@ -1,0 +1,49 @@
+{
+  "title": "4. Real breeding (vanilla behavior)",
+  "items": [
+    {
+      "id": "pair",
+      "text": "Spawn two sandy turtles by a sand beach near water (press ')",
+      "run": [
+        "cheloniculture spawn sandy",
+        "cheloniculture spawn sandy"
+      ]
+    },
+    {
+      "id": "love",
+      "text": "Feed both seagrass: hearts appear"
+    },
+    {
+      "id": "lay",
+      "text": "Mother walks to her beach, digs and lays an egg block",
+      "hint": "Vanilla behaviour; can take a minute or two"
+    },
+    {
+      "id": "hatch",
+      "text": "Egg hatches into babies; scan one: it says Bred",
+      "auto": {
+        "signal": "cheloniculture:bred_baby_seen"
+      }
+    },
+    {
+      "id": "inherit",
+      "text": "Baby type/genes are plausible given the parents"
+    },
+    {
+      "id": "mutation",
+      "text": "Across clutches a new type (sandy/mossy/sickly) shows up sometimes"
+    },
+    {
+      "id": "absorb",
+      "text": "With an incubator within 4 blocks of the nesting spot, the egg goes into it instead of a block"
+    },
+    {
+      "id": "sea",
+      "text": "Untagged bred adults in water swim off in a burst of bubbles after ~15s"
+    },
+    {
+      "id": "stay",
+      "text": "A tagged turtle never leaves"
+    }
+  ]
+}

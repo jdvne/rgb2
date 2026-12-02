@@ -13,10 +13,11 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 ## Workflow
 1. Edit code. Use `./dev new-mod` / `./dev new-synergy` rather than hand-making projects.
 2. **Verify with `./dev smoke`** (headless server boot + `/cheloniculture selftest`; fails on exceptions or failed checks). Add new invariants to `ChelonicultureCommand.selftest` when you add mechanics. Do this after every change; it takes ~15s warm.
-3. For visual/client changes use `./dev client` (GUI) or `./dev play` (real Prism instance with Essential). Logs: `./dev logs`.
-4. Mod code should start with `if (!PackCore.isEnabled(MOD_ID)) return;`.
-5. Item/block assets use 1.21.4 format: `assets/<id>/items/<name>.json` (item model definition), `models/item/`, `textures/item/`, `lang/en_us.json`. Items need `Item.Settings().registryKey(key)`.
-6. Mappings are Yarn; client-only code must stay out of common classes (client entrypoint classes are fine).
+3. **Playtests happen in-game via the `playtest` mod's checklist** (docs/playtesting.md). When the user says they playtested, run `./dev results` to read their pass/fail + notes, fix the failures, re-run `./dev smoke`. When you add or change a mechanic, add/adjust checklist items in `mods/<mod>/src/main/resources/assets/<mod>/playtest/*.json` (and a `PackCore.signal` probe if it's observable client-side). `mods/playtest` is dev-only (`"dev"` in `packs/*.json`): never in the shipped pack.
+4. For visual/client changes use `./dev client` (GUI) or `./dev play` (real Prism instance with Essential). Logs: `./dev logs`.
+5. Mod code should start with `if (!PackCore.isEnabled(MOD_ID)) return;`.
+6. Item/block assets use 1.21.4 format: `assets/<id>/items/<name>.json` (item model definition), `models/item/`, `textures/item/`, `lang/en_us.json`. Items need `Item.Settings().registryKey(key)`.
+7. Mappings are Yarn; client-only code must stay out of common classes (client entrypoint classes are fine).
 
 ## Don'ts
 - Don't commit `run*/`, `build/`, `dist/`. Don't edit `*.lock.json` by hand (`./dev lock --update`).

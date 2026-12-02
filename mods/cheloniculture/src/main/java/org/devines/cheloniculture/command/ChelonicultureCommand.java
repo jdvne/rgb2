@@ -46,6 +46,12 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("spawn").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
 				.executes(c -> spawn(c, StringArgumentType.getString(c, "type"), false))
 				.then(CommandManager.literal("baby").executes(c -> spawn(c, StringArgumentType.getString(c, "type"), true)))))
+			.then(CommandManager.literal("lay").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
+				.executes(c -> lay(c, StringArgumentType.getString(c, "type"), 2))
+				.then(CommandManager.argument("eggs", IntegerArgumentType.integer(1, 4))
+					.executes(c -> lay(c, StringArgumentType.getString(c, "type"), IntegerArgumentType.getInteger(c, "eggs"))))))
+			.then(CommandManager.literal("incubate").then(CommandManager.argument("ticks", IntegerArgumentType.integer(1, 100000))
+				.executes(c -> incubate(c, IntegerArgumentType.getInteger(c, "ticks")))))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("simulate")
 				.then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
@@ -66,6 +72,32 @@ public final class ChelonicultureCommand {
 		if (baby) t.setBreedingAge(-100); // grows up (and drops its resources) after ~5 seconds
 		world.spawnEntity(t);
 		src.sendFeedback(() -> Text.literal("Spawned a " + (baby ? "baby " : "") + typeId + " turtle" + (baby ? " (grows up in 5s)" : "")), true);
+		return 1;
+	}
+
+	/** Test helper: pretend a turtle of {@code type} just laid {@code eggs} eggs where you stand (an incubator within reach takes them). */
+	private static int lay(CommandContext<ServerCommandSource> c, String typeId, int eggs) {
+		ServerCommandSource src = c.getSource();
+		if (!TurtleTypes.exists(typeId)) { src.sendError(Text.literal("Unknown type: " + typeId)); return 0; }
+		Genome g = Genetics.wild(TurtleTypes.byId(typeId), src.getWorld().getRandom());
+		boolean ok = IncubatorBlockEntity.tryAbsorb(src.getWorld(), BlockPos.ofFloored(src.getPosition()), g, g, eggs);
+		src.sendFeedback(() -> Text.literal(ok ? "Incubator absorbed a clutch of " + eggs + " " + typeId + " egg(s)" : "No incubator with room within " + IncubatorBlockEntity.ABSORB_RADIUS + " blocks of you; a real turtle would leave an egg block"), false);
+		return ok ? 1 : 0;
+	}
+
+	/** Test helper: fast-forward the nearest incubator (within 16 blocks) by N ticks. */
+	private static int incubate(CommandContext<ServerCommandSource> c, int ticks) {
+		ServerCommandSource src = c.getSource();
+		ServerWorld world = src.getWorld();
+		BlockPos here = BlockPos.ofFloored(src.getPosition());
+		IncubatorBlockEntity best = null; BlockPos bestPos = null; double bd = 1e9;
+		for (BlockPos p : BlockPos.iterate(here.add(-16, -8, -16), here.add(16, 8, 16))) {
+			if (world.getBlockEntity(p) instanceof IncubatorBlockEntity be && p.getSquaredDistance(here) < bd) { best = be; bestPos = p.toImmutable(); bd = p.getSquaredDistance(here); }
+		}
+		if (best == null) { src.sendError(Text.literal("No incubator within 16 blocks")); return 0; }
+		for (int i = 0; i < ticks; i++) IncubatorBlockEntity.tick(world, bestPos, world.getBlockState(bestPos), best);
+		IncubatorBlockEntity inc = best;
+		src.sendFeedback(() -> Text.literal("Advanced the incubator " + ticks + " ticks; " + inc.clutchCount() + " clutch(es) left"), false);
 		return 1;
 	}
 

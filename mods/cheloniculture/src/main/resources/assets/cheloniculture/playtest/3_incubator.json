@@ -1,0 +1,96 @@
+{
+  "title": "3. Incubator",
+  "items": [
+    {
+      "id": "have",
+      "text": "Have an Incubator (run the kit on list 1)",
+      "auto": {
+        "inventory_has": "cheloniculture:incubator"
+      }
+    },
+    {
+      "id": "place",
+      "text": "Place it on the ground",
+      "auto": {
+        "block_near": "cheloniculture:incubator",
+        "radius": 8
+      }
+    },
+    {
+      "id": "model",
+      "text": "Model looks right: glass dome, hay inside, glowing vent, no gaps",
+      "hint": "Look from all sides and above"
+    },
+    {
+      "id": "ui",
+      "text": "Right-click it: the hopper-style UI opens",
+      "auto": {
+        "signal": "cheloniculture:incubator_screen"
+      }
+    },
+    {
+      "id": "slots",
+      "text": "Slot rules: slot1 only name tags, slot2 only catalyst/stabilizer, slot3 only coal/charcoal/blaze rod, slots 4-5 reject everything"
+    },
+    {
+      "id": "load",
+      "text": "Load it: 2 name tags, 1 catalyst, 1 coal"
+    },
+    {
+      "id": "lay",
+      "text": "Fake a turtle laying here (press ')",
+      "hint": "Chat should say it was absorbed",
+      "run": [
+        "cheloniculture lay ruby 3"
+      ]
+    },
+    {
+      "id": "status",
+      "text": "Genome Scanner on the block says '1 clutch(es), 3 eggs, next hatch in ...'"
+    },
+    {
+      "id": "hatch",
+      "text": "Fast-forward (press '): hatchlings pop out on top, with sound + particles",
+      "auto": {
+        "signal": "cheloniculture:bred_baby_seen"
+      },
+      "run": [
+        "cheloniculture incubate 1250"
+      ]
+    },
+    {
+      "id": "tagged",
+      "text": "2 of the 3 hatchlings carry ear tags (name tags used up)",
+      "auto": {
+        "signal": "cheloniculture:tagged_baby_seen"
+      }
+    },
+    {
+      "id": "consumed",
+      "text": "Catalyst, coal and name tags are used up (open the UI)"
+    },
+    {
+      "id": "range",
+      "text": "Lay from 6+ blocks away: NOT absorbed (chat says so)",
+      "hint": "Walk away, press ' (a real turtle would leave an egg block)",
+      "run": [
+        "cheloniculture lay green 1"
+      ]
+    },
+    {
+      "id": "cap",
+      "text": "A 4th clutch is refused (holds 3)",
+      "hint": "Stand next to it, press ': four lays, the last should fail",
+      "run": [
+        "cheloniculture lay green 1",
+        "cheloniculture lay green 1",
+        "cheloniculture lay green 1",
+        "cheloniculture lay green 1"
+      ]
+    },
+    {
+      "id": "break",
+      "text": "Break it with a clutch inside: you get turtle eggs back, slot contents spill"
+    }
+  ]
+}

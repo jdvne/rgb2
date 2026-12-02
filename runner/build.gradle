@@ -1,10 +1,11 @@
 // The "runner" project runs a real client/server containing every enabled mod+synergy of the selected pack.
 apply from: "${rootProject.projectDir}/gradle/fabric-mod.gradle"
 
-rootProject.enabledProjects.each { evaluationDependsOn(":${it}") }
+def runnerProjects = rootProject.enabledProjects + rootProject.devProjects
+runnerProjects.each { evaluationDependsOn(":${it}") }
 
 dependencies {
-	rootProject.enabledProjects.each { implementation project(path: ":${it}", configuration: 'namedElements') }
+	runnerProjects.each { implementation project(path: ":${it}", configuration: 'namedElements') }
 }
 
 loom {
@@ -22,7 +23,18 @@ loom {
 }
 
 // Collect the built (remapped) jars of the enabled mods into build/pack/mods for install/mrpack.
+// Dev-only mods (e.g. playtest) go to a separate folder so `./dev pack` never bundles them.
+tasks.register('stageDevMods', Sync) {
+	group = 'pack'
+	into layout.buildDirectory.dir('pack/dev-mods')
+	rootProject.devProjects.each { p ->
+		dependsOn ":${p}:remapJar"
+		from(project(":${p}").tasks.named('remapJar').flatMap { it.archiveFile })
+	}
+}
+
 tasks.register('stagePack', Sync) {
+	dependsOn 'stageDevMods'
 	group = 'pack'
 	description = 'Builds enabled mods and stages their jars in runner/build/pack/mods'
 	into layout.buildDirectory.dir('pack/mods')

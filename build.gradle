@@ -25,3 +25,5 @@ def enabledSynergies = localSynergies.findAll { syn ->
 ext.packName = packName
 ext.packManifest = manifest
 ext.enabledProjects = (enabledMods + enabledSynergies).unique()
+// Dev-only mods (packs/*.json "dev": {...}): in the dev runner and the Prism dev instance, never in the shipped .mrpack.
+ext.devProjects = localMods.findAll { manifest.dev?."${it}" == true && !enabledProjects.contains(it) }

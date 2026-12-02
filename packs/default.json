@@ -7,6 +7,10 @@
   "mods": {
     "cheloniculture": true
   },
+  "dev": {
+    "playtest": true
+  },
+
   "external": {
     "fabric-api": true,
     "essential": true,

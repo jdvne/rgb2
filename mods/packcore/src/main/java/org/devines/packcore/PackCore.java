@@ -37,6 +37,18 @@ public final class PackCore implements ModInitializer {
 		return FabricLoader.getInstance().isModLoaded(modId) && !disabled().contains(modId);
 	}
 
+	// ---- dev signals ---------------------------------------------------------------------------------------------
+	private static final java.util.List<java.util.function.Consumer<String>> SIGNAL_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	/** Dev-only observers (the playtest mod) register here to learn about notable gameplay events. */
+	public static void onSignal(java.util.function.Consumer<String> listener) { SIGNAL_LISTENERS.add(listener); }
+
+	/** True if anything is listening; probes check this first so they cost nothing in a shipped pack. */
+	public static boolean hasSignalListeners() { return !SIGNAL_LISTENERS.isEmpty(); }
+
+	/** Announce an event ("modid:thing"), e.g. for automatic playtest checklist ticking. No-op without listeners. */
+	public static void signal(String id) { for (var l : SIGNAL_LISTENERS) l.accept(id); }
+
 	/** Runs the action only if {@code modId} is installed and enabled. */
 	public static void ifEnabled(String modId, Runnable action) {
 		if (isEnabled(modId)) action.run();

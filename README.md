@@ -53,6 +53,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 | `./dev new-mod <id> "Name"` | Scaffolds `mods/<id>` and enables it in `packs/default.json`. |
 | `./dev new-synergy <modA> <modB>` | Scaffolds a glue module that only exists when both mods are in the pack. |
 | `./dev lock [--update]` | Pins third-party mods (Modrinth) in `packs/<pack>.lock.json`. |
+| `./dev results` | Summary of your in-game **playtest checklist** (pass/fail + notes). See [docs/playtesting.md](docs/playtesting.md). |
 | `./dev logs` | Tail the latest dev log. |
 
 ### Mods, synergies, enable/disable

@@ -30,6 +30,7 @@ case "${1:-help}" in
 	server)  # dev server on localhost:25565 (offline mode so dev clients can join)
 		prep_server; "${G[@]}" :runner:runServer ;;
 	smoke)   # headless boot + self-test: start server, run /cheloniculture selftest, stop. Fails on exceptions or failed checks.
+		python3 tools/playtest_report.py --validate || exit 1
 		prep_server; log=$RUN/smoke.log; : > "$log"
 		( while ! grep -q 'Done (' "$log" 2>/dev/null; do
 			grep -qE 'Crash report|FATAL' "$log" && break; sleep 1; done
@@ -40,6 +41,9 @@ case "${1:-help}" in
 		if grep -q 'CHELO_SELFTEST PASS' "$log" && ! grep -qE 'Exception|Crash report|FATAL|\[ERROR\]' "$log"; then
 			echo "SMOKE OK"; grep -E 'CHELO_SELFTEST|loaded|ready' "$log" | head
 		else echo "SMOKE FAILED -- see $log"; grep -E 'CHELO_SELFTEST|Exception|ERROR|FATAL|Caused by' "$log" | head -20; exit 1; fi ;;
+	results) # summary of what you marked in the in-game playtest checklist (pass/fail/notes)
+		shift; python3 tools/playtest_report.py "$@" ;;
+	playtest-check) python3 tools/playtest_report.py --validate ;;
 	stage)   stage ;;
 	instance) python3 tools/pack.py instance ;;
 	install) # build + copy into the dedicated Prism dev instance (real launcher, Essential available)

@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "playtest",
+	"version": "${version}",
+	"name": "Playtest",
+	"description": "Dev-only in-game playtest checklist: pass/fail items, auto-checks, setup commands, results file. Never shipped to players.",
+	"authors": ["Josh"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": { "client": ["org.devines.playtest.PlaytestClient"] },
+	"depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*", "packcore": "*" }
+}

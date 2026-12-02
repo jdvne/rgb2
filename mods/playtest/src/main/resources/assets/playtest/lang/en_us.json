@@ -1,0 +1,12 @@
+{
+	"key.categories.playtest": "Playtest",
+	"key.playtest.pass": "Mark item passed",
+	"key.playtest.fail": "Mark item failed (+note)",
+	"key.playtest.skip": "Skip item",
+	"key.playtest.prev": "Previous item",
+	"key.playtest.next": "Next item",
+	"key.playtest.run": "Run item setup commands",
+	"key.playtest.note": "Edit note",
+	"key.playtest.lists": "Choose checklist",
+	"key.playtest.hide": "Show/hide panel"
+}

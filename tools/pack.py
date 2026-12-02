@@ -14,6 +14,7 @@ PACK = os.environ.get("PACK", "default")
 MANIFEST = json.loads((ROOT / "packs" / f"{PACK}.json").read_text())
 LOCK = ROOT / "packs" / f"{PACK}.lock.json"
 STAGED = ROOT / "runner" / "build" / "pack" / "mods"
+STAGED_DEV = ROOT / "runner" / "build" / "pack" / "dev-mods"   # dev-only mods: installed into the dev instance, never packed
 CACHE = ROOT / ".cache" / "mods"
 PRISM = Path(os.environ.get("PRISM_DIR", Path.home() / "Library/Application Support/PrismLauncher"))
 INSTANCE = os.environ.get("PRISM_INSTANCE", f'{MANIFEST["name"]} (dev)')
@@ -114,7 +115,7 @@ def cmd_install(_):
     for old in (json.loads(marker.read_text()) if marker.exists() else []):
         (mods / old).unlink(missing_ok=True)
     managed = []
-    for j in local_jars():
+    for j in local_jars() + (sorted(STAGED_DEV.glob("*.jar")) if STAGED_DEV.exists() else []):
         shutil.copy2(j, mods / j.name); managed.append(j.name)
     for entry in resolve_externals().values():
         shutil.copy2(download(entry), mods / entry["filename"]); managed.append(entry["filename"])
