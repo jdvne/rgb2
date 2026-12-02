@@ -6,7 +6,7 @@ pluginManagement {
 	}
 }
 
-rootProject.name = 'rubies-guns-and-briars'
+rootProject.name = 'rgb2'
 
 // Every directory in mods/ and synergies/ is a Gradle project named after its folder (= its mod id).
 ['mods', 'synergies'].each { group ->

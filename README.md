@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/rgb.png" alt="Rubies, Guns, and Briars" width="360"></p>
+<p align="center"><img src="assets/rgb.png" alt="Rubies, Guns, Briars, and Bamboos" width="360"></p>
 
-<h1 align="center">Rubies, Guns, and Briars</h1>
+<h1 align="center">Rubies, Guns, Briars, and Bamboos</h1>
 
 Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
 
@@ -19,9 +19,9 @@ Turtles now have genomes: a **type**, five **gene values** and up to five **gene
 ## 🐢 Friends: install & play (5 minutes, no coding)
 
 1. Install [Prism Launcher](https://prismlauncher.org/) (you already have it) and sign in with your Minecraft account.
-2. Download the latest **`Rubies-Guns-and-Briars.mrpack`** from the [Releases page](../../releases/latest) (don't unzip it).
+2. Download the latest **`Rubies-Guns-Briars-and-Bamboos.mrpack`** from the [Releases page](../../releases/latest) (don't unzip it).
 3. In Prism: **Add Instance → Import** → drop in the `.mrpack` file (or paste its download link) → **OK**.
-4. Launch the new **Rubies, Guns, and Briars** instance. First launch downloads everything.
+4. Launch the new **Rubies, Guns, Briars, and Bamboos** instance. First launch downloads everything.
 5. **Join the host:** when the host says they're live, press **Esc → Invite/Friends** (provided by the [Essential](https://essential.gg) mod), accept the invite, and you're in. No port forwarding, no server addresses.
 
 **Updating:** when we announce a new release, download the new `.mrpack` and import it again as a new instance (or re-import over the old one if Prism offers). Everyone must be on the **same version** to play together; the version is in the file name on the Releases page and shown in the mod list.
@@ -47,9 +47,9 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 | `./dev make-world` / `./dev creative` | Create the `dev` world once / switch it to creative + cheats + peaceful in place (never regenerates). |
 | `./dev server` | Dev server on `localhost:25565`; join from dev clients via Multiplayer → `localhost`. |
 | `./dev smoke` | **Headless boot + self-test.** Starts the server, runs `/cheloniculture selftest` (genetics invariants, egg→hatchling path), fails on any exception or failed check. Fast loop for agents/CI. |
-| `./dev play` | Builds, installs into the Prism instance *Rubies, Guns, and Briars (dev)*, and launches it. Use this to test with real accounts + Essential. |
+| `./dev play` | Builds, installs into the Prism instance *Rubies, Guns, Briars, and Bamboos (dev)*, and launches it. Use this to test with real accounts + Essential. |
 | `./dev install` | Same as `play` without launching. |
-| `./dev pack` | Builds `dist/Rubies-Guns-and-Briars.mrpack` (what friends import). |
+| `./dev pack` | Builds `dist/Rubies-Guns-Briars-and-Bamboos.mrpack` (what friends import). |
 | `./dev new-mod <id> "Name"` | Scaffolds `mods/<id>` and enables it in `packs/default.json`. |
 | `./dev new-synergy <modA> <modB>` | Scaffolds a glue module that only exists when both mods are in the pack. |
 | `./dev lock [--update]` | Pins third-party mods (Modrinth) in `packs/<pack>.lock.json`. |
@@ -65,7 +65,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 
 ### Releasing
 
-Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.2.0 && git push --tags`. GitHub Actions builds and attaches `Rubies-Guns-and-Briars.mrpack` to a Release.
+Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.4.0 && git push --tags`. GitHub Actions builds and attaches `Rubies-Guns-Briars-and-Bamboos.mrpack` to a Release.
 
 ### Notes
 - The dev client is offline, so Essential/online play only works via `./dev play`.
