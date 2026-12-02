@@ -13,6 +13,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
@@ -201,9 +203,18 @@ public final class TurtleHooks {
 		if (!(turtle.getWorld() instanceof ServerWorld world) || turtle.age % 20 != 0 || !turtle.isTouchingWater()) return;
 		if (!isReleasable(turtle)) return;
 		if (world.getRandom().nextInt(12) == 0) {
-			world.spawnParticles(ParticleTypes.BUBBLE, turtle.getX(), turtle.getY() + 0.3, turtle.getZ(), 12, 0.3, 0.2, 0.3, 0.05);
+			releaseBubbles(world, turtle.getX(), turtle.getY(), turtle.getZ());
 			turtle.discard();
 		}
+	}
+
+	/** A big, obvious burst: bubbles under water, plus pops and splashes that still show when the turtle is in the shallows. */
+	private static void releaseBubbles(ServerWorld world, double x, double y, double z) {
+		world.spawnParticles(ParticleTypes.BUBBLE, x, y + 0.3, z, 80, 0.5, 0.3, 0.5, 0.1);
+		world.spawnParticles(ParticleTypes.BUBBLE_COLUMN_UP, x, y + 0.2, z, 60, 0.4, 0.2, 0.4, 0.1);
+		world.spawnParticles(ParticleTypes.BUBBLE_POP, x, y + 0.8, z, 40, 0.4, 0.3, 0.4, 0.02);
+		world.spawnParticles(ParticleTypes.SPLASH, x, y + 0.8, z, 60, 0.4, 0.1, 0.4, 0.1);
+		world.playSound(null, x, y, z, SoundEvents.ENTITY_PLAYER_SPLASH, SoundCategory.NEUTRAL, 0.5f, 1.3f);
 	}
 
 	private TurtleHooks() {}

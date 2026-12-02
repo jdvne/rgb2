@@ -51,7 +51,7 @@
     },
     {
       "id": "brewing",
-      "text": "R on Mutation Catalyst and Genetic Stabilizer shows the brewing stand recipe",
+      "text": "R on Mutation Catalyst and Genetic Stabilizer shows the brewing stand recipe, and their tooltip says Cheloniculture (not Minecraft)",
       "hint": "Also an info tab explaining what each does in the incubator",
       "run": [
         "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:mutation_catalyst\"}]",
