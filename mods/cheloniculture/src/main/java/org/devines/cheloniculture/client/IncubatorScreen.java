@@ -2,11 +2,14 @@ package org.devines.cheloniculture.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import org.devines.cheloniculture.Cheloniculture;
 import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.genetics.TurtleType;
@@ -25,8 +28,12 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 	private static final int W = 176, H = 242, PAD = 8, CONTENT = W - 2 * PAD; // 160px of usable width
 	private static final int EDGE = 0xFF0B0704, BRASS = 0xFFB9692F, PANEL = 0xFF2E1F15, CELL = 0xFF1A110B, SLOT_IN = 0xFF4A3322;
 	private static final int CLUTCH_TOP = 20, CLUTCH_STEP = 21, CLUTCH_H = 19, STATUS_TOP = 122;
-	private static final ItemStack GHOST_TAG = new ItemStack(Items.NAME_TAG), GHOST_FUEL = new ItemStack(Items.COAL), EGG = new ItemStack(Items.TURTLE_EGG);
-	private static final ItemStack GHOST_MOD = ModPotions.stack(ModPotions.MUTATION_CATALYST);
+	private static final ItemStack EGG = new ItemStack(Items.TURTLE_EGG);
+	/** Flat silhouettes shown in empty machine slots (tools/gen_slot_icons.py): tags, modifier potion, fuel. */
+	private static final Identifier[] SILHOUETTES = {
+		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_name_tag.png"),
+		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_potion.png"),
+		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_fuel.png")};
 
 	private enum Align { LEFT, CENTER, RIGHT }
 
@@ -74,7 +81,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 			ctx.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, EDGE);
 			ctx.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, SLOT_IN);
 		}
-		ghost(ctx, 0, GHOST_TAG); ghost(ctx, 1, GHOST_MOD); ghost(ctx, 2, GHOST_FUEL);
+		for (int i = 0; i < SILHOUETTES.length; i++) silhouette(ctx, i);
 
 		boolean heated = handler.data.get(0) > 0;
 		int nClutches = 0;
@@ -115,11 +122,11 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 
 	private void statusLine(DrawContext ctx, int x, int y, Text t, int color) { text(ctx, t.getString(), x + PAD, y, color, CONTENT, Align.LEFT, false); }
 
-	private void ghost(DrawContext ctx, int machineSlot, ItemStack icon) {
+	/** An empty machine slot shows a flat silhouette of what belongs there (not a real item texture). */
+	private void silhouette(DrawContext ctx, int machineSlot) {
 		Slot s = handler.slots.get(machineSlot);
 		if (s.hasStack()) return;
-		ctx.drawItem(icon, x + s.x, y + s.y);
-		ctx.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, 0xB04A3322); // dim it so it reads as a hint, not an item
+		ctx.drawTexture(RenderLayer::getGuiTextured, SILHOUETTES[machineSlot], x + s.x, y + s.y, 0f, 0f, 16, 16, 16, 16);
 	}
 
 	private void drawClutch(DrawContext ctx, int cx, int cy, int i, boolean heated) {
