@@ -1,1 +1,33 @@
-{ "variants": { "": { "model": "cheloniculture:block/incubator" } } }
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "cheloniculture:block/incubator"
+      }
+    },
+    {
+      "when": {
+        "eggs": "1|2|3"
+      },
+      "apply": {
+        "model": "cheloniculture:block/incubator_eggs_1"
+      }
+    },
+    {
+      "when": {
+        "eggs": "2|3"
+      },
+      "apply": {
+        "model": "cheloniculture:block/incubator_eggs_2"
+      }
+    },
+    {
+      "when": {
+        "eggs": "3"
+      },
+      "apply": {
+        "model": "cheloniculture:block/incubator_eggs_3"
+      }
+    }
+  ]
+}

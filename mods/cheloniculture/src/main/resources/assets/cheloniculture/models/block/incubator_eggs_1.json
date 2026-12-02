@@ -1,0 +1,130 @@
+{
+	"textures": {
+		"egg": "minecraft:block/turtle_egg",
+		"particle": "minecraft:block/turtle_egg"
+	},
+	"elements": [
+		{
+			"from": [
+				3,
+				8,
+				3
+			],
+			"to": [
+				6,
+				12,
+				6
+			],
+			"faces": {
+				"north": {
+					"texture": "#egg"
+				},
+				"south": {
+					"texture": "#egg"
+				},
+				"east": {
+					"texture": "#egg"
+				},
+				"west": {
+					"texture": "#egg"
+				},
+				"up": {
+					"texture": "#egg"
+				},
+				"down": {
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"from": [
+				3.5,
+				12,
+				3.5
+			],
+			"to": [
+				5.5,
+				13,
+				5.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#egg"
+				},
+				"south": {
+					"texture": "#egg"
+				},
+				"east": {
+					"texture": "#egg"
+				},
+				"west": {
+					"texture": "#egg"
+				},
+				"up": {
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"from": [
+				6,
+				8,
+				5
+			],
+			"to": [
+				9,
+				11,
+				8
+			],
+			"faces": {
+				"north": {
+					"texture": "#egg"
+				},
+				"south": {
+					"texture": "#egg"
+				},
+				"east": {
+					"texture": "#egg"
+				},
+				"west": {
+					"texture": "#egg"
+				},
+				"up": {
+					"texture": "#egg"
+				},
+				"down": {
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"from": [
+				6.5,
+				11,
+				5.5
+			],
+			"to": [
+				8.5,
+				12,
+				7.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#egg"
+				},
+				"south": {
+					"texture": "#egg"
+				},
+				"east": {
+					"texture": "#egg"
+				},
+				"west": {
+					"texture": "#egg"
+				},
+				"up": {
+					"texture": "#egg"
+				}
+			}
+		}
+	]
+}

@@ -63,8 +63,21 @@ def find_results():
     return max(cands, key=lambda c: c.stat().st_mtime) if cands else None
 
 
+def known_items():
+    """{list id: {item ids}} from the current checklist files, so results for renamed/removed items are ignored."""
+    out = {}
+    for f in checklists():
+        ns, name = Path(f).parts[-3], Path(f).stem
+        out[f"{ns}:{name}"] = {i["id"] for i in json.loads(Path(f).read_text()).get("items", [])}
+    return out
+
+
 def report(path):
     data = json.loads(Path(path).read_text())
+    known = known_items()
+    for lid in list(data.get("lists", {})):
+        if lid not in known: del data["lists"][lid]; continue
+        data["lists"][lid]["items"] = {k: v for k, v in data["lists"][lid]["items"].items() if k in known[lid]}
     print(f"Playtest results ({path})\nupdated {data.get('updated')} on Minecraft {data.get('game')}\n")
     total = {"pass": 0, "fail": 0, "skip": 0, "pending": 0}
     fails, notes = [], []

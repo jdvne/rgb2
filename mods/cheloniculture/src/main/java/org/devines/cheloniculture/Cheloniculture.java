@@ -15,6 +15,8 @@ public class Cheloniculture implements ModInitializer {
 	public void onInitialize() {
 		if (!PackCore.isEnabled(MOD_ID)) return;
 		ModAttachments.init();
+		ModPotions.register();
+		ModScreens.register();
 		ModBlocks.register();
 		ModItems.register();
 		TurtleHooks.register();

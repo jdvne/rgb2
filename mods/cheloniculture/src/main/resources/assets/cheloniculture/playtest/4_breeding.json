@@ -2,47 +2,47 @@
   "title": "4. Real breeding (vanilla behavior)",
   "items": [
     {
-      "id": "pair",
-      "text": "Spawn two sandy turtles by a sand beach near water (press ')",
+      "id": "pair2",
+      "text": "Stand on a sand beach by water; press ' to spawn a pair already in love",
+      "hint": "They spawn here and this becomes their home. A command-spawned turtle used to be homeless and could never lay (fixed).",
       "run": [
-        "cheloniculture spawn sandy",
-        "cheloniculture spawn sandy"
+        "cheloniculture pair sandy mossy"
       ]
     },
     {
-      "id": "love",
-      "text": "Feed both seagrass: hearts appear"
+      "id": "mate",
+      "text": "They mate (hearts)"
     },
     {
-      "id": "lay",
-      "text": "Mother walks to her beach, digs and lays an egg block",
+      "id": "dig_lay",
+      "text": "The mother walks to nearby sand, digs and lays an egg block",
       "hint": "Vanilla behaviour; can take a minute or two"
     },
     {
-      "id": "hatch",
+      "id": "hatch2",
       "text": "Egg hatches into babies; scan one: it says Bred",
       "auto": {
         "signal": "cheloniculture:bred_baby_seen"
       }
     },
     {
-      "id": "inherit",
+      "id": "inherit2",
       "text": "Baby type/genes are plausible given the parents"
     },
     {
-      "id": "mutation",
-      "text": "Across clutches a new type (sandy/mossy/sickly) shows up sometimes"
+      "id": "mutation2",
+      "text": "Across several clutches a new type (sandy/mossy/sickly/copper) shows up sometimes"
     },
     {
-      "id": "absorb",
-      "text": "With an incubator within 4 blocks of the nesting spot, the egg goes into it instead of a block"
+      "id": "absorb2",
+      "text": "With an incubator within 4 blocks of the nesting spot, the egg goes into it instead of becoming a block"
     },
     {
-      "id": "sea",
+      "id": "sea2",
       "text": "Untagged bred adults in water swim off in a burst of bubbles after ~15s"
     },
     {
-      "id": "stay",
+      "id": "stay2",
       "text": "A tagged turtle never leaves"
     }
   ]

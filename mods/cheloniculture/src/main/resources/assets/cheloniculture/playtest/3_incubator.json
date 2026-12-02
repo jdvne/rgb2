@@ -2,8 +2,8 @@
   "title": "3. Incubator",
   "items": [
     {
-      "id": "have",
-      "text": "Have an Incubator (run the kit on list 1)",
+      "id": "have2",
+      "text": "Have an Incubator (run the kit on list 1); it is a 3D block in your inventory and hand",
       "auto": {
         "inventory_has": "cheloniculture:incubator"
       }
@@ -22,6 +22,11 @@
       "hint": "Look from all sides and above"
     },
     {
+      "id": "eggs_inside",
+      "text": "Egg clusters appear inside the glass dome (one per clutch, up to 3) and vanish when they hatch",
+      "hint": "Use ' on 'Fake a laying' below to see it"
+    },
+    {
       "id": "ui",
       "text": "Right-click it: the hopper-style UI opens",
       "auto": {
@@ -29,12 +34,12 @@
       }
     },
     {
-      "id": "slots",
-      "text": "Slot rules: slot1 only name tags, slot2 only catalyst/stabilizer, slot3 only coal/charcoal/blaze rod, slots 4-5 reject everything"
+      "id": "gui_slots",
+      "text": "GUI: hover each empty slot for an explanation; ghost icons show what belongs; try putting dirt in (it must refuse)"
     },
     {
       "id": "load",
-      "text": "Load it: 2 name tags, 1 catalyst, 1 coal"
+      "text": "Load it: 2 name tags, 1 catalyst potion, 1 coal"
     },
     {
       "id": "lay",
@@ -45,8 +50,8 @@
       ]
     },
     {
-      "id": "status",
-      "text": "Genome Scanner on the block says '1 clutch(es), 3 eggs, next hatch in ...'"
+      "id": "gui_status",
+      "text": "GUI explains itself: clutch rows (eggs, parent types, progress bar, time left) and status lines for heat, modifier and tags"
     },
     {
       "id": "hatch",
@@ -89,8 +94,8 @@
       ]
     },
     {
-      "id": "break",
-      "text": "Break it with a clutch inside: you get turtle eggs back, slot contents spill"
+      "id": "break2",
+      "text": "Break it with a clutch inside: you get turtle eggs back and slot contents spill"
     }
   ]
 }

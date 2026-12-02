@@ -2,9 +2,7 @@ package org.devines.cheloniculture.client;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.ingame.HopperScreen;
 import net.minecraft.entity.passive.TurtleEntity;
-import net.minecraft.text.TranslatableTextContent;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.genetics.Genome;
@@ -31,8 +29,7 @@ public final class PlaytestProbes {
 					if (TurtleHooks.isTagged(t)) PackCore.signal("cheloniculture:tagged_baby_seen");
 				}
 			}
-			if (mc.currentScreen instanceof HopperScreen hs && hs.getTitle().getContent() instanceof TranslatableTextContent c
-				&& c.getKey().equals("block.cheloniculture.incubator")) PackCore.signal("cheloniculture:incubator_screen");
+			if (mc.currentScreen instanceof IncubatorScreen) PackCore.signal("cheloniculture:incubator_screen");
 		});
 	}
 

@@ -21,7 +21,8 @@ import net.minecraft.world.Heightmap;
 import org.devines.cheloniculture.Cheloniculture;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.ModBlocks;
-import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.ModPotions;
+import org.devines.cheloniculture.block.IncubatorBlock;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.genetics.Gene;
@@ -46,6 +47,10 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("spawn").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
 				.executes(c -> spawn(c, StringArgumentType.getString(c, "type"), false))
 				.then(CommandManager.literal("baby").executes(c -> spawn(c, StringArgumentType.getString(c, "type"), true)))))
+			.then(CommandManager.literal("pair").then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
+				.executes(c -> pair(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "a")))
+				.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
+					.executes(c -> pair(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
 			.then(CommandManager.literal("lay").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
 				.executes(c -> lay(c, StringArgumentType.getString(c, "type"), 2))
 				.then(CommandManager.argument("eggs", IntegerArgumentType.integer(1, 4))
@@ -61,17 +66,37 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("selftest").executes(ChelonicultureCommand::selftest)));
 	}
 
+	/**
+	 * Spawn a turtle the way vanilla does: {@code initialize()} sets its home to where it stands. Without that its home stays at
+	 * (0,0,0) and the laying goal (which needs home within 9 blocks) never starts.
+	 */
+	public static TurtleEntity spawnTurtle(ServerWorld world, net.minecraft.util.math.Vec3d pos, TurtleType type, boolean baby, boolean inLove) {
+		TurtleEntity t = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+		if (t == null) return null;
+		t.refreshPositionAndAngles(pos.x, pos.y, pos.z, world.getRandom().nextFloat() * 360f, 0);
+		t.initialize(world, world.getLocalDifficulty(t.getBlockPos()), SpawnReason.COMMAND, null);
+		t.setAttached(ModAttachments.GENOME, Genetics.wild(type, world.getRandom()));
+		if (baby) t.setBreedingAge(-100); // grows up (and drops its resources) after ~5 seconds
+		if (inLove) t.setLoveTicks(600);
+		world.spawnEntity(t);
+		return t;
+	}
+
 	private static int spawn(CommandContext<ServerCommandSource> c, String typeId, boolean baby) {
 		ServerCommandSource src = c.getSource();
 		if (!TurtleTypes.exists(typeId)) { src.sendError(Text.literal("Unknown type: " + typeId)); return 0; }
-		ServerWorld world = src.getWorld();
-		TurtleEntity t = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
-		if (t == null) return 0;
-		t.refreshPositionAndAngles(src.getPosition().x, src.getPosition().y, src.getPosition().z, 0, 0);
-		t.setAttached(ModAttachments.GENOME, Genetics.wild(TurtleTypes.byId(typeId), world.getRandom()));
-		if (baby) t.setBreedingAge(-100); // grows up (and drops its resources) after ~5 seconds
-		world.spawnEntity(t);
+		if (spawnTurtle(src.getWorld(), src.getPosition(), TurtleTypes.byId(typeId), baby, false) == null) return 0;
 		src.sendFeedback(() -> Text.literal("Spawned a " + (baby ? "baby " : "") + typeId + " turtle" + (baby ? " (grows up in 5s)" : "")), true);
+		return 1;
+	}
+
+	/** Test helper: two adult turtles already in love, so they mate right away (stand on a sand beach near water, then watch them lay). */
+	private static int pair(CommandContext<ServerCommandSource> c, String a, String b) {
+		ServerCommandSource src = c.getSource();
+		if (!TurtleTypes.exists(a) || !TurtleTypes.exists(b)) { src.sendError(Text.literal("Unknown type")); return 0; }
+		spawnTurtle(src.getWorld(), src.getPosition(), TurtleTypes.byId(a), false, true);
+		spawnTurtle(src.getWorld(), src.getPosition().add(0.6, 0, 0), TurtleTypes.byId(b), false, true);
+		src.sendFeedback(() -> Text.literal("Spawned a " + a + " + " + b + " pair in love. They should mate, then the mother walks to nearby sand and lays (home = here)."), true);
 		return 1;
 	}
 
@@ -244,11 +269,17 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleHooks.sideFor(180, 1, 0).equals("right"), "yaw 180: viewer to the east is on the turtle's right");
 
 		// 8. recipes all parsed and registered
-		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "mutation_catalyst", "genetic_stabilizer",
+		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator",
 			"ruby_from_smelting_raw_ruby", "ruby_from_blasting_raw_ruby", "obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
 			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, rid));
 			check.accept(c.getSource().getServer().getRecipeManager().get(key).isPresent(), "recipe " + rid + " loaded");
 		}
+
+		// 8b. brewing: awkward + fermented spider eye -> catalyst; awkward + amethyst shard -> stabilizer
+		var brewing = world.getBrewingRecipeRegistry();
+		var awkward = ModPotions.stack(net.minecraft.potion.Potions.AWKWARD);
+		check.accept(ModPotions.is(brewing.craft(new net.minecraft.item.ItemStack(net.minecraft.item.Items.FERMENTED_SPIDER_EYE), awkward), ModPotions.MUTATION_CATALYST), "brewing: awkward + fermented spider eye = mutation catalyst");
+		check.accept(ModPotions.is(brewing.craft(new net.minecraft.item.ItemStack(net.minecraft.item.Items.AMETHYST_SHARD), awkward), ModPotions.GENETIC_STABILIZER), "brewing: awkward + amethyst shard = genetic stabilizer");
 
 		// 9. incubator: absorbs laid eggs, hatches them (faster when heated), tags + rolls genomes, consumes modifier/fuel/tags
 		BlockPos ip = surface.up(3);
@@ -257,23 +288,33 @@ public final class ChelonicultureCommand {
 		check.accept(inc != null, "incubator block entity exists");
 		if (inc != null) {
 			inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 2));
-			inc.setStack(IncubatorBlockEntity.SLOT_MODIFIER, new net.minecraft.item.ItemStack(ModItems.MUTATION_CATALYST, 1));
+			inc.setStack(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.MUTATION_CATALYST));
 			inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 1));
 			check.accept(!inc.isValid(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIRT)), "tag slot rejects dirt");
 			check.accept(inc.isValid(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHARCOAL)), "fuel slot accepts charcoal");
-			check.accept(!inc.isValid(3, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG)), "unused slots reject items");
+			check.accept(IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.GENETIC_STABILIZER)), "modifier slot accepts a stabilizer potion");
+			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(net.minecraft.potion.Potions.AWKWARD)), "modifier slot rejects other potions");
+			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_MODIFIER, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG)), "modifier slot rejects name tags");
+			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.STICK)), "fuel slot rejects sticks");
+			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "no egg clusters shown while empty");
 			Genome rm = Genetics.wild(TurtleTypes.RUBY, r), rd = Genetics.wild(TurtleTypes.RUBY, r);
 			check.accept(IncubatorBlockEntity.tryAbsorb(world, ip.add(3, -1, 2), rm, rd, 3), "eggs laid within reach are absorbed");
+			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 1, "one egg cluster shown after one clutch");
 			check.accept(!IncubatorBlockEntity.tryAbsorb(world, ip.add(30, 0, 0), rm, rd, 1), "eggs laid out of reach are not absorbed");
 			check.accept(inc.clutchCount() == 1 && inc.eggCount() == 3, "one clutch of 3 eggs inside");
 			IncubatorBlockEntity.tryAbsorb(world, ip, rm, rd, 1); IncubatorBlockEntity.tryAbsorb(world, ip, rm, rd, 1);
+			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 3, "three egg clusters shown with three clutches");
 			check.accept(!IncubatorBlockEntity.tryAbsorb(world, ip, rm, rd, 1), "incubator refuses a 4th clutch");
+			var pd = inc.propertyDelegate();
+			check.accept(pd.size() == IncubatorBlockEntity.DATA_COUNT && pd.get(2) == 3 && pd.get(4) >= 0 && pd.get(5) >= 0, "GUI data exposes the first clutch (eggs, parent types)");
+			check.accept(pd.get(2 + 4 * 3 - 4 + 0) == 1, "GUI data exposes the third clutch");
 			check.accept(inc.statusText().getString().length() > 0, "status text renders");
 			var box = new net.minecraft.util.math.Box(ip.up()).expand(4);
 			for (var old : world.getEntitiesByClass(TurtleEntity.class, box, e -> true)) old.discard();
 			int ticks = 0;
 			while (inc.clutchCount() > 0 && ticks < IncubatorBlockEntity.BASE_HATCH_TICKS + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
 			check.accept(inc.clutchCount() == 0, "all clutches hatched");
+			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "egg clusters disappear after hatching");
 			check.accept(ticks >= IncubatorBlockEntity.BASE_HATCH_TICKS / 2 - 2 && ticks <= IncubatorBlockEntity.BASE_HATCH_TICKS / 2 + 2, "fuel doubles hatch speed (took " + ticks + " ticks)");
 			var babies = world.getEntitiesByClass(TurtleEntity.class, box, e -> true);
 			check.accept(babies.size() == 5, "5 hatchlings (3+1+1 eggs), got " + babies.size());
@@ -288,6 +329,12 @@ public final class ChelonicultureCommand {
 		}
 		world.removeBlock(ip, false);
 		for (var drop : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(ip).expand(4), e -> true)) drop.discard();
+
+		// 10. regression: turtles from /cheloniculture spawn|pair must have a home near them, or vanilla's laying goal can never start
+		TurtleEntity cmdTurtle = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(surface.up(2)), TurtleTypes.SANDY, false, true);
+		check.accept(cmdTurtle != null && TurtleHooks.homePos(cmdTurtle).isWithinDistance(cmdTurtle.getPos(), 9.0), "command-spawned turtle has its home next to it (needed to lay eggs)");
+		check.accept(cmdTurtle != null && cmdTurtle.isInLove(), "pair/spawn can start turtles in love");
+		if (cmdTurtle != null) cmdTurtle.discard();
 
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);

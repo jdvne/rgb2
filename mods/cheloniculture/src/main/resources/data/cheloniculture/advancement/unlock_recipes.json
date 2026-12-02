@@ -11,10 +11,8 @@
   ],
   "rewards": {
     "recipes": [
-      "cheloniculture:genetic_stabilizer",
       "cheloniculture:genome_scanner",
       "cheloniculture:incubator",
-      "cheloniculture:mutation_catalyst",
       "cheloniculture:obsidian_from_blasting_raw_obsidian",
       "cheloniculture:obsidian_from_smelting_raw_obsidian",
       "cheloniculture:ruby_from_blasting_raw_ruby",

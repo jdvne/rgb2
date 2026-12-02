@@ -36,18 +36,19 @@ green ─┬─(6%)→ sandy ─┐
 
 ## Items ✅
 
-- **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status).
+- **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status, and what it produces when grown up; E closes it).
 - **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colours (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
 - **Raw Ruby / Ruby / Raw Obsidian** – raw drops (textures recolored from the vanilla raw-ore lumps by `tools/gen_item_textures.py`) from productive turtles; smelting or blasting turns them into the real thing. (Copper turtles drop vanilla raw copper.) Ruby is the pack name's namesake.
-- **Incubator** – a hopper-style machine. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches and hatches each after 2:00 (1:00 while fuel burns). Slots: **name tags** (each hatchling gets auto-tagged, and named if the tag was renamed), **mutation modifier** (one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Breaking it returns plain turtle eggs. The Genome Scanner on the block shows clutch count and time left.
-- **Mutation Catalyst** (x2.5 mutation/cross/trait-gain chances) and **Genetic Stabilizer** (x0.2) – the modifier slot items. Vials from a glass bottle.
-- **Recipes** – tagging pliers (iron, copper, red dye), genome scanner (iron, glass pane, copper, redstone), incubator (glass, scutes, hay bale, iron, furnace), catalyst (fermented spider eye, glowstone dust, raw copper, bottle), stabilizer (amethyst shard, quartz, bone meal, bottle), plus smelting/blasting for raw ruby and raw obsidian. All unlock on first join.
+- **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 (1:00 while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tags** (each hatchling gets auto-tagged, and named if the tag was renamed), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Breaking it returns plain turtle eggs.
+- **Mutation Catalyst** (x2.5 mutation/cross/trait-gain chances) and **Genetic Stabilizer** (x0.2) – potions brewed in a brewing stand: Awkward Potion + Fermented Spider Eye, and Awkward Potion + Amethyst Shard.
+- **Recipes** – tagging pliers (iron, copper, red dye), genome scanner (iron, glass pane, copper, redstone), incubator (glass, scutes, hay bale, iron, furnace), plus smelting/blasting for raw ruby and raw obsidian. All unlock on first join.
 - **Creative tab** – everything above lives in its own *Cheloniculture* tab.
 
 ## Roadmap
 
 - 🔜 More recipe/progression hooks: ruby uses, trading.
-- 🔜 Incubator v2: insert turtles/eggs by hand, more modifier types (fertility, growth), a status readout, redstone output, bigger multiblock.
+- 🔜 **Recipe/genetics browser (EMI)**: pages for turtle genomes and an explorable breeding tree (see below).
+- 🔜 Incubator v2: insert turtles/eggs by hand, more modifier types (fertility, growth), redstone output, bigger multiblock.
 - 🔜 **Turtle in a jar** item form (store a turtle with its genome, release later) to cut entity lag.
 - 🔜 Tag visuals (collar/particle).
 - 🔜 More types: rideable, inventory (chest turtle), giant, fighter (needs `strength` gene use + attack goals), farming/productive types for other resources.

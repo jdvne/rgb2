@@ -159,6 +159,17 @@ public final class TurtleHooks {
 
 	// ---- growth & the sea ----------------------------------------------------------------------------------------
 
+	/** The extra resource a type drops when it grows up, or null for non-productive types. */
+	@Nullable
+	public static Item dropItem(TurtleType type) {
+		if (type.drop() == null) return null;
+		Item item = Registries.ITEM.get(type.drop());
+		return item == net.minecraft.item.Items.AIR ? null : item;
+	}
+
+	/** How many of {@link #dropItem} a turtle with this genome drops (scales with the yield gene). */
+	public static int dropCount(Genome g) { return Math.max(1, Math.round(g.level(Gene.YIELD) / 3f)); }
+
 	/** Productive types drop extra resources when they grow up, on top of the vanilla scute. */
 	public static void onGrowUp(TurtleEntity turtle) {
 		// Vanilla fires onGrowUp when crossing the baby/adult line in EITHER direction (e.g. /data merge Age:-100); only reward growing up.
@@ -166,11 +177,8 @@ public final class TurtleHooks {
 		if (!(turtle.getWorld() instanceof ServerWorld world) || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
 		Genome g = genomeOf(turtle);
 		if (g == null) return;
-		TurtleType type = g.turtleType();
-		if (type.drop() == null) return;
-		Item item = Registries.ITEM.get(type.drop());
-		int count = Math.max(1, Math.round(g.level(Gene.YIELD) / 3f));
-		if (item != net.minecraft.item.Items.AIR) turtle.dropStack(world, new ItemStack(item, count));
+		Item item = dropItem(g.turtleType());
+		if (item != null) turtle.dropStack(world, new ItemStack(item, dropCount(g)));
 	}
 
 	/** Untagged bred adults eventually swim off into the sea (despawn), so scute farms don't fill up. */

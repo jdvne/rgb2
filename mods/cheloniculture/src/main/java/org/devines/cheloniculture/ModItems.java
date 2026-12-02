@@ -20,8 +20,6 @@ public final class ModItems {
 	public static final Item RUBY = register("ruby", Item::new, new Item.Settings());
 	public static final Item RAW_OBSIDIAN = register("raw_obsidian", Item::new, new Item.Settings());
 	public static final Item GENOME_SCANNER = register("genome_scanner", GenomeScannerItem::new, new Item.Settings().maxCount(1));
-	public static final Item MUTATION_CATALYST = register("mutation_catalyst", Item::new, new Item.Settings().maxCount(16));
-	public static final Item GENETIC_STABILIZER = register("genetic_stabilizer", Item::new, new Item.Settings().maxCount(16));
 	public static final Item TAGGING_PLIERS = register("tagging_pliers", TaggingPliersItem::new, new Item.Settings().maxCount(1));
 
 	private static Item register(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
@@ -38,8 +36,8 @@ public final class ModItems {
 				entries.add(GENOME_SCANNER);
 				entries.add(TAGGING_PLIERS);
 				entries.add(ModBlocks.INCUBATOR_ITEM);
-				entries.add(MUTATION_CATALYST);
-				entries.add(GENETIC_STABILIZER);
+				entries.add(ModPotions.stack(ModPotions.MUTATION_CATALYST));
+				entries.add(ModPotions.stack(ModPotions.GENETIC_STABILIZER));
 				entries.add(RAW_RUBY);
 				entries.add(RUBY);
 				entries.add(RAW_OBSIDIAN);

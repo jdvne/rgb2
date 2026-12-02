@@ -4,7 +4,7 @@
     {
       "id": "kit",
       "text": "Grab the test kit (press ')",
-      "hint": "Scanner, pliers, incubator, vials, name tags, coal, seagrass",
+      "hint": "Scanner, pliers, incubator, catalyst + stabilizer potions, name tags, coal, seagrass",
       "auto": {
         "inventory_has": "cheloniculture:genome_scanner"
       },
@@ -13,10 +13,10 @@
         "give @s cheloniculture:tagging_pliers",
         "give @s minecraft:name_tag 16",
         "give @s cheloniculture:incubator",
-        "give @s cheloniculture:mutation_catalyst 4",
-        "give @s cheloniculture:genetic_stabilizer 4",
         "give @s minecraft:coal 16",
-        "give @s minecraft:seagrass 16"
+        "give @s minecraft:seagrass 16",
+        "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:mutation_catalyst\"}] 2",
+        "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:genetic_stabilizer\"}] 2"
       ]
     },
     {
@@ -102,8 +102,8 @@
       }
     },
     {
-      "id": "scan_ui",
-      "text": "Scanner screen is readable: bars, cap marker, 5 slots, title color"
+      "id": "scan_ui2",
+      "text": "Scanner screen: bars/slots readable, 'Produces when grown up' shows the drop, and E closes it"
     },
     {
       "id": "no_nametag",

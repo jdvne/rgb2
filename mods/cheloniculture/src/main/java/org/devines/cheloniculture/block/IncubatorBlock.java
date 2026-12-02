@@ -1,6 +1,7 @@
 package org.devines.cheloniculture.block;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
@@ -10,6 +11,8 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
@@ -20,7 +23,16 @@ import org.devines.cheloniculture.ModBlocks;
 public class IncubatorBlock extends BlockWithEntity {
 	public static final MapCodec<IncubatorBlock> CODEC = createCodec(IncubatorBlock::new);
 
-	public IncubatorBlock(Settings settings) { super(settings); }
+	/** Number of clutches inside (0-3); selects how many egg clusters the model shows. */
+	public static final IntProperty EGGS = IntProperty.of("eggs", 0, 3);
+
+	public IncubatorBlock(Settings settings) {
+		super(settings);
+		setDefaultState(getStateManager().getDefaultState().with(EGGS, 0));
+	}
+
+	@Override
+	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(EGGS); }
 
 	@Override
 	protected MapCodec<IncubatorBlock> getCodec() { return CODEC; }

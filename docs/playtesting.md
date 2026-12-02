@@ -49,4 +49,5 @@ When you add a mechanic, add checklist items for it in the same change.
 
 - `/cheloniculture lay <type> [eggs]`: pretend a turtle just laid here (an incubator within 4 blocks absorbs it)
 - `/cheloniculture incubate <ticks>`: fast-forward the nearest incubator
+- `/cheloniculture pair <a> [b]`: two adult turtles already in love (stand on a sand beach by water; they mate and the mother lays nearby)
 - `/cheloniculture spawn <type> [baby]`, `info`, `simulate <a> <b> <n>`, `selftest`

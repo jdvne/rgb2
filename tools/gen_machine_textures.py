@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the incubator block textures and the Mutation Catalyst / Genetic Stabilizer bottle icons (stdlib only).
+"""Generate the incubator block textures (stdlib only). The catalyst/stabilizer are brewed potions and need no textures.
 
     python3 tools/gen_machine_textures.py [--sheet out.png]    # sheet needs ImageMagick
 """
@@ -43,35 +43,12 @@ def glass(x, y):
     if (x - y) in (-1, 0) and 6 <= x <= 9 and False: return c(0xFFFFFF)
     return T
 
-# ---- bottles ---------------------------------------------------------------------------------------------------------
-def bottle(liquid_top, liquid, liquid_dark, spark):
-    GLASS, GLASS_IN, CORK, CORK_D = c(0xD6E8EE), c(0xA9C3CA), c(0xC9A06A), c(0x9A7544)
-    def f(x, y):
-        if y in (1, 2) and x in (7, 8): return CORK if y == 1 else CORK_D
-        if y in (3, 4):
-            if x in (6, 9): return GLASS
-            if x in (7, 8): return GLASS_IN
-            return T
-        if 5 <= y <= 14:
-            lo, hi = (5, 10) if y in (5, 14) else (4, 11)
-            if not (lo <= x <= hi): return T
-            if x in (lo, hi) or y in (5, 14): return GLASS
-            if y >= 8:                                                        # liquid
-                if y == 8: return liquid_top
-                if (x, y) in ((6, 11), (9, 10), (7, 13), (8, 9)): return spark
-                return liquid if x < 9 else liquid_dark
-            return GLASS_IN if (x, y) != (5, 6) else c(0xFFFFFF)
-        return T
-    return f
-
 def main():
     B = TEX / "block"
     write_png(B / "incubator_base.png", base); write_png(B / "incubator_top.png", top); write_png(B / "incubator_glass.png", glass)
-    write_png(TEX / "item/mutation_catalyst.png", bottle(c(0xFFC857), c(0xFF8A2E), c(0xD9531A), c(0xFFE9A8)))
-    write_png(TEX / "item/genetic_stabilizer.png", bottle(c(0xA8D4FF), c(0x5C93F0), c(0x3A63C2), c(0xE6F3FF)))
     print("wrote incubator block textures + catalyst/stabilizer icons")
     if "--sheet" in sys.argv:
-        files = [str(B / f"incubator_{n}.png") for n in ("base", "top", "glass")] + [str(TEX / f"item/{n}.png") for n in ("mutation_catalyst", "genetic_stabilizer")]
+        files = [str(B / f"incubator_{n}.png") for n in ("base", "top", "glass")]
         subprocess.run(["magick", "-background", "#555", "-filter", "point", *files, "+append", "-resize", "800%", sys.argv[sys.argv.index("--sheet") + 1]], check=True)
 
 if __name__ == "__main__":

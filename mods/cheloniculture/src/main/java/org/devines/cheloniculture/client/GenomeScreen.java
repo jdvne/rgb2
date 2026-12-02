@@ -3,6 +3,9 @@ package org.devines.cheloniculture.client;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.genetics.Gene;
@@ -14,7 +17,7 @@ import java.util.List;
 
 /** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. */
 public class GenomeScreen extends Screen {
-	private static final int W = 230, H = 222;
+	private static final int W = 230, H = 262;
 	private final TurtleEntity turtle;
 
 	public GenomeScreen(TurtleEntity turtle) {
@@ -25,6 +28,13 @@ public class GenomeScreen extends Screen {
 
 	@Override
 	public boolean shouldPause() { return false; }
+
+	/** The inventory key (E) closes the sheet, like any other GUI. */
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (client != null && client.options.inventoryKey.matchesKey(keyCode, scanCode)) { close(); return true; }
+		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -80,5 +90,21 @@ public class GenomeScreen extends Screen {
 			}
 			ry += 14;
 		}
+
+		ry += 4;
+		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.produces"), cx, ry, 0xFFFFFFFF, true);
+		ry += 13;
+		ItemStack scute = new ItemStack(Items.TURTLE_SCUTE, 1);
+		Item dropItem = TurtleHooks.dropItem(type);
+		drawProduct(ctx, scute, cx, ry);
+		if (dropItem != null) drawProduct(ctx, new ItemStack(dropItem, TurtleHooks.dropCount(g)), cx + 112, ry);
+		else ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.no_extra"), cx + 112, ry + 5, 0xFF8A948E, false);
+	}
+
+	/** An item icon with its count and name, for the "Produces" row. */
+	private void drawProduct(DrawContext ctx, ItemStack stack, int px, int py) {
+		ctx.drawItem(stack, px, py);
+		ctx.drawStackOverlay(textRenderer, stack, px, py);
+		ctx.drawText(textRenderer, textRenderer.trimToWidth(stack.getName().getString(), 88), px + 20, py + 5, 0xFFD0D8D2, false);
 	}
 }
