@@ -38,7 +38,7 @@ green ─┬─(6%)→ sandy ─┐
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status).
 - **Tag Gun** – reusable, never runs out. Right-click a turtle to tag it; sneak + right-click removes the tag. A vanilla **name tag** also counts as tagged.
-- **Raw Ruby / Ruby / Raw Obsidian** – raw drops from productive turtles; smelting or blasting turns them into the real thing. (Copper turtles drop vanilla raw copper.) Ruby is the pack name's namesake.
+- **Raw Ruby / Ruby / Raw Obsidian** – raw drops (textures recolored from the vanilla raw-ore lumps by `tools/gen_item_textures.py`) from productive turtles; smelting or blasting turns them into the real thing. (Copper turtles drop vanilla raw copper.) Ruby is the pack name's namesake.
 - **Creative tab** – everything above lives in its own *Cheloniculture* tab.
 
 ## Roadmap
