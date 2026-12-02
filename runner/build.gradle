@@ -11,6 +11,8 @@ loom {
 	runs {
 		client {
 			if (project.hasProperty('username')) programArgs "--username", project.property('username')
+			// -Pworld=NAME jumps straight into that singleplayer world (runner/run/saves/NAME)
+			if (project.hasProperty('world')) programArgs "--quickPlaySingleplayer", project.property('world')
 		}
 		server {
 			runDir "run-server"

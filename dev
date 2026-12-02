@@ -16,7 +16,14 @@ prep_server() {
 
 case "${1:-help}" in
 	client)  # ./dev client [username]   dev client (offline). Run twice with different names to test multiplayer locally.
-		"${G[@]}" :runner:runClient ${2:+-Pusername="$2"} ;;
+		# Auto-joins the "dev" world if runner/run/saves/dev exists (create it once with ./dev make-world).
+		w=(); [ -d runner/run/saves/dev ] && w=(-Pworld=dev)
+		"${G[@]}" :runner:runClient ${w[@]+"${w[@]}"} ${2:+-Pusername="$2"} ;;
+	make-world) # create the "dev" singleplayer world from the dev server's world (never overwrites; delete runner/run/saves/dev yourself to redo)
+		[ -d runner/run/saves/dev ] && { echo "runner/run/saves/dev already exists; delete it yourself to recreate."; exit 1; }
+		[ -d "$RUN/world" ] || { echo "Run ./dev smoke once first to generate a world"; exit 1; }
+		mkdir -p runner/run/saves && cp -R "$RUN/world" runner/run/saves/dev && rm -f runner/run/saves/dev/session.lock
+		echo "Dev world ready: ./dev client now auto-joins it." ;;
 	server)  # dev server on localhost:25565 (offline mode so dev clients can join)
 		prep_server; "${G[@]}" :runner:runServer ;;
 	smoke)   # headless boot + self-test: start server, run /cheloniculture selftest, stop. Fails on exceptions or failed checks.
