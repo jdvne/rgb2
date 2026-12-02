@@ -3,6 +3,9 @@
 	"item.cheloniculture.raw_ruby": "Raw Ruby",
 	"item.cheloniculture.ruby": "Ruby",
 	"item.cheloniculture.raw_obsidian": "Raw Obsidian",
+	"block.cheloniculture.incubator": "Incubator",
+	"item.cheloniculture.mutation_catalyst": "Mutation Catalyst",
+	"item.cheloniculture.genetic_stabilizer": "Genetic Stabilizer",
 	"item.cheloniculture.genome_scanner": "Genome Scanner",
 	"item.cheloniculture.tagging_pliers": "Tagging Pliers",
 
@@ -11,6 +14,9 @@
 	"message.cheloniculture.need_name_tag": "The tagging pliers need a name tag in your inventory.",
 	"message.cheloniculture.untagged": "Tag removed. This turtle may swim away.",
 	"message.cheloniculture.not_tagged": "This turtle has no tag.",
+	"message.cheloniculture.incubator_empty": "Incubator: empty. Turtles that lay nearby will use it.",
+	"message.cheloniculture.incubator_status": "Incubator: %s clutch(es), %s eggs, next hatch in %s",
+	"message.cheloniculture.incubator_heated": " (heated)",
 	"message.cheloniculture.already_tagged": "This turtle is already tagged.",
 
 	"screen.cheloniculture.genome": "Turtle Genetics",

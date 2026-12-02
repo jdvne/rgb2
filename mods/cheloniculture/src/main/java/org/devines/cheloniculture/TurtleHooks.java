@@ -21,6 +21,7 @@ import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
+import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.mixin.TurtleEntityAccessor;
 import org.jetbrains.annotations.Nullable;
 
@@ -114,14 +115,27 @@ public final class TurtleHooks {
 	public static void onEggLaid(ServerWorld world, TurtleEntity mother, BlockPos eggPos) {
 		Clutch.Parents p = mother.getAttached(ModAttachments.PENDING_PARENTS);
 		Genome self = ensureGenome(mother);
-		recordClutch(world, eggPos, p != null ? p.mother() : self, p != null ? p.father() : self);
+		Genome momG = p != null ? p.mother() : self, dadG = p != null ? p.father() : self;
 		mother.removeAttached(ModAttachments.PENDING_PARENTS);
+		int eggs = Math.max(1, Math.min(4, 1 + (int) Math.floor(self.level(Gene.FERTILITY) / 3.0 + world.getRandom().nextDouble())));
 
-		BlockState state = world.getBlockState(eggPos);
-		if (state.isOf(Blocks.TURTLE_EGG)) {
-			int eggs = 1 + (int) Math.floor(self.level(Gene.FERTILITY) / 3.0 + world.getRandom().nextDouble());
-			world.setBlockState(eggPos, state.with(TurtleEggBlock.EGGS, Math.max(1, Math.min(4, eggs))));
+		// An incubator within reach takes the whole clutch (and hatches it with bonuses); otherwise it's a normal egg block.
+		if (IncubatorBlockEntity.tryAbsorb(world, eggPos, momG, dadG, eggs)) {
+			world.removeBlock(eggPos, false);
+			return;
 		}
+		recordClutch(world, eggPos, momG, dadG);
+		BlockState state = world.getBlockState(eggPos);
+		if (state.isOf(Blocks.TURTLE_EGG)) world.setBlockState(eggPos, state.with(TurtleEggBlock.EGGS, eggs));
+	}
+
+	/** Clip an ear tag onto a turtle: records the flipper, applies the name tag's custom name (if renamed), keeps the turtle around. */
+	public static void applyTag(TurtleEntity turtle, String side, ItemStack nameTag) {
+		ensureGenome(turtle);
+		turtle.setAttached(ModAttachments.TAG_SIDE, side);
+		net.minecraft.text.Text name = nameTag.get(net.minecraft.component.DataComponentTypes.CUSTOM_NAME);
+		if (name != null) turtle.setCustomName(name);
+		turtle.setPersistent();
 	}
 
 	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father) {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["GGG", "SHS", "IFI"],
+  "key": {
+    "G": "minecraft:glass",
+    "S": "minecraft:turtle_scute",
+    "H": "minecraft:hay_block",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:furnace"
+  },
+  "result": { "id": "cheloniculture:incubator", "count": 1 }
+}

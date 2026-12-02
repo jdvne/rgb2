@@ -15,6 +15,15 @@ public class GenomeScannerItem extends Item {
 	public GenomeScannerItem(Settings settings) { super(settings); }
 
 	@Override
+	public ActionResult useOnBlock(net.minecraft.item.ItemUsageContext context) {
+		if (context.getWorld().getBlockEntity(context.getBlockPos()) instanceof org.devines.cheloniculture.block.IncubatorBlockEntity be) {
+			if (!context.getWorld().isClient && context.getPlayer() != null) context.getPlayer().sendMessage(be.statusText(), true);
+			return ActionResult.SUCCESS;
+		}
+		return ActionResult.PASS;
+	}
+
+	@Override
 	public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
 		if (!(entity instanceof TurtleEntity turtle)) return ActionResult.PASS;
 		if (user.getWorld().isClient) {

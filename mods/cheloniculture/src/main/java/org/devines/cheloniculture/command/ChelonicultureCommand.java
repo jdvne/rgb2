@@ -20,6 +20,9 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import org.devines.cheloniculture.Cheloniculture;
 import org.devines.cheloniculture.ModAttachments;
+import org.devines.cheloniculture.ModBlocks;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Genetics;
@@ -207,6 +210,52 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleHooks.sideFor(0, -1, 0).equals("right"), "yaw 0: viewer to the west is on the turtle's right");
 		check.accept(TurtleHooks.sideFor(90, 0, 1).equals("left"), "yaw 90: viewer to the south is on the turtle's left");
 		check.accept(TurtleHooks.sideFor(180, 1, 0).equals("right"), "yaw 180: viewer to the east is on the turtle's right");
+
+		// 8. recipes all parsed and registered
+		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "mutation_catalyst", "genetic_stabilizer",
+			"ruby_from_smelting_raw_ruby", "ruby_from_blasting_raw_ruby", "obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
+			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, rid));
+			check.accept(c.getSource().getServer().getRecipeManager().get(key).isPresent(), "recipe " + rid + " loaded");
+		}
+
+		// 9. incubator: absorbs laid eggs, hatches them (faster when heated), tags + rolls genomes, consumes modifier/fuel/tags
+		BlockPos ip = surface.up(3);
+		world.setBlockState(ip, ModBlocks.INCUBATOR.getDefaultState());
+		var inc = world.getBlockEntity(ip) instanceof IncubatorBlockEntity be ? be : null;
+		check.accept(inc != null, "incubator block entity exists");
+		if (inc != null) {
+			inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 2));
+			inc.setStack(IncubatorBlockEntity.SLOT_MODIFIER, new net.minecraft.item.ItemStack(ModItems.MUTATION_CATALYST, 1));
+			inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 1));
+			check.accept(!inc.isValid(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIRT)), "tag slot rejects dirt");
+			check.accept(inc.isValid(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHARCOAL)), "fuel slot accepts charcoal");
+			check.accept(!inc.isValid(3, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG)), "unused slots reject items");
+			Genome rm = Genetics.wild(TurtleTypes.RUBY, r), rd = Genetics.wild(TurtleTypes.RUBY, r);
+			check.accept(IncubatorBlockEntity.tryAbsorb(world, ip.add(3, -1, 2), rm, rd, 3), "eggs laid within reach are absorbed");
+			check.accept(!IncubatorBlockEntity.tryAbsorb(world, ip.add(30, 0, 0), rm, rd, 1), "eggs laid out of reach are not absorbed");
+			check.accept(inc.clutchCount() == 1 && inc.eggCount() == 3, "one clutch of 3 eggs inside");
+			IncubatorBlockEntity.tryAbsorb(world, ip, rm, rd, 1); IncubatorBlockEntity.tryAbsorb(world, ip, rm, rd, 1);
+			check.accept(!IncubatorBlockEntity.tryAbsorb(world, ip, rm, rd, 1), "incubator refuses a 4th clutch");
+			check.accept(inc.statusText().getString().length() > 0, "status text renders");
+			var box = new net.minecraft.util.math.Box(ip.up()).expand(4);
+			for (var old : world.getEntitiesByClass(TurtleEntity.class, box, e -> true)) old.discard();
+			int ticks = 0;
+			while (inc.clutchCount() > 0 && ticks < IncubatorBlockEntity.BASE_HATCH_TICKS + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
+			check.accept(inc.clutchCount() == 0, "all clutches hatched");
+			check.accept(ticks >= IncubatorBlockEntity.BASE_HATCH_TICKS / 2 - 2 && ticks <= IncubatorBlockEntity.BASE_HATCH_TICKS / 2 + 2, "fuel doubles hatch speed (took " + ticks + " ticks)");
+			var babies = world.getEntitiesByClass(TurtleEntity.class, box, e -> true);
+			check.accept(babies.size() == 5, "5 hatchlings (3+1+1 eggs), got " + babies.size());
+			check.accept(babies.stream().allMatch(b -> { Genome bg2 = TurtleHooks.genomeOf(b); return bg2 != null && bg2.bred() && b.isBaby(); }), "hatchlings are bred babies with genomes");
+			check.accept(babies.stream().filter(TurtleHooks::isTagged).count() == 2, "exactly 2 hatchlings tagged (2 name tags loaded)");
+			check.accept(babies.stream().filter(b -> TurtleHooks.isTagged(b)).allMatch(b -> List.of("left", "right").contains(TurtleHooks.tagSide(b))), "tagged hatchlings have a flipper side");
+			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_TAGS).isEmpty(), "name tags consumed");
+			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_FUEL).isEmpty(), "fuel consumed");
+			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_MODIFIER).isEmpty(), "catalyst consumed by the first hatching clutch");
+			babies.forEach(net.minecraft.entity.Entity::discard);
+			inc.clear();
+		}
+		world.removeBlock(ip, false);
+		for (var drop : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(ip).expand(4), e -> true)) drop.discard();
 
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);

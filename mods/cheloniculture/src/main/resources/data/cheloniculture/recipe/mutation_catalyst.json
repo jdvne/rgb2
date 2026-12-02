@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:fermented_spider_eye", "minecraft:glowstone_dust", "minecraft:raw_copper", "minecraft:glass_bottle"],
+  "result": { "id": "cheloniculture:mutation_catalyst", "count": 2 }
+}

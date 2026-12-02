@@ -1,6 +1,5 @@
 package org.devines.cheloniculture.item;
 
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -44,12 +43,8 @@ public class TaggingPliersItem extends Item {
 				user.sendMessage(Text.translatable("message.cheloniculture.need_name_tag"), true);
 				return ActionResult.FAIL;
 			}
-			TurtleHooks.ensureGenome(turtle);
 			String side = TurtleHooks.sideFor(turtle.getYaw(), user.getX() - turtle.getX(), user.getZ() - turtle.getZ());
-			turtle.setAttached(ModAttachments.TAG_SIDE, side);
-			Text name = nameTag.get(DataComponentTypes.CUSTOM_NAME);
-			if (name != null) turtle.setCustomName(name); // a renamed name tag also names the turtle
-			turtle.setPersistent();
+			TurtleHooks.applyTag(turtle, side, nameTag); // a renamed name tag also names the turtle
 			nameTag.decrementUnlessCreative(1, user);
 			user.sendMessage(Text.translatable("message.cheloniculture.tagged." + side), true);
 		}
