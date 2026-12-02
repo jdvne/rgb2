@@ -1,0 +1,27 @@
+import groovy.json.JsonSlurper
+
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+// ---- Pack resolution: which local mods/synergies are enabled for the selected pack (-Ppack=name, default "default") ----
+def packName = (findProperty('pack') ?: 'default') as String
+def packFile = file("packs/${packName}.json")
+if (!packFile.exists()) throw new GradleException("No pack manifest at ${packFile}")
+def manifest = new JsonSlurper().parse(packFile)
+
+def localDirs = { String group -> (file(group).listFiles() ?: []).findAll { it.isDirectory() && new File(it, 'build.gradle').exists() }*.name.sort() }
+def localMods = localDirs('mods')
+def localSynergies = localDirs('synergies')
+
+def enabledMods = ['packcore'] + localMods.findAll { it != 'packcore' && manifest.mods?."${it}" == true }
+def enabledSynergies = localSynergies.findAll { syn ->
+	// A synergy is on when every local mod it depends on is on (read from its fabric.mod.json).
+	def fmj = new JsonSlurper().parse(file("synergies/${syn}/src/main/resources/fabric.mod.json"))
+	def needed = (fmj.depends?.keySet() ?: []).findAll { localMods.contains(it) }
+	manifest.synergies?."${syn}" != false && enabledMods.containsAll(needed)
+}
+
+ext.packName = packName
+ext.packManifest = manifest
+ext.enabledProjects = (enabledMods + enabledSynergies).unique()

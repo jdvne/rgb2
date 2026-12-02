@@ -1,0 +1,31 @@
+// The "runner" project runs a real client/server containing every enabled mod+synergy of the selected pack.
+apply from: "${rootProject.projectDir}/gradle/fabric-mod.gradle"
+
+rootProject.enabledProjects.each { evaluationDependsOn(":${it}") }
+
+dependencies {
+	rootProject.enabledProjects.each { implementation project(path: ":${it}", configuration: 'namedElements') }
+}
+
+loom {
+	runs {
+		client {
+			if (project.hasProperty('username')) programArgs "--username", project.property('username')
+		}
+		server {
+			runDir "run-server"
+		}
+	}
+}
+
+// Collect the built (remapped) jars of the enabled mods into build/pack/mods for install/mrpack.
+tasks.register('stagePack', Sync) {
+	group = 'pack'
+	description = 'Builds enabled mods and stages their jars in runner/build/pack/mods'
+	into layout.buildDirectory.dir('pack/mods')
+	rootProject.enabledProjects.each { p ->
+		dependsOn ":${p}:remapJar"
+		from(project(":${p}").tasks.named('remapJar').flatMap { it.archiveFile })
+	}
+	doLast { logger.lifecycle("Pack '${rootProject.packName}' staged: ${rootProject.enabledProjects.join(', ')}") }
+}

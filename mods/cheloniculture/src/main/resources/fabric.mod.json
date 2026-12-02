@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "cheloniculture",
+	"version": "${version}",
+	"name": "Cheloniculture",
+	"description": "The art and science of turtle farming.",
+	"authors": ["Josh"],
+	"license": "MIT",
+	"icon": "assets/cheloniculture/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["org.devines.cheloniculture.Cheloniculture"],
+		"client": ["org.devines.cheloniculture.client.ChelonicultureClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*"
+	}
+}

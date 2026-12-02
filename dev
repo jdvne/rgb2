@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# One entry point for everything. `./dev help` for the list.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PACK="${PACK:-default}"
+G=(./gradlew -Ppack="$PACK" --console=plain -q)
+RUN=runner/run-server
+
+stage() { "${G[@]}" :runner:stagePack; }
+
+prep_server() {
+	mkdir -p "$RUN"
+	echo "eula=true" > "$RUN/eula.txt"
+	[ -f "$RUN/server.properties" ] || printf 'online-mode=false\nenforce-secure-profile=false\nmotd=Dev server\n' > "$RUN/server.properties"
+}
+
+case "${1:-help}" in
+	client)  # ./dev client [username]   dev client (offline). Run twice with different names to test multiplayer locally.
+		"${G[@]}" :runner:runClient ${2:+-Pusername="$2"} ;;
+	server)  # dev server on localhost:25565 (offline mode so dev clients can join)
+		prep_server; "${G[@]}" :runner:runServer ;;
+	smoke)   # headless boot test: start server, wait for "Done", stop, fail on errors. Great for agents/CI.
+		prep_server; log=$RUN/smoke.log; : > "$log"
+		( while ! grep -q 'Done (' "$log" 2>/dev/null; do
+			grep -qE 'Exception|Crash report|FATAL' "$log" && break; sleep 1; done; echo stop ) \
+			| "${G[@]}" :runner:runServer 2>&1 | tee "$log" >/dev/null || true
+		if grep -q 'Done (' "$log" && ! grep -qE 'Exception|Crash report|FATAL|\[ERROR\]' "$log"; then
+			echo "SMOKE OK"; grep -iE 'loaded|ready' "$log" | head
+		else echo "SMOKE FAILED -- see $log"; grep -E 'Exception|ERROR|FATAL' "$log" | head -20; exit 1; fi ;;
+	stage)   stage ;;
+	instance) python3 tools/pack.py instance ;;
+	install) # build + copy into the dedicated Prism dev instance (real launcher, Essential available)
+		stage; python3 tools/pack.py install ;;
+	play)    # install, then launch that Prism instance
+		stage; python3 tools/pack.py install
+		open -a "Prism Launcher" --args --launch "$(python3 tools/pack.py name)" ;;
+	pack)    # build dist/<Name>.mrpack for friends
+		stage; python3 tools/pack.py mrpack ;;
+	lock)    shift; python3 tools/pack.py lock "$@" ;;
+	new-mod) shift; python3 tools/scaffold.py mod "$@" ;;
+	new-synergy) shift; python3 tools/scaffold.py synergy "$@" ;;
+	build)   "${G[@]}" build ;;
+	logs)    tail -n "${2:-80}" runner/run/logs/latest.log 2>/dev/null || tail -n "${2:-80}" $RUN/logs/latest.log ;;
+	help|*)  sed -n '2p' "$0"; grep -E '^\s+[a-z-]+\)' "$0" | sed -E 's/^\s+//' ;;
+esac

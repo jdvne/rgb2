@@ -1,0 +1,8 @@
+// Applied by mods/* and synergies/*: shared setup + every mod can see packcore.
+apply from: "${rootProject.projectDir}/gradle/fabric-mod.gradle"
+
+if (project.name != 'packcore') {
+	dependencies {
+		implementation project(path: ':packcore', configuration: 'namedElements')
+	}
+}

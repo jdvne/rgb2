@@ -1,0 +1,59 @@
+# Friendpack
+
+Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
+
+---
+
+## 🐢 Friends: install & play (5 minutes, no coding)
+
+1. Install [Prism Launcher](https://prismlauncher.org/) (you already have it) and sign in with your Minecraft account.
+2. Download the latest **`Friendpack.mrpack`** from the [Releases page](../../releases/latest) (don't unzip it).
+3. In Prism: **Add Instance → Import** → drop in the `.mrpack` file (or paste its download link) → **OK**.
+4. Launch the new **Friendpack** instance. First launch downloads everything.
+5. **Join the host:** when the host says they're live, press **Esc → Invite/Friends** (provided by the [Essential](https://essential.gg) mod), accept the invite, and you're in. No port forwarding, no server addresses.
+
+**Updating:** when we announce a new release, download the new `.mrpack` and import it again as a new instance (or re-import over the old one if Prism offers). Everyone must be on the **same version** to play together; the version is in the file name on the Releases page and shown in the mod list.
+
+**Something broke?** Prism → right-click instance → **Logs/Folder**, and send the `latest.log` to Josh.
+
+---
+
+## 🎮 Host: running a game with friends
+
+- **Quick (Essential):** launch Friendpack, open or create a world, press Esc → invite friends. Everyone needs the same pack version.
+- **Dedicated server (optional):** `./dev server` runs the pack on `localhost:25565` in offline mode (dev only, not for exposing to the internet).
+
+---
+
+## 🛠 Developers (Josh + agents)
+
+Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes through `./dev`:
+
+| Command | What it does |
+|---|---|
+| `./dev client [name]` | Dev client with all enabled mods (offline account). Run again with a different `name` for a 2nd player. |
+| `./dev server` | Dev server on `localhost:25565`; join from dev clients via Multiplayer → `localhost`. |
+| `./dev smoke` | **Headless boot test.** Starts the server, waits for "Done", stops it, fails on any exception. Fast loop for agents/CI. |
+| `./dev play` | Builds, installs into the Prism instance *Friendpack (dev)*, and launches it. Use this to test with real accounts + Essential. |
+| `./dev install` | Same as `play` without launching. |
+| `./dev pack` | Builds `dist/Friendpack.mrpack` (what friends import). |
+| `./dev new-mod <id> "Name"` | Scaffolds `mods/<id>` and enables it in `packs/default.json`. |
+| `./dev new-synergy <modA> <modB>` | Scaffolds a glue module that only exists when both mods are in the pack. |
+| `./dev lock [--update]` | Pins third-party mods (Modrinth) in `packs/<pack>.lock.json`. |
+| `./dev logs` | Tail the latest dev log. |
+
+### Mods, synergies, enable/disable
+
+- **Mod** = `mods/<id>/` (folder name = mod id). Depends on `packcore`.
+- **Enable/disable (hard):** `packs/default.json` → `"mods": { "cheloniculture": true }`. Disabled mods aren't compiled into the dev runner or shipped in the `.mrpack`. Use `PACK=other ./dev client` with another `packs/other.json` for alternate packs.
+- **Enable/disable (soft, in-game config):** add the id to `config/packcore.json` → `"disabled": [...]`; mods check `PackCore.isEnabled(id)` at startup.
+- **Synergies:** `synergies/syn_<a>_<b>/` is a normal Fabric mod that `depends` on both mods. It's auto-included exactly when both are enabled, so cross-mod code (shared recipes, mixed mechanics) never loads without its partners. For a one-liner inside a single mod use `PackCore.ifEnabled("other_mod", () -> ...)`.
+- **Third-party mods:** `packs/default.json` → `"external": { "modrinth-slug": true }`. Versions get pinned in the lock file so everyone gets identical builds.
+
+### Releasing
+
+Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.2.0 && git push --tags`. GitHub Actions builds and attaches `Friendpack.mrpack` to a Release.
+
+### Notes
+- The dev client is offline, so Essential/online play only works via `./dev play`.
+- Loom is pinned to 1.17.x because newer Loom needs Java 25.

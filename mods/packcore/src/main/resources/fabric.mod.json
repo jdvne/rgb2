@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "packcore",
+	"version": "${version}",
+	"name": "Pack Core",
+	"description": "Shared library for the friend-group mod pack: soft enable/disable and synergy helpers.",
+	"authors": ["Josh"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": { "main": ["org.devines.packcore.PackCore"] },
+	"depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21" }
+}

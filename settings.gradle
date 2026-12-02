@@ -1,0 +1,19 @@
+pluginManagement {
+	repositories {
+		maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'friendpack'
+
+// Every directory in mods/ and synergies/ is a Gradle project named after its folder (= its mod id).
+['mods', 'synergies'].each { group ->
+	def dir = new File(rootDir, group)
+	(dir.listFiles() ?: []).findAll { it.isDirectory() && new File(it, 'build.gradle').exists() }.each {
+		include it.name
+		project(":${it.name}").projectDir = it
+	}
+}
+include 'runner'

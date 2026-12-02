@@ -1,0 +1,14 @@
+{
+  "name": "Friendpack",
+  "summary": "Our friend group's mod pack",
+  "minecraft": "1.21.4",
+  "loader": "fabric",
+  "loaderVersion": "0.19.5",
+  "mods": {
+    "cheloniculture": true
+  },
+  "external": {
+    "fabric-api": true,
+    "essential": true
+  }
+}
