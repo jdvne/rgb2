@@ -10,7 +10,8 @@ dependencies {
 loom {
 	runs {
 		client {
-			if (project.hasProperty('username')) programArgs "--username", project.property('username')
+			// Fixed default name so the offline player (inventory, position) persists between launches.
+			programArgs "--username", (project.hasProperty('username') ? project.property('username') : 'Dev')
 			// -Pworld=NAME jumps straight into that singleplayer world (runner/run/saves/NAME)
 			if (project.hasProperty('world')) programArgs "--quickPlaySingleplayer", project.property('world')
 		}

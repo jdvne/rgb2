@@ -23,7 +23,10 @@ case "${1:-help}" in
 		[ -d runner/run/saves/dev ] && { echo "runner/run/saves/dev already exists; delete it yourself to recreate."; exit 1; }
 		[ -d "$RUN/world" ] || { echo "Run ./dev smoke once first to generate a world"; exit 1; }
 		mkdir -p runner/run/saves && cp -R "$RUN/world" runner/run/saves/dev && rm -f runner/run/saves/dev/session.lock
+		python3 tools/world.py creative runner/run/saves/dev
 		echo "Dev world ready: ./dev client now auto-joins it." ;;
+	creative) # switch the existing dev world to creative + cheats + peaceful (edits in place, keeps the world)
+		python3 tools/world.py creative runner/run/saves/dev ;;
 	server)  # dev server on localhost:25565 (offline mode so dev clients can join)
 		prep_server; "${G[@]}" :runner:runServer ;;
 	smoke)   # headless boot + self-test: start server, run /cheloniculture selftest, stop. Fails on exceptions or failed checks.

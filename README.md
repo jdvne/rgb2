@@ -43,7 +43,8 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 
 | Command | What it does |
 |---|---|
-| `./dev client [name]` | Dev client with all enabled mods (offline account). Run again with a different `name` for a 2nd player. |
+| `./dev client [name]` | Dev client with all enabled mods (offline account `Dev`, so your inventory persists). Auto-joins the persistent creative `dev` world. Pass a different `name` for a 2nd player. |
+| `./dev make-world` / `./dev creative` | Create the `dev` world once / switch it to creative + cheats + peaceful in place (never regenerates). |
 | `./dev server` | Dev server on `localhost:25565`; join from dev clients via Multiplayer → `localhost`. |
 | `./dev smoke` | **Headless boot + self-test.** Starts the server, runs `/cheloniculture selftest` (genetics invariants, egg→hatchling path), fails on any exception or failed check. Fast loop for agents/CI. |
 | `./dev play` | Builds, installs into the Prism instance *Rubies, Guns, and Briars (dev)*, and launches it. Use this to test with real accounts + Essential. |
