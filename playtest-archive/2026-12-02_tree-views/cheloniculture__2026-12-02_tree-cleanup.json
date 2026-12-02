@@ -1,0 +1,13 @@
+{
+  "title": "Tree cleanup + submit button",
+  "items": [
+    { "id": "layout", "text": "REI Breeding Tree: reads as a tree left to right, no crossing lines",
+      "hint": "R on a turtle entry, then the tree tab", "auto": { "signal": "cheloniculture:rei_tree" } },
+    { "id": "partner", "text": "The small +turtle on each branch makes the second parent obvious",
+      "hint": "e.g. Soft grows from Red, +Yellow" },
+    { "id": "hover", "text": "Hovering a turtle boxes both parents; hovering/clicking the small turtle works too" },
+    { "id": "fit", "text": "Everything fits: no overlap between icons, percentages, lines and the legend" },
+    { "id": "submit", "text": "Press U, then 'Submit results to Claude & quit': game closes and Claude picks it up",
+      "hint": "Do this one last; mark it Y first" }
+  ]
+}

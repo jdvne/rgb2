@@ -13,12 +13,20 @@ public final class TurtleTypes {
 	private static final Map<String, TurtleType> ALL = new LinkedHashMap<>();
 
 	public static final TurtleType GREEN = reg("green", 0xFFFFFF, false, null, Map.of());
-	public static final TurtleType SANDY = reg("sandy", 0xE8CC8C, false, null, Map.of());
-	public static final TurtleType MOSSY = reg("mossy", 0x7FA05A, false, null, Map.of());
-	public static final TurtleType SICKLY = reg("sickly", 0xC4CC7A, true, null, Map.of(Gene.VITALITY, 3f, Gene.GROWTH, 4f));
-	public static final TurtleType COPPER = reg("copper", 0xE6915F, false, Identifier.of("minecraft", "raw_copper"), Map.of());
-	public static final TurtleType RUBY = reg("ruby", 0xE8344F, false, Identifier.of("cheloniculture", "raw_ruby"), Map.of());
-	public static final TurtleType OBSIDIAN = reg("obsidian", 0x5B4B8C, false, Identifier.of("cheloniculture", "raw_obsidian"), Map.of(Gene.SPEED, 3f));
+	public static final TurtleType RED = reg("red", 0xE23B3B, false, null, Map.of());
+	public static final TurtleType YELLOW = reg("yellow", 0xF5C92E, false, null, Map.of());
+	public static final TurtleType BLUE = reg("blue", 0x3559D8, false, null, Map.of());
+	public static final TurtleType SOFT = reg("soft", 0xF2A07A, false, null, Map.of());
+	public static final TurtleType BRITTLE = reg("brittle", 0x9DC9A0, false, null, Map.of());
+	public static final TurtleType HARD = reg("hard", 0x8A55B5, false, null, Map.of());
+	public static final TurtleType NATURE = reg("nature", 0x2FAE4E, false, null, Map.of());
+	public static final TurtleType MAGIC = reg("magic", 0xC04FD0, false, null, Map.of());
+	public static final TurtleType INDUSTRIAL = reg("industrial", 0x6B6F78, false, null, Map.of());
+	public static final TurtleType DIRT = reg("dirt", 0x8A5F3C, false, Identifier.of("minecraft", "dirt"), Map.of());
+	public static final TurtleType MOSS = reg("moss", 0x59702D, false, Identifier.of("minecraft", "moss_block"), Map.of());
+	public static final TurtleType GRAVEL = reg("gravel", 0x8C8681, false, Identifier.of("minecraft", "gravel"), Map.of());
+	public static final TurtleType SAND = reg("sand", 0xDDCF9F, false, Identifier.of("minecraft", "sand"), Map.of());
+	public static final TurtleType STONE = reg("stone", 0x7F7F7F, false, Identifier.of("minecraft", "cobblestone"), Map.of());
 
 	/** Unordered parent pair -> child type, with a base chance (before the mutation multiplier). */
 	public record Cross(TurtleType a, TurtleType b, TurtleType result, double chance) {
@@ -28,17 +36,26 @@ public final class TurtleTypes {
 	/** A turtle of type {@code from} can spontaneously produce {@code to}. */
 	public record Mutation(TurtleType from, TurtleType to, double chance) {}
 
+	/** The friend group's breeding tree (v1). Crosses sharing a parent pair are exclusive slices of one roll. */
 	public static final List<Cross> CROSSES = List.of(
-		new Cross(SANDY, MOSSY, COPPER, 0.25),
-		new Cross(RUBY, MOSSY, OBSIDIAN, 0.15)
+		new Cross(GREEN, GREEN, RED, 0.083),
+		new Cross(GREEN, GREEN, YELLOW, 0.083),
+		new Cross(GREEN, GREEN, BLUE, 0.083),
+		new Cross(RED, YELLOW, SOFT, 0.5),
+		new Cross(BLUE, YELLOW, BRITTLE, 0.5),
+		new Cross(BLUE, RED, HARD, 0.3),
+		new Cross(SOFT, BLUE, NATURE, 0.4),
+		new Cross(BRITTLE, YELLOW, MAGIC, 0.4),
+		new Cross(HARD, RED, INDUSTRIAL, 0.4),
+		new Cross(NATURE, SOFT, DIRT, 0.25),
+		new Cross(NATURE, DIRT, MOSS, 0.25),
+		new Cross(HARD, DIRT, GRAVEL, 0.25),
+		new Cross(GRAVEL, INDUSTRIAL, SAND, 0.25),
+		new Cross(GRAVEL, HARD, STONE, 0.25)
 	);
 
-	public static final List<Mutation> MUTATIONS = List.of(
-		new Mutation(GREEN, SANDY, 0.06),
-		new Mutation(GREEN, MOSSY, 0.06),
-		new Mutation(GREEN, SICKLY, 0.03),
-		new Mutation(COPPER, RUBY, 0.04)
-	);
+	/** None in the current tree. */
+	public static final List<Mutation> MUTATIONS = List.of();
 
 	/** One edge of the breeding tree. {@code b} is null for a mutation (the other parent can be anything). */
 	public record Route(TurtleType a, @Nullable TurtleType b, TurtleType result, double chance) {

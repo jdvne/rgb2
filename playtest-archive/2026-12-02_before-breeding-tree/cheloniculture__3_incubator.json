@@ -46,7 +46,7 @@
       "text": "Fake a turtle laying here (press ')",
       "hint": "Chat should say it was absorbed",
       "run": [
-        "cheloniculture lay ruby 3"
+        "cheloniculture lay dirt 3"
       ]
     },
     {

@@ -1,0 +1,12 @@
+{
+  "title": "Two tree views + hover/click",
+  "items": [
+    { "id": "simple", "text": "Simple tree tab still reads well with the slightly taller rows", "hint": "R on a turtle entry, then the tree tab",
+      "auto": { "signal": "cheloniculture:rei_tree" } },
+    { "id": "all_links", "text": "'All Links' tree tab: both parents of every turtle can be followed, even across layers",
+      "hint": "It is the next tab after the simple tree" },
+    { "id": "hover", "text": "Hover a turtle on either tab: orange boxes on it and both parents, and the bottom line names the recipe",
+      "hint": "Mark N if nothing appears" },
+    { "id": "click", "text": "Click a turtle on the tree: its genome page opens (small + turtles too)" }
+  ]
+}

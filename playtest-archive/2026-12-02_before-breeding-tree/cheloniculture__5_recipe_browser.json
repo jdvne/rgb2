@@ -2,52 +2,52 @@
   "title": "5. Recipe browser (REI)",
   "items": [
     {
-      "id": "list",
-      "text": "Open your inventory: REI's item list is there; search 'turtle' shows 7 turtle entries + eggs",
+      "id": "list_v2",
+      "text": "Open your inventory: search 'turtle' in REI shows 15 turtle entries + eggs",
       "hint": "Type in REI's search box (bottom). Each turtle type has its own textured portrait; check they look right and sit inside their slots"
     },
     {
-      "id": "tree",
-      "text": "Click a turtle entry, open the 'Turtle Breeding Tree' tab: the whole tree fits and reads well",
-      "hint": "Press R on a turtle entry; tabs are at the top of the window",
+      "id": "tree_v2",
+      "text": "Turtle Breeding Tree tab: whole tree fits; each child has lines from BOTH parents; hovering a turtle highlights its parents",
+      "hint": "Green x green gives Red, Yellow or Blue at 8.3% each",
       "auto": {
         "signal": "cheloniculture:rei_tree"
       }
     },
     {
-      "id": "genome",
-      "text": "Turtle Genome page for Obsidian: comes from Ruby + Mossy 15%, speed capped at 3, drops raw obsidian",
+      "id": "genome_v2",
+      "text": "Turtle Genome page for Stone: comes from Gravel + Hard 25%, drops cobblestone",
       "auto": {
-        "signal": "cheloniculture:rei_genome:obsidian"
+        "signal": "cheloniculture:rei_genome:stone"
       }
     },
     {
-      "id": "browse",
-      "text": "Explore: from the Green page click through Sandy -> Copper -> Ruby -> Obsidian",
+      "id": "browse_v2",
+      "text": "Explore: from Green click through Red -> Soft -> Nature -> Dirt",
       "hint": "Left-click a turtle slot (or R) = how to get it, U = what it makes; REI's back button / Backspace returns"
     },
     {
       "id": "breeding",
       "text": "Turtle Breeding tab: parents, offspring and chance per hatchling (no potion numbers)",
-      "hint": "U on the Copper or Mossy entry",
+      "hint": "U on the Soft or Yellow entry",
       "auto": {
         "signal": "cheloniculture:rei_breeding"
       }
     },
     {
-      "id": "production",
-      "text": "R on Raw Ruby: Turtle Production page shows Ruby turtle, drop count by Yield",
-      "hint": "Press ' for a Raw Ruby",
+      "id": "production_v2",
+      "text": "R on Dirt: a Turtle Production tab shows the Dirt turtle and drop count by Yield",
+      "hint": "Press ' for a dirt block",
       "auto": {
         "signal": "cheloniculture:rei_production"
       },
       "run": [
-        "give @s cheloniculture:raw_ruby"
+        "give @s minecraft:dirt"
       ]
     },
     {
       "id": "crafting",
-      "text": "R on Tagging Pliers, Genome Scanner and Incubator shows their crafting recipes; R on Ruby shows smelting"
+      "text": "R on Tagging Pliers, Genome Scanner and Incubator shows their crafting recipes"
     },
     {
       "id": "brewing",

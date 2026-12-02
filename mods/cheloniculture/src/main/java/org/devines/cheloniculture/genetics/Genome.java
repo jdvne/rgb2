@@ -14,6 +14,11 @@ import java.util.Map;
  * @param bred whether this turtle came out of Cheloniculture's egg pipeline (wild turtles are never despawned)
  */
 public record Genome(String type, List<String> traits, Map<String, Float> values, boolean bred) {
+	/** Types removed from the tree (old saves) read as green. */
+	public Genome {
+		if (!TurtleTypes.exists(type)) type = TurtleTypes.GREEN.id();
+	}
+
 	public static final Codec<Genome> CODEC = RecordCodecBuilder.create(i -> i.group(
 		Codec.STRING.fieldOf("type").forGetter(Genome::type),
 		Codec.STRING.listOf().fieldOf("traits").forGetter(Genome::traits),

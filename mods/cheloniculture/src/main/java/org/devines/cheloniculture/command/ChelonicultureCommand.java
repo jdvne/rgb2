@@ -192,15 +192,15 @@ public final class ChelonicultureCommand {
 			for (Gene gene : Gene.values()) check.accept(k.base(gene) >= 0 && k.base(gene) <= k.turtleType().cap(gene) && k.level(gene) <= k.turtleType().cap(gene), "child " + gene + " within caps");
 		}
 
-		// 3. tree behaves: green x green only yields green/mutations; sandy x mossy can yield copper; obsidian speed cap
+		// 3. tree behaves: green x green only yields green and the three colours, each in its own slice; red x yellow -> soft
 		Map<String, Integer> gg = new LinkedHashMap<>();
-		for (int i = 0; i < 5000; i++) gg.merge(Genetics.breed(Genetics.wild(TurtleTypes.GREEN, r), Genetics.wild(TurtleTypes.GREEN, r), r).type(), 1, Integer::sum);
-		check.accept(gg.keySet().stream().allMatch(t -> List.of("green", "sandy", "mossy", "sickly").contains(t)), "green x green only yields green + its mutations: " + gg);
-		check.accept(gg.getOrDefault("sandy", 0) > 0, "green x green should sometimes mutate to sandy");
-		int copper = 0;
-		for (int i = 0; i < 2000; i++) if (Genetics.breed(Genetics.wild(TurtleTypes.SANDY, r), Genetics.wild(TurtleTypes.MOSSY, r), r).type().equals("copper")) copper++;
-		check.accept(copper > 200 && copper < 800, "sandy x mossy -> copper rate plausible (" + copper + "/2000)");
-		check.accept(Genetics.wild(TurtleTypes.OBSIDIAN, r).level(Gene.SPEED) <= 3.0f, "obsidian speed capped at 3");
+		for (int i = 0; i < 20000; i++) gg.merge(Genetics.breed(Genetics.wild(TurtleTypes.GREEN, r), Genetics.wild(TurtleTypes.GREEN, r), r).type(), 1, Integer::sum);
+		check.accept(gg.keySet().stream().allMatch(t -> List.of("green", "red", "yellow", "blue").contains(t)), "green x green only yields green + colours: " + gg);
+		for (String colour : List.of("red", "yellow", "blue")) check.accept(Math.abs(gg.getOrDefault(colour, 0) / 20000.0 - 0.083) < 0.01, "green x green -> " + colour + " should be 8.3%: " + gg);
+		int soft = 0;
+		for (int i = 0; i < 2000; i++) if (Genetics.breed(Genetics.wild(TurtleTypes.RED, r), Genetics.wild(TurtleTypes.YELLOW, r), r).type().equals("soft")) soft++;
+		check.accept(soft > 900 && soft < 1100, "red x yellow -> soft should be 50% (" + soft + "/2000)");
+		check.accept(new Genome("sandy", List.of(), Map.of(), false).type().equals("green"), "removed types load as green");
 
 		// 3b. the odds shown in the recipe browser agree with what breed() actually rolls, and every type is reachable
 		for (TurtleType a : all) for (TurtleType b : all) {
@@ -219,7 +219,7 @@ public final class ChelonicultureCommand {
 
 		// 4. egg -> hatchling path in a real world
 		BlockPos surface = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, world.getSpawnPos());
-		Genome mom = Genetics.wild(TurtleTypes.RUBY, r), dad = Genetics.wild(TurtleTypes.RUBY, r);
+		Genome mom = Genetics.wild(TurtleTypes.DIRT, r), dad = Genetics.wild(TurtleTypes.DIRT, r);
 		TurtleHooks.recordClutch(world, surface, mom, dad);
 		check.accept(TurtleHooks.findClutch(world, surface) != null, "clutch recorded");
 		TurtleEntity baby = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
@@ -228,7 +228,7 @@ public final class ChelonicultureCommand {
 		baby.refreshPositionAndAngles(surface.getX() + 0.5, surface.getY(), surface.getZ() + 0.5, 0, 0);
 		world.spawnEntity(baby);
 		Genome bg = TurtleHooks.genomeOf(baby);
-		check.accept(bg != null && bg.bred() && bg.type().equals("ruby"), "hatchling inherits from clutch (got " + (bg == null ? "null" : bg.type()) + ")");
+		check.accept(bg != null && bg.bred() && bg.type().equals("dirt"), "hatchling inherits from clutch (got " + (bg == null ? "null" : bg.type()) + ")");
 		baby.discard();
 
 		TurtleEntity wild = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
@@ -270,7 +270,7 @@ public final class ChelonicultureCommand {
 		TurtleEntity young = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
 		young.setHomePos(surface.up(50));
 		young.refreshPositionAndAngles(surface.getX() + 0.5, surface.getY() + 2, surface.getZ() + 0.5, 0, 0);
-		young.setAttached(ModAttachments.GENOME, Genome.of(TurtleTypes.RUBY, List.of(), Map.of(Gene.YIELD, 10f), true));
+		young.setAttached(ModAttachments.GENOME, Genome.of(TurtleTypes.DIRT, List.of(), Map.of(Gene.YIELD, 10f), true));
 		world.spawnEntity(young);
 		var ybox = young.getBoundingBox().expand(3);
 		young.setBreedingAge(-100);
@@ -312,7 +312,7 @@ public final class ChelonicultureCommand {
 			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_MODIFIER, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG)), "modifier slot rejects name tags");
 			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.STICK)), "fuel slot rejects sticks");
 			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "no egg clusters shown while empty");
-			Genome rm = Genetics.wild(TurtleTypes.RUBY, r), rd = Genetics.wild(TurtleTypes.RUBY, r);
+			Genome rm = Genetics.wild(TurtleTypes.DIRT, r), rd = Genetics.wild(TurtleTypes.DIRT, r);
 			check.accept(IncubatorBlockEntity.tryAbsorb(world, ip.add(3, -1, 2), rm, rd, 3), "eggs laid within reach are absorbed");
 			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 1, "one egg cluster shown after one clutch");
 			check.accept(!IncubatorBlockEntity.tryAbsorb(world, ip.add(30, 0, 0), rm, rd, 1), "eggs laid out of reach are not absorbed");
@@ -346,10 +346,23 @@ public final class ChelonicultureCommand {
 		for (var drop : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(ip).expand(4), e -> true)) drop.discard();
 
 		// 10. regression: turtles from /cheloniculture spawn|pair must have a home near them, or vanilla's laying goal can never start
-		TurtleEntity cmdTurtle = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(surface.up(2)), TurtleTypes.SANDY, false, true);
+		TurtleEntity cmdTurtle = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(surface.up(2)), TurtleTypes.RED, false, true);
 		check.accept(cmdTurtle != null && TurtleHooks.homePos(cmdTurtle).isWithinDistance(cmdTurtle.getPos(), 9.0), "command-spawned turtle has its home next to it (needed to lay eggs)");
 		check.accept(cmdTurtle != null && cmdTurtle.isInLove(), "pair/spawn can start turtles in love");
 		if (cmdTurtle != null) cmdTurtle.discard();
+
+		// 10b. every type has a spawn egg that spawns that type
+		for (TurtleType t : all) {
+			var egg = org.devines.cheloniculture.ModItems.SPAWN_EGGS.get(t);
+			BlockPos floor = surface.up(5);
+			var ebox = new net.minecraft.util.math.Box(floor.up()).expand(1);
+			for (var old : world.getEntitiesByClass(TurtleEntity.class, ebox, e -> true)) old.discard();
+			if (egg != null) egg.useOnBlock(new net.minecraft.item.ItemUsageContext(world, null, net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(egg),
+				new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(floor), net.minecraft.util.math.Direction.UP, floor, false)));
+			var made = world.getEntitiesByClass(TurtleEntity.class, ebox, e -> true);
+			check.accept(made.size() == 1 && TurtleHooks.genomeOf(made.get(0)).type().equals(t.id()), "spawn egg for " + t.id());
+			made.forEach(net.minecraft.entity.Entity::discard);
+		}
 
 		// 11. release rules: only untagged, unnamed ADULT modded turtles (bred or non-green) can swim off
 		java.util.function.BiFunction<Genome, Boolean, TurtleEntity> mk = (g2, baby2) -> {
@@ -358,15 +371,15 @@ public final class ChelonicultureCommand {
 			if (baby2) t2.setBreedingAge(-100);
 			return t2;
 		};
-		Genome greenWild = Genetics.wild(TurtleTypes.GREEN, r), sandyWild = Genetics.wild(TurtleTypes.SANDY, r), greenBred = greenWild.withBred(true);
+		Genome greenWild = Genetics.wild(TurtleTypes.GREEN, r), redWild = Genetics.wild(TurtleTypes.RED, r), greenBred = greenWild.withBred(true);
 		check.accept(!TurtleHooks.isReleasable(mk.apply(greenWild, false)), "release: plain wild green adults never leave");
-		check.accept(TurtleHooks.isReleasable(mk.apply(sandyWild, false)), "release: untagged modded-type adults can swim off");
+		check.accept(TurtleHooks.isReleasable(mk.apply(redWild, false)), "release: untagged modded-type adults can swim off");
 		check.accept(TurtleHooks.isReleasable(mk.apply(greenBred, false)), "release: untagged bred adults can swim off");
 		check.accept(!TurtleHooks.isReleasable(mk.apply(greenBred, true)), "release: babies never leave");
-		check.accept(!TurtleHooks.isReleasable(mk.apply(sandyWild, true)), "release: modded babies never leave");
-		TurtleEntity tagged = mk.apply(sandyWild, false); tagged.setAttached(ModAttachments.TAG_SIDE, "left");
+		check.accept(!TurtleHooks.isReleasable(mk.apply(redWild, true)), "release: modded babies never leave");
+		TurtleEntity tagged = mk.apply(redWild, false); tagged.setAttached(ModAttachments.TAG_SIDE, "left");
 		check.accept(!TurtleHooks.isReleasable(tagged), "release: tagged turtles stay");
-		TurtleEntity named = mk.apply(sandyWild, false); named.setCustomName(Text.literal("Bamboo"));
+		TurtleEntity named = mk.apply(redWild, false); named.setCustomName(Text.literal("Bamboo"));
 		check.accept(!TurtleHooks.isReleasable(named), "release: named turtles stay");
 
 		// 12. modifier potions act on gene inheritance only: spread/trait passing differ, type mutation odds do not

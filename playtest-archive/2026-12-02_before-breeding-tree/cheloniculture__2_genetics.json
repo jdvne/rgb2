@@ -1,0 +1,91 @@
+{
+  "title": "2. Genetics, drops & recipes",
+  "items": [
+    {
+      "id": "dirt_drop",
+      "text": "Baby dirt turtle grows up (~5s) and drops dirt",
+      "run": [
+        "cheloniculture spawn dirt baby"
+      ]
+    },
+    {
+      "id": "moss_drop",
+      "text": "Baby moss turtle grows up (~5s) and drops moss block",
+      "run": [
+        "cheloniculture spawn moss baby"
+      ]
+    },
+    {
+      "id": "gravel_drop",
+      "text": "Baby gravel turtle grows up (~5s) and drops gravel",
+      "run": [
+        "cheloniculture spawn gravel baby"
+      ]
+    },
+    {
+      "id": "sand_drop",
+      "text": "Baby sand turtle grows up (~5s) and drops sand",
+      "run": [
+        "cheloniculture spawn sand baby"
+      ]
+    },
+    {
+      "id": "stone_drop",
+      "text": "Baby stone turtle grows up (~5s) and drops cobblestone",
+      "run": [
+        "cheloniculture spawn stone baby"
+      ]
+    },
+    {
+      "id": "plain_drop",
+      "text": "Green turtle growing up drops only a scute, no extra resource",
+      "run": [
+        "cheloniculture spawn green baby"
+      ]
+    },
+    {
+      "id": "deage_v2",
+      "text": "De-aging an ADULT dirt turtle drops nothing (regression)",
+      "hint": "Press ': spawns an adult dirt turtle then makes it a baby. No dirt should drop.",
+      "run": [
+        "cheloniculture spawn dirt",
+        "data merge entity @e[type=minecraft:turtle,limit=1,sort=nearest] {Age:-100}"
+      ]
+    },
+    {
+      "id": "simulate_v2",
+      "text": "Offspring odds look sane in chat",
+      "hint": "green x green ~8% each of red/yellow/blue; red x yellow ~50% soft; blue x red ~30% hard",
+      "run": [
+        "cheloniculture simulate green green 5000",
+        "cheloniculture simulate red yellow 5000",
+        "cheloniculture simulate blue red 5000"
+      ]
+    },
+    {
+      "id": "info",
+      "text": "/cheloniculture info prints a readable genome",
+      "run": [
+        "cheloniculture info"
+      ]
+    },
+    {
+      "id": "recipes2",
+      "text": "Recipe book lists: pliers, scanner, incubator (+ raw ruby/obsidian smelting)"
+    },
+    {
+      "id": "brew_gene_catalyst",
+      "text": "Brew a Gene Catalyst: awkward potion + fermented spider eye",
+      "hint": "Orange potion; shows in the creative tab too"
+    },
+    {
+      "id": "brew_stabilizer",
+      "text": "Brew a Genetic Stabilizer: awkward potion + amethyst shard",
+      "hint": "Blue potion"
+    },
+    {
+      "id": "craft_pliers",
+      "text": "Craft the Tagging Pliers: iron, copper, red dye"
+    }
+  ]
+}

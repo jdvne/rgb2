@@ -19,7 +19,7 @@ final class BreedingCategory implements DisplayCategory<TurtleDisplay> {
 
 	@Override public CategoryIdentifier<TurtleDisplay> getCategoryIdentifier() { return ID; }
 	@Override public Text getTitle() { return Draw.tr("category.breeding"); }
-	@Override public Renderer getIcon() { return TurtleEntries.of(TurtleTypes.COPPER); }
+	@Override public Renderer getIcon() { return TurtleEntries.of(TurtleTypes.SOFT); }
 	@Override public int getDisplayHeight() { return 52; }
 	@Override public int getDisplayWidth(TurtleDisplay display) { return 166; }
 

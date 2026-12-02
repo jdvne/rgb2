@@ -1,0 +1,119 @@
+{
+  "title": "Breeding tree v1",
+  "items": [
+    {
+      "id": "spawn_eggs",
+      "text": "Creative tab: 15 turtle spawn eggs; right-click ground = adult, sneak + right-click = baby",
+      "hint": "Or press ' to get a few",
+      "run": [
+        "give @s cheloniculture:red_turtle_spawn_egg",
+        "give @s cheloniculture:soft_turtle_spawn_egg",
+        "give @s cheloniculture:dirt_turtle_spawn_egg"
+      ]
+    },
+    {
+      "id": "spawn_v2",
+      "text": "Spawn all 15 turtle types (press ')",
+      "hint": "They appear at your feet. Step back and look.",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture spawn red",
+        "cheloniculture spawn yellow",
+        "cheloniculture spawn blue",
+        "cheloniculture spawn soft",
+        "cheloniculture spawn brittle",
+        "cheloniculture spawn hard",
+        "cheloniculture spawn nature",
+        "cheloniculture spawn magic",
+        "cheloniculture spawn industrial",
+        "cheloniculture spawn dirt",
+        "cheloniculture spawn moss",
+        "cheloniculture spawn gravel",
+        "cheloniculture spawn sand",
+        "cheloniculture spawn stone"
+      ]
+    },
+    {
+      "id": "look_colours",
+      "text": "Looks distinct and fitting: green, red, yellow, blue",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture spawn red",
+        "cheloniculture spawn yellow",
+        "cheloniculture spawn blue"
+      ]
+    },
+    {
+      "id": "look_middle",
+      "text": "Looks distinct and fitting: soft, brittle, hard, nature, magic, industrial",
+      "run": [
+        "cheloniculture spawn soft",
+        "cheloniculture spawn brittle",
+        "cheloniculture spawn hard",
+        "cheloniculture spawn nature",
+        "cheloniculture spawn magic",
+        "cheloniculture spawn industrial"
+      ]
+    },
+    {
+      "id": "look_blocks",
+      "text": "Looks distinct and fitting: dirt, moss, gravel, sand, stone",
+      "run": [
+        "cheloniculture spawn dirt",
+        "cheloniculture spawn moss",
+        "cheloniculture spawn gravel",
+        "cheloniculture spawn sand",
+        "cheloniculture spawn stone"
+      ]
+    },
+    {
+      "id": "simulate_v2",
+      "text": "Offspring odds look sane in chat",
+      "hint": "green x green ~8% each of red/yellow/blue; red x yellow ~50% soft; blue x red ~30% hard",
+      "run": [
+        "cheloniculture simulate green green 5000",
+        "cheloniculture simulate red yellow 5000",
+        "cheloniculture simulate blue red 5000"
+      ]
+    },
+    {
+      "id": "dirt_drop",
+      "text": "Baby dirt turtle grows up (~5s) and drops dirt",
+      "run": [
+        "cheloniculture spawn dirt baby"
+      ]
+    },
+    {
+      "id": "stone_drop",
+      "text": "Baby stone turtle grows up (~5s) and drops cobblestone",
+      "run": [
+        "cheloniculture spawn stone baby"
+      ]
+    },
+    {
+      "id": "list_v2",
+      "text": "Open your inventory: search 'turtle' in REI shows 15 turtle entries + eggs",
+      "hint": "Type in REI's search box (bottom). Each turtle type has its own textured portrait; check they look right and sit inside their slots"
+    },
+    {
+      "id": "tree_v2",
+      "text": "Turtle Breeding Tree tab: whole tree fits; each child has lines from BOTH parents; hovering a turtle highlights its parents",
+      "hint": "Green x green gives Red, Yellow or Blue at 8.3% each",
+      "auto": {
+        "signal": "cheloniculture:rei_tree"
+      }
+    },
+    {
+      "id": "genome_v2",
+      "text": "Turtle Genome page for Stone: comes from Gravel + Hard 25%, drops cobblestone",
+      "auto": {
+        "signal": "cheloniculture:rei_genome:stone"
+      }
+    },
+    {
+      "id": "browse_v2",
+      "text": "Explore: from Green click through Red -> Soft -> Nature -> Dirt",
+      "hint": "Left-click a turtle slot (or R) = how to get it, U = what it makes; REI's back button / Backspace returns"
+    }
+  ]
+}

@@ -18,7 +18,11 @@ case "${1:-help}" in
 	client)  # ./dev client [username]   dev client (offline). Run twice with different names to test multiplayer locally.
 		# Auto-joins the "dev" world if runner/run/saves/dev exists (create it once with ./dev make-world).
 		w=(); [ -d runner/run/saves/dev ] && w=(-Pworld=dev)
-		"${G[@]}" :runner:runClient ${w[@]+"${w[@]}"} ${2:+-Pusername="$2"} ;;
+		marker=runner/run/config/playtest/submitted; rm -f "$marker"
+		rc=0; "${G[@]}" :runner:runClient ${w[@]+"${w[@]}"} ${2:+-Pusername="$2"} || rc=$?
+		# "Submit results to Claude & quit" (U menu): print the report where whoever launched the client will see it.
+		if [ -f "$marker" ]; then echo "=== PLAYTEST SUBMITTED ==="; python3 tools/playtest_report.py; fi
+		exit $rc ;;
 	make-world) # create the "dev" singleplayer world from the dev server's world (never overwrites; delete runner/run/saves/dev yourself to redo)
 		[ -d runner/run/saves/dev ] && { echo "runner/run/saves/dev already exists; delete it yourself to recreate."; exit 1; }
 		[ -d "$RUN/world" ] || { echo "Run ./dev smoke once first to generate a world"; exit 1; }
@@ -43,6 +47,8 @@ case "${1:-help}" in
 		else echo "SMOKE FAILED -- see $log"; grep -E 'CHELO_SELFTEST|Exception|ERROR|FATAL|Caused by' "$log" | head -20; exit 1; fi ;;
 	results) # summary of what you marked in the in-game playtest checklist (pass/fail/notes)
 		shift; python3 tools/playtest_report.py "$@" ;;
+	playtest-archive) # ./dev playtest-archive [label]   retire the current checklists + results before writing the next session's
+		python3 tools/playtest_report.py --archive ${2:+"$2"} ;;
 	playtest-check) python3 tools/playtest_report.py --validate ;;
 	stage)   stage ;;
 	instance) python3 tools/pack.py instance ;;

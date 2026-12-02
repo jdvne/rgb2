@@ -66,10 +66,11 @@ public final class Genetics {
 	/** Exact offspring type distribution for a parent pair; mirrors {@link #rollType} (same order of rolls). */
 	public static java.util.Map<TurtleType, Double> typeOdds(TurtleType a, TurtleType b, double mult) {
 		java.util.Map<TurtleType, Double> out = new java.util.LinkedHashMap<>();
+		double scale = crossScale(a, b, mult);
 		double left = 1.0;
 		for (TurtleTypes.Cross c : TurtleTypes.CROSSES) {
 			if (!c.matches(a, b)) continue;
-			double p = left * Math.min(1.0, c.chance() * mult);
+			double p = c.chance() * mult * scale;
 			out.merge(c.result(), p, Double::sum);
 			left -= p;
 		}
@@ -84,10 +85,23 @@ public final class Genetics {
 		return out;
 	}
 
+	/** 0 if the pair has no cross; below 1 only when a multiplier pushes the pair's crosses past 100% in total. */
+	private static double crossScale(TurtleType a, TurtleType b, double mult) {
+		double total = 0;
+		for (TurtleTypes.Cross c : TurtleTypes.CROSSES) if (c.matches(a, b)) total += c.chance() * mult;
+		return total == 0 ? 0 : Math.min(1.0, 1.0 / total);
+	}
+
 	static TurtleType rollType(TurtleType a, TurtleType b, Random random, double mult) {
 		TurtleType base = random.nextBoolean() ? a : b;
-		for (TurtleTypes.Cross c : TurtleTypes.CROSSES) {
-			if (c.matches(a, b) && random.nextDouble() < c.chance() * mult) return c.result();
+		double scale = crossScale(a, b, mult);
+		if (scale > 0) {
+			double roll = random.nextDouble();
+			for (TurtleTypes.Cross c : TurtleTypes.CROSSES) {
+				if (!c.matches(a, b)) continue;
+				roll -= c.chance() * mult * scale;
+				if (roll < 0) return c.result();
+			}
 		}
 		for (TurtleTypes.Mutation m : TurtleTypes.MUTATIONS) {
 			if ((m.from() == a || m.from() == b) && random.nextDouble() < m.chance() * mult) return m.to();

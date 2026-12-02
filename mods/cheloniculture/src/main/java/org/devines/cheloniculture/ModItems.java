@@ -11,8 +11,13 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.item.GenomeScannerItem;
+import org.devines.cheloniculture.genetics.TurtleType;
+import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.cheloniculture.item.TaggingPliersItem;
+import org.devines.cheloniculture.item.TurtleSpawnEggItem;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Function;
 
 public final class ModItems {
@@ -21,6 +26,15 @@ public final class ModItems {
 	public static final Item RAW_OBSIDIAN = register("raw_obsidian", Item::new, new Item.Settings());
 	public static final Item GENOME_SCANNER = register("genome_scanner", GenomeScannerItem::new, new Item.Settings().maxCount(1));
 	public static final Item TAGGING_PLIERS = register("tagging_pliers", TaggingPliersItem::new, new Item.Settings().maxCount(1));
+
+	/** One spawn egg per turtle type, in tree order. */
+	public static final Map<TurtleType, Item> SPAWN_EGGS = spawnEggs();
+
+	private static Map<TurtleType, Item> spawnEggs() {
+		Map<TurtleType, Item> eggs = new LinkedHashMap<>();
+		for (TurtleType t : TurtleTypes.all()) eggs.put(t, register(t.id() + "_turtle_spawn_egg", s -> new TurtleSpawnEggItem(t, s), new Item.Settings()));
+		return eggs;
+	}
 
 	private static Item register(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Cheloniculture.MOD_ID, name));
@@ -41,6 +55,7 @@ public final class ModItems {
 				entries.add(RAW_RUBY);
 				entries.add(RUBY);
 				entries.add(RAW_OBSIDIAN);
+				SPAWN_EGGS.values().forEach(entries::add);
 			})
 			.build());
 	}

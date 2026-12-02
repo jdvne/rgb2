@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-02T20:22:37.601054Z on Minecraft 1.21.4
+
+Tree cleanup + submit button: 2 pass, 2 FAIL, 0 skip, 0 pending (4 recorded)
+
+TOTAL: 2 pass, 2 fail, 0 skip
+
+FAILED:
+  [Tree cleanup + submit button] REI Breeding Tree: reads as a tree left to right, no crossing lines
+      note: this view also makes sense, but I think both views would be helpful. one showing all lines, and one abbreviating like this
+  [Tree cleanup + submit button] Hovering a turtle boxes both parents; hovering/clicking the small turtle works too
+      note: hovering and clicking did nothing
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

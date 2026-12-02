@@ -5,7 +5,7 @@
 Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
 
 ### Cheloniculture (turtle farming)
-Turtles now have genomes: a **type**, five **gene values** and up to five **gene slots**. Breed them (vanilla turtle breeding) to mutate new colors and unlock productive types (copper → ruby → obsidian…), each with its own texture. Use the **Genome Scanner** on a turtle to see its genetics and the reusable **Tagging Pliers** to keep a turtle: they clip a name tag from your inventory onto the flipper nearest you (and name the turtle if the tag was renamed). Untagged bred adults swim away; sneak + use the pliers to cut a tag off. Build an **Incubator** (and feed it name tags, fuel and brewed Gene Catalyst / Genetic Stabilizer potions) near your turtles' beach: it absorbs laid clutches, hatches them faster, and tags the hatchlings. Full design and roadmap: [docs/cheloniculture.md](docs/cheloniculture.md). Op-only debug commands: `/cheloniculture spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.
+Turtles now have genomes: a **type**, five **gene values** and up to five **gene slots**. Breed them (vanilla turtle breeding) to unlock red, yellow and blue turtles and work up the tree to block-producing ones (dirt → moss, gravel → sand, stone), each with its own texture. Use the **Genome Scanner** on a turtle to see its genetics and the reusable **Tagging Pliers** to keep a turtle: they clip a name tag from your inventory onto the flipper nearest you (and name the turtle if the tag was renamed). Untagged bred adults swim away; sneak + use the pliers to cut a tag off. Build an **Incubator** (and feed it name tags, fuel and brewed Gene Catalyst / Genetic Stabilizer potions) near your turtles' beach: it absorbs laid clutches, hatches them faster, and tags the hatchlings. Full design and roadmap: [docs/cheloniculture.md](docs/cheloniculture.md). Op-only debug commands: `/cheloniculture spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.
 
 ### What's in the pack
 - **Ours:** Cheloniculture, Pack Core
@@ -53,6 +53,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 | `./dev new-mod <id> "Name"` | Scaffolds `mods/<id>` and enables it in `packs/default.json`. |
 | `./dev new-synergy <modA> <modB>` | Scaffolds a glue module that only exists when both mods are in the pack. |
 | `./dev lock [--update]` | Pins third-party mods (Modrinth) in `packs/<pack>.lock.json`. |
+| `./dev playtest-archive [label]` | Retire the current checklists and results before the next playtest session. |
 | `./dev results` | Summary of your in-game **playtest checklist** (pass/fail + notes). See [docs/playtesting.md](docs/playtesting.md). |
 | `./dev logs` | Tail the latest dev log. |
 

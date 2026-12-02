@@ -24,74 +24,66 @@
       "text": "Creative tab 'Cheloniculture' has every item + a scanner icon"
     },
     {
-      "id": "spawn",
-      "text": "Spawn every turtle type (press ')",
+      "id": "spawn_v2",
+      "text": "Spawn all 15 turtle types (press ')",
       "hint": "They appear at your feet. Step back and look.",
       "run": [
         "cheloniculture spawn green",
-        "cheloniculture spawn sandy",
-        "cheloniculture spawn mossy",
-        "cheloniculture spawn sickly",
-        "cheloniculture spawn copper",
-        "cheloniculture spawn ruby",
-        "cheloniculture spawn obsidian"
+        "cheloniculture spawn red",
+        "cheloniculture spawn yellow",
+        "cheloniculture spawn blue",
+        "cheloniculture spawn soft",
+        "cheloniculture spawn brittle",
+        "cheloniculture spawn hard",
+        "cheloniculture spawn nature",
+        "cheloniculture spawn magic",
+        "cheloniculture spawn industrial",
+        "cheloniculture spawn dirt",
+        "cheloniculture spawn moss",
+        "cheloniculture spawn gravel",
+        "cheloniculture spawn sand",
+        "cheloniculture spawn stone"
       ]
     },
     {
-      "id": "see_green",
-      "text": "Green turtle: vanilla look",
-      "auto": {
-        "signal": "cheloniculture:type_seen:green"
-      }
-    },
-    {
-      "id": "see_sandy",
-      "text": "Sandy: tan with sand grains",
-      "auto": {
-        "signal": "cheloniculture:type_seen:sandy"
-      }
-    },
-    {
-      "id": "see_mossy",
-      "text": "Mossy: dark with lime moss clumps",
-      "auto": {
-        "signal": "cheloniculture:type_seen:mossy"
-      }
-    },
-    {
-      "id": "see_sickly",
-      "text": "Sickly: pale with brown blotches",
-      "auto": {
-        "signal": "cheloniculture:type_seen:sickly"
-      }
-    },
-    {
-      "id": "see_copper",
-      "text": "Copper: orange with teal patina",
-      "auto": {
-        "signal": "cheloniculture:type_seen:copper"
-      }
-    },
-    {
-      "id": "see_ruby",
-      "text": "Ruby: red crystal facets",
-      "auto": {
-        "signal": "cheloniculture:type_seen:ruby"
-      }
-    },
-    {
-      "id": "see_obsidian",
-      "text": "Obsidian: dark purple with glowing cracks",
-      "auto": {
-        "signal": "cheloniculture:type_seen:obsidian"
-      }
-    },
-    {
-      "id": "baby_tex",
-      "text": "Baby turtles use the right textures too, no stretching",
-      "hint": "Press ' to spawn a baby sandy",
+      "id": "look_colours",
+      "text": "Looks distinct and fitting: green, red, yellow, blue",
       "run": [
-        "cheloniculture spawn sandy baby"
+        "cheloniculture spawn green",
+        "cheloniculture spawn red",
+        "cheloniculture spawn yellow",
+        "cheloniculture spawn blue"
+      ]
+    },
+    {
+      "id": "look_middle",
+      "text": "Looks distinct and fitting: soft, brittle, hard, nature, magic, industrial",
+      "run": [
+        "cheloniculture spawn soft",
+        "cheloniculture spawn brittle",
+        "cheloniculture spawn hard",
+        "cheloniculture spawn nature",
+        "cheloniculture spawn magic",
+        "cheloniculture spawn industrial"
+      ]
+    },
+    {
+      "id": "look_blocks",
+      "text": "Looks distinct and fitting: dirt, moss, gravel, sand, stone",
+      "run": [
+        "cheloniculture spawn dirt",
+        "cheloniculture spawn moss",
+        "cheloniculture spawn gravel",
+        "cheloniculture spawn sand",
+        "cheloniculture spawn stone"
+      ]
+    },
+    {
+      "id": "baby_tex_v2",
+      "text": "Baby turtles use the right textures too, no stretching",
+      "hint": "Press ' to spawn a baby red",
+      "run": [
+        "cheloniculture spawn red baby"
       ]
     },
     {

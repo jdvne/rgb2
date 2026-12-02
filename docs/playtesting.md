@@ -12,7 +12,7 @@ The dev-only **playtest** mod puts a checklist on your screen while you play, so
 | `[` `]` | previous / next item |
 | `'` | **run the item's setup commands** (give kits, spawn things, fast-forward the incubator) |
 | `;` | add / edit a note on the current item |
-| `U` | choose a checklist (shows progress per list; has Reset) |
+| `U` | choose a checklist (progress per list, **submit & quit**, Reset) |
 | `\` | hide / show the panel |
 
 Items marked `(auto)` tick themselves when the game sees the thing happen (item in inventory, block nearby, or an event Cheloniculture announced like "scanner screen opened"). A green line under the panel tells you when one fires. You can still fail an auto-passed item with `N`.
@@ -20,6 +20,8 @@ Items marked `(auto)` tick themselves when the game sees the thing happen (item 
 Setup commands are sent as chat commands, so cheats must be on (the `dev` world is creative with cheats).
 
 ## Closing the loop
+
+Fastest: press `U`, then **Submit results to Claude & quit**. The game closes and `./dev client` prints `=== PLAYTEST SUBMITTED ===` followed by the report. If the agent launched the client it sees this by itself.
 
 Results save continuously to `config/playtest/results.json` (for `./dev client`: `runner/run/config/playtest/results.json`). Tell the agent "check my playtest results", or run:
 
@@ -29,9 +31,19 @@ Results save continuously to `config/playtest/results.json` (for `./dev client`:
 
 which prints pass/fail counts, every **FAILED** item with your note, and other notes. The agent fixes failures and re-runs `./dev smoke`; you press `F3+T` (assets) or relaunch (Java) and carry on.
 
+## One session at a time
+
+The checklists in the repo are **only what needs testing right now**. When work starts on something new:
+
+```bash
+./dev playtest-archive breeding-tree
+```
+
+moves the old checklists, their results and a readable `report.txt` into `playtest-archive/<date>_<label>/` (not shipped in any jar). Then write one fresh, short list for the new changes, carrying over only failed or untested items that still matter.
+
 ## Writing checklists
 
-Drop a JSON file in any mod at `assets/<modid>/playtest/<name>.json` (files sort by name, so prefix with `1_`, `2_` …). `F3+T` hot-reloads them.
+Add a JSON file at `assets/<modid>/playtest/<date>_<label>.json` (a new name each session, so old marks can't carry over). `F3+T` hot-reloads them.
 
 ```json
 { "title": "Incubator", "items": [
@@ -43,11 +55,12 @@ Drop a JSON file in any mod at `assets/<modid>/playtest/<name>.json` (files sort
 
 `auto` is one of: `{"inventory_has": "modid:item", "count": 1}`, `{"block_near": "modid:block", "radius": 8}` (max 12), or `{"signal": "modid:event"}`. Signals come from code: call `PackCore.signal("modid:event")` where the thing is observable on the client (see `client/PlaytestProbes.java`; probes only run when the playtest mod is installed). `./dev playtest-check` (also part of `./dev smoke`) validates every checklist and fails if a `signal` isn't emitted anywhere.
 
-When you add a mechanic, add checklist items for it in the same change.
+When you add or change a mechanic, put items for it in the current session's list in the same change.
 
 ## Debug commands that remove waiting
 
 - `/cheloniculture lay <type> [eggs]`: pretend a turtle just laid here (an incubator within 4 blocks absorbs it)
 - `/cheloniculture incubate <ticks>`: fast-forward the nearest incubator
 - `/cheloniculture pair <a> [b]`: two adult turtles already in love (stand on a sand beach by water; they mate and the mother lays nearby)
+- **Turtle spawn eggs** (Cheloniculture creative tab, one per type): right-click the ground for an adult, sneak for a baby
 - `/cheloniculture spawn <type> [baby]`, `info`, `simulate <a> <b> <n>`, `selftest`

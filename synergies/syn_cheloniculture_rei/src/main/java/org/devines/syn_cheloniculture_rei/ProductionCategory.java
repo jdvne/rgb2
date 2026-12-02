@@ -25,7 +25,7 @@ final class ProductionCategory implements DisplayCategory<TurtleDisplay> {
 
 	@Override public CategoryIdentifier<TurtleDisplay> getCategoryIdentifier() { return ID; }
 	@Override public Text getTitle() { return Draw.tr("category.production"); }
-	@Override public Renderer getIcon() { return EntryStacks.of(Items.RAW_COPPER); }
+	@Override public Renderer getIcon() { return EntryStacks.of(Items.DIRT); }
 	@Override public int getDisplayHeight() { return 62; }
 	@Override public int getDisplayWidth(TurtleDisplay display) { return 180; }
 

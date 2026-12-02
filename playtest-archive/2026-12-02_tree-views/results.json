@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-02T20:22:37.601054Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 4
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_tree-cleanup": {
+      "title": "Tree cleanup + submit button",
+      "items": {
+        "layout": {
+          "text": "REI Breeding Tree: reads as a tree left to right, no crossing lines",
+          "state": "fail",
+          "auto": false,
+          "note": "this view also makes sense, but I think both views would be helpful. one showing all lines, and one abbreviating like this",
+          "time": "2026-12-02T20:12:17.965145Z"
+        },
+        "partner": {
+          "text": "The small +turtle on each branch makes the second parent obvious",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T20:12:58.509555Z"
+        },
+        "hover": {
+          "text": "Hovering a turtle boxes both parents; hovering/clicking the small turtle works too",
+          "state": "fail",
+          "auto": false,
+          "note": "hovering and clicking did nothing",
+          "time": "2026-12-02T20:13:58.566694Z"
+        },
+        "fit": {
+          "text": "Everything fits: no overlap between icons, percentages, lines and the legend",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T20:20:03.110040Z"
+        }
+      }
+    }
+  }
+}

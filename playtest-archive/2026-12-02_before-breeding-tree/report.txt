@@ -1,0 +1,15 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-02T19:58:32.641875Z on Minecraft 1.21.4
+
+1. Tour: items & looks: 9 pass, 0 FAIL, 1 skip, 0 pending (10 recorded)
+2. Genetics, drops & recipes: 4 pass, 0 FAIL, 1 skip, 0 pending (5 recorded)
+3. Incubator: 15 pass, 0 FAIL, 0 skip, 0 pending (15 recorded)
+4. Real breeding (vanilla behavior): 9 pass, 0 FAIL, 1 skip, 0 pending (10 recorded)
+
+TOTAL: 37 pass, 0 fail, 3 skip
+
+NOTES:
+  [2. Genetics, drops & recipes] (pass) /cheloniculture info prints a readable genome
+      note: I want to add NEI/JEI or whatever the most modern version is, and I want special pages for turtle genomes where I can explore the genetic breeding tree stuff
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

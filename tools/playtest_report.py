@@ -4,8 +4,9 @@
     playtest_report.py                 summarise the latest in-game results (what the dev marked pass/fail, with notes)
     playtest_report.py --validate      sanity-check every playtest checklist JSON (also run by ./dev smoke)
     playtest_report.py --file PATH     read a specific results.json
+    playtest_report.py --archive [label]  retire the current session: move its checklists (and results) to playtest-archive/
 """
-import glob, json, os, re, sys
+import contextlib, datetime, glob, io, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,8 +29,6 @@ def signal_prefixes():
 def validate():
     errors, lits = [], signal_prefixes()
     files = checklists()
-    if not files:
-        errors.append("no playtest checklists found")
     for f in files:
         rel = os.path.relpath(f, ROOT)
         try:
@@ -99,7 +98,39 @@ def report(path):
     print("\n(Items never touched are not recorded; see the checklist JSON for the full list.)")
 
 
+def client_running():
+    """True if a dev client started from this checkout is open (it would rewrite results.json from memory)."""
+    for pid in subprocess.run(["pgrep", "-f", "KnotClient"], capture_output=True, text=True).stdout.split():
+        cwd = subprocess.run(["lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"], capture_output=True, text=True).stdout
+        if f"n{ROOT}/runner/run\n" in cwd: return True
+    return False
+
+
+def archive(label):
+    files = checklists()
+    if not files: print("Nothing to archive."); return 0
+    name = datetime.date.today().isoformat() + (f"_{label}" if label else "")
+    dest, n = ROOT / "playtest-archive" / name, 2
+    while dest.exists(): dest, n = ROOT / "playtest-archive" / f"{name}-{n}", n + 1
+    dest.mkdir(parents=True)
+    results = find_results()
+    if results:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out): report(results)
+        (dest / "report.txt").write_text(out.getvalue().replace(str(Path.home()), "~"))
+        shutil.copy(results, dest / "results.json")
+        if not client_running(): results.unlink()
+    for f in files:
+        f = Path(f)
+        shutil.move(f, dest / f"{f.parts[-3]}__{f.name}")
+    print(f"Archived {len(files)} checklist(s) to {dest.relative_to(ROOT)}")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--archive" in sys.argv:
+        rest = sys.argv[sys.argv.index("--archive") + 1:]
+        sys.exit(archive(rest[0] if rest else ""))
     if "--validate" in sys.argv: sys.exit(validate())
     p = Path(sys.argv[sys.argv.index("--file") + 1]) if "--file" in sys.argv else find_results()
     if not p or not p.exists(): sys.exit("No results file yet. Playtest in-game first (results save to config/playtest/results.json).")

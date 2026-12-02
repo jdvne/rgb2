@@ -6,7 +6,7 @@
       "text": "Stand on a sand beach by water; press ' to spawn a pair already in love",
       "hint": "They spawn here and this becomes their home. A command-spawned turtle used to be homeless and could never lay (fixed).",
       "run": [
-        "cheloniculture pair sandy mossy"
+        "cheloniculture pair red yellow"
       ]
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       "id": "mutation2",
-      "text": "Across several clutches a new type (sandy/mossy/sickly/copper) shows up sometimes"
+      "text": "Across several clutches a new type (red/yellow/blue/soft) shows up sometimes"
     },
     {
       "id": "absorb2",
@@ -39,10 +39,10 @@
     },
     {
       "id": "release2",
-      "text": "Release: sneak + pliers on an adult SANDY/MOSSY/bred turtle in water: within ~15s it swims off in a big burst of bubbles and splashes, with a splash sound",
-      "hint": "Press ' to spawn an adult sandy, tag it, then cut the tag off with sneak + pliers while it is in water",
+      "text": "Release: sneak + pliers on an adult RED/YELLOW/bred turtle in water: within ~15s it swims off in a big burst of bubbles and splashes, with a splash sound",
+      "hint": "Press ' to spawn an adult red, tag it, then cut the tag off with sneak + pliers while it is in water",
       "run": [
-        "cheloniculture spawn sandy"
+        "cheloniculture spawn red"
       ]
     },
     {
@@ -58,7 +58,7 @@
       "id": "babies_stay",
       "text": "Baby turtles of any type never leave",
       "run": [
-        "cheloniculture spawn sandy baby"
+        "cheloniculture spawn red baby"
       ]
     }
   ]

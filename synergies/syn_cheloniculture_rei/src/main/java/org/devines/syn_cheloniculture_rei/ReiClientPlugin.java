@@ -34,7 +34,7 @@ public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
 		if (!PackCore.isEnabled(MOD_ID)) return;
-		registry.add(new GenomeCategory(), new TreeCategory(), new BreedingCategory(), new ProductionCategory());
+		registry.add(new GenomeCategory(), new TreeCategory(false), new TreeCategory(true), new BreedingCategory(), new ProductionCategory());
 		registry.addWorkstations(BreedingCategory.ID, EntryStacks.of(ModBlocks.INCUBATOR_ITEM));
 	}
 
@@ -46,6 +46,7 @@ public class ReiClientPlugin implements REIClientPlugin {
 			registry.add(new TurtleDisplay(GenomeCategory.ID, List.of(turtle(t)), List.of(turtle(t)), t, null));
 		}
 		registry.add(new TurtleDisplay(TreeCategory.ID, everyType, everyType, null, null));
+		registry.add(new TurtleDisplay(TreeCategory.ALL_LINKS_ID, everyType, everyType, null, null));
 		for (TurtleTypes.Route r : TurtleTypes.routes()) {
 			List<EntryIngredient> parents = new ArrayList<>(List.of(turtle(r.a())));
 			if (r.b() != null) parents.add(turtle(r.b()));

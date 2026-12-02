@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-02T20:07:20.795769Z on Minecraft 1.21.4
+
+Breeding tree v1: 11 pass, 1 FAIL, 0 skip, 0 pending (12 recorded)
+
+TOTAL: 11 pass, 1 fail, 0 skip
+
+FAILED:
+  [Breeding tree v1] Open your inventory: search 'turtle' in REI shows 15 turtle entries + eggs
+      note: tree shows fine, but needs cleanup to be more visually clear for combos that jump between layers and in general more intentionally laid out
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

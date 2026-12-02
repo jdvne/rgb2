@@ -6,7 +6,7 @@
 
 The vanilla sea-turtle texture is a 16-colour palette image, so each type is made in two steps:
   1. PALETTE: every vanilla colour is mapped to the type's own ramp (shell/skin greens -> 8 steps, plastron tans -> 5 steps).
-  2. DETAILS: type-specific pixel work on the shell and head (sand grains, moss clumps, patina, gem facets, glowing cracks, blotches).
+  2. DETAILS: type-specific pixel work on the shell and head (speckles, clumps, cracks, plating, sparkles).
 Edit the PALETTES / detail functions below and re-run. The vanilla texture is read from the Minecraft jar Loom downloaded.
 """
 import struct, sys, zipfile, zlib, glob, hashlib, subprocess
@@ -30,26 +30,31 @@ HEAD = [(0, 0, 28, 11)]
 def hexc(h): return ((h >> 16) & 255, (h >> 8) & 255, h & 255)
 
 
-# ramps are light -> dark; 8 greens, 5 tans
+def ramp(light, dark, n):
+    a, b = hexc(light), hexc(dark)
+    return [sum(round(a[c] + (b[c] - a[c]) * i / (n - 1)) << (16 - 8 * c) for c in range(3)) for i in range(n)]
+
+
+def pal(light, dark, belly_light, belly_dark, eye=0xFFFFFF):
+    return dict(green=ramp(light, dark, 8), tan=ramp(belly_light, belly_dark, 5), eye=eye)
+
+
+# shell/skin light -> dark, then plastron light -> dark
 PALETTES = {
-    "sandy": dict(
-        green=[0xE8D096, 0xD6BA7E, 0xC4A46A, 0xB28E5C, 0xA07A50, 0x8E6A46, 0x7A583C, 0x644832],
-        tan=[0xF6ECC8, 0xECDCB0, 0xD6C496, 0xC4B084, 0xB09C74], eye=0xFFFFFF),
-    "mossy": dict(
-        green=[0x5C7A3E, 0x4E6A36, 0x425C30, 0x384E2B, 0x304426, 0x293A22, 0x22301E, 0x1A261A],
-        tan=[0xB4B97A, 0xA2A66C, 0x8A8C5E, 0x797B52, 0x686A48], eye=0xFFFFFF),
-    "sickly": dict(
-        green=[0xBEC86E, 0xAEBA62, 0x9EAA58, 0x8E9A50, 0x808C4A, 0x727E44, 0x646F3E, 0x566038],
-        tan=[0xD8D2A0, 0xC8C28E, 0xB0AA7C, 0xA09A70, 0x908C66], eye=0xE8E0A0),
-    "copper": dict(
-        green=[0xF0A06E, 0xE08A5C, 0xCE784E, 0xB86644, 0xA25A3E, 0x8C4E38, 0x764232, 0x60372C],
-        tan=[0xE6C294, 0xD8AE80, 0xC09A70, 0xAC8862, 0x987856], eye=0xFFFFFF),
-    "ruby": dict(
-        green=[0xFF7882, 0xF0566E, 0xE2385A, 0xCC2A4C, 0xB8203F, 0x9E1836, 0x84122E, 0x6A0E26],
-        tan=[0xE9A0A0, 0xD88890, 0xBC7482, 0xA66474, 0x8E5668], eye=0xFFE0E6),
-    "obsidian": dict(  # shell = the obsidian block's own palette (#3B2754 ... #000001); plastron lifted slightly for readability
-        green=[0x3B2754, 0x31244A, 0x271E3D, 0x1B1530, 0x100C1C, 0x0B0714, 0x06030B, 0x000001],
-        tan=[0x5A4380, 0x4C3870, 0x3F2E5E, 0x33254E, 0x281C3E], eye=0xE0B0FF),
+    "red": pal(0xFF6A5C, 0x6E100C, 0xF2C0A8, 0xA8705C),
+    "yellow": pal(0xFFE45C, 0x8A6204, 0xFFF4B8, 0xBCA45C),
+    "blue": pal(0x5C8CFF, 0x0C1C78, 0xB8CCF2, 0x5C70A8),
+    "soft": pal(0xFFD0B4, 0xB46A5C, 0xFFEADC, 0xCCA090),
+    "brittle": pal(0xCFE8CC, 0x4E6E5A, 0xE8EEDC, 0x96A088),
+    "hard": pal(0xA878D0, 0x2E1648, 0xC8B4DC, 0x74608C),
+    "nature": pal(0x6CE060, 0x0E5A28, 0xE0E89C, 0x8E9450),
+    "magic": pal(0xE080F0, 0x34106A, 0xF0C8F4, 0x9468A4, eye=0xB0FFF4),
+    "industrial": pal(0x9A9EA8, 0x24262C, 0xB4AEA4, 0x625E58, eye=0xFFB030),
+    "dirt": pal(0xB9855C, 0x4A301E, 0xCCA47C, 0x7C5C40),
+    "moss": pal(0x6E8A30, 0x243410, 0xB4B97A, 0x686A48),
+    "gravel": pal(0xA8A29E, 0x4A4644, 0xBEB6B0, 0x746C68),
+    "sand": pal(0xEEE4BC, 0x9C8456, 0xF8F0D0, 0xBCA878),
+    "stone": pal(0x9A9A9A, 0x4C4C4C, 0xB4B4B4, 0x6E6E6E),
 }
 
 
@@ -148,73 +153,72 @@ def put(out, x, y, rgb):
 
 
 # ---- step 2: type-specific details --------------------------------------------------------------------------------
-def d_sandy(out, cls, pal):
-    # sand grains: light and dark specks across the shell scutes; a few pebbles stuck on
+def shell(cls):
     for y in range(H):
         for x in range(W):
             if cls[y][x] and cls[y][x][0] == "green" and inside(x, y, SHELL + HEAD):
-                r = h01("sandy", x, y)
-                if r < 0.10: put(out, x, y, 0xF2E2B0)
-                elif r < 0.17: put(out, x, y, 0x6E5236)
+                yield x, y, cls[y][x][1]
 
 
-def d_mossy(out, cls, pal):
-    # moss clumps: bright lime blobs (with darker undersides) growing over the shell and head
-    for y in range(H):
-        for x in range(W):
-            if cls[y][x] and cls[y][x][0] == "green" and inside(x, y, SHELL + HEAD) and blob(x, y, "moss", cell=5, p=0.30):
-                lighter = h01("mossc", x, y) < 0.55
-                put(out, x, y, 0x86B03C if lighter else (0x5E8A2E if h01("mossd", x, y) < 0.7 else 0x4A7226))
+def speckle(seed, light, dark, p_light=0.10, p_dark=0.08):
+    def f(out, cls, pal):
+        for x, y, _ in shell(cls):
+            r = h01(seed, x, y)
+            if r < p_light: put(out, x, y, light)
+            elif r < p_light + p_dark: put(out, x, y, dark)
+    return f
 
 
-def d_sickly(out, cls, pal):
-    # blotches and pustules: sunken brown patches with pale rims, plus a dull wash over the plastron-side greens
-    for y in range(H):
-        for x in range(W):
-            if cls[y][x] and cls[y][x][0] == "green" and inside(x, y, SHELL + HEAD):
-                if blob(x, y, "sick", cell=6, p=0.24):
-                    put(out, x, y, 0x786A3C if h01("sk", x, y) < 0.6 else 0x5E5230)
-                elif blob(x, y, "sick2", cell=3, p=0.18):
-                    put(out, x, y, 0xD6D88C)
+def clumps(seed, colors, cell, p):
+    def f(out, cls, pal):
+        for x, y, _ in shell(cls):
+            if blob(x, y, seed, cell=cell, p=p):
+                put(out, x, y, colors[int(h01(seed, "c", x, y) * len(colors))])
+    return f
 
 
-def d_copper(out, cls, pal):
-    # verdigris: teal patina creeping along the darker scute seams, plus a few bright polished highlights
-    for y in range(H):
-        for x in range(W):
-            if cls[y][x] and cls[y][x][0] == "green" and inside(x, y, SHELL + HEAD):
-                i = cls[y][x][1]
-                if i >= 3 and blob(x, y, "patina", cell=5, p=0.33):
-                    put(out, x, y, 0x3FA58E if h01("pt", x, y) < 0.6 else 0x2E8A78)
-                elif i == 0 and h01("cu", x, y) < 0.35:
-                    put(out, x, y, 0xFFC9A0)
+def d_brittle(out, cls, pal):
+    # thin jagged fracture lines
+    for x, y, _ in shell(cls):
+        if ((x + int(h01("br", y // 2) * 3)) % 9 == 0 and blob(x, y, "br1", cell=6, p=0.55)) or ((y + x // 3) % 11 == 0 and h01("br2", x, y) < 0.6):
+            put(out, x, y, 0x24342C)
 
 
-def d_ruby(out, cls, pal):
-    # gemstone facets: the lightest scute centres become bright crystal highlights with white glints
-    for y in range(H):
-        for x in range(W):
-            if cls[y][x] and cls[y][x][0] == "green" and inside(x, y, SHELL + HEAD):
-                i = cls[y][x][1]
-                r = h01("ruby", x, y)
-                if i == 0: put(out, x, y, 0xFFE0E4 if r < 0.30 else 0xFF9AA4)
-                elif i == 1 and r < 0.25: put(out, x, y, 0xFF8C98)
-                elif i >= 6 and r < 0.18: put(out, x, y, 0x4A0A1E)
+def d_hard(out, cls, pal):
+    # armour plating: straight seams with bright rivets
+    for x, y, _ in shell(cls):
+        if x % 6 == 0 or y % 6 == 0: put(out, x, y, 0x24103A)
+        if x % 6 == 2 and y % 6 == 2: put(out, x, y, 0xE8D8FF)
 
 
-def d_obsidian(out, cls, pal):
-    # glowing cracks: the darkest seam pixels glow purple/magenta in runs; a few volcanic-glass glints on scutes
-    for y in range(H):
-        for x in range(W):
-            if cls[y][x] and cls[y][x][0] == "green" and inside(x, y, SHELL + HEAD):
-                i = cls[y][x][1]
-                r = h01("obs", x, y)
-                if i >= 6 and blob(x, y, "crack", cell=4, p=0.6):
-                    put(out, x, y, 0xA52CF0 if r < 0.5 else 0x7B16C8)  # crying-obsidian purple
-                elif i == 0 and r < 0.4: put(out, x, y, 0x5A3F86)
+def d_magic(out, cls, pal):
+    # little four-point sparkles
+    for x, y, _ in shell(cls):
+        cx, cy = x // 6 * 6 + 2, y // 6 * 6 + 2
+        if h01("mg", cx, cy) < 0.45 and abs(x - cx) + abs(y - cy) <= 1:
+            put(out, x, y, 0xFFFFFF if (x, y) == (cx, cy) else 0x9CF6FF)
 
 
-DETAILS = dict(sandy=d_sandy, mossy=d_mossy, sickly=d_sickly, copper=d_copper, ruby=d_ruby, obsidian=d_obsidian)
+def d_industrial(out, cls, pal):
+    # steel plates, rivets and hazard striping
+    for x, y, i in shell(cls):
+        if i >= 5: put(out, x, y, 0xF0A818 if (x + y) // 2 % 2 == 0 else 0x1C1C20)
+        elif x % 5 == 1 and y % 5 == 1: put(out, x, y, 0xD8DCE4)
+
+
+DETAILS = dict(
+    red=speckle("red", 0xFF9C90, 0x7A100C, 0.07, 0.05),
+    yellow=speckle("yellow", 0xFFF6A8, 0xA87C08, 0.07, 0.05),
+    blue=speckle("blue", 0x9CBCFF, 0x0C1C78, 0.07, 0.05),
+    soft=clumps("soft", [0xFFE4D4, 0xF8BCA4], 5, 0.30),
+    brittle=d_brittle, hard=d_hard,
+    nature=clumps("leaf", [0xA4F060, 0x2E9A38, 0xFFF0F0], 4, 0.30),
+    magic=d_magic, industrial=d_industrial,
+    dirt=speckle("dirt", 0xB98A62, 0x3C2818, 0.14, 0.14),
+    moss=clumps("moss", [0x86B03C, 0x5E8A2E, 0x4A7226], 5, 0.40),
+    gravel=clumps("gravel", [0xC4BCB8, 0x6E6662, 0x8C7A6C, 0x3E3A38], 3, 0.55),
+    sand=speckle("sand", 0xF8F0CC, 0xB8A06C, 0.14, 0.12),
+    stone=clumps("stone", [0x8A8A8A, 0x6A6A6A, 0x747474], 5, 0.45))
 
 
 def main():
@@ -228,8 +232,8 @@ def main():
         dest = sys.argv[sys.argv.index("--sheet") + 1]
         files = [str(OUT / f"{n}.png") for n in PALETTES]
         rows = []
-        for i in range(0, len(files), 2):
-            rows += ["(", *files[i:i + 2], "+append", ")"]
+        for i in range(0, len(files), 3):
+            rows += ["(", *files[i:i + 3], "+append", ")"]
         subprocess.run(["magick", "-background", "#222", "-filter", "point", *rows, "-append", "-resize", "400%", dest], check=True)
 
 
