@@ -94,7 +94,7 @@ def cmd_instance(_):
     (inst / "mmc-pack.json").write_text(json.dumps({"components": comps, "formatVersion": 1}, indent=4))
     icons = PRISM / "icons"; icons.mkdir(exist_ok=True)
     shutil.copy2(ROOT / "assets" / "rgb.png", icons / "rgb.png")
-    (inst / "instance.cfg").write_text(f"[General]\nConfigVersion=1.3\nInstanceType=OneSix\nname={INSTANCE}\nAutomaticJava=true\niconKey=rgb\n")
+    (inst / "instance.cfg").write_text(f"[General]\nConfigVersion=1.3\nInstanceType=OneSix\nname=\"{INSTANCE}\"\nAutomaticJava=true\niconKey=rgb\n")
     print(f"Created Prism instance '{INSTANCE}'. Prism picks it up automatically (restart Prism if it is open and doesn't show it).")
 
 
