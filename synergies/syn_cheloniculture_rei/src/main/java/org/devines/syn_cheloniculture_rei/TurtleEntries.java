@@ -66,7 +66,6 @@ final class TurtleEntries implements EntryDefinition<TurtleType> {
 			TurtleType t = entry.getValue();
 			return Tooltip.create(context.getPoint(), List.of(
 				name(t),
-				Text.translatable("rei.syn_cheloniculture_rei.entry_hint").formatted(Formatting.GRAY),
 				Text.literal("Cheloniculture").formatted(Formatting.BLUE, Formatting.ITALIC)));
 		}
 	}

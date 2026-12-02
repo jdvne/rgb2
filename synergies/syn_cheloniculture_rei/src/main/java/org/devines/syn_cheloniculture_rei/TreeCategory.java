@@ -49,7 +49,7 @@ final class TreeCategory implements DisplayCategory<TurtleDisplay> {
 	@Override public Text getTitle() { return Draw.tr("category.tree"); }
 	@Override public Renderer getIcon() { return TurtleEntries.of(TurtleTypes.RUBY); }
 	@Override public int getDisplayWidth(TurtleDisplay display) { return Math.max(150, columns() * COL + 8); }
-	@Override public int getDisplayHeight() { return rows() * ROW + 30; }
+	@Override public int getDisplayHeight() { return rows() * ROW + 21; }
 	@Override public int getMaximumDisplaysPerPage() { return 1; }
 
 	@Override
@@ -84,8 +84,7 @@ final class TreeCategory implements DisplayCategory<TurtleDisplay> {
 			TurtleTypes.routes().stream().filter(r -> r.result() == type).findFirst().ifPresent(r ->
 				out.add(Draw.centered(x + 8, y + 19, Text.literal(Draw.percent(r.chance())).withColor(r.mutation() ? MUTATION : CROSS))));
 		});
-		out.add(Draw.centered(bounds.getCenterX(), bounds.getMaxY() - 20, Draw.tr("tree_legend")));
-		out.add(Draw.centered(bounds.getCenterX(), bounds.getMaxY() - 11, Draw.tr("entry_hint")));
+		out.add(Draw.centered(bounds.getCenterX(), bounds.getMaxY() - 13, Draw.tr("tree_legend")));
 		return out;
 	}
 }
