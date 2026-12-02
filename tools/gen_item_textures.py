@@ -70,28 +70,19 @@ def write_png(path, w, h, px):
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
 
 
-def oval_ruby():
-    """Hand-tuned oval-cut gem: vertical oval, oval table, ring of angled facets (two rings, alternating), light from top-left."""
-    import math
-    ramp = [0x6A0E26, 0x84122E, 0xA81D3E, 0xC22848, 0xE03A5A, 0xF0566E, 0xFF7A8C, 0xFF9AA4]  # dark -> light
-    A, B = 5.2, 7.2                       # semi-axes (x, y) in pixels; centre at (7.5, 7.5)
-    light = math.atan2(-1, -1)            # light comes from the top-left
-
-    def rho(x, y): return math.hypot((x - 7.5) / A, (y - 7.5) / B)
-
+def cushion_ruby():
+    """Hand-built cushion-cut gem: rounded square, flat table, four side facets, four corner facets, light from top-left."""
     def shade(x, y):
-        r = rho(x, y)
-        if r > 1.0: return None
-        if any(rho(x + dx, y + dy) > 1.0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):   # girdle outline
-            return 0x5E0A24 if (x + y) > 14 else 0x7A1030
-        dx, dy = (x - 7.5) / A, (y - 7.5) / B
-        if r < 0.40:                                                                             # table
-            return 0xFFE0E4 if (dx < -0.12 and dy < -0.12 and r > 0.14) else 0xFF9AA4 if (dx + dy) < -0.1 else 0xF0566E
-        sector = int(((math.atan2(dy, dx) + math.pi) / (2 * math.pi)) * 10) % 10                # 10 facets around
-        theta = (sector + 0.5) / 10 * 2 * math.pi - math.pi
-        bright = (math.cos(theta - light) + 1) / 2
-        idx = round(bright * 5) + (1 if r < 0.68 else -1) + (1 if sector % 2 == 0 else 0)         # inner ring brighter, alternate facets
-        return ramp[max(0, min(len(ramp) - 1, idx))]
+        dx, dy = x - 7.5, y - 7.5
+        ax, ay = abs(dx), abs(dy)
+        if max(ax, ay) > 5.5 or (ax == 5.5 and ay == 5.5): return None          # outside / rounded corners
+        if max(ax, ay) == 5.5 or (ax == 4.5 and ay == 5.5) or (ax == 5.5 and ay == 4.5): return 0x5E0A24 if (dx + dy) > 0 else 0x84122E  # girdle
+        if ax <= 1.5 and ay <= 1.5:                                              # table
+            return 0xFFE0E4 if (dx, dy) == (-1.5, -1.5) else 0xFF9AA4 if dx + dy < -1.5 else 0xF0566E
+        if ax >= 3.5 and ay >= 3.5:                                              # corner facets
+            return {(-1, -1): 0xFF8F9C, (1, -1): 0xE03A5A, (-1, 1): 0xB0203F, (1, 1): 0x9A1A38}[(1 if dx > 0 else -1, 1 if dy > 0 else -1)]
+        if ay >= ax: return 0xFF7A8C if dy < 0 else 0xA81D3E                      # top (lit) / bottom (shadow) facets
+        return 0xEE4A66 if dx < 0 else 0xC22848                                   # left (lit) / right facets
     return [[(*(((c >> 16) & 255, (c >> 8) & 255, c & 255)), 255) if (c := shade(x, y)) is not None else (0, 0, 0, 0) for x in range(16)] for y in range(16)]
 
 
@@ -112,8 +103,8 @@ def main():
                     c = cmap[p[:3]]; out[y][x] = ((c >> 16) & 255, (c >> 8) & 255, c & 255, 255)
         write_png(OUT / f"{name}.png", w, h, out)
         print("wrote", f"{name}.png", f"(from {base}, {len(colors)} shades)")
-    write_png(OUT / "ruby.png", 16, 16, oval_ruby())
-    print("wrote ruby.png (oval cut)")
+    write_png(OUT / "ruby.png", 16, 16, cushion_ruby())
+    print("wrote ruby.png (cushion cut)")
     if "--sheet" in sys.argv:
         dest = sys.argv[sys.argv.index("--sheet") + 1]
         files = [str(OUT / "raw_ruby.png"), str(OUT / "ruby.png"), str(OUT / "raw_obsidian.png")]
