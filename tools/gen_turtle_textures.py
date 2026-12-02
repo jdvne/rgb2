@@ -47,9 +47,9 @@ PALETTES = {
     "ruby": dict(
         green=[0xFF7882, 0xF0566E, 0xE2385A, 0xCC2A4C, 0xB8203F, 0x9E1836, 0x84122E, 0x6A0E26],
         tan=[0xE9A0A0, 0xD88890, 0xBC7482, 0xA66474, 0x8E5668], eye=0xFFE0E6),
-    "obsidian": dict(
-        green=[0x60508C, 0x504378, 0x433866, 0x382F56, 0x2E2748, 0x261F3C, 0x1E1830, 0x181326],
-        tan=[0x6E6A88, 0x5E5A78, 0x4E4A66, 0x403D56, 0x353248], eye=0xE0B0FF),
+    "obsidian": dict(  # shell = the obsidian block's own palette (#3B2754 ... #000001); plastron lifted slightly for readability
+        green=[0x3B2754, 0x31244A, 0x271E3D, 0x1B1530, 0x100C1C, 0x0B0714, 0x06030B, 0x000001],
+        tan=[0x5A4380, 0x4C3870, 0x3F2E5E, 0x33254E, 0x281C3E], eye=0xE0B0FF),
 }
 
 
@@ -210,8 +210,8 @@ def d_obsidian(out, cls, pal):
                 i = cls[y][x][1]
                 r = h01("obs", x, y)
                 if i >= 6 and blob(x, y, "crack", cell=4, p=0.6):
-                    put(out, x, y, 0xC060F0 if r < 0.5 else 0x8A3CD0)
-                elif i == 0 and r < 0.4: put(out, x, y, 0x8C7AD0)
+                    put(out, x, y, 0xA52CF0 if r < 0.5 else 0x7B16C8)  # crying-obsidian purple
+                elif i == 0 and r < 0.4: put(out, x, y, 0x5A3F86)
 
 
 DETAILS = dict(sandy=d_sandy, mossy=d_mossy, sickly=d_sickly, copper=d_copper, ruby=d_ruby, obsidian=d_obsidian)

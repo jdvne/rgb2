@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate raw_ruby / raw_obsidian item textures by recolouring vanilla raw-ore lumps (stdlib only).
+"""Generate raw_ruby / ruby / raw_obsidian item textures by recolouring vanilla raw-ore lumps (stdlib only).
 
 Each vanilla pixel keeps its light->dark rank (so the shading/highlights match the vanilla raw ores) and is mapped onto
 a new colour ramp. raw_ruby is based on raw_gold's lump, raw_obsidian on raw_iron's.
@@ -15,7 +15,8 @@ VANILLA = "assets/minecraft/textures/item/{}.png"
 # ramps are dark -> light
 RAMPS = {
     "raw_ruby": ("raw_gold", [0x4A0A1E, 0x6A0E26, 0x84122E, 0xA01A38, 0xC22848, 0xE03A5A, 0xF0627A, 0xFF8F9C, 0xFFC8D0]),
-    "raw_obsidian": ("raw_iron", [0x0E0A1C, 0x181226, 0x221B38, 0x2E2548, 0x3C3160, 0x4E4180, 0x6A58A0, 0x9C7CD4, 0xD0A8FF]),
+    # Exactly the obsidian block's five colours (#000001 #06030B #100C1C #271E3D #3B2754) with interpolated mids.
+    "raw_obsidian": ("raw_iron", [0x000001, 0x06030B, 0x0B0714, 0x100C1C, 0x1B1530, 0x271E3D, 0x31244A, 0x3B2754]),
 }
 
 
@@ -69,6 +70,22 @@ def write_png(path, w, h, px):
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
 
 
+def cushion_ruby():
+    """Hand-built cushion-cut gem: rounded square, flat table, four side facets, four corner facets, light from top-left."""
+    def shade(x, y):
+        dx, dy = x - 7.5, y - 7.5
+        ax, ay = abs(dx), abs(dy)
+        if max(ax, ay) > 5.5 or (ax == 5.5 and ay == 5.5): return None          # outside / rounded corners
+        if max(ax, ay) == 5.5 or (ax == 4.5 and ay == 5.5) or (ax == 5.5 and ay == 4.5): return 0x5E0A24 if (dx + dy) > 0 else 0x84122E  # girdle
+        if ax <= 1.5 and ay <= 1.5:                                              # table
+            return 0xFFE0E4 if (dx, dy) == (-1.5, -1.5) else 0xFF9AA4 if dx + dy < -1.5 else 0xF0566E
+        if ax >= 3.5 and ay >= 3.5:                                              # corner facets
+            return {(-1, -1): 0xFF8F9C, (1, -1): 0xE03A5A, (-1, 1): 0xB0203F, (1, 1): 0x9A1A38}[(1 if dx > 0 else -1, 1 if dy > 0 else -1)]
+        if ay >= ax: return 0xFF7A8C if dy < 0 else 0xA81D3E                      # top (lit) / bottom (shadow) facets
+        return 0xEE4A66 if dx < 0 else 0xC22848                                   # left (lit) / right facets
+    return [[(*(((c >> 16) & 255, (c >> 8) & 255, c & 255)), 255) if (c := shade(x, y)) is not None else (0, 0, 0, 0) for x in range(16)] for y in range(16)]
+
+
 def main():
     jar = glob.glob(str(ROOT / ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/minecraft-merged-*-v2.jar"))
     if not jar: sys.exit("Minecraft jar not found; run ./gradlew :cheloniculture:genSources once first")
@@ -86,9 +103,11 @@ def main():
                     c = cmap[p[:3]]; out[y][x] = ((c >> 16) & 255, (c >> 8) & 255, c & 255, 255)
         write_png(OUT / f"{name}.png", w, h, out)
         print("wrote", f"{name}.png", f"(from {base}, {len(colors)} shades)")
+    write_png(OUT / "ruby.png", 16, 16, cushion_ruby())
+    print("wrote ruby.png (cushion cut)")
     if "--sheet" in sys.argv:
         dest = sys.argv[sys.argv.index("--sheet") + 1]
-        files = [str(OUT / "raw_ruby.png"), str(OUT / "raw_obsidian.png")]
+        files = [str(OUT / "raw_ruby.png"), str(OUT / "ruby.png"), str(OUT / "raw_obsidian.png")]
         subprocess.run(["magick", "-background", "#555", "-filter", "point", *files, "+append", "-resize", "1000%", dest], check=True)
 
 
