@@ -29,10 +29,12 @@ public class TurtleTagFeature extends FeatureRenderer<TurtleEntityRenderState, T
 
 	public TurtleTagFeature(FeatureRendererContext<TurtleEntityRenderState, TurtleEntityModel> context) { super(context); }
 
-	/** A small tab clipped through the trailing edge of the flipper, near the tip. */
+	/** A small parchment tab clipped through the trailing edge of the flipper, near the tip, with a silver loop on top (like the name tag). */
 	private static ModelPart bake(float x) {
 		ModelData data = new ModelData();
-		data.getRoot().addChild("tag", ModelPartBuilder.create().uv(0, 0).cuboid(x, -0.6f, 1.6f, 2f, 2.2f, 3f), ModelTransform.NONE);
+		data.getRoot().addChild("tag", ModelPartBuilder.create()
+			.uv(0, 0).cuboid(x, -0.6f, 1.6f, 2f, 2.2f, 3f)
+			.uv(0, 8).cuboid(x + 0.5f, -1.1f, 1.1f, 1f, 0.5f, 1f), ModelTransform.NONE);
 		return TexturedModelData.of(data, 16, 16).createModel().getChild("tag");
 	}
 

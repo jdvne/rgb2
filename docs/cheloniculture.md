@@ -37,7 +37,7 @@ green ─┬─(6%)→ sandy ─┐
 ## Items ✅
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status).
-- **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). A yellow ear tag is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
+- **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colours (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
 - **Raw Ruby / Ruby / Raw Obsidian** – raw drops (textures recolored from the vanilla raw-ore lumps by `tools/gen_item_textures.py`) from productive turtles; smelting or blasting turns them into the real thing. (Copper turtles drop vanilla raw copper.) Ruby is the pack name's namesake.
 - **Creative tab** – everything above lives in its own *Cheloniculture* tab.
 
