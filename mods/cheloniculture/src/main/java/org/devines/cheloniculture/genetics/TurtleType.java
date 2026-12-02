@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * A kind of turtle.
  *
- * @param tint     RGB multiplied into the vanilla turtle texture
+ * @param tint     accent colour used in the UI (the turtle itself uses textures/entity/turtle/<id>.png)
  * @param harmful  shown as a "bad" type in the scanner
  * @param drop     extra item dropped when a turtle of this type grows up (alongside the vanilla scute)
  * @param maxCaps  per-gene upper bound on stored values (default {@link Gene#MAX_LEVEL})

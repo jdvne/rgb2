@@ -1,5 +1,8 @@
 {
+	"itemGroup.cheloniculture": "Cheloniculture",
+	"item.cheloniculture.raw_ruby": "Raw Ruby",
 	"item.cheloniculture.ruby": "Ruby",
+	"item.cheloniculture.raw_obsidian": "Raw Obsidian",
 	"item.cheloniculture.genome_scanner": "Genome Scanner",
 	"item.cheloniculture.tag_gun": "Tag Gun",
 

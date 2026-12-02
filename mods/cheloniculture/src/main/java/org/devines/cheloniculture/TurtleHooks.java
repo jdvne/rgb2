@@ -130,6 +130,8 @@ public final class TurtleHooks {
 
 	/** Productive types drop extra resources when they grow up, on top of the vanilla scute. */
 	public static void onGrowUp(TurtleEntity turtle) {
+		// Vanilla fires onGrowUp when crossing the baby/adult line in EITHER direction (e.g. /data merge Age:-100); only reward growing up.
+		if (turtle.isBaby()) return;
 		if (!(turtle.getWorld() instanceof ServerWorld world) || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
 		Genome g = genomeOf(turtle);
 		if (g == null) return;

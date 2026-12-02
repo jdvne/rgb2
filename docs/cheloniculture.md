@@ -10,7 +10,7 @@ Every turtle (vanilla `TurtleEntity`, no custom entity) carries a **genome**, st
 
 | Part | What it is |
 |---|---|
-| **Type** | One of the registered turtle types (`TurtleTypes`): green → sandy/mossy/sickly → copper → ruby/obsidian … Each type has a tint, optional scute drop, and **caps** on gene values. |
+| **Type** | One of the registered turtle types (`TurtleTypes`): green → sandy/mossy/sickly → copper → ruby/obsidian … Each type has its own texture (`tools/gen_turtle_textures.py` makes them), optional raw-resource drop, and **caps** on gene values. |
 | **Gene values** | Numeric levels 0–10: `speed`, `vitality`, `fertility`, `growth`, `yield`. Capped per type (obsidian: speed ≤ 3). |
 | **Gene slots** | Up to 5 **traits** (`Trait`), each a modifier to a gene. Some are harmful (Frail, Sluggish, Barren). |
 | **Bred flag** | Set on turtles that hatched from our egg pipeline. Only bred turtles take part in tagging/sea-despawn; wild vanilla turtles are never touched. |
@@ -31,14 +31,15 @@ Tuning lives in `genetics/TurtleTypes.java` (types, `CROSSES`, `MUTATIONS`) and 
 green ─┬─(6%)→ sandy ─┐
        ├─(6%)→ mossy ─┴─(sandy × mossy, 25%)→ copper* ─(4%)→ ruby*
        └─(3%)→ sickly (harmful)                 ruby × mossy (15%) → obsidian*  (speed capped)
-* productive: scute growth also drops copper ingots / rubies / obsidian
+* productive: growing up also drops raw copper / raw ruby / raw obsidian (smelt or blast them; raw ruby → ruby, raw obsidian → obsidian)
 ```
 
 ## Items ✅
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status).
 - **Tag Gun** – reusable, never runs out. Right-click a turtle to tag it; sneak + right-click removes the tag. A vanilla **name tag** also counts as tagged.
-- **Ruby** – resource dropped by ruby turtles (the pack name is not a coincidence).
+- **Raw Ruby / Ruby / Raw Obsidian** – raw drops from productive turtles; smelting or blasting turns them into the real thing. (Copper turtles drop vanilla raw copper.) Ruby is the pack name's namesake.
+- **Creative tab** – everything above lives in its own *Cheloniculture* tab.
 
 ## Roadmap
 

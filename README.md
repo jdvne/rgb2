@@ -5,7 +5,7 @@
 Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
 
 ### Cheloniculture (turtle farming)
-Turtles now have genomes: a **type**, five **gene values** and up to five **gene slots**. Breed them (vanilla turtle breeding) to mutate new colors and unlock productive types (copper → ruby → obsidian…). Use the **Genome Scanner** on a turtle to see its genetics and the reusable **Tag Gun** (or a vanilla name tag) to keep a turtle: untagged bred adults swim away. Sneak + use the gun to remove a tag. Full design and roadmap: [docs/cheloniculture.md](docs/cheloniculture.md). Op-only debug commands: `/cheloniculture spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.
+Turtles now have genomes: a **type**, five **gene values** and up to five **gene slots**. Breed them (vanilla turtle breeding) to mutate new colors and unlock productive types (copper → ruby → obsidian…), each with its own texture. Use the **Genome Scanner** on a turtle to see its genetics and the reusable **Tag Gun** (or a vanilla name tag) to keep a turtle: untagged bred adults swim away. Sneak + use the gun to remove a tag. Full design and roadmap: [docs/cheloniculture.md](docs/cheloniculture.md). Op-only debug commands: `/cheloniculture spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.
 
 ### What's in the pack
 - **Ours:** Cheloniculture, Pack Core

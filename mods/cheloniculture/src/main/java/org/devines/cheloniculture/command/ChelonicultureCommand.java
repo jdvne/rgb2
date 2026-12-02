@@ -191,6 +191,17 @@ public final class ChelonicultureCommand {
 			}
 		}
 
+		// 6. regression: turning an adult back into a baby (onGrowUp fires on aging DOWN too) must not drop resources
+		TurtleEntity young = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+		young.setHomePos(surface.up(50));
+		young.refreshPositionAndAngles(surface.getX() + 0.5, surface.getY() + 2, surface.getZ() + 0.5, 0, 0);
+		young.setAttached(ModAttachments.GENOME, Genome.of(TurtleTypes.RUBY, List.of(), Map.of(Gene.YIELD, 10f), true));
+		world.spawnEntity(young);
+		var ybox = young.getBoundingBox().expand(3);
+		young.setBreedingAge(-100);
+		check.accept(world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, ybox, e -> true).isEmpty(), "de-aging an adult must not drop resources");
+		young.discard();
+
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);
 		c.getSource().sendFeedback(() -> Text.literal(result), false);

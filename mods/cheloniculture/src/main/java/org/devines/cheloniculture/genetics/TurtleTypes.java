@@ -16,9 +16,9 @@ public final class TurtleTypes {
 	public static final TurtleType SANDY = reg("sandy", 0xE8CC8C, false, null, Map.of());
 	public static final TurtleType MOSSY = reg("mossy", 0x7FA05A, false, null, Map.of());
 	public static final TurtleType SICKLY = reg("sickly", 0xC4CC7A, true, null, Map.of(Gene.VITALITY, 3f, Gene.GROWTH, 4f));
-	public static final TurtleType COPPER = reg("copper", 0xE6915F, false, Identifier.of("minecraft", "copper_ingot"), Map.of());
-	public static final TurtleType RUBY = reg("ruby", 0xE8344F, false, Identifier.of("cheloniculture", "ruby"), Map.of());
-	public static final TurtleType OBSIDIAN = reg("obsidian", 0x5B4B8C, false, Identifier.of("minecraft", "obsidian"), Map.of(Gene.SPEED, 3f));
+	public static final TurtleType COPPER = reg("copper", 0xE6915F, false, Identifier.of("minecraft", "raw_copper"), Map.of());
+	public static final TurtleType RUBY = reg("ruby", 0xE8344F, false, Identifier.of("cheloniculture", "raw_ruby"), Map.of());
+	public static final TurtleType OBSIDIAN = reg("obsidian", 0x5B4B8C, false, Identifier.of("cheloniculture", "raw_obsidian"), Map.of(Gene.SPEED, 3f));
 
 	/** Unordered parent pair -> child type, with a base chance (before the mutation multiplier). */
 	public record Cross(TurtleType a, TurtleType b, TurtleType result, double chance) {

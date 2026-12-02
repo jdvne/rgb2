@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "cheloniculture:raw_obsidian",
+  "result": { "id": "minecraft:obsidian" },
+  "experience": 0.7,
+  "cookingtime": 100
+}

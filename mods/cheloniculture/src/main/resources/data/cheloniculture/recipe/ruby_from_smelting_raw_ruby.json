@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "cheloniculture:raw_ruby",
+  "result": { "id": "cheloniculture:ruby" },
+  "experience": 1.0,
+  "cookingtime": 200
+}
