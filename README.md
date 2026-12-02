@@ -1,4 +1,6 @@
-# Rubies, Guns, and Briars
+<p align="center"><img src="assets/rgb.png" alt="Rubies, Guns, and Briars" width="360"></p>
+
+<h1 align="center">Rubies, Guns, and Briars</h1>
 
 Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
 
