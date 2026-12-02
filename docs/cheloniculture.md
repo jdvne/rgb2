@@ -1,0 +1,57 @@
+# Cheloniculture – design & roadmap
+
+*Turtle farming as a long progression: breed turtles through an expansive tree to unlock the useful ones.*
+
+Status legend: ✅ in the code now · 🔜 next · 💭 later
+
+## Core model
+
+Every turtle (vanilla `TurtleEntity`, no custom entity) carries a **genome**, stored as a Fabric data attachment (persistent + synced to clients):
+
+| Part | What it is |
+|---|---|
+| **Type** | One of the registered turtle types (`TurtleTypes`): green → sandy/mossy/sickly → copper → ruby/obsidian … Each type has a tint, optional scute drop, and **caps** on gene values. |
+| **Gene values** | Numeric levels 0–10: `speed`, `vitality`, `fertility`, `growth`, `yield`. Capped per type (obsidian: speed ≤ 3). |
+| **Gene slots** | Up to 5 **traits** (`Trait`), each a modifier to a gene. Some are harmful (Frail, Sluggish, Barren). |
+| **Bred flag** | Set on turtles that hatched from our egg pipeline. Only bred turtles take part in tagging/sea-despawn; wild vanilla turtles are never touched. |
+| **Tagged** | Separate attachment. Untagged bred adults swim away and despawn in water so scute farms don't pile up. |
+
+## Breeding pipeline ✅
+
+1. Vanilla `MateGoal.breed()` → we stash both parents' genomes on the mother (`PENDING_PARENTS`).
+2. Mother lays an egg (`LayEggGoal`) → we record a **clutch** (position + parents) in a persistent world attachment and set clutch size from the mother's `fertility`.
+3. Egg hatches → vanilla spawns baby turtles at the egg position with `homePos` = egg position. On entity load we match the clutch and **roll each hatchling independently** via `Genetics.breed(a, b)`.
+4. Rolling: type (cross recipes + mutations, scaled by a `mutationMultiplier` that machines will set), values (parent mean + noise + rare big mutation, clamped to caps), traits (each parent trait passes 50 %, small chance to gain a new one, max 5).
+
+Tuning lives in `genetics/TurtleTypes.java` (types, `CROSSES`, `MUTATIONS`) and `genetics/Genetics.java` (rates). `/cheloniculture simulate a b n` prints the offspring distribution so you can balance without breeding for real.
+
+## Current type tree ✅
+
+```
+green ─┬─(6%)→ sandy ─┐
+       ├─(6%)→ mossy ─┴─(sandy × mossy, 25%)→ copper* ─(4%)→ ruby*
+       └─(3%)→ sickly (harmful)                 ruby × mossy (15%) → obsidian*  (speed capped)
+* productive: scute growth also drops copper ingots / rubies / obsidian
+```
+
+## Items ✅
+
+- **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status).
+- **Turtle Tag** – right-click a turtle to tag it (consumed).
+- **Ruby** – resource dropped by ruby turtles (the pack name is not a coincidence).
+
+## Roadmap
+
+- 🔜 Recipes: scanner, tag, ruby uses (crafting, trading).
+- 🔜 **Incubator** machine (block entity): holds eggs/turtles, applies tag, speeds hatching, exposes mutation modifiers (limit/expedite).
+- 🔜 **Turtle in a jar** item form (store a turtle with its genome, release later) to cut entity lag.
+- 🔜 Untag action (shears?), tag visuals (collar/name).
+- 🔜 More types: rideable, inventory (chest turtle), giant, fighter (needs `strength` gene use + attack goals), farming/productive types for other resources.
+- 💭 Non-breeding acquisition: feed items to mutate, find strange turtles in structures, manual genome editing at a "gene splicer".
+- 💭 Forced fighting between turtles for selective breeding (pit/arena item).
+- 💭 Better scanner UI (model preview, gene history, tooltips) and a pack-wide synergy API through `packcore`.
+- 💭 Datapack-driven types (move `TurtleTypes` to JSON) once the shape settles.
+
+## Testing
+
+`./dev smoke` boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.

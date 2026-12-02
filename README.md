@@ -4,6 +4,9 @@
 
 Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
 
+### Cheloniculture (turtle farming)
+Turtles now have genomes: a **type**, five **gene values** and up to five **gene slots**. Breed them (vanilla turtle breeding) to mutate new colors and unlock productive types (copper → ruby → obsidian…). Use the **Genome Scanner** on a turtle to see its genetics and the **Turtle Tag** to keep a turtle (untagged bred adults swim away). Full design and roadmap: [docs/cheloniculture.md](docs/cheloniculture.md). Op-only debug commands: `/cheloniculture spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.
+
 ### What's in the pack
 - **Ours:** Cheloniculture, Pack Core
 - **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
@@ -42,7 +45,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 |---|---|
 | `./dev client [name]` | Dev client with all enabled mods (offline account). Run again with a different `name` for a 2nd player. |
 | `./dev server` | Dev server on `localhost:25565`; join from dev clients via Multiplayer → `localhost`. |
-| `./dev smoke` | **Headless boot test.** Starts the server, waits for "Done", stops it, fails on any exception. Fast loop for agents/CI. |
+| `./dev smoke` | **Headless boot + self-test.** Starts the server, runs `/cheloniculture selftest` (genetics invariants, egg→hatchling path), fails on any exception or failed check. Fast loop for agents/CI. |
 | `./dev play` | Builds, installs into the Prism instance *Rubies, Guns, and Briars (dev)*, and launches it. Use this to test with real accounts + Essential. |
 | `./dev install` | Same as `play` without launching. |
 | `./dev pack` | Builds `dist/Rubies-Guns-and-Briars.mrpack` (what friends import). |

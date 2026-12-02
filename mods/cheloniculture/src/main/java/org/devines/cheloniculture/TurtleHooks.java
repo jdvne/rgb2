@@ -1,0 +1,155 @@
+package org.devines.cheloniculture;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.TurtleEggBlock;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
+import org.devines.cheloniculture.genetics.Gene;
+import org.devines.cheloniculture.genetics.Genetics;
+import org.devines.cheloniculture.genetics.Genome;
+import org.devines.cheloniculture.genetics.TurtleType;
+import org.devines.cheloniculture.genetics.TurtleTypes;
+import org.devines.cheloniculture.mixin.TurtleEntityAccessor;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Glue between vanilla turtle events (called from mixins / entity events) and the genetics rules. */
+public final class TurtleHooks {
+	static final long CLUTCH_LIFETIME_TICKS = 144_000; // 2 hours; eggs hatch long before this
+	static final Identifier SPEED_MOD = Identifier.of(Cheloniculture.MOD_ID, "gene_speed");
+	static final Identifier HEALTH_MOD = Identifier.of(Cheloniculture.MOD_ID, "gene_vitality");
+
+	public static void register() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+			if (entity instanceof TurtleEntity turtle) onTurtleLoad(turtle, world);
+		});
+	}
+
+	@Nullable
+	public static Genome genomeOf(TurtleEntity t) { return t.getAttached(ModAttachments.GENOME); }
+
+	public static boolean isTagged(TurtleEntity t) { return Boolean.TRUE.equals(t.getAttached(ModAttachments.TAGGED)); }
+
+	public static BlockPos homePos(TurtleEntity t) { return ((TurtleEntityAccessor) t).chelo$homePos(); }
+
+	/** Server-side: store the genome and push its effects onto the entity's attributes. */
+	public static void setGenome(TurtleEntity t, Genome g) {
+		t.setAttached(ModAttachments.GENOME, g);
+		applyAttributes(t, g);
+	}
+
+	static void applyAttributes(TurtleEntity t, Genome g) {
+		modifier(t, EntityAttributes.MOVEMENT_SPEED, SPEED_MOD, Gene.multiplier(g.level(Gene.SPEED)) - 1);
+		modifier(t, EntityAttributes.MAX_HEALTH, HEALTH_MOD, Gene.multiplier(g.level(Gene.VITALITY)) - 1);
+		if (t.getHealth() > t.getMaxHealth()) t.setHealth(t.getMaxHealth());
+	}
+
+	private static void modifier(TurtleEntity t, net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attr, Identifier id, double amount) {
+		EntityAttributeInstance inst = t.getAttributeInstance(attr);
+		if (inst != null) inst.overwritePersistentModifier(new EntityAttributeModifier(id, amount, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+	}
+
+	/** Every turtle entering a server world: hatchlings roll from their clutch, everyone else gets a wild genome if missing. */
+	static void onTurtleLoad(TurtleEntity turtle, ServerWorld world) {
+		Genome existing = genomeOf(turtle);
+		if (existing != null) { applyAttributes(turtle, existing); return; }
+
+		if (turtle.isBaby()) {
+			Clutch clutch = findClutch(world, homePos(turtle));
+			if (clutch != null) {
+				Genome child = Genetics.breed(clutch.mother(), clutch.father(), world.getRandom());
+				setGenome(turtle, child);
+				turtle.setBreedingAge(-(int) (24000 / Gene.multiplier(child.level(Gene.GROWTH))));
+				return;
+			}
+		}
+		setGenome(turtle, Genetics.wild(TurtleTypes.GREEN, world.getRandom()));
+	}
+
+	/** Get (creating a wild genome if needed) the genome of a server-side turtle. */
+	public static Genome ensureGenome(TurtleEntity t) {
+		Genome g = genomeOf(t);
+		if (g == null) { g = Genetics.wild(TurtleTypes.GREEN, t.getRandom()); setGenome(t, g); }
+		return g;
+	}
+
+	// ---- breeding / laying -------------------------------------------------------------------------------------
+
+	public static void recordParents(TurtleEntity mother, TurtleEntity father) {
+		mother.setAttached(ModAttachments.PENDING_PARENTS, new Clutch.Parents(ensureGenome(mother), ensureGenome(father)));
+	}
+
+	public static void onEggLaid(ServerWorld world, TurtleEntity mother, BlockPos eggPos) {
+		Clutch.Parents p = mother.getAttached(ModAttachments.PENDING_PARENTS);
+		Genome self = ensureGenome(mother);
+		recordClutch(world, eggPos, p != null ? p.mother() : self, p != null ? p.father() : self);
+		mother.removeAttached(ModAttachments.PENDING_PARENTS);
+
+		BlockState state = world.getBlockState(eggPos);
+		if (state.isOf(Blocks.TURTLE_EGG)) {
+			int eggs = 1 + (int) Math.floor(self.level(Gene.FERTILITY) / 3.0 + world.getRandom().nextDouble());
+			world.setBlockState(eggPos, state.with(TurtleEggBlock.EGGS, Math.max(1, Math.min(4, eggs))));
+		}
+	}
+
+	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father) {
+		List<Clutch> list = new ArrayList<>();
+		long now = world.getTime();
+		for (Clutch c : clutches(world)) if (now - c.time() < CLUTCH_LIFETIME_TICKS && c.pos() != pos.asLong()) list.add(c);
+		list.add(new Clutch(pos.asLong(), mother, father, now));
+		world.setAttached(ModAttachments.CLUTCHES, list);
+	}
+
+	@Nullable
+	public static Clutch findClutch(ServerWorld world, BlockPos pos) {
+		for (Clutch c : clutches(world)) if (c.pos() == pos.asLong()) return c;
+		return null;
+	}
+
+	private static List<Clutch> clutches(ServerWorld world) {
+		List<Clutch> l = world.getAttached(ModAttachments.CLUTCHES);
+		return l == null ? List.of() : l;
+	}
+
+	// ---- growth & the sea ----------------------------------------------------------------------------------------
+
+	/** Productive types drop extra resources when they grow up, on top of the vanilla scute. */
+	public static void onGrowUp(TurtleEntity turtle) {
+		if (!(turtle.getWorld() instanceof ServerWorld world) || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
+		Genome g = genomeOf(turtle);
+		if (g == null) return;
+		TurtleType type = g.turtleType();
+		if (type.drop() == null) return;
+		Item item = Registries.ITEM.get(type.drop());
+		int count = Math.max(1, Math.round(g.level(Gene.YIELD) / 3f));
+		if (item != net.minecraft.item.Items.AIR) turtle.dropStack(world, new ItemStack(item, count));
+	}
+
+	/** Untagged bred adults eventually swim off into the sea (despawn), so scute farms don't fill up. */
+	public static void seaTick(TurtleEntity turtle) {
+		if (!(turtle.getWorld() instanceof ServerWorld world) || turtle.age % 20 != 0) return;
+		if (turtle.isBaby() || !turtle.isTouchingWater() || turtle.hasCustomName() || turtle.isLeashed() || turtle.hasPassengers()) return;
+		Genome g = genomeOf(turtle);
+		if (g == null || !g.bred() || isTagged(turtle)) return;
+		if (world.getRandom().nextInt(12) == 0) {
+			world.spawnParticles(ParticleTypes.BUBBLE, turtle.getX(), turtle.getY() + 0.3, turtle.getZ(), 12, 0.3, 0.2, 0.3, 0.05);
+			turtle.discard();
+		}
+	}
+
+	private TurtleHooks() {}
+}

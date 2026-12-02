@@ -1,6 +1,8 @@
 package org.devines.cheloniculture;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import org.devines.cheloniculture.command.ChelonicultureCommand;
 import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +14,10 @@ public class Cheloniculture implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		if (!PackCore.isEnabled(MOD_ID)) return;
+		ModAttachments.init();
 		ModItems.register();
+		TurtleHooks.register();
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ChelonicultureCommand.register(dispatcher));
 		LOGGER.info("Cheloniculture loaded");
 	}
 }

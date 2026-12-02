@@ -1,0 +1,83 @@
+package org.devines.cheloniculture.client;
+
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.text.Text;
+import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.genetics.Gene;
+import org.devines.cheloniculture.genetics.Genome;
+import org.devines.cheloniculture.genetics.Trait;
+import org.devines.cheloniculture.genetics.TurtleType;
+
+import java.util.List;
+
+/** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. */
+public class GenomeScreen extends Screen {
+	private static final int W = 230, H = 222;
+	private final TurtleEntity turtle;
+
+	public GenomeScreen(TurtleEntity turtle) {
+		super(Text.translatable("screen.cheloniculture.genome"));
+		this.turtle = turtle;
+	}
+
+	@Override
+	public boolean shouldPause() { return false; }
+
+	@Override
+	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+		if (!turtle.isAlive()) { close(); return; }
+		super.render(ctx, mouseX, mouseY, delta);
+		int x = (width - W) / 2, y = (height - H) / 2;
+		ctx.fill(x - 2, y - 2, x + W + 2, y + H + 2, 0xFF000000);
+		ctx.fill(x, y, x + W, y + H, 0xFF1E2A22);
+
+		Genome g = TurtleHooks.genomeOf(turtle);
+		if (g == null) { ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.cheloniculture.scanning"), width / 2, y + H / 2, 0xFFAAAAAA); return; }
+		TurtleType type = g.turtleType();
+
+		int cx = x + 10;
+		ctx.drawText(textRenderer, Text.translatable(type.langKey()), cx, y + 8, 0xFF000000 | type.tint(), true);
+		String badge = (type.harmful() ? "☠ " : "") + (type.productive() ? "⚒ " : "");
+		if (!badge.isEmpty()) ctx.drawText(textRenderer, badge.trim(), x + W - 10 - textRenderer.getWidth(badge.trim()), y + 8, type.harmful() ? 0xFFFF5555 : 0xFFFFD75E, true);
+
+		Text status = Text.translatable(g.bred() ? "screen.cheloniculture.bred" : "screen.cheloniculture.wild")
+			.append(" · ").append(Text.translatable(TurtleHooks.isTagged(turtle) ? "screen.cheloniculture.tagged" : "screen.cheloniculture.untagged"))
+			.append(" · ").append(Text.translatable(turtle.isBaby() ? "screen.cheloniculture.baby" : "screen.cheloniculture.adult"));
+		ctx.drawText(textRenderer, status, cx, y + 21, 0xFF9AA79F, false);
+
+		int ry = y + 40;
+		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.genes"), cx, ry, 0xFFFFFFFF, true);
+		ry += 14;
+		int barX = cx + 62, barW = 110;
+		for (Gene gene : Gene.values()) {
+			float level = g.level(gene), cap = type.cap(gene);
+			ctx.drawText(textRenderer, Text.translatable(gene.langKey()), cx, ry, 0xFFD0D8D2, false);
+			ctx.fill(barX, ry, barX + barW, ry + 9, 0xFF0C120E);
+			int fill = Math.round(barW * level / Gene.MAX_LEVEL);
+			ctx.fill(barX, ry, barX + fill, ry + 9, level < Gene.WILD_AVERAGE - 1 ? 0xFFC9573F : level > 6.5f ? 0xFF6FD66B : 0xFF9CB85A);
+			if (cap < Gene.MAX_LEVEL) ctx.fill(barX + Math.round(barW * cap / Gene.MAX_LEVEL), ry - 1, barX + Math.round(barW * cap / Gene.MAX_LEVEL) + 1, ry + 10, 0xFFFFFFFF);
+			ctx.drawText(textRenderer, String.format("%.1f", level), barX + barW + 6, ry + 1, 0xFFFFFFFF, false);
+			ry += 14;
+		}
+
+		ry += 6;
+		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.slots"), cx, ry, 0xFFFFFFFF, true);
+		ry += 14;
+		List<Trait> traits = g.traitList();
+		for (int i = 0; i < Trait.MAX_SLOTS; i++) {
+			ctx.fill(cx, ry, x + W - 10, ry + 12, 0xFF0C120E);
+			if (i < traits.size()) {
+				Trait t = traits.get(i);
+				int color = t.harmful ? 0xFFFF6B5E : 0xFF7FE07A;
+				ctx.drawText(textRenderer, Text.translatable(t.langKey()), cx + 4, ry + 2, color, false);
+				String eff = (t.bonus > 0 ? "+" : "") + (int) t.bonus + " " + Text.translatable(t.gene.langKey()).getString();
+				ctx.drawText(textRenderer, eff, x + W - 14 - textRenderer.getWidth(eff), ry + 2, color, false);
+			} else {
+				ctx.drawText(textRenderer, "—", cx + 4, ry + 2, 0xFF55605A, false);
+			}
+			ry += 14;
+		}
+	}
+}

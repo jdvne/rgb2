@@ -1,3 +1,42 @@
 {
-	"item.cheloniculture.turtle_pellet": "Turtle Pellet"
+	"item.cheloniculture.ruby": "Ruby",
+	"item.cheloniculture.genome_scanner": "Genome Scanner",
+	"item.cheloniculture.turtle_tag": "Turtle Tag",
+
+	"message.cheloniculture.tagged": "Turtle tagged. It will stay with you.",
+	"message.cheloniculture.already_tagged": "This turtle is already tagged.",
+
+	"screen.cheloniculture.genome": "Turtle Genetics",
+	"screen.cheloniculture.scanning": "Scanning...",
+	"screen.cheloniculture.genes": "Gene Values",
+	"screen.cheloniculture.slots": "Gene Slots",
+	"screen.cheloniculture.bred": "Bred",
+	"screen.cheloniculture.wild": "Wild",
+	"screen.cheloniculture.tagged": "Tagged",
+	"screen.cheloniculture.untagged": "Untagged",
+	"screen.cheloniculture.baby": "Hatchling",
+	"screen.cheloniculture.adult": "Adult",
+
+	"turtle_type.cheloniculture.green": "Green Turtle",
+	"turtle_type.cheloniculture.sandy": "Sandy Turtle",
+	"turtle_type.cheloniculture.mossy": "Mossy Turtle",
+	"turtle_type.cheloniculture.sickly": "Sickly Turtle",
+	"turtle_type.cheloniculture.copper": "Copper Turtle",
+	"turtle_type.cheloniculture.ruby": "Ruby Turtle",
+	"turtle_type.cheloniculture.obsidian": "Obsidian Turtle",
+
+	"gene.cheloniculture.speed": "Speed",
+	"gene.cheloniculture.vitality": "Vitality",
+	"gene.cheloniculture.fertility": "Fertility",
+	"gene.cheloniculture.growth": "Growth",
+	"gene.cheloniculture.yield": "Yield",
+
+	"trait.cheloniculture.brisk": "Brisk",
+	"trait.cheloniculture.sturdy": "Sturdy",
+	"trait.cheloniculture.prolific": "Prolific",
+	"trait.cheloniculture.quick_grower": "Quick Grower",
+	"trait.cheloniculture.bountiful": "Bountiful",
+	"trait.cheloniculture.sluggish": "Sluggish",
+	"trait.cheloniculture.frail": "Frail",
+	"trait.cheloniculture.barren": "Barren"
 }

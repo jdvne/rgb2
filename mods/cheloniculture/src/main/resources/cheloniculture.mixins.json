@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "org.devines.cheloniculture.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["LayEggGoalMixin", "MateGoalMixin", "TurtleEntityAccessor", "TurtleEntityMixin"],
+	"client": ["client.LivingEntityRendererMixin", "client.TurtleEntityRendererMixin", "client.TurtleRenderStateMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

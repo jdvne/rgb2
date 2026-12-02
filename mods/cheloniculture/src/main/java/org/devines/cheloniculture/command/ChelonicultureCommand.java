@@ -1,0 +1,172 @@
+package org.devines.cheloniculture.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.block.Blocks;
+import net.minecraft.command.CommandSource;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+import org.devines.cheloniculture.Cheloniculture;
+import org.devines.cheloniculture.ModAttachments;
+import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.genetics.Gene;
+import org.devines.cheloniculture.genetics.Genetics;
+import org.devines.cheloniculture.genetics.Genome;
+import org.devines.cheloniculture.genetics.Trait;
+import org.devines.cheloniculture.genetics.TurtleType;
+import org.devines.cheloniculture.genetics.TurtleTypes;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** /cheloniculture spawn|info|simulate|selftest  (op only; meant for balancing and automated checks). */
+public final class ChelonicultureCommand {
+	private static final SuggestionProvider<ServerCommandSource> TYPES = (ctx, b) -> CommandSource.suggestMatching(TurtleTypes.ids(), b);
+
+	public static void register(CommandDispatcher<ServerCommandSource> d) {
+		d.register(CommandManager.literal("cheloniculture").requires(s -> s.hasPermissionLevel(2))
+			.then(CommandManager.literal("spawn").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
+				.executes(c -> spawn(c, StringArgumentType.getString(c, "type")))))
+			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
+			.then(CommandManager.literal("simulate")
+				.then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
+					.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
+						.then(CommandManager.argument("n", IntegerArgumentType.integer(1, 200000))
+							.executes(c -> simulate(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"), IntegerArgumentType.getInteger(c, "n")))))))
+			.then(CommandManager.literal("selftest").executes(ChelonicultureCommand::selftest)));
+	}
+
+	private static int spawn(CommandContext<ServerCommandSource> c, String typeId) {
+		ServerCommandSource src = c.getSource();
+		if (!TurtleTypes.exists(typeId)) { src.sendError(Text.literal("Unknown type: " + typeId)); return 0; }
+		ServerWorld world = src.getWorld();
+		TurtleEntity t = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+		if (t == null) return 0;
+		t.refreshPositionAndAngles(src.getPosition().x, src.getPosition().y, src.getPosition().z, 0, 0);
+		t.setAttached(ModAttachments.GENOME, Genetics.wild(TurtleTypes.byId(typeId), world.getRandom()));
+		world.spawnEntity(t);
+		src.sendFeedback(() -> Text.literal("Spawned a " + typeId + " turtle"), true);
+		return 1;
+	}
+
+	private static int info(CommandContext<ServerCommandSource> c) {
+		ServerCommandSource src = c.getSource();
+		TurtleEntity best = null;
+		double bd = 64;
+		for (TurtleEntity t : src.getWorld().getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(src.getPosition(), src.getPosition()).expand(8), e -> true)) {
+			double dist = t.squaredDistanceTo(src.getPosition());
+			if (dist < bd) { bd = dist; best = t; }
+		}
+		if (best == null) { src.sendError(Text.literal("No turtle within 8 blocks")); return 0; }
+		Genome g = TurtleHooks.ensureGenome(best);
+		String line = describe(g) + (TurtleHooks.isTagged(best) ? " [tagged]" : " [untagged]");
+		src.sendFeedback(() -> Text.literal(line), false);
+		return 1;
+	}
+
+	static String describe(Genome g) {
+		StringBuilder sb = new StringBuilder(g.type()).append(g.bred() ? " (bred)" : " (wild)").append(" | ");
+		for (Gene gene : Gene.values()) sb.append(gene.id()).append('=').append(String.format("%.1f", g.level(gene))).append('/').append(String.format("%.0f", g.turtleType().cap(gene))).append(' ');
+		sb.append("| traits=").append(g.traits());
+		return sb.toString();
+	}
+
+	private static int simulate(CommandContext<ServerCommandSource> c, String a, String b, int n) {
+		if (!TurtleTypes.exists(a) || !TurtleTypes.exists(b)) { c.getSource().sendError(Text.literal("Unknown type")); return 0; }
+		Random r = Random.create();
+		Map<String, Integer> tally = new LinkedHashMap<>();
+		for (int i = 0; i < n; i++) {
+			Genome child = Genetics.breed(Genetics.wild(TurtleTypes.byId(a), r), Genetics.wild(TurtleTypes.byId(b), r), r);
+			tally.merge(child.type(), 1, Integer::sum);
+		}
+		StringBuilder sb = new StringBuilder(a + " x " + b + " (" + n + "): ");
+		tally.forEach((k, v) -> sb.append(k).append(' ').append(String.format("%.1f%%", 100.0 * v / n)).append("  "));
+		c.getSource().sendFeedback(() -> Text.literal(sb.toString()), false);
+		return 1;
+	}
+
+	// ------------------------------------------------------------------------------------------------------------
+	// Self test: prints "CHELO_SELFTEST PASS" / "CHELO_SELFTEST FAIL" (./dev smoke greps for it).
+	// ------------------------------------------------------------------------------------------------------------
+
+	private static int selftest(CommandContext<ServerCommandSource> c) {
+		List<String> failures = new ArrayList<>();
+		int[] checks = {0};
+		java.util.function.BiConsumer<Boolean, String> check = (ok, msg) -> { checks[0]++; if (!ok) failures.add(msg); };
+		Random r = Random.create(12345);
+		ServerWorld world = c.getSource().getServer().getOverworld();
+
+		// 1. wild genomes respect caps; codec roundtrips
+		for (TurtleType t : TurtleTypes.all()) {
+			Genome g = Genetics.wild(t, r);
+			for (Gene gene : Gene.values()) check.accept(g.base(gene) >= 0 && g.base(gene) <= t.cap(gene), "wild " + t.id() + " " + gene + " out of caps");
+			var json = Genome.CODEC.encodeStart(JsonOps.INSTANCE, g).getOrThrow();
+			check.accept(Genome.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().equals(g), "codec roundtrip " + t.id());
+		}
+
+		// 2. offspring invariants over many random pairings
+		List<TurtleType> all = TurtleTypes.all();
+		for (int i = 0; i < 3000; i++) {
+			Genome a = Genetics.wild(all.get(r.nextInt(all.size())), r), b = Genetics.wild(all.get(r.nextInt(all.size())), r);
+			Genome k = Genetics.breed(a, b, r, 3.0);
+			check.accept(TurtleTypes.exists(k.type()), "child type exists");
+			check.accept(k.bred(), "child flagged bred");
+			check.accept(k.traitList().size() <= Trait.MAX_SLOTS && k.traitList().stream().distinct().count() == k.traitList().size(), "slots <=5 unique");
+			for (Gene gene : Gene.values()) check.accept(k.base(gene) >= 0 && k.base(gene) <= k.turtleType().cap(gene) && k.level(gene) <= k.turtleType().cap(gene), "child " + gene + " within caps");
+		}
+
+		// 3. tree behaves: green x green only yields green/mutations; sandy x mossy can yield copper; obsidian speed cap
+		Map<String, Integer> gg = new LinkedHashMap<>();
+		for (int i = 0; i < 5000; i++) gg.merge(Genetics.breed(Genetics.wild(TurtleTypes.GREEN, r), Genetics.wild(TurtleTypes.GREEN, r), r).type(), 1, Integer::sum);
+		check.accept(gg.keySet().stream().allMatch(t -> List.of("green", "sandy", "mossy", "sickly").contains(t)), "green x green only yields green + its mutations: " + gg);
+		check.accept(gg.getOrDefault("sandy", 0) > 0, "green x green should sometimes mutate to sandy");
+		int copper = 0;
+		for (int i = 0; i < 2000; i++) if (Genetics.breed(Genetics.wild(TurtleTypes.SANDY, r), Genetics.wild(TurtleTypes.MOSSY, r), r).type().equals("copper")) copper++;
+		check.accept(copper > 200 && copper < 800, "sandy x mossy -> copper rate plausible (" + copper + "/2000)");
+		check.accept(Genetics.wild(TurtleTypes.OBSIDIAN, r).level(Gene.SPEED) <= 3.0f, "obsidian speed capped at 3");
+
+		// 4. egg -> hatchling path in a real world
+		BlockPos surface = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, world.getSpawnPos());
+		Genome mom = Genetics.wild(TurtleTypes.RUBY, r), dad = Genetics.wild(TurtleTypes.RUBY, r);
+		TurtleHooks.recordClutch(world, surface, mom, dad);
+		check.accept(TurtleHooks.findClutch(world, surface) != null, "clutch recorded");
+		TurtleEntity baby = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
+		baby.setBreedingAge(-24000);
+		baby.setHomePos(surface);
+		baby.refreshPositionAndAngles(surface.getX() + 0.5, surface.getY(), surface.getZ() + 0.5, 0, 0);
+		world.spawnEntity(baby);
+		Genome bg = TurtleHooks.genomeOf(baby);
+		check.accept(bg != null && bg.bred() && bg.type().equals("ruby"), "hatchling inherits from clutch (got " + (bg == null ? "null" : bg.type()) + ")");
+		baby.discard();
+
+		TurtleEntity wild = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+		wild.setHomePos(surface.up(50));
+		wild.refreshPositionAndAngles(surface.getX() + 0.5, surface.getY(), surface.getZ() + 0.5, 0, 0);
+		world.spawnEntity(wild);
+		Genome wg = TurtleHooks.genomeOf(wild);
+		check.accept(wg != null && !wg.bred(), "wild turtle gets a non-bred genome");
+		wild.discard();
+
+		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
+		Cheloniculture.LOGGER.info(result);
+		c.getSource().sendFeedback(() -> Text.literal(result), false);
+		return failures.isEmpty() ? 1 : 0;
+	}
+
+	private ChelonicultureCommand() {}
+}

@@ -8,6 +8,7 @@
 	"license": "MIT",
 	"icon": "assets/cheloniculture/icon.png",
 	"environment": "*",
+	"mixins": ["cheloniculture.mixins.json"],
 	"entrypoints": {
 		"main": ["org.devines.cheloniculture.Cheloniculture"],
 		"client": ["org.devines.cheloniculture.client.ChelonicultureClient"]
