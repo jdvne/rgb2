@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/rgb.png" alt="Rubies, Guns, Briars, and Bamboos" width="360"></p>
+<p align="center"><img src="assets/rgb2.png" alt="Rubies, Guns, Briars, and Bamboos" width="480"></p>
 
 <h1 align="center">Rubies, Guns, Briars, and Bamboos</h1>
 
