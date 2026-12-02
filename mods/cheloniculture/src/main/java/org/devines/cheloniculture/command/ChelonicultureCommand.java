@@ -41,7 +41,8 @@ public final class ChelonicultureCommand {
 	public static void register(CommandDispatcher<ServerCommandSource> d) {
 		d.register(CommandManager.literal("cheloniculture").requires(s -> s.hasPermissionLevel(2))
 			.then(CommandManager.literal("spawn").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
-				.executes(c -> spawn(c, StringArgumentType.getString(c, "type")))))
+				.executes(c -> spawn(c, StringArgumentType.getString(c, "type"), false))
+				.then(CommandManager.literal("baby").executes(c -> spawn(c, StringArgumentType.getString(c, "type"), true)))))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("simulate")
 				.then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
@@ -51,7 +52,7 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("selftest").executes(ChelonicultureCommand::selftest)));
 	}
 
-	private static int spawn(CommandContext<ServerCommandSource> c, String typeId) {
+	private static int spawn(CommandContext<ServerCommandSource> c, String typeId, boolean baby) {
 		ServerCommandSource src = c.getSource();
 		if (!TurtleTypes.exists(typeId)) { src.sendError(Text.literal("Unknown type: " + typeId)); return 0; }
 		ServerWorld world = src.getWorld();
@@ -59,8 +60,9 @@ public final class ChelonicultureCommand {
 		if (t == null) return 0;
 		t.refreshPositionAndAngles(src.getPosition().x, src.getPosition().y, src.getPosition().z, 0, 0);
 		t.setAttached(ModAttachments.GENOME, Genetics.wild(TurtleTypes.byId(typeId), world.getRandom()));
+		if (baby) t.setBreedingAge(-100); // grows up (and drops its resources) after ~5 seconds
 		world.spawnEntity(t);
-		src.sendFeedback(() -> Text.literal("Spawned a " + typeId + " turtle"), true);
+		src.sendFeedback(() -> Text.literal("Spawned a " + (baby ? "baby " : "") + typeId + " turtle" + (baby ? " (grows up in 5s)" : "")), true);
 		return 1;
 	}
 
@@ -161,6 +163,33 @@ public final class ChelonicultureCommand {
 		Genome wg = TurtleHooks.genomeOf(wild);
 		check.accept(wg != null && !wg.bred(), "wild turtle gets a non-bred genome");
 		wild.discard();
+
+		// 5. productive types drop their resource on growing up; yield gene scales the count; others drop nothing extra
+		for (TurtleType t : TurtleTypes.all()) {
+			for (float yield : new float[] {0f, 10f}) {
+				Map<Gene, Float> vals = new EnumMap<>(Gene.class);
+				vals.put(Gene.YIELD, yield);
+				TurtleEntity pt = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+				pt.setHomePos(surface.up(50));
+				pt.refreshPositionAndAngles(surface.getX() + 0.5, surface.getY() + 2, surface.getZ() + 0.5, 0, 0);
+				pt.setAttached(ModAttachments.GENOME, Genome.of(t, List.of(), vals, true));
+				world.spawnEntity(pt);
+				var box = pt.getBoundingBox().expand(3);
+				for (var old : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true)) old.discard();
+				TurtleHooks.onGrowUp(pt);
+				var drops = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true);
+				int total = drops.stream().mapToInt(e -> e.getStack().getCount()).sum();
+				if (t.drop() == null) {
+					check.accept(drops.isEmpty(), t.id() + " should drop nothing extra, dropped " + total);
+				} else {
+					boolean rightItem = drops.stream().allMatch(e -> net.minecraft.registry.Registries.ITEM.getId(e.getStack().getItem()).equals(t.drop()));
+					int expected = Math.max(1, Math.round(Math.min(yield, t.cap(Gene.YIELD)) / 3f));
+					check.accept(!drops.isEmpty() && rightItem && total == expected, t.id() + " yield " + yield + " expected " + expected + " x " + t.drop() + " got " + total);
+				}
+				drops.forEach(net.minecraft.entity.Entity::discard);
+				pt.discard();
+			}
+		}
 
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);
