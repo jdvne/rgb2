@@ -38,8 +38,8 @@
       "text": "With an incubator within 4 blocks of the nesting spot, the egg goes into it instead of becoming a block"
     },
     {
-      "id": "release",
-      "text": "Release: sneak + pliers on an adult SANDY/MOSSY/bred turtle standing in water: it swims off in bubbles within ~15s (no harm)",
+      "id": "release2",
+      "text": "Release: sneak + pliers on an adult SANDY/MOSSY/bred turtle in water: within ~15s it swims off in a big burst of bubbles and splashes, with a splash sound",
       "hint": "Press ' to spawn an adult sandy, tag it, then cut the tag off with sneak + pliers while it is in water",
       "run": [
         "cheloniculture spawn sandy"

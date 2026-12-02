@@ -13,6 +13,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
@@ -199,9 +201,22 @@ public final class TurtleHooks {
 		if (!(turtle.getWorld() instanceof ServerWorld world) || turtle.age % 20 != 0 || !turtle.isTouchingWater()) return;
 		if (!isReleasable(turtle)) return;
 		if (world.getRandom().nextInt(12) == 0) {
-			world.spawnParticles(ParticleTypes.BUBBLE, turtle.getX(), turtle.getY() + 0.3, turtle.getZ(), 12, 0.3, 0.2, 0.3, 0.05);
+			releaseEffects(world, turtle);
 			turtle.discard();
 		}
+	}
+
+	/**
+	 * The "gone to sea" send-off. Plain bubble particles die the moment they leave water, so a turtle near the surface showed
+	 * almost nothing: this mixes a dense underwater burst and rising columns with splash droplets that show above water.
+	 */
+	private static void releaseEffects(ServerWorld world, TurtleEntity turtle) {
+		double x = turtle.getX(), y = turtle.getY(), z = turtle.getZ();
+		world.spawnParticles(ParticleTypes.BUBBLE, x, y + 0.2, z, 120, 0.6, 0.35, 0.6, 0.15);
+		world.spawnParticles(ParticleTypes.BUBBLE_COLUMN_UP, x, y, z, 80, 0.5, 0.2, 0.5, 0.2);
+		world.spawnParticles(ParticleTypes.BUBBLE_POP, x, y + 0.7, z, 40, 0.6, 0.25, 0.6, 0.05);
+		world.spawnParticles(ParticleTypes.SPLASH, x, y + 0.8, z, 80, 0.6, 0.15, 0.6, 0.2);
+		world.playSound(null, turtle.getBlockPos(), SoundEvents.ENTITY_PLAYER_SPLASH, SoundCategory.NEUTRAL, 0.6f, 1.3f);
 	}
 
 	private TurtleHooks() {}
