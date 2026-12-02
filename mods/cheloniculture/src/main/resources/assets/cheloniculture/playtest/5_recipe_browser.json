@@ -28,7 +28,7 @@
     },
     {
       "id": "breeding",
-      "text": "Turtle Breeding tab: parents, offspring and chance (with Catalyst / Stabilizer numbers)",
+      "text": "Turtle Breeding tab: parents, offspring and chance per hatchling (no potion numbers)",
       "hint": "U on the Copper or Mossy entry",
       "auto": {
         "signal": "cheloniculture:rei_breeding"
@@ -51,10 +51,10 @@
     },
     {
       "id": "brewing",
-      "text": "R on Mutation Catalyst and Genetic Stabilizer shows the brewing stand recipe, and their tooltip says Cheloniculture (not Minecraft)",
-      "hint": "Also an info tab explaining what each does in the incubator",
+      "text": "R on Gene Catalyst and Genetic Stabilizer shows the brewing stand recipe, and their tooltip says Cheloniculture (not Minecraft)",
+      "hint": "Info tab: each changes how genes pass down, not mutation odds",
       "run": [
-        "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:mutation_catalyst\"}]",
+        "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:gene_catalyst\"}]",
         "give @s minecraft:potion[potion_contents={potion:\"cheloniculture:genetic_stabilizer\"}]"
       ]
     }

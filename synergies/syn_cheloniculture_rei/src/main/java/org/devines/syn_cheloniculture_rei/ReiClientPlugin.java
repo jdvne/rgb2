@@ -13,6 +13,7 @@ import org.devines.cheloniculture.ModBlocks;
 import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
+import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.packcore.PackCore;
@@ -58,9 +59,12 @@ public class ReiClientPlugin implements REIClientPlugin {
 
 		info(EntryStacks.of(ModBlocks.INCUBATOR_ITEM), "info.incubator", IncubatorBlockEntity.ABSORB_RADIUS,
 			IncubatorBlockEntity.BASE_HATCH_TICKS / 20, IncubatorBlockEntity.BASE_HATCH_TICKS / 40, IncubatorBlockEntity.MAX_CLUTCHES);
-		info(EntryStacks.of(ModPotions.stack(ModPotions.MUTATION_CATALYST)), "info.catalyst", IncubatorBlockEntity.CATALYST_MULTIPLIER);
-		info(EntryStacks.of(ModPotions.stack(ModPotions.GENETIC_STABILIZER)), "info.stabilizer", IncubatorBlockEntity.STABILIZER_MULTIPLIER);
+		info(EntryStacks.of(ModPotions.stack(ModPotions.GENE_CATALYST)), "info.catalyst", Genetics.Inheritance.CATALYZED.valueSpread());
+		info(EntryStacks.of(ModPotions.stack(ModPotions.GENETIC_STABILIZER)), "info.stabilizer", Genetics.Inheritance.STABILIZED.valueSpread(),
+			percent(Genetics.Inheritance.STABILIZED.traitPassChance()), percent(Genetics.Inheritance.NORMAL.traitPassChance()));
 	}
+
+	private static String percent(double p) { return Draw.percent(p); }
 
 	private static void info(me.shedaniel.rei.api.common.entry.EntryStack<ItemStack> stack, String key, Object... args) {
 		BuiltinClientPlugin.getInstance().registerInformation(stack, stack.getValue().getName(), lines -> {

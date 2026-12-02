@@ -31,7 +31,7 @@ final class BreedingCategory implements DisplayCategory<TurtleDisplay> {
 		out.add(Widgets.createRecipeBase(bounds));
 		Draw.route(out, bounds.x + 10, bounds.y + 6, r);
 		out.add(Draw.centered(bounds.getCenterX(), bounds.y + 28, Draw.tr(r.mutation() ? "mutation" : "cross")));
-		out.add(Draw.centered(bounds.getCenterX(), bounds.y + 39, Draw.modified(r.chance())));
+		out.add(Draw.centered(bounds.getCenterX(), bounds.y + 39, Draw.tr("per_hatchling")));
 		return out;
 	}
 }

@@ -293,7 +293,7 @@ public final class ChelonicultureCommand {
 		// 8b. brewing: awkward + fermented spider eye -> catalyst; awkward + amethyst shard -> stabilizer
 		var brewing = world.getBrewingRecipeRegistry();
 		var awkward = ModPotions.stack(net.minecraft.potion.Potions.AWKWARD);
-		check.accept(ModPotions.is(brewing.craft(new net.minecraft.item.ItemStack(net.minecraft.item.Items.FERMENTED_SPIDER_EYE), awkward), ModPotions.MUTATION_CATALYST), "brewing: awkward + fermented spider eye = mutation catalyst");
+		check.accept(ModPotions.is(brewing.craft(new net.minecraft.item.ItemStack(net.minecraft.item.Items.FERMENTED_SPIDER_EYE), awkward), ModPotions.GENE_CATALYST), "brewing: awkward + fermented spider eye = gene catalyst");
 		check.accept(ModPotions.is(brewing.craft(new net.minecraft.item.ItemStack(net.minecraft.item.Items.AMETHYST_SHARD), awkward), ModPotions.GENETIC_STABILIZER), "brewing: awkward + amethyst shard = genetic stabilizer");
 
 		// 9. incubator: absorbs laid eggs, hatches them (faster when heated), tags + rolls genomes, consumes modifier/fuel/tags
@@ -303,7 +303,7 @@ public final class ChelonicultureCommand {
 		check.accept(inc != null, "incubator block entity exists");
 		if (inc != null) {
 			inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 2));
-			inc.setStack(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.MUTATION_CATALYST));
+			inc.setStack(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.GENE_CATALYST));
 			inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 1));
 			check.accept(!inc.isValid(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIRT)), "tag slot rejects dirt");
 			check.accept(inc.isValid(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHARCOAL)), "fuel slot accepts charcoal");
@@ -368,6 +368,23 @@ public final class ChelonicultureCommand {
 		check.accept(!TurtleHooks.isReleasable(tagged), "release: tagged turtles stay");
 		TurtleEntity named = mk.apply(sandyWild, false); named.setCustomName(Text.literal("Bamboo"));
 		check.accept(!TurtleHooks.isReleasable(named), "release: named turtles stay");
+
+		// 12. modifier potions act on gene inheritance only: spread/trait passing differ, type mutation odds do not
+		Genome pa = Genome.of(TurtleTypes.GREEN, List.of(Trait.BRISK), Map.of(Gene.SPEED, 5f), true), pb = pa;
+		double[] spread = new double[3], traitKept = new double[3], newType = new double[3];
+		Genetics.Inheritance[] modes = {Genetics.Inheritance.STABILIZED, Genetics.Inheritance.NORMAL, Genetics.Inheritance.CATALYZED};
+		int rolls = 6000;
+		for (int m = 0; m < 3; m++) {
+			for (int i = 0; i < rolls; i++) {
+				Genome k = Genetics.breed(pa, pb, r, 1.0, modes[m]);
+				spread[m] += Math.abs(k.base(Gene.SPEED) - 5f) / rolls;
+				if (k.traitList().contains(Trait.BRISK)) traitKept[m] += 1.0 / rolls;
+				if (!k.type().equals("green")) newType[m] += 1.0 / rolls;
+			}
+		}
+		check.accept(spread[0] < spread[1] && spread[1] < spread[2], "stabilizer narrows and catalyst widens gene values: " + java.util.Arrays.toString(spread));
+		check.accept(traitKept[0] > traitKept[1] + 0.2, "stabilizer passes parental traits more reliably: " + java.util.Arrays.toString(traitKept));
+		check.accept(Math.abs(newType[0] - newType[1]) < 0.03 && Math.abs(newType[2] - newType[1]) < 0.03, "potions leave type mutation odds alone: " + java.util.Arrays.toString(newType));
 
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);

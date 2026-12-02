@@ -112,7 +112,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		statusLine(ctx, x, ly, heated ? Text.translatable("gui.cheloniculture.incubator.heated", burn / 20) : Text.translatable("gui.cheloniculture.incubator.cold"), heated ? 0xFFFFA64A : 0xFF9A8672);
 		ItemStack mod = handler.inventory.getStack(IncubatorBlockEntity.SLOT_MODIFIER);
 		Text modText; int modColor;
-		if (ModPotions.is(mod, ModPotions.MUTATION_CATALYST)) { modText = Text.translatable("gui.cheloniculture.incubator.catalyst"); modColor = 0xFFFFA64A; }
+		if (ModPotions.is(mod, ModPotions.GENE_CATALYST)) { modText = Text.translatable("gui.cheloniculture.incubator.catalyst"); modColor = 0xFFFFA64A; }
 		else if (ModPotions.is(mod, ModPotions.GENETIC_STABILIZER)) { modText = Text.translatable("gui.cheloniculture.incubator.stabilizer"); modColor = 0xFF7FB0FF; }
 		else { modText = Text.translatable("gui.cheloniculture.incubator.no_modifier"); modColor = 0xFF9A8672; }
 		statusLine(ctx, x, ly + 10, modText, modColor);

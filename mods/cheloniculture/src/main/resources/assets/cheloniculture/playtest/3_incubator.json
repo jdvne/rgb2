@@ -28,7 +28,7 @@
     },
     {
       "id": "ui",
-      "text": "Right-click it: the hopper-style UI opens",
+      "text": "Right-click it: the incubator GUI opens",
       "auto": {
         "signal": "cheloniculture:incubator_screen"
       }
@@ -96,6 +96,11 @@
     {
       "id": "break2",
       "text": "Break it with a clutch inside: you get turtle eggs back and slot contents spill"
+    },
+    {
+      "id": "modifier_text",
+      "text": "With a catalyst or stabilizer loaded, the GUI says it changes genes (vary more / stay close), nothing about mutations",
+      "hint": "Hover the empty modifier slot too"
     }
   ]
 }

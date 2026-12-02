@@ -18,7 +18,7 @@ import net.minecraft.util.Identifier;
 
 /**
  * The incubator's modifier items are real potions, brewed in a brewing stand:
- * Awkward Potion + Fermented Spider Eye = Mutation Catalyst, Awkward Potion + Amethyst Shard = Genetic Stabilizer.
+ * Awkward Potion + Fermented Spider Eye = Gene Catalyst, Awkward Potion + Amethyst Shard = Genetic Stabilizer.
  * (Their only "effects" are harmless markers that give the bottles their colour.)
  */
 public final class ModPotions {
@@ -26,11 +26,11 @@ public final class ModPotions {
 		Marker(int color) { super(StatusEffectCategory.NEUTRAL, color); }
 	}
 
-	public static final RegistryEntry<StatusEffect> MUTAGENIC = Registry.registerReference(Registries.STATUS_EFFECT, id("mutagenic"), new Marker(0xFF8A2E));
+	public static final RegistryEntry<StatusEffect> VOLATILE = Registry.registerReference(Registries.STATUS_EFFECT, id("volatile"), new Marker(0xFF8A2E));
 	public static final RegistryEntry<StatusEffect> STABILIZED = Registry.registerReference(Registries.STATUS_EFFECT, id("stabilized"), new Marker(0x5C93F0));
 
-	public static final RegistryEntry<Potion> MUTATION_CATALYST = Registry.registerReference(Registries.POTION, id("mutation_catalyst"),
-		new Potion("mutation_catalyst", new StatusEffectInstance(MUTAGENIC, 1800)));
+	public static final RegistryEntry<Potion> GENE_CATALYST = Registry.registerReference(Registries.POTION, id("gene_catalyst"),
+		new Potion("gene_catalyst", new StatusEffectInstance(VOLATILE, 1800)));
 	public static final RegistryEntry<Potion> GENETIC_STABILIZER = Registry.registerReference(Registries.POTION, id("genetic_stabilizer"),
 		new Potion("genetic_stabilizer", new StatusEffectInstance(STABILIZED, 1800)));
 
@@ -46,7 +46,7 @@ public final class ModPotions {
 
 	public static void register() {
 		FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
-			builder.registerPotionRecipe(Potions.AWKWARD, Ingredient.ofItem(Items.FERMENTED_SPIDER_EYE), MUTATION_CATALYST);
+			builder.registerPotionRecipe(Potions.AWKWARD, Ingredient.ofItem(Items.FERMENTED_SPIDER_EYE), GENE_CATALYST);
 			builder.registerPotionRecipe(Potions.AWKWARD, Ingredient.ofItem(Items.AMETHYST_SHARD), GENETIC_STABILIZER);
 		});
 	}

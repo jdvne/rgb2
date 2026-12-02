@@ -26,21 +26,36 @@ public final class Genetics {
 		return Genome.of(type, List.of(), v, false);
 	}
 
-	public static Genome breed(Genome a, Genome b, Random random) { return breed(a, b, random, 1.0); }
+	/**
+	 * How genes are passed down (not mutated): how far values scatter around the parents' mean, and how likely each parental
+	 * trait is to be passed on. The incubator's Gene Catalyst / Genetic Stabilizer potions pick one of these.
+	 * Mutations (new types, new traits, big value jumps) are deliberately independent of this.
+	 */
+	public record Inheritance(double valueSpread, double traitPassChance) {
+		public static final Inheritance NORMAL = new Inheritance(1.0, TRAIT_INHERIT_CHANCE);
+		public static final Inheritance CATALYZED = new Inheritance(2.5, TRAIT_INHERIT_CHANCE);
+		public static final Inheritance STABILIZED = new Inheritance(0.2, 0.9);
+	}
 
-	/** Roll one offspring. {@code mutationMultiplier} scales every cross/mutation/trait-gain chance (machines will set it). */
+	public static Genome breed(Genome a, Genome b, Random random) { return breed(a, b, random, 1.0, Inheritance.NORMAL); }
+
+	/** Roll one offspring. {@code mutationMultiplier} scales every cross/mutation/trait-gain chance (reserved for future machines). */
 	public static Genome breed(Genome a, Genome b, Random random, double mutationMultiplier) {
+		return breed(a, b, random, mutationMultiplier, Inheritance.NORMAL);
+	}
+
+	public static Genome breed(Genome a, Genome b, Random random, double mutationMultiplier, Inheritance inheritance) {
 		TurtleType type = rollType(a.turtleType(), b.turtleType(), random, mutationMultiplier);
 
 		Map<Gene, Float> values = new EnumMap<>(Gene.class);
 		for (Gene g : Gene.values()) {
-			double v = (a.base(g) + b.base(g)) / 2.0 + random.nextGaussian() * VALUE_NOISE;
+			double v = (a.base(g) + b.base(g)) / 2.0 + random.nextGaussian() * VALUE_NOISE * inheritance.valueSpread();
 			if (random.nextDouble() < VALUE_MUTATION_CHANCE * mutationMultiplier) v += random.nextGaussian() * VALUE_MUTATION_SIZE;
 			values.put(g, (float) v);
 		}
 
 		Set<Trait> traits = new LinkedHashSet<>();
-		for (Genome p : List.of(a, b)) for (Trait t : p.traitList()) if (random.nextDouble() < TRAIT_INHERIT_CHANCE) traits.add(t);
+		for (Genome p : List.of(a, b)) for (Trait t : p.traitList()) if (random.nextDouble() < inheritance.traitPassChance()) traits.add(t);
 		if (random.nextDouble() < TRAIT_GAIN_CHANCE * mutationMultiplier) traits.add(Trait.values()[random.nextInt(Trait.values().length)]);
 		List<Trait> slots = new ArrayList<>(traits);
 		while (slots.size() > Trait.MAX_SLOTS) slots.remove(random.nextInt(slots.size()));

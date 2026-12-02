@@ -7,7 +7,6 @@
 	"rei.syn_cheloniculture_rei.any": "any",
 	"rei.syn_cheloniculture_rei.mutation": "Mutation: needs just one such parent",
 	"rei.syn_cheloniculture_rei.cross": "Cross: needs both parents",
-	"rei.syn_cheloniculture_rei.modified": "Catalyst %s · Stabilizer %s",
 	"rei.syn_cheloniculture_rei.on_grow_up": "on grow-up",
 	"rei.syn_cheloniculture_rei.yield_scales": "Count scales with the %s gene:",
 	"rei.syn_cheloniculture_rei.yield_cap": "(this type's cap: %s)",
@@ -23,6 +22,7 @@
 	"rei.syn_cheloniculture_rei.no_caps": "All genes up to %s",
 	"rei.syn_cheloniculture_rei.tree_legend": "Gray: mutation · Orange: cross",
 	"rei.syn_cheloniculture_rei.info.incubator": "Turtles that lay within %s blocks have their eggs absorbed. They hatch after %ss, or %ss while fuel burns. Holds %s clutches.",
-	"rei.syn_cheloniculture_rei.info.catalyst": "Brewed from an Awkward Potion and a Fermented Spider Eye. In the incubator it multiplies cross and mutation chances by %s for one clutch.",
-	"rei.syn_cheloniculture_rei.info.stabilizer": "Brewed from an Awkward Potion and an Amethyst Shard. In the incubator it multiplies cross and mutation chances by %s for one clutch."
+	"rei.syn_cheloniculture_rei.info.catalyst": "Brewed from an Awkward Potion and a Fermented Spider Eye. In the incubator, one clutch's gene values scatter %sx further from the parents. Mutation odds are unchanged.",
+	"rei.syn_cheloniculture_rei.info.stabilizer": "Brewed from an Awkward Potion and an Amethyst Shard. In the incubator, one clutch's gene values scatter only %sx as far from the parents, and each parental trait passes on %s of the time instead of %s. Mutation odds are unchanged.",
+	"rei.syn_cheloniculture_rei.per_hatchling": "Chance per hatchling"
 }

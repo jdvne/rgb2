@@ -7,7 +7,6 @@ import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import me.shedaniel.rei.api.client.gui.widgets.Widgets;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import net.minecraft.text.Text;
-import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.genetics.TurtleType;
 
 import java.util.List;
@@ -20,11 +19,6 @@ final class Draw {
 	static String percent(double p) {
 		double v = Math.min(1.0, p) * 100;
 		return (Math.abs(v - Math.round(v)) < 0.05 ? String.valueOf(Math.round(v)) : String.format(Locale.ROOT, "%.1f", v)) + "%";
-	}
-
-	/** Chance with each incubator modifier, from the machine's own multipliers. */
-	static Text modified(double chance) {
-		return tr("modified", percent(chance * IncubatorBlockEntity.CATALYST_MULTIPLIER), percent(chance * IncubatorBlockEntity.STABILIZER_MULTIPLIER));
 	}
 
 	static Label left(int x, int y, Text text) {
