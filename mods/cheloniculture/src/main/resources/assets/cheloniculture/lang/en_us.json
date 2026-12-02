@@ -1,9 +1,12 @@
 {
 	"item.cheloniculture.ruby": "Ruby",
 	"item.cheloniculture.genome_scanner": "Genome Scanner",
-	"item.cheloniculture.turtle_tag": "Turtle Tag",
+	"item.cheloniculture.tag_gun": "Tag Gun",
 
 	"message.cheloniculture.tagged": "Turtle tagged. It will stay with you.",
+	"message.cheloniculture.untagged": "Tag removed. This turtle may swim away.",
+	"message.cheloniculture.named": "This turtle is tagged by its name tag.",
+	"message.cheloniculture.not_tagged": "This turtle has no tag.",
 	"message.cheloniculture.already_tagged": "This turtle is already tagged.",
 
 	"screen.cheloniculture.genome": "Turtle Genetics",

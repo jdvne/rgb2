@@ -9,14 +9,14 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.item.GenomeScannerItem;
-import org.devines.cheloniculture.item.TurtleTagItem;
+import org.devines.cheloniculture.item.TagGunItem;
 
 import java.util.function.Function;
 
 public final class ModItems {
 	public static final Item RUBY = register("ruby", Item::new, new Item.Settings());
 	public static final Item GENOME_SCANNER = register("genome_scanner", GenomeScannerItem::new, new Item.Settings().maxCount(1));
-	public static final Item TURTLE_TAG = register("turtle_tag", TurtleTagItem::new, new Item.Settings());
+	public static final Item TAG_GUN = register("tag_gun", TagGunItem::new, new Item.Settings().maxCount(1));
 
 	private static Item register(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Cheloniculture.MOD_ID, name));
@@ -25,7 +25,7 @@ public final class ModItems {
 
 	public static void register() {
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.add(RUBY));
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> { e.add(GENOME_SCANNER); e.add(TURTLE_TAG); });
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(e -> { e.add(GENOME_SCANNER); e.add(TAG_GUN); });
 	}
 
 	private ModItems() {}

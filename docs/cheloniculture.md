@@ -37,15 +37,15 @@ green ─┬─(6%)→ sandy ─┐
 ## Items ✅
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status).
-- **Turtle Tag** – right-click a turtle to tag it (consumed).
+- **Tag Gun** – reusable, never runs out. Right-click a turtle to tag it; sneak + right-click removes the tag. A vanilla **name tag** also counts as tagged.
 - **Ruby** – resource dropped by ruby turtles (the pack name is not a coincidence).
 
 ## Roadmap
 
-- 🔜 Recipes: scanner, tag, ruby uses (crafting, trading).
+- 🔜 Recipes: scanner, tag gun, ruby uses (crafting, trading).
 - 🔜 **Incubator** machine (block entity): holds eggs/turtles, applies tag, speeds hatching, exposes mutation modifiers (limit/expedite).
 - 🔜 **Turtle in a jar** item form (store a turtle with its genome, release later) to cut entity lag.
-- 🔜 Untag action (shears?), tag visuals (collar/name).
+- 🔜 Tag visuals (collar/particle).
 - 🔜 More types: rideable, inventory (chest turtle), giant, fighter (needs `strength` gene use + attack goals), farming/productive types for other resources.
 - 💭 Non-breeding acquisition: feed items to mutate, find strange turtles in structures, manual genome editing at a "gene splicer".
 - 💭 Forced fighting between turtles for selective breeding (pit/arena item).

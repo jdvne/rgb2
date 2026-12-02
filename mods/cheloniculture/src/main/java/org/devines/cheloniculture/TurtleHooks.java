@@ -42,7 +42,8 @@ public final class TurtleHooks {
 	@Nullable
 	public static Genome genomeOf(TurtleEntity t) { return t.getAttached(ModAttachments.GENOME); }
 
-	public static boolean isTagged(TurtleEntity t) { return Boolean.TRUE.equals(t.getAttached(ModAttachments.TAGGED)); }
+	/** Tagged = tagged with the Tag Gun, or named with a vanilla name tag. */
+	public static boolean isTagged(TurtleEntity t) { return t.hasCustomName() || Boolean.TRUE.equals(t.getAttached(ModAttachments.TAGGED)); }
 
 	public static BlockPos homePos(TurtleEntity t) { return ((TurtleEntityAccessor) t).chelo$homePos(); }
 
