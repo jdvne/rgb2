@@ -6,6 +6,8 @@ runnerProjects.each { evaluationDependsOn(":${it}") }
 
 dependencies {
 	runnerProjects.each { implementation project(path: ":${it}", configuration: 'namedElements') }
+	// External mods a project needs in the dev client/server (ext.devRuntimeMods); the shipped pack gets them from the lock file.
+	runnerProjects.collectMany { rootProject.project(":${it}").findProperty('devRuntimeMods') ?: [] }.unique().each { modLocalRuntime it }
 }
 
 loom {

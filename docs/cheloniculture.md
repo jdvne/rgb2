@@ -44,10 +44,17 @@ green ─┬─(6%)→ sandy ─┐
 - **Recipes** – tagging pliers (iron, copper, red dye), genome scanner (iron, glass pane, copper, redstone), incubator (glass, scutes, hay bale, iron, furnace), plus smelting/blasting for raw ruby and raw obsidian. All unlock on first join.
 - **Creative tab** – everything above lives in its own *Cheloniculture* tab.
 
+## Recipe browser (REI) ✅
+
+The pack ships **Roughly Enough Items**; `synergies/syn_cheloniculture_rei` adds the turtle pages. (EMI was the first choice but has no 1.21.4 build, and JEI's 1.21.4 builds are NeoForge only.)
+
+- Every turtle type is its own REI entry (searchable, textured portrait). **R** = how to get it, **U** = what it leads to.
+- **Turtle Genome**: generation, comes-from / leads-to routes, gene caps, drop. **Turtle Breeding Tree**: the whole tree on one page. **Turtle Breeding**: parents → offspring with chance (also with catalyst / stabilizer). **Turtle Production**: drop on grow-up and count by yield.
+- All numbers come from `TurtleTypes`, `Genetics`, `TurtleHooks` and the incubator constants, so tuning the tree updates the pages. The tree layout is generated; check it by eye after adding types.
+
 ## Roadmap
 
 - 🔜 More recipe/progression hooks: ruby uses, trading.
-- 🔜 **Recipe/genetics browser (EMI)**: pages for turtle genomes and an explorable breeding tree (see below).
 - 🔜 Incubator v2: insert turtles/eggs by hand, more modifier types (fertility, growth), redstone output, bigger multiblock.
 - 🔜 **Turtle in a jar** item form (store a turtle with its genome, release later) to cut entity lag.
 - 🔜 Tag visuals (collar/particle).

@@ -4,7 +4,7 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 
 ## Layout
 - `mods/<id>/` – a mod (folder name == mod id == Gradle project name). `mods/packcore` is the shared library (always included).
-- `synergies/syn_<a>_<b>/` – glue modules depending on both mods; auto-enabled when all their local deps are enabled.
+- `synergies/syn_<a>_<b>/` – glue modules depending on both mods; auto-enabled when all their local deps are enabled. A side can be a Modrinth mod (`./dev new-synergy cheloniculture rei:roughlyenoughitems`): it is listed in `custom."rgb2:external"` and the synergy needs that slug on in the pack. External jars the dev client needs go in the synergy's `ext.devRuntimeMods`, versions read from the lock file.
 - `packs/<name>.json` – manifest: which local mods (`mods`) and Modrinth mods (`external`) ship. `packs/<name>.lock.json` pins externals.
 - `runner/` – Gradle project that runs a client/server with all enabled projects and stages jars (`stagePack`). Root `build.gradle` computes the enabled set.
 - `tools/pack.py`, `tools/scaffold.py` – Prism install, mrpack, scaffolding (stdlib Python).

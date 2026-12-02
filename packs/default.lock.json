@@ -1,4 +1,30 @@
 {
+  "architectury-api": {
+    "client": "required",
+    "deps": [
+      "P7dR8mSH"
+    ],
+    "filename": "architectury-15.0.3-fabric.jar",
+    "id": "lhGA9TYQ",
+    "server": "required",
+    "sha1": "caa5462498018160de9397dd2558f27922b85751",
+    "sha512": "6acc7cfccfc6e93fd8c1895fb2c489cbabd27265f38f7cbad98ddaab2cb2e6d1601633bd12cf26fc0bb100a87949ee06b872f333cf7b8490cccc0082ac586dcb",
+    "size": 589645,
+    "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/73nlw3WM/architectury-15.0.3-fabric.jar",
+    "version": "15.0.3+fabric"
+  },
+  "cloth-config": {
+    "client": "optional",
+    "deps": [],
+    "filename": "cloth-config-17.0.144-fabric.jar",
+    "id": "9s6osm5g",
+    "server": "optional",
+    "sha1": "63a1a3b25c642f5a745dfcc9bdc0841660f560af",
+    "sha512": "ecc59da51149250284b0752475c7b328e0b0325888948391597afc638d6e67fa436297af12d2067376de0098ffa6ca86aa3b8d6011356c179222404c701c6345",
+    "size": 1152857,
+    "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/TJ6o2sr4/cloth-config-17.0.144-fabric.jar",
+    "version": "17.0.144+fabric"
+  },
   "essential": {
     "client": "required",
     "deps": [],
@@ -84,6 +110,22 @@
     "size": 797555,
     "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/u8pHPXJl/lithium-fabric-0.15.3%2Bmc1.21.4.jar",
     "version": "mc1.21.4-0.15.3-fabric"
+  },
+  "rei": {
+    "client": "optional",
+    "deps": [
+      "lhGA9TYQ",
+      "9s6osm5g",
+      "P7dR8mSH"
+    ],
+    "filename": "RoughlyEnoughItems-18.0.815-fabric.jar",
+    "id": "nfn13YXA",
+    "server": "optional",
+    "sha1": "5de723bd3618b408e1e053b80d5d35283004241e",
+    "sha512": "d546f155a9915930d62b35bf838c445d679f67bc899302631b43eb81feb37ec130655039329cdfa6035846882a8ee53e8ddb7b19cb2ea48757a87bccd3aa8064",
+    "size": 2509024,
+    "url": "https://cdn.modrinth.com/data/nfn13YXA/versions/rZEvtmwe/RoughlyEnoughItems-18.0.815-fabric.jar",
+    "version": "18.0.815+fabric"
   },
   "sodium": {
     "client": "required",

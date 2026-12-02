@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_cheloniculture_rei",
+	"version": "${version}",
+	"name": "Cheloniculture x REI",
+	"description": "Turtle breeding, production, genome and breeding-tree pages in Roughly Enough Items.",
+	"authors": ["Josh"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"rei_common": ["org.devines.syn_cheloniculture_rei.ReiCommonPlugin"],
+		"rei_client": ["org.devines.syn_cheloniculture_rei.ReiClientPlugin"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"cheloniculture": "*",
+		"roughlyenoughitems": "*"
+	},
+	"custom": {
+		"rgb2:external": ["rei"]
+	}
+}

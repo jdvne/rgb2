@@ -1,0 +1,20 @@
+import groovy.json.JsonSlurper
+
+apply from: "${rootProject.projectDir}/gradle/mod.gradle"
+
+// REI versions come from the pack's lock file, so what we compile against and run in dev is what ships.
+def lock = new JsonSlurper().parse(rootProject.file("packs/${rootProject.packName}.lock.json"))
+def pinned = { String slug -> lock[slug].version - '+fabric' }
+
+ext.devRuntimeMods = [
+	"me.shedaniel:RoughlyEnoughItems-fabric:${pinned('rei')}",
+	"dev.architectury:architectury-fabric:${pinned('architectury-api')}",
+	"me.shedaniel.cloth:cloth-config-fabric:${pinned('cloth-config')}",
+]
+
+dependencies {
+	implementation project(path: ':cheloniculture', configuration: 'namedElements')
+	modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${pinned('rei')}"
+	modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${pinned('rei')}"
+	devRuntimeMods.each { modCompileOnly it }
+}

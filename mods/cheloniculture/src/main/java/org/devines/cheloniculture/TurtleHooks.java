@@ -168,7 +168,9 @@ public final class TurtleHooks {
 	}
 
 	/** How many of {@link #dropItem} a turtle with this genome drops (scales with the yield gene). */
-	public static int dropCount(Genome g) { return Math.max(1, Math.round(g.level(Gene.YIELD) / 3f)); }
+	public static int dropCount(Genome g) { return dropCountForYield(g.level(Gene.YIELD)); }
+
+	public static int dropCountForYield(float yieldLevel) { return Math.max(1, Math.round(yieldLevel / 3f)); }
 
 	/** Productive types drop extra resources when they grow up, on top of the vanilla scute. */
 	public static void onGrowUp(TurtleEntity turtle) {

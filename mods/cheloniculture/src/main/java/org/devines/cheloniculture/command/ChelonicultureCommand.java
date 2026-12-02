@@ -202,6 +202,21 @@ public final class ChelonicultureCommand {
 		check.accept(copper > 200 && copper < 800, "sandy x mossy -> copper rate plausible (" + copper + "/2000)");
 		check.accept(Genetics.wild(TurtleTypes.OBSIDIAN, r).level(Gene.SPEED) <= 3.0f, "obsidian speed capped at 3");
 
+		// 3b. the odds shown in the recipe browser agree with what breed() actually rolls, and every type is reachable
+		for (TurtleType a : all) for (TurtleType b : all) {
+			double sum = Genetics.typeOdds(a, b, 1.0).values().stream().mapToDouble(Double::doubleValue).sum();
+			check.accept(Math.abs(sum - 1) < 1e-9, "odds " + a.id() + " x " + b.id() + " sum to " + sum);
+		}
+		for (TurtleTypes.Route route : TurtleTypes.routes()) {
+			TurtleType b = route.b() == null ? route.a() : route.b();
+			double expected = Genetics.typeOdds(route.a(), b, 1.0).get(route.result());
+			int hits = 0, n = 4000;
+			Genome ga = Genetics.wild(route.a(), r), gb = Genetics.wild(b, r);
+			for (int i = 0; i < n; i++) if (Genetics.breed(ga, gb, r).type().equals(route.result().id())) hits++;
+			check.accept(Math.abs(hits / (double) n - expected) < 0.025, "odds for " + route.result().id() + " expected " + expected + " rolled " + hits / (double) n);
+		}
+		for (TurtleType t : all) check.accept(t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0, t.id() + " is reachable in the breeding tree");
+
 		// 4. egg -> hatchling path in a real world
 		BlockPos surface = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, world.getSpawnPos());
 		Genome mom = Genetics.wild(TurtleTypes.RUBY, r), dad = Genetics.wild(TurtleTypes.RUBY, r);

@@ -16,10 +16,12 @@ def localSynergies = localDirs('synergies')
 
 def enabledMods = ['packcore'] + localMods.findAll { it != 'packcore' && manifest.mods?."${it}" == true }
 def enabledSynergies = localSynergies.findAll { syn ->
-	// A synergy is on when every local mod it depends on is on (read from its fabric.mod.json).
+	// A synergy is on when every local mod it depends on is on (read from its fabric.mod.json), and every external
+	// (Modrinth) mod it names in custom."rgb2:external" is on in the manifest.
 	def fmj = new JsonSlurper().parse(file("synergies/${syn}/src/main/resources/fabric.mod.json"))
 	def needed = (fmj.depends?.keySet() ?: []).findAll { localMods.contains(it) }
-	manifest.synergies?."${syn}" != false && enabledMods.containsAll(needed)
+	def external = fmj.custom?."rgb2:external" ?: []
+	manifest.synergies?."${syn}" != false && enabledMods.containsAll(needed) && external.every { manifest.external?."${it}" == true }
 }
 
 ext.packName = packName

@@ -20,7 +20,7 @@ def checklists():
 def signal_prefixes():
     """Every PackCore.signal("...") literal in the Java sources; a literal ending in ':' or '_' is a prefix for dynamic ids."""
     lits = set()
-    for f in glob.glob(str(ROOT / "mods/*/src/main/java/**/*.java"), recursive=True):
+    for f in [f for g in ("mods", "synergies") for f in glob.glob(str(ROOT / g / "*/src/main/java/**/*.java"), recursive=True)]:
         lits |= set(re.findall(r'signal\("([^"]+)"', Path(f).read_text()))
     return lits
 

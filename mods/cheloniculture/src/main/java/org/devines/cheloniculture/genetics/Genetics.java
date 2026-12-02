@@ -48,6 +48,27 @@ public final class Genetics {
 		return Genome.of(type, slots, values, true);
 	}
 
+	/** Exact offspring type distribution for a parent pair; mirrors {@link #rollType} (same order of rolls). */
+	public static java.util.Map<TurtleType, Double> typeOdds(TurtleType a, TurtleType b, double mult) {
+		java.util.Map<TurtleType, Double> out = new java.util.LinkedHashMap<>();
+		double left = 1.0;
+		for (TurtleTypes.Cross c : TurtleTypes.CROSSES) {
+			if (!c.matches(a, b)) continue;
+			double p = left * Math.min(1.0, c.chance() * mult);
+			out.merge(c.result(), p, Double::sum);
+			left -= p;
+		}
+		for (TurtleTypes.Mutation m : TurtleTypes.MUTATIONS) {
+			if (m.from() != a && m.from() != b) continue;
+			double p = left * Math.min(1.0, m.chance() * mult);
+			out.merge(m.to(), p, Double::sum);
+			left -= p;
+		}
+		out.merge(a, left / 2, Double::sum);
+		out.merge(b, left / 2, Double::sum);
+		return out;
+	}
+
 	static TurtleType rollType(TurtleType a, TurtleType b, Random random, double mult) {
 		TurtleType base = random.nextBoolean() ? a : b;
 		for (TurtleTypes.Cross c : TurtleTypes.CROSSES) {

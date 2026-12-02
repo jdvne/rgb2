@@ -40,6 +40,35 @@ public final class TurtleTypes {
 		new Mutation(COPPER, RUBY, 0.04)
 	);
 
+	/** One edge of the breeding tree. {@code b} is null for a mutation (the other parent can be anything). */
+	public record Route(TurtleType a, @Nullable TurtleType b, TurtleType result, double chance) {
+		public boolean mutation() { return b == null; }
+		public boolean uses(TurtleType t) { return a == t || b == t; }
+	}
+
+	/** Every way to get a new type: crosses first, then mutations. */
+	public static List<Route> routes() {
+		List<Route> out = new ArrayList<>();
+		for (Cross c : CROSSES) out.add(new Route(c.a(), c.b(), c.result(), c.chance()));
+		for (Mutation m : MUTATIONS) out.add(new Route(m.from(), null, m.to(), m.chance()));
+		return out;
+	}
+
+	/** Breeding steps from a green turtle: 0 for green, otherwise one more than the deepest parent of its shortest route. */
+	public static int generation(TurtleType type) {
+		Map<TurtleType, Integer> gen = new LinkedHashMap<>();
+		gen.put(GREEN, 0);
+		for (boolean changed = true; changed; ) {
+			changed = false;
+			for (Route r : routes()) {
+				if (!gen.containsKey(r.a()) || (r.b() != null && !gen.containsKey(r.b()))) continue;
+				int g = 1 + Math.max(gen.get(r.a()), r.b() == null ? 0 : gen.get(r.b()));
+				if (g < gen.getOrDefault(r.result(), Integer.MAX_VALUE)) { gen.put(r.result(), g); changed = true; }
+			}
+		}
+		return gen.getOrDefault(type, 0);
+	}
+
 	private static TurtleType reg(String id, int tint, boolean harmful, @Nullable Identifier drop, Map<Gene, Float> caps) {
 		TurtleType t = new TurtleType(id, tint, harmful, drop, caps);
 		ALL.put(id, t);
