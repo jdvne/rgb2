@@ -13,8 +13,8 @@ Every turtle (vanilla `TurtleEntity`, no custom entity) carries a **genome**, st
 | **Type** | One of the registered turtle types (`TurtleTypes`): green → sandy/mossy/sickly → copper → ruby/obsidian … Each type has its own texture (`tools/gen_turtle_textures.py` makes them), optional raw-resource drop, and **caps** on gene values. |
 | **Gene values** | Numeric levels 0–10: `speed`, `vitality`, `fertility`, `growth`, `yield`. Capped per type (obsidian: speed ≤ 3). |
 | **Gene slots** | Up to 5 **traits** (`Trait`), each a modifier to a gene. Some are harmful (Frail, Sluggish, Barren). |
-| **Bred flag** | Set on turtles that hatched from our egg pipeline. Only bred turtles take part in tagging/sea-despawn; wild vanilla turtles are never touched. |
-| **Tagged** | Separate attachment. Untagged bred adults swim away and despawn in water so scute farms don't pile up. |
+| **Bred flag** | Set on turtles that hatched from our egg pipeline. With the type it decides who is "ours": bred turtles and any non-green type. |
+| **Tagged** | Separate attachment (which flipper). **Releasing**: an untagged, unnamed *adult* that is ours swims off (bubbles, despawn, no harm) once it is in water, so unwanted turtles are let go instead of killed. Plain wild/vanilla green turtles and all babies never leave; tagged, named, leashed or ridden turtles stay. Sneak + pliers cuts a tag off = release. |
 
 ## Breeding pipeline ✅
 

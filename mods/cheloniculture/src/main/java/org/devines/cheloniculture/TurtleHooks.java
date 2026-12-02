@@ -181,12 +181,23 @@ public final class TurtleHooks {
 		if (item != null) turtle.dropStack(world, new ItemStack(item, dropCount(g)));
 	}
 
-	/** Untagged bred adults eventually swim off into the sea (despawn), so scute farms don't fill up. */
+	/**
+	 * Can this turtle be "released"? Only adult turtles that are ours (bred through the mod, or any non-green type) and
+	 * untagged and unnamed. Plain wild/vanilla green turtles and all babies never leave, tagged ones stay, and so do leashed,
+	 * ridden or named turtles.
+	 */
+	public static boolean isReleasable(TurtleEntity t) {
+		if (t.isBaby() || t.hasCustomName() || t.isLeashed() || t.hasPassengers()) return false;
+		Genome g = genomeOf(t);
+		if (g == null) return false;
+		if (!g.bred() && g.turtleType() == TurtleTypes.GREEN) return false;
+		return !isTagged(t);
+	}
+
+	/** Releasable turtles eventually swim off into the sea (despawn without being harmed), so unwanted ones can be let go. */
 	public static void seaTick(TurtleEntity turtle) {
-		if (!(turtle.getWorld() instanceof ServerWorld world) || turtle.age % 20 != 0) return;
-		if (turtle.isBaby() || !turtle.isTouchingWater() || turtle.hasCustomName() || turtle.isLeashed() || turtle.hasPassengers()) return;
-		Genome g = genomeOf(turtle);
-		if (g == null || !g.bred() || isTagged(turtle)) return;
+		if (!(turtle.getWorld() instanceof ServerWorld world) || turtle.age % 20 != 0 || !turtle.isTouchingWater()) return;
+		if (!isReleasable(turtle)) return;
 		if (world.getRandom().nextInt(12) == 0) {
 			world.spawnParticles(ParticleTypes.BUBBLE, turtle.getX(), turtle.getY() + 0.3, turtle.getZ(), 12, 0.3, 0.2, 0.3, 0.05);
 			turtle.discard();

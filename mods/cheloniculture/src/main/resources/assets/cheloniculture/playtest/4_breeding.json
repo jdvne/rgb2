@@ -38,12 +38,28 @@
       "text": "With an incubator within 4 blocks of the nesting spot, the egg goes into it instead of becoming a block"
     },
     {
-      "id": "sea2",
-      "text": "Untagged bred adults in water swim off in a burst of bubbles after ~15s"
+      "id": "release",
+      "text": "Release: sneak + pliers on an adult SANDY/MOSSY/bred turtle standing in water: it swims off in bubbles within ~15s (no harm)",
+      "hint": "Press ' to spawn an adult sandy, tag it, then cut the tag off with sneak + pliers while it is in water",
+      "run": [
+        "cheloniculture spawn sandy"
+      ]
     },
     {
-      "id": "stay2",
-      "text": "A tagged turtle never leaves"
+      "id": "stay3",
+      "text": "A tagged turtle never leaves, even in water"
+    },
+    {
+      "id": "vanilla_stays",
+      "text": "A plain wild green turtle (vanilla spawn egg) never leaves, tagged or not",
+      "hint": "Use a vanilla turtle spawn egg; wait in water for a minute"
+    },
+    {
+      "id": "babies_stay",
+      "text": "Baby turtles of any type never leave",
+      "run": [
+        "cheloniculture spawn sandy baby"
+      ]
     }
   ]
 }

@@ -39,6 +39,10 @@ public class NoteScreen extends Screen {
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (keyCode == 257 || keyCode == 335) { save(); return true; } // Enter / keypad enter
+		// The stock text field turns Backspace/Delete into "delete the whole word" when it thinks Ctrl/Cmd is held (a stuck or
+		// remapped modifier does this). Notes are short; always delete a single character (or the selection).
+		if (field != null && field.isFocused() && keyCode == 259) { field.eraseCharacters(-1); return true; }
+		if (field != null && field.isFocused() && keyCode == 261) { field.eraseCharacters(1); return true; }
 		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 

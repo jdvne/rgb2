@@ -336,6 +336,24 @@ public final class ChelonicultureCommand {
 		check.accept(cmdTurtle != null && cmdTurtle.isInLove(), "pair/spawn can start turtles in love");
 		if (cmdTurtle != null) cmdTurtle.discard();
 
+		// 11. release rules: only untagged, unnamed ADULT modded turtles (bred or non-green) can swim off
+		java.util.function.BiFunction<Genome, Boolean, TurtleEntity> mk = (g2, baby2) -> {
+			TurtleEntity t2 = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+			t2.setAttached(ModAttachments.GENOME, g2);
+			if (baby2) t2.setBreedingAge(-100);
+			return t2;
+		};
+		Genome greenWild = Genetics.wild(TurtleTypes.GREEN, r), sandyWild = Genetics.wild(TurtleTypes.SANDY, r), greenBred = greenWild.withBred(true);
+		check.accept(!TurtleHooks.isReleasable(mk.apply(greenWild, false)), "release: plain wild green adults never leave");
+		check.accept(TurtleHooks.isReleasable(mk.apply(sandyWild, false)), "release: untagged modded-type adults can swim off");
+		check.accept(TurtleHooks.isReleasable(mk.apply(greenBred, false)), "release: untagged bred adults can swim off");
+		check.accept(!TurtleHooks.isReleasable(mk.apply(greenBred, true)), "release: babies never leave");
+		check.accept(!TurtleHooks.isReleasable(mk.apply(sandyWild, true)), "release: modded babies never leave");
+		TurtleEntity tagged = mk.apply(sandyWild, false); tagged.setAttached(ModAttachments.TAG_SIDE, "left");
+		check.accept(!TurtleHooks.isReleasable(tagged), "release: tagged turtles stay");
+		TurtleEntity named = mk.apply(sandyWild, false); named.setCustomName(Text.literal("Bamboo"));
+		check.accept(!TurtleHooks.isReleasable(named), "release: named turtles stay");
+
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);
 		c.getSource().sendFeedback(() -> Text.literal(result), false);

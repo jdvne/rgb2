@@ -31,7 +31,7 @@ public class TaggingPliersItem extends Item {
 			if (TurtleHooks.isTagged(turtle)) {
 				turtle.removeAttached(ModAttachments.TAG_SIDE);
 				turtle.setCustomName(null);
-				user.sendMessage(Text.translatable("message.cheloniculture.untagged"), true);
+				user.sendMessage(Text.translatable(TurtleHooks.isReleasable(turtle) ? "message.cheloniculture.untagged" : "message.cheloniculture.untagged_stays"), true);
 			} else {
 				user.sendMessage(Text.translatable("message.cheloniculture.not_tagged"), true);
 			}

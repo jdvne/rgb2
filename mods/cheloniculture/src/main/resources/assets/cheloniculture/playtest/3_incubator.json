@@ -22,8 +22,8 @@
       "hint": "Look from all sides and above"
     },
     {
-      "id": "eggs_inside",
-      "text": "Egg clusters appear inside the glass dome (one per clutch, up to 3) and vanish when they hatch",
+      "id": "eggs_inside2",
+      "text": "Egg clusters inside the dome look like real turtle eggs (spotted shells), one cluster per clutch, and vanish when they hatch",
       "hint": "Use ' on 'Fake a laying' below to see it"
     },
     {
