@@ -28,7 +28,7 @@
     },
     {
       "id": "ui",
-      "text": "Right-click it: the hopper-style UI opens",
+      "text": "Right-click it: the incubator GUI opens",
       "auto": {
         "signal": "cheloniculture:incubator_screen"
       }
