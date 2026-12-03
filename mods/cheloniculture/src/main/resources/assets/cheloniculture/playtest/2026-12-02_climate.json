@@ -1,0 +1,29 @@
+{
+  "title": "Climate incubator and nursery",
+  "items": [
+    { "id": "kits", "text": "Kits and Biome Sample show recipes and have clear icons",
+      "run": [ "give @s cheloniculture:incubator_climate_kit", "give @s cheloniculture:nursery_climate_kit", "give @s cheloniculture:biome_sample 4",
+               "give @s cheloniculture:incubator", "give @s cheloniculture:pearl 8", "give @s red_dye", "give @s light_blue_dye" ] },
+    { "id": "record", "text": "Use an empty sample in two different biomes: tooltip names each",
+      "hint": "Point at the sky; sneak-use wipes one",
+      "auto": { "inventory_has": "cheloniculture:biome_sample" } },
+    { "id": "inc_upgrade", "text": "Right-click a stocked incubator with its kit: turns gold, eggs and slots stay",
+      "run": [ "cheloniculture lay red 3" ], "hint": "Place the incubator first, then run" },
+    { "id": "inc_gui", "text": "Climate incubator screen: sample + dye slots fit, names readable, nothing cut off",
+      "hint": "Also check at your usual GUI scale", "auto": { "signal": "cheloniculture:climate_incubator_screen" } },
+    { "id": "inc_look", "text": "Sample changes the floor under the eggs; dye colors lamp, glass and motes",
+      "hint": "Right-click with a sample or dye to swap; try a snowy and a sandy sample" },
+    { "id": "nur_upgrade", "text": "Kit on a stocked formed nursery: whole cube turns gold, babies stay",
+      "run": [ "cheloniculture demo", "give @s cheloniculture:nursery_climate_kit" ] },
+    { "id": "nur_gui", "text": "Climate nursery screen: both new slots sit cleanly above your inventory",
+      "auto": { "signal": "cheloniculture:climate_nursery_screen" } },
+    { "id": "nur_look", "text": "Nursery sand, water color, lamp, glass and particles follow sample and dye",
+      "hint": "Babies should still be visible through the glass" },
+    { "id": "glass", "text": "Basic incubator and nursery look as before (glass is now drawn translucent)" },
+    { "id": "break", "text": "Breaking a climate machine gives back kit, sample and dye" },
+    { "id": "pick_speed", "text": "Mining: wooden pickaxe is clearly slower than diamond (carried over)",
+      "run": [ "cheloniculture showcase mining", "give @s wooden_pickaxe", "give @s diamond_pickaxe", "give @s chest 2" ] },
+    { "id": "chest_outline", "text": "Mining screen: the empty chest slot shows a chest outline (carried over)" },
+    { "id": "quarry_here", "text": "Quarry starts in the turtle's own column (carried over)" }
+  ]
+}

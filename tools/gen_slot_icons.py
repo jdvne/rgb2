@@ -18,12 +18,14 @@ SOURCES = {                        # silhouette name -> vanilla item textures wh
     "slot_name_tag": ["name_tag"],
     "slot_potion": ["potion", "potion_overlay"],
     "slot_fuel": ["coal"],
+    "slot_biome": ["mod:biome_sample"],
+    "slot_dye": ["white_dye"],
 }
 
 
 # machine GUIs (deep teal slots): a darker outline. Sources starting with "mod:" are this mod's own item textures.
 TEAL = (0x2C, 0x55, 0x5E, 255)
-MACHINE = {"slot_seagrass": "seagrass", "slot_pearl": "mod:pearl", "slot_carrier": "mod:turtle_carrier"}
+MACHINE = {"slot_nursery_biome": "mod:biome_sample", "slot_nursery_dye": "white_dye", "slot_seagrass": "seagrass", "slot_pearl": "mod:pearl", "slot_carrier": "mod:turtle_carrier"}
 
 
 def machine_icons(z):
@@ -41,7 +43,8 @@ def main():
     for name, parts in SOURCES.items():
         mask = [[False] * 16 for _ in range(16)]
         for part in parts:
-            w, h, px = read_png(z.read(f"assets/minecraft/textures/item/{part}.png"))
+            data = (OUT.parent / "item" / f"{part[4:]}.png").read_bytes() if part.startswith("mod:") else z.read(f"assets/minecraft/textures/item/{part}.png")
+            w, h, px = read_png(data)
             for y in range(16):
                 for x in range(16):
                     if px[y][x][3] > 0: mask[y][x] = True

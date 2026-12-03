@@ -152,15 +152,75 @@ loose_frame = [box((x, 0, z), (x + 2, 16, z + 2), "c") for x in (0, 14) for z in
 loose_frame += [box((2, y, z), (14, y + 2, z + 2), "c") for y in (0, 14) for z in (0, 14)]
 loose_frame += [box((x, y, 2), (x + 2, y + 2, 14), "c") for x in (0, 14) for y in (0, 14)]
 ROT = {(0, 0): 0, (1, 0): 90, (1, 1): 180, (0, 1): 270}  # (x, z) of the corner -> turn from north-west
+# ---- climate tier: gold casing, lamp-tinted glass (tint 1), and the sampled biome's substrate -------------------------
+# family (ClimateFamily) -> vanilla block texture; None keeps the basic machine's own
+FAMILIES = {"none": None, "sand": "sand", "red_sand": "red_sand", "grass": "moss_block", "podzol": "podzol_top", "snow": "snow",
+            "mud": "mud", "stone": "stone", "mycelium": "mycelium_top", "nether": "netherrack", "end": "end_stone"}
+
+def tinted(element):
+    for face in element["faces"].values(): face["tintindex"] = 1
+    return element
+
+def lamp(a, b): return {**tinted(box(a, b, "l")), "light_emission": 15}
+
+def climate_models(name, formed):
+    elements = json.loads(json.dumps(formed))
+    for e in elements:
+        if any(f["texture"] == "#g" for f in e["faces"].values()): tinted(e)
+    if name == "nursery_frame": elements.append(lamp((8, 13, 8), (16, 14, 16)))
+    textures = {"c": "climate_panel", "g": "climate_glass", "l": "climate_lamp"}
+    model(f"{name}_climate", textures, elements, vanilla=VANILLA)
+    if name == "nursery_dry_floor":
+        for family, tex in FAMILIES.items():
+            if tex: write(f"models/block/{name}_climate_{family}.json", {"parent": NS + f"{name}_climate", "textures": {"s": f"minecraft:block/{tex}"}})
+
+def climate_variants(name, corner, formed, y):
+    key = f"corner={corner},formed=true,climate=true"
+    if name != "nursery_dry_floor": return {key: {"model": NS + f"{name}_climate", "y": y}}
+    return {f"{key},substrate={f}": {"model": NS + (f"{name}_climate_{f}" if t else f"{name}_climate"), "y": y} for f, t in FAMILIES.items()}
+
+def climate_incubator():
+    basic = json.loads((ASSETS / "models/block/incubator.json").read_text())
+    elements = json.loads(json.dumps(basic["elements"]))
+    for e in elements:
+        if any(f["texture"] == "#glass" for f in e["faces"].values()): tinted(e)
+    lid = box((4, 14, 4), (12, 15, 12), "lamp", ("down", "north", "south", "east", "west"))
+    elements.append({**tinted(lid), "light_emission": 15})
+    write("models/block/climate_incubator.json", {"parent": "minecraft:block/block", "textures": {**basic["textures"],
+          "particle": NS + "climate_incubator_base", "base": NS + "climate_incubator_base", "top": NS + "climate_incubator_top",
+          "glass": NS + "climate_glass", "lamp": NS + "climate_lamp"}, "elements": elements})
+    parts = [{"when": {"climate": "false"}, "apply": {"model": NS + "incubator"}}]
+    for family, tex in FAMILIES.items():
+        name = "climate_incubator"
+        if tex:
+            name = f"climate_incubator_{family}"
+            write(f"models/block/{name}.json", {"parent": NS + "climate_incubator",
+                  "textures": {"hay_top": f"minecraft:block/{tex}", "hay_side": f"minecraft:block/{tex}"}})
+        parts.append({"when": {"climate": "true", "substrate": family}, "apply": {"model": NS + name}})
+    for n, when in ((1, "1|2|3"), (2, "2|3"), (3, "3")):
+        parts.append({"when": {"eggs": when}, "apply": {"model": NS + f"incubator_eggs_{n}"}})
+    write("blockstates/incubator.json", {"multipart": parts})
+
+climate_incubator()
+for kind in ("incubator", "nursery"):
+    write(f"items/{kind}_climate_kit.json", {"model": {"type": "minecraft:model", "model": f"cheloniculture:item/{kind}_climate_kit"}})
+for icon in ("incubator_climate_kit", "nursery_climate_kit", "biome_sample", "biome_sample_full"):
+    write(f"models/item/{icon}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"cheloniculture:item/{icon}"}})
+write("items/biome_sample.json", {"model": {"type": "minecraft:condition", "property": "minecraft:has_component", "component": "cheloniculture:biome",
+      "on_true": {"type": "minecraft:model", "model": "cheloniculture:item/biome_sample_full"},
+      "on_false": {"type": "minecraft:model", "model": "cheloniculture:item/biome_sample"}}})
+
 for name, loose, formed in (("nursery_dry_floor", loose_floor("s"), floor("s")), ("nursery_wet_floor", loose_floor("w"), floor("w")),
                             ("nursery_frame", loose_frame, upper)):
     model(name, NT, loose, vanilla=VANILLA)
     model(f"{name}_formed", NT, formed, vanilla=VANILLA)
+    climate_models(name, formed)
     variants = {}
     for corner in range(8):
         x, z = corner & 1, corner >> 2 & 1
         variants[f"corner={corner},formed=false"] = {"model": NS + name}
-        variants[f"corner={corner},formed=true"] = {"model": NS + f"{name}_formed", "y": ROT[(x, z)]}
+        variants[f"corner={corner},formed=true,climate=false"] = {"model": NS + f"{name}_formed", "y": ROT[(x, z)]}
+        variants.update(climate_variants(name, corner, formed, ROT[(x, z)]))
     write(f"blockstates/{name}.json", {"variants": variants})
     item(name, name)
     if name == "nursery_wet_floor":

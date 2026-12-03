@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "B"
+  ],
+  "key": {
+    "C": "minecraft:compass",
+    "B": "minecraft:glass_bottle"
+  },
+  "result": {
+    "id": "cheloniculture:biome_sample",
+    "count": 1
+  }
+}

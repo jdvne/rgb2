@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.passive.TurtleEntity;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.automation.MachineScreenHandler;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.packcore.PackCore;
 
@@ -30,7 +31,13 @@ public final class PlaytestProbes {
 					if (TurtleHooks.isTagged(t)) PackCore.signal("cheloniculture:tagged_baby_seen");
 				}
 			}
-			if (mc.currentScreen instanceof IncubatorScreen) PackCore.signal("cheloniculture:incubator_screen");
+			if (mc.currentScreen instanceof IncubatorScreen incubator) {
+				PackCore.signal("cheloniculture:incubator_screen");
+				if (incubator.getScreenHandler().climate) PackCore.signal("cheloniculture:climate_incubator_screen");
+			}
+			if (mc.currentScreen instanceof NurseryScreen nursery && nursery.getScreenHandler().layout == MachineScreenHandler.CLIMATE_NURSERY) {
+				PackCore.signal("cheloniculture:climate_nursery_screen");
+			}
 		});
 	}
 

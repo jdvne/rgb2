@@ -13,6 +13,11 @@ public final class ModComponents {
 		Identifier.of(Cheloniculture.MOD_ID, "turtle"),
 		ComponentType.<StoredTurtle>builder().codec(StoredTurtle.CODEC).packetCodec(PacketCodecs.codec(StoredTurtle.CODEC)).build());
 
+	/** The biome recorded on a biome sample. */
+	public static final ComponentType<Identifier> BIOME = Registry.register(Registries.DATA_COMPONENT_TYPE,
+		Identifier.of(Cheloniculture.MOD_ID, "biome"),
+		ComponentType.<Identifier>builder().codec(Identifier.CODEC).packetCodec(Identifier.PACKET_CODEC).build());
+
 	public static void register() {}
 
 	private ModComponents() {}

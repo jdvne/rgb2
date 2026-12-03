@@ -167,32 +167,34 @@ The pack ships **Roughly Enough Items**; `synergies/syn_cheloniculture_rei` adds
 - **Turtle Genome**: generation, markers, comes-from / leads-to routes (paged), gene caps, drops. **Turtle Breeding Tree**: the whole tree on one pannable page (drag, wheel, shift-wheel, jump buttons, zoom; hover boxes parents and children, click opens the genome page, R / U work). **Path to Turtle** (R on a type): only the crosses needed to get from vanilla turtles to it, both parents drawn; where a type has several recipes, the one needing the fewest turtles. **Turtle Breeding**: parents → offspring with chance (the incubator potions never change it). **Turtle Production**: drops on grow-up and count by yield.
 - All numbers come from `TurtleTypes`, `Genetics`, `TurtleHooks` and the incubator constants, so tuning the tree updates the pages. The tree layout is automatic (`TreeLayout`): column = generation, one trunk parent per type.
 
-## Proposal: upgraded incubator and nursery 💭 (not built)
+## Climate machines ✅
 
-Status: a design to react to. Nothing here is implemented.
+A second tier of the incubator and the nursery where you pick the **biome** inside and the **color of the interior light**.
 
-**Goal.** A second tier of both machines where the player picks the **biome** inside and the **color of the interior light**.
+| Machine | Upgrade item | Recipe (shaped 3×3) |
+|---|---|---|
+| **Climate Incubator** | Incubator Climate Kit | gold ingots in the corners, Pearls on the four edges, glowstone in the middle |
+| **Climate Nursery** | Nursery Climate Kit | glowstone dust in the corners, Pearls on the four edges, glowstone in the middle |
 
-**Upgrading.** Craft an upgrade from the basic machine, so the first tier stays the entry point:
+- **In-place upgrade**: right-click the placed incubator, or any block of a formed nursery, with its kit. Clutches, babies and items stay. One kit covers the whole cube. Breaking the machine gives the kit back.
+- **Biome Sample** (compass over a glass bottle): use an empty one to record the biome you stand in; sneak-use wipes it. It records any biome, modded ones too. Put it in the machine's sample slot; it is never used up.
+- **Lamp**: any dye in the lamp slot colors the lamp, glass and drifting motes; empty is warm white. Not used up. Cosmetic. The machine also gives off light (level 10), which vanilla cannot color.
+- Right-clicking a climate machine with a recorded sample or a dye swaps it in and hands the old one back. Both slots are in the GUI too. Hoppers do not take them out.
+- The sample changes only the machine: substrate (incubator floor, nursery dry floor), nursery water color and ambient particles. **The world's real biome is never changed.** Biomes are grouped into looks by `climate/ClimateFamily`.
+- A climate machine hatches and grows exactly like a basic one. **No biome rules exist yet.** `climate/Climate.allows(genome, biome)` is the one hook both machines ask; returning false pauses a clutch or baby.
 
-| Machine | Tier 2 | Made from | Also gains |
-|---|---|---|---|
-| Incubator | **Climate Incubator** | incubator + Pearls + glowstone + gold | a biome slot and a lamp slot |
-| Nursery | **Climate Nursery** (2×2×2: dry and wet floors, frames on top) | nursery floors and frames + Pearls + glowstone | the same two slots, shared by the cube |
+### Choices made on the open questions (change if the group disagrees)
 
-An in-place upgrade kit (right-click the placed machine, contents kept) is friendlier than breaking it, because breaking a nursery empties it.
+| Question | Choice |
+|---|---|
+| One biome per machine or per clutch? | Per machine (a nursery cube counts as one) |
+| Should the tank get the same upgrade? | Not now |
+| Fuel or Pearl upkeep? | None: Pearls are paid once, in the kit. Incubator fuel works as before |
+| Sample reusable or consumed? | Reusable, and can be wiped and recorded again |
 
-**Biome control.** A **Biome Sample** item: use an empty sample while standing in a biome to record it, then put it in the machine.
-It is not consumed. This makes travel the unlock, needs no list in the GUI, and works with modded biomes. The alternative, a
-dropdown of biome families fed with blocks (sand = beach, netherrack = Nether, end stone = End), is simpler but gives no reason to explore.
-The biome should be a property of the machine only: the world's real biome is never changed. Inside, it drives the substrate
-texture, ambient particles, and any breeding rule that asks "which biome is this clutch in".
+### Not decided: how N and E turtles could use this
 
-**Light color.** A dye in the lamp slot (not consumed; right-click with another to swap; empty = warm white). It tints the lamp,
-dome glass and particles. Cosmetic by default. Block light cannot be colored in vanilla, so this is the machine's own render
-(tinted model or renderer), not colored light cast on the room; shaders may add glow but we should not depend on them.
-
-**Suggestion only: how N and E turtles could use this.** Not in the diagram; to be decided by the group.
+Not in the diagram; to be decided by the group.
 
 - N clutches only hatch in a Climate Incubator holding a Nether sample; E clutches only with an End sample. Outside, they pause rather than die.
 - N / E babies only grow in a Climate Nursery with the matching sample.
@@ -200,11 +202,6 @@ dome glass and particles. Cosmetic by default. Block light cannot be colored in 
   (obsidian × magic) is the first N type, so the player needs a Nether sample by then, which they can get on the trip for netherrack.
 - Softer variant: any machine works, but a matching biome gives a speed or yield bonus.
 - Light color stays cosmetic. Tying it to genetics (for example color turtles) would be a separate decision.
-
-**Open questions.** One biome per machine or per clutch? Should the tank get the same upgrade? Fuel or Pearl upkeep? Sample reusable or consumed?
-
-**Build notes (for later).** Store biome and light color on the block entity and sync them; keep the climate check in one
-place (`canIncubate(genome, biome)`) used by both machines; hatch and grow rules belong with the existing tick methods.
 
 ## Roadmap
 

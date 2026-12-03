@@ -1,0 +1,7 @@
+{
+ "parent": "cheloniculture:block/climate_incubator",
+ "textures": {
+  "hay_top": "minecraft:block/mycelium_top",
+  "hay_side": "minecraft:block/mycelium_top"
+ }
+}

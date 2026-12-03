@@ -3,57 +3,89 @@
   "corner=0,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=0,formed=true": {
+  "corner=0,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 0
   },
   "corner=1,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=1,formed=true": {
+  "corner=1,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 90
   },
   "corner=2,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=2,formed=true": {
+  "corner=2,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 0
   },
   "corner=3,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=3,formed=true": {
+  "corner=3,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 90
   },
   "corner=4,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=4,formed=true": {
+  "corner=4,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 270
   },
   "corner=5,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=5,formed=true": {
+  "corner=5,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 180
   },
   "corner=6,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=6,formed=true": {
+  "corner=6,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 270
   },
   "corner=7,formed=false": {
    "model": "cheloniculture:block/nursery_wet_floor"
   },
-  "corner=7,formed=true": {
+  "corner=7,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_wet_floor_formed",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true": {
+   "model": "cheloniculture:block/nursery_wet_floor_climate",
    "y": 180
   }
  }

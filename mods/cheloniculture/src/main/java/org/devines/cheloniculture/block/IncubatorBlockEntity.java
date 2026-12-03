@@ -1,6 +1,12 @@
 package org.devines.cheloniculture.block;
 
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.BlockState;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
+import org.devines.cheloniculture.climate.Climate;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LockableContainerBlockEntity;
 import net.minecraft.component.DataComponentTypes;
@@ -43,10 +49,12 @@ import java.util.List;
 /**
  * The incubator. Eggs laid within {@link #ABSORB_RADIUS} blocks are absorbed (keeping their parents' genetics) and hatch
  * here after {@link #BASE_HATCH_TICKS} (half that while fuel is burning). Slots: 0 name tags (hatchlings get tagged),
- * 1 mutation modifier (catalyst / stabilizer potion; one is used per hatching clutch), 2 fuel.
+ * 1 mutation modifier (catalyst / stabilizer potion; one is used per hatching clutch), 2 fuel;
+ * climate tier only: 3 biome sample, 4 lamp dye.
  */
-public class IncubatorBlockEntity extends LockableContainerBlockEntity implements TubePort {
-	public static final int SLOT_TAGS = 0, SLOT_MODIFIER = 1, SLOT_FUEL = 2, SIZE = 3;
+public class IncubatorBlockEntity extends LockableContainerBlockEntity implements TubePort, ExtendedScreenHandlerFactory<Boolean> {
+	public static final int SLOT_TAGS = 0, SLOT_MODIFIER = 1, SLOT_FUEL = 2, BASIC_SIZE = 3;
+	public static final int SLOT_BIOME = 3, SLOT_LAMP = 4, SIZE = 5;
 	public static final int MAX_CLUTCHES = 3, ABSORB_RADIUS = 4;
 	/**
 	 * Synced numbers for the GUI: [0] burn ticks left, [1] burn total, then per clutch: eggs, progress, mother type index,
@@ -140,10 +148,25 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 
 	public boolean isHeated() { return burnTime > 0; }
 
+	// ---- climate ---------------------------------------------------------------------------------------------------
+
+	public boolean isClimate() { return getCachedState().get(Climate.CLIMATE); }
+
+	/** The sampled biome, or null (basic machine or no sample). */
+	public @Nullable Identifier biome() { return isClimate() ? Climate.biomeOf(items.get(SLOT_BIOME)) : null; }
+
+	/** Brings the block's lamp color and substrate in line with the two climate slots. */
+	public void syncLook() {
+		if (world == null || world.isClient || !isClimate()) return;
+		BlockState now = getCachedState(), next = Climate.dress(world, now, items.get(SLOT_BIOME), items.get(SLOT_LAMP));
+		if (next != now) world.setBlockState(pos, next, net.minecraft.block.Block.NOTIFY_ALL);
+	}
+
 	// ---- ticking ---------------------------------------------------------------------------------------------------
 
 	public static void tick(World world, BlockPos pos, BlockState state, IncubatorBlockEntity be) {
 		if (!(world instanceof ServerWorld sw)) return;
+		be.syncLook();
 		if (!be.waiting.isEmpty() && be.sendTimer++ % 10 == 0) {
 			if (Tubes.send(sw, pos, Cargo.of(be.waiting.get(0)))) { be.waiting.remove(0); be.markDirty(); }
 			else if (!Tubes.hasTube(sw, pos, true)) { // tube removed: let them out
@@ -170,7 +193,8 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		}
 		List<IncubatorClutch> next = new ArrayList<>();
 		for (IncubatorClutch c : be.clutches) {
-			IncubatorClutch ticked = c.withProgress(c.progress() + speed);
+			boolean allowed = Climate.allows(c.mother(), be.biome()) && Climate.allows(c.father(), be.biome());
+			IncubatorClutch ticked = c.withProgress(c.progress() + (allowed ? speed : 0));
 			if (ticked.progress() >= ticked.hatchTicks()) be.hatch(sw, pos, ticked); else next.add(ticked);
 		}
 		if (next.size() != be.clutches.size() || sw.getTime() % 100 == 0) be.markDirty();
@@ -225,27 +249,34 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 
 	// ---- inventory / screen ------------------------------------------------------------------------------------------
 
-	@Override protected Text getContainerName() { return Text.translatable("block.cheloniculture.incubator"); }
+	@Override protected Text getContainerName() { return Text.translatable(isClimate() ? "block.cheloniculture.climate_incubator" : "block.cheloniculture.incubator"); }
 
 	@Override protected DefaultedList<ItemStack> getHeldStacks() { return items; }
 
 	@Override protected void setHeldStacks(DefaultedList<ItemStack> inventory) { this.items = inventory; }
 
 	@Override protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
-		return new IncubatorScreenHandler(syncId, playerInventory, this, delegate);
+		return new IncubatorScreenHandler(syncId, playerInventory, this, delegate, isClimate());
 	}
+
+	@Override public Boolean getScreenOpeningData(ServerPlayerEntity player) { return isClimate(); }
+
+	/** Hoppers leave the sample and dye where the player put them. */
+	@Override public boolean canTransferTo(Inventory hopper, int slot, ItemStack stack) { return slot < BASIC_SIZE; }
 
 	@Override public int size() { return SIZE; }
 
 	@Override
-	public boolean isValid(int slot, ItemStack stack) { return accepts(slot, stack); }
+	public boolean isValid(int slot, ItemStack stack) { return (slot < BASIC_SIZE || isClimate()) && accepts(slot, stack); }
 
-	/** What each slot takes: tags -> name tags, modifier -> catalyst/stabilizer potion, fuel -> coal/charcoal/blaze rod. */
+	/** What each slot takes: name tags, catalyst/stabilizer potion, coal/charcoal/blaze rod, recorded biome sample, dye. */
 	public static boolean accepts(int slot, ItemStack stack) {
 		return switch (slot) {
 			case SLOT_TAGS -> stack.isOf(Items.NAME_TAG);
 			case SLOT_MODIFIER -> ModPotions.is(stack, ModPotions.GENE_CATALYST) || ModPotions.is(stack, ModPotions.GENETIC_STABILIZER);
 			case SLOT_FUEL -> fuelTicks(stack) > 0;
+			case SLOT_BIOME -> Climate.isSample(stack);
+			case SLOT_LAMP -> Climate.isDye(stack);
 			default -> false;
 		};
 	}

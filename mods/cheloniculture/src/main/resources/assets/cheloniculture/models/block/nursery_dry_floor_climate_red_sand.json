@@ -1,0 +1,6 @@
+{
+ "parent": "cheloniculture:block/nursery_dry_floor_climate",
+ "textures": {
+  "s": "minecraft:block/red_sand"
+ }
+}

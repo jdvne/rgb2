@@ -14,6 +14,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.block.IncubatorBlock;
+import org.devines.cheloniculture.climate.Climate;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 
 public final class ModBlocks {
@@ -21,7 +22,8 @@ public final class ModBlocks {
 	private static final RegistryKey<Block> INCUBATOR_KEY = RegistryKey.of(RegistryKeys.BLOCK, INCUBATOR_ID);
 
 	public static final Block INCUBATOR = Registry.register(Registries.BLOCK, INCUBATOR_KEY, new IncubatorBlock(
-		AbstractBlock.Settings.create().registryKey(INCUBATOR_KEY).mapColor(MapColor.ORANGE).strength(2.5f).sounds(BlockSoundGroup.GLASS).nonOpaque()));
+		AbstractBlock.Settings.create().registryKey(INCUBATOR_KEY).mapColor(MapColor.ORANGE).strength(2.5f).sounds(BlockSoundGroup.GLASS).nonOpaque()
+		.luminance(s -> s.get(Climate.CLIMATE) ? Climate.LUMINANCE : 0)));
 
 	public static final BlockEntityType<IncubatorBlockEntity> INCUBATOR_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, INCUBATOR_ID,
 		FabricBlockEntityTypeBuilder.create(IncubatorBlockEntity::new, INCUBATOR).build());

@@ -1,33 +1,135 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "cheloniculture:block/incubator"
-      }
-    },
-    {
-      "when": {
-        "eggs": "1|2|3"
-      },
-      "apply": {
-        "model": "cheloniculture:block/incubator_eggs_1"
-      }
-    },
-    {
-      "when": {
-        "eggs": "2|3"
-      },
-      "apply": {
-        "model": "cheloniculture:block/incubator_eggs_2"
-      }
-    },
-    {
-      "when": {
-        "eggs": "3"
-      },
-      "apply": {
-        "model": "cheloniculture:block/incubator_eggs_3"
-      }
-    }
-  ]
+ "multipart": [
+  {
+   "when": {
+    "climate": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/incubator"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "sand"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_sand"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "red_sand"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_red_sand"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "grass"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_grass"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "podzol"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_podzol"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "snow"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_snow"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "mud"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_mud"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "stone"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_stone"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "mycelium"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_mycelium"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "nether"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_nether"
+   }
+  },
+  {
+   "when": {
+    "climate": "true",
+    "substrate": "end"
+   },
+   "apply": {
+    "model": "cheloniculture:block/climate_incubator_end"
+   }
+  },
+  {
+   "when": {
+    "eggs": "1|2|3"
+   },
+   "apply": {
+    "model": "cheloniculture:block/incubator_eggs_1"
+   }
+  },
+  {
+   "when": {
+    "eggs": "2|3"
+   },
+   "apply": {
+    "model": "cheloniculture:block/incubator_eggs_2"
+   }
+  },
+  {
+   "when": {
+    "eggs": "3"
+   },
+   "apply": {
+    "model": "cheloniculture:block/incubator_eggs_3"
+   }
+  }
+ ]
 }

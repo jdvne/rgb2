@@ -23,6 +23,9 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.devines.cheloniculture.ModBlocks;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.climate.Climate;
+import net.minecraft.util.math.random.Random;
 
 public class IncubatorBlock extends BlockWithEntity {
 	public static final MapCodec<IncubatorBlock> CODEC = createCodec(IncubatorBlock::new);
@@ -32,11 +35,17 @@ public class IncubatorBlock extends BlockWithEntity {
 
 	public IncubatorBlock(Settings settings) {
 		super(settings);
-		setDefaultState(getStateManager().getDefaultState().with(EGGS, 0));
+		setDefaultState(Climate.basic(getStateManager().getDefaultState().with(EGGS, 0)));
 	}
 
 	@Override
-	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(EGGS); }
+	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+		builder.add(EGGS);
+		Climate.appendProperties(builder);
+	}
+
+	@Override
+	public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) { Climate.ambience(state, world, pos, random); }
 
 	@Override
 	protected MapCodec<IncubatorBlock> getCodec() { return CODEC; }
@@ -54,6 +63,24 @@ public class IncubatorBlock extends BlockWithEntity {
 
 	@Override
 	protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+		if (stack.isOf(ModItems.INCUBATOR_CLIMATE_KIT)) {
+			if (!world.isClient) {
+				if (state.get(Climate.CLIMATE)) player.sendMessage(Text.translatable("message.cheloniculture.already_upgraded"), true);
+				else {
+					world.setBlockState(pos, state.with(Climate.CLIMATE, true));
+					stack.decrementUnlessCreative(1, player);
+					world.playSound(null, pos, SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 0.8f, 1.1f);
+				}
+			}
+			return ActionResult.SUCCESS;
+		}
+		if (state.get(Climate.CLIMATE) && (Climate.isSample(stack) || Climate.isDye(stack))) {
+			if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
+				Climate.swapIn(player, stack, be, Climate.isDye(stack) ? IncubatorBlockEntity.SLOT_LAMP : IncubatorBlockEntity.SLOT_BIOME);
+				be.syncLook();
+			}
+			return ActionResult.SUCCESS;
+		}
 		if (!stack.isOf(Items.TURTLE_EGG)) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
 		if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
 			int taken = be.addPlainEggs(stack.getCount(), world.getRandom());
@@ -82,7 +109,10 @@ public class IncubatorBlock extends BlockWithEntity {
 		if (!state.isOf(newState.getBlock()) && world instanceof net.minecraft.server.world.ServerWorld sw && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
 			be.waiting().forEach(t -> t.spawn(sw, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
 		}
-		ItemScatterer.onStateReplaced(state, newState, world, pos); // spills the tag / modifier / fuel slots
+		if (!state.isOf(newState.getBlock()) && !world.isClient && state.get(Climate.CLIMATE)) {
+			ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(ModItems.INCUBATOR_CLIMATE_KIT));
+		}
+		ItemScatterer.onStateReplaced(state, newState, world, pos); // spills every machine slot
 		super.onStateReplaced(state, world, pos, newState, moved);
 	}
 }

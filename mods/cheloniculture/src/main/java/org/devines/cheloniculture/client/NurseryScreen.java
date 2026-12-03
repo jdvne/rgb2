@@ -2,6 +2,9 @@ package org.devines.cheloniculture.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.DyeItem;
+import net.minecraft.util.Identifier;
+import org.devines.cheloniculture.climate.Climate;
 import net.minecraft.text.Text;
 import org.devines.cheloniculture.automation.MachineScreenHandler;
 import org.devines.cheloniculture.automation.NurseryBlockEntity;
@@ -35,5 +38,21 @@ public class NurseryScreen extends MachineScreen {
 		silhouette(ctx, NurseryBlockEntity.SLOT_FOOD, "seagrass");
 		bar(ctx, x + 11, y + 142, 18, 6, handler.data.get(8), GOOD); // drains as the current seagrass is eaten
 		centered(ctx, Text.translatable("gui.cheloniculture.nursery.collected"), x + backgroundWidth / 2, y + 112, MUTED, backgroundWidth - 16);
+		if (handler.layout == MachineScreenHandler.CLIMATE_NURSERY) drawClimate(ctx);
+	}
+
+	/** The climate row: what is in the sample slot and the lamp slot. */
+	private void drawClimate(DrawContext ctx) {
+		silhouette(ctx, NurseryBlockEntity.SLOT_BIOME, "nursery_biome");
+		silhouette(ctx, NurseryBlockEntity.SLOT_LAMP, "nursery_dye");
+		var sampleSlot = handler.slots.get(NurseryBlockEntity.SLOT_BIOME);
+		var lampSlot = handler.slots.get(NurseryBlockEntity.SLOT_LAMP);
+		Identifier biome = Climate.biomeOf(sampleSlot.getStack());
+		Text biomeText = biome != null ? Climate.biomeName(biome) : Text.translatable("gui.cheloniculture.climate.no_sample");
+		ctx.drawText(textRenderer, textRenderer.trimToWidth(biomeText.getString(), 88), x + sampleSlot.x + 22, y + sampleSlot.y + 4, biome != null ? TEXT : MUTED, false);
+		Text lamp = lampSlot.getStack().getItem() instanceof DyeItem d ? Text.translatable("color.minecraft." + d.getColor().getName())
+			: Text.translatable("gui.cheloniculture.climate.warm_white");
+		int color = 0xFF000000 | Climate.color(Climate.lightOf(lampSlot.getStack()));
+		ctx.drawText(textRenderer, textRenderer.trimToWidth(lamp.getString(), 82), x + lampSlot.x + 22, y + lampSlot.y + 4, color, false);
 	}
 }

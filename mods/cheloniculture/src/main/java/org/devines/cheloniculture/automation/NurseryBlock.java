@@ -3,6 +3,10 @@ package org.devines.cheloniculture.automation;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.random.Random;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.climate.Climate;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
@@ -24,10 +28,18 @@ public class NurseryBlock extends MachineBlock {
 
 	public NurseryBlock(Settings settings, BiFunction<BlockPos, BlockState, MachineBlockEntity> factory, Supplier<BlockEntityType<? extends MachineBlockEntity>> type) {
 		super(settings, factory, type);
-		setDefaultState(getStateManager().getDefaultState().with(FORMED, false).with(CORNER, 0));
+		setDefaultState(Climate.basic(getStateManager().getDefaultState().with(FORMED, false).with(CORNER, 0)));
 	}
 
-	@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FORMED, CORNER); }
+	@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) {
+		b.add(FORMED, CORNER);
+		Climate.appendProperties(b);
+	}
+
+	@Override
+	public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+		if (state.get(FORMED) && (state.get(CORNER) & 2) != 0) Climate.ambience(state, world, pos, random); // from the top layer
+	}
 
 	/** The eight positions of a cube, in corner order. */
 	public static List<BlockPos> cube(BlockPos origin) {
@@ -78,6 +90,8 @@ public class NurseryBlock extends MachineBlock {
 				ItemScatterer.spawn(world, pos, master); // through the master while it still counts as formed
 				master.clear();
 			}
+			// the upgrade belongs to the cube, so breaking it hands the one kit back
+			if (state.get(Climate.CLIMATE)) ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(ModItems.NURSERY_CLIMATE_KIT));
 			for (BlockPos p : cube(origin)) {
 				BlockState s = world.getBlockState(p);
 				if (!p.equals(pos) && s.getBlock() instanceof NurseryBlock) world.setBlockState(p, s.getBlock().getDefaultState(), Block.NOTIFY_ALL);

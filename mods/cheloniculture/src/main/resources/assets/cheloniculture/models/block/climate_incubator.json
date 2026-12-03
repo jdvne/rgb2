@@ -1,0 +1,212 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "cheloniculture:block/climate_incubator_base",
+  "base": "cheloniculture:block/climate_incubator_base",
+  "top": "cheloniculture:block/climate_incubator_top",
+  "glass": "cheloniculture:block/climate_glass",
+  "hay_top": "minecraft:block/hay_block_top",
+  "hay_side": "minecraft:block/hay_block_side",
+  "lamp": "cheloniculture:block/climate_lamp"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    6,
+    16
+   ],
+   "faces": {
+    "down": {
+     "texture": "#top",
+     "cullface": "down"
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "north": {
+     "texture": "#base",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#base",
+     "cullface": "south"
+    },
+    "west": {
+     "texture": "#base",
+     "cullface": "west"
+    },
+    "east": {
+     "texture": "#base",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    6,
+    2
+   ],
+   "to": [
+    14,
+    8,
+    14
+   ],
+   "faces": {
+    "up": {
+     "texture": "#hay_top"
+    },
+    "north": {
+     "texture": "#hay_side"
+    },
+    "south": {
+     "texture": "#hay_side"
+    },
+    "west": {
+     "texture": "#hay_side"
+    },
+    "east": {
+     "texture": "#hay_side"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    6,
+    1
+   ],
+   "to": [
+    15,
+    15,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glass",
+     "tintindex": 1
+    },
+    "south": {
+     "texture": "#glass",
+     "tintindex": 1
+    },
+    "west": {
+     "texture": "#glass",
+     "tintindex": 1
+    },
+    "east": {
+     "texture": "#glass",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    15,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "down": {
+     "texture": "#top"
+    },
+    "up": {
+     "texture": "#top",
+     "cullface": "up"
+    },
+    "north": {
+     "texture": "#base",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#base",
+     "cullface": "south"
+    },
+    "west": {
+     "texture": "#base",
+     "cullface": "west"
+    },
+    "east": {
+     "texture": "#base",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    14,
+    4
+   ],
+   "to": [
+    12,
+    15,
+    12
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lamp",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "tintindex": 1
+    },
+    "north": {
+     "texture": "#lamp",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "tintindex": 1
+    },
+    "south": {
+     "texture": "#lamp",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "tintindex": 1
+    },
+    "east": {
+     "texture": "#lamp",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "tintindex": 1
+    },
+    "west": {
+     "texture": "#lamp",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "tintindex": 1
+    }
+   },
+   "light_emission": 15
+  }
+ ]
+}

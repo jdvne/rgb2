@@ -34,6 +34,9 @@ import org.devines.cheloniculture.Cheloniculture;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.ModBlocks;
 import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.ModComponents;
+import org.devines.cheloniculture.climate.Climate;
+import org.devines.cheloniculture.climate.ClimateFamily;
 import org.devines.cheloniculture.automation.*;
 import org.devines.cheloniculture.item.TurtleCarrierItem;
 import org.devines.cheloniculture.ModPotions;
@@ -618,6 +621,7 @@ public final class ChelonicultureCommand {
 
 		// 13. automation: data turtles, tank shapes, rewards, the whole chain
 		automationTest(world, surface.up(24), r, check);
+		climateTest(world, surface.up(24), r, check);
 
 		// the demo command's setup really works as a chain
 		BlockPos demo = surface.up(24);
@@ -1072,6 +1076,7 @@ public final class ChelonicultureCommand {
 		BlockPos lone = o.add(6, 6, 6);
 		buildNursery(world, lone);
 		java.util.function.Supplier<List<TurtleEntity>> out = () -> world.getEntitiesByClass(TurtleEntity.class, area.expand(16), e -> e.isAlive());
+		out.get().forEach(TurtleEntity::discard); // wild turtles near the beach would be counted as having come out
 		if (world.getBlockEntity(lone) instanceof NurseryBlockEntity nursery) {
 			StoredTurtle nearly = StoredTurtle.of(soft.genome(), false).withAge(-1);
 			nursery.receive(Cargo.of(nearly));
@@ -1098,6 +1103,147 @@ public final class ChelonicultureCommand {
 			check.accept(false, "lone nursery exists");
 		}
 		clearBox(world, lone.add(-3, 0, -1), lone.add(1, 1, 1));
+		sweep.run();
+	}
+
+	/** The climate tier: biome samples, lamp dye, in-place upgrades, and that none of it changes the world. */
+	private static void climateTest(ServerWorld world, BlockPos o, Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		var area = new net.minecraft.util.math.Box(o).expand(12);
+		Runnable sweep = () -> {
+			for (var e : world.getEntitiesByClass(net.minecraft.entity.Entity.class, area,
+					e -> e instanceof net.minecraft.entity.ItemEntity || e instanceof TurtleEntity)) e.discard();
+		};
+		java.util.function.Function<net.minecraft.item.Item, Integer> dropped = item -> world
+			.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> e.getStack().isOf(item))
+			.stream().mapToInt(e -> e.getStack().getCount()).sum();
+		sweep.run();
+
+		for (String id : List.of("incubator_climate_kit", "nursery_climate_kit", "biome_sample")) {
+			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id));
+			check.accept(world.getServer().getRecipeManager().get(key).isPresent(), "recipe loads: " + id);
+		}
+		var unlock = world.getServer().getAdvancementLoader().get(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, "unlock_recipes"));
+		check.accept(unlock != null && unlock.value().rewards().recipes().stream().map(k -> k.getValue().getPath()).toList()
+			.containsAll(List.of("incubator_climate_kit", "nursery_climate_kit", "biome_sample")), "climate recipes unlock");
+
+		for (var e : Map.of("desert", ClimateFamily.SAND, "snowy_plains", ClimateFamily.SNOW, "nether_wastes", ClimateFamily.NETHER,
+				"the_end", ClimateFamily.END, "plains", ClimateFamily.GRASS, "badlands", ClimateFamily.RED_SAND).entrySet()) {
+			check.accept(Climate.family(world, net.minecraft.util.Identifier.ofVanilla(e.getKey())) == e.getValue(), "climate family of " + e.getKey());
+		}
+		check.accept(Climate.family(world, net.minecraft.util.Identifier.of("gone", "biome")) == ClimateFamily.NONE
+			&& Climate.family(world, null) == ClimateFamily.NONE, "an unknown or missing biome looks basic");
+		check.accept(Climate.allows(Genetics.wild(TurtleTypes.NETHER, r), null), "no biome rule has been decided: everything is allowed");
+
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		player.setSneaking(false);
+		player.refreshPositionAndAngles(o.getX() + 0.5, o.getY() + 2, o.getZ() + 0.5, 0, 0);
+		var hand = net.minecraft.util.Hand.MAIN_HAND;
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(ModItems.BIOME_SAMPLE, 3));
+		player.getMainHandStack().use(world, player, hand);
+		var here = world.getBiome(player.getBlockPos()).getKey().orElseThrow().getValue();
+		var recorded = java.util.stream.IntStream.range(0, player.getInventory().size()).mapToObj(player.getInventory()::getStack)
+			.filter(Climate::isSample).findFirst().orElse(net.minecraft.item.ItemStack.EMPTY);
+		check.accept(here.equals(Climate.biomeOf(recorded)) && recorded.getCount() == 1
+			&& player.getInventory().count(ModItems.BIOME_SAMPLE) == 3, "using one empty sample records the biome stood in");
+
+		var desert = new net.minecraft.item.ItemStack(ModItems.BIOME_SAMPLE);
+		desert.set(ModComponents.BIOME, net.minecraft.util.Identifier.ofVanilla("desert"));
+		var nether = new net.minecraft.item.ItemStack(ModItems.BIOME_SAMPLE);
+		nether.set(ModComponents.BIOME, net.minecraft.util.Identifier.ofVanilla("nether_wastes"));
+		java.util.function.BiConsumer<BlockPos, net.minecraft.item.ItemStack> useOn = (pos, stack) -> {
+			player.setStackInHand(hand, stack);
+			player.interactionManager.interactBlock(player, world, player.getMainHandStack(), hand,
+				new net.minecraft.util.hit.BlockHitResult(pos.toCenterPos(), net.minecraft.util.math.Direction.UP, pos, false));
+		};
+		var realBiome = world.getBiome(o).getKey();
+
+		// incubator: upgrade in place, contents kept
+		world.setBlockState(o, ModBlocks.INCUBATOR.getDefaultState());
+		if (world.getBlockEntity(o) instanceof IncubatorBlockEntity inc) {
+			inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 2));
+			inc.addPlainEggs(3, r);
+			check.accept(!inc.isValid(IncubatorBlockEntity.SLOT_BIOME, desert) && inc.biome() == null, "a basic incubator takes no sample");
+			player.getInventory().clear();
+			useOn.accept(o, new net.minecraft.item.ItemStack(ModItems.INCUBATOR_CLIMATE_KIT, 2));
+			check.accept(inc.isClimate() && world.getBlockEntity(o) == inc && inc.eggCount() == 3
+				&& inc.getStack(IncubatorBlockEntity.SLOT_TAGS).getCount() == 2 && player.getMainHandStack().getCount() == 1, "the kit upgrades an incubator in place");
+			useOn.accept(o, player.getMainHandStack());
+			check.accept(player.getMainHandStack().getCount() == 1, "a second kit is not used up");
+			player.getInventory().clear();
+			useOn.accept(o, desert.copy());
+			useOn.accept(o, new net.minecraft.item.ItemStack(net.minecraft.item.Items.RED_DYE));
+			var look = world.getBlockState(o);
+			check.accept(net.minecraft.util.Identifier.ofVanilla("desert").equals(inc.biome()) && look.get(Climate.SUBSTRATE) == ClimateFamily.SAND
+				&& look.get(Climate.LIGHT) == 1 + net.minecraft.util.DyeColor.RED.getId() && look.get(IncubatorBlock.EGGS) == 1, "sample and dye change the incubator's inside");
+			player.getInventory().clear();
+			useOn.accept(o, nether.copy());
+			check.accept(player.getInventory().count(ModItems.BIOME_SAMPLE) == 1 && world.getBlockState(o).get(Climate.SUBSTRATE) == ClimateFamily.NETHER,
+				"a new sample swaps the old one back out");
+			inc.setStack(IncubatorBlockEntity.SLOT_LAMP, net.minecraft.item.ItemStack.EMPTY);
+			IncubatorBlockEntity.tick(world, o, world.getBlockState(o), inc);
+			check.accept(world.getBlockState(o).get(Climate.LIGHT) == 0, "an empty lamp slot is warm white");
+			check.accept(!inc.canTransferTo(inc, IncubatorBlockEntity.SLOT_BIOME, nether), "hoppers leave the sample alone");
+			inc.setStack(IncubatorBlockEntity.SLOT_LAMP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.BLUE_DYE));
+			var gui = new org.devines.cheloniculture.screen.IncubatorScreenHandler(0, player.getInventory(), inc, inc.propertyDelegate(), true);
+			player.getInventory().clear();
+			inc.setStack(IncubatorBlockEntity.SLOT_BIOME, net.minecraft.item.ItemStack.EMPTY);
+			player.getInventory().setStack(9, desert.copy());
+			gui.quickMove(player, gui.machineSlots());
+			check.accept(Climate.isSample(inc.getStack(IncubatorBlockEntity.SLOT_BIOME)), "shift-click puts a sample in its slot");
+			check.accept(world.getBiome(o).getKey().equals(realBiome), "the world's biome is never changed");
+			sweep.run();
+			world.setBlockState(o, Blocks.AIR.getDefaultState());
+			check.accept(dropped.apply(ModItems.INCUBATOR_CLIMATE_KIT) == 1 && dropped.apply(ModItems.BIOME_SAMPLE) == 1
+				&& dropped.apply(net.minecraft.item.Items.BLUE_DYE) == 1, "breaking a climate incubator returns kit, sample and dye");
+		} else {
+			check.accept(false, "climate incubator exists");
+		}
+		sweep.run();
+
+		// nursery: one upgrade, sample and lamp for the whole cube, babies kept
+		BlockPos n = o.add(4, 0, 0), corner = n.add(1, 1, 1);
+		world.setBlockState(n, ModAutomation.NURSERY_DRY.getDefaultState());
+		player.getInventory().clear();
+		useOn.accept(n, new net.minecraft.item.ItemStack(ModItems.NURSERY_CLIMATE_KIT));
+		check.accept(player.getMainHandStack().getCount() == 1 && !world.getBlockState(n).get(Climate.CLIMATE), "a loose nursery block cannot be upgraded");
+		world.setBlockState(n, Blocks.AIR.getDefaultState());
+		buildNursery(world, n);
+		if (world.getBlockEntity(n) instanceof NurseryBlockEntity nursery) {
+			StoredTurtle baby = StoredTurtle.of(Genetics.wild(TurtleTypes.RED, r), true);
+			nursery.receive(Cargo.of(baby));
+			check.accept(!nursery.isValid(NurseryBlockEntity.SLOT_BIOME, desert), "a basic nursery takes no sample");
+			player.getInventory().clear();
+			useOn.accept(corner, new net.minecraft.item.ItemStack(ModItems.NURSERY_CLIMATE_KIT));
+			check.accept(NurseryBlock.cube(n).stream().allMatch(p -> world.getBlockState(p).get(Climate.CLIMATE) && world.getBlockState(p).get(NurseryBlock.FORMED))
+				&& nursery.babyCount() == 1 && player.getMainHandStack().isEmpty(), "the kit upgrades the whole cube and keeps its babies");
+			player.getInventory().clear();
+			useOn.accept(corner, nether.copy());
+			useOn.accept(corner, new net.minecraft.item.ItemStack(net.minecraft.item.Items.LIME_DYE));
+			check.accept(NurseryBlock.cube(n).stream().allMatch(p -> world.getBlockState(p).get(Climate.SUBSTRATE) == ClimateFamily.NETHER
+				&& world.getBlockState(p).get(Climate.LIGHT) == 1 + net.minecraft.util.DyeColor.LIME.getId()), "all eight blocks share the sample and lamp");
+			check.accept(net.minecraft.util.Identifier.ofVanilla("nether_wastes").equals(((NurseryBlockEntity) world.getBlockEntity(corner)).master().biome()), "the cube has one biome");
+			check.accept(!nursery.canExtract(NurseryBlockEntity.SLOT_BIOME, nether, net.minecraft.util.math.Direction.DOWN)
+				&& !nursery.canExtract(NurseryBlockEntity.SLOT_LAMP, nether, net.minecraft.util.math.Direction.DOWN), "hoppers cannot take the sample or dye");
+			int age = nursery.occupants().get(0).age();
+			nursery.serverTick(world);
+			check.accept(nursery.occupants().get(0).age() > age, "babies still grow in a climate nursery");
+			var saved = net.minecraft.util.collection.DefaultedList.ofSize(NurseryBlockEntity.SIZE, net.minecraft.item.ItemStack.EMPTY);
+			net.minecraft.inventory.Inventories.readNbt(nursery.createNbt(world.getRegistryManager()), saved, world.getRegistryManager());
+			check.accept(net.minecraft.util.Identifier.ofVanilla("nether_wastes").equals(Climate.biomeOf(saved.get(NurseryBlockEntity.SLOT_BIOME))),
+				"the sample saves with the nursery");
+			check.accept(world.getBiome(n).getKey().equals(realBiome), "the nursery leaves the world's biome alone");
+			sweep.run();
+			world.setBlockState(corner, Blocks.AIR.getDefaultState());
+			check.accept(dropped.apply(ModItems.NURSERY_CLIMATE_KIT) == 1 && dropped.apply(ModItems.BIOME_SAMPLE) == 1
+				&& dropped.apply(net.minecraft.item.Items.LIME_DYE) == 1, "breaking a climate nursery returns one kit, sample and dye");
+			check.accept(NurseryBlock.cube(n).stream().allMatch(p -> !world.getBlockState(p).contains(Climate.CLIMATE) || !world.getBlockState(p).get(Climate.CLIMATE)),
+				"loose blocks are basic again");
+		} else {
+			check.accept(false, "climate nursery exists");
+		}
+		player.getInventory().clear();
+		clearBox(world, o.add(-1, -1, -1), o.add(7, 3, 3));
 		sweep.run();
 	}
 

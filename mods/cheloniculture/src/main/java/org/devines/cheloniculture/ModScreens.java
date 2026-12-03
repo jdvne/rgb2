@@ -6,7 +6,6 @@ import org.devines.cheloniculture.automation.MachineScreenHandler;
 import java.util.function.Supplier;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.util.Identifier;
 import net.minecraft.entity.passive.TurtleEntity;
@@ -16,8 +15,8 @@ import org.devines.cheloniculture.screen.MinerScreenHandler;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
 
 public final class ModScreens {
-	public static final ScreenHandlerType<IncubatorScreenHandler> INCUBATOR = Registry.register(Registries.SCREEN_HANDLER,
-		Identifier.of(Cheloniculture.MOD_ID, "incubator"), new ScreenHandlerType<>(IncubatorScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+	public static final ExtendedScreenHandlerType<IncubatorScreenHandler, Boolean> INCUBATOR = Registry.register(Registries.SCREEN_HANDLER,
+		Identifier.of(Cheloniculture.MOD_ID, "incubator"), new ExtendedScreenHandlerType<IncubatorScreenHandler, Boolean>(IncubatorScreenHandler::new, PacketCodecs.BOOLEAN.cast()));
 
 	public static final ExtendedScreenHandlerType<SaddleScreenHandler, Integer> SADDLE = Registry.register(Registries.SCREEN_HANDLER,
 		Identifier.of(Cheloniculture.MOD_ID, "saddle"), new ExtendedScreenHandlerType<>(
@@ -34,7 +33,8 @@ public final class ModScreens {
 	private static ExtendedScreenHandlerType<MachineScreenHandler, BlockPos> machine(String name,
 			Supplier<ScreenHandlerType<MachineScreenHandler>> self, MachineScreenHandler.Layout layout) {
 		return Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Cheloniculture.MOD_ID, name), new ExtendedScreenHandlerType<>(
-			(id, inv, pos) -> new MachineScreenHandler(self.get(), id, inv, layout, pos), BlockPos.PACKET_CODEC));
+			(id, inv, pos) -> new MachineScreenHandler(self.get(), id, inv,
+				layout == MachineScreenHandler.NURSERY ? MachineScreenHandler.nursery(inv.player.getWorld().getBlockState(pos)) : layout, pos), BlockPos.PACKET_CODEC));
 	}
 
 	public static void register() {} // forces class load (and therefore registration)
