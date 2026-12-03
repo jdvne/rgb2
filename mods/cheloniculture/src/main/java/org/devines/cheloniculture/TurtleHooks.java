@@ -6,7 +6,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.TurtleEggBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -118,8 +117,12 @@ public final class TurtleHooks {
 	/** The Thorny gene: whoever strikes it gets pricked. */
 	public static void thorns(ServerWorld world, TurtleEntity t, DamageSource source) {
 		Genome g = genomeOf(t);
-		if (g != null && g.has(Trait.THORNY) && source.getAttacker() instanceof LivingEntity attacker && attacker != t && !source.isOf(DamageTypes.THORNS)) {
-			attacker.damage(world, world.getDamageSources().thorns(t), THORNS_DAMAGE);
+		if (g != null && g.has(Trait.THORNY) && source.getAttacker() instanceof LivingEntity attacker && attacker != t) {
+			// cactus, not thorns: the thorns type does no damage to players on Peaceful
+			if (attacker.damage(world, world.getDamageSources().cactus(), THORNS_DAMAGE)) {
+				world.spawnParticles(ParticleTypes.CRIT, attacker.getX(), attacker.getBodyY(0.6), attacker.getZ(), 12, 0.2, 0.2, 0.2, 0.1);
+				world.playSound(null, t.getBlockPos(), SoundEvents.ENCHANT_THORNS_HIT, SoundCategory.NEUTRAL, 1f, 1f);
+			}
 		}
 	}
 

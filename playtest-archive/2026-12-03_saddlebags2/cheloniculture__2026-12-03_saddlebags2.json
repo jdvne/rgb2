@@ -1,0 +1,29 @@
+{
+  "title": "Saddlebags, round two",
+  "items": [
+    {
+      "id": "mount",
+      "text": "Chests: bags sit deeper in a Mount turtle's shell and still look right while ridden",
+      "run": [
+        "cheloniculture showcase mount ready"
+      ],
+      "hint": "Already tamed, saddled and chested. F5 to look"
+    },
+    {
+      "id": "pegasus",
+      "text": "Chests: bags sit well on a Pegasus and do not clash with the wings",
+      "run": [
+        "cheloniculture showcase pegasus ready"
+      ],
+      "hint": "Already tamed, saddled and chested. Fly it too"
+    },
+    {
+      "id": "mining",
+      "text": "Chests: the mining turtle's saddlebags look right, with the pickaxe, standing and digging",
+      "run": [
+        "cheloniculture showcase mining ready"
+      ],
+      "hint": "Already has a pickaxe and chest"
+    }
+  ]
+}

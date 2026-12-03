@@ -1,0 +1,32 @@
+{
+  "title": "Saddlebags and test tube",
+  "items": [
+    {
+      "id": "bags",
+      "text": "Chests: saddlebags on both sides of a saddled mount look right, standing and while ridden",
+      "hint": "Ride until it stops throwing you, then chest and saddle; check from behind and the side (F5)",
+      "run": [
+        "cheloniculture showcase mount",
+        "give @s chest 2",
+        "give @s saddle"
+      ]
+    },
+    {
+      "id": "bags_pegasus",
+      "text": "Chests: bags also sit well on a Pegasus (wings do not clash badly)",
+      "run": [
+        "cheloniculture showcase pegasus",
+        "give @s chest 2",
+        "give @s saddle"
+      ]
+    },
+    {
+      "id": "tube",
+      "text": "Climate: test tube icon has an even width, empty and filled",
+      "run": [
+        "give @s cheloniculture:biome_sample 2"
+      ],
+      "hint": "Use one on a biome to fill it"
+    }
+  ]
+}

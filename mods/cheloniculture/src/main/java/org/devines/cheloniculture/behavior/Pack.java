@@ -14,13 +14,12 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.collection.DefaultedList;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.genetics.TurtleType;
-import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
- * A chest on a tamed turtle: 27 slots only its owner can use. Having the {@code PACK} attachment is what "wearing a
+ * A chest on a tamed mount or pegasus turtle: 27 slots only its owner can use. Having the {@code PACK} attachment is what "wearing a
  * chest" means. The chest and its contents drop whenever the turtle stops being a live, kept turtle (death, carrier,
  * shears), so they never travel through machines. Mining turtles have their own chest.
  */
@@ -29,10 +28,10 @@ public final class Pack {
 
 	public static boolean has(TurtleEntity t) { return t.hasAttached(ModAttachments.PACK); }
 
-	/** Tamed adults, except missile turtles (they die by blowing up, which would take the cargo with them). */
+	/** Tamed adult pack animals: the types you can ride (Mount and Pegasus). */
 	public static boolean canEquip(TurtleEntity t) {
 		TurtleType type = Roles.of(t);
-		return t.isAlive() && !t.isBaby() && Loyalty.owner(t) != null && type != TurtleTypes.MISSILE && type != TurtleTypes.MINING;
+		return t.isAlive() && !t.isBaby() && Loyalty.owner(t) != null && Roles.rideable(type);
 	}
 
 	/** Chest in hand equips it, sneak with an empty hand opens it, sneak with shears takes it off. Null = not for us. */

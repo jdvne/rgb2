@@ -1,0 +1,102 @@
+{
+  "title": "Fixes from your notes",
+  "items": [
+    {
+      "id": "speed",
+      "text": "Genes: the Fast turtle is clearly quicker than the plain one beside it",
+      "hint": "Feed neither; hold seagrass and walk backwards so both follow you",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture genes fast",
+        "tp @e[type=turtle,limit=1,sort=nearest] ~2 ~ ~",
+        "cheloniculture spawn green",
+        "give @s seagrass"
+      ]
+    },
+    {
+      "id": "thorns",
+      "text": "Genes: hitting a Thorny turtle hurts you, with sparks and a sound (any difficulty)",
+      "run": [
+        "gamemode survival",
+        "cheloniculture spawn green",
+        "cheloniculture genes thorny"
+      ]
+    },
+    {
+      "id": "symbols",
+      "text": "Genes: each gene has its own readable symbol on the scanner",
+      "run": [
+        "gamemode creative",
+        "cheloniculture spawn green",
+        "cheloniculture genes fast healthy armored regenerative thorny",
+        "give @s cheloniculture:genome_scanner"
+      ]
+    },
+    {
+      "id": "rei_genes",
+      "text": "REI: scanner's Slot Genes page is roomy with symbols; Obsidian genome page fits",
+      "hint": "R on the Genome Scanner, then the genes tab",
+      "auto": {
+        "signal": "cheloniculture:rei_genes"
+      }
+    },
+    {
+      "id": "hatch",
+      "text": "Laying: the eggs hatch into dirt-line babies",
+      "hint": "The commands hold the time just before dawn, when eggs hatch. Allow a minute",
+      "run": [
+        "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand",
+        "gamerule doDaylightCycle false",
+        "time set 21800",
+        "gamerule randomTickSpeed 100",
+        "cheloniculture pair dirt dirt",
+        "give @s cheloniculture:genome_scanner"
+      ]
+    },
+    {
+      "id": "restore",
+      "text": "Run to put time and tick speed back to normal",
+      "run": [
+        "gamerule doDaylightCycle true",
+        "gamerule randomTickSpeed 3",
+        "time set day"
+      ]
+    },
+    {
+      "id": "tube",
+      "text": "Climate: Biome Sample now reads as a test tube, empty and filled",
+      "run": [
+        "give @s cheloniculture:biome_sample 2"
+      ]
+    },
+    {
+      "id": "gold",
+      "text": "Climate: nursery gold casing is clean, no splotches",
+      "run": [
+        "cheloniculture demo",
+        "give @s cheloniculture:nursery_climate_kit"
+      ]
+    },
+    {
+      "id": "glass",
+      "text": "Climate: nursery glass reads as one connected sheet; incubator dome still looks right",
+      "run": [
+        "give @s cheloniculture:incubator",
+        "give @s cheloniculture:incubator_climate_kit"
+      ]
+    },
+    {
+      "id": "chest",
+      "text": "Chests: only Mount and Pegasus take one, and it sits well on the shell",
+      "hint": "Ride the mount until it stops throwing you, then chest and saddle it",
+      "auto": {
+        "signal": "cheloniculture:turtle_pack_seen"
+      },
+      "run": [
+        "cheloniculture showcase mount",
+        "give @s chest 2",
+        "give @s saddle"
+      ]
+    }
+  ]
+}

@@ -90,7 +90,8 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("machines").then(CommandManager.argument("ticks", IntegerArgumentType.integer(1, 24000))
 				.executes(c -> machines(c, IntegerArgumentType.getInteger(c, "ticks")))))
 			.then(CommandManager.literal("showcase").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
-				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))))
+				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))
+				.then(CommandManager.literal("ready").executes(c -> showcaseReady(c, StringArgumentType.getString(c, "type"))))))
 			.then(CommandManager.literal("demo").executes(ChelonicultureCommand::demo))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
@@ -221,6 +222,27 @@ public final class ChelonicultureCommand {
 		var drops = TurtleHooks.dropItems(type);
 		Text drop = drops.isEmpty() ? Text.literal("nothing extra") : drops.size() > 1 ? Text.literal("one of " + drops.size() + " resources") : drops.get(0).getName();
 		src.sendFeedback(() -> Text.translatable(type.langKey()).append(": the baby grows in 5s and drops a scute plus ").append(drop), false);
+		return 1;
+	}
+
+	/** Test helper: the showcase pair, with the adult already yours and carrying its gear. */
+	private static int showcaseReady(CommandContext<ServerCommandSource> c, String typeId) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		var player = src.getPlayerOrThrow();
+		if (showcase(c, typeId) == 0) return 0;
+		var near = new net.minecraft.util.math.Box(src.getPosition(), src.getPosition()).expand(32);
+		for (TurtleEntity t : src.getWorld().getEntitiesByClass(TurtleEntity.class, near, t -> t.getCommandTags().contains(SHOWCASE) && !t.isBaby())) {
+			if (Miner.isMiner(t)) {
+				var state = Miner.state(t);
+				state.items.set(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE));
+				state.items.set(MinerState.CHEST_SLOT, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST));
+				t.setPersistent();
+				continue;
+			}
+			Loyalty.tame(t, player.getUuid());
+			if (Pack.canEquip(t)) Pack.equip(t);
+			if (Saddles.canSaddle(t)) Saddles.set(t, true);
+		}
 		return 1;
 	}
 
@@ -1328,7 +1350,7 @@ public final class ChelonicultureCommand {
 		var hand = net.minecraft.util.Hand.MAIN_HAND;
 		sweep.run();
 
-		TurtleEntity dog = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false);
+		TurtleEntity dog = spawnTurtle(world, here, TurtleTypes.MOUNT, false, false);
 		player.setStackInHand(hand, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST, 2));
 		player.interact(dog, hand);
 		check.accept(!Pack.has(dog) && player.getMainHandStack().getCount() == 2, "an untamed turtle takes no chest");
@@ -1370,7 +1392,7 @@ public final class ChelonicultureCommand {
 			"packing a chested turtle drops chest and contents once");
 		sweep.run();
 
-		TurtleEntity doomed = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false);
+		TurtleEntity doomed = spawnTurtle(world, here, TurtleTypes.MOUNT, false, false);
 		Loyalty.tame(doomed, player.getUuid());
 		Pack.equip(doomed);
 		Pack.view(doomed).setStack(26, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 3));
@@ -1379,6 +1401,11 @@ public final class ChelonicultureCommand {
 			&& world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true).size() == 2, "a killed turtle returns its chest and contents only");
 		doomed.discard();
 		sweep.run();
+
+		TurtleEntity fighter = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false);
+		Loyalty.tame(fighter, player.getUuid());
+		check.accept(!Pack.canEquip(fighter), "a fighting turtle takes no chest");
+		fighter.discard();
 
 		TurtleEntity missile = spawnTurtle(world, here, TurtleTypes.MISSILE, false, false);
 		Loyalty.tame(missile, player.getUuid());

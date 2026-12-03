@@ -268,7 +268,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		fit(matrices, state);
 		if (type.equals("mining")) minerHoldings(matrices, vertices, light, state, look, model.getRootPart().getChild("right_front_leg"));
 		if (type.equals("fire")) flames(matrices, vertices, state.age);
-		if (look.chested() && !type.equals("mining")) packChest(matrices, vertices, light);
+		if (look.chested()) packChest(matrices, vertices, light);
 		if (look.saddled()) {
 			matrices.push();
 			matrices.translate(0, 17.2f / 16f, 3f / 16f);
@@ -300,7 +300,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		}
 	}
 
-	/** The actual pickaxe in its flipper (swinging while it digs) and a chest set into its shell when it has one. */
+	/** The actual pickaxe in its flipper (swinging while it digs). */
 	private static void minerHoldings(MatrixStack matrices, VertexConsumerProvider vertices, int light, TurtleEntityRenderState state, TypeHolder.Look look, ModelPart flipper) {
 		ItemRenderer items = MinecraftClient.getInstance().getItemRenderer();
 		if (!look.tool().isEmpty()) {
@@ -319,23 +319,16 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 			items.renderItem(look.tool(), ModelTransformationMode.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, vertices, MinecraftClient.getInstance().world, 0);
 			matrices.pop();
 		}
-		if (look.chested()) {
-			// a wide chest sunk to its middle in the shell
-			matrices.push();
-			matrices.translate(0, 15f / 16f, 4f / 16f);
-			matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
-			matrices.scale(2.0f, 1.7f, 1.7f);
-			items.renderItem(new ItemStack(Items.CHEST), ModelTransformationMode.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, vertices, MinecraftClient.getInstance().world, 0);
-			matrices.pop();
-		}
 	}
 
-	/** A tamed turtle's chest, on the back of its shell behind where a saddle sits. */
+	/** A mount or mining turtle's chest: one little trunk sunk into the back end of the shell, latch facing out, clear of the saddle. */
 	private static void packChest(MatrixStack matrices, VertexConsumerProvider vertices, int light) {
 		matrices.push();
-		matrices.translate(0, 13.5f / 16f, 10f / 16f);
+		// the shell ends at z 13 and its top is at y 15; the trunk is about 7 across, so well over half of it is inside
+		matrices.translate(0, 16.8f / 16f, 11.6f / 16f);
 		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
-		matrices.scale(1.5f, 1.5f, 1.5f);
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
+		matrices.scale(0.9f, 0.9f, 0.9f);
 		MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(Items.CHEST), ModelTransformationMode.FIXED, light,
 			OverlayTexture.DEFAULT_UV, matrices, vertices, MinecraftClient.getInstance().world, 0);
 		matrices.pop();

@@ -59,16 +59,30 @@ def climate_glass(x, y):
     if p == T: return (255, 255, 255, 56)
     return (255, 255, 255, 255) if x in (0, 15) or y in (0, 15) else (235, 235, 235, 200)
 
+def climate_pane(x, y):
+    """The nursery's glass: no border of its own, so the blocks of the cube read as one sheet."""
+    return (255, 255, 255, 200) if (x, y) in ((3, 4), (4, 3), (5, 2), (11, 12), (12, 11)) else (255, 255, 255, 40)
+
 def lamp(x, y): return c(0xFFFFFF) if 1 <= x <= 14 and 1 <= y <= 14 else c(0xD8D8D8)
 
 # ---- climate tier items ----------------------------------------------------------------------------------------------
 def picture(rows, palette):
     return lambda x, y: c(palette[rows[y][x]]) if rows[y][x] in palette else T
 
-BOTTLE = ["................", "......kkkk......", "......kwwk......", ".......ww.......", "......w..w......", ".....w....w.....",
-          "....w......w....", "....w......w....", "....wddddddw....", "....wsssssSw....", "....wssSsssw....", "....wsssssSw....",
-          ".....wsSssw.....", "......wwww......", "................", "................"]
-BOTTLE_COLORS = {"k": 0x9A6A3A, "w": 0xCFE9EE}
+def test_tube(filled):
+    """A test tube leaning right: the same width from its rounded foot to the lip, which has a cork in it."""
+    def px(x, y):
+        across, along = x + y - 15, x - y                  # distance from the tube's axis, position along it
+        if along > 9 or along < -11: return T
+        if along >= 7: return c(0x9A6A3A) if abs(across) <= 2 else T          # cork
+        if along <= -10: return c(0xCFE9EE) if abs(across) <= 1 else T        # rounded foot
+        if abs(across) == 2: return c(0xCFE9EE)                               # glass walls
+        if abs(across) > 2: return T
+        if not filled or along > 1: return (207, 233, 238, 60)
+        if along > -2: return c(0x5DA130)                                     # grass over soil
+        return c(0x6E4526) if (x * 3 + y) % 5 == 0 else c(0x8A5A32)
+    return px
+
 KIT = ["................", "................", "..kkkkkkkkkkkk..", "..kggggggggggk..", "..kgGGGGGGGGgk..", "..kgGGGppGGGgk..",
        "..kgGGpPPpGGgk..", "..kgGGpPPpGGgk..", "..kgGGGppGGGgk..", "..kgGGGGGGGGgk..", "..kgmmmmmmmmgk..", "..kgmmmmmmmmgk..",
        "..kggggggggggk..", "..kkkkkkkkkkkk..", "................", "................"]
@@ -79,9 +93,10 @@ def climate_textures():
     B, I = TEX / "block", TEX / "item"
     write_png(B / "climate_incubator_base.png", gilded(base)); write_png(B / "climate_incubator_top.png", gilded(top))
     write_png(B / "climate_glass.png", climate_glass); write_png(B / "climate_lamp.png", lamp)
-    write_png(B / "climate_panel.png", lambda x, y: c(0xE0B43C) if noise(x, y, 5) < 0.7 else c(0xC4962A))
-    write_png(I / "biome_sample.png", picture(BOTTLE, BOTTLE_COLORS))
-    write_png(I / "biome_sample_full.png", picture(BOTTLE, {**BOTTLE_COLORS, "d": 0x5DA130, "s": 0x8A5A32, "S": 0x6E4526}))
+    write_png(B / "climate_panel.png", lambda x, y: c(0xE0B43C))
+    write_png(B / "climate_pane.png", climate_pane)
+    write_png(I / "biome_sample.png", test_tube(False))
+    write_png(I / "biome_sample_full.png", test_tube(True))
     write_png(I / "incubator_climate_kit.png", kit(0xB9692F))
     write_png(I / "nursery_climate_kit.png", kit(0x4F8B88))
 

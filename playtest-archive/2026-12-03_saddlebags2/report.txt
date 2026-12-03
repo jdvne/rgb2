@@ -1,0 +1,16 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T17:19:18.699090Z on Minecraft 1.21.4
+
+Saddlebags, round two: 0 pass, 3 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 0 pass, 3 fail, 0 skip
+
+FAILED:
+  [Saddlebags, round two] Chests: bags sit deeper in a Mount turtle's shell and still look right while ridden
+      note: let's make it more like a single "trunk". it is ok if the chest is smaller. it will look funny that way too which is nice. also let's make the saddle shadow texture more aligned with the actual saddle model texture. we should also have a similar chest shadow
+  [Saddlebags, round two] Chests: bags sit well on a Pegasus and do not clash with the wings
+      note: same as mount turtle
+  [Saddlebags, round two] Chests: the mining turtle's saddlebags look right, with the pickaxe, standing and digging
+      note: same as the others
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

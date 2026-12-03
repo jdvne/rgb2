@@ -1,0 +1,24 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T17:02:47.059520Z on Minecraft 1.21.4
+
+Genes, laying, climate, chests, fights: 19 pass, 7 FAIL, 0 skip, 0 pending (26 recorded)
+
+TOTAL: 19 pass, 7 fail, 0 skip
+
+FAILED:
+  [Genes, laying, climate, chests, fights] Genes: That turtle is clearly quick, and hitting it pricks you
+      note: not clearly quick and not getting thorns affect. I also want symbols for the different genes
+  [Genes, laying, climate, chests, fights] Genes: REI: Genome Scanner info page lists all genes; Obsidian genome page shows limits without overflow
+      note: it shows everything but the window is a bit small
+  [Genes, laying, climate, chests, fights] Laying: Those eggs hatch into dirt-line babies, not plain green ones
+      note: need to set it to the proper time of night to get the eggs to hatch
+  [Genes, laying, climate, chests, fights] Climate: Use an empty sample in two different biomes: tooltip names each
+      note: make it look more like a test tube
+  [Genes, laying, climate, chests, fights] Climate: Kit on a stocked formed nursery: whole cube turns gold, babies stay
+      note: it worked but the gold texture is a bit weird with the different colored splotches
+  [Genes, laying, climate, chests, fights] Climate: Nursery sand, water color, lamp, glass and particles follow sample and dye
+      note: works but glass should have connected textures
+  [Genes, laying, climate, chests, fights] Chests: Tame a barbarian with kelp, then right-click it with a chest: the chest shows on its back
+      note: why do barbarians get chests? also the chest is too far back on the back.
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

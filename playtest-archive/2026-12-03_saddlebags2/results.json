@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-03T17:19:18.699090Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_saddlebags2": {
+      "title": "Saddlebags, round two",
+      "items": {
+        "mount": {
+          "text": "Chests: bags sit deeper in a Mount turtle\u0027s shell and still look right while ridden",
+          "state": "fail",
+          "auto": false,
+          "note": "let\u0027s make it more like a single \"trunk\". it is ok if the chest is smaller. it will look funny that way too which is nice. also let\u0027s make the saddle shadow texture more aligned with the actual saddle model texture. we should also have a similar chest shadow",
+          "time": "2026-12-03T17:19:13.418489Z"
+        },
+        "pegasus": {
+          "text": "Chests: bags sit well on a Pegasus and do not clash with the wings",
+          "state": "fail",
+          "auto": false,
+          "note": "same as mount turtle",
+          "time": "2026-12-03T17:18:21.259570Z"
+        },
+        "mining": {
+          "text": "Chests: the mining turtle\u0027s saddlebags look right, with the pickaxe, standing and digging",
+          "state": "fail",
+          "auto": false,
+          "note": "same as the others",
+          "time": "2026-12-03T17:19:02.569709Z"
+        }
+      }
+    }
+  }
+}

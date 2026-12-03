@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T17:12:33.490552Z on Minecraft 1.21.4
+
+Saddlebags and test tube: 1 pass, 2 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 1 pass, 2 fail, 0 skip
+
+FAILED:
+  [Saddlebags and test tube] Chests: saddlebags on both sides of a saddled mount look right, standing and while ridden
+      note: saddlebags look good, but can embed more into the turtle. I want to see how this looks for mining turtle as well
+  [Saddlebags and test tube] Chests: bags also sit well on a Pegasus (wings do not clash badly)
+      note: pre-tame and load the pegasus for me to test
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

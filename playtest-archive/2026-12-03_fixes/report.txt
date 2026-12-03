@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T17:09:52.155734Z on Minecraft 1.21.4
+
+Fixes from your notes: 8 pass, 2 FAIL, 0 skip, 0 pending (10 recorded)
+
+TOTAL: 8 pass, 2 fail, 0 skip
+
+FAILED:
+  [Fixes from your notes] Chests: only Mount and Pegasus take one, and it sits well on the shell
+      note: chest taking logic is good now, but the chest position is weird for riding the turtle with saddle placement
+  [Fixes from your notes] Climate: Biome Sample now reads as a test tube, empty and filled
+      note: better but looks a bit weird and should have uniform width
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

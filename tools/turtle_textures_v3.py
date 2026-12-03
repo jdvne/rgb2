@@ -255,7 +255,8 @@ def build(g, palettes, details):
                 if (x - TOP[0]) % 6 == 2 and (y - TOP[1]) % 6 == 2: c = (206, 208, 214)  # rivets
             put(out, x, y, shade(c, 1.08 - 0.05 * i))
     palettes["mining"] = pal(0x8CAC5C, 0x2C4418, 0xD0B888, 0x846C44)
-    details["mining"] = miner
+    details["mining"] = both(miner, details["_chest_shadow"])
+    del details["_chest_shadow"]
     return frames
 
 

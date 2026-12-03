@@ -3,7 +3,7 @@
 	"minVersion": "0.8",
 	"package": "org.devines.cheloniculture.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["GoHomeGoalMixin", "LayEggGoalMixin", "LivingEntityDropMixin", "MateGoalMixin", "MobEntityAccessor", "TurtleEggBlockMixin", "TurtleEntityAccessor", "TurtleEntityMixin"],
+	"mixins": ["GoHomeGoalMixin", "LayEggGoalMixin", "LivingEntityDropMixin", "MateGoalMixin", "MobEntityAccessor", "TurtleEggBlockMixin", "TurtleEntityAccessor", "TurtleEntityMixin", "TurtleMoveControlMixin"],
 	"client": ["client.LivingEntityRendererAccessor", "client.TurtleEntityRendererMixin", "client.TurtleRenderStateMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

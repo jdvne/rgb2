@@ -2,6 +2,7 @@ package org.devines.playtest;
 
 import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -44,6 +45,11 @@ public class PlaytestClient implements ClientModInitializer {
 		});
 		PackCore.onSignal(Playtest::onSignal);
 		HudRenderCallback.EVENT.register((ctx, tickCounter) -> PlaytestHud.render(ctx));
+
+		// the playtest window opens maximized (not fullscreen), so the checklist and GUIs have room
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
+			if (!mc.getWindow().isFullscreen()) GLFW.glfwMaximizeWindow(mc.getWindow().getHandle());
+		});
 
 		int[] tick = {0};
 		KeyBinding[] all = {pass, fail, skip, prev, next, run, note, lists, hide};

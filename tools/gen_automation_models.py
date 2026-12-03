@@ -168,7 +168,7 @@ def climate_models(name, formed):
     for e in elements:
         if any(f["texture"] == "#g" for f in e["faces"].values()): tinted(e)
     if name == "nursery_frame": elements.append(lamp((8, 13, 8), (16, 14, 16)))
-    textures = {"c": "climate_panel", "g": "climate_glass", "l": "climate_lamp"}
+    textures = {"c": "climate_panel", "g": "climate_pane", "l": "climate_lamp"}
     model(f"{name}_climate", textures, elements, vanilla=VANILLA)
     if name == "nursery_dry_floor":
         for family, tex in FAMILIES.items():

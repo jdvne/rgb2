@@ -28,8 +28,8 @@ final class GenomeCategory implements DisplayCategory<TurtleDisplay> {
 	@Override public CategoryIdentifier<TurtleDisplay> getCategoryIdentifier() { return ID; }
 	@Override public Text getTitle() { return Draw.tr("category.genome"); }
 	@Override public Renderer getIcon() { return EntryStacks.of(ModItems.GENOME_SCANNER); }
-	@Override public int getDisplayHeight() { return 142; }
-	@Override public int getDisplayWidth(TurtleDisplay display) { return 160; }
+	@Override public int getDisplayHeight() { return 190; }
+	@Override public int getDisplayWidth(TurtleDisplay display) { return 200; }
 	@Override public int getMaximumDisplaysPerPage() { return 1; }
 
 	@Override

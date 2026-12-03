@@ -84,9 +84,10 @@ public class GenomeScreen extends Screen {
 			if (i < traits.size()) {
 				Trait t = traits.get(i);
 				int color = t.harmful ? 0xFFFF6B5E : 0xFF7FE07A;
-				ctx.drawText(textRenderer, Text.translatable(t.langKey()), cx + 4, ry + 2, color, false);
+				ctx.drawText(textRenderer, t.symbol(), cx + 3, ry + 2, 0xFFFFFFFF, false);
+				ctx.drawText(textRenderer, Text.translatable(t.langKey()), cx + 15, ry + 2, color, false);
 				String eff = Text.translatable(t.descKey()).getString();
-				int room = W - 32 - textRenderer.getWidth(Text.translatable(t.langKey()));
+				int room = W - 43 - textRenderer.getWidth(Text.translatable(t.langKey()));
 				eff = textRenderer.trimToWidth(eff, room);
 				ctx.drawText(textRenderer, eff, x + W - 14 - textRenderer.getWidth(eff), ry + 2, color, false);
 			} else {

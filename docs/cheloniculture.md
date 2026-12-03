@@ -119,12 +119,12 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - Explosions follow `mobGriefing`. Tamed, saddled and equipped turtles never swim off. A turtle carrier forgets loyalty.
 
 ## Turtle chests ✅
-Right-click your own tamed adult turtle (fighter, mount, pegasus) with a chest: 27 slots on its back. Sneak + empty hand opens
+Right-click your own tamed adult mount or pegasus turtle with a chest: 27 slots on its back. Sneak + empty hand opens
 it (owner only); sneak + shears takes it off. Code: `behavior/Pack`.
 - On a mount or pegasus the sneak-click now opens the chest; the saddle screen is still on the inventory key while riding.
 - The chest and everything in it **drop on the ground** when the turtle dies, is scooped into a carrier or is sheared. Carriers,
   tubes and machines never hold turtle cargo, which is why nothing can be lost or copied inside them.
-- A chested turtle never swims off. Missile turtles take no chest (they die by exploding). Mining turtles keep their own chest.
+- A chested turtle never swims off. No other type takes a chest. Mining turtles keep their own chest.
 - Not a turtle type: the group's tree has no pack turtle.
 
 ## Fighting (selective breeding) ✅

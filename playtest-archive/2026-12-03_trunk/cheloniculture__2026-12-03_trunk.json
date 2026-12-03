@@ -1,0 +1,27 @@
+{
+  "title": "Turtle trunk",
+  "items": [
+    {
+      "id": "mount",
+      "text": "Chests: the small trunk looks right on a Mount turtle, standing and while ridden",
+      "run": [
+        "cheloniculture showcase mount ready"
+      ],
+      "hint": "F5 to look from behind and the side"
+    },
+    {
+      "id": "pegasus",
+      "text": "Chests: the trunk looks right on a Pegasus, on the ground and flying",
+      "run": [
+        "cheloniculture showcase pegasus ready"
+      ]
+    },
+    {
+      "id": "mining",
+      "text": "Chests: the trunk looks right on a mining turtle",
+      "run": [
+        "cheloniculture showcase mining ready"
+      ]
+    }
+  ]
+}

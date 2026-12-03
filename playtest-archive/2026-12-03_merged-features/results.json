@@ -1,0 +1,197 @@
+{
+  "updated": "2026-12-03T17:02:47.059520Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_merged-features": {
+      "title": "Genes, laying, climate, chests, fights",
+      "items": {
+        "scanner_genes": {
+          "text": "Genes: Scanner: 7 gene values and 5 gene slots with effects all fit on screen",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T16:48:57.608511Z"
+        },
+        "live_stats": {
+          "text": "Genes: That turtle is clearly quick, and hitting it pricks you",
+          "state": "fail",
+          "auto": false,
+          "note": "not clearly quick and not getting thorns affect. I also want symbols for the different genes",
+          "time": "2026-12-03T16:50:41.015577Z"
+        },
+        "hostile": {
+          "text": "Genes: A Hostile turtle chases and bites you and other turtles",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:50:56.093757Z"
+        },
+        "infertile": {
+          "text": "Genes: An Infertile turtle refuses seagrass",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:51:06.245830Z"
+        },
+        "rei_genes": {
+          "text": "Genes: REI: Genome Scanner info page lists all genes; Obsidian genome page shows limits without overflow",
+          "state": "fail",
+          "auto": false,
+          "note": "it shows everything but the window is a bit small",
+          "time": "2026-12-03T16:51:54.907582Z"
+        },
+        "ours_lays_here": {
+          "text": "Laying: A dirt turtle whose home is far away digs and lays on the sand next to it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:52:13.706238Z"
+        },
+        "ours_hatches": {
+          "text": "Laying: Those eggs hatch into dirt-line babies, not plain green ones",
+          "state": "fail",
+          "auto": false,
+          "note": "need to set it to the proper time of night to get the eggs to hatch",
+          "time": "2026-12-03T16:52:56.212812Z"
+        },
+        "wild_stays_vanilla": {
+          "text": "Laying: A plain green turtle with a far home does not lay here; it heads off toward home",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:53:21.887824Z"
+        },
+        "incubator_nearby": {
+          "text": "Laying: A far-from-home turtle laying next to an incubator puts the clutch in it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:53:38.890270Z"
+        },
+        "record": {
+          "text": "Climate: Use an empty sample in two different biomes: tooltip names each",
+          "state": "fail",
+          "auto": false,
+          "note": "make it look more like a test tube",
+          "time": "2026-12-03T16:55:17.600790Z"
+        },
+        "kits": {
+          "text": "Climate: Kits and Biome Sample show recipes and have clear icons",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:54:02.135583Z"
+        },
+        "inc_gui": {
+          "text": "Climate: Climate incubator screen: sample + dye slots fit, names readable, nothing cut off",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T16:55:44.524748Z"
+        },
+        "inc_upgrade": {
+          "text": "Climate: Right-click a stocked incubator with its kit: turns gold, eggs and slots stay",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:55:58.821204Z"
+        },
+        "inc_look": {
+          "text": "Climate: Sample changes the floor under the eggs; dye colors lamp, glass and motes",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:56:09.869615Z"
+        },
+        "nur_upgrade": {
+          "text": "Climate: Kit on a stocked formed nursery: whole cube turns gold, babies stay",
+          "state": "fail",
+          "auto": false,
+          "note": "it worked but the gold texture is a bit weird with the different colored splotches",
+          "time": "2026-12-03T16:56:47.607517Z"
+        },
+        "nur_gui": {
+          "text": "Climate: Climate nursery screen: both new slots sit cleanly above your inventory",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T16:57:00.529450Z"
+        },
+        "nur_look": {
+          "text": "Climate: Nursery sand, water color, lamp, glass and particles follow sample and dye",
+          "state": "fail",
+          "auto": false,
+          "note": "works but glass should have connected textures",
+          "time": "2026-12-03T16:57:36.092170Z"
+        },
+        "glass": {
+          "text": "Climate: Basic incubator and nursery look as before (glass is now drawn translucent)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:58:14.791368Z"
+        },
+        "break": {
+          "text": "Climate: Breaking a climate machine gives back kit, sample and dye",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T16:58:37.080053Z"
+        },
+        "chest_on": {
+          "text": "Chests: Tame a barbarian with kelp, then right-click it with a chest: the chest shows on its back",
+          "state": "fail",
+          "auto": false,
+          "note": "why do barbarians get chests? also the chest is too far back on the back.",
+          "time": "2026-12-03T17:01:34.019368Z"
+        },
+        "chest_open": {
+          "text": "Chests: Sneak + empty hand opens 27 slots; items are still there after leaving and rejoining the world",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:00:25.622524Z"
+        },
+        "chest_off": {
+          "text": "Chests: Sneak + shears drops the chest and its items; so does scooping it into a carrier",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:00:36.229144Z"
+        },
+        "mount_chest": {
+          "text": "Chests: Chested mount: sneak-click opens the chest, you can still ride it, E while riding opens the saddle",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:01:54.105958Z"
+        },
+        "goad": {
+          "text": "Fights: Goading Rod on two turtles: they close in and fight until one dies, then the winner calms down",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:02:13.553372Z"
+        },
+        "goad_stop": {
+          "text": "Fights: Sneak + rod stops a fight; a tagged turtle is refused with a message",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:02:31.773658Z"
+        },
+        "goad_passive": {
+          "text": "Fights + genes: the Goading Rod refuses a Passive turtle with a message",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:02:40.504711Z"
+        }
+      }
+    }
+  }
+}

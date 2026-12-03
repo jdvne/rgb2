@@ -428,6 +428,35 @@ def ramp_tools(g):
                     if ch != ".": put(out, x0 + dx, y0 + dy, main if ch == "X" else accent)
         return f
 
+    def footprint(saddle=False, chest=False):
+        """
+        Marks on a bare back showing what can be put there, placed where TurtleGearFeature draws the real thing. One texel
+        of the shell top is one model unit: x runs -9.5..9.5 across, z -7 (front)..13 (back).
+        """
+        def darken(out, x, y, k):
+            r, g, b, a = out[y][x]
+            out[y][x] = (int(r * k), int(g * k), int(b * k), a)
+
+        def on_saddle(x, z):
+            # pig_saddle.png's top face (10 x 16, rounded ends) on the saddle box: 1.98 wide per texel, from z -5
+            tx, ty = int(x // 1.98 + 5), int((z + 5) // 1)
+            if not (0 <= tx <= 9 and 3 <= ty <= 13): return False
+            inset = {3: 2, 13: 2, 4: 1, 12: 1}.get(ty, 0)
+            return inset <= tx <= 9 - inset
+
+        def on_chest(x, z): return abs(x) <= 3.6 and 9 <= z <= 13       # the trunk is about 7 across, at the back end
+
+        def f(out, cls, p):
+            for v in range(TOP[1], TOP[3]):
+                for u in range(TOP[0], TOP[2]):
+                    x, z = u - TOP[0] - 9.0, v - TOP[1] - 6.5            # this texel's center in model units
+                    for wanted, inside_of in ((saddle, on_saddle), (chest, on_chest)):
+                        if not (wanted and inside_of(x, z)): continue
+                        edge = not all(inside_of(x + dx, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                        darken(out, u, v, 0.5 if edge else 0.72)
+                        break
+        return f
+
     def shadow(name, strength):
         """The emblem's outline as a darkening of whatever is already there."""
         rows = E[name].strip("\n").split("\n")
@@ -549,7 +578,7 @@ def ramp_tools(g):
     motif("barbarian", pal(0xC07C3C, 0x4C2408, 0xE0BC8C, 0x8C6440), clumps("barb", [0x8C5424, 0xA86C30], 4, 0.35), stamp("barbarian", 0xD0D4DC, 0x3C2008))
     motif("warrior", pal(0x8C92A0, 0x20242C, 0xB8A898, 0x6C5C50, 0xFF8030), clumps("war", [0x5C6270, 0x747A88], 5, 0.4), stamp("warrior", 0xE8D8B0, 0xD8DCE4))
     mount = pal(0x74A458, 0x24481C, 0xD8CCA0, 0x8C8058)
-    motif("mount", mount, None, shadow("mount", 0.55))  # where a saddle goes
+    motif("mount", mount, None, footprint(saddle=True, chest=True))  # where a saddle and a chest go
     motif("mount_saddled", mount, None, stamp("mount", 0x7C3C14, 0xE8C050))
     motif("large", pal(0x84C878, 0x1C5428, 0xDCE8B8, 0x8C9C68), flat("lg", 0xA8E098, 0x2C6C34), stamp("large", 0x0C2C10, 0x0C2C10))
     motif("small", pal(0xC8F0B8, 0x5C9458, 0xF4FCDC, 0xB4C490), flat("sm", 0xE0FCD0, 0x7CB070), stamp("small", 0x24542C, 0x24542C))
@@ -576,7 +605,8 @@ def ramp_tools(g):
     motif("chaos", pal(0xA830CC, 0x14002C, 0xE060A0, 0x5C1850, 0xFF40FF), clumps("cha", [0xE02880, 0x3010A0, 0x08000C, 0xFF7C20], 3, 0.7), stamp("chaos", 0xFFFFFF, 0xFFFFFF))
     motif("order", pal(0x80E0F0, 0x186078, 0xF8F8F8, 0xB0C8D0), None, stamp("order", 0x0C3448, 0xFFFFFF))
     motif("world", pal(0x5C8C54, 0x14301C, 0xC8B890, 0x786848, 0xFFE880), clumps("wld", [0x8C8070, 0x6C6258, 0x4C7C3C], 5, 0.4), stamp("world", 0x2C68C8, 0x58C050))
-    details["_saddle_shadow"] = shadow("mount", 0.55)
+    details["_saddle_shadow"] = footprint(saddle=True, chest=True)
+    details["_chest_shadow"] = footprint(chest=True)
     return palettes, details
 
 

@@ -38,7 +38,7 @@ public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
 		if (!PackCore.isEnabled(MOD_ID)) return;
-		registry.add(new GenomeCategory(), new PathCategory(), new TreeCategory(), new BreedingCategory(), new ProductionCategory());
+		registry.add(new GenomeCategory(), new GeneCategory(), new PathCategory(), new TreeCategory(), new BreedingCategory(), new ProductionCategory());
 		registry.addWorkstations(BreedingCategory.ID, EntryStacks.of(ModBlocks.INCUBATOR_ITEM));
 	}
 
@@ -71,15 +71,18 @@ public class ReiClientPlugin implements REIClientPlugin {
 		info(EntryStacks.of(ModPotions.stack(ModPotions.GENE_CATALYST)), "info.catalyst", Genetics.Inheritance.CATALYZED.valueSpread());
 		info(EntryStacks.of(ModPotions.stack(ModPotions.GENETIC_STABILIZER)), "info.stabilizer", Genetics.Inheritance.STABILIZED.valueSpread(),
 			Genetics.Inheritance.STABILIZED.geneWeight());
+		var scannerEntry = List.of(EntryIngredient.of(EntryStacks.of(ModItems.GENOME_SCANNER)));
+		for (int page = 0; page < GeneCategory.pages(); page++) {
+			registry.add(new TurtleDisplay(GeneCategory.ID, scannerEntry, scannerEntry, null, null, page));
+		}
 		slotGenes();
 	}
 
-	/** The Genome Scanner's information page lists the inheritance rules and every slot gene. */
+	/** The Genome Scanner's information page gives the inheritance rules; the genes themselves have their own page. */
 	private static void slotGenes() {
 		var scanner = EntryStacks.of(ModItems.GENOME_SCANNER);
 		BuiltinClientPlugin.getInstance().registerInformation(scanner, Draw.tr("slot_genes"), lines -> {
 			lines.add(Draw.tr("info.slots", Trait.MAX_SLOTS, percent(Genetics.SLOT_MUTATION_CHANCE)));
-			for (Trait t : Trait.values()) lines.add(Text.translatable(t.langKey()).append(": ").append(Text.translatable(t.descKey())));
 			lines.add(Draw.tr("info.values", Text.translatable(Gene.YIELD.langKey())));
 			return lines;
 		});

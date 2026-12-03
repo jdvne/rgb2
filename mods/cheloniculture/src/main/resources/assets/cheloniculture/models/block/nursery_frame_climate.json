@@ -2,7 +2,7 @@
  "parent": "minecraft:block/block",
  "textures": {
   "c": "cheloniculture:block/climate_panel",
-  "g": "cheloniculture:block/climate_glass",
+  "g": "cheloniculture:block/climate_pane",
   "l": "cheloniculture:block/climate_lamp",
   "s": "minecraft:block/sand",
   "w": "minecraft:block/water_still",

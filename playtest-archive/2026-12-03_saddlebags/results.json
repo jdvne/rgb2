@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-03T17:12:33.490552Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_saddlebags": {
+      "title": "Saddlebags and test tube",
+      "items": {
+        "bags": {
+          "text": "Chests: saddlebags on both sides of a saddled mount look right, standing and while ridden",
+          "state": "fail",
+          "auto": false,
+          "note": "saddlebags look good, but can embed more into the turtle. I want to see how this looks for mining turtle as well",
+          "time": "2026-12-03T17:11:37.234427Z"
+        },
+        "bags_pegasus": {
+          "text": "Chests: bags also sit well on a Pegasus (wings do not clash badly)",
+          "state": "fail",
+          "auto": false,
+          "note": "pre-tame and load the pegasus for me to test",
+          "time": "2026-12-03T17:12:06.885982Z"
+        },
+        "tube": {
+          "text": "Climate: test tube icon has an even width, empty and filled",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:12:12.353176Z"
+        }
+      }
+    }
+  }
+}
