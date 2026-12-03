@@ -1,106 +1,36 @@
 {
- "multipart": [
-  {
-   "when": {
-    "formed": "false"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_controller"
-   }
+ "variants": {
+  "facing=north,formed=false": {
+   "model": "cheloniculture:block/tank_controller",
+   "y": 0
   },
-  {
-   "when": {
-    "formed": "true",
-    "facing": "north"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_controller_formed",
-    "y": 0
-   }
+  "facing=east,formed=false": {
+   "model": "cheloniculture:block/tank_controller",
+   "y": 90
   },
-  {
-   "when": {
-    "formed": "true",
-    "facing": "east"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_controller_formed",
-    "y": 90
-   }
+  "facing=south,formed=false": {
+   "model": "cheloniculture:block/tank_controller",
+   "y": 180
   },
-  {
-   "when": {
-    "formed": "true",
-    "facing": "south"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_controller_formed",
-    "y": 180
-   }
+  "facing=west,formed=false": {
+   "model": "cheloniculture:block/tank_controller",
+   "y": 270
   },
-  {
-   "when": {
-    "formed": "true",
-    "facing": "west"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_controller_formed",
-    "y": 270
-   }
+  "facing=north,formed=true": {
+   "model": "cheloniculture:block/tank_controller_formed",
+   "y": 0
   },
-  {
-   "when": {
-    "formed": "true",
-    "west": "false"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_rim_west"
-   }
+  "facing=east,formed=true": {
+   "model": "cheloniculture:block/tank_controller_formed",
+   "y": 90
   },
-  {
-   "when": {
-    "formed": "true",
-    "east": "false"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_rim_east"
-   }
+  "facing=south,formed=true": {
+   "model": "cheloniculture:block/tank_controller_formed",
+   "y": 180
   },
-  {
-   "when": {
-    "formed": "true",
-    "down": "false"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_rim_down"
-   }
-  },
-  {
-   "when": {
-    "formed": "true",
-    "up": "false"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_rim_up"
-   }
-  },
-  {
-   "when": {
-    "formed": "true",
-    "north": "false"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_rim_north"
-   }
-  },
-  {
-   "when": {
-    "formed": "true",
-    "south": "false"
-   },
-   "apply": {
-    "model": "cheloniculture:block/tank_rim_south"
-   }
+  "facing=west,formed=true": {
+   "model": "cheloniculture:block/tank_controller_formed",
+   "y": 270
   }
- ]
+ }
 }

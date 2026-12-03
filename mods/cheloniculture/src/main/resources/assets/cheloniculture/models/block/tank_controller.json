@@ -1,6 +1,110 @@
 {
- "parent": "minecraft:block/cube_all",
+ "parent": "minecraft:block/block",
  "textures": {
-  "all": "cheloniculture:block/tank_controller"
- }
+  "g": "cheloniculture:block/tank_glass",
+  "f": "cheloniculture:block/tank_controller",
+  "p": "cheloniculture:block/access_panel",
+  "b": "cheloniculture:block/access_panel_back",
+  "e": "cheloniculture:block/tank_panel",
+  "particle": "cheloniculture:block/tank_glass"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#f",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#g",
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#g",
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#g",
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#g",
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#g",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    3,
+    0
+   ],
+   "to": [
+    13,
+    13,
+    1
+   ],
+   "faces": {
+    "south": {
+     "texture": "#b",
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#e",
+     "uv": [
+      15,
+      3,
+      16,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#e",
+     "uv": [
+      0,
+      3,
+      1,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#e",
+     "uv": [
+      3,
+      0,
+      13,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#e",
+     "uv": [
+      3,
+      15,
+      13,
+      16
+     ]
+    }
+   }
+  }
+ ]
 }

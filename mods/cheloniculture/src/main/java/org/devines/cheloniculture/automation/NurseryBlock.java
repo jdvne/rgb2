@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
-/** A 2x2x2 cube forms one nursery: two dry and two wet floor blocks below, four frames on top. */
+/** A 2x2x2 cube forms one nursery: two dry and two wet floor blocks below, three frames and the controller on top. */
 public class NurseryBlock extends MachineBlock {
 	public static final BooleanProperty FORMED = BooleanProperty.of("formed");
 	/** Position in the cube: bit 0 = +x, bit 1 = +y, bit 2 = +z. */
@@ -68,16 +68,17 @@ public class NurseryBlock extends MachineBlock {
 
 	/** Loose nursery blocks in the right places? */
 	private static boolean fits(World world, List<BlockPos> cube) {
-		int dry = 0, wet = 0;
+		int dry = 0, wet = 0, controllers = 0;
 		for (int i = 0; i < 8; i++) {
 			BlockState s = world.getBlockState(cube.get(i));
 			if (!(s.getBlock() instanceof NurseryBlock) || s.get(FORMED)) return false;
 			boolean top = (i & 2) != 0;
-			if (top != s.isOf(ModAutomation.NURSERY_FRAME)) return false;
+			if (top != (s.isOf(ModAutomation.NURSERY_FRAME) || s.isOf(ModAutomation.NURSERY_CONTROLLER))) return false;
+			if (s.isOf(ModAutomation.NURSERY_CONTROLLER)) controllers++;
 			if (s.isOf(ModAutomation.NURSERY_DRY)) dry++;
 			if (s.isOf(ModAutomation.NURSERY_WET)) wet++;
 		}
-		return dry == 2 && wet == 2;
+		return dry == 2 && wet == 2 && controllers == 1;
 	}
 
 	@Override

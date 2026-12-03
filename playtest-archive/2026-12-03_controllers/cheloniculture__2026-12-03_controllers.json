@@ -1,0 +1,46 @@
+{
+  "title": "Glass tank controller, nursery controller",
+  "items": [
+    {
+      "id": "tank_look",
+      "text": "The Tank Controller looks like Tank Glass with a small access panel standing in its middle, in hand and placed (panel faces you)",
+      "run": [
+        "give @s cheloniculture:tank_controller"
+      ]
+    },
+    {
+      "id": "tank_formed",
+      "text": "In a formed tank the controller reads as one more glass pane (no rim or seam with the glass next to it), panel facing out; you can see the turtles through it",
+      "run": [
+        "cheloniculture demo"
+      ],
+      "hint": "The demo tank's controller is on its west wall"
+    },
+    {
+      "id": "tank_gui",
+      "text": "Using the controller (and any other tank block) still opens the tank GUI"
+    },
+    {
+      "id": "nursery_look",
+      "text": "The Nursery Controller looks like a Nursery Frame with the access panel, in hand and placed",
+      "run": [
+        "give @s cheloniculture:nursery_controller",
+        "give @s cheloniculture:nursery_frame 4",
+        "give @s cheloniculture:nursery_dry_floor 2",
+        "give @s cheloniculture:nursery_wet_floor 2"
+      ]
+    },
+    {
+      "id": "nursery_needs",
+      "text": "A nursery with 4 frames on top does not form; swap one frame for the controller and it forms, the panel on an outer pane",
+      "hint": "Using a loose block tells you what is missing"
+    },
+    {
+      "id": "nursery_climate",
+      "text": "A Nursery Climate Kit on the new nursery: the controller turns gold and gets its lamp like the frames",
+      "run": [
+        "give @s cheloniculture:nursery_climate_kit"
+      ]
+    }
+  ]
+}

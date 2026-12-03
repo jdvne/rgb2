@@ -1,0 +1,35 @@
+{
+  "title": "Controller panels on the outer wall",
+  "items": [
+    {
+      "id": "tank_panel",
+      "text": "The Tank Controller's access panel now sits on the block's outer face (set into the glass), in hand and placed, panel facing you",
+      "run": [
+        "give @s cheloniculture:tank_controller"
+      ]
+    },
+    {
+      "id": "tank_formed",
+      "text": "In a formed tank the controller's panel is on the outside of the wall and stays visible from every angle",
+      "run": [
+        "cheloniculture demo"
+      ],
+      "hint": "The demo tank's controller is on its west wall; walk around it"
+    },
+    {
+      "id": "nursery_panel",
+      "text": "The Nursery Controller's panel sits against its outer wall, loose and formed, and never disappears as you walk around the nursery",
+      "run": [
+        "cheloniculture demo"
+      ],
+      "hint": "Also try a loose one: /give @s cheloniculture:nursery_controller"
+    },
+    {
+      "id": "nursery_climate",
+      "text": "A Nursery Climate Kit on the nursery turns the controller's panel gold along with the frames",
+      "run": [
+        "give @s cheloniculture:nursery_climate_kit"
+      ]
+    }
+  ]
+}

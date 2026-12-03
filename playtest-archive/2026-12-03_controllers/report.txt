@@ -1,0 +1,16 @@
+Playtest results (~/git/rgb2/.claude/worktrees/laughing-goldwasser-9bc4de/runner/run/config/playtest/results.json)
+updated 2026-12-03T19:07:32.928679Z on Minecraft 1.21.4
+
+Glass tank controller, nursery controller: 3 pass, 3 FAIL, 0 skip, 0 pending (6 recorded)
+
+TOTAL: 3 pass, 3 fail, 0 skip
+
+FAILED:
+  [Glass tank controller, nursery controller] The Tank Controller looks like Tank Glass with a small access panel standing in its middle, in hand and placed (panel faces you)
+      note: looks correct, but move the panel to the outer wall of the block, not in the full center of the block
+  [Glass tank controller, nursery controller] The Nursery Controller looks like a Nursery Frame with the access panel, in hand and placed
+      note: yes, but similar issue to the other controller. also goes invisible from certain angles
+  [Glass tank controller, nursery controller] A Nursery Climate Kit on the new nursery: the controller turns gold and gets its lamp like the frames
+      note: the controller did not turn gold
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)
