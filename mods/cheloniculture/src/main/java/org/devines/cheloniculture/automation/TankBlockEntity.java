@@ -1,0 +1,218 @@
+package org.devines.cheloniculture.automation;
+
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.screen.PropertyDelegate;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
+import org.devines.cheloniculture.ModScreens;
+import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.block.IncubatorClutch;
+import org.devines.cheloniculture.genetics.Gene;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Tank controller: stores adult turtles as data, breeds pairs on a timer while fed seagrass, and sends the clutches out
+ * through small tubes. Slot 0 is the seagrass.
+ */
+public class TankBlockEntity extends MachineBlockEntity {
+	/** Each matched pair breeds once per this long, on its own timer. */
+	public static final int BREED_TICKS = 6000;
+	public static final int FOOD_PER_BREED = 2, MAX_PENDING = 4;
+
+	private List<StoredTurtle> turtles = new ArrayList<>();
+	private List<IncubatorClutch> pending = new ArrayList<>();
+	private List<TankPair> pairs = new ArrayList<>();
+	private TankShape shape;
+	private String problem = "tank.cheloniculture.no_inside";
+	private int age;
+
+	public TankBlockEntity(BlockPos pos, BlockState state) { super(ModAutomation.TANK_BE, pos, state, 1); }
+
+	public List<StoredTurtle> turtles() { return turtles; }
+	@Nullable public TankShape shape() { return shape; }
+	public List<TankPair> pairs() { return pairs; }
+
+	@Nullable
+	public TankPair pairOf(int turtle) {
+		for (TankPair p : pairs) if (p.has(turtle)) return p;
+		return null;
+	}
+
+	/** Match two unmatched turtles; naming the same turtle twice breaks up its pair. */
+	public void match(int a, int b) {
+		if (a < 0 || b < 0 || a >= turtles.size() || b >= turtles.size()) return;
+		if (a == b) pairs.removeIf(p -> p.has(a));
+		else if (pairOf(a) == null && pairOf(b) == null) pairs.add(new TankPair(a, b, 0));
+		else return;
+		sync();
+	}
+
+	public int pendingClutches() { return pending.size(); }
+	/** Test helper. */
+	public void clearPending() { pending.clear(); }
+
+	/** Re-scan the walls. */
+	public void validate() {
+		if (world == null) return;
+		TankShape.Result r = TankShape.find(world, pos);
+		problem = r.problem();
+		if (!java.util.Objects.equals(shape, r.shape())) {
+			if (shape != null) shape.setFormed(world, false);
+			shape = r.shape();
+			sync();
+		}
+		if (shape != null) shape.setFormed(world, true);
+	}
+
+	@Override
+	public void serverTick(ServerWorld world) {
+		if (age++ % 20 == 0) validate();
+		if (shape == null) return;
+		if (age % 10 == 0 && !pending.isEmpty() && send(world, Cargo.of(pending.get(0)))) {
+			pending.remove(0);
+			markDirty();
+		}
+		boolean progressed = false;
+		for (int i = 0; i < pairs.size(); i++) {
+			TankPair p = pairs.get(i);
+			if (!canBreed(p)) continue;
+			progressed = true;
+			if (p.progress() + 1 < BREED_TICKS) pairs.set(i, p.withProgress(p.progress() + 1));
+			else { breed(p, world.getRandom()); pairs.set(i, p.withProgress(0)); }
+		}
+		if (progressed && age % 20 == 0) sync(); // the GUI's pair bars
+	}
+
+	private boolean canBreed(TankPair p) {
+		return shape != null && Math.max(p.a(), p.b()) < Math.min(turtles.size(), shape.capacity())
+			&& items.get(0).getCount() >= FOOD_PER_BREED && pending.size() < MAX_PENDING;
+	}
+
+	/** Out through a tube touching any part of the tank. */
+	private boolean send(ServerWorld world, Cargo cargo) {
+		for (BlockPos p : BlockPos.iterate(shape.min().add(-1, -1, -1), shape.min().add(shape.width(), 2, shape.depth()))) {
+			if (shape.inShell(p) && Tubes.send(world, p.toImmutable(), cargo)) return true;
+		}
+		return false;
+	}
+
+	/** The pair makes a clutch and eats. */
+	public boolean breed(TankPair p, Random random) {
+		if (Math.max(p.a(), p.b()) >= turtles.size() || items.get(0).getCount() < FOOD_PER_BREED) return false;
+		items.get(0).decrement(FOOD_PER_BREED);
+		boolean swap = random.nextBoolean();
+		var mother = turtles.get(swap ? p.b() : p.a()).genome();
+		pending.add(new IncubatorClutch(mother, turtles.get(swap ? p.a() : p.b()).genome(), TurtleHooks.clutchSize(mother.level(Gene.FERTILITY), random), 0));
+		markDirty();
+		return true;
+	}
+
+	@Override
+	public int priority(Cargo cargo) {
+		if (cargo.small() || cargo.turtle().isEmpty()) return 0;
+		validate();
+		return shape != null && turtles.size() < shape.capacity() ? 2 : 0;
+	}
+
+	@Override
+	public void receive(Cargo cargo) {
+		turtles.add(cargo.turtle().orElseThrow());
+		sync();
+	}
+
+	@Override
+	@Nullable
+	public StoredTurtle takeTurtle() {
+		if (turtles.isEmpty()) return null;
+		StoredTurtle t = turtles.remove(turtles.size() - 1);
+		pairs.removeIf(p -> p.has(turtles.size()));
+		sync();
+		return t;
+	}
+
+	@Override public boolean handles(ItemStack stack) { return super.handles(stack) || stack.isOf(Items.SEAGRASS); }
+
+	@Override
+	public void useItem(PlayerEntity player, ItemStack stack) {
+		validate();
+		if (!stack.isOf(Items.SEAGRASS)) { super.useItem(player, stack); return; }
+		ItemStack food = items.get(0);
+		int n = Math.min(stack.getCount(), food.getMaxCount() - food.getCount());
+		if (n > 0) {
+			setStack(0, new ItemStack(Items.SEAGRASS, food.getCount() + n));
+			stack.decrementUnlessCreative(n, player);
+		}
+		player.sendMessage(status(), true);
+	}
+
+	@Override
+	public Text status() {
+		if (shape == null) return Text.translatable(problem);
+		return Text.translatable("tank.cheloniculture.status", shape.width(), shape.depth(), turtles.size(), shape.capacity(), items.get(0).getCount(), pending.size());
+	}
+
+	@Override
+	public void use(PlayerEntity player) {
+		validate();
+		if (shape == null) super.use(player); // says what is wrong with the walls
+		else MachineScreenHandler.open(player, this, ModScreens.TANK, data, Text.translatable("block.cheloniculture.tank_controller"));
+	}
+
+	/** Why the tank is or is not breeding: 0 breeding, 1 no matched pair, 2 no seagrass, 3 clutches backed up. */
+	private int breedState() {
+		if (pairs.isEmpty()) return 1;
+		if (items.get(0).getCount() < FOOD_PER_BREED) return 2;
+		return pending.size() >= MAX_PENDING ? 3 : 0;
+	}
+
+	/** GUI numbers: state, clutches waiting, capacity. */
+	private final PropertyDelegate data = MachineScreenHandler.properties(3, i -> switch (i) {
+		case 0 -> breedState();
+		case 1 -> pending.size();
+		default -> shape == null ? 0 : shape.capacity();
+	});
+
+	@Override public boolean isValid(int slot, ItemStack stack) { return stack.isOf(Items.SEAGRASS); }
+
+	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return false; }
+
+	@Override
+	public void onBroken(ServerWorld world) {
+		if (shape != null) shape.setFormed(world, false);
+		for (StoredTurtle t : turtles) spill(world, pos, Cargo.of(t));
+		for (IncubatorClutch c : pending) spill(world, pos, Cargo.of(c));
+		turtles.clear();
+		pairs.clear();
+		pending.clear();
+	}
+
+	@Override
+	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.writeNbt(nbt, registries);
+		putList(nbt, "Turtles", StoredTurtle.CODEC, turtles, registries);
+		putList(nbt, "Pending", IncubatorClutch.CODEC, pending, registries);
+		putList(nbt, "Pairs", TankPair.CODEC, pairs, registries);
+		if (shape != null) nbt.putIntArray("Shape", new int[] {shape.min().getX(), shape.min().getY(), shape.min().getZ(), shape.width(), shape.depth()});
+	}
+
+	@Override
+	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.readNbt(nbt, registries);
+		turtles = getList(nbt, "Turtles", StoredTurtle.CODEC, registries);
+		pending = getList(nbt, "Pending", IncubatorClutch.CODEC, registries);
+		pairs = getList(nbt, "Pairs", TankPair.CODEC, registries);
+		int[] s = nbt.getIntArray("Shape");
+		shape = s.length == 5 ? new TankShape(new BlockPos(s[0], s[1], s[2]), s[3], s[4]) : null;
+	}
+}

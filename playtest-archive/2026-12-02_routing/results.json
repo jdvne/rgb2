@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-03T00:29:14.920621Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_any-side": {
+      "title": "Tank connections and turtle tilt",
+      "items": {
+        "anyside": {
+          "text": "Tubes connect anywhere on a tank (glass, frame, controller) and turtles go in and out",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:22:47.859716Z"
+        },
+        "tilt": {
+          "text": "Turtles keep facing forward when climbing or diving, tilt smoothly, and level out back-up",
+          "state": "pass",
+          "auto": false,
+          "note": "grown turtles cannot stay in the nursery. they are either put into a connected tube or popped out as an entity IMMEDIATELY. the shortest route is taken when there are multiple tube routes or multiple tubes entirely. a tube leading to nowhere is still taken if its output is the shortest one, and the turtle should spawn from the end of it. if there is a tube, it should always be used instead of popping the turtle directly out of the nursery",
+          "time": "2026-12-03T00:29:11.685140Z"
+        }
+      }
+    }
+  }
+}

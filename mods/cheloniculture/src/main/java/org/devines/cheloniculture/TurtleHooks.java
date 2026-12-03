@@ -23,6 +23,7 @@ import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
+import org.devines.cheloniculture.automation.Release;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.mixin.TurtleEntityAccessor;
 import org.jetbrains.annotations.Nullable;
@@ -119,7 +120,7 @@ public final class TurtleHooks {
 		Genome self = ensureGenome(mother);
 		Genome momG = p != null ? p.mother() : self, dadG = p != null ? p.father() : self;
 		mother.removeAttached(ModAttachments.PENDING_PARENTS);
-		int eggs = Math.max(1, Math.min(4, 1 + (int) Math.floor(self.level(Gene.FERTILITY) / 3.0 + world.getRandom().nextDouble())));
+		int eggs = clutchSize(self.level(Gene.FERTILITY), world.getRandom());
 
 		// An incubator within reach takes the whole clutch (and hatches it with bonuses); otherwise it's a normal egg block.
 		if (IncubatorBlockEntity.tryAbsorb(world, eggPos, momG, dadG, eggs)) {
@@ -129,6 +130,10 @@ public final class TurtleHooks {
 		recordClutch(world, eggPos, momG, dadG);
 		BlockState state = world.getBlockState(eggPos);
 		if (state.isOf(Blocks.TURTLE_EGG)) world.setBlockState(eggPos, state.with(TurtleEggBlock.EGGS, eggs));
+	}
+
+	public static int clutchSize(float fertility, net.minecraft.util.math.random.Random random) {
+		return Math.max(1, Math.min(4, 1 + (int) Math.floor(fertility / 3.0 + random.nextDouble())));
 	}
 
 	/** Clip an ear tag onto a turtle: records the flipper, applies the name tag's custom name (if renamed), keeps the turtle around. */
@@ -192,10 +197,31 @@ public final class TurtleHooks {
 	 */
 	public static boolean isReleasable(TurtleEntity t) {
 		if (t.isBaby() || t.hasCustomName() || t.isLeashed() || t.hasPassengers()) return false;
+		return isOurs(t) && !isTagged(t);
+	}
+
+	/** Bred through the mod, or any non-green type. Plain wild green turtles stay vanilla. */
+	public static boolean isOurs(TurtleEntity t) {
 		Genome g = genomeOf(t);
-		if (g == null) return false;
-		if (!g.bred() && g.turtleType() == TurtleTypes.GREEN) return false;
-		return !isTagged(t);
+		return g != null && (g.bred() || g.turtleType() != TurtleTypes.GREEN);
+	}
+
+	/**
+	 * Let an untagged adult go by hand, anywhere. The pearl goes straight into the inventory and XP is added directly;
+	 * if there is no room for the pearl the turtle stays.
+	 */
+	public static boolean handRelease(TurtleEntity turtle, net.minecraft.entity.player.PlayerEntity player) {
+		if (!(turtle.getWorld() instanceof ServerWorld world) || !turtle.isAlive() || !isReleasable(turtle)) return false;
+		Release reward = Release.reward(genomeOf(turtle));
+		if (reward.pearls() > 0 && !player.getInventory().insertStack(new ItemStack(ModItems.PEARL, reward.pearls()))) {
+			player.sendMessage(net.minecraft.text.Text.translatable("message.cheloniculture.release_full"), true);
+			return false;
+		}
+		player.addExperience(reward.xp());
+		releaseEffects(world, turtle);
+		turtle.discard();
+		player.sendMessage(net.minecraft.text.Text.translatable(reward.pearls() > 0 ? "message.cheloniculture.released_pearl" : "message.cheloniculture.released"), true);
+		return true;
 	}
 
 	/** Releasable turtles eventually swim off into the sea (despawn without being harmed), so unwanted ones can be let go. */

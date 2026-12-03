@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-02T23:48:01.148522Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 4
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_glass-look": {
+      "title": "Glass look",
+      "items": {
+        "glass_look": {
+          "text": "Tank edges and tubes look sleek and glassy, and edges are still easy to see",
+          "state": "pending",
+          "auto": false,
+          "note": "large tubes should not have double radial lines where they connect, only the single lines like small tubes. for the tanks, make the edges solid not see through, and make them use the controller color palette. the pipes also suffer from flashing of their edge textures when the camera moves",
+          "time": "2026-12-02T23:34:56.282337Z"
+        },
+        "carrier": {
+          "text": "Carrier in creative: scoop a turtle, it stays in the carrier with stats; set it down",
+          "state": "pass",
+          "auto": false,
+          "note": "works good, but should not make a bucket noise",
+          "time": "2026-12-02T23:35:45.904522Z"
+        },
+        "breed": {
+          "text": "A fed pair breeds (bar fills, 5 min)",
+          "state": "pass",
+          "auto": false,
+          "note": "let the GUI allow for me to match pairs of turtles, and they should each have their own bar",
+          "time": "2026-12-02T23:41:58.449798Z"
+        },
+        "gate": {
+          "text": "Tide gate GUI: queue, progress arrow, Pearl output; taking Pearls (or Collect XP) gives XP",
+          "state": "pending",
+          "auto": false,
+          "note": "make sure this gui and the one for the tank use a darkened silhouette for the item indicators, not the raw item itself. I also want to see turtles crawl through the tubes",
+          "time": "2026-12-02T23:45:52.393037Z"
+        },
+        "nursery": {
+          "text": "Nursery: 8 blocks form a 2x2x2; babies visible through glass; GUI shows each slot and collected scutes",
+          "state": "fail",
+          "auto": false,
+          "note": " add particles on the incubator when heated. nursery should be made with 2 nursery dry floors, 2 nursery wet floors, and 4 nursery frames (top layer). nursery should allow providing sea grass to expedite growth",
+          "time": "2026-12-02T23:44:44.842852Z"
+        },
+        "tank_gui": {
+          "text": "Tank GUI opens from glass, frame or controller; turtle slots, seagrass slot and breeding bar read well",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T23:42:12.492420Z"
+        }
+      }
+    }
+  }
+}

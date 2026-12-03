@@ -2,6 +2,7 @@ package org.devines.cheloniculture;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import org.devines.cheloniculture.automation.ModAutomation;
 import org.devines.cheloniculture.command.ChelonicultureCommand;
 import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
@@ -18,6 +19,8 @@ public class Cheloniculture implements ModInitializer {
 		ModPotions.register();
 		ModScreens.register();
 		ModBlocks.register();
+		ModComponents.register();
+		ModAutomation.register();
 		ModItems.register();
 		TurtleHooks.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ChelonicultureCommand.register(dispatcher));

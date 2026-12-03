@@ -1,0 +1,76 @@
+{
+  "title": "Nursery, tube ends, tank edges, eggs",
+  "items": [
+    {
+      "id": "nursery_look",
+      "text": "Nursery: frame runs up and around the floors; sand floor and water floor look right",
+      "run": [
+        "give @s cheloniculture:nursery_dry_floor 2",
+        "give @s cheloniculture:nursery_wet_floor 2",
+        "give @s cheloniculture:nursery_frame 4",
+        "give @s cheloniculture:turtle_carrier 4",
+        "cheloniculture carrier soft baby",
+        "cheloniculture carrier soft baby"
+      ]
+    },
+    {
+      "id": "nursery_feed",
+      "text": "Right-click (any block) or GUI: seagrass is used every 5s and a growth bar jumps",
+      "run": [
+        "give @s minecraft:seagrass 64"
+      ]
+    },
+    {
+      "id": "flanges",
+      "text": "Tubes: square collar where they meet machines/tanks and on dead ends; no flashing",
+      "run": [
+        "give @s cheloniculture:small_tube 32",
+        "give @s cheloniculture:large_tube 32",
+        "give @s cheloniculture:tank_port 4",
+        "give @s cheloniculture:incubator"
+      ]
+    },
+    {
+      "id": "edges",
+      "text": "Formed tank: corners and edges around controller/ports merge into one frame",
+      "run": [
+        "cheloniculture tank 4 4",
+        "give @s cheloniculture:tank_port 4"
+      ]
+    },
+    {
+      "id": "eggs",
+      "text": "Right-click the incubator with turtle eggs: they go in (hatch as plain green)",
+      "run": [
+        "give @s minecraft:turtle_egg 8",
+        "give @s cheloniculture:incubator"
+      ]
+    },
+    {
+      "id": "crawl",
+      "text": "Turtles visibly crawl through tubes",
+      "run": [
+        "cheloniculture carrier soft"
+      ]
+    },
+    {
+      "id": "pairs",
+      "text": "Tank GUI: match pairs, each with its own bar; dark outlines in empty slots",
+      "run": [
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft",
+        "give @s minecraft:seagrass 64"
+      ]
+    },
+    {
+      "id": "gate",
+      "text": "Tide gate GUI: outlines, release progress, Pearls and XP",
+      "run": [
+        "give @s cheloniculture:tide_gate",
+        "give @s minecraft:water_bucket",
+        "cheloniculture carrier hard",
+        "cheloniculture machines 1200"
+      ]
+    }
+  ]
+}

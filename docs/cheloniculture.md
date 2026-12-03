@@ -51,10 +51,25 @@ Green × green rolls once: 8.3% each of red, yellow and blue. There are no singl
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status, and what it produces when grown up; E closes it).
 - **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colours (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
 - **Raw Ruby / Ruby / Raw Obsidian** – raw drops (textures recolored from the vanilla raw-ore lumps by `tools/gen_item_textures.py`); smelting or blasting turns them into the real thing. No turtle in the current tree produces the raw gems yet. Ruby is the pack name's namesake.
-- **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 (1:00 while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tags** (each hatchling gets auto-tagged, and named if the tag was renamed), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Breaking it returns plain turtle eggs.
+- **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 (1:00 while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tags** (each hatchling gets auto-tagged, and named if the tag was renamed), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Breaking it returns plain turtle eggs. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
 - **Gene Catalyst** (gene values scatter 2.5x further from the parents) and **Genetic Stabilizer** (values stay close to the parents' mean, each parental trait passes 90% instead of 50%) – they act on **gene inheritance only, never on mutation odds** (new types, new traits and big value jumps are unaffected). Potions brewed in a brewing stand: Awkward Potion + Fermented Spider Eye, and Awkward Potion + Amethyst Shard.
 - **Recipes** – tagging pliers (iron, copper, red dye), genome scanner (iron, glass pane, copper, redstone), incubator (glass, scutes, hay bale, iron, furnace), plus smelting/blasting for raw ruby and raw obsidian. All unlock on first join.
 - **Creative tab** – everything above lives in its own *Cheloniculture* tab.
+
+## Automation ✅
+
+Turtles inside machines, tubes and carriers are **data** (`automation/StoredTurtle`: genome, tag, name, age), never entities.
+
+Chain: **tank → incubator → nursery → tank, else tide gate**.
+
+- **Turtle Carrier** – holds one turtle, unstackable, stats in the tooltip. Use on a turtle / block / machine.
+- **Tubes** – small ones carry eggs and babies, large ones adults, one block per 20 ticks. They connect to machines and to any block of a tank. Cargo always takes the **shortest** way to a machine that will take it; for turtles an **open tube end** also counts, and the turtle comes out of it (eggs never do). At equal distance: machine over open end, tank over gate. A broken tube lets its turtle out.
+- **Turtle Tank** – 4 tall multiblock: **Tank Frames** on all twelve edges, **Tank Glass** for floor, walls and roof, a half sand / half water layer, a layer of air. Inside 2–16 blocks wide and deep, rectangles allowed. Holds one adult per whole 2×2 square (3×3 holds 1; 16×16 holds 64). A **Tank Controller** replaces one wall pane; tubes connect to any part of the finished tank. Once complete, the blocks switch to a connected look and using any of them opens the tank GUI. Pairs are matched by hand in the GUI (click two turtles); only matched pairs breed, each on its own 5 min timer, eating 2 seagrass.
+- **Incubator** – also takes clutches from small tubes; with a small tube attached, hatchlings leave as data. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
+- **Nursery** – a 2×2×2 multiblock: 2 **Dry Floors** and 2 **Wet Floors** below, 4 **Nursery Frames** on top. Raises 8 babies at 2× vanilla speed; while stocked, one seagrass every 5 s goes to the youngest and adds a tenth of its growth. Scutes and resources go into its inventory; grown turtles leave at once: into a large tube if one is attached, otherwise out on top as live turtles. Breaking any block empties it.
+- **Tide Gate** – touching water, releases one adult every 10 s (queue of 8). Refuses tagged/named turtles. Furnace-like GUI: carrier slot in, Pearl slot out, XP stored until you take Pearls or press Collect XP. Hoppers can feed full carriers and pull Pearls and empty carriers. Costs 4 Pearls to craft.
+
+**Rewards** (`automation/Release`, same for gate and hand release): a bred adult of generation 2+ gives 1 **Pearl** and 2×generation XP; other bred turtles give 1 XP; unbred nothing. Hand release is sneak + pliers on an untagged adult, anywhere; the pearl goes to the inventory. Turtles that swim off on their own give nothing. Killing a bred or non-green turtle drops nothing (no XP either). What pearls buy beyond the gate is not designed yet.
 
 ## Recipe browser (REI) ✅
 
@@ -68,7 +83,7 @@ The pack ships **Roughly Enough Items**; `synergies/syn_cheloniculture_rei` adds
 
 - 🔜 More recipe/progression hooks: ruby uses, trading.
 - 🔜 Incubator v2: insert turtles/eggs by hand, more modifier types (fertility, growth), redstone output, bigger multiblock.
-- 🔜 **Turtle in a jar** item form (store a turtle with its genome, release later) to cut entity lag.
+- 🔜 Things to spend pearls on.
 - 🔜 Tag visuals (collar/particle).
 - 🔜 More types: rideable, inventory (chest turtle), giant, fighter (needs `strength` gene use + attack goals), farming/productive types for other resources.
 - 💭 Non-breeding acquisition: feed items to mutate, find strange turtles in structures, manual genome editing at a "gene splicer".

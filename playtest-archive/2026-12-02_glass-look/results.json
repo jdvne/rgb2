@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-02T23:25:34.413069Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_multiblocks": {
+      "title": "Automation: multiblocks and GUIs",
+      "items": {
+        "tank_gui": {
+          "text": "Tank GUI opens from glass, frame or controller; turtle slots, seagrass slot and breeding bar read well",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T23:25:33.900004Z"
+        },
+        "nursery": {
+          "text": "Nursery: 8 blocks form a 2x2x2; babies visible through glass; GUI shows each slot and collected scutes",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T23:25:34.412630Z"
+        }
+      }
+    }
+  }
+}

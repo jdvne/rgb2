@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-02T20:25:40.377785Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 3
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_tree-views": {
+      "title": "Two tree views + hover/click",
+      "items": {
+        "simple": {
+          "text": "Simple tree tab still reads well with the slightly taller rows",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T20:24:36.265009Z"
+        },
+        "all_links": {
+          "text": "\u0027All Links\u0027 tree tab: both parents of every turtle can be followed, even across layers",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T20:25:11.857726Z"
+        },
+        "hover": {
+          "text": "Hover a turtle on either tab: orange boxes on it and both parents, and the bottom line names the recipe",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T20:25:13.706277Z"
+        },
+        "click": {
+          "text": "Click a turtle on the tree: its genome page opens (small + turtles too)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T20:25:32.572335Z"
+        }
+      }
+    }
+  }
+}

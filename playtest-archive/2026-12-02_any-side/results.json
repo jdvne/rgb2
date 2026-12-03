@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-03T00:20:24.135519Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 3
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_pool-bends": {
+      "title": "Pool, bends, food bar, vents",
+      "items": {
+        "floors": {
+          "text": "Wet floors read as one pool; a floor placed alone has a frame around it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:15:03.045443Z"
+        },
+        "bends": {
+          "text": "Eggs and turtles stay centred in tubes, round bends and going up or down; big ones don\u0027t poke out",
+          "state": "fail",
+          "auto": false,
+          "note": "remove ports on tanks and allow connection anywhere. make sure turtles going down preserve their normal vector direction, as in if it was going forward horizontally, then moving to vertical should go with the shortest rotation to match accurate swimming. when going back to horizontal from vertical, of course, turtles only ever face up",
+          "time": "2026-12-03T00:19:39.722549Z"
+        },
+        "foodbar": {
+          "text": "Nursery GUI: bar under the seagrass slot drains as each one is eaten",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:19:45.618118Z"
+        },
+        "vents": {
+          "text": "Fuelled incubator: flames only at the bottom heat vents",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:20:02.566546Z"
+        }
+      }
+    }
+  }
+}

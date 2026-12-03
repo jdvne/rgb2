@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-02T23:59:52.118565Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 7
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_nursery-pairs": {
+      "title": "Nursery floors, pairs, tubes",
+      "items": {
+        "nursery_build": {
+          "text": "Nursery: 2 dry + 2 wet floors below, 4 frames on top; forms, babies visible",
+          "state": "fail",
+          "auto": false,
+          "note": "make sure the wet floors and dry floors appear with the frames going up and around. also make the wet floor use water model and dry floor use sand model",
+          "time": "2026-12-02T23:54:44.557173Z"
+        },
+        "nursery_food": {
+          "text": "Nursery seagrass speeds growth; silhouette in its empty slot",
+          "state": "fail",
+          "auto": false,
+          "note": "seagrass was not being applied to speed growth",
+          "time": "2026-12-02T23:55:23.301909Z"
+        },
+        "pairs": {
+          "text": "Tank GUI: click two turtles to match; each pair has its own numbered bar; click to unmatch",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T23:55:58.481662Z"
+        },
+        "pipes": {
+          "text": "Tubes: single clean lines at large joints, no flashing when the camera moves",
+          "state": "fail",
+          "auto": false,
+          "note": "clean lines are good, but joints to machinery/tanks and end pipes that terminate nowhere should have an outer square edge instead of clear",
+          "time": "2026-12-02T23:56:59.303891Z"
+        },
+        "edges": {
+          "text": "Tank edges: solid, same colours as the controller",
+          "state": "fail",
+          "auto": false,
+          "note": "make the edges on the corners combine as well, and the edges bordering blocks like controllers or ports",
+          "time": "2026-12-02T23:58:05.070164Z"
+        },
+        "heat": {
+          "text": "Fuelled incubator gives off flame and smoke; carrier has no bucket noise",
+          "state": "fail",
+          "auto": false,
+          "note": "could not manually add turtle eggs to the incubator",
+          "time": "2026-12-02T23:59:27.585044Z"
+        }
+      }
+    }
+  }
+}

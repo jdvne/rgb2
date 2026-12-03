@@ -1,0 +1,20 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T00:13:25.822171Z on Minecraft 1.21.4
+
+Nursery, tube ends, tank edges, eggs: 6 pass, 2 FAIL, 0 skip, 0 pending (8 recorded)
+
+TOTAL: 6 pass, 2 fail, 0 skip
+
+FAILED:
+  [Nursery, tube ends, tank edges, eggs] Nursery: frame runs up and around the floors; sand floor and water floor look right
+      note: the water is not connecting like it does in the tank. frame is not going around the floors when placed alone like it should
+  [Nursery, tube ends, tank edges, eggs] Turtles visibly crawl through tubes
+      note: egg moving through tube looked fine moving horizontally but not right position when moving vertically. basically make sure it is always centered in the pipe correctly when moving through. for the large pipes, it bursted out a little, could be from that movement but
+
+NOTES:
+  [Nursery, tube ends, tank edges, eggs] (pass) Right-click (any block) or GUI: seagrass is used every 5s and a growth bar jumps
+      note: add a burning/usage bar for the seagrass
+  [Nursery, tube ends, tank edges, eggs] (pass) Right-click the incubator with turtle eggs: they go in (hatch as plain green)
+      note: flames should go on bottom heat vents, not all over around the incubator
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

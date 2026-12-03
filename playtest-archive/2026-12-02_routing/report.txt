@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T00:29:14.920621Z on Minecraft 1.21.4
+
+Tank connections and turtle tilt: 2 pass, 0 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 2 pass, 0 fail, 0 skip
+
+NOTES:
+  [Tank connections and turtle tilt] (pass) Turtles keep facing forward when climbing or diving, tilt smoothly, and level out back-up
+      note: grown turtles cannot stay in the nursery. they are either put into a connected tube or popped out as an entity IMMEDIATELY. the shortest route is taken when there are multiple tube routes or multiple tubes entirely. a tube leading to nowhere is still taken if its output is the shortest one, and the turtle should spawn from the end of it. if there is a tube, it should always be used instead of popping the turtle directly out of the nursery
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

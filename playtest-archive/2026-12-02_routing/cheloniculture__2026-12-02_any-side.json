@@ -1,0 +1,28 @@
+{
+  "title": "Tank connections and turtle tilt",
+  "items": [
+    {
+      "id": "anyside",
+      "text": "Tubes connect anywhere on a tank (glass, frame, controller) and turtles go in and out",
+      "run": [
+        "cheloniculture tank 4 4",
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft",
+        "give @s minecraft:seagrass 64",
+        "give @s cheloniculture:small_tube 32",
+        "give @s cheloniculture:large_tube 32",
+        "give @s cheloniculture:incubator",
+        "give @s cheloniculture:tide_gate"
+      ]
+    },
+    {
+      "id": "tilt",
+      "text": "Turtles keep facing forward when climbing or diving, tilt smoothly, and level out back-up",
+      "hint": "Run a large tube with a climb, a dive and corners",
+      "run": [
+        "cheloniculture carrier soft",
+        "cheloniculture carrier hard"
+      ]
+    }
+  ]
+}

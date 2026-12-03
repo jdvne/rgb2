@@ -1,0 +1,92 @@
+{
+  "title": "Turtle automation chain",
+  "items": [
+    {
+      "id": "kit",
+      "text": "Get the kit; look over the new items, textures and recipes (REI: R)",
+      "hint": "Press ' to give everything",
+      "run": [
+        "give @s cheloniculture:turtle_carrier 4",
+        "give @s cheloniculture:tank_port 4",
+        "give @s cheloniculture:small_tube 64",
+        "give @s cheloniculture:large_tube 64",
+        "give @s cheloniculture:incubator",
+        "give @s cheloniculture:nursery",
+        "give @s cheloniculture:tide_gate 2",
+        "give @s cheloniculture:tagging_pliers",
+        "give @s minecraft:seagrass 64",
+        "give @s minecraft:glass 64",
+        "give @s minecraft:hopper 4",
+        "give @s minecraft:chest 2",
+        "give @s minecraft:water_bucket"
+      ]
+    },
+    {
+      "id": "tank",
+      "text": "Build a tank (or ' for a 4x4 to your east), load 2+ turtles with carriers: they paddle inside",
+      "hint": "Right-click the controller with a full carrier; empty hand shows status",
+      "run": [
+        "cheloniculture tank 4 4",
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft"
+      ],
+      "auto": {
+        "signal": "cheloniculture:tank_turtles"
+      }
+    },
+    {
+      "id": "carrier",
+      "text": "Carrier: scoop a turtle, check the tooltip stats, set it down again",
+      "run": [
+        "cheloniculture spawn red"
+      ]
+    },
+    {
+      "id": "chain",
+      "text": "Chain: tank port > small tube > incubator > small tube > nursery > large tube > tank port. Feed seagrass.",
+      "hint": "Replace tank glass with ports. ' fast-forwards 1 min per press; watch turtles move in the tubes",
+      "run": [
+        "cheloniculture machines 1200"
+      ],
+      "auto": {
+        "signal": "cheloniculture:tube_cargo"
+      }
+    },
+    {
+      "id": "nursery",
+      "text": "Nursery GUI collects scutes; a hopper under it can pull them out",
+      "auto": {
+        "block_near": "cheloniculture:nursery",
+        "radius": 12
+      }
+    },
+    {
+      "id": "gate",
+      "text": "Gate on the large tube, touching water: full tank sends adults there; pearls pile up inside",
+      "hint": "' fast-forwards. XP pays out when you take pearls",
+      "run": [
+        "cheloniculture machines 1200"
+      ],
+      "auto": {
+        "inventory_has": "cheloniculture:pearl"
+      }
+    },
+    {
+      "id": "gate_hopper",
+      "text": "Hoppers: feed full carriers into a gate, pull pearls and empty carriers out below",
+      "run": [
+        "cheloniculture carrier soft",
+        "cheloniculture carrier hard"
+      ]
+    },
+    {
+      "id": "hand",
+      "text": "Sneak + pliers on an untagged soft turtle: pearl to inventory; killing it instead drops nothing",
+      "hint": "Set the turtles down from the carriers",
+      "run": [
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft"
+      ]
+    }
+  ]
+}

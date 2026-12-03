@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "formed=false": {
+   "model": "cheloniculture:block/tank_glass"
+  },
+  "formed=true": {
+   "model": "cheloniculture:block/tank_glass_formed"
+  }
+ }
+}

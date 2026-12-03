@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SSS",
+		"CHC"
+	],
+	"key": {
+		"S": "minecraft:sand",
+		"H": "minecraft:hay_block",
+		"C": "minecraft:copper_ingot"
+	},
+	"result": {
+		"id": "cheloniculture:nursery_dry_floor",
+		"count": 2
+	}
+}

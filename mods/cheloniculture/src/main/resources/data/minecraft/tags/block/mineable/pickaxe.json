@@ -1,1 +1,12 @@
-{ "replace": false, "values": [ "cheloniculture:incubator" ] }
+{
+	"replace": false,
+	"values": [
+		"cheloniculture:incubator",
+		"cheloniculture:tank_controller",
+		"cheloniculture:nursery_dry_floor",
+		"cheloniculture:nursery_wet_floor",
+		"cheloniculture:nursery_frame",
+		"cheloniculture:tide_gate",
+		"cheloniculture:tank_frame"
+	]
+}

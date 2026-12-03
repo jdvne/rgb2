@@ -1,0 +1,450 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "north": "tube|flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_arm"
+   }
+  },
+  {
+   "when": {
+    "north": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_cap"
+   }
+  },
+  {
+   "when": {
+    "north": "flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_flange"
+   }
+  },
+  {
+   "when": {
+    "north": "none",
+    "south": "tube|flange",
+    "east": "none",
+    "west": "none",
+    "up": "none",
+    "down": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_end"
+   }
+  },
+  {
+   "when": {
+    "south": "tube|flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_arm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "south": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_cap",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "south": "flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_flange",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "north": "tube|flange",
+    "south": "none",
+    "east": "none",
+    "west": "none",
+    "up": "none",
+    "down": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "east": "tube|flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "east": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_cap",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "east": "flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_flange",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "north": "none",
+    "south": "none",
+    "east": "none",
+    "west": "tube|flange",
+    "up": "none",
+    "down": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "west": "tube|flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_arm",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "west": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_cap",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "west": "flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_flange",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "north": "none",
+    "south": "none",
+    "east": "tube|flange",
+    "west": "none",
+    "up": "none",
+    "down": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "up": "tube|flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_arm",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "up": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_cap",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "up": "flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_flange",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "north": "none",
+    "south": "none",
+    "east": "none",
+    "west": "none",
+    "up": "none",
+    "down": "tube|flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_end",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "down": "tube|flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_arm",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "down": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_cap",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "down": "flange"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_flange",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "north": "none",
+    "south": "none",
+    "east": "none",
+    "west": "none",
+    "up": "tube|flange",
+    "down": "none"
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_end",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "west": "tube|flange",
+      "down": "tube|flange"
+     },
+     {
+      "west": "none",
+      "down": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_west_down"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "west": "tube|flange",
+      "up": "tube|flange"
+     },
+     {
+      "west": "none",
+      "up": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_west_up"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "west": "tube|flange",
+      "north": "tube|flange"
+     },
+     {
+      "west": "none",
+      "north": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_west_north"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "west": "tube|flange",
+      "south": "tube|flange"
+     },
+     {
+      "west": "none",
+      "south": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_west_south"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "east": "tube|flange",
+      "down": "tube|flange"
+     },
+     {
+      "east": "none",
+      "down": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_east_down"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "east": "tube|flange",
+      "up": "tube|flange"
+     },
+     {
+      "east": "none",
+      "up": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_east_up"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "east": "tube|flange",
+      "north": "tube|flange"
+     },
+     {
+      "east": "none",
+      "north": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_east_north"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "east": "tube|flange",
+      "south": "tube|flange"
+     },
+     {
+      "east": "none",
+      "south": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_east_south"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "down": "tube|flange",
+      "north": "tube|flange"
+     },
+     {
+      "down": "none",
+      "north": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_down_north"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "down": "tube|flange",
+      "south": "tube|flange"
+     },
+     {
+      "down": "none",
+      "south": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_down_south"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "up": "tube|flange",
+      "north": "tube|flange"
+     },
+     {
+      "up": "none",
+      "north": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_up_north"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "up": "tube|flange",
+      "south": "tube|flange"
+     },
+     {
+      "up": "none",
+      "south": "none"
+     }
+    ]
+   },
+   "apply": {
+    "model": "cheloniculture:block/small_tube_edge_up_south"
+   }
+  }
+ ]
+}

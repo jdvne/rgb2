@@ -1,0 +1,20 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-02T23:59:52.118565Z on Minecraft 1.21.4
+
+Nursery floors, pairs, tubes: 1 pass, 5 FAIL, 0 skip, 0 pending (6 recorded)
+
+TOTAL: 1 pass, 5 fail, 0 skip
+
+FAILED:
+  [Nursery floors, pairs, tubes] Nursery: 2 dry + 2 wet floors below, 4 frames on top; forms, babies visible
+      note: make sure the wet floors and dry floors appear with the frames going up and around. also make the wet floor use water model and dry floor use sand model
+  [Nursery floors, pairs, tubes] Nursery seagrass speeds growth; silhouette in its empty slot
+      note: seagrass was not being applied to speed growth
+  [Nursery floors, pairs, tubes] Tubes: single clean lines at large joints, no flashing when the camera moves
+      note: clean lines are good, but joints to machinery/tanks and end pipes that terminate nowhere should have an outer square edge instead of clear
+  [Nursery floors, pairs, tubes] Tank edges: solid, same colours as the controller
+      note: make the edges on the corners combine as well, and the edges bordering blocks like controllers or ports
+  [Nursery floors, pairs, tubes] Fuelled incubator gives off flame and smoke; carrier has no bucket noise
+      note: could not manually add turtle eggs to the incubator
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

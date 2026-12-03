@@ -13,7 +13,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -49,6 +53,21 @@ public class IncubatorBlock extends BlockWithEntity {
 	}
 
 	@Override
+	protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+		if (!stack.isOf(Items.TURTLE_EGG)) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+		if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
+			int taken = be.addPlainEggs(stack.getCount(), world.getRandom());
+			if (taken > 0) {
+				stack.decrementUnlessCreative(taken, player);
+				world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_LAY_EGG, SoundCategory.BLOCKS, 0.5f, 1.1f);
+			} else {
+				player.sendMessage(Text.translatable("message.cheloniculture.incubator_full"), true);
+			}
+		}
+		return ActionResult.SUCCESS;
+	}
+
+	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
 		if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) player.openHandledScreen(be);
 		return ActionResult.SUCCESS;
@@ -59,6 +78,9 @@ public class IncubatorBlock extends BlockWithEntity {
 		if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be && be.eggCount() > 0) {
 			// the machine's genetics can't be carried around, but give back the eggs as plain turtle eggs
 			ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Items.TURTLE_EGG, be.eggCount()));
+		}
+		if (!state.isOf(newState.getBlock()) && world instanceof net.minecraft.server.world.ServerWorld sw && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
+			be.waiting().forEach(t -> t.spawn(sw, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
 		}
 		ItemScatterer.onStateReplaced(state, newState, world, pos); // spills the tag / modifier / fuel slots
 		super.onStateReplaced(state, world, pos, newState, moved);

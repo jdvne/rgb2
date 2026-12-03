@@ -21,6 +21,19 @@ SOURCES = {                        # silhouette name -> vanilla item textures wh
 }
 
 
+# machine GUIs (deep teal slots): a darker outline. Sources starting with "mod:" are this mod's own item textures.
+TEAL = (0x2C, 0x55, 0x5E, 255)
+MACHINE = {"slot_seagrass": "seagrass", "slot_pearl": "mod:pearl", "slot_carrier": "mod:turtle_carrier"}
+
+
+def machine_icons(z):
+    for name, source in MACHINE.items():
+        data = (OUT.parent / "item" / f"{source[4:]}.png").read_bytes() if source.startswith("mod:") else z.read(f"assets/minecraft/textures/item/{source}.png")
+        w, h, px = read_png(data)
+        write_png(OUT / f"{name}.png", 16, 16, [[TEAL if px[y][x][3] > 0 else (0, 0, 0, 0) for x in range(16)] for y in range(16)])
+        print("wrote", f"{name}.png")
+
+
 def main():
     jar = glob.glob(str(ROOT / ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/minecraft-merged-*-v2.jar"))
     if not jar: sys.exit("Minecraft jar not found; run ./gradlew :cheloniculture:genSources once first")
@@ -34,6 +47,7 @@ def main():
                     if px[y][x][3] > 0: mask[y][x] = True
         write_png(OUT / f"{name}.png", 16, 16, [[COLOR if mask[y][x] else (0, 0, 0, 0) for x in range(16)] for y in range(16)])
         print("wrote", f"{name}.png")
+    machine_icons(z)
     if "--sheet" in sys.argv:
         files = [str(OUT / f"{n}.png") for n in SOURCES]
         subprocess.run(["magick", "-background", "#4A3322", "-filter", "point", *files, "+append", "-resize", "1000%", sys.argv[sys.argv.index("--sheet") + 1]], check=True)

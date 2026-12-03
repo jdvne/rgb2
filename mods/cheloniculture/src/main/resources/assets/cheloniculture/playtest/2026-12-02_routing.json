@@ -1,0 +1,40 @@
+{
+  "title": "Nursery exits and shortest route",
+  "items": [
+    {
+      "id": "pop",
+      "text": "Nursery with no tube: a grown turtle pops out on top at once",
+      "hint": "Feed seagrass, or ' again then machines",
+      "run": [
+        "give @s cheloniculture:nursery_dry_floor 2",
+        "give @s cheloniculture:nursery_wet_floor 2",
+        "give @s cheloniculture:nursery_frame 4",
+        "give @s cheloniculture:large_tube 64",
+        "give @s cheloniculture:small_tube 32",
+        "give @s minecraft:seagrass 64",
+        "cheloniculture carrier soft baby",
+        "cheloniculture carrier soft baby",
+        "cheloniculture carrier soft baby",
+        "cheloniculture machines 12000"
+      ]
+    },
+    {
+      "id": "openend",
+      "text": "Nursery with a tube to nowhere: grown turtles ride it and come out the end",
+      "run": [
+        "cheloniculture carrier soft baby",
+        "give @s minecraft:seagrass 16"
+      ]
+    },
+    {
+      "id": "shortest",
+      "text": "With two tubes or a branch, turtles take the shortest way (open end, tank or gate)",
+      "run": [
+        "cheloniculture carrier soft baby",
+        "cheloniculture carrier soft baby",
+        "cheloniculture tank 4 4",
+        "give @s cheloniculture:tide_gate"
+      ]
+    }
+  ]
+}

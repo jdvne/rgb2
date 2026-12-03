@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Block states, block models and item definitions for tubes, the tank and the nursery (stdlib only)."""
+import json
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parent.parent / "mods/cheloniculture/src/main/resources/assets/cheloniculture"
+NS = "cheloniculture:block/"
+SIDES = ("north", "south", "east", "west", "up", "down")
+
+def write(rel, data):
+    f = ASSETS / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(data, indent=1) + "\n")
+
+def box(a, b, tex, faces=SIDES): return {"from": list(a), "to": list(b), "faces": {f: {"texture": "#" + tex, "uv": [0, 0, 16, 16]} for f in faces}}
+
+def model(name, textures, elements, vanilla={}, **extra):
+    textures = {**{k: NS + v for k, v in textures.items()}, **vanilla}
+    textures.setdefault("particle", next(iter(textures.values())))
+    write(f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": textures, "elements": elements, **extra})
+
+def item(name, block_model):
+    write(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": NS + block_model}})
+
+# ---- tubes: glass panes held by solid rails, a collar at each joint -------------------------------------------------
+def tubes(name, a):
+    b, w, i = 16 - a, 0.75, 0.05                                     # rail thickness, pane inset (no coplanar faces)
+    t = {"g": "tube", "r": "tube_rim"}
+    # arm pointing north: z from 0 to a, four rails along it
+    arm = [box((a + i, a + i, 0), (b - i, b - i, a), "g", ("east", "west", "up", "down"))]
+    arm += [box((x, y, 0), (x + w, y + w, a), "r") for x in (a, b - w) for y in (a, b - w)]
+    cap = [box((a + i, a + i, a + i), (b - i, b - i, b - i), "g", ("north",))]
+    model(f"{name}_arm", t, arm)
+    model(f"{name}_cap", t, cap)
+    def ring(z):  # a square collar standing proud of the tube, facing north
+        c0, c1 = a - 0.75, b + 0.75
+        z0, z1 = z + 0.02, z + 1
+        return [box((c0, c0, z0), (c1, a + 0.5, z1), "r"), box((c0, b - 0.5, z0), (c1, c1, z1), "r"),
+                box((c0, a + 0.5, z0), (a + 0.5, b - 0.5, z1), "r"), box((b - 0.5, a + 0.5, z0), (c1, b - 0.5, z1), "r")]
+    model(f"{name}_flange", t, ring(0))
+    model(f"{name}_end", t, ring(a - 0.07))
+    joined, parts = "tube|flange", []
+    rots = (("north", {}), ("south", {"y": 180}), ("east", {"y": 90}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90}))
+    opposite = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
+    for side, rot in rots:
+        for state, kind in ((joined, "arm"), ("none", "cap"), ("flange", "flange")):
+            parts.append({"when": {side: state}, "apply": {"model": NS + f"{name}_{kind}", **rot}})
+        # a dead end: the closed face opposite the only connection
+        end = {s: "none" for s, _ in rots}
+        end[opposite[side]] = joined
+        parts.append({"when": end, "apply": {"model": NS + f"{name}_end", **rot}})
+    # the twelve edges of the middle: a rail only where the surface really turns, i.e. both sides open or both closed
+    face = {"west": (0, False), "east": (0, True), "down": (1, False), "up": (1, True), "north": (2, False), "south": (2, True)}
+    names = list(face)
+    edges = []
+    for n, f in enumerate(names):
+        for g in names[n + 1:]:
+            if face[f][0] == face[g][0]: continue
+            lo, hi = [a, a, a], [b, b, b]
+            for axis, high in (face[f], face[g]):
+                lo[axis], hi[axis] = (b - w, b) if high else (a, a + w)
+            edge = box(lo, hi, "r")
+            edges.append(edge)
+            model(f"{name}_edge_{f}_{g}", t, [edge])
+            parts.append({"when": {"OR": [{f: v, g: v} for v in (joined, "none")]}, "apply": {"model": NS + f"{name}_edge_{f}_{g}"}})
+    write(f"blockstates/{name}.json", {"multipart": parts})
+    def rotated(e):  # the north arm turned to face south, for the inventory model
+        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+        faces = {{"north": "south", "south": "north", "east": "west", "west": "east"}.get(f, f): v for f, v in e["faces"].items()}
+        return {"from": [16 - x1, y0, 16 - z1], "to": [16 - x0, y1, 16 - z0], "faces": faces}
+    sides = [box((a + i, a + i, a), (b - i, b - i, b), "g", ("west", "east", "up", "down"))]
+    sides += [box((x, y, a), (x + w, y + w, b), "r") for x in (a, b - w) for y in (a, b - w)]
+    model(f"{name}_inventory", t, arm + [rotated(e) for e in arm] + sides)
+    item(name, f"{name}_inventory")
+
+tubes("small_tube", 4)
+tubes("large_tube", 1)
+
+# ---- tank -----------------------------------------------------------------------------------------------------------
+FULL = ((0, 0, 0), (16, 16, 16))
+
+def cube(name, tex):
+    write(f"models/block/{name}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": NS + tex}})
+
+cube("tank_glass", "tank_glass")
+cube("tank_glass_formed", "tank_glass_formed")
+write("blockstates/tank_glass.json", {"variants": {"formed=false": {"model": NS + "tank_glass"}, "formed=true": {"model": NS + "tank_glass_formed"}}})
+item("tank_glass", "tank_glass")
+
+# frames, controller and ports: a plain face when formed, plus a rim wherever the neighbour is not another of them
+DIRS = {"west": (0, False), "east": (0, True), "down": (1, False), "up": (1, True), "north": (2, False), "south": (2, True)}
+for d, (axis, high) in DIRS.items():
+    elements = []
+    for face, (fa, fh) in DIRS.items():
+        if fa == axis: continue
+        lo, hi = [0, 0, 0], [16, 16, 16]
+        lo[fa] = hi[fa] = 16.02 if fh else -0.02
+        lo[axis], hi[axis] = (15, 16) if high else (0, 1)
+        elements.append(box(lo, hi, "r", (face,)))
+    model(f"tank_rim_{d}", {"r": "tube_rim"}, elements)
+
+def rims(): return [{"when": {"formed": "true", d: "false"}, "apply": {"model": NS + f"tank_rim_{d}"}} for d in DIRS]
+
+cube("tank_frame", "tank_frame")
+cube("tank_frame_formed", "tank_face")
+write("blockstates/tank_frame.json", {"multipart": [{"when": {"formed": "false"}, "apply": {"model": NS + "tank_frame"}},
+      {"when": {"formed": "true"}, "apply": {"model": NS + "tank_frame_formed"}}, *rims()]})
+item("tank_frame", "tank_frame")
+
+def plate(name):
+    face = {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"texture": "#f" if f == "north" else "#c"} for f in SIDES}}
+    model(f"{name}_formed", {"c": "tank_face", "f": f"{name}_formed"}, [face])
+    cube(name, name)
+    parts = [{"when": {"formed": "false"}, "apply": {"model": NS + name}}]
+    for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        parts.append({"when": {"formed": "true", "facing": facing}, "apply": {"model": NS + f"{name}_formed", "y": y}})
+    write(f"blockstates/{name}.json", {"multipart": parts + rims()})
+    item(name, name)
+
+plate("tank_controller")
+
+# ---- nursery: each block of the cube is one octant (modelled as the north-west one) ----------------------------------
+def pane(a, b, face): return box(a, b, "g", (face,))
+
+def material(kind, a, b, faces=SIDES):  # a block of sand, or water (tinted like the biome's)
+    e = box(a, b, kind, faces)
+    for face in e["faces"].values():
+        del face["uv"]                     # texture follows position, so neighbours line up
+        if kind == "w": face["tintindex"] = 0
+    return e
+
+def floor(kind):  # the north-west octant of the bottom layer: frame up the corner and round the foot
+    # water has no faces towards the rest of the cube (south, east), so two wet floors read as one pool
+    faces = ("up", "down", "north", "west") if kind == "w" else SIDES
+    return [material(kind, (0.5, 2, 0.5), (16, 8, 16), faces),
+            box((0, 0, 2), (2, 2, 16), "c"), box((2, 0, 0), (16, 2, 2), "c"), box((2, 0, 2), (16, 2, 16), "c"),
+            box((0, 0, 0), (2, 16, 2), "c"),
+            pane((2, 8, 0.5), (16, 16, 0.5), "north"), pane((0.5, 8, 2), (0.5, 16, 16), "west")]
+
+def loose_floor(kind):  # on its own: the material inside a full frame
+    cage = [box((x, 0, z), (x + 2, 16, z + 2), "c") for x in (0, 14) for z in (0, 14)]
+    cage += [box((2, y, z), (14, y + 2, z + 2), "c") for y in (0, 14) for z in (0, 14)]
+    cage += [box((x, y, 2), (x + 2, y + 2, 14), "c") for x in (0, 14) for y in (0, 14)]
+    return [material(kind, (0.5, 0.5, 0.5), (15.5, 8, 15.5))] + cage
+
+NT = {"c": "tank_panel", "g": "nursery_glass"}
+VANILLA = {"s": "minecraft:block/sand", "w": "minecraft:block/water_still"}
+upper = [pane((0, 0, 0.5), (16, 15, 0.5), "north"), pane((0.5, 0, 0), (0.5, 15, 16), "west"),
+         pane((0, 15.5, 0), (16, 15.5, 16), "up"), box((0, 0, 0), (2, 14, 2), "c"),
+         box((0, 14, 0), (16, 16, 2), "c"), box((0, 14, 2), (2, 16, 16), "c")]
+loose_frame = [box((x, 0, z), (x + 2, 16, z + 2), "c") for x in (0, 14) for z in (0, 14)]
+loose_frame += [box((2, y, z), (14, y + 2, z + 2), "c") for y in (0, 14) for z in (0, 14)]
+loose_frame += [box((x, y, 2), (x + 2, y + 2, 14), "c") for x in (0, 14) for y in (0, 14)]
+ROT = {(0, 0): 0, (1, 0): 90, (1, 1): 180, (0, 1): 270}  # (x, z) of the corner -> turn from north-west
+for name, loose, formed in (("nursery_dry_floor", loose_floor("s"), floor("s")), ("nursery_wet_floor", loose_floor("w"), floor("w")),
+                            ("nursery_frame", loose_frame, upper)):
+    model(name, NT, loose, vanilla=VANILLA)
+    model(f"{name}_formed", NT, formed, vanilla=VANILLA)
+    variants = {}
+    for corner in range(8):
+        x, z = corner & 1, corner >> 2 & 1
+        variants[f"corner={corner},formed=false"] = {"model": NS + name}
+        variants[f"corner={corner},formed=true"] = {"model": NS + f"{name}_formed", "y": ROT[(x, z)]}
+    write(f"blockstates/{name}.json", {"variants": variants})
+    item(name, name)
+    if name == "nursery_wet_floor":
+        write(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": NS + name, "tints": [{"type": "minecraft:constant", "value": 4159204}]}})

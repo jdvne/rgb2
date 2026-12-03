@@ -1,0 +1,76 @@
+{
+  "title": "Nursery floors, pairs, tubes",
+  "items": [
+    {
+      "id": "nursery_build",
+      "text": "Nursery: 2 dry + 2 wet floors below, 4 frames on top; forms, babies visible",
+      "run": [
+        "give @s cheloniculture:nursery_dry_floor 2",
+        "give @s cheloniculture:nursery_wet_floor 2",
+        "give @s cheloniculture:nursery_frame 4",
+        "give @s cheloniculture:turtle_carrier 4",
+        "cheloniculture carrier soft baby",
+        "cheloniculture carrier soft baby"
+      ]
+    },
+    {
+      "id": "nursery_food",
+      "text": "Nursery seagrass speeds growth; silhouette in its empty slot",
+      "run": [
+        "give @s minecraft:seagrass 64",
+        "cheloniculture machines 1200"
+      ]
+    },
+    {
+      "id": "pairs",
+      "text": "Tank GUI: click two turtles to match; each pair has its own numbered bar; click to unmatch",
+      "hint": "' builds a tank; load 4 turtles. Breeding now needs matched pairs",
+      "run": [
+        "cheloniculture tank 4 4",
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft",
+        "give @s minecraft:seagrass 64"
+      ]
+    },
+    {
+      "id": "pipes",
+      "text": "Tubes: single clean lines at large joints, no flashing when the camera moves",
+      "run": [
+        "give @s cheloniculture:small_tube 32",
+        "give @s cheloniculture:large_tube 32",
+        "give @s cheloniculture:tank_port 4",
+        "give @s cheloniculture:incubator"
+      ]
+    },
+    {
+      "id": "crawl",
+      "text": "Turtles visibly crawl through tubes",
+      "hint": "Watch a tube as a turtle passes; a passed mark here only means one was drawn"
+    },
+    {
+      "id": "edges",
+      "text": "Tank edges: solid, same colours as the controller"
+    },
+    {
+      "id": "silhouettes",
+      "text": "Tank and gate GUIs show dark outlines in empty slots; gate XP works",
+      "run": [
+        "give @s cheloniculture:tide_gate",
+        "cheloniculture carrier hard",
+        "give @s minecraft:water_bucket",
+        "cheloniculture machines 1200"
+      ]
+    },
+    {
+      "id": "heat",
+      "text": "Fuelled incubator gives off flame and smoke; carrier has no bucket noise",
+      "run": [
+        "give @s cheloniculture:incubator",
+        "give @s minecraft:coal 16",
+        "give @s minecraft:turtle_egg 4"
+      ]
+    }
+  ]
+}

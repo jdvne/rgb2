@@ -1,0 +1,12 @@
+{
+ "model": {
+  "type": "minecraft:model",
+  "model": "cheloniculture:block/nursery_wet_floor",
+  "tints": [
+   {
+    "type": "minecraft:constant",
+    "value": 4159204
+   }
+  ]
+ }
+}

@@ -25,6 +25,10 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.devines.cheloniculture.ModAttachments;
+import org.devines.cheloniculture.automation.Cargo;
+import org.devines.cheloniculture.automation.StoredTurtle;
+import org.devines.cheloniculture.automation.TubePort;
+import org.devines.cheloniculture.automation.Tubes;
 import org.devines.cheloniculture.ModBlocks;
 import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.genetics.TurtleTypes;
@@ -42,7 +46,7 @@ import java.util.List;
  * here after {@link #BASE_HATCH_TICKS} (half that while fuel is burning). Slots: 0 name tags (hatchlings get tagged),
  * 1 mutation modifier (catalyst / stabilizer potion; one is used per hatching clutch), 2 fuel.
  */
-public class IncubatorBlockEntity extends LockableContainerBlockEntity {
+public class IncubatorBlockEntity extends LockableContainerBlockEntity implements TubePort {
 	public static final int SLOT_TAGS = 0, SLOT_MODIFIER = 1, SLOT_FUEL = 2, SIZE = 3;
 	public static final int MAX_CLUTCHES = 3, ABSORB_RADIUS = 4;
 	/** Synced numbers for the GUI: [0] burn ticks left, [1] burn total, then per clutch: eggs, progress, mother type index, father type index. */
@@ -51,6 +55,10 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 
 	private DefaultedList<ItemStack> items = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
 	private List<IncubatorClutch> clutches = new ArrayList<>();
+	/** Hatchlings waiting for a small tube (only used when one is attached). */
+	public static final int MAX_WAITING = 8;
+	private List<StoredTurtle> waiting = new ArrayList<>();
+	private int sendTimer;
 	private int burnTime;
 	private int burnTotal;
 	private final PropertyDelegate delegate = new PropertyDelegate() {
@@ -84,12 +92,39 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 		return false;
 	}
 
+	/** Turtle egg items put in by hand: up to four become a clutch. Returns how many were taken. */
+	public int addPlainEggs(int offered, net.minecraft.util.math.random.Random random) {
+		if (clutches.size() >= MAX_CLUTCHES || offered <= 0) return 0;
+		int eggs = Math.min(offered, 4);
+		Genome parent = Genetics.wild(TurtleTypes.GREEN, random);
+		clutches.add(new IncubatorClutch(parent, parent, eggs, 0, true));
+		markDirty();
+		syncEggVisual();
+		return eggs;
+	}
+
 	/** Shows 0-3 egg clusters inside the glass dome (blockstate property drives the model). */
 	private void syncEggVisual() {
 		if (world == null || world.isClient) return;
 		BlockState st = getCachedState();
 		if (st.contains(IncubatorBlock.EGGS) && st.get(IncubatorBlock.EGGS) != clutches.size()) world.setBlockState(pos, st.with(IncubatorBlock.EGGS, clutches.size()), net.minecraft.block.Block.NOTIFY_ALL);
 	}
+
+	/** Clutches arriving through a small tube. */
+	@Override
+	public int priority(Cargo cargo) { return cargo.clutch().isPresent() && clutches.size() < MAX_CLUTCHES ? 2 : 0; }
+
+	@Override
+	public void receive(Cargo cargo) {
+		clutches.add(cargo.clutch().orElseThrow());
+		markDirty();
+		syncEggVisual();
+	}
+
+	public int waitingCount() { return waiting.size(); }
+
+	/** Turtles that must reappear if the block is broken. */
+	public List<StoredTurtle> waiting() { return waiting; }
 
 	public PropertyDelegate propertyDelegate() { return delegate; }
 
@@ -102,13 +137,31 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 	// ---- ticking ---------------------------------------------------------------------------------------------------
 
 	public static void tick(World world, BlockPos pos, BlockState state, IncubatorBlockEntity be) {
-		if (!(world instanceof ServerWorld sw) || be.clutches.isEmpty()) return;
+		if (!(world instanceof ServerWorld sw)) return;
+		if (!be.waiting.isEmpty() && be.sendTimer++ % 10 == 0) {
+			if (Tubes.send(sw, pos, Cargo.of(be.waiting.get(0)))) { be.waiting.remove(0); be.markDirty(); }
+			else if (!Tubes.hasTube(sw, pos, true)) { // tube removed: let them out
+				be.waiting.forEach(t -> t.spawn(sw, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5));
+				be.waiting.clear();
+				be.markDirty();
+			}
+		}
+		if (be.clutches.isEmpty() || be.waiting.size() >= MAX_WAITING) return;
 		if (be.burnTime > 0) be.burnTime--;
 		if (be.burnTime <= 0) {
 			int fuel = fuelTicks(be.items.get(SLOT_FUEL));
 			if (fuel > 0) { be.items.get(SLOT_FUEL).decrement(1); be.burnTime = fuel; be.burnTotal = fuel; be.markDirty(); }
 		}
 		int speed = be.burnTime > 0 ? 2 : 1;
+		if (be.burnTime > 0 && world instanceof ServerWorld hot && hot.getTime() % 6 == 0) {
+			// the vents sit low on all four sides of the base
+			for (var side : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+				boolean alongX = side.getAxis() == net.minecraft.util.math.Direction.Axis.Z;
+				hot.spawnParticles(ParticleTypes.SMALL_FLAME, pos.getX() + 0.5 + side.getOffsetX() * 0.52, pos.getY() + 0.27,
+					pos.getZ() + 0.5 + side.getOffsetZ() * 0.52, 1, alongX ? 0.15 : 0, 0.01, alongX ? 0 : 0.15, 0);
+			}
+			hot.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 1, 0.2, 0.02, 0.2, 0.005);
+		}
 		List<IncubatorClutch> next = new ArrayList<>();
 		for (IncubatorClutch c : be.clutches) {
 			IncubatorClutch ticked = c.withProgress(c.progress() + speed);
@@ -121,14 +174,16 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 
 	private void hatch(ServerWorld world, BlockPos pos, IncubatorClutch clutch) {
 		Genetics.Inheritance inheritance = Genetics.Inheritance.NORMAL; // potions change gene inheritance only, never mutation odds
-		ItemStack mod = items.get(SLOT_MODIFIER);
+		ItemStack mod = clutch.plain() ? ItemStack.EMPTY : items.get(SLOT_MODIFIER); // nothing to modify in plain eggs
 		if (ModPotions.is(mod, ModPotions.GENE_CATALYST)) { inheritance = Genetics.Inheritance.CATALYZED; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
 		else if (ModPotions.is(mod, ModPotions.GENETIC_STABILIZER)) { inheritance = Genetics.Inheritance.STABILIZED; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
 
+		boolean piped = Tubes.hasTube(world, pos, true);
 		for (int i = 0; i < clutch.eggs(); i++) {
 			TurtleEntity baby = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
 			if (baby == null) continue;
-			Genome g = Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), 1.0, inheritance);
+			Genome g = clutch.plain() ? Genetics.wild(TurtleTypes.GREEN, world.getRandom())
+				: Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), 1.0, inheritance);
 			TurtleHooks.setGenome(baby, g);
 			baby.setBreedingAge(-(int) (24000 / Gene.multiplier(g.level(Gene.GROWTH))));
 			baby.setHomePos(pos);
@@ -139,7 +194,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 				TurtleHooks.applyTag(baby, world.getRandom().nextBoolean() ? "left" : "right", tag);
 				tag.decrement(1);
 			}
-			world.spawnEntity(baby);
+			if (piped) waiting.add(StoredTurtle.from(baby)); else world.spawnEntity(baby);
 		}
 		world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.8f, 1.0f);
 		world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.02);
@@ -198,6 +253,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 		Inventories.readNbt(nbt, items, registries);
 		burnTime = nbt.getInt("BurnTime");
 		burnTotal = nbt.getInt("BurnTotal");
+		waiting = new ArrayList<>(StoredTurtle.CODEC.listOf().parse(registries.getOps(NbtOps.INSTANCE), nbt.get("Waiting")).result().orElse(List.of()));
 		clutches = new ArrayList<>(IncubatorClutch.CODEC.listOf().parse(registries.getOps(NbtOps.INSTANCE), nbt.get("Clutches")).result().orElse(List.of()));
 	}
 
@@ -207,6 +263,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity {
 		Inventories.writeNbt(nbt, items, registries);
 		nbt.putInt("BurnTime", burnTime);
 		nbt.putInt("BurnTotal", burnTotal);
+		nbt.put("Waiting", StoredTurtle.CODEC.listOf().encodeStart(registries.getOps(NbtOps.INSTANCE), waiting).getOrThrow());
 		nbt.put("Clutches", IncubatorClutch.CODEC.listOf().encodeStart(registries.getOps(NbtOps.INSTANCE), clutches).getOrThrow());
 	}
 }

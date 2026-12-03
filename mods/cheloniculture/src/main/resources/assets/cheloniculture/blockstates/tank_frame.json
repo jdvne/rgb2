@@ -1,0 +1,74 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "formed": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_frame"
+   }
+  },
+  {
+   "when": {
+    "formed": "true"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_frame_formed"
+   }
+  },
+  {
+   "when": {
+    "formed": "true",
+    "west": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_rim_west"
+   }
+  },
+  {
+   "when": {
+    "formed": "true",
+    "east": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_rim_east"
+   }
+  },
+  {
+   "when": {
+    "formed": "true",
+    "down": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_rim_down"
+   }
+  },
+  {
+   "when": {
+    "formed": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_rim_up"
+   }
+  },
+  {
+   "when": {
+    "formed": "true",
+    "north": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_rim_north"
+   }
+  },
+  {
+   "when": {
+    "formed": "true",
+    "south": "false"
+   },
+   "apply": {
+    "model": "cheloniculture:block/tank_rim_south"
+   }
+  }
+ ]
+}

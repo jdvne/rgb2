@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-02T23:19:29.867913Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 3
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_automation": {
+      "title": "Turtle automation chain",
+      "items": {
+        "kit": {
+          "text": "Get the kit; look over the new items, textures and recipes (REI: R)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T23:05:38.541915Z"
+        },
+        "tank": {
+          "text": "Build a tank (or \u0027 for a 4x4 to your east), load 2+ turtles with carriers: they paddle inside",
+          "state": "fail",
+          "auto": false,
+          "note": "I want the tank to be a true multiblock structure where the textures connect and it gets a fancy large model. make tank frame blocks as well for the edges that match the controller and port. tank should have a dedicated GUI acessed by clicking anywhwere on it, with a fancy design",
+          "time": "2026-12-02T23:14:25.755650Z"
+        },
+        "carrier": {
+          "text": "Carrier: scoop a turtle, check the tooltip stats, set it down again",
+          "state": "fail",
+          "auto": false,
+          "note": "carrier deletes turtle when scooping up. actually looks like it happens in creative mode",
+          "time": "2026-12-02T23:16:03.164635Z"
+        },
+        "chain": {
+          "text": "Chain: tank port \u003e small tube \u003e incubator \u003e small tube \u003e nursery \u003e large tube \u003e tank port. Feed seagrass.",
+          "state": "fail",
+          "auto": false,
+          "note": "edges on tube textures don\u0027t look great. they are practically not there so it looks like air. nursery should be like incubator with glass to see in. the gui should not have item slots for baby turtles, but rather be a dedicated experience showing each turtle slot. I want it to be a multiblock as well, 2x2x2. sea grass added with 2 turtles but breeding did not happen",
+          "time": "2026-12-02T23:17:20.737588Z"
+        },
+        "nursery": {
+          "text": "Nursery GUI collects scutes; a hopper under it can pull them out",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T23:11:18.896245Z"
+        },
+        "gate": {
+          "text": "Gate on the large tube, touching water: full tank sends adults there; pearls pile up inside",
+          "state": "pending",
+          "auto": false,
+          "note": "gui should be dedicated on this, and work like a furnace for generating peaerls and giving xp when removing said pearls",
+          "time": "2026-12-02T23:18:34.485435Z"
+        }
+      }
+    }
+  }
+}

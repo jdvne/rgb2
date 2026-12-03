@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"CGC",
+		"G G",
+		"CGC"
+	],
+	"key": {
+		"G": "minecraft:glass",
+		"C": "minecraft:copper_ingot"
+	},
+	"result": {
+		"id": "cheloniculture:nursery_frame",
+		"count": 4
+	}
+}

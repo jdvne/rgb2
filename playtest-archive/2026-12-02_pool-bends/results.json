@@ -1,0 +1,71 @@
+{
+  "updated": "2026-12-03T00:13:25.822171Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 7
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_feed-flanges": {
+      "title": "Nursery, tube ends, tank edges, eggs",
+      "items": {
+        "nursery_look": {
+          "text": "Nursery: frame runs up and around the floors; sand floor and water floor look right",
+          "state": "fail",
+          "auto": false,
+          "note": "the water is not connecting like it does in the tank. frame is not going around the floors when placed alone like it should",
+          "time": "2026-12-03T00:12:56.877192Z"
+        },
+        "nursery_feed": {
+          "text": "Right-click (any block) or GUI: seagrass is used every 5s and a growth bar jumps",
+          "state": "pass",
+          "auto": false,
+          "note": "add a burning/usage bar for the seagrass",
+          "time": "2026-12-03T00:08:54.914148Z"
+        },
+        "flanges": {
+          "text": "Tubes: square collar where they meet machines/tanks and on dead ends; no flashing",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:08:58.612508Z"
+        },
+        "edges": {
+          "text": "Formed tank: corners and edges around controller/ports merge into one frame",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:09:05.869080Z"
+        },
+        "eggs": {
+          "text": "Right-click the incubator with turtle eggs: they go in (hatch as plain green)",
+          "state": "pass",
+          "auto": false,
+          "note": "flames should go on bottom heat vents, not all over around the incubator",
+          "time": "2026-12-03T00:10:10.992180Z"
+        },
+        "crawl": {
+          "text": "Turtles visibly crawl through tubes",
+          "state": "fail",
+          "auto": false,
+          "note": "egg moving through tube looked fine moving horizontally but not right position when moving vertically. basically make sure it is always centered in the pipe correctly when moving through. for the large pipes, it bursted out a little, could be from that movement but",
+          "time": "2026-12-03T00:12:19.924457Z"
+        },
+        "pairs": {
+          "text": "Tank GUI: match pairs, each with its own bar; dark outlines in empty slots",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:13:17.716423Z"
+        },
+        "gate": {
+          "text": "Tide gate GUI: outlines, release progress, Pearls and XP",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:13:22.912883Z"
+        }
+      }
+    }
+  }
+}

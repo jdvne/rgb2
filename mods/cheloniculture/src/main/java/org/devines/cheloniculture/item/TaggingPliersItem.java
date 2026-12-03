@@ -17,7 +17,8 @@ import org.devines.cheloniculture.TurtleHooks;
 /**
  * Reusable pliers that clip an ear tag onto a turtle's flipper (the one on the side you are standing).
  * Each tag uses up one vanilla name tag from your inventory; if the name tag was renamed in an anvil, the turtle takes
- * that name too. Sneak + use cuts the tag off again (and clears the turtle's name).
+ * that name too. Sneak + use cuts the tag off again (and clears the turtle's name);
+ * sneak + use on an untagged adult releases it.
  */
 public class TaggingPliersItem extends Item {
 	public TaggingPliersItem(Settings settings) { super(settings); }
@@ -32,8 +33,10 @@ public class TaggingPliersItem extends Item {
 				turtle.removeAttached(ModAttachments.TAG_SIDE);
 				turtle.setCustomName(null);
 				user.sendMessage(Text.translatable(TurtleHooks.isReleasable(turtle) ? "message.cheloniculture.untagged" : "message.cheloniculture.untagged_stays"), true);
+			} else if (TurtleHooks.isReleasable(turtle)) {
+				TurtleHooks.handRelease(turtle, user);
 			} else {
-				user.sendMessage(Text.translatable("message.cheloniculture.not_tagged"), true);
+				user.sendMessage(Text.translatable("message.cheloniculture.not_releasable"), true);
 			}
 		} else if (TurtleHooks.isTagged(turtle)) {
 			user.sendMessage(Text.translatable("message.cheloniculture.already_tagged"), true);

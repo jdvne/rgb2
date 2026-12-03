@@ -1,0 +1,69 @@
+package org.devines.cheloniculture.automation;
+
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.Identifier;
+import org.devines.cheloniculture.Cheloniculture;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+/** Registration of the automation chain: tubes, tank controller and port, nursery, tide gate. */
+public final class ModAutomation {
+	/** Items of the blocks below, in creative tab order. */
+	public static final List<Item> ITEMS = new ArrayList<>();
+
+	public static final Block SMALL_TUBE = register("small_tube", s -> new TubeBlock(true, s), glass());
+	public static final Block LARGE_TUBE = register("large_tube", s -> new TubeBlock(false, s), glass());
+	public static final Block TANK = register("tank_controller", s -> new TankParts.Machine(s, TankBlockEntity::new, () -> ModAutomation.TANK_BE), metal().nonOpaque());
+	public static final Block TANK_FRAME = register("tank_frame", TankParts.Frame::new, metal().nonOpaque());
+	public static final Block TANK_GLASS = register("tank_glass", TankParts.Glass::new, glass().solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false));
+	public static final Block NURSERY_DRY = nursery("nursery_dry_floor");
+	public static final Block NURSERY_WET = nursery("nursery_wet_floor");
+	public static final Block NURSERY_FRAME = nursery("nursery_frame");
+	public static final Block TIDE_GATE = register("tide_gate", s -> new MachineBlock(s, TideGateBlockEntity::new, () -> ModAutomation.TIDE_GATE_BE), metal());
+
+	public static final BlockEntityType<TubeBlockEntity> TUBE_BE = blockEntity("tube", TubeBlockEntity::new, SMALL_TUBE, LARGE_TUBE);
+	public static final BlockEntityType<TankBlockEntity> TANK_BE = blockEntity("tank_controller", TankBlockEntity::new, TANK);
+	public static final BlockEntityType<NurseryBlockEntity> NURSERY_BE = blockEntity("nursery", NurseryBlockEntity::new, NURSERY_DRY, NURSERY_WET, NURSERY_FRAME);
+	public static final BlockEntityType<TideGateBlockEntity> TIDE_GATE_BE = blockEntity("tide_gate", TideGateBlockEntity::new, TIDE_GATE);
+
+	private static Block nursery(String name) {
+		return register(name, s -> new NurseryBlock(s, NurseryBlockEntity::new, () -> ModAutomation.NURSERY_BE), metal().nonOpaque());
+	}
+
+	private static AbstractBlock.Settings glass() {
+		return AbstractBlock.Settings.create().strength(0.6f).sounds(BlockSoundGroup.GLASS).nonOpaque();
+	}
+
+	private static AbstractBlock.Settings metal() {
+		return AbstractBlock.Settings.create().strength(2.5f).sounds(BlockSoundGroup.COPPER);
+	}
+
+	private static Block register(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
+		Identifier id = Identifier.of(Cheloniculture.MOD_ID, name);
+		RegistryKey<Block> key = RegistryKey.of(RegistryKeys.BLOCK, id);
+		Block block = Registry.register(Registries.BLOCK, key, factory.apply(settings.registryKey(key)));
+		RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
+		ITEMS.add(Registry.register(Registries.ITEM, itemKey, new BlockItem(block, new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey())));
+		return block;
+	}
+
+	private static <T extends net.minecraft.block.entity.BlockEntity> BlockEntityType<T> blockEntity(String name, FabricBlockEntityTypeBuilder.Factory<T> factory, Block... blocks) {
+		return Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(Cheloniculture.MOD_ID, name), FabricBlockEntityTypeBuilder.create(factory, blocks).build());
+	}
+
+	public static void register() {} // forces class load (and therefore registration)
+
+	private ModAutomation() {}
+}

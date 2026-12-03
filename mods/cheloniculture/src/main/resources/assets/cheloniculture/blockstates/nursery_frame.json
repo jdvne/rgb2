@@ -1,0 +1,60 @@
+{
+ "variants": {
+  "corner=0,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=0,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 0
+  },
+  "corner=1,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=1,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 90
+  },
+  "corner=2,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=2,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 0
+  },
+  "corner=3,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=3,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 90
+  },
+  "corner=4,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=4,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 270
+  },
+  "corner=5,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=5,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 180
+  },
+  "corner=6,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=6,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 270
+  },
+  "corner=7,formed=false": {
+   "model": "cheloniculture:block/nursery_frame"
+  },
+  "corner=7,formed=true": {
+   "model": "cheloniculture:block/nursery_frame_formed",
+   "y": 180
+  }
+ }
+}

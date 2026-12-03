@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T00:20:24.135519Z on Minecraft 1.21.4
+
+Pool, bends, food bar, vents: 3 pass, 1 FAIL, 0 skip, 0 pending (4 recorded)
+
+TOTAL: 3 pass, 1 fail, 0 skip
+
+FAILED:
+  [Pool, bends, food bar, vents] Eggs and turtles stay centred in tubes, round bends and going up or down; big ones don't poke out
+      note: remove ports on tanks and allow connection anywhere. make sure turtles going down preserve their normal vector direction, as in if it was going forward horizontally, then moving to vertical should go with the shortest rotation to match accurate swimming. when going back to horizontal from vertical, of course, turtles only ever face up
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

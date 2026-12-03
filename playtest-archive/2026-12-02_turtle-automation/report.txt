@@ -1,0 +1,8 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-02T20:25:40.377785Z on Minecraft 1.21.4
+
+Two tree views + hover/click: 4 pass, 0 FAIL, 0 skip, 0 pending (4 recorded)
+
+TOTAL: 4 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

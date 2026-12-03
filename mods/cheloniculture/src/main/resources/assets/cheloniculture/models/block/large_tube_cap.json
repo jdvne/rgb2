@@ -1,0 +1,33 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "g": "cheloniculture:block/tube",
+  "r": "cheloniculture:block/tube_rim",
+  "particle": "cheloniculture:block/tube"
+ },
+ "elements": [
+  {
+   "from": [
+    1.05,
+    1.05,
+    1.05
+   ],
+   "to": [
+    14.95,
+    14.95,
+    14.95
+   ],
+   "faces": {
+    "north": {
+     "texture": "#g",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

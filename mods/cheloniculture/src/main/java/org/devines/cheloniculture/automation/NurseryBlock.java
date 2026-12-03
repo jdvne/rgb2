@@ -1,0 +1,88 @@
+package org.devines.cheloniculture.automation;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.ItemScatterer;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
+
+/** A 2x2x2 cube forms one nursery: two dry and two wet floor blocks below, four frames on top. */
+public class NurseryBlock extends MachineBlock {
+	public static final BooleanProperty FORMED = BooleanProperty.of("formed");
+	/** Position in the cube: bit 0 = +x, bit 1 = +y, bit 2 = +z. */
+	public static final IntProperty CORNER = IntProperty.of("corner", 0, 7);
+
+	public NurseryBlock(Settings settings, BiFunction<BlockPos, BlockState, MachineBlockEntity> factory, Supplier<BlockEntityType<? extends MachineBlockEntity>> type) {
+		super(settings, factory, type);
+		setDefaultState(getStateManager().getDefaultState().with(FORMED, false).with(CORNER, 0));
+	}
+
+	@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FORMED, CORNER); }
+
+	/** The eight positions of a cube, in corner order. */
+	public static List<BlockPos> cube(BlockPos origin) {
+		List<BlockPos> out = new ArrayList<>(8);
+		for (int i = 0; i < 8; i++) out.add(origin.add(i & 1, i >> 1 & 1, i >> 2 & 1));
+		return out;
+	}
+
+	public static BlockPos origin(BlockPos pos, BlockState state) {
+		int i = state.get(CORNER);
+		return pos.add(-(i & 1), -(i >> 1 & 1), -(i >> 2 & 1));
+	}
+
+	@Override
+	protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
+		if (world.isClient || oldState.isOf(this)) return;
+		for (BlockPos origin : BlockPos.iterate(pos.add(-1, -1, -1), pos)) {
+			List<BlockPos> cube = cube(origin.toImmutable());
+			if (!fits(world, cube)) continue;
+			for (int i = 0; i < 8; i++) {
+				world.setBlockState(cube.get(i), world.getBlockState(cube.get(i)).with(FORMED, true).with(CORNER, i), Block.NOTIFY_ALL);
+			}
+			return;
+		}
+	}
+
+	/** Loose nursery blocks in the right places? */
+	private static boolean fits(World world, List<BlockPos> cube) {
+		int dry = 0, wet = 0;
+		for (int i = 0; i < 8; i++) {
+			BlockState s = world.getBlockState(cube.get(i));
+			if (!(s.getBlock() instanceof NurseryBlock) || s.get(FORMED)) return false;
+			boolean top = (i & 2) != 0;
+			if (top != s.isOf(ModAutomation.NURSERY_FRAME)) return false;
+			if (s.isOf(ModAutomation.NURSERY_DRY)) dry++;
+			if (s.isOf(ModAutomation.NURSERY_WET)) wet++;
+		}
+		return dry == 2 && wet == 2;
+	}
+
+	@Override
+	protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+		// breaking one block of a formed cube empties the whole nursery and loosens the other seven
+		if (!state.isOf(newState.getBlock()) && state.get(FORMED) && world instanceof ServerWorld sw) {
+			BlockPos origin = origin(pos, state);
+			if (world.getBlockEntity(origin) instanceof NurseryBlockEntity master) {
+				master.onBroken(sw);
+				ItemScatterer.spawn(world, pos, master); // through the master while it still counts as formed
+				master.clear();
+			}
+			for (BlockPos p : cube(origin)) {
+				BlockState s = world.getBlockState(p);
+				if (!p.equals(pos) && s.getBlock() instanceof NurseryBlock) world.setBlockState(p, s.getBlock().getDefaultState(), Block.NOTIFY_ALL);
+			}
+		}
+		super.onStateReplaced(state, world, pos, newState, moved);
+	}
+}

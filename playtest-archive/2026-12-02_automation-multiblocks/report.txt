@@ -1,0 +1,20 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-02T23:19:29.867913Z on Minecraft 1.21.4
+
+Turtle automation chain: 2 pass, 3 FAIL, 0 skip, 1 pending (6 recorded)
+
+TOTAL: 2 pass, 3 fail, 0 skip
+
+FAILED:
+  [Turtle automation chain] Build a tank (or ' for a 4x4 to your east), load 2+ turtles with carriers: they paddle inside
+      note: I want the tank to be a true multiblock structure where the textures connect and it gets a fancy large model. make tank frame blocks as well for the edges that match the controller and port. tank should have a dedicated GUI acessed by clicking anywhwere on it, with a fancy design
+  [Turtle automation chain] Carrier: scoop a turtle, check the tooltip stats, set it down again
+      note: carrier deletes turtle when scooping up. actually looks like it happens in creative mode
+  [Turtle automation chain] Chain: tank port > small tube > incubator > small tube > nursery > large tube > tank port. Feed seagrass.
+      note: edges on tube textures don't look great. they are practically not there so it looks like air. nursery should be like incubator with glass to see in. the gui should not have item slots for baby turtles, but rather be a dedicated experience showing each turtle slot. I want it to be a multiblock as well, 2x2x2. sea grass added with 2 turtles but breeding did not happen
+
+NOTES:
+  [Turtle automation chain] (pending) Gate on the large tube, touching water: full tank sends adults there; pearls pile up inside
+      note: gui should be dedicated on this, and work like a furnace for generating peaerls and giving xp when removing said pearls
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

@@ -1,0 +1,86 @@
+{
+  "title": "Automation: multiblocks and GUIs",
+  "items": [
+    {
+      "id": "tank_build",
+      "text": "Tank: frames on edges, tank glass elsewhere, controller in a wall. Blocks join up and look good",
+      "hint": "' builds a 4x4 to your east and gives spare parts",
+      "run": [
+        "cheloniculture tank 4 4",
+        "give @s cheloniculture:tank_frame 64",
+        "give @s cheloniculture:tank_glass 64",
+        "give @s cheloniculture:tank_port 4"
+      ]
+    },
+    {
+      "id": "carrier",
+      "text": "Carrier in creative: scoop a turtle, it stays in the carrier with stats; set it down",
+      "run": [
+        "cheloniculture spawn red",
+        "give @s cheloniculture:turtle_carrier 4"
+      ]
+    },
+    {
+      "id": "tank_gui",
+      "text": "Tank GUI opens from glass, frame or controller; turtle slots, seagrass slot and breeding bar read well",
+      "hint": "Load 2+ with carriers on any tank block",
+      "run": [
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft",
+        "give @s minecraft:seagrass 64"
+      ],
+      "auto": {
+        "signal": "cheloniculture:tank_turtles"
+      }
+    },
+    {
+      "id": "breed",
+      "text": "A fed pair breeds (bar fills, 5 min)",
+      "hint": "' fast-forwards 1 min per press",
+      "run": [
+        "cheloniculture machines 1200"
+      ]
+    },
+    {
+      "id": "tubes",
+      "text": "Tubes: edges are clearly visible, joints and ends look right, turtles seen moving inside",
+      "run": [
+        "give @s cheloniculture:small_tube 64",
+        "give @s cheloniculture:large_tube 64",
+        "give @s cheloniculture:incubator",
+        "give @s cheloniculture:tank_port 4"
+      ],
+      "auto": {
+        "signal": "cheloniculture:tube_cargo"
+      }
+    },
+    {
+      "id": "nursery",
+      "text": "Nursery: 8 blocks form a 2x2x2; babies visible through glass; GUI shows each slot and collected scutes",
+      "hint": "' gives the blocks and a baby carrier",
+      "run": [
+        "give @s cheloniculture:nursery 8",
+        "cheloniculture carrier soft baby"
+      ],
+      "auto": {
+        "block_near": "cheloniculture:nursery",
+        "radius": 12
+      }
+    },
+    {
+      "id": "gate",
+      "text": "Tide gate GUI: queue, progress arrow, Pearl output; taking Pearls (or Collect XP) gives XP",
+      "hint": "Place touching water; ' fast-forwards",
+      "run": [
+        "give @s cheloniculture:tide_gate",
+        "give @s minecraft:water_bucket",
+        "cheloniculture carrier soft",
+        "cheloniculture carrier hard",
+        "cheloniculture machines 1200"
+      ],
+      "auto": {
+        "inventory_has": "cheloniculture:pearl"
+      }
+    }
+  ]
+}

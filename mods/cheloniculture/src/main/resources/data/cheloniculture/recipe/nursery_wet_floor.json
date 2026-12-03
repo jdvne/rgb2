@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"KKK",
+		"CHC"
+	],
+	"key": {
+		"K": "minecraft:kelp",
+		"H": "minecraft:hay_block",
+		"C": "minecraft:copper_ingot"
+	},
+	"result": {
+		"id": "cheloniculture:nursery_wet_floor",
+		"count": 2
+	}
+}

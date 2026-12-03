@@ -1,0 +1,22 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-02T23:48:01.148522Z on Minecraft 1.21.4
+
+Glass look: 3 pass, 1 FAIL, 0 skip, 2 pending (6 recorded)
+
+TOTAL: 3 pass, 1 fail, 0 skip
+
+FAILED:
+  [Glass look] Nursery: 8 blocks form a 2x2x2; babies visible through glass; GUI shows each slot and collected scutes
+      note:  add particles on the incubator when heated. nursery should be made with 2 nursery dry floors, 2 nursery wet floors, and 4 nursery frames (top layer). nursery should allow providing sea grass to expedite growth
+
+NOTES:
+  [Glass look] (pending) Tank edges and tubes look sleek and glassy, and edges are still easy to see
+      note: large tubes should not have double radial lines where they connect, only the single lines like small tubes. for the tanks, make the edges solid not see through, and make them use the controller color palette. the pipes also suffer from flashing of their edge textures when the camera moves
+  [Glass look] (pass) Carrier in creative: scoop a turtle, it stays in the carrier with stats; set it down
+      note: works good, but should not make a bucket noise
+  [Glass look] (pass) A fed pair breeds (bar fills, 5 min)
+      note: let the GUI allow for me to match pairs of turtles, and they should each have their own bar
+  [Glass look] (pending) Tide gate GUI: queue, progress arrow, Pearl output; taking Pearls (or Collect XP) gives XP
+      note: make sure this gui and the one for the tank use a darkened silhouette for the item indicators, not the raw item itself. I also want to see turtles crawl through the tubes
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

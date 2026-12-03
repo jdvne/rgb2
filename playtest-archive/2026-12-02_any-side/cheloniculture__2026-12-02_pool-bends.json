@@ -1,0 +1,47 @@
+{
+  "title": "Pool, bends, food bar, vents",
+  "items": [
+    {
+      "id": "floors",
+      "text": "Wet floors read as one pool; a floor placed alone has a frame around it",
+      "run": [
+        "give @s cheloniculture:nursery_dry_floor 3",
+        "give @s cheloniculture:nursery_wet_floor 3",
+        "give @s cheloniculture:nursery_frame 4"
+      ]
+    },
+    {
+      "id": "bends",
+      "text": "Eggs and turtles stay centred in tubes, round bends and going up or down; big ones don't poke out",
+      "hint": "Build a tank > tube with a climb and a bend > machine",
+      "run": [
+        "cheloniculture tank 4 4",
+        "cheloniculture carrier soft",
+        "cheloniculture carrier soft",
+        "give @s minecraft:seagrass 64",
+        "give @s cheloniculture:small_tube 32",
+        "give @s cheloniculture:large_tube 32",
+        "give @s cheloniculture:tank_port 4",
+        "give @s cheloniculture:incubator",
+        "give @s cheloniculture:tide_gate"
+      ]
+    },
+    {
+      "id": "foodbar",
+      "text": "Nursery GUI: bar under the seagrass slot drains as each one is eaten",
+      "run": [
+        "give @s minecraft:seagrass 16",
+        "cheloniculture carrier soft baby"
+      ]
+    },
+    {
+      "id": "vents",
+      "text": "Fuelled incubator: flames only at the bottom heat vents",
+      "run": [
+        "give @s cheloniculture:incubator",
+        "give @s minecraft:coal 8",
+        "give @s minecraft:turtle_egg 4"
+      ]
+    }
+  ]
+}
