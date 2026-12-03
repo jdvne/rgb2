@@ -1,0 +1,21 @@
+{
+  "title": "Mining turtle wings",
+  "items": [
+    {
+      "id": "wings",
+      "text": "A mining turtle with nothing under it (moved Up in its screen, or with the block below broken) shows two little buzzing wings",
+      "run": [
+        "cheloniculture showcase mining ready"
+      ],
+      "hint": "Open its screen and press Up"
+    },
+    {
+      "id": "landed",
+      "text": "The wings go away once there's a block under it again, and don't show while it's in water"
+    },
+    {
+      "id": "look",
+      "text": "The wings look right: small, on its sides, clear of the chest and the pickaxe"
+    }
+  ]
+}

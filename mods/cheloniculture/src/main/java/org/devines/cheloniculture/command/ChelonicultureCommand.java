@@ -1558,7 +1558,7 @@ public final class ChelonicultureCommand {
 		world.setBlockState(home.north(), Blocks.CHEST.getDefaultState());
 		TurtleEntity miner = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(home), TurtleTypes.MINING, false, false);
 		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0); // facing +z
-		Miner.press(miner, Miner.QUARRY);
+		Miner.press(miner, Miner.START);
 		var state = Miner.state(miner);
 		check.accept(state.status == Miner.NO_PICKAXE, "no quarrying without a pickaxe");
 		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE));
@@ -1571,7 +1571,7 @@ public final class ChelonicultureCommand {
 		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
 		check.accept(state.depth == 0, "quarry depth is unlimited by default");
 		state.depth = 2;
-		Miner.press(miner, Miner.QUARRY);
+		Miner.press(miner, Miner.START);
 		int turns = 0, wrong = 0;
 		for (int i = 0; i < 2000 && state.phase != MinerState.IDLE; i++) {
 			BlockPos before = miner.getBlockPos();
@@ -1603,7 +1603,7 @@ public final class ChelonicultureCommand {
 		world.setBlockState(barrel, Blocks.BARREL.getDefaultState());
 		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
 		state.items.set(MinerState.CHEST_SLOT, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST));
-		Miner.press(miner, Miner.QUARRY);
+		Miner.press(miner, Miner.START);
 		for (int i = 0; i < 2000 && state.phase != MinerState.IDLE; i++) Miner.work(miner, world, state, 4);
 		check.accept(state.status == Miner.SKIPPED && miner.getBlockPos().equals(home) && state.emptied() && state.chested(),
 			"a quarry with obstacles finishes, comes home and unloads: " + state.status + " " + miner.getBlockPos());
@@ -1618,7 +1618,7 @@ public final class ChelonicultureCommand {
 		world.setBlockState(obsidian, Blocks.OBSIDIAN.getDefaultState());
 		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
 		state.items.set(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.STONE_PICKAXE));
-		Miner.press(miner, Miner.QUARRY);
+		Miner.press(miner, Miner.START);
 		for (int i = 0; i < 4000 && state.phase != MinerState.IDLE; i++) Miner.work(miner, world, state, 20);
 		int kept = 0;
 		for (BlockPos p : BlockPos.iterate(home.add(-2, -1, 0), home.add(0, 0, 2))) if (!world.getBlockState(p).isAir()) kept++;
@@ -1627,6 +1627,55 @@ public final class ChelonicultureCommand {
 			"a stone pickaxe goes around diamond ore and obsidian: " + state.status + ", " + kept + " left");
 		state.items.set(MinerState.CHEST_SLOT, net.minecraft.item.ItemStack.EMPTY);
 		check.accept(state.hasRoom() && !state.cargo(MinerState.BASE_SLOTS), "extra slots only exist with a chest");
+
+		// the breaker task: sits still and breaks whatever turns up in front of it, into a chest behind it
+		clearBox(world, home.add(-3, -4, -3), home.add(3, 2, 5));
+		BlockPos front = home.south(), back = home.north();
+		world.setBlockState(back, Blocks.CHEST.getDefaultState());
+		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
+		state.heading = net.minecraft.util.math.Direction.SOUTH.getHorizontalQuarterTurns();
+		state.items.set(0, net.minecraft.item.ItemStack.EMPTY);
+		check.accept(state.task() == org.devines.cheloniculture.behavior.MinerTask.QUARRY, "a mining turtle starts on the quarry task");
+		Miner.press(miner, Miner.TASK + org.devines.cheloniculture.behavior.MinerTask.BREAKER.ordinal());
+		check.accept(state.task() == org.devines.cheloniculture.behavior.MinerTask.BREAKER, "the task tabs switch to the breaker");
+		check.accept(MinerState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, MinerState.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, state).getOrThrow()).getOrThrow().task()
+			== org.devines.cheloniculture.behavior.MinerTask.BREAKER, "the chosen task is saved");
+		world.setBlockState(front, Blocks.STONE.getDefaultState());
+		Miner.press(miner, Miner.START);
+		for (int i = 0; i < 40; i++) Miner.tick(miner, world);
+		check.accept(state.phase == MinerState.IDLE && state.status == Miner.NO_PICKAXE && world.getBlockState(front).isOf(Blocks.STONE), "no breaking without a pickaxe");
+		state.items.set(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.IRON_PICKAXE));
+		Miner.press(miner, Miner.START);
+		check.accept(state.phase == MinerState.BREAK, "the breaker starts with a pickaxe");
+		Miner.press(miner, Miner.TASK + org.devines.cheloniculture.behavior.MinerTask.QUARRY.ordinal());
+		check.accept(state.task() == org.devines.cheloniculture.behavior.MinerTask.BREAKER, "the task cannot change while it runs");
+		for (int i = 0; i < 40 && !world.getBlockState(front).isAir(); i++) Miner.tick(miner, world);
+		java.util.function.IntSupplier inChest = () -> world.getBlockEntity(back) instanceof net.minecraft.block.entity.ChestBlockEntity chest ? chest.count(net.minecraft.item.Items.COBBLESTONE) : -1;
+		check.accept(world.getBlockState(front).isAir() && inChest.getAsInt() == 1, "a breaker mines the block in front into the chest behind it: " + inChest.getAsInt());
+		check.accept(miner.getBlockPos().equals(home) && Miner.heading(state) == net.minecraft.util.math.Direction.SOUTH, "and stays put, facing the same way");
+		int wear = state.items.get(0).getDamage();
+		for (int i = 0; i < 10; i++) Miner.tick(miner, world);
+		check.accept(state.phase == MinerState.BREAK && state.status == Miner.WATCHING, "then waits for the next block: " + state.status);
+		world.setBlockState(front, Blocks.COBBLESTONE.getDefaultState()); // as a generator or a piston would
+		for (int i = 0; i < 40 && !world.getBlockState(front).isAir(); i++) Miner.tick(miner, world);
+		check.accept(world.getBlockState(front).isAir() && inChest.getAsInt() == 2 && state.items.get(0).getDamage() == wear + 1,
+			"a block appearing later is broken too, wearing the pickaxe: " + inChest.getAsInt());
+		world.setBlockState(front, Blocks.BARREL.getDefaultState());
+		for (int i = 0; i < 40; i++) Miner.tick(miner, world);
+		check.accept(world.getBlockState(front).isOf(Blocks.BARREL) && state.status == Miner.BLOCKED, "a breaker leaves containers alone");
+		((net.minecraft.inventory.Inventory) world.getBlockEntity(back)).clear();
+		world.setBlockState(back, Blocks.AIR.getDefaultState());
+		world.setBlockState(front, Blocks.STONE.getDefaultState());
+		for (int i = 0; i < 40 && !world.getBlockState(front).isAir(); i++) Miner.tick(miner, world);
+		check.accept(state.items.stream().anyMatch(i -> i.isOf(net.minecraft.item.Items.COBBLESTONE)), "with no chest behind, drops go to its own slots");
+		world.setBlockState(back, Blocks.CHEST.getDefaultState());
+		for (int i = 0; i < 5; i++) Miner.tick(miner, world);
+		check.accept(state.emptied() && inChest.getAsInt() == 1, "a chest put behind it later takes what it collected");
+		Miner.press(miner, Miner.START);
+		world.setBlockState(front, Blocks.STONE.getDefaultState());
+		for (int i = 0; i < 40; i++) Miner.tick(miner, world);
+		check.accept(state.phase == MinerState.IDLE && world.getBlockState(front).isOf(Blocks.STONE), "a stopped breaker breaks nothing");
+		((net.minecraft.inventory.Inventory) world.getBlockEntity(back)).clear();
 		miner.calculateDimensions(); // a ticking turtle picks up its new scale by itself
 		check.accept(Math.abs(miner.getWidth() - 1) < 0.01, "a mining turtle is one block wide: " + miner.getWidth());
 		miner.discard();

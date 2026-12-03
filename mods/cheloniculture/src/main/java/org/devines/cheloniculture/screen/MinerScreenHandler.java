@@ -23,12 +23,12 @@ public class MinerScreenHandler extends ScreenHandler {
 	public static final int TOOL_Y = 84, CARGO_Y = 104, CHEST_ROWS_Y = 122, PLAYER_Y = 188;
 
 	@Nullable private final TurtleEntity turtle;
-	/** width, length, depth, running, status, heading */
+	/** width, length, depth, running, status, heading, task */
 	private final PropertyDelegate numbers;
 
 	/** Client side: contents and numbers arrive by sync. */
 	public MinerScreenHandler(int syncId, PlayerInventory player) {
-		this(syncId, player, null, new SimpleInventory(MinerState.SLOTS), new ArrayPropertyDelegate(6));
+		this(syncId, player, null, new SimpleInventory(MinerState.SLOTS), new ArrayPropertyDelegate(7));
 	}
 
 	public MinerScreenHandler(int syncId, PlayerInventory player, TurtleEntity turtle) {
@@ -80,10 +80,10 @@ public class MinerScreenHandler extends ScreenHandler {
 	private static PropertyDelegate numbers(MinerState s) {
 		return new PropertyDelegate() {
 			@Override public int get(int i) {
-				return switch (i) { case 0 -> s.width; case 1 -> s.length; case 2 -> s.depth; case 3 -> s.phase != MinerState.IDLE ? 1 : 0; case 4 -> s.status; default -> s.heading; };
+				return switch (i) { case 0 -> s.width; case 1 -> s.length; case 2 -> s.depth; case 3 -> s.phase != MinerState.IDLE ? 1 : 0; case 4 -> s.status; case 5 -> s.heading; default -> s.task; };
 			}
 			@Override public void set(int i, int value) {}
-			@Override public int size() { return 6; }
+			@Override public int size() { return 7; }
 		};
 	}
 

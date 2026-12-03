@@ -1,0 +1,64 @@
+{
+  "updated": "2026-12-03T19:04:05.199092Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 6
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_miner-tasks": {
+      "title": "Mining turtle tasks",
+      "items": {
+        "tabs": {
+          "text": "The miner screen has task tabs down its left edge (Quarry, Block breaker); hovering shows what each does, clicking switches, and the right side changes to match",
+          "state": "pass",
+          "auto": false,
+          "note": "give the mining turtle mini wings to help it float in place when there is not a block below it",
+          "time": "2026-12-03T18:57:22.328147Z"
+        },
+        "locked": {
+          "text": "While a task is running, the other tab won\u0027t switch (tooltip says to stop first)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:57:31.276939Z"
+        },
+        "quarry": {
+          "text": "Quarry still works as before: W/L/D, Quarry/Stop, unloads into a chest touching its start block",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:57:41.880839Z"
+        },
+        "breaker": {
+          "text": "Block breaker: press Start, put a block in front of it; it breaks it at pickaxe speed and stays put, status Watching/Breaking",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:58:47.192064Z"
+        },
+        "chest": {
+          "text": "With a chest right behind it, drops go straight in; without one they go to its own slots, and a chest placed behind later takes them",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:59:02.622603Z"
+        },
+        "generator": {
+          "text": "With a cobblestone generator (or a piston pushing blocks) in front, it keeps up and doesn\u0027t miss blocks",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:03:50.380124Z"
+        },
+        "saved": {
+          "text": "The chosen task (and a running breaker) survives leaving and rejoining the world",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:04:03.528971Z"
+        }
+      }
+    }
+  }
+}

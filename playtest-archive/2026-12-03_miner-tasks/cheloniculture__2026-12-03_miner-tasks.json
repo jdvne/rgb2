@@ -1,0 +1,48 @@
+{
+  "title": "Mining turtle tasks",
+  "items": [
+    {
+      "id": "tabs",
+      "text": "The miner screen has task tabs down its left edge (Quarry, Block breaker); hovering shows what each does, clicking switches, and the right side changes to match",
+      "run": [
+        "cheloniculture showcase mining ready"
+      ],
+      "hint": "Right-click the turtle with an empty hand"
+    },
+    {
+      "id": "locked",
+      "text": "While a task is running, the other tab won't switch (tooltip says to stop first)"
+    },
+    {
+      "id": "quarry",
+      "text": "Quarry still works as before: W/L/D, Quarry/Stop, unloads into a chest touching its start block"
+    },
+    {
+      "id": "breaker",
+      "text": "Block breaker: press Start, put a block in front of it; it breaks it at pickaxe speed and stays put, status Watching/Breaking",
+      "run": [
+        "give @s stone 16"
+      ]
+    },
+    {
+      "id": "chest",
+      "text": "With a chest right behind it, drops go straight in; without one they go to its own slots, and a chest placed behind later takes them",
+      "run": [
+        "give @s chest 2"
+      ]
+    },
+    {
+      "id": "generator",
+      "text": "With a cobblestone generator (or a piston pushing blocks) in front, it keeps up and doesn't miss blocks",
+      "run": [
+        "give @s lava_bucket",
+        "give @s water_bucket",
+        "give @s piston 2"
+      ]
+    },
+    {
+      "id": "saved",
+      "text": "The chosen task (and a running breaker) survives leaving and rejoining the world"
+    }
+  ]
+}
