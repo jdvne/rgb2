@@ -168,7 +168,9 @@ public class ChelonicultureTutorials implements ModInitializer {
 				}
 				for (int i = 0; i < 6000; i++) ChelonicultureCommand.tickMachines(s.world(), machines); // five minutes
 			})
-			.expect("the incubator's clutch hatched and moved on", s -> s.blockEntity(2, 0, 6, IncubatorBlockEntity.class).clutchCount() == 0)
+			// the tank pairs may lay new clutches meanwhile, so look for the wooden one the scene started with
+			.expect("the incubator's first clutch hatched and moved on", s -> s.blockEntity(2, 0, 6, IncubatorBlockEntity.class).clutches().stream()
+				.noneMatch(c -> c.mother().type().equals(TurtleTypes.WOODEN.id())))
 			.text("chain_how")
 			.register();
 

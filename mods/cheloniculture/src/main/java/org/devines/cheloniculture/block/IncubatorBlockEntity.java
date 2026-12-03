@@ -144,6 +144,9 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 
 	public int clutchCount() { return clutches.size(); }
 
+	/** The clutches waiting to hatch, oldest first (read-only). */
+	public List<IncubatorClutch> clutches() { return java.util.Collections.unmodifiableList(clutches); }
+
 	public int eggCount() { return clutches.stream().mapToInt(IncubatorClutch::eggs).sum(); }
 
 	public boolean isHeated() { return burnTime > 0; }
