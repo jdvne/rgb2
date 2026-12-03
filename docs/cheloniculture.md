@@ -20,6 +20,8 @@ Every turtle (vanilla `TurtleEntity`, no custom entity) carries a **genome**, st
 
 1. Vanilla `MateGoal.breed()` → we stash both parents' genomes on the mother (`PENDING_PARENTS`).
 2. Mother lays an egg (`LayEggGoal`) → we record a **clutch** (position + parents) in a persistent world attachment and set clutch size from the mother's `fertility` value.
+   - **Where:** turtles that are ours (bred, or any non-green type) lay near where they are: they skip vanilla's walk home and its "within 9 blocks of home" rule (`GoHomeGoalMixin`, `LayEggGoalMixin`). Plain wild green turtles stay vanilla.
+   - **Surface:** sand, red sand or suspicious sand (the `#minecraft:sand` tag) with air above, as in vanilla. The turtle looks about 16 blocks out and only about one block up or down. With no such spot it keeps the egg until there is one; holding seagrass leads it to sand. Eggs only hatch on the same blocks.
 3. Egg hatches → vanilla spawns baby turtles at the egg position with `homePos` = egg position. On entity load we match the clutch and **roll each hatchling independently** via `Genetics.breed(a, b)`.
 4. Rolling: type (cross recipes + mutations, scaled by a `mutationMultiplier` that machines will set), values (parent mean + noise + rare big mutation, clamped to the type's limits), gene slots (below).
 
