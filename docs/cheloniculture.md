@@ -216,6 +216,11 @@ Not in the diagram; to be decided by the group.
 - 💭 Better scanner UI (model preview, gene history, tooltips) and a pack-wide synergy API through `packcore`.
 - 💭 Datapack-driven types (move `TurtleTypes` to JSON) once the shape settles.
 
+## Tutorials ✅
+
+Eight Try It Out tutorials (genetics, breeding, incubator, tank, automated farm, fighters, mining, climate) live in
+`synergies/syn_cheloniculture_tryitout`; see [tryitout.md](tryitout.md).
+
 ## Testing
 
 `./dev smoke` boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `genes <ids…>` (sets the nearest turtle's slots), `info`, `simulate <a> <b> <n>`, `selftest`.

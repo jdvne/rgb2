@@ -1,0 +1,71 @@
+{
+  "updated": "2026-12-03T18:37:25.589413Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 6
+  },
+  "lists": {
+    "tryitout:2026-12-03_tryitout-tutorials": {
+      "title": "Try It Out: checkmarks, farm, miner, text",
+      "items": {
+        "j_ticks": {
+          "text": "Pressing J ticks the step you move past",
+          "state": "fail",
+          "auto": false,
+          "note": "J works, but I want these controls and the labels on them to make more sense. maybe also give a new line between step and controls",
+          "time": "2026-12-03T18:33:54.290850Z"
+        },
+        "check": {
+          "text": "In the H menu, click a step\u0027s box to tick it and again to untick it; the list shows a tick (or a dash for partly done)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T18:32:45.205885Z"
+        },
+        "check_all": {
+          "text": "Clicking a tutorial\u0027s box in the list ticks or clears all its steps; marks are still there after relaunching",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:32:49.129661Z"
+        },
+        "farm": {
+          "text": "Automated farm: everything stands on the ground; the nursery\u0027s large tube splits, short way to the tank, long way to the tide gate",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:33:28.734496Z"
+        },
+        "farm_skip": {
+          "text": "Automated farm \u003e Skip five minutes: eggs and babies have visibly moved on when you reopen the machines",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:34:05.892442Z"
+        },
+        "unsafe": {
+          "text": "In survival, jumping off something and pressing Build it mid-fall is refused",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:35:13.386018Z"
+        },
+        "miner": {
+          "text": "Mining turtle \u003e Start digging: it quarries the stone under it and empties into the chest beside it",
+          "state": "fail",
+          "auto": false,
+          "note": "make this finish quicker by hitting bedrock earlier and add an obstacle like a chest for it to go around. actually it seems to have overwritten the bedrock of the superflat world. just keep it where it is. also add water and lava on sides for it to show how it handles. might be the turtle itself that needs a fix but it should be a chest behind it that it fills, not beside",
+          "time": "2026-12-03T18:37:15.838524Z"
+        },
+        "text": {
+          "text": "Every tutorial now reads as short numbered steps with the key info first; note any that still confuse",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:37:23.144461Z"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T18:37:25.589413Z on Minecraft 1.21.4
+
+Try It Out: checkmarks, farm, miner, text: 6 pass, 2 FAIL, 0 skip, 0 pending (8 recorded)
+
+TOTAL: 6 pass, 2 fail, 0 skip
+
+FAILED:
+  [Try It Out: checkmarks, farm, miner, text] Pressing J ticks the step you move past
+      note: J works, but I want these controls and the labels on them to make more sense. maybe also give a new line between step and controls
+  [Try It Out: checkmarks, farm, miner, text] Mining turtle > Start digging: it quarries the stone under it and empties into the chest beside it
+      note: make this finish quicker by hitting bedrock earlier and add an obstacle like a chest for it to go around. actually it seems to have overwritten the bedrock of the superflat world. just keep it where it is. also add water and lava on sides for it to show how it handles. might be the turtle itself that needs a fix but it should be a chest behind it that it fills, not beside
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

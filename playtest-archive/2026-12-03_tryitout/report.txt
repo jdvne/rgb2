@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T18:03:00.387074Z on Minecraft 1.21.4
+
+Try It Out: 7 pass, 0 FAIL, 3 skip, 0 pending (10 recorded)
+
+TOTAL: 7 pass, 0 fail, 3 skip
+
+NOTES:
+  [Try It Out] (pass) In survival, H only shows 'creative mode only' and no menu opens
+      note: now that I see it spawns a new world or dimension for trying things out, I actually think this should just require "op" or the right perms. A basic survival world would not have cheats enabled so no tutorials. actually, if this isn't exploitable, maybe op permissions aren't needed at all
+  [Try It Out] (pass) The top-right guide shows the step, its text and the next step, and doesn't clash with this checklist
+      note: I don't know how to get to the next step
+  [Try It Out] (skip) Do it buttons are grayed until that tutorial's scene is built; 'Add two turtles with slot genes' then works
+      note: I don't know how to get to the next step
+  [Try It Out] (pass) Leave sandbox puts you back where you were with your own inventory
+      note: seems to work right
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

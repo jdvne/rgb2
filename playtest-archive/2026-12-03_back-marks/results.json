@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-03T17:31:02.691467Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 4
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_back-marks": {
+      "title": "Back marks, trunk, window",
+      "items": {
+        "window": {
+          "text": "Window: the playtest game opens maximized, not fullscreen",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:29:41.504926Z"
+        },
+        "marks": {
+          "text": "Bare Mount and Pegasus backs show a saddle mark and a chest mark that match where the real ones sit",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:30:01.844096Z"
+        },
+        "mine_mark": {
+          "text": "A bare mining turtle shows the chest mark",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:30:25.037543Z"
+        },
+        "loaded": {
+          "text": "Original saddle texture is back; the trunk sits deep enough on Mount and Pegasus, standing and ridden",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:30:44.045679Z"
+        },
+        "mine_trunk": {
+          "text": "The trunk sits deep enough on a mining turtle",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:31:00.292800Z"
+        }
+      }
+    }
+  }
+}

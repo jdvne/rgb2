@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "tryitout",
+	"version": "${version}",
+	"name": "Try It Out",
+	"description": "Creative-only interactive tutorials: other mods register explainers and scenes that are built for you in a sandbox dimension.",
+	"authors": ["Josh"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["org.devines.tryitout.TryItOut"],
+		"client": ["org.devines.tryitout.client.TryItOutClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*"
+	}
+}

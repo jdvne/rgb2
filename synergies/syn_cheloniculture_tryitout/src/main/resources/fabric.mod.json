@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_cheloniculture_tryitout",
+	"version": "${version}",
+	"name": "Cheloniculture x Try It Out",
+	"description": "Cheloniculture's interactive tutorials: genetics, breeding, the incubator, tanks, the automated chain, fighters, miners and climate machines.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.syn_cheloniculture_tryitout.ChelonicultureTutorials"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"cheloniculture": "*",
+		"tryitout": "*"
+	}
+}

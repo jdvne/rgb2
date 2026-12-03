@@ -1,0 +1,31 @@
+{
+  "title": "Try It Out: guide keys, quarry",
+  "items": [
+    {
+      "id": "guide",
+      "text": "The guide has a gap and a line under the step text, then two key caps (J and H) whose labels say exactly what each does right now"
+    },
+    {
+      "id": "guide_kinds",
+      "text": "The J label changes with the next step: 'Next step', 'builds a new scene' or 'does it for you'; on the last step it says 'Mark this tutorial done'",
+      "auto": {
+        "signal": "tryitout:next"
+      }
+    },
+    {
+      "id": "quarry_build",
+      "text": "Mining turtle > Build: three layers of stone over intact bedrock, a chest behind the turtle, water and lava pockets at the sides"
+    },
+    {
+      "id": "quarry_run",
+      "text": "Start digging: it goes around the buried chest, through water and lava, stops at bedrock, and fills the chest behind it",
+      "auto": {
+        "signal": "tryitout:action"
+      }
+    },
+    {
+      "id": "quarry_speed",
+      "text": "The quarry finishes in a reasonable time"
+    }
+  ]
+}

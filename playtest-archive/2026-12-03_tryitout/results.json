@@ -1,0 +1,125 @@
+{
+  "updated": "2026-12-03T18:03:00.387074Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_back-marks": {
+      "title": "Back marks, trunk, window",
+      "items": {
+        "window": {
+          "text": "Window: the playtest game opens maximized, not fullscreen",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:29:41.504926Z"
+        },
+        "marks": {
+          "text": "Bare Mount and Pegasus backs show a saddle mark and a chest mark that match where the real ones sit",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:30:01.844096Z"
+        },
+        "mine_mark": {
+          "text": "A bare mining turtle shows the chest mark",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:30:25.037543Z"
+        },
+        "loaded": {
+          "text": "Original saddle texture is back; the trunk sits deep enough on Mount and Pegasus, standing and ridden",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:30:44.045679Z"
+        },
+        "mine_trunk": {
+          "text": "The trunk sits deep enough on a mining turtle",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T17:31:00.292800Z"
+        }
+      }
+    },
+    "tryitout:2026-12-03_tryitout": {
+      "title": "Try It Out",
+      "items": {
+        "open": {
+          "text": "Press H in creative: the Try It Out menu opens with a Cheloniculture group of 8 tutorials",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T17:56:33.267617Z"
+        },
+        "survival": {
+          "text": "In survival, H only shows \u0027creative mode only\u0027 and no menu opens",
+          "state": "pass",
+          "auto": false,
+          "note": "now that I see it spawns a new world or dimension for trying things out, I actually think this should just require \"op\" or the right perms. A basic survival world would not have cheats enabled so no tutorials. actually, if this isn\u0027t exploitable, maybe op permissions aren\u0027t needed at all",
+          "time": "2026-12-03T18:02:57.952756Z"
+        },
+        "build": {
+          "text": "Turtle genetics \u003e Build it: you land on a fenced pen in the flat sandbox, your inventory swapped for scanner/pliers/name tags",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T17:57:11.191380Z"
+        },
+        "guide": {
+          "text": "The top-right guide shows the step, its text and the next step, and doesn\u0027t clash with this checklist",
+          "state": "pass",
+          "auto": false,
+          "note": "I don\u0027t know how to get to the next step",
+          "time": "2026-12-03T18:00:15.734502Z"
+        },
+        "action": {
+          "text": "Do it buttons are grayed until that tutorial\u0027s scene is built; \u0027Add two turtles with slot genes\u0027 then works",
+          "state": "skip",
+          "auto": false,
+          "note": "I don\u0027t know how to get to the next step",
+          "time": "2026-12-03T18:00:43.019254Z"
+        },
+        "rebuild": {
+          "text": "Building another tutorial while in the sandbox wipes the old scene (no leftover turtles, items or blocks)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:00:59.015189Z"
+        },
+        "fast": {
+          "text": "Incubator \u003e Hatch now and Automated farm \u003e Skip five minutes visibly move things along",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:01:23.213172Z"
+        },
+        "all": {
+          "text": "Try every remaining tutorial (tank, fighters, mining, climate); note anything broken",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:01:33.718752Z"
+        },
+        "text": {
+          "text": "The explanations make sense to someone new to the pack; note anything confusing or wrong",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:01:58.615416Z"
+        },
+        "leave": {
+          "text": "Leave sandbox puts you back where you were with your own inventory",
+          "state": "pass",
+          "auto": false,
+          "note": "seems to work right",
+          "time": "2026-12-03T18:02:30.039094Z"
+        }
+      }
+    }
+  }
+}

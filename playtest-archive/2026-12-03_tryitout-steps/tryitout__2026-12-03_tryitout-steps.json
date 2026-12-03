@@ -1,0 +1,16 @@
+{ "title": "Try It Out: next step, open to all", "items": [
+  { "id": "next", "text": "Build Turtle genetics, then press J: the guide moves to 'Gene values' (a text step) and its footer says what J does next",
+    "auto": { "signal": "tryitout:next" } },
+  { "id": "next_do", "text": "Press J again: it runs 'Add two turtles with slot genes' (two red turtles appear), no menu needed",
+    "auto": { "signal": "tryitout:action" } },
+  { "id": "last", "text": "Pressing J on the last step says it was the last one" },
+  { "id": "action", "text": "In the H menu, Do it buttons are grayed until that tutorial's scene is built" },
+  { "id": "survival", "text": "From survival: H opens the menu, Build it puts you in creative in the sandbox, Leave brings back survival, inventory, XP and health",
+    "hint": "' switches you to survival and gives you 10 levels and a stack of apples to check they come back",
+    "run": [ "gamemode survival", "xp add @s 10 levels", "give @s apple 64" ] },
+  { "id": "smuggle", "text": "In the sandbox put creative items in an ender chest, then leave: your real ender chest is unchanged",
+    "hint": "Grab an ender chest from the creative inventory" },
+  { "id": "unsafe", "text": "In survival, jumping off something and pressing Build it mid-fall is refused" },
+  { "id": "all", "text": "Try every remaining tutorial (tank, fighters, mining, climate) using J; note anything broken" },
+  { "id": "text", "text": "The explanations make sense to someone new to the pack; note anything confusing or wrong" }
+] }

@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T18:26:05.408214Z on Minecraft 1.21.4
+
+Try It Out: next step, open to all: 7 pass, 2 FAIL, 0 skip, 0 pending (9 recorded)
+
+TOTAL: 7 pass, 2 fail, 0 skip
+
+FAILED:
+  [Try It Out: next step, open to all] Try every remaining tutorial (tank, fighters, mining, climate) using J; note anything broken
+      note: allow tutorials and steps to be checked off as "complete" and unchecked as wanted. TODO: I want to remove tank controllers. they should not be necessary
+  [Try It Out: next step, open to all] The explanations make sense to someone new to the pack; note anything confusing or wrong
+      note: automated turtle farm is sunk into the ground; move the location of the tide gate. I don't like the tube going next to the tank, so make it branch to the tank with a shorter path and longer path to gate. In explanations, more simple steps are best. substeps can be numbered within a step. fewer long-winded steps, and raise relevant info earlier in text. mining turtle is not set up right to access chest or mine stone. the steps should read like a clear tutorial
+
+NOTES:
+  [Try It Out: next step, open to all] (pass) From survival: H opens the menu, Build it puts you in creative in the sandbox, Leave brings back survival, inventory, XP and health
+      note: tryitout.msg.creative is showing on the bottom and nothing happens from hitting "h"
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

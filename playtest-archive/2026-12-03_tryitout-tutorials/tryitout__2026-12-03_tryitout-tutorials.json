@@ -1,0 +1,13 @@
+{ "title": "Try It Out: checkmarks, farm, miner, text", "items": [
+  { "id": "check", "text": "In the H menu, click a step's box to tick it and again to untick it; the list shows a tick (or a dash for partly done)",
+    "auto": { "signal": "tryitout:check" } },
+  { "id": "check_all", "text": "Clicking a tutorial's box in the list ticks or clears all its steps; marks are still there after relaunching" },
+  { "id": "j_ticks", "text": "Pressing J ticks the step you move past" },
+  { "id": "farm", "text": "Automated farm: everything stands on the ground; the nursery's large tube splits, short way to the tank, long way to the tide gate" },
+  { "id": "farm_skip", "text": "Automated farm > Skip five minutes: eggs and babies have visibly moved on when you reopen the machines" },
+  { "id": "miner", "text": "Mining turtle > Start digging: it quarries the stone under it and empties into the chest beside it",
+    "hint": "Or open its screen and press Quarry yourself" },
+  { "id": "text", "text": "Every tutorial now reads as short numbered steps with the key info first; note any that still confuse" },
+  { "id": "unsafe", "text": "In survival, jumping off something and pressing Build it mid-fall is refused",
+    "run": [ "gamemode survival" ] }
+] }

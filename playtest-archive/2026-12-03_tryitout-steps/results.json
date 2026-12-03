@@ -1,0 +1,78 @@
+{
+  "updated": "2026-12-03T18:26:05.408214Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 8
+  },
+  "lists": {
+    "tryitout:2026-12-03_tryitout-steps": {
+      "title": "Try It Out: next step, open to all",
+      "items": {
+        "next": {
+          "text": "Build Turtle genetics, then press J: the guide moves to \u0027Gene values\u0027 (a text step) and its footer says what J does next",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T18:07:08.325161Z"
+        },
+        "next_do": {
+          "text": "Press J again: it runs \u0027Add two turtles with slot genes\u0027 (two red turtles appear), no menu needed",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T18:07:23.738721Z"
+        },
+        "last": {
+          "text": "Pressing J on the last step says it was the last one",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:07:44.675911Z"
+        },
+        "action": {
+          "text": "In the H menu, Do it buttons are grayed until that tutorial\u0027s scene is built",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:08:23.380231Z"
+        },
+        "survival": {
+          "text": "From survival: H opens the menu, Build it puts you in creative in the sandbox, Leave brings back survival, inventory, XP and health",
+          "state": "pass",
+          "auto": false,
+          "note": "tryitout.msg.creative is showing on the bottom and nothing happens from hitting \"h\"",
+          "time": "2026-12-03T18:14:43.285993Z"
+        },
+        "smuggle": {
+          "text": "In the sandbox put creative items in an ender chest, then leave: your real ender chest is unchanged",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:09:54.427369Z"
+        },
+        "unsafe": {
+          "text": "In survival, jumping off something and pressing Build it mid-fall is refused",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:15:50.490557Z"
+        },
+        "all": {
+          "text": "Try every remaining tutorial (tank, fighters, mining, climate) using J; note anything broken",
+          "state": "fail",
+          "auto": false,
+          "note": "allow tutorials and steps to be checked off as \"complete\" and unchecked as wanted. TODO: I want to remove tank controllers. they should not be necessary",
+          "time": "2026-12-03T18:20:15.274868Z"
+        },
+        "text": {
+          "text": "The explanations make sense to someone new to the pack; note anything confusing or wrong",
+          "state": "fail",
+          "auto": false,
+          "note": "automated turtle farm is sunk into the ground; move the location of the tide gate. I don\u0027t like the tube going next to the tank, so make it branch to the tank with a shorter path and longer path to gate. In explanations, more simple steps are best. substeps can be numbered within a step. fewer long-winded steps, and raise relevant info earlier in text. mining turtle is not set up right to access chest or mine stone. the steps should read like a clear tutorial",
+          "time": "2026-12-03T18:26:02.326372Z"
+        }
+      }
+    }
+  }
+}

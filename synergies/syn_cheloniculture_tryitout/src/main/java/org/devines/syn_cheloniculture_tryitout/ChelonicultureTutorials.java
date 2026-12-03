@@ -1,0 +1,384 @@
+package org.devines.syn_cheloniculture_tryitout;
+
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FenceGateBlock;
+import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import org.devines.cheloniculture.Cheloniculture;
+import org.devines.cheloniculture.ModBlocks;
+import org.devines.cheloniculture.ModComponents;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.ModPotions;
+import org.devines.cheloniculture.Saddles;
+import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.automation.Cargo;
+import org.devines.cheloniculture.automation.MachineBlockEntity;
+import org.devines.cheloniculture.automation.ModAutomation;
+import org.devines.cheloniculture.automation.NurseryBlockEntity;
+import org.devines.cheloniculture.automation.StoredTurtle;
+import org.devines.cheloniculture.automation.TankBlockEntity;
+import org.devines.cheloniculture.automation.TubeBlockEntity;
+import org.devines.cheloniculture.automation.TideGateBlockEntity;
+import org.devines.cheloniculture.behavior.Loyalty;
+import org.devines.cheloniculture.behavior.Miner;
+import org.devines.cheloniculture.behavior.MinerState;
+import org.devines.cheloniculture.block.IncubatorBlockEntity;
+import org.devines.cheloniculture.climate.Climate;
+import org.devines.cheloniculture.command.ChelonicultureCommand;
+import org.devines.cheloniculture.genetics.Genetics;
+import org.devines.cheloniculture.genetics.Genome;
+import org.devines.cheloniculture.genetics.Trait;
+import org.devines.cheloniculture.genetics.TurtleType;
+import org.devines.cheloniculture.genetics.TurtleTypes;
+import org.devines.packcore.PackCore;
+import org.devines.tryitout.Scene;
+import org.devines.tryitout.Tutorial;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Cheloniculture's tutorials for the Try It Out menu. Text is in this module's lang file under
+ * {@code tutorial.cheloniculture.<name>}. Each scene starts from flat grass with the player at (0, 0, -8) looking south
+ * (+z); +x is on their left.
+ */
+public class ChelonicultureTutorials implements ModInitializer {
+	public static final String MOD_ID = "syn_cheloniculture_tryitout";
+
+	private static Identifier id(String path) { return Identifier.of(Cheloniculture.MOD_ID, path); }
+
+	@Override
+	public void onInitialize() {
+		if (!PackCore.isEnabled(MOD_ID)) return;
+
+		Tutorial.builder(id("genetics")).mods(Cheloniculture.MOD_ID).order(10).icon(() -> ModItems.GENOME_SCANNER)
+			.scene("meet", s -> {
+				pen(s);
+				TurtleType[] types = {TurtleTypes.GREEN, TurtleTypes.RED, TurtleTypes.YELLOW, TurtleTypes.BLUE, TurtleTypes.SOFT, TurtleTypes.IRON};
+				for (int i = 0; i < types.length; i++) turtle(s, types[i], -3.5 + i * 1.4, 2, false, false);
+				s.give(new ItemStack(ModItems.GENOME_SCANNER), new ItemStack(ModItems.TAGGING_PLIERS), new ItemStack(Items.NAME_TAG, 16));
+			})
+			.expect("six turtles in the pen", s -> s.entities(TurtleEntity.class).size() == 6)
+			.expect("the player has a scanner", s -> s.player().getInventory().contains(new ItemStack(ModItems.GENOME_SCANNER)))
+			.action("genes", s -> {
+				TurtleEntity good = turtle(s, TurtleTypes.RED, -2, 0, false, false), bad = turtle(s, TurtleTypes.RED, 2, 0, false, false);
+				TurtleHooks.setGenome(good, TurtleHooks.genomeOf(good).withTraits(List.of(Trait.FAST, Trait.HEALTHY, Trait.ARMORED)));
+				TurtleHooks.setGenome(bad, TurtleHooks.genomeOf(bad).withTraits(List.of(Trait.SLOW, Trait.SICKLY)));
+				s.say(net.minecraft.text.Text.translatable("tutorial.cheloniculture.genetics.genes.say"));
+			})
+			.expect("two more turtles", s -> s.entities(TurtleEntity.class).size() == 8)
+			.text("tags")
+			.register();
+
+		Tutorial.builder(id("breeding")).mods(Cheloniculture.MOD_ID).order(20).icon(() -> Items.TURTLE_EGG)
+			.scene("beach", s -> {
+				beach(s);
+				tagged(turtle(s, TurtleTypes.RED, -1, 2, false, true));
+				tagged(turtle(s, TurtleTypes.YELLOW, 1, 2, false, true));
+				s.give(new ItemStack(Items.SEAGRASS, 32), new ItemStack(ModItems.GENOME_SCANNER));
+			})
+			.expect("a pair in love", s -> s.entities(TurtleEntity.class).stream().filter(TurtleEntity::isInLove).count() == 2)
+			.action("more", s -> {
+				tagged(turtle(s, TurtleTypes.BLUE, -3, 3, false, true));
+				tagged(turtle(s, TurtleTypes.YELLOW, -4, 3, false, true));
+				tagged(turtle(s, TurtleTypes.RED, 3, 3, false, true));
+				tagged(turtle(s, TurtleTypes.BLUE, 4, 3, false, true));
+				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (!t.isBaby()) { t.setBreedingAge(0); t.setLoveTicks(600); }
+			})
+			.expect("every adult is in love", s -> s.entities(TurtleEntity.class).stream().allMatch(t -> t.isBaby() || t.isInLove()))
+			.text("odds")
+			.register();
+
+		Tutorial.builder(id("incubator")).mods(Cheloniculture.MOD_ID).order(30).icon(() -> ModBlocks.INCUBATOR_ITEM)
+			.scene("setup", s -> {
+				s.fill(-5, -1, 0, 5, -1, 7, Blocks.SAND);
+				s.set(0, 0, 4, ModBlocks.INCUBATOR);
+				IncubatorBlockEntity inc = s.blockEntity(0, 0, 4, IncubatorBlockEntity.class);
+				inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL, 16));
+				inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new ItemStack(Items.NAME_TAG, 4));
+				IncubatorBlockEntity.tryAbsorb(s.world(), s.pos(0, 0, 4), wild(s, TurtleTypes.RED), wild(s, TurtleTypes.YELLOW), 3);
+				turtle(s, TurtleTypes.RED, -2, 2, false, true);
+				turtle(s, TurtleTypes.YELLOW, 2, 2, false, true);
+				s.give(ModPotions.stack(ModPotions.GENE_CATALYST), ModPotions.stack(ModPotions.GENETIC_STABILIZER),
+					new ItemStack(Items.COAL, 16), new ItemStack(Items.NAME_TAG, 8), new ItemStack(ModItems.GENOME_SCANNER), new ItemStack(ModBlocks.INCUBATOR_ITEM));
+			})
+			.expect("the incubator holds a clutch", s -> s.blockEntity(0, 0, 4, IncubatorBlockEntity.class).clutchCount() == 1)
+			.action("hatch", s -> {
+				IncubatorBlockEntity inc = s.blockEntity(0, 0, 4, IncubatorBlockEntity.class);
+				if (inc == null) return;
+				BlockPos p = s.pos(0, 0, 4);
+				for (int i = 0; i < IncubatorBlockEntity.BASE_HATCH_TICKS * 2 && inc.clutchCount() > 0; i++)
+					IncubatorBlockEntity.tick(s.world(), p, s.world().getBlockState(p), inc);
+			})
+			.expect("the clutch hatched into tagged babies", s -> s.blockEntity(0, 0, 4, IncubatorBlockEntity.class).clutchCount() == 0
+				&& s.entities(TurtleEntity.class).stream().anyMatch(t -> t.isBaby() && TurtleHooks.isTagged(t)))
+			.text("modifiers")
+			.register();
+
+		Tutorial.builder(id("tank")).mods(Cheloniculture.MOD_ID).order(40).icon(() -> ModAutomation.TANK)
+			.scene("tank", s -> {
+				BlockPos controller = ChelonicultureCommand.buildTank(s.world(), s.pos(-2, 0, 2), 4, 4);
+				if (s.world().getBlockEntity(controller) instanceof TankBlockEntity tank) tank.validate();
+				s.view(-6, 0, -3, -2, 1, 3);
+				for (TurtleType t : List.of(TurtleTypes.LARGE, TurtleTypes.SMALL, TurtleTypes.RAINBOW, TurtleTypes.DIAMOND))
+					s.give(carrier(s, t, false));
+				s.give(new ItemStack(Items.SEAGRASS, 64), new ItemStack(ModItems.TURTLE_CARRIER, 4));
+			})
+			.expect("the tank formed", s -> s.blockEntity(-3, 1, 2, TankBlockEntity.class) != null)
+			.action("fill", s -> {
+				TankBlockEntity tank = s.blockEntity(-3, 1, 2, TankBlockEntity.class);
+				if (tank == null) return;
+				for (TurtleType t : List.of(TurtleTypes.RED, TurtleTypes.YELLOW, TurtleTypes.BLUE, TurtleTypes.PURPLE))
+					tank.receive(Cargo.of(StoredTurtle.of(wild(s, t).withBred(true), false)));
+				tank.match(0, 1);
+				tank.match(2, 3);
+				tank.setStack(0, new ItemStack(Items.SEAGRASS, 64));
+			})
+			.scene("build", s -> {
+				s.give(new ItemStack(ModAutomation.TANK_FRAME, 64), new ItemStack(ModAutomation.TANK_GLASS, 64), new ItemStack(ModAutomation.TANK_GLASS, 64),
+					new ItemStack(ModAutomation.TANK, 1), new ItemStack(Blocks.SAND, 64), new ItemStack(Items.WATER_BUCKET));
+			})
+			.register();
+
+		Tutorial.builder(id("automation")).mods(Cheloniculture.MOD_ID).order(50).icon(() -> ModAutomation.SMALL_TUBE)
+			.scene("chain", s -> {
+				farm(s);
+				s.view(2, 5, -9, 2, 0, 3);
+				s.give(new ItemStack(ModAutomation.SMALL_TUBE, 32), new ItemStack(ModAutomation.LARGE_TUBE, 32), new ItemStack(Items.SEAGRASS, 64),
+					new ItemStack(ModItems.GENOME_SCANNER));
+			})
+			.expect("the tank formed with its four turtles", s -> s.blockEntity(-6, 2, 3, TankBlockEntity.class) != null
+				&& s.blockEntity(-6, 2, 3, TankBlockEntity.class).shape() != null && s.blockEntity(-6, 2, 3, TankBlockEntity.class).turtles().size() == 4)
+			.expect("the incubator holds a clutch", s -> s.blockEntity(2, 0, 6, IncubatorBlockEntity.class) != null
+				&& s.blockEntity(2, 0, 6, IncubatorBlockEntity.class).clutchCount() == 1)
+			.expect("the nursery formed with four babies", s -> nursery(s, 5, 6) != null && nursery(s, 5, 6).formed())
+			.expect("the tide gate is in water", s -> s.blockEntity(9, 0, -2, TideGateBlockEntity.class) != null
+				&& s.blockEntity(9, 0, -2, TideGateBlockEntity.class).inWater())
+			.action("skip", s -> {
+				List<BlockPos> machines = new ArrayList<>();
+				for (BlockPos p : BlockPos.iterate(s.pos(-8, -1, -4), s.pos(12, 4, 10))) {
+					var be = s.world().getBlockEntity(p);
+					if (be instanceof TubeBlockEntity || be instanceof MachineBlockEntity || be instanceof IncubatorBlockEntity) machines.add(p.toImmutable());
+				}
+				for (int i = 0; i < 6000; i++) ChelonicultureCommand.tickMachines(s.world(), machines); // five minutes
+			})
+			.expect("the incubator's clutch hatched and moved on", s -> s.blockEntity(2, 0, 6, IncubatorBlockEntity.class).clutchCount() == 0)
+			.text("chain_how")
+			.register();
+
+		Tutorial.builder(id("fighters")).mods(Cheloniculture.MOD_ID).order(60).icon(() -> Items.SADDLE)
+			.scene("team", s -> {
+				s.fill(-8, -1, 0, 8, -1, 12, Blocks.SMOOTH_STONE);
+				for (TurtleType t : List.of(TurtleTypes.KNIGHT, TurtleTypes.RANGER, TurtleTypes.WARRIOR)) {
+					TurtleEntity f = turtle(s, t, t == TurtleTypes.KNIGHT ? -2 : t == TurtleTypes.RANGER ? 0 : 2, 2, false, false);
+					Loyalty.tame(f, s.player().getUuid());
+				}
+				TurtleEntity mount = turtle(s, TurtleTypes.MOUNT, -3, 6, false, false), pegasus = turtle(s, TurtleTypes.PEGASUS, 3, 6, false, false);
+				for (TurtleEntity m : List.of(mount, pegasus)) { Loyalty.tame(m, s.player().getUuid()); Saddles.set(m, true); }
+				turtle(s, TurtleTypes.BARBARIAN, 0, 9, false, false);
+				turtle(s, TurtleTypes.MOUNT, 5, 10, false, false);
+				s.give(new ItemStack(Items.KELP, 32), new ItemStack(Items.SADDLE, 2), new ItemStack(Items.CHEST, 2), new ItemStack(Items.SHEARS));
+			})
+			.expect("three tamed fighters and two saddled mounts", s -> s.entities(TurtleEntity.class).stream().filter(t -> Loyalty.owner(t) != null).count() == 5
+				&& s.entities(TurtleEntity.class).stream().filter(Saddles::isSaddled).count() == 2)
+			.text("tame")
+			.action("duel", s -> {
+				turtle(s, TurtleTypes.KNIGHT, -3, 11, false, false);
+				turtle(s, TurtleTypes.DIRT, 3, 11, false, false);
+				s.give(new ItemStack(ModItems.GOADING_ROD));
+			})
+			.register();
+
+		Tutorial.builder(id("mining")).mods(Cheloniculture.MOD_ID).order(70).icon(() -> Items.DIAMOND_PICKAXE)
+			.scene("quarry", s -> {
+				// Three layers of stone on the plot's bedrock (y -4). The miner stands on the north-east corner facing south, so
+				// its 5x5 box (forward = south, right = west, then down) covers the stone and ends at bedrock. In its way: a
+				// chest it must dig around, a water pocket on its right side and a lava pocket on its left. It unloads into the
+				// chest behind it, which touches its start block.
+				s.fill(-6, -3, 0, 2, -1, 8, Blocks.STONE);
+				var r = s.random();
+				for (int i = 0; i < 14; i++) {
+					var ore = i < 6 ? Blocks.COAL_ORE : i < 10 ? Blocks.IRON_ORE : i < 12 ? Blocks.REDSTONE_ORE : Blocks.DIAMOND_ORE;
+					s.set(-4 + r.nextInt(5), -3 + r.nextInt(3), 2 + r.nextInt(5), ore);
+				}
+				s.set(-2, -2, 4, Blocks.CHEST);
+				s.set(-4, -1, 4, Blocks.WATER);
+				s.set(0, -3, 6, Blocks.LAVA);
+				TurtleEntity miner = turtle(s, TurtleTypes.MINING, 0, 2, false, false);
+				MinerState state = Miner.state(miner);
+				state.items.set(0, new ItemStack(Items.DIAMOND_PICKAXE));
+				state.items.set(MinerState.CHEST_SLOT, new ItemStack(Items.CHEST));
+				state.heading = Direction.SOUTH.getHorizontalQuarterTurns();
+				state.width = 5;
+				state.length = 5;
+				state.depth = 4; // its own (empty) layer, then the three of stone
+				miner.setYaw(Direction.SOUTH.getPositiveHorizontalDegrees());
+				miner.setPersistent();
+				s.set(0, 0, 1, Blocks.CHEST);
+				s.view(5, 2, -3, -2, -1, 4);
+				s.give(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.CHEST, 2));
+			})
+			.expect("the miner has its pickaxe and chest", s -> s.entities(TurtleEntity.class).stream().anyMatch(t -> Miner.isMiner(t) && Miner.equipped(t)))
+			.expect("the plot keeps its bedrock under the stone", s -> s.get(-2, -4, 4).isOf(Blocks.BEDROCK))
+			.action("start", s -> {
+				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (Miner.isMiner(t)) Miner.press(t, Miner.QUARRY);
+			})
+			.expect("it quarries around the chest, stops at bedrock and unloads into the chest behind it", s -> {
+				TurtleEntity t = s.entities(TurtleEntity.class).stream().filter(Miner::isMiner).findFirst().orElse(null);
+				if (t == null) return false;
+				MinerState st = Miner.state(t);
+				for (int i = 0; i < 60000 && st.phase != MinerState.IDLE; i++) Miner.work(t, s.world(), st, 1);
+				var chest = s.blockEntity(0, 0, 1, net.minecraft.block.entity.ChestBlockEntity.class);
+				int cobble = 0;
+				for (int i = 0; chest != null && i < chest.size(); i++) if (chest.getStack(i).isOf(Items.COBBLESTONE)) cobble += chest.getStack(i).getCount();
+				return (st.status == Miner.DONE || st.status == Miner.SKIPPED) && cobble > 30 && s.get(-3, -3, 3).isAir()
+					&& s.get(-2, -2, 4).isOf(Blocks.CHEST) && s.get(-2, -4, 4).isOf(Blocks.BEDROCK) && t.getBlockPos().equals(s.pos(0, 0, 2));
+			})
+			.text("controls")
+			.register();
+
+		Tutorial.builder(id("climate")).mods(Cheloniculture.MOD_ID).order(80).icon(() -> ModItems.BIOME_SAMPLE)
+			.scene("machines", s -> {
+				s.fill(-6, -1, 1, 6, -1, 7, Blocks.SMOOTH_STONE);
+				s.set(3, 0, 4, ModBlocks.INCUBATOR);
+				ChelonicultureCommand.buildNursery(s.world(), s.pos(-3, 0, 3));
+				s.give(new ItemStack(ModItems.INCUBATOR_CLIMATE_KIT), new ItemStack(ModItems.NURSERY_CLIMATE_KIT), new ItemStack(ModItems.BIOME_SAMPLE));
+				for (String biome : List.of("desert", "snowy_plains", "nether_wastes", "the_end", "badlands")) s.give(sample(biome));
+				s.give(new ItemStack(Items.CYAN_DYE, 4), new ItemStack(Items.MAGENTA_DYE, 4), new ItemStack(Items.LIME_DYE, 4), new ItemStack(Items.ORANGE_DYE, 4));
+			})
+			.expect("incubator and formed nursery", s -> s.blockEntity(3, 0, 4, IncubatorBlockEntity.class) != null && nursery(s) != null)
+			.text("record")
+			.action("dress", s -> {
+				BlockPos p = s.pos(3, 0, 4);
+				s.world().setBlockState(p, s.world().getBlockState(p).with(Climate.CLIMATE, true));
+				IncubatorBlockEntity inc = s.blockEntity(3, 0, 4, IncubatorBlockEntity.class);
+				if (inc != null) {
+					inc.setStack(IncubatorBlockEntity.SLOT_BIOME, sample("desert"));
+					inc.setStack(IncubatorBlockEntity.SLOT_LAMP, new ItemStack(Items.ORANGE_DYE));
+					inc.syncLook();
+				}
+				NurseryBlockEntity n = nursery(s);
+				if (n != null) {
+					n.upgrade();
+					n.setStack(NurseryBlockEntity.SLOT_BIOME, sample("snowy_plains"));
+					n.setStack(NurseryBlockEntity.SLOT_LAMP, new ItemStack(Items.CYAN_DYE));
+					n.syncLook();
+					n.setStack(NurseryBlockEntity.SLOT_FOOD, new ItemStack(Items.SEAGRASS, 16));
+					for (TurtleType t : List.of(TurtleTypes.RED, TurtleTypes.BLUE)) n.receive(Cargo.of(StoredTurtle.of(wild(s, t).withBred(true), true)));
+				}
+			})
+			.expect("both machines are climate machines", s -> s.blockEntity(3, 0, 4, IncubatorBlockEntity.class).isClimate() && nursery(s).isClimate())
+			.register();
+	}
+
+	// ---- helpers -----------------------------------------------------------------------------------------------------
+
+	private static TurtleEntity turtle(Scene s, TurtleType type, double x, double z, boolean baby, boolean inLove) {
+		TurtleEntity t = ChelonicultureCommand.spawnTurtle(s.world(), s.vec(x, 0, z), type, baby, inLove);
+		if (t == null) throw new IllegalStateException("could not spawn a " + type.id() + " turtle");
+		TurtleHooks.setGenome(t, TurtleHooks.ensureGenome(t)); // size and gene attributes
+		t.setPersistent();
+		return s.adopt(t);
+	}
+
+	/** An ear tag keeps a turtle that is yours from swimming off once it reaches water. */
+	private static TurtleEntity tagged(TurtleEntity t) {
+		TurtleHooks.applyTag(t, "left", new ItemStack(Items.NAME_TAG));
+		return t;
+	}
+
+	private static Genome wild(Scene s, TurtleType type) { return Genetics.wild(type, s.random()); }
+
+	private static ItemStack carrier(Scene s, TurtleType type, boolean baby) {
+		ItemStack stack = new ItemStack(ModItems.TURTLE_CARRIER);
+		org.devines.cheloniculture.item.TurtleCarrierItem.set(stack, StoredTurtle.of(wild(s, type).withBred(true), baby));
+		return stack;
+	}
+
+	private static ItemStack sample(String biome) {
+		ItemStack stack = new ItemStack(ModItems.BIOME_SAMPLE);
+		stack.set(ModComponents.BIOME, Identifier.ofVanilla(biome));
+		return stack;
+	}
+
+	private static NurseryBlockEntity nursery(Scene s, int x, int z) {
+		return s.blockEntity(x, 0, z, NurseryBlockEntity.class);
+	}
+
+	/**
+	 * The automated farm, everything standing on the ground (a smooth-stone floor at y -1), seen from the north:
+	 * tank (west) -> small tube -> incubator -> small tube -> nursery (east). The nursery's large tube splits at (5, 3):
+	 * the short way west to the tank, the long way north and east to the tide gate by its pool, so grown turtles go home
+	 * while the tank has room and are released when it is full.
+	 */
+	private static void farm(Scene s) {
+		var r = s.random();
+		s.fill(-8, -1, -4, 12, -1, 10, Blocks.SMOOTH_STONE);
+		BlockPos controller = ChelonicultureCommand.buildTank(s.world(), s.pos(-5, 1, 3), 4, 4); // shell x -6..-1, z 2..7, y 0..3
+		s.set(0, 0, 6, ModAutomation.SMALL_TUBE).set(1, 0, 6, ModAutomation.SMALL_TUBE);
+		s.set(2, 0, 6, ModBlocks.INCUBATOR);
+		s.set(3, 0, 6, ModAutomation.SMALL_TUBE).set(4, 0, 6, ModAutomation.SMALL_TUBE);
+		ChelonicultureCommand.buildNursery(s.world(), s.pos(5, 0, 6)); // x 5..6, z 6..7, y 0..1
+		for (int z = 3; z <= 5; z++) s.set(5, 0, z, ModAutomation.LARGE_TUBE);
+		for (int x = 0; x <= 4; x++) s.set(x, 0, 3, ModAutomation.LARGE_TUBE); // short branch: ends against the tank wall
+		for (int z = -2; z <= 2; z++) s.set(5, 0, z, ModAutomation.LARGE_TUBE); // long branch
+		for (int x = 6; x <= 8; x++) s.set(x, 0, -2, ModAutomation.LARGE_TUBE);
+		s.set(9, 0, -2, ModAutomation.TIDE_GATE);
+		for (int[] w : new int[][] {{10, -1, -2}, {11, 0, -2}, {10, 0, -3}, {10, 0, -1}}) s.set(w[0], w[1], w[2], ModAutomation.TANK_GLASS);
+		s.set(10, 0, -2, Blocks.WATER);
+
+		if (s.world().getBlockEntity(controller) instanceof TankBlockEntity tank) {
+			tank.validate();
+			for (TurtleType t : List.of(TurtleTypes.LARGE, TurtleTypes.SMALL, TurtleTypes.RAINBOW, TurtleTypes.DIAMOND))
+				tank.receive(Cargo.of(StoredTurtle.of(Genetics.wild(t, r).withBred(true), false)));
+			tank.match(0, 1);
+			tank.match(2, 3);
+			tank.setStack(0, new ItemStack(Items.SEAGRASS, 64));
+		}
+		IncubatorBlockEntity inc = s.blockEntity(2, 0, 6, IncubatorBlockEntity.class);
+		if (inc != null) {
+			inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL, 16));
+			Genome wooden = Genetics.wild(TurtleTypes.WOODEN, r);
+			IncubatorBlockEntity.tryAbsorb(s.world(), s.pos(2, 0, 6), wooden, wooden, 2);
+		}
+		NurseryBlockEntity nursery = nursery(s, 5, 6);
+		if (nursery != null) {
+			nursery.setStack(NurseryBlockEntity.SLOT_FOOD, new ItemStack(Items.SEAGRASS, 16));
+			for (TurtleType t : List.of(TurtleTypes.RAINBOW, TurtleTypes.COAL, TurtleTypes.LARGE, TurtleTypes.WORLD))
+				nursery.receive(Cargo.of(StoredTurtle.of(Genetics.wild(t, r).withBred(true), true)));
+		}
+	}
+
+	private static NurseryBlockEntity nursery(Scene s) {
+		for (BlockPos p : BlockPos.iterate(s.pos(-4, 0, 2), s.pos(-1, 1, 5)))
+			if (s.world().getBlockEntity(p) instanceof NurseryBlockEntity n && n.formed()) return n;
+		return null;
+	}
+
+	/** A fenced sandy pen, gate toward the player. No water: untagged turtles that are yours would swim off. */
+	private static void pen(Scene s) {
+		s.fill(-5, -1, 0, 5, -1, 8, Blocks.SAND);
+		for (int x = -6; x <= 6; x++) { s.set(x, 0, -1, Blocks.OAK_FENCE); s.set(x, 0, 9, Blocks.OAK_FENCE); }
+		for (int z = -1; z <= 9; z++) { s.set(-6, 0, z, Blocks.OAK_FENCE); s.set(6, 0, z, Blocks.OAK_FENCE); }
+		s.set(0, 0, -1, Blocks.OAK_FENCE_GATE.getDefaultState().with(FenceGateBlock.FACING, Direction.NORTH));
+		for (int x = -6; x <= 6; x++) for (int z = -1; z <= 9; z++) { // let the fences join up
+			BlockPos p = s.pos(x, 0, z);
+			s.world().setBlockState(p, net.minecraft.block.Block.postProcessState(s.world().getBlockState(p), s.world(), p));
+		}
+	}
+
+	/** Sand down to the sea: a strip of beach, then water two deep. */
+	private static void beach(Scene s) {
+		s.fill(-8, -1, 0, 8, -1, 7, Blocks.SAND);
+		s.fill(-8, -3, 8, 8, -1, 14, Blocks.SAND);
+		s.fill(-8, -2, 8, 8, -1, 14, Blocks.WATER);
+		s.fill(-9, -2, 7, -9, 0, 15, Blocks.SAND);
+		s.fill(9, -2, 7, 9, 0, 15, Blocks.SAND);
+		s.fill(-8, -2, 15, 8, 0, 15, Blocks.SAND);
+	}
+}

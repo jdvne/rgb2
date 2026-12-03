@@ -5,17 +5,16 @@
   "loader": "fabric",
   "loaderVersion": "0.19.5",
   "mods": {
-    "cheloniculture": true
+    "cheloniculture": true,
+    "tryitout": true
   },
   "dev": {
     "playtest": true
   },
-
   "external": {
     "fabric-api": true,
     "essential": true,
     "rei": true,
-
     "sodium": true,
     "sodium-extra": true,
     "iris": true,

@@ -1,0 +1,21 @@
+{ "title": "Try It Out", "items": [
+  { "id": "open", "text": "Press H in creative: the Try It Out menu opens with a Cheloniculture group of 8 tutorials",
+    "hint": "Rebindable under Controls > Try It Out",
+    "auto": { "signal": "tryitout:menu" } },
+  { "id": "survival", "text": "In survival, H only shows 'creative mode only' and no menu opens",
+    "hint": "' switches you to survival; switch back with /gamemode creative",
+    "run": [ "gamemode survival" ] },
+  { "id": "build", "text": "Turtle genetics > Build it: you land on a fenced pen in the flat sandbox, your inventory swapped for scanner/pliers/name tags",
+    "hint": "The guide panel should appear top-right",
+    "auto": { "signal": "tryitout:scene" },
+    "run": [ "gamemode creative" ] },
+  { "id": "guide", "text": "The top-right guide shows the step, its text and the next step, and doesn't clash with this checklist" },
+  { "id": "action", "text": "Do it buttons are grayed until that tutorial's scene is built; 'Add two turtles with slot genes' then works",
+    "auto": { "signal": "tryitout:action" } },
+  { "id": "rebuild", "text": "Building another tutorial while in the sandbox wipes the old scene (no leftover turtles, items or blocks)" },
+  { "id": "fast", "text": "Incubator > Hatch now and Automated farm > Skip five minutes visibly move things along" },
+  { "id": "all", "text": "Try every remaining tutorial (tank, fighters, mining, climate); note anything broken" },
+  { "id": "text", "text": "The explanations make sense to someone new to the pack; note anything confusing or wrong" },
+  { "id": "leave", "text": "Leave sandbox puts you back where you were with your own inventory",
+    "auto": { "signal": "tryitout:left" } }
+] }

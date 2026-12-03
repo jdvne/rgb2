@@ -255,7 +255,7 @@ public final class ChelonicultureCommand {
 	}
 
 	/** {@code o} is the tank's inside corner; the whole setup spans o + (-6..4, -2..3, -3..4). */
-	private static void buildDemo(ServerWorld world, BlockPos o) {
+	public static void buildDemo(ServerWorld world, BlockPos o) {
 		Random r = world.getRandom();
 		clearBox(world, o.add(-7, -1, -4), o.add(5, 3, 5));
 		for (BlockPos p : BlockPos.iterate(o.add(-7, -2, -4), o.add(5, -2, 5))) world.setBlockState(p, Blocks.SMOOTH_STONE.getDefaultState());
@@ -308,7 +308,7 @@ public final class ChelonicultureCommand {
 		return found.size();
 	}
 
-	private static void tickMachines(ServerWorld world, List<BlockPos> positions) {
+	public static void tickMachines(ServerWorld world, List<BlockPos> positions) {
 		for (BlockPos p : positions) {
 			var be = world.getBlockEntity(p);
 			if (be instanceof TubeBlockEntity t) TubeBlockEntity.tick(world, p, world.getBlockState(p), t);
@@ -866,7 +866,7 @@ public final class ChelonicultureCommand {
 		check.accept(Genome.CODEC.parse(JsonOps.INSTANCE, Genome.CODEC.encodeStart(JsonOps.INSTANCE, slow).getOrThrow()).getOrThrow().equals(slow), "new sluggish is not migrated to slow");
 	}
 
-	private static void buildNursery(ServerWorld world, BlockPos origin) {
+	public static void buildNursery(ServerWorld world, BlockPos origin) {
 		List<BlockPos> cube = NurseryBlock.cube(origin);
 		for (int n = 7; n >= 0; n--) { // the master (corner 0) goes in last
 			int i = n;
@@ -1627,7 +1627,7 @@ public final class ChelonicultureCommand {
 		player.getInventory().clear();
 	}
 
-	private static void clearBox(ServerWorld world, BlockPos a, BlockPos b) {
+	public static void clearBox(ServerWorld world, BlockPos a, BlockPos b) {
 		for (BlockPos p : BlockPos.iterate(a, b)) world.setBlockState(p, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
 	}
 
