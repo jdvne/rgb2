@@ -1,0 +1,24 @@
+{
+  "title": "Pickaxe speed and chest slot",
+  "items": [
+    {
+      "id": "pick_speed",
+      "text": "Mining: wooden pickaxe is clearly slower than diamond (or netherite)",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s wooden_pickaxe",
+        "give @s diamond_pickaxe",
+        "give @s chest 2"
+      ],
+      "hint": "Quarry once with each"
+    },
+    {
+      "id": "chest_outline",
+      "text": "Mining screen: the empty chest slot shows a chest outline"
+    },
+    {
+      "id": "quarry_here",
+      "text": "Quarry starts in the turtle's own column; a chest behind it sits right at the edge"
+    }
+  ]
+}

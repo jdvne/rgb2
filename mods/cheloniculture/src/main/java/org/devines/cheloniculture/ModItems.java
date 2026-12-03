@@ -12,6 +12,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.automation.ModAutomation;
 import org.devines.cheloniculture.item.GenomeScannerItem;
+import org.devines.cheloniculture.item.GoadingRodItem;
 import org.devines.cheloniculture.item.TurtleCarrierItem;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
@@ -33,6 +34,8 @@ public final class ModItems {
 	public static final Item ENDER_FRAGMENT = register("ender_fragment", Item::new, new Item.Settings());
 	public static final Item GENOME_SCANNER = register("genome_scanner", GenomeScannerItem::new, new Item.Settings().maxCount(1));
 	public static final Item TAGGING_PLIERS = register("tagging_pliers", TaggingPliersItem::new, new Item.Settings().maxCount(1));
+
+	public static final Item GOADING_ROD = register("goading_rod", GoadingRodItem::new, new Item.Settings().maxCount(1));
 
 	public static final Item PEARL = register("pearl", Item::new, new Item.Settings());
 	public static final Item TURTLE_CARRIER = register("turtle_carrier", TurtleCarrierItem::new, new Item.Settings().maxCount(1));
@@ -59,6 +62,7 @@ public final class ModItems {
 			.entries((context, entries) -> {
 				entries.add(GENOME_SCANNER);
 				entries.add(TAGGING_PLIERS);
+				entries.add(GOADING_ROD);
 				entries.add(ModBlocks.INCUBATOR_ITEM);
 				entries.add(TURTLE_CARRIER);
 				ModAutomation.ITEMS.forEach(entries::add);

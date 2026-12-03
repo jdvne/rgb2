@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.DefaultedList;
+import org.devines.cheloniculture.behavior.Duel;
+import org.devines.cheloniculture.behavior.Pack;
 import org.devines.cheloniculture.behavior.MinerState;
 import org.devines.cheloniculture.genetics.Genome;
 
@@ -41,13 +44,24 @@ public final class ModAttachments {
 	/** A mining turtle's pickaxe, cargo and current job. */
 	public static final AttachmentType<MinerState> MINER = AttachmentRegistry.createPersistent(id("miner"), MinerState.CODEC);
 
-	/** What a mining turtle holds, synced so it can be drawn: its pickaxe, whether it carries a chest, whether it is digging. */
+	/** What a turtle holds, synced so it can be drawn: a miner's pickaxe, any turtle's chest, whether a miner is digging. */
 	public static final AttachmentType<ItemStack> TOOL = AttachmentRegistry.create(id("tool"), b -> b
 		.syncWith(ItemStack.OPTIONAL_PACKET_CODEC, AttachmentSyncPredicate.all()));
 	public static final AttachmentType<Boolean> CHESTED = AttachmentRegistry.create(id("chested"), b -> b
 		.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
 	public static final AttachmentType<Boolean> DIGGING = AttachmentRegistry.create(id("digging"), b -> b
 		.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
+
+	/** The cargo of a chest on a tamed turtle; present = wearing one. */
+	public static final AttachmentType<DefaultedList<ItemStack>> PACK = AttachmentRegistry.createPersistent(id("pack"),
+		ItemStack.OPTIONAL_CODEC.listOf().xmap(saved -> {
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(Pack.SIZE, ItemStack.EMPTY);
+			for (int i = 0; i < Math.min(items.size(), saved.size()); i++) items.set(i, saved.get(i));
+			return items;
+		}, List::copyOf));
+
+	/** A fight started with the goading rod. Deliberately not saved. */
+	public static final AttachmentType<Duel.State> DUEL = AttachmentRegistry.create(id("duel"));
 
 	/** The yaw a mining turtle faces, in degrees. */
 	public static final AttachmentType<Float> HEADING = AttachmentRegistry.create(id("heading"), b -> b

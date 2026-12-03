@@ -1,6 +1,8 @@
 package org.devines.cheloniculture.command;
 
+import org.devines.cheloniculture.behavior.Duel;
 import org.devines.cheloniculture.behavior.Loyalty;
+import org.devines.cheloniculture.behavior.Pack;
 import org.devines.cheloniculture.behavior.Miner;
 import org.devines.cheloniculture.behavior.MinerState;
 import org.devines.cheloniculture.behavior.Roles;
@@ -1063,6 +1065,8 @@ public final class ChelonicultureCommand {
 
 		saddleTest(world, o.add(0, 12, 0), r, check);
 		behaviorTest(world, o.add(0, 12, 0), r, check);
+		packTest(world, o.add(0, 12, 0), check);
+		duelTest(world, o.add(0, 12, 0), check);
 
 		// grown turtles leave a nursery at once: on top without a tube, otherwise out of the open end of the tube
 		BlockPos lone = o.add(6, 6, 6);
@@ -1138,6 +1142,130 @@ public final class ChelonicultureCommand {
 		mount.discard();
 		plain.discard();
 		young.discard();
+	}
+
+	private static void packTest(ServerWorld world, BlockPos at, java.util.function.BiConsumer<Boolean, String> check) {
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		var here = net.minecraft.util.math.Vec3d.ofBottomCenter(at);
+		player.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
+		var area = new net.minecraft.util.math.Box(at).expand(4);
+		Runnable sweep = () -> world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true).forEach(net.minecraft.entity.Entity::discard);
+		java.util.function.Function<net.minecraft.item.Item, Integer> dropped = item -> world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area,
+			e -> e.getStack().isOf(item)).stream().mapToInt(e -> e.getStack().getCount()).sum();
+		var hand = net.minecraft.util.Hand.MAIN_HAND;
+		sweep.run();
+
+		TurtleEntity dog = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false);
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST, 2));
+		player.interact(dog, hand);
+		check.accept(!Pack.has(dog) && player.getMainHandStack().getCount() == 2, "an untamed turtle takes no chest");
+		Loyalty.tame(dog, player.getUuid());
+		player.interact(dog, hand);
+		player.interact(dog, hand);
+		check.accept(Pack.has(dog) && player.getMainHandStack().getCount() == 1, "a tamed turtle takes exactly one chest");
+		check.accept(!TurtleHooks.isReleasable(dog), "a chested turtle never swims off");
+		var inv = Pack.view(dog);
+		inv.setStack(3, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 7));
+		check.accept(inv.canPlayerUse(player), "the owner can use the chest");
+
+		// saved and loaded again, the contents come back
+		var nbt = new net.minecraft.nbt.NbtCompound();
+		dog.saveSelfNbt(nbt);
+		dog.discard();
+		check.accept(!inv.canPlayerUse(player), "an open chest closes when its turtle goes");
+		TurtleEntity loaded = (TurtleEntity) EntityType.loadEntityWithPassengers(nbt, world, SpawnReason.LOAD, e -> e);
+		world.spawnEntity(loaded);
+		check.accept(Pack.has(loaded) && Pack.view(loaded).getStack(3).getCount() == 7
+			&& Boolean.TRUE.equals(loaded.getAttached(ModAttachments.CHESTED)), "chest contents survive saving");
+
+		// shears give back the chest and the contents, once
+		var open = Pack.view(loaded);
+		player.setSneaking(true);
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHEARS));
+		player.interact(loaded, hand);
+		check.accept(!Pack.has(loaded) && !open.canPlayerUse(player) && open.isEmpty()
+			&& dropped.apply(net.minecraft.item.Items.CHEST) == 1 && dropped.apply(net.minecraft.item.Items.DIAMOND) == 7, "shears spill the chest and its contents");
+		player.setSneaking(false);
+		sweep.run();
+
+		// scooped into a carrier: everything stays behind, nothing rides along
+		Pack.equip(loaded);
+		Pack.view(loaded).setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 5));
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(ModItems.TURTLE_CARRIER));
+		player.interact(loaded, hand);
+		check.accept(loaded.isRemoved() && dropped.apply(net.minecraft.item.Items.CHEST) == 1 && dropped.apply(net.minecraft.item.Items.DIAMOND) == 5,
+			"packing a chested turtle drops chest and contents once");
+		sweep.run();
+
+		TurtleEntity doomed = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false);
+		Loyalty.tame(doomed, player.getUuid());
+		Pack.equip(doomed);
+		Pack.view(doomed).setStack(26, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 3));
+		doomed.damage(world, world.getDamageSources().lightningBolt(), 1000f);
+		check.accept(dropped.apply(net.minecraft.item.Items.CHEST) == 1 && dropped.apply(net.minecraft.item.Items.DIAMOND) == 3
+			&& world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true).size() == 2, "a killed turtle returns its chest and contents only");
+		doomed.discard();
+		sweep.run();
+
+		TurtleEntity missile = spawnTurtle(world, here, TurtleTypes.MISSILE, false, false);
+		Loyalty.tame(missile, player.getUuid());
+		check.accept(!Pack.canEquip(missile), "a missile turtle takes no chest");
+		missile.discard();
+		player.getInventory().clear();
+	}
+
+	private static void duelTest(ServerWorld world, BlockPos at, java.util.function.BiConsumer<Boolean, String> check) {
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		var hand = net.minecraft.util.Hand.MAIN_HAND;
+		BlockPos arena = at.up(40);
+		for (BlockPos p : BlockPos.iterate(arena.add(-6, -1, -6), arena.add(6, -1, 6))) world.setBlockState(p, Blocks.STONE.getDefaultState());
+		var here = net.minecraft.util.math.Vec3d.ofBottomCenter(arena);
+		player.refreshPositionAndAngles(here.x, here.y, here.z + 2, 0, 0);
+		TurtleEntity strong = spawnTurtle(world, here.add(-1.5, 0, 0), TurtleTypes.KNIGHT, false, false);
+		TurtleEntity weak = spawnTurtle(world, here.add(1.5, 0, 0), TurtleTypes.DIRT, false, false);
+		TurtleEntity tagged = spawnTurtle(world, here.add(0, 0, -2), TurtleTypes.DIRT, false, false);
+		TurtleHooks.applyTag(tagged, "left", new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG));
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(ModItems.GOADING_ROD));
+
+		player.interact(strong, hand);
+		player.interact(tagged, hand);
+		check.accept(!Duel.dueling(strong) && !Duel.dueling(tagged) && "tagged".equals(Duel.refusal(tagged, player)), "a tagged turtle cannot be goaded");
+		check.accept(TurtleBrain.pickTarget(weak) == null, "one click starts nothing");
+		player.interact(weak, hand);
+		check.accept(TurtleBrain.pickTarget(strong) == weak && TurtleBrain.pickTarget(weak) == strong, "two clicks set two turtles on each other");
+		check.accept(!tagged.damage(world, world.getDamageSources().mobAttack(strong), 4) && tagged.getHealth() == tagged.getMaxHealth(),
+			"a fighter cannot hurt a bystander turtle");
+
+		player.setSneaking(true);
+		player.interact(weak, hand);
+		check.accept(!Duel.dueling(strong) && !Duel.dueling(weak) && TurtleBrain.pickTarget(strong) == null, "sneak-clicking breaks up the fight");
+		player.setSneaking(false);
+
+		Duel.start(strong, weak);
+		TurtleHooks.applyTag(weak, "right", new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG));
+		check.accept(TurtleBrain.pickTarget(strong) == null && !Duel.dueling(weak), "tagging ends the fight");
+		weak.removeAttached(ModAttachments.TAG_SIDE);
+
+		var area = new net.minecraft.util.math.Box(arena).expand(8);
+		world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true).forEach(net.minecraft.entity.Entity::discard);
+		Duel.start(strong, weak);
+		for (int i = 0; i < 1200 && strong.isAlive() && weak.isAlive(); i++) {
+			for (TurtleEntity t : List.of(strong, weak)) if (t.isAlive()) {
+				t.age++;
+				t.tick();
+			}
+		}
+		check.accept(strong.isAlive() && !weak.isAlive(), "the stronger turtle wins to the death: " + strong.getHealth() + " vs " + weak.getHealth());
+		check.accept(TurtleBrain.pickTarget(strong) == null && !Duel.dueling(strong), "the winner calms down");
+		check.accept(world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true).isEmpty(), "the loser drops nothing");
+
+		strong.discard();
+		weak.discard();
+		tagged.discard();
+		clearBox(world, arena.add(-6, -1, -6), arena.add(6, 3, 6));
+		player.getInventory().clear();
 	}
 
 	private static void behaviorTest(ServerWorld world, BlockPos at, Random r, java.util.function.BiConsumer<Boolean, String> check) {

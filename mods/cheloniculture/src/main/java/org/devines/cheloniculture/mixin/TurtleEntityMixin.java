@@ -23,6 +23,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.devines.cheloniculture.Saddles;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.behavior.Duel;
+import org.devines.cheloniculture.behavior.Pack;
 import org.devines.cheloniculture.behavior.Flyer;
 import org.devines.cheloniculture.behavior.Loyalty;
 import org.devines.cheloniculture.behavior.Miner;
@@ -41,7 +43,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Grow-up drops and release, plus riding: a saddled mount turtle behaves like other rideable animals (right-click to get
- * on, steer by looking, sneak-click or the inventory key for its saddle). The overrides below leave other turtles alone.
+ * on, steer by looking, sneak-click or the inventory key for its saddle; with a chest on,
+ * sneak-click opens the chest instead). The overrides below leave other turtles alone.
  */
 @Mixin(TurtleEntity.class)
 public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleable, RideableInventory, Flyer {
@@ -70,6 +73,8 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	/** An ender turtle jumps away when hurt. */
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		// a dueling turtle's stray arrows hurt nobody else's turtle
+		if (source.getAttacker() instanceof TurtleEntity attacker && Duel.dueling(attacker) && Duel.opponent(attacker) != (Object) this) return false;
 		boolean hurt = super.damage(world, source, amount);
 		if (hurt) TurtleHooks.thorns(world, (TurtleEntity) (Object) this, source);
 		if (hurt && isAlive() && Roles.of((TurtleEntity) (Object) this) == TurtleTypes.ENDER) {
@@ -152,6 +157,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	public ActionResult interactMob(PlayerEntity player, Hand hand) {
 		TurtleEntity self = (TurtleEntity) (Object) this;
 		ActionResult special = Miner.interact(self, player, hand);
+		if (special == null) special = Pack.interact(self, player, hand);
 		if (special == null) special = Loyalty.interact(self, player, hand);
 		if (special != null) return special;
 		// empty hand only, so food, the pliers, the scanner and carriers keep working on a mount turtle

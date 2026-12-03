@@ -21,6 +21,7 @@ public final class PlaytestProbes {
 				Genome g = TurtleHooks.genomeOf(t);
 				if (g == null) continue;
 				PackCore.signal("cheloniculture:type_seen:" + g.type());
+				if (!g.type().equals("mining") && Boolean.TRUE.equals(t.getAttached(ModAttachments.CHESTED))) PackCore.signal("cheloniculture:turtle_pack_seen");
 				String side = t.getAttached(ModAttachments.TAG_SIDE);
 				if (side != null) PackCore.signal("cheloniculture:tag_" + side);
 				if (t.hasCustomName()) PackCore.signal("cheloniculture:turtle_named");

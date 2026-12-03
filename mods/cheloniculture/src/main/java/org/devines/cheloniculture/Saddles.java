@@ -13,6 +13,7 @@ import net.minecraft.text.Text;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.behavior.Loyalty;
 import org.devines.cheloniculture.behavior.Miner;
+import org.devines.cheloniculture.behavior.Pack;
 import org.devines.cheloniculture.behavior.Roles;
 import org.devines.cheloniculture.screen.SaddleScreenHandler;
 
@@ -38,6 +39,7 @@ public final class Saddles {
 	/** Give the saddle back as an item (death, or being packed into a carrier). */
 	public static void drop(ServerWorld world, TurtleEntity t) {
 		Miner.dropGear(world, t); // a mining turtle's pickaxe and cargo go the same way
+		Pack.drop(world, t); // and so does a carried chest
 		if (!isSaddled(t)) return;
 		set(t, false);
 		t.dropStack(world, new ItemStack(Items.SADDLE));

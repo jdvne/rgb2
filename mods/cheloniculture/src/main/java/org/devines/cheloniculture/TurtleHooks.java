@@ -23,6 +23,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
+import org.devines.cheloniculture.behavior.Duel;
+import org.devines.cheloniculture.behavior.Pack;
 import org.devines.cheloniculture.behavior.Loyalty;
 import org.devines.cheloniculture.behavior.Miner;
 import org.devines.cheloniculture.behavior.Roles;
@@ -131,6 +133,7 @@ public final class TurtleHooks {
 
 	/** Every turtle entering a server world: hatchlings roll from their clutch, everyone else gets a wild genome if missing. */
 	static void onTurtleLoad(TurtleEntity turtle, ServerWorld world) {
+		Pack.onLoad(turtle);
 		Genome existing = genomeOf(turtle);
 		if (existing != null) { applyAttributes(turtle, existing); return; }
 
@@ -259,7 +262,7 @@ public final class TurtleHooks {
 	public static boolean isReleasable(TurtleEntity t) {
 		if (t.isBaby() || t.hasCustomName() || t.isLeashed() || t.hasPassengers()) return false;
 		// a saddled, tamed or equipped turtle is somebody's
-		return isOurs(t) && !isTagged(t) && !Saddles.isSaddled(t) && Loyalty.owner(t) == null && !Miner.equipped(t);
+		return isOurs(t) && !isTagged(t) && !Saddles.isSaddled(t) && Loyalty.owner(t) == null && !Miner.equipped(t) && !Pack.has(t) && !Duel.dueling(t);
 	}
 
 	/** Bred through the mod, or any non-green type. Plain wild green turtles stay vanilla. */
