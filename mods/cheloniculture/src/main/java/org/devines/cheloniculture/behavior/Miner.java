@@ -43,17 +43,22 @@ import java.util.WeakHashMap;
 
 /**
  * The mining turtle: a pared-down ComputerCraft turtle. It never walks; it sits centered in a block, moves one block at a
- * time when told to, and quarries a box in front of it, bringing the loot back to a chest next to where it started.
+ * time when told to, and runs one {@link MinerTask} at a time: quarrying a box in front of it (bringing the loot back to a chest
+ * next to where it started), or standing still as a block breaker.
  *
  * <p>Quarry cells are local (right, forward, down) offsets from the start position; the box begins in the turtle's own column, with it in the near left corner.
  */
 public final class Miner {
-	public static final int READY = 0, DIGGING = 1, UNLOADING = 2, NO_PICKAXE = 3, BLOCKED = 4, NO_CHEST = 5, DONE = 6, SKIPPED = 7;
+	public static final int READY = 0, DIGGING = 1, UNLOADING = 2, NO_PICKAXE = 3, BLOCKED = 4, NO_CHEST = 5, DONE = 6, SKIPPED = 7, WATCHING = 8, BREAKING = 9;
 	/** Screen button ids. */
-	public static final int FORWARD = 0, BACK = 1, UP = 2, DOWN = 3, LEFT = 4, RIGHT = 5, QUARRY = 6, WIDTH_DOWN = 7, DEPTH_UP = 12;
+	public static final int FORWARD = 0, BACK = 1, UP = 2, DOWN = 3, LEFT = 4, RIGHT = 5, START = 6, WIDTH_DOWN = 7, DEPTH_UP = 12;
+	/** Screen button id of the first task tab; tab i is {@code TASK + i}. */
+	public static final int TASK = 20;
 	public static final int MAX_SIDE = 16, MAX_DEPTH = 32;
 
 	private static final int MOVE_TICKS = 4;
+	/** How often a breaker with nothing in front looks again: quick enough for a cobblestone generator or a piston. */
+	private static final int WATCH_TICKS = 2;
 	/** Ticks left before the next step after a move. */
 	private static final Map<TurtleEntity, Integer> REST = new WeakHashMap<>();
 	/** Break progress in ticks; not worth saving. */
@@ -117,6 +122,10 @@ public final class Miner {
 		MinerState s = state(t);
 		sync(t, s);
 		if (s.phase == MinerState.IDLE || REST.merge(t, -1, Integer::sum) > 0) return;
+		if (s.phase == MinerState.BREAK) {
+			REST.put(t, breaker(t, world, s, 1) ? 0 : WATCH_TICKS);
+			return;
+		}
 		BlockPos before = t.getBlockPos();
 		work(t, world, s, 1); // digging progresses every tick, so a better pickaxe really is quicker
 		REST.put(t, t.getBlockPos().equals(before) ? 0 : MOVE_TICKS);
@@ -127,7 +136,7 @@ public final class Miner {
 		ItemStack pick = s.items.get(0), shown = t.getAttached(ModAttachments.TOOL);
 		if (shown == null ? !pick.isEmpty() : !ItemStack.areItemsEqual(shown, pick)) t.setAttached(ModAttachments.TOOL, pick.copy());
 		if (s.chested() != Boolean.TRUE.equals(t.getAttached(ModAttachments.CHESTED))) t.setAttached(ModAttachments.CHESTED, s.chested());
-		boolean digging = s.phase == MinerState.DIG;
+		boolean digging = s.phase == MinerState.DIG || s.phase == MinerState.BREAK && s.status == BREAKING;
 		if (digging != Boolean.TRUE.equals(t.getAttached(ModAttachments.DIGGING))) t.setAttached(ModAttachments.DIGGING, digging);
 	}
 
@@ -165,8 +174,18 @@ public final class Miner {
 			else s.depth = Math.clamp(s.depth + step, 0, MAX_DEPTH); // 0 = no limit
 			return;
 		}
-		if (button == QUARRY) {
-			if (s.phase == MinerState.FINISH) { // pressed again on the way home: stop where it is
+		if (button >= TASK && button < TASK + MinerTask.values().length) {
+			if (s.phase != MinerState.IDLE) return; // stop the running task first
+			s.task = button - TASK;
+			s.status = READY;
+			return;
+		}
+		if (button == START) {
+			if (s.phase == MinerState.BREAK) {
+				s.phase = MinerState.IDLE;
+				s.status = READY;
+				PROGRESS.remove(t);
+			} else if (s.phase == MinerState.FINISH) { // pressed again on the way home: stop where it is
 				s.phase = MinerState.IDLE;
 				s.status = READY;
 			} else if (s.phase != MinerState.IDLE) { // call it home to unload
@@ -174,6 +193,11 @@ public final class Miner {
 				s.status = UNLOADING;
 			} else if (s.items.get(0).isEmpty()) {
 				s.status = NO_PICKAXE;
+			} else if (s.task() == MinerTask.BREAKER) {
+				hold(t);
+				s.phase = MinerState.BREAK;
+				s.status = WATCHING;
+				REST.remove(t);
 			} else {
 				hold(t);
 				s.home = t.getBlockPos().asLong();
@@ -226,6 +250,10 @@ public final class Miner {
 
 	/** One step of a job: at most one block moved or one block worked on. {@code ticks} is the time it stands for. */
 	public static void work(TurtleEntity t, ServerWorld world, MinerState s, int ticks) {
+		if (s.phase == MinerState.BREAK) {
+			breaker(t, world, s, ticks);
+			return;
+		}
 		Vec3i at = local(s, t.getBlockPos());
 		int cells = s.depth == 0 ? Integer.MAX_VALUE : s.width * s.length * s.depth;
 		if (s.phase == MinerState.DIG) {
@@ -281,18 +309,52 @@ public final class Miner {
 			PROGRESS.remove(t);
 			return;
 		}
+		ItemStack pick = s.items.get(0);
+		if (pick.isEmpty() || !workable(world, s, to)) { giveUp(s, pick.isEmpty() ? NO_PICKAXE : BLOCKED); return; }
+		dig(t, world, s, to, ticks, null, Direction.UP);
+	}
+
+	/**
+	 * Block breaker duty, one step: the turtle stays put and breaks whatever it may mine in front of it. Drops go into a
+	 * container right behind it, else its cargo, else the ground. True while it is working on a block.
+	 */
+	private static boolean breaker(TurtleEntity t, ServerWorld world, MinerState s, int ticks) {
+		hold(t);
+		Direction facing = heading(s);
+		BlockPos front = t.getBlockPos().offset(facing);
+		Inventory behind = HopperBlockEntity.getInventoryAt(world, t.getBlockPos().offset(facing.getOpposite()));
+		if (behind != null && !s.emptied()) { // a chest put behind it later takes what it collected meanwhile
+			for (int i = 1; i < MinerState.SLOTS; i++) {
+				if (i != MinerState.CHEST_SLOT && !s.items.get(i).isEmpty()) s.items.set(i, HopperBlockEntity.transfer(null, behind, s.items.get(i), facing));
+			}
+		}
+		boolean empty = passable(world, front);
+		if (s.items.get(0).isEmpty() || empty || !workable(world, s, front)) {
+			PROGRESS.remove(t);
+			s.status = s.items.get(0).isEmpty() ? NO_PICKAXE : empty ? WATCHING : BLOCKED;
+			return false;
+		}
+		s.status = BREAKING;
+		dig(t, world, s, front, ticks, behind, facing);
+		return true;
+	}
+
+	/**
+	 * Work {@code ticks} on the block at {@code to}, which it may mine. Once it breaks, the drops go into {@code into}
+	 * (through its {@code side} face) if given, then the cargo, then the ground, and the pickaxe takes a point of wear.
+	 */
+	private static void dig(TurtleEntity t, ServerWorld world, MinerState s, BlockPos to, int ticks, @Nullable Inventory into, Direction side) {
 		BlockState block = world.getBlockState(to);
 		ItemStack pick = s.items.get(0);
-		float hardness = block.getHardness(world, to);
-		if (pick.isEmpty() || !workable(world, s, to)) { giveUp(s, pick.isEmpty() ? NO_PICKAXE : BLOCKED); return; }
 		int done = PROGRESS.merge(t, ticks, Integer::sum);
-		if (done < digTicks(world, pick, hardness)) {
+		if (done < digTicks(world, pick, block.getHardness(world, to))) {
 			if (done % 4 == 0) world.playSound(null, to, block.getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.4f, 0.8f);
 			return;
 		}
 		PROGRESS.remove(t);
-		for (ItemStack drop : Block.getDroppedStacks(block, world, to, null, t, pick)) {
-			ItemStack rest = stow(s, drop);
+		for (ItemStack drop : Block.getDroppedStacks(block, world, to, world.getBlockEntity(to), t, pick)) {
+			ItemStack rest = into == null ? drop : HopperBlockEntity.transfer(null, into, drop, side);
+			rest = stow(s, rest);
 			if (!rest.isEmpty()) Block.dropStack(world, t.getBlockPos(), rest);
 		}
 		world.breakBlock(to, false, t);

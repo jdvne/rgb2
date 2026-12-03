@@ -11,7 +11,7 @@ import java.util.List;
 public final class MinerState {
 	/** Slot 0 is the pickaxe, 1-9 cargo, 10 holds a chest, and the chest opens up slots 11-37. */
 	public static final int CHEST_SLOT = 10, BASE_SLOTS = 11, SLOTS = 38;
-	public static final int IDLE = 0, DIG = 1, UNLOAD = 2, FINISH = 3;
+	public static final int IDLE = 0, DIG = 1, UNLOAD = 2, FINISH = 3, BREAK = 4;
 
 	public final DefaultedList<ItemStack> items = DefaultedList.ofSize(SLOTS, ItemStack.EMPTY);
 	/** depth 0 means no limit: down until the world ends. */
@@ -22,6 +22,10 @@ public final class MinerState {
 	/** The current job has left something in place. */
 	public boolean skipped;
 	public int facing, index, phase = IDLE, status = Miner.READY;
+	/** The chosen {@link MinerTask}'s ordinal. */
+	public int task;
+
+	public MinerTask task() { return MinerTask.of(task); }
 
 	public boolean chested() { return !items.get(CHEST_SLOT).isEmpty(); }
 
@@ -41,13 +45,14 @@ public final class MinerState {
 
 	public static final Codec<MinerState> CODEC = RecordCodecBuilder.create(i -> i.group(
 		ItemStack.OPTIONAL_CODEC.listOf().fieldOf("items").forGetter(s -> List.copyOf(s.items)),
-		Codec.INT.listOf().fieldOf("numbers").forGetter(s -> List.of(s.width, s.length, s.depth, s.facing, s.index, s.phase, s.status, s.skipped ? 1 : 0, s.heading)),
+		Codec.INT.listOf().fieldOf("numbers").forGetter(s -> List.of(s.width, s.length, s.depth, s.facing, s.index, s.phase, s.status, s.skipped ? 1 : 0, s.heading, s.task)),
 		Codec.LONG.fieldOf("home").forGetter(s -> s.home)
 	).apply(i, (items, n, home) -> {
 		MinerState s = new MinerState();
 		for (int k = 0; k < Math.min(SLOTS, items.size()); k++) s.items.set(k, items.get(k));
 		s.width = n.get(0); s.length = n.get(1); s.depth = n.get(2);
 		s.facing = n.get(3); s.index = n.get(4); s.phase = n.get(5); s.status = n.get(6); s.skipped = n.size() > 7 && n.get(7) == 1; s.heading = n.size() > 8 ? n.get(8) : -1;
+		s.task = n.size() > 9 ? n.get(9) : 0; // older saves only quarried
 		s.home = home;
 		return s;
 	}));

@@ -113,9 +113,13 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - **Missile**: tamed the same way; flies at its owner's target and explodes, dying.
 - **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
-- **Mining**: give it a pickaxe. It never walks or turns on its own; its screen moves and turns it a block at a time and quarries a box
-  starting at its own block (up to 16x16; depth unlimited by default), unloading into any container touching the start block. It goes around containers, machines,
-  unbreakable blocks and anything the pickaxe cannot harvest, leaving them in place. It is fireproof. It only works while its chunk is loaded.
+- **Mining**: give it a pickaxe. It never walks or turns on its own; its screen moves and turns it a block at a time. Tabs down the left
+  of the screen pick its task (switchable only while it is stopped; `MinerTask`, saved in `MinerState`, old saves default to Quarry):
+  - **Quarry**: digs a box starting at its own block (up to 16x16; depth unlimited by default), unloading into any container touching the start block.
+  - **Block breaker**: stays put and breaks whatever block appears in front of it (looks every 2 ticks when idle, so cobblestone generators and
+    pistons work), at the same pickaxe speed and wear. Drops go into a container directly behind it, else its cargo, else the ground; cargo
+    collected without a container moves into one placed behind it later.
+  Both leave containers, machines, unbreakable blocks and anything the pickaxe cannot harvest in place (the quarry goes around them). It is fireproof. It only works while its chunk is loaded.
 - Explosions follow `mobGriefing`. Tamed, saddled and equipped turtles never swim off. A turtle carrier forgets loyalty.
 
 ## Turtle chests ✅
