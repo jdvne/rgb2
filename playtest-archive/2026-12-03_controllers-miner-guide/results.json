@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-03T18:44:46.920720Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 4
+  },
+  "lists": {
+    "tryitout:2026-12-03_tryitout-guide-quarry": {
+      "title": "Try It Out: guide keys, quarry",
+      "items": {
+        "quarry_run": {
+          "text": "Start digging: it goes around the buried chest, through water and lava, stops at bedrock, and fills the chest behind it",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T18:41:00.403442Z"
+        },
+        "guide": {
+          "text": "The guide has a gap and a line under the step text, then two key caps (J and H) whose labels say exactly what each does right now",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:41:06.949598Z"
+        },
+        "guide_kinds": {
+          "text": "The J label changes with the next step: \u0027Next step\u0027, \u0027builds a new scene\u0027 or \u0027does it for you\u0027; on the last step it says \u0027Mark this tutorial done\u0027",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T18:41:14.146373Z"
+        },
+        "quarry_build": {
+          "text": "Mining turtle \u003e Build: three layers of stone over intact bedrock, a chest behind the turtle, water and lava pockets at the sides",
+          "state": "pass",
+          "auto": false,
+          "note": "TODO: I want turtles to also have a block breaker mode where they sit idle and break a block whenever it is in front of them, putting it into their inventory or immediately into a chest behind them if there is one",
+          "time": "2026-12-03T18:44:42.441261Z"
+        },
+        "quarry_speed": {
+          "text": "The quarry finishes in a reasonable time",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T18:44:44.290693Z"
+        }
+      }
+    }
+  }
+}

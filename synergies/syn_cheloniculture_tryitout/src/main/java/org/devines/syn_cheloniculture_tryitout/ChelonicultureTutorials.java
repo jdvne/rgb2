@@ -27,6 +27,7 @@ import org.devines.cheloniculture.automation.TideGateBlockEntity;
 import org.devines.cheloniculture.behavior.Loyalty;
 import org.devines.cheloniculture.behavior.Miner;
 import org.devines.cheloniculture.behavior.MinerState;
+import org.devines.cheloniculture.behavior.MinerTask;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.climate.Climate;
 import org.devines.cheloniculture.command.ChelonicultureCommand;
@@ -226,7 +227,7 @@ public class ChelonicultureTutorials implements ModInitializer {
 			.expect("the miner has its pickaxe and chest", s -> s.entities(TurtleEntity.class).stream().anyMatch(t -> Miner.isMiner(t) && Miner.equipped(t)))
 			.expect("the plot keeps its bedrock under the stone", s -> s.get(-2, -4, 4).isOf(Blocks.BEDROCK))
 			.action("start", s -> {
-				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (Miner.isMiner(t)) Miner.press(t, Miner.QUARRY);
+				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (Miner.isMiner(t)) Miner.press(t, Miner.START);
 			})
 			.expect("it quarries around the chest, stops at bedrock and unloads into the chest behind it", s -> {
 				TurtleEntity t = s.entities(TurtleEntity.class).stream().filter(Miner::isMiner).findFirst().orElse(null);
@@ -238,6 +239,47 @@ public class ChelonicultureTutorials implements ModInitializer {
 				for (int i = 0; chest != null && i < chest.size(); i++) if (chest.getStack(i).isOf(Items.COBBLESTONE)) cobble += chest.getStack(i).getCount();
 				return (st.status == Miner.DONE || st.status == Miner.SKIPPED) && cobble > 30 && s.get(-3, -3, 3).isAir()
 					&& s.get(-2, -2, 4).isOf(Blocks.CHEST) && s.get(-2, -4, 4).isOf(Blocks.BEDROCK) && t.getBlockPos().equals(s.pos(0, 0, 2));
+			})
+			.scene("breaker", s -> {
+				// A cobblestone generator in front of a miner set to Block breaker, a chest behind it. Along z 3, east to west:
+				// lava source (1), the gap where cobblestone forms (0, right in front of the miner), water falling into a hole
+				// (-1), water source (-2). The falling water never spreads, so it only ever meets flowing lava: cobblestone.
+				s.fill(-4, -1, 0, 3, -1, 5, Blocks.STONE);
+				s.set(-1, -1, 3, Blocks.AIR);
+				s.fill(-3, 0, 2, 2, 0, 2, Blocks.STONE).fill(-3, 0, 4, 2, 0, 4, Blocks.STONE);
+				s.set(-3, 0, 3, Blocks.STONE).set(2, 0, 3, Blocks.STONE);
+				s.set(0, 0, 2, Blocks.AIR); // the miner's spot
+				s.set(1, 0, 3, Blocks.LAVA).set(-2, 0, 3, Blocks.WATER);
+				s.set(0, 0, 3, Blocks.COBBLESTONE); // something to break right away
+				TurtleEntity miner = turtle(s, TurtleTypes.MINING, 0, 2, false, false);
+				MinerState state = Miner.state(miner);
+				state.items.set(0, new ItemStack(Items.DIAMOND_PICKAXE));
+				state.items.set(MinerState.CHEST_SLOT, new ItemStack(Items.CHEST));
+				state.heading = Direction.SOUTH.getHorizontalQuarterTurns();
+				miner.setYaw(Direction.SOUTH.getPositiveHorizontalDegrees());
+				miner.setPersistent();
+				s.set(0, 0, 1, Blocks.CHEST);
+				s.view(4, 2, -3, 0, 0, 3);
+				s.give(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.CHEST, 2), new ItemStack(Items.LAVA_BUCKET), new ItemStack(Items.WATER_BUCKET));
+			})
+			.expect("a cobblestone sits in front of an equipped miner", s -> s.get(0, 0, 3).isOf(Blocks.COBBLESTONE)
+				&& s.entities(TurtleEntity.class).stream().anyMatch(t -> Miner.isMiner(t) && Miner.equipped(t)))
+			.action("breaker_start", s -> {
+				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (Miner.isMiner(t)) {
+					Miner.press(t, Miner.TASK + MinerTask.BREAKER.ordinal());
+					Miner.press(t, Miner.START);
+				}
+			})
+			.expect("it breaks the block in front and drops it in the chest behind", s -> {
+				TurtleEntity t = s.entities(TurtleEntity.class).stream().filter(Miner::isMiner).findFirst().orElse(null);
+				if (t == null) return false;
+				MinerState st = Miner.state(t);
+				if (st.task() != MinerTask.BREAKER || st.phase != MinerState.BREAK) return false;
+				for (int i = 0; i < 400 && s.get(0, 0, 3).isOf(Blocks.COBBLESTONE); i++) Miner.work(t, s.world(), st, 1);
+				var chest = s.blockEntity(0, 0, 1, net.minecraft.block.entity.ChestBlockEntity.class);
+				boolean stored = false;
+				for (int i = 0; chest != null && i < chest.size(); i++) stored |= chest.getStack(i).isOf(Items.COBBLESTONE);
+				return !s.get(0, 0, 3).isOf(Blocks.COBBLESTONE) && stored && t.getBlockPos().equals(s.pos(0, 0, 2));
 			})
 			.text("controls")
 			.register();

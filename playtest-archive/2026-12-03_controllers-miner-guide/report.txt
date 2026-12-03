@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T18:44:46.920720Z on Minecraft 1.21.4
+
+Try It Out: guide keys, quarry: 5 pass, 0 FAIL, 0 skip, 0 pending (5 recorded)
+
+TOTAL: 5 pass, 0 fail, 0 skip
+
+NOTES:
+  [Try It Out: guide keys, quarry] (pass) Mining turtle > Build: three layers of stone over intact bedrock, a chest behind the turtle, water and lava pockets at the sides
+      note: TODO: I want turtles to also have a block breaker mode where they sit idle and break a block whenever it is in front of them, putting it into their inventory or immediately into a chest behind them if there is one
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)
