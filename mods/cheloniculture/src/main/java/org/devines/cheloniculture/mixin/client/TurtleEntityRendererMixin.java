@@ -40,7 +40,7 @@ public class TurtleEntityRendererMixin {
 		ItemStack tool = turtle.getAttached(ModAttachments.TOOL);
 		boolean tamed = Loyalty.owner(turtle) != null;
 		((TypeHolder) state).chelo$setLook(new TypeHolder.Look(Saddles.isSaddled(turtle),
-			turtle.hasNoGravity() && !type.equals("mining") || !turtle.isOnGround() && !turtle.isTouchingWater(), tamed,
+			type.equals("mining") ? hovering(turtle) : turtle.hasNoGravity() || !turtle.isOnGround() && !turtle.isTouchingWater(), tamed,
 			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DRAWING)), Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DIGGING)),
 			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.CHESTED)), tool == null ? ItemStack.EMPTY : tool));
 		Float heading = turtle.getAttached(ModAttachments.HEADING);
@@ -52,6 +52,12 @@ public class TurtleEntityRendererMixin {
 		}
 		String side = TurtleHooks.tagSide(turtle);
 		((TypeHolder) state).chelo$setTagSide(side == null ? 0 : side.equals("left") ? 1 : 2);
+	}
+
+	/** A mining turtle never falls; with nothing to stand on (and no water) it shows little wings holding it up. */
+	private static boolean hovering(TurtleEntity turtle) {
+		var below = turtle.getBlockPos().down();
+		return !turtle.isTouchingWater() && turtle.getWorld().getBlockState(below).getCollisionShape(turtle.getWorld(), below).isEmpty();
 	}
 
 	/** Adds the ear-tag layer to the turtle renderer. */

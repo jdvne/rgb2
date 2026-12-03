@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/.claude/worktrees/eloquent-euler-b02765/runner/run/config/playtest/results.json)
+updated 2026-12-03T19:04:05.199092Z on Minecraft 1.21.4
+
+Mining turtle tasks: 7 pass, 0 FAIL, 0 skip, 0 pending (7 recorded)
+
+TOTAL: 7 pass, 0 fail, 0 skip
+
+NOTES:
+  [Mining turtle tasks] (pass) The miner screen has task tabs down its left edge (Quarry, Block breaker); hovering shows what each does, clicking switches, and the right side changes to match
+      note: give the mining turtle mini wings to help it float in place when there is not a block below it
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

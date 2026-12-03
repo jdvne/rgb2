@@ -276,6 +276,18 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 			draw(matrices, vertices, light, SADDLE, SADDLE_TEXTURE);
 			matrices.pop();
 		}
+		if (type.equals("mining") && look.flying()) {
+			// mini wings, buzzing fast, to hold it up where there is nothing to stand on
+			float flap = MathHelper.sin(state.age * 1.6f) * 0.45f;
+			for (int side = 1; side >= -1; side -= 2) {
+				matrices.push();
+				matrices.translate(side * 6f / 16f, 15f / 16f, 1f / 16f);
+				matrices.scale(side * 0.4f, 0.4f, 0.4f);
+				WING.roll = -0.35f - flap;
+				draw(matrices, vertices, light, WING, gearTexture("feather"));
+				matrices.pop();
+			}
+		}
 		if (type.equals("pegasus") || type.startsWith("winged_")) {
 			// slow idle flutter, wide quick beats in the air
 			float flap = look.flying() ? MathHelper.sin(state.age * 0.55f) * 0.75f : MathHelper.sin(state.age * 0.09f) * 0.12f - 0.12f;
