@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. */
 public class GenomeScreen extends Screen {
-	private static final int W = 230, H = 262;
+	private static final int W = 230, H = 252;
 	private final TurtleEntity turtle;
 
 	public GenomeScreen(TurtleEntity turtle) {
@@ -67,10 +67,12 @@ public class GenomeScreen extends Screen {
 			ctx.drawText(textRenderer, Text.translatable(gene.langKey()), cx, ry, 0xFFD0D8D2, false);
 			ctx.fill(barX, ry, barX + barW, ry + 9, 0xFF0C120E);
 			int fill = Math.round(barW * level / Gene.MAX_LEVEL);
-			ctx.fill(barX, ry, barX + fill, ry + 9, level < Gene.WILD_AVERAGE - 1 ? 0xFFC9573F : level > 6.5f ? 0xFF6FD66B : 0xFF9CB85A);
+			ctx.fill(barX, ry, barX + fill, ry + 9, level < gene.wildLevel - 1 ? 0xFFC9573F : level > 6.5f ? 0xFF6FD66B : 0xFF9CB85A);
 			if (cap < Gene.MAX_LEVEL) ctx.fill(barX + Math.round(barW * cap / Gene.MAX_LEVEL), ry - 1, barX + Math.round(barW * cap / Gene.MAX_LEVEL) + 1, ry + 10, 0xFFFFFFFF);
+			float floor = type.floor(gene);
+			if (floor > 0) ctx.fill(barX + Math.round(barW * floor / Gene.MAX_LEVEL), ry - 1, barX + Math.round(barW * floor / Gene.MAX_LEVEL) + 1, ry + 10, 0xFFFFD75E);
 			ctx.drawText(textRenderer, String.format("%.1f", level), barX + barW + 6, ry + 1, 0xFFFFFFFF, false);
-			ry += 14;
+			ry += 11;
 		}
 
 		ry += 6;
@@ -83,12 +85,14 @@ public class GenomeScreen extends Screen {
 				Trait t = traits.get(i);
 				int color = t.harmful ? 0xFFFF6B5E : 0xFF7FE07A;
 				ctx.drawText(textRenderer, Text.translatable(t.langKey()), cx + 4, ry + 2, color, false);
-				String eff = (t.bonus > 0 ? "+" : "") + (int) t.bonus + " " + Text.translatable(t.gene.langKey()).getString();
+				String eff = Text.translatable(t.descKey()).getString();
+				int room = W - 32 - textRenderer.getWidth(Text.translatable(t.langKey()));
+				eff = textRenderer.trimToWidth(eff, room);
 				ctx.drawText(textRenderer, eff, x + W - 14 - textRenderer.getWidth(eff), ry + 2, color, false);
 			} else {
 				ctx.drawText(textRenderer, "—", cx + 4, ry + 2, 0xFF55605A, false);
 			}
-			ry += 14;
+			ry += 13;
 		}
 
 		ry += 4;
@@ -96,6 +100,11 @@ public class GenomeScreen extends Screen {
 		ry += 13;
 		ItemStack scute = new ItemStack(Items.TURTLE_SCUTE, 1);
 		Item dropItem = TurtleHooks.dropItem(type);
+		if (g.dropMultiplier() == 0) {
+			ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.nothing"), cx, ry + 5, 0xFF8A948E, false);
+			return;
+		}
+		scute.setCount(g.dropMultiplier());
 		drawProduct(ctx, scute, cx, ry);
 		if (dropItem != null) {
 			if (type.drops().size() > 1) ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.random_dye").append(" x" + TurtleHooks.dropCount(g)), cx + 112, ry + 5, 0xFFD0D8D2, false);

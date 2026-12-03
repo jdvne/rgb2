@@ -133,7 +133,9 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	private boolean collect(StoredTurtle t) {
 		// slots 0-8 only; store() skips the food slot
 		List<ItemStack> before = items.stream().map(ItemStack::copy).toList();
-		boolean ok = store(new ItemStack(Items.TURTLE_SCUTE));
+		int times = t.genome().dropMultiplier();
+		if (times == 0) return true; // Unproductive: nothing, not even the scute
+		boolean ok = store(new ItemStack(Items.TURTLE_SCUTE, times));
 		Item drop = TurtleHooks.dropItem(t.genome().turtleType(), world.getRandom());
 		if (ok && drop != null) ok = store(new ItemStack(drop, TurtleHooks.dropCount(t.genome())));
 		if (!ok) for (int i = 0; i < before.size(); i++) items.set(i, before.get(i));

@@ -8,7 +8,7 @@ import org.devines.cheloniculture.genetics.TurtleTypes;
 
 import java.util.Set;
 
-/** Which types do what. Damage is in half hearts. */
+/** Which types do what. Damage is in half hearts, before the damage gene and slot genes. */
 public final class Roles {
 	/** Attack players on sight. */
 	private static final Set<TurtleType> HOSTILE = Set.of(TurtleTypes.HOSTILE, TurtleTypes.MONSTER, TurtleTypes.UNDEAD, TurtleTypes.GUARDIAN,
@@ -43,7 +43,7 @@ public final class Roles {
 		if (type == TurtleTypes.KNIGHT || type == TurtleTypes.WINGED_KNIGHT) return 6;
 		if (ranged(type)) return 4;
 		if (type == TurtleTypes.WITHER || type == TurtleTypes.GUARDIAN) return 5;
-		return 3;
+		return 2; // basic turtles: one heart
 	}
 
 	public static float armor(TurtleType type) {

@@ -36,7 +36,7 @@ public record StoredTurtle(Genome genome, Optional<String> tagSide, Optional<Str
 		return new StoredTurtle(genome, Optional.empty(), Optional.empty(), baby ? -growTicks(genome) : 0);
 	}
 
-	public static int growTicks(Genome g) { return (int) (24000 / Gene.multiplier(g.level(Gene.GROWTH))); }
+	public static int growTicks(Genome g) { return g.growTicks(); }
 
 	public static StoredTurtle from(TurtleEntity t) {
 		return new StoredTurtle(TurtleHooks.ensureGenome(t),

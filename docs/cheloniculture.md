@@ -10,20 +10,85 @@ Every turtle (vanilla `TurtleEntity`, no custom entity) carries a **genome**, st
 
 | Part | What it is |
 |---|---|
-| **Type** | One of the registered turtle types (`TurtleTypes`): green → red/yellow/blue → … → block turtles; Each type has its own texture (`tools/gen_turtle_textures.py` makes them), optional raw-resource drop, and **caps** on gene values. |
-| **Gene values** | Numeric levels 0–10: `speed`, `vitality`, `fertility`, `growth`, `yield`. Capped per type (none capped in the current tree). |
-| **Gene slots** | Up to 5 **traits** (`Trait`), each a modifier to a gene. Some are harmful (Frail, Sluggish, Barren). |
+| **Type** | One of the registered turtle types (`TurtleTypes`): green → red/yellow/blue → … → block turtles; Each type has its own texture (`tools/gen_turtle_textures.py` makes them), optional raw-resource drop, and **limits** on gene values. |
+| **Gene values** | Levels 0–10: `health`, `damage`, `armor`, `fertility`, `growth`, `speed`, plus `yield`. Lows and highs per type. |
+| **Gene slots** | Up to 5 of the 18 slot genes (`Trait`). Wild turtles have none. |
 | **Bred flag** | Set on turtles that hatched from our egg pipeline. With the type it decides who is "ours": bred turtles and any non-green type. |
 | **Tagged** | Separate attachment (which flipper). **Releasing**: an untagged, unnamed *adult* that is ours swims off (bubbles, despawn, no harm) once it is in water, so unwanted turtles are let go instead of killed. Plain wild/vanilla green turtles and all babies never leave; tagged, named, leashed or ridden turtles stay. Sneak + pliers cuts a tag off = release. |
 
 ## Breeding pipeline ✅
 
 1. Vanilla `MateGoal.breed()` → we stash both parents' genomes on the mother (`PENDING_PARENTS`).
-2. Mother lays an egg (`LayEggGoal`) → we record a **clutch** (position + parents) in a persistent world attachment and set clutch size from the mother's `fertility`.
+2. Mother lays an egg (`LayEggGoal`) → we record a **clutch** (position + parents) in a persistent world attachment and set clutch size from the mother's `fertility` value.
 3. Egg hatches → vanilla spawns baby turtles at the egg position with `homePos` = egg position. On entity load we match the clutch and **roll each hatchling independently** via `Genetics.breed(a, b)`.
-4. Rolling: type (cross recipes + mutations, scaled by a `mutationMultiplier` that machines will set), values (parent mean + noise + rare big mutation, clamped to caps), traits (each parent trait passes 50 %, small chance to gain a new one, max 5).
+4. Rolling: type (cross recipes + mutations, scaled by a `mutationMultiplier` that machines will set), values (parent mean + noise + rare big mutation, clamped to the type's limits), gene slots (below).
 
 Tuning lives in `genetics/TurtleTypes.java` (types, `CROSSES`, `MUTATIONS`) and `genetics/Genetics.java` (rates). `/cheloniculture simulate a b n` prints the offspring distribution so you can balance without breeding for real.
+
+## Genes ✅ (from the friend group's notes)
+
+### Slot genes
+
+| Gene | Effect | Gene | Effect |
+|---|---|---|---|
+| Fast | +100% movement speed | Slow | −50% speed |
+| Healthy | +100% max health | Sickly | −50% max health |
+| Armored | +4 armor | Regenerative | permanent Regeneration I |
+| Productive | double grow-up drops (scute and resource) | Unproductive | no grow-up drops, not even the scute |
+| Fertile | −50% breeding cooldown | Infertile | cannot breed |
+| Boosted | −50% hatching and growth time | Sluggish | +100% hatching and growth time |
+| Hostile | attacks everything | Neutral | only fights back |
+| Passive | cannot attack | Lethal | +100% attack damage |
+| Safe | hits for half a heart | Thorny | pricks (1 heart) whoever strikes it |
+
+**Inheritance** (`Genetics.inheritSlots`). Each parent has five slots, empty ones included. The hatchling draws five at random
+from that pool of ten; a gene it already holds is skipped, so there are no duplicates, and empty may fill all five. Then, 5% of the
+time, one slot mutates into any gene the hatchling lacks, or into empty. The notes say the pool is "all 10" from both parents; we
+read that as the two parents' five slots each.
+
+**How overlaps resolve** (our calls, the notes do not say):
+- Opposites can sit together and multiply out (Fast + Slow = normal speed). Unproductive beats Productive; Safe beats Lethal.
+- Hostile, Neutral and Passive override the type's temper; with several, the calmest wins (Passive, then Neutral).
+- Hostile means everything: players (not creative, not on Peaceful), mobs, other turtles, even its owner. A sitting tamed turtle stays put.
+- The type still decides *how* a turtle attacks (bite, arrows, explosion). Basic turtles bite for 1 heart. A Safe creeper or missile
+  turtle never explodes; it bites. Explosions ignore Lethal and the damage value.
+- Egg blocks and incubator clutches have no genome yet, so they hatch at the parents' average pace. Plain eggs put in by hand take the base time.
+
+### Gene values
+
+Level 5 is ×1.0 and each level is ±8% (`0.6 + 0.08 × level`). Wild turtles average 4, except damage (exactly 5) and armor (exactly 0).
+
+| Value | Drives | At the default |
+|---|---|---|
+| Health | max health × the multiplier | vanilla 30 at level 5 |
+| Damage | attack damage × the multiplier; the type sets the base | 2 hit points |
+| Armor | +0.4 armor per level, on top of the type's own | 0 |
+| Fertility | breeding cooldown ÷ the multiplier (also clutch size, and the tank's pair timer) | 5 min at level 5 |
+| Growth | hatching and growth time ÷ the multiplier | 20 min to grow at level 5 |
+| Speed | movement speed × the multiplier | vanilla at level 5 |
+| Yield | resource count on grow-up (**not in the notes**, kept from before) | |
+
+Slot genes apply after the limits, so a Fast obsidian turtle is faster than its speed cap alone allows.
+
+**Per-type limits** (`genetics/Limits.java`; anything not listed is 0–10):
+
+| Type | Limits | Type | Limits |
+|---|---|---|---|
+| Soft | health ≤6, armor ≤1 | Brittle | health ≤3, armor ≤2 |
+| Hard | health ≥4, armor ≥3, speed ≤7 | Stone | armor ≥2, speed ≤6 |
+| Iron | armor ≥3, speed ≤6 | Diamond | health ≥4, armor ≥4 |
+| Obsidian | health ≥5, armor ≥5, speed ≤3 | Ancient Debris | armor ≥5, speed ≤4 |
+| Small | health ≤5, damage ≤4, speed ≥4 | Large | health ≥5, speed ≤7 |
+| Ancient | health ≥6, speed ≤5 | World | health ≥7, speed ≤4 |
+| Barbarian | damage ≥4 | Warrior | damage ≥4, health ≥3 |
+| Knight | armor ≥3, speed ≤7 | Mount, Pegasus | speed ≥4 |
+| Missile | speed ≥6, health ≤5 | | |
+
+### Old saves
+
+The 8 earlier traits load as: Brisk → Fast, Sturdy → Healthy, Prolific → Fertile, Quick Grower → Boosted, Bountiful → Productive,
+old Sluggish (a speed penalty) → Slow, Frail → Sickly. Barren does **not** become Infertile; it stays a −3 fertility value. The
+`vitality` value is now `health`; damage and armor start at their defaults.
 
 ## Current type tree ✅ (v2 from the friend group)
 
@@ -35,10 +100,10 @@ Each type carries the diagram's **markers** (`Marker`): **P** drops a resource o
 `scale` attribute, so hitbox included). **B** (behavior), **N** (Nether) and **E** (End) are recorded and shown in REI but do nothing yet. There are no single-parent mutations. Types removed in earlier trees load as vanilla.
 
 ## Type behaviors ✅
-Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts.
+Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the damage value and slot genes (which can also override temper).
 - **Hostile** (attack survival players within 12 blocks, not on Peaceful): Hostile, Monster, Undead, Guardian, Wither (adds
   wither), Blazing (sets alight), Crying, and Creeper (hisses, swells, explodes). Turtles never target turtles, and
-  there is no group revenge.
+  there is no group revenge (the Hostile gene is the exception).
 - **Fighters** (Barbarian 1, Warrior 2, Knight 3, Ranger arrows 2; winged versions fly): feed kelp (1 in 3) to tame,
   empty hand to sit or follow. Like dogs they attack what you attack and what attacks you; they hit another turtle only
   when you do. Warriors and Knights have armor.
@@ -55,8 +120,8 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts.
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status, and what it produces when grown up; E closes it).
 - **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colors (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
 - **Raw Ruby / Ruby / Raw Obsidian** – raw drops (textures recolored from the vanilla raw-ore lumps by `tools/gen_item_textures.py`); smelting or blasting turns them into the real thing. No turtle in the current tree produces the raw gems yet. Ruby is the pack name's namesake.
-- **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 (1:00 while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tags** (each hatchling gets auto-tagged, and named if the tag was renamed), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Breaking it returns plain turtle eggs. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
-- **Gene Catalyst** (gene values scatter 2.5x further from the parents) and **Genetic Stabilizer** (values stay close to the parents' mean, each parental trait passes 90% instead of 50%) – they act on **gene inheritance only, never on mutation odds** (new types, new traits and big value jumps are unaffected). Potions brewed in a brewing stand: Awkward Potion + Fermented Spider Eye, and Awkward Potion + Amethyst Shard.
+- **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 at average growth (the parents' growth genes change it; half that while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tags** (each hatchling gets auto-tagged, and named if the tag was renamed), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Breaking it returns plain turtle eggs. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
+- **Gene Catalyst** (gene values scatter 2.5x further from the parents) and **Genetic Stabilizer** (values stay close to the parents' mean, and a parent's filled gene slot is drawn 4x as readily as an empty one) – they act on **gene inheritance only, never on mutation odds** (new types, slot mutations and big value jumps are unaffected). Potions brewed in a brewing stand: Awkward Potion + Fermented Spider Eye, and Awkward Potion + Amethyst Shard.
 - **Recipes** – tagging pliers (iron, copper, red dye), genome scanner (iron, glass pane, copper, redstone), incubator (glass, scutes, hay bale, iron, furnace), plus smelting/blasting for raw ruby and raw obsidian. All unlock on first join.
 - **Creative tab** – everything above lives in its own *Cheloniculture* tab.
 
@@ -68,7 +133,7 @@ Chain: **tank → incubator → nursery → tank, else tide gate**.
 
 - **Turtle Carrier** – holds one turtle, unstackable, stats in the tooltip. Use on a turtle / block / machine.
 - **Tubes** – small ones carry eggs and babies, large ones adults, one block per 20 ticks. They connect to machines and to any block of a tank. Cargo always takes the **shortest** way to a machine that will take it; for turtles an **open tube end** also counts, and the turtle comes out of it (eggs never do). At equal distance: machine over open end, tank over gate. A broken tube lets its turtle out. A turtle with nowhere to go yet waits only in a line that reaches a machine meant for it, so a hatchling never backs into the egg line.
-- **Turtle Tank** – 4 tall multiblock: **Tank Frames** on all twelve edges, **Tank Glass** for floor, walls and roof, a half sand / half water layer, a layer of air. Inside 2–16 blocks wide and deep, rectangles allowed. Holds one adult per whole 2×2 square (3×3 holds 1; 16×16 holds 64). A **Tank Controller** replaces one wall pane; tubes connect to any part of the finished tank. Once complete, the blocks switch to a connected look and using any of them opens the tank GUI. Pairs are matched by hand in the GUI (click two turtles); only matched pairs breed, each on its own 5 min timer, eating 2 seagrass.
+- **Turtle Tank** – 4 tall multiblock: **Tank Frames** on all twelve edges, **Tank Glass** for floor, walls and roof, a half sand / half water layer, a layer of air. Inside 2–16 blocks wide and deep, rectangles allowed. Holds one adult per whole 2×2 square (3×3 holds 1; 16×16 holds 64). A **Tank Controller** replaces one wall pane; tubes connect to any part of the finished tank. Once complete, the blocks switch to a connected look and using any of them opens the tank GUI. Pairs are matched by hand in the GUI (click two turtles); only matched pairs breed, each on its own timer (5 min at average fertility; Infertile pairs never), eating 2 seagrass.
 - **Incubator** – also takes clutches from small tubes; with a small tube attached, hatchlings leave as data. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
 - **Nursery** – a 2×2×2 multiblock: 2 **Dry Floors** and 2 **Wet Floors** below, 4 **Nursery Frames** on top. Raises 8 babies at 2× vanilla speed; while stocked, one seagrass every 5 s goes to the youngest and adds a tenth of its growth. Scutes and resources go into its inventory; grown turtles leave at once: into a large tube if one is attached, otherwise out on top as live turtles. Breaking any block empties it.
 - **Tide Gate** – touching water, releases one adult every 10 s (queue of 8). Refuses tagged/named turtles. Furnace-like GUI: carrier slot in, Pearl slot out, XP stored until you take Pearls or press Collect XP. Hoppers can feed full carriers and pull Pearls and empty carriers. Costs 4 Pearls to craft.
@@ -136,4 +201,4 @@ place (`canIncubate(genome, biome)`) used by both machines; hatch and grow rules
 
 ## Testing
 
-`./dev smoke` boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.
+`./dev smoke` boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `genes <ids…>` (sets the nearest turtle's slots), `info`, `simulate <a> <b> <n>`, `selftest`.

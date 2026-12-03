@@ -4,10 +4,8 @@ import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** All the inheritance rules. Pure functions of (parents, random) so they are trivially testable. */
 public final class Genetics {
@@ -15,31 +13,30 @@ public final class Genetics {
 	static final double VALUE_NOISE = 0.6;
 	/** Chance per gene of a large mutation, and its std-dev. */
 	static final double VALUE_MUTATION_CHANCE = 0.10, VALUE_MUTATION_SIZE = 1.5;
-	/** Chance per hatchling to gain a brand new random trait (before the mutation multiplier). */
-	static final double TRAIT_GAIN_CHANCE = 0.08;
-	static final double TRAIT_INHERIT_CHANCE = 0.5;
+	/** Chance per hatchling that one slot mutates (before the mutation multiplier). */
+	public static final double SLOT_MUTATION_CHANCE = 0.05;
 
 	/** A wild/unknown turtle: base type, values scattered around the average so selective breeding has material. */
 	public static Genome wild(TurtleType type, Random random) {
 		Map<Gene, Float> v = new EnumMap<>(Gene.class);
-		for (Gene g : Gene.values()) v.put(g, (float) (Gene.WILD_AVERAGE + random.nextGaussian() * 1.0));
+		for (Gene g : Gene.values()) v.put(g, (float) (g.wildLevel + random.nextGaussian() * g.wildSpread));
 		return Genome.of(type, List.of(), v, false);
 	}
 
 	/**
-	 * How genes are passed down (not mutated): how far values scatter around the parents' mean, and how likely each parental
-	 * trait is to be passed on. The incubator's Gene Catalyst / Genetic Stabilizer potions pick one of these.
-	 * Mutations (new types, new traits, big value jumps) are deliberately independent of this.
+	 * How genes are passed down (not mutated): how far values scatter around the parents' mean, and how much likelier a
+	 * parent's filled slot is to be drawn than an empty one. The incubator's Gene Catalyst / Genetic Stabilizer potions pick
+	 * one of these. Mutations (new types, slot mutations, big value jumps) are deliberately independent of this.
 	 */
-	public record Inheritance(double valueSpread, double traitPassChance) {
-		public static final Inheritance NORMAL = new Inheritance(1.0, TRAIT_INHERIT_CHANCE);
-		public static final Inheritance CATALYZED = new Inheritance(2.5, TRAIT_INHERIT_CHANCE);
-		public static final Inheritance STABILIZED = new Inheritance(0.2, 0.9);
+	public record Inheritance(double valueSpread, double geneWeight) {
+		public static final Inheritance NORMAL = new Inheritance(1.0, 1);
+		public static final Inheritance CATALYZED = new Inheritance(2.5, 1);
+		public static final Inheritance STABILIZED = new Inheritance(0.2, 4);
 	}
 
 	public static Genome breed(Genome a, Genome b, Random random) { return breed(a, b, random, 1.0, Inheritance.NORMAL); }
 
-	/** Roll one offspring. {@code mutationMultiplier} scales every cross/mutation/trait-gain chance (reserved for future machines). */
+	/** Roll one offspring. {@code mutationMultiplier} scales every cross/mutation chance (reserved for future machines). */
 	public static Genome breed(Genome a, Genome b, Random random, double mutationMultiplier) {
 		return breed(a, b, random, mutationMultiplier, Inheritance.NORMAL);
 	}
@@ -54,13 +51,41 @@ public final class Genetics {
 			values.put(g, (float) v);
 		}
 
-		Set<Trait> traits = new LinkedHashSet<>();
-		for (Genome p : List.of(a, b)) for (Trait t : p.traitList()) if (random.nextDouble() < inheritance.traitPassChance()) traits.add(t);
-		if (random.nextDouble() < TRAIT_GAIN_CHANCE * mutationMultiplier) traits.add(Trait.values()[random.nextInt(Trait.values().length)]);
-		List<Trait> slots = new ArrayList<>(traits);
-		while (slots.size() > Trait.MAX_SLOTS) slots.remove(random.nextInt(slots.size()));
+		return Genome.of(type, inheritSlots(a, b, random, mutationMultiplier, inheritance), values, true);
+	}
 
-		return Genome.of(type, slots, values, true);
+	/**
+	 * The child's slots are a random draw from the pool of both parents' slots, five each, empty ones included. A gene the
+	 * child already holds is skipped, so there are no duplicates. Then, rarely, one slot mutates into any gene the child
+	 * lacks, or into an empty slot.
+	 */
+	static List<Trait> inheritSlots(Genome a, Genome b, Random random, double mutationMultiplier, Inheritance inheritance) {
+		List<Trait> pool = new ArrayList<>(); // null = an empty slot
+		for (Genome p : List.of(a, b)) {
+			List<Trait> own = p.traitList();
+			for (int i = 0; i < Trait.MAX_SLOTS; i++) pool.add(i < own.size() ? own.get(i) : null);
+		}
+		List<Trait> slots = new ArrayList<>();
+		while (slots.size() < Trait.MAX_SLOTS && !pool.isEmpty()) {
+			double total = 0;
+			for (Trait t : pool) total += t == null ? 1 : inheritance.geneWeight();
+			double roll = random.nextDouble() * total;
+			int i = 0;
+			while (i < pool.size() - 1 && (roll -= pool.get(i) == null ? 1 : inheritance.geneWeight()) >= 0) i++;
+			Trait drawn = pool.remove(i);
+			if (drawn == null || !slots.contains(drawn)) slots.add(drawn);
+		}
+		while (slots.size() < Trait.MAX_SLOTS) slots.add(null);
+
+		if (random.nextDouble() < SLOT_MUTATION_CHANCE * mutationMultiplier) {
+			int slot = random.nextInt(Trait.MAX_SLOTS);
+			List<Trait> options = new ArrayList<>();
+			if (slots.get(slot) != null) options.add(null);
+			for (Trait t : Trait.values()) if (!slots.contains(t)) options.add(t);
+			slots.set(slot, options.get(random.nextInt(options.size())));
+		}
+		slots.removeIf(java.util.Objects::isNull);
+		return slots;
 	}
 
 	/** Exact offspring type distribution for a parent pair; mirrors {@link #rollType} (same order of rolls). */

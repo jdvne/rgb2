@@ -16,6 +16,7 @@ import org.devines.cheloniculture.ModScreens;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.block.IncubatorClutch;
 import org.devines.cheloniculture.genetics.Gene;
+import org.devines.cheloniculture.genetics.Genome;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -88,14 +89,26 @@ public class TankBlockEntity extends MachineBlockEntity {
 			TankPair p = pairs.get(i);
 			if (!canBreed(p)) continue;
 			progressed = true;
-			if (p.progress() + 1 < BREED_TICKS) pairs.set(i, p.withProgress(p.progress() + 1));
+			if (p.progress() + 1 < breedTicks(p)) pairs.set(i, p.withProgress(p.progress() + 1));
 			else { breed(p, world.getRandom()); pairs.set(i, p.withProgress(0)); }
 		}
 		if (progressed && age % 20 == 0) sync(); // the GUI's pair bars
 	}
 
+	/** BREED_TICKS is the pair's cooldown at average fertility; the two parents' own cooldowns scale it. */
+	public int breedTicks(TankPair p) {
+		if (Math.max(p.a(), p.b()) >= turtles.size()) return BREED_TICKS;
+		double cooldown = (turtles.get(p.a()).genome().breedCooldownTicks() + turtles.get(p.b()).genome().breedCooldownTicks()) / 2.0;
+		return (int) Math.round(BREED_TICKS * cooldown / Genome.BREED_COOLDOWN_TICKS);
+	}
+
+	/** False if either of the pair has the Infertile gene. */
+	private boolean fertile(TankPair p) {
+		return Math.max(p.a(), p.b()) < turtles.size() && turtles.get(p.a()).genome().canBreed() && turtles.get(p.b()).genome().canBreed();
+	}
+
 	private boolean canBreed(TankPair p) {
-		return shape != null && Math.max(p.a(), p.b()) < Math.min(turtles.size(), shape.capacity())
+		return shape != null && fertile(p) && Math.max(p.a(), p.b()) < Math.min(turtles.size(), shape.capacity())
 			&& items.get(0).getCount() >= FOOD_PER_BREED && pending.size() < MAX_PENDING;
 	}
 
@@ -109,7 +122,7 @@ public class TankBlockEntity extends MachineBlockEntity {
 
 	/** The pair makes a clutch and eats. */
 	public boolean breed(TankPair p, Random random) {
-		if (Math.max(p.a(), p.b()) >= turtles.size() || items.get(0).getCount() < FOOD_PER_BREED) return false;
+		if (!fertile(p) || items.get(0).getCount() < FOOD_PER_BREED) return false;
 		items.get(0).decrement(FOOD_PER_BREED);
 		boolean swap = random.nextBoolean();
 		var mother = turtles.get(swap ? p.b() : p.a()).genome();
@@ -171,9 +184,10 @@ public class TankBlockEntity extends MachineBlockEntity {
 		else MachineScreenHandler.open(player, this, ModScreens.TANK, data, Text.translatable("block.cheloniculture.tank_controller"));
 	}
 
-	/** Why the tank is or is not breeding: 0 breeding, 1 no matched pair, 2 no seagrass, 3 clutches backed up. */
+	/** Why the tank is or is not breeding: 0 breeding, 1 no matched pair, 2 no seagrass, 3 clutches backed up, 4 only infertile pairs. */
 	private int breedState() {
 		if (pairs.isEmpty()) return 1;
+		if (pairs.stream().noneMatch(this::fertile)) return 4;
 		if (items.get(0).getCount() < FOOD_PER_BREED) return 2;
 		return pending.size() >= MAX_PENDING ? 3 : 0;
 	}

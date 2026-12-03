@@ -1,6 +1,7 @@
 package org.devines.cheloniculture.behavior;
 
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -24,6 +25,9 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.Saddles;
+import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.genetics.Genome;
+import org.devines.cheloniculture.genetics.Trait;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
@@ -51,6 +55,17 @@ public final class TurtleBrain {
 	public static LivingEntity pickTarget(TurtleEntity t) {
 		TurtleType type = Roles.of(t);
 		if (t.isBaby()) return null;
+		// slot genes override the type's temper
+		Genome.Temper temper = temper(t);
+		if (temper != Genome.Temper.TYPE) {
+			if (temper == Genome.Temper.PASSIVE || Loyalty.sitting(t) || Miner.isMiner(t)) return null;
+			boolean peaceful = t.getWorld().getDifficulty() == Difficulty.PEACEFUL;
+			if (temper == Genome.Temper.NEUTRAL) {
+				LivingEntity by = t.getAttacker();
+				return valid(t, by, true) && !(peaceful && by instanceof PlayerEntity) ? by : null;
+			}
+			return anything(t, peaceful);
+		}
 		if (Roles.hostile(type)) {
 			if (t.getWorld().getDifficulty() == Difficulty.PEACEFUL) return null;
 			PlayerEntity p = t.getWorld().getClosestPlayer(t.getX(), t.getY(), t.getZ(), 12, e -> e instanceof PlayerEntity q && !q.isCreative() && !q.isSpectator() && q.isAlive());
@@ -66,6 +81,22 @@ public final class TurtleBrain {
 			if (valid(t, owner.getAttacker(), false)) return owner.getAttacker();
 		}
 		return type != TurtleTypes.MISSILE && valid(t, t.getAttacker(), false) ? t.getAttacker() : null;
+	}
+
+	private static Genome.Temper temper(TurtleEntity t) {
+		Genome g = TurtleHooks.genomeOf(t);
+		return g == null ? Genome.Temper.TYPE : g.temper();
+	}
+
+	/** The Hostile gene: the nearest living thing it can see, owner and other turtles included. */
+	@Nullable
+	private static LivingEntity anything(TurtleEntity t, boolean peaceful) {
+		LivingEntity best = null;
+		for (LivingEntity e : t.getWorld().getEntitiesByClass(LivingEntity.class, t.getBoundingBox().expand(12), e -> e != t && e.isAlive()
+				&& !(e instanceof ArmorStandEntity) && !(e instanceof PlayerEntity p && (peaceful || p.isCreative() || p.isSpectator())))) {
+			if ((best == null || t.squaredDistanceTo(e) < t.squaredDistanceTo(best)) && t.canSee(e)) best = e;
+		}
+		return best;
 	}
 
 	private static boolean valid(TurtleEntity t, @Nullable LivingEntity e, boolean commanded) {
@@ -137,7 +168,7 @@ public final class TurtleBrain {
 
 		@Override
 		public boolean shouldContinue() {
-			if (target == null || !target.isAlive() || Loyalty.sitting(t) || t.squaredDistanceTo(target) > 24 * 24) return false;
+			if (target == null || !target.isAlive() || Loyalty.sitting(t) || temper(t) == Genome.Temper.PASSIVE || t.squaredDistanceTo(target) > 24 * 24) return false;
 			return !(target instanceof PlayerEntity p && (p.isCreative() || p.isSpectator()));
 		}
 
@@ -159,6 +190,10 @@ public final class TurtleBrain {
 		public void tick() {
 			if (!(t.getWorld() instanceof ServerWorld world) || target == null) return;
 			TurtleType type = Roles.of(t);
+			Genome genome = TurtleHooks.ensureGenome(t);
+			float damage = genome.attackDamage(Roles.damage(type));
+			// a Safe turtle never blows up: it bites for its half heart like anyone else
+			boolean safe = genome.has(Trait.SAFE);
 			t.getLookControl().lookAt(target, 30, 30);
 			double reach = t.getWidth() * 0.5 + target.getWidth() * 0.5 + 0.8;
 			double distance = t.distanceTo(target);
@@ -175,24 +210,24 @@ public final class TurtleBrain {
 				t.getNavigation().stop();
 			}
 
-			if (type == TurtleTypes.CREEPER) {
+			if (type == TurtleTypes.CREEPER && !safe) {
 				if (distance < reach + 1.2) setFuse(fuse + 1);
 				else if (fuse > 0) setFuse(distance > 6 ? 0 : fuse - 1);
 				if (fuse >= 30) explode(world, 3.0f);
-			} else if (type == TurtleTypes.MISSILE) {
+			} else if (type == TurtleTypes.MISSILE && !safe) {
 				if (distance < reach) explode(world, 3.0f);
 			} else if (Roles.ranged(type)) {
 				// raise the bow, hold it a moment, loose
 				if (cooldown == 0 && distance < 16 && t.canSee(target)) {
 					setDraw(draw + 1);
 					if (draw >= 15) {
-						shoot(world, type);
+						shoot(world, damage);
 						setDraw(0);
 					}
 				} else setDraw(0);
 			} else if (cooldown == 0 && distance < reach) {
 				cooldown = 20;
-				if (target.damage(world, world.getDamageSources().mobAttack(t), Roles.damage(type))) onHit(type);
+				if (target.damage(world, world.getDamageSources().mobAttack(t), damage) && !safe) onHit(type);
 			}
 		}
 
@@ -201,10 +236,10 @@ public final class TurtleBrain {
 			if (type == TurtleTypes.BLAZING) target.setOnFireFor(4);
 		}
 
-		private void shoot(ServerWorld world, TurtleType type) {
+		private void shoot(ServerWorld world, float damage) {
 			cooldown = 15;
 			ArrowEntity arrow = new ArrowEntity(world, t, new ItemStack(Items.ARROW), null);
-			arrow.setDamage(Roles.damage(type) / 2.0); // arrow damage is multiplied by its speed
+			arrow.setDamage(damage / 2.0); // arrow damage is multiplied by its speed
 			arrow.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
 			Vec3d aim = target.getPos().add(0, target.getHeight() * 0.6, 0).subtract(arrow.getPos());
 			arrow.setVelocity(aim.x, aim.y + aim.horizontalLength() * 0.12, aim.z, 1.8f, 3f);

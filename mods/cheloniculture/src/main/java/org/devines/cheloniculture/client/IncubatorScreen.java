@@ -146,7 +146,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		text(ctx, "×", px + 2, cy + 2, 0xFF9A8672, 8, Align.LEFT, false);
 		parent(ctx, px + 12, cy + 2, handler.data.get(5 + i * 4), right - (px + 12));
 
-		int base = IncubatorBlockEntity.BASE_HATCH_TICKS;
+		int base = Math.max(1, handler.data.get(IncubatorBlockEntity.DATA_HATCH_TICKS + i));
 		int bx = cx + 34, bw = 88, by = cy + 12;
 		ctx.fill(bx, by, bx + bw, by + 5, EDGE);
 		ctx.fill(bx + 1, by + 1, bx + 1 + Math.max(0, Math.min(bw - 2, (bw - 2) * progress / base)), by + 4, heated ? 0xFFFFA64A : 0xFF7FD66B);

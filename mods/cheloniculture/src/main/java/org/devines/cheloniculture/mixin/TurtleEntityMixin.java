@@ -1,6 +1,9 @@
 package org.devines.cheloniculture.mixin;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemConvertible;
+import org.devines.cheloniculture.genetics.Genome;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.Saddleable;
@@ -32,6 +35,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -66,6 +71,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
 		boolean hurt = super.damage(world, source, amount);
+		if (hurt) TurtleHooks.thorns(world, (TurtleEntity) (Object) this, source);
 		if (hurt && isAlive() && Roles.of((TurtleEntity) (Object) this) == TurtleTypes.ENDER) {
 			for (int i = 0; i < 16; i++) {
 				double x = getX() + (getRandom().nextDouble() - 0.5) * 12, z = getZ() + (getRandom().nextDouble() - 0.5) * 12;
@@ -94,6 +100,29 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		return ridingAir ? getMovementSpeed() * 0.3f : super.getOffGroundSpeed();
 	}
 
+	/** Productive doubles the vanilla scute; Unproductive takes it away. */
+	@Redirect(method = "onGrowUp", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/passive/TurtleEntity;dropItem(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/item/ItemConvertible;I)Lnet/minecraft/entity/ItemEntity;"))
+	private ItemEntity chelo$scutes(TurtleEntity self, ServerWorld world, ItemConvertible item, int count) {
+		Genome g = TurtleHooks.genomeOf(self);
+		int n = g == null ? count : count * g.dropMultiplier();
+		// dropItem's third argument is a height offset, not a count
+		return n > 0 ? self.dropStack(world, new ItemStack(item, n), count) : null;
+	}
+
+	/** Infertile turtles cannot breed: no love from food, and no mate. */
+	@Inject(method = "canEat", at = @At("HEAD"), cancellable = true)
+	private void chelo$infertileEats(CallbackInfoReturnable<Boolean> cir) {
+		Genome g = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
+		if (g != null && !g.canBreed()) cir.setReturnValue(false);
+	}
+
+	@Override
+	public boolean canBreedWith(AnimalEntity other) {
+		Genome mine = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
+		Genome theirs = other instanceof TurtleEntity t ? TurtleHooks.genomeOf(t) : null;
+		return (mine == null || mine.canBreed()) && (theirs == null || theirs.canBreed()) && super.canBreedWith(other);
+	}
+
 	@Inject(method = "onGrowUp", at = @At("TAIL"))
 	private void chelo$productiveDrops(CallbackInfo ci) {
 		TurtleHooks.onGrowUp((TurtleEntity) (Object) this);
@@ -103,6 +132,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	private void chelo$goToSea(CallbackInfo ci) {
 		TurtleEntity self = (TurtleEntity) (Object) this;
 		TurtleHooks.seaTick(self);
+		TurtleHooks.geneTick(self);
 		if (getWorld() instanceof ServerWorld world) TypeTicks.tick(self, world);
 	}
 

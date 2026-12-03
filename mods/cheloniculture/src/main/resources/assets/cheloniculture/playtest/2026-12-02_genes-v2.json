@@ -1,0 +1,45 @@
+{
+  "title": "The 18 slot genes",
+  "items": [
+    {
+      "id": "scanner_genes",
+      "text": "Scanner: 7 gene values and 5 gene slots with effects all fit on screen",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture genes fast healthy armored regenerative thorny",
+        "give @s cheloniculture:genome_scanner"
+      ],
+      "auto": { "signal": "cheloniculture:scanner_opened" }
+    },
+    {
+      "id": "live_stats",
+      "text": "That turtle is clearly quick, and hitting it pricks you",
+      "run": ["gamemode survival"],
+      "hint": "Use a bare hand"
+    },
+    {
+      "id": "hostile",
+      "text": "A Hostile turtle chases and bites you and other turtles",
+      "run": [
+        "difficulty easy",
+        "gamemode survival",
+        "cheloniculture spawn green",
+        "cheloniculture genes hostile"
+      ]
+    },
+    {
+      "id": "infertile",
+      "text": "An Infertile turtle refuses seagrass",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture genes infertile",
+        "give @s seagrass 4"
+      ]
+    },
+    {
+      "id": "rei_genes",
+      "text": "REI: Genome Scanner info page lists all genes; Obsidian genome page shows limits without overflow",
+      "hint": "R on the scanner; R then genome tab on Obsidian Turtle"
+    }
+  ]
+}

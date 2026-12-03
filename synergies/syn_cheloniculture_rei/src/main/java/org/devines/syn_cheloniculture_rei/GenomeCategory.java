@@ -71,10 +71,23 @@ final class GenomeCategory implements DisplayCategory<TurtleDisplay> {
 		if (!toHere.isEmpty()) y = section(out, x, y, "leads_to", toHere, "dead_end");
 		else if (to.isEmpty() && display.page() == pages(type) - 1) y = section(out, x, y, "leads_to", List.of(), "dead_end");
 
-		for (Gene gene : Gene.values()) {
-			if (type.cap(gene) >= Gene.MAX_LEVEL) continue;
-			out.add(Draw.left(x, y, Draw.tr("cap", Text.translatable(gene.langKey()), (int) type.cap(gene))));
+		// the type's gene limits, as many as fit on one line each; hover lists them all
+		List<Text> limits = limits(type);
+		for (int i = 0; i < limits.size(); i += 2) {
+			MutableText line = limits.get(i).copy();
+			if (i + 1 < limits.size()) line.append(", ").append(limits.get(i + 1));
+			out.add(Draw.left(x, y, line));
 			y += 9;
+		}
+		return out;
+	}
+
+	private static List<Text> limits(TurtleType type) {
+		List<Text> out = new ArrayList<>();
+		for (Gene gene : Gene.values()) {
+			int min = (int) type.floor(gene), max = (int) type.cap(gene);
+			if (min <= 0 && max >= Gene.MAX_LEVEL) continue;
+			out.add(Draw.tr("limit", Text.translatable(gene.langKey()), min, max));
 		}
 		return out;
 	}

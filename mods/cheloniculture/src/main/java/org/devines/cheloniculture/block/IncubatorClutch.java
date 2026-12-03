@@ -17,5 +17,11 @@ public record IncubatorClutch(Genome mother, Genome father, int eggs, int progre
 	/** A clutch laid by turtles. {@code plain} ones are loose egg items put in by hand: they hatch as wild turtles. */
 	public IncubatorClutch(Genome mother, Genome father, int eggs, int progress) { this(mother, father, eggs, progress, false); }
 
+	/** Progress needed to hatch: the parents' growth genes stretch or shrink the base time. */
+	public int hatchTicks() {
+		return plain ? IncubatorBlockEntity.BASE_HATCH_TICKS
+			: (int) Math.round(IncubatorBlockEntity.BASE_HATCH_TICKS * Genome.hatchTimeFactor(mother, father));
+	}
+
 	public IncubatorClutch withProgress(int p) { return new IncubatorClutch(mother, father, eggs, p, plain); }
 }

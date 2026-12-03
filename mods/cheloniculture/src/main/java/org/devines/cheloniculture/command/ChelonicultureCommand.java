@@ -86,6 +86,10 @@ public final class ChelonicultureCommand {
 				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))))
 			.then(CommandManager.literal("demo").executes(ChelonicultureCommand::demo))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
+			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
+					.then(CommandManager.argument("genes", StringArgumentType.greedyString())
+						.suggests((c, b) -> CommandSource.suggestMatching(java.util.Arrays.stream(Trait.values()).map(Trait::id), b))
+						.executes(c -> genes(c, StringArgumentType.getString(c, "genes")))))
 			.then(CommandManager.literal("simulate")
 				.then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
 					.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
@@ -284,25 +288,49 @@ public final class ChelonicultureCommand {
 		}
 	}
 
-	private static int info(CommandContext<ServerCommandSource> c) {
-		ServerCommandSource src = c.getSource();
+	@org.jetbrains.annotations.Nullable
+	private static TurtleEntity nearest(ServerCommandSource src) {
 		TurtleEntity best = null;
 		double bd = 64;
 		for (TurtleEntity t : src.getWorld().getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(src.getPosition(), src.getPosition()).expand(8), e -> true)) {
 			double dist = t.squaredDistanceTo(src.getPosition());
 			if (dist < bd) { bd = dist; best = t; }
 		}
-		if (best == null) { src.sendError(Text.literal("No turtle within 8 blocks")); return 0; }
+		if (best == null) src.sendError(Text.literal("No turtle within 8 blocks"));
+		return best;
+	}
+
+	private static int info(CommandContext<ServerCommandSource> c) {
+		ServerCommandSource src = c.getSource();
+		TurtleEntity best = nearest(src);
+		if (best == null) return 0;
 		Genome g = TurtleHooks.ensureGenome(best);
 		String line = describe(g) + (TurtleHooks.isTagged(best) ? " [tagged]" : " [untagged]");
 		src.sendFeedback(() -> Text.literal(line), false);
 		return 1;
 	}
 
+	/** Test helper: replace the nearest turtle's slot genes (space separated; none clears them). */
+	private static int genes(CommandContext<ServerCommandSource> c, String list) {
+		ServerCommandSource src = c.getSource();
+		List<Trait> slots = new ArrayList<>();
+		for (String id : list.trim().split("\\s+")) {
+			if (id.isEmpty()) continue;
+			Trait t = Trait.byId(id);
+			if (t == null) { src.sendError(Text.literal("Unknown gene: " + id)); return 0; }
+			slots.add(t);
+		}
+		TurtleEntity best = nearest(src);
+		if (best == null) return 0;
+		TurtleHooks.setGenome(best, TurtleHooks.ensureGenome(best).withTraits(slots));
+		src.sendFeedback(() -> Text.literal(describe(TurtleHooks.genomeOf(best))), false);
+		return 1;
+	}
+
 	static String describe(Genome g) {
 		StringBuilder sb = new StringBuilder(g.type()).append(g.bred() ? " (bred)" : " (wild)").append(" | ");
 		for (Gene gene : Gene.values()) sb.append(gene.id()).append('=').append(String.format("%.1f", g.level(gene))).append('/').append(String.format("%.0f", g.turtleType().cap(gene))).append(' ');
-		sb.append("| traits=").append(g.traits());
+		sb.append("| genes=").append(g.traits());
 		return sb.toString();
 	}
 
@@ -334,9 +362,10 @@ public final class ChelonicultureCommand {
 		// 1. wild genomes respect caps; codec roundtrips
 		for (TurtleType t : TurtleTypes.all()) {
 			Genome g = Genetics.wild(t, r);
-			for (Gene gene : Gene.values()) check.accept(g.base(gene) >= 0 && g.base(gene) <= t.cap(gene), "wild " + t.id() + " " + gene + " out of caps");
+			for (Gene gene : Gene.values()) check.accept(g.base(gene) >= t.floor(gene) && g.base(gene) <= t.cap(gene), "wild " + t.id() + " " + gene + " out of caps");
 			var json = Genome.CODEC.encodeStart(JsonOps.INSTANCE, g).getOrThrow();
 			check.accept(Genome.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().equals(g), "codec roundtrip " + t.id());
+			check.accept(g.traitList().isEmpty(), "wild " + t.id() + " has empty gene slots");
 		}
 
 		// 2. offspring invariants over many random pairings
@@ -347,7 +376,7 @@ public final class ChelonicultureCommand {
 			check.accept(TurtleTypes.exists(k.type()), "child type exists");
 			check.accept(k.bred(), "child flagged bred");
 			check.accept(k.traitList().size() <= Trait.MAX_SLOTS && k.traitList().stream().distinct().count() == k.traitList().size(), "slots <=5 unique");
-			for (Gene gene : Gene.values()) check.accept(k.base(gene) >= 0 && k.base(gene) <= k.turtleType().cap(gene) && k.level(gene) <= k.turtleType().cap(gene), "child " + gene + " within caps");
+			for (Gene gene : Gene.values()) check.accept(k.base(gene) >= k.turtleType().floor(gene) && k.base(gene) <= k.turtleType().cap(gene), "child " + gene + " within limits");
 		}
 
 		// 3. tree behaves: green x green only yields green and the three colors, each in its own slice; red x yellow -> soft
@@ -438,7 +467,7 @@ public final class ChelonicultureCommand {
 					check.accept(drops.isEmpty(), t.id() + " should drop nothing extra, dropped " + total);
 				} else {
 					boolean rightItem = drops.stream().allMatch(e -> t.drops().contains(net.minecraft.registry.Registries.ITEM.getId(e.getStack().getItem())));
-					int expected = Math.max(1, Math.round(Math.min(yield, t.cap(Gene.YIELD)) / 3f));
+					int expected = Math.max(1, Math.round(Math.max(t.floor(Gene.YIELD), Math.min(yield, t.cap(Gene.YIELD))) / 3f));
 					check.accept(!drops.isEmpty() && rightItem && total == expected, t.id() + " yield " + yield + " expected " + expected + " x " + t.drops() + " got " + total);
 				}
 				drops.forEach(net.minecraft.entity.Entity::discard);
@@ -506,11 +535,12 @@ public final class ChelonicultureCommand {
 			check.accept(inc.statusText().getString().length() > 0, "status text renders");
 			var box = new net.minecraft.util.math.Box(ip.up()).expand(4);
 			for (var old : world.getEntitiesByClass(TurtleEntity.class, box, e -> true)) old.discard();
-			int ticks = 0;
-			while (inc.clutchCount() > 0 && ticks < IncubatorBlockEntity.BASE_HATCH_TICKS + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
+			int ticks = 0, need = new org.devines.cheloniculture.block.IncubatorClutch(rm, rd, 3, 0).hatchTicks();
+			check.accept(pd.get(IncubatorBlockEntity.DATA_HATCH_TICKS) == need, "GUI data exposes the first clutch's hatch time");
+			while (inc.clutchCount() > 0 && ticks < need + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
 			check.accept(inc.clutchCount() == 0, "all clutches hatched");
 			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "egg clusters disappear after hatching");
-			check.accept(ticks >= IncubatorBlockEntity.BASE_HATCH_TICKS / 2 - 2 && ticks <= IncubatorBlockEntity.BASE_HATCH_TICKS / 2 + 2, "fuel doubles hatch speed (took " + ticks + " ticks)");
+			check.accept(ticks >= need / 2 - 2 && ticks <= need / 2 + 2, "fuel doubles hatch speed (took " + ticks + " ticks)");
 			var babies = world.getEntitiesByClass(TurtleEntity.class, box, e -> true);
 			check.accept(babies.size() == 5, "5 hatchlings (3+1+1 eggs), got " + babies.size());
 			check.accept(babies.stream().allMatch(b -> { Genome bg2 = TurtleHooks.genomeOf(b); return bg2 != null && bg2.bred() && b.isBaby(); }), "hatchlings are bred babies with genomes");
@@ -562,22 +592,27 @@ public final class ChelonicultureCommand {
 		TurtleEntity named = mk.apply(redWild, false); named.setCustomName(Text.literal("Bamboo"));
 		check.accept(!TurtleHooks.isReleasable(named), "release: named turtles stay");
 
-		// 12. modifier potions act on gene inheritance only: spread/trait passing differ, type mutation odds do not
-		Genome pa = Genome.of(TurtleTypes.GREEN, List.of(Trait.BRISK), Map.of(Gene.SPEED, 5f), true), pb = pa;
-		double[] spread = new double[3], traitKept = new double[3], newType = new double[3];
+		// 12. modifier potions act on inheritance only: value spread and slot passing differ, mutation odds do not
+		Genome pa = Genome.of(TurtleTypes.GREEN, List.of(Trait.FAST), Map.of(Gene.SPEED, 5f), true), pb = pa;
+		double[] spread = new double[3], traitKept = new double[3], newType = new double[3], newGene = new double[3];
 		Genetics.Inheritance[] modes = {Genetics.Inheritance.STABILIZED, Genetics.Inheritance.NORMAL, Genetics.Inheritance.CATALYZED};
 		int rolls = 6000;
 		for (int m = 0; m < 3; m++) {
 			for (int i = 0; i < rolls; i++) {
 				Genome k = Genetics.breed(pa, pb, r, 1.0, modes[m]);
 				spread[m] += Math.abs(k.base(Gene.SPEED) - 5f) / rolls;
-				if (k.traitList().contains(Trait.BRISK)) traitKept[m] += 1.0 / rolls;
+				if (k.has(Trait.FAST)) traitKept[m] += 1.0 / rolls;
 				if (!k.type().equals("green")) newType[m] += 1.0 / rolls;
+				if (k.traitList().stream().anyMatch(t -> t != Trait.FAST)) newGene[m] += 1.0 / rolls;
 			}
 		}
 		check.accept(spread[0] < spread[1] && spread[1] < spread[2], "stabilizer narrows and catalyst widens gene values: " + java.util.Arrays.toString(spread));
-		check.accept(traitKept[0] > traitKept[1] + 0.2, "stabilizer passes parental traits more reliably: " + java.util.Arrays.toString(traitKept));
+		check.accept(traitKept[0] > traitKept[1] + 0.15, "stabilizer passes parental genes more reliably: " + java.util.Arrays.toString(traitKept));
 		check.accept(Math.abs(newType[0] - newType[1]) < 0.03 && Math.abs(newType[2] - newType[1]) < 0.03, "potions leave type mutation odds alone: " + java.util.Arrays.toString(newType));
+		for (int m = 0; m < 3; m++) check.accept(newGene[m] > 0.03 && newGene[m] < 0.065, "a slot mutates about 5% of the time with any potion: " + java.util.Arrays.toString(newGene));
+
+		// 12b. slot genes: inheritance, effects on live and stored turtles, old saves
+		slotGeneTest(world, surface.up(24), r, check);
 
 		// 13. automation: data turtles, tank shapes, rewards, the whole chain
 		automationTest(world, surface.up(24), r, check);
@@ -604,6 +639,177 @@ public final class ChelonicultureCommand {
 		Cheloniculture.LOGGER.info(result);
 		c.getSource().sendFeedback(() -> Text.literal(result), false);
 		return failures.isEmpty() ? 1 : 0;
+	}
+
+	/** A green turtle with every value at its multiplier-1 level (armor 0) and the given slot genes. */
+	private static Genome plainGenome(Trait... genes) {
+		Map<Gene, Float> v = new EnumMap<>(Gene.class);
+		for (Gene g : Gene.values()) v.put(g, g == Gene.ARMOR ? 0f : 5f);
+		return Genome.of(TurtleTypes.GREEN, List.of(genes), v, true);
+	}
+
+	private static boolean near(double a, double b) { return Math.abs(a - b) < 1e-3; }
+
+	private static void slotGeneTest(ServerWorld world, BlockPos at, Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		check.accept(Trait.values().length == 18 && Trait.MAX_SLOTS == 5, "18 slot genes, 5 slots");
+
+		// inheritance: a random draw from both parents' slots, no duplicates, empties included
+		Genome fiveA = plainGenome(Trait.FAST, Trait.HEALTHY, Trait.ARMORED, Trait.THORNY, Trait.SAFE);
+		Genome fiveB = plainGenome(Trait.SLOW, Trait.SICKLY, Trait.LETHAL, Trait.PASSIVE, Trait.BOOSTED);
+		Genome none = plainGenome();
+		java.util.Set<Trait> seen = new java.util.HashSet<>();
+		int mutated = 0, emptied = 0, full = 0, n = 6000;
+		for (int i = 0; i < n; i++) {
+			Genome k = Genetics.breed(fiveA, fiveB, r);
+			check.accept(k.traitList().size() <= Trait.MAX_SLOTS && k.traits().stream().distinct().count() == k.traits().size(), "slots <= 5, no duplicates");
+			seen.addAll(k.traitList());
+			if (k.traitList().size() == 5) full++;
+			else emptied++;
+			if (k.traitList().stream().anyMatch(t -> !fiveA.has(t) && !fiveB.has(t))) mutated++;
+		}
+		check.accept(seen.size() == 18, "every gene can turn up: " + seen.size());
+		// from ten different genes a child is always full unless the mutation emptied a slot (5% x 1/9)
+		check.accept(full > n * 0.98 && emptied < n * 0.02, "ten parental genes fill all five slots: " + full + "/" + n);
+		// 5% mutate, and 8 of the 14 possible new contents are genes neither parent had
+		check.accept(mutated > n * 0.02 && mutated < n * 0.04, "mutations bring in genes neither parent had: " + mutated);
+		int blank = 0;
+		for (int i = 0; i < n; i++) if (Genetics.breed(none, none, r).traitList().isEmpty()) blank++;
+		check.accept(blank > n * 0.93 && blank < n * 0.97, "empty parents give empty children but for the mutation: " + blank);
+		for (int i = 0; i < 500; i++) {
+			Genome k = Genetics.breed(fiveA, fiveA, r, 0.0);
+			check.accept(k.traitList().size() == 5 && k.traitList().containsAll(fiveA.traitList()), "identical parents pass all five on");
+		}
+
+		// effects
+		Genome base = plainGenome();
+		check.accept(near(plainGenome(Trait.FAST).speedFactor(), base.speedFactor() * 2), "fast doubles speed");
+		check.accept(near(plainGenome(Trait.SLOW).speedFactor(), base.speedFactor() / 2), "slow halves speed");
+		check.accept(near(plainGenome(Trait.HEALTHY).healthFactor(), 2) && near(plainGenome(Trait.SICKLY).healthFactor(), 0.5), "healthy and sickly health");
+		check.accept(near(plainGenome(Trait.ARMORED).armorPoints(0), 4) && near(base.armorPoints(0), 0), "armored adds 4 armor");
+		check.accept(near(base.attackDamage(2), 2) && near(plainGenome(Trait.LETHAL).attackDamage(2), 4), "default 2 damage, lethal doubles");
+		check.accept(near(plainGenome(Trait.SAFE, Trait.LETHAL).attackDamage(6), 1), "safe is half a heart, even with lethal");
+		check.accept(near(Genetics.wild(TurtleTypes.GREEN, r).attackDamage(2), 2), "wild turtles hit for exactly 2");
+		check.accept(base.growTicks() == 24000 && plainGenome(Trait.BOOSTED).growTicks() == 12000 && plainGenome(Trait.SLUGGISH).growTicks() == 48000, "boosted and sluggish growth time");
+		check.accept(base.breedCooldownTicks() == 6000 && plainGenome(Trait.FERTILE).breedCooldownTicks() == 3000 && !plainGenome(Trait.INFERTILE).canBreed(), "fertile and infertile");
+		check.accept(plainGenome(Trait.PASSIVE, Trait.HOSTILE).temper() == Genome.Temper.PASSIVE && plainGenome(Trait.NEUTRAL, Trait.HOSTILE).temper() == Genome.Temper.NEUTRAL, "calmest temper wins");
+		check.accept(TurtleTypes.BRITTLE.cap(Gene.HEALTH) < Gene.MAX_LEVEL && TurtleTypes.OBSIDIAN.cap(Gene.SPEED) < Gene.MAX_LEVEL, "brittle health and obsidian speed are capped");
+		for (TurtleType t : TurtleTypes.all()) for (Gene g : Gene.values()) check.accept(t.floor(g) <= t.cap(g), t.id() + " " + g + " limits are ordered");
+
+		clearBox(world, at.add(-6, -1, -6), at.add(6, 4, 6));
+		for (BlockPos p : BlockPos.iterate(at.add(-6, -1, -6), at.add(6, -1, 6))) world.setBlockState(p, Blocks.STONE.getDefaultState());
+		java.util.function.Function<Genome, TurtleEntity> live = g -> {
+			TurtleEntity t = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+			t.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+			t.setHomePos(at);
+			TurtleHooks.setGenome(t, g);
+			return t;
+		};
+		TurtleEntity plain = live.apply(base);
+		TurtleEntity strong = live.apply(plainGenome(Trait.FAST, Trait.HEALTHY, Trait.ARMORED, Trait.REGENERATIVE));
+		check.accept(near(strong.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.MOVEMENT_SPEED), 2 * plain.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.MOVEMENT_SPEED)), "live: fast");
+		check.accept(near(strong.getMaxHealth(), 2 * plain.getMaxHealth()) && near(strong.getHealth(), strong.getMaxHealth()), "live: healthy, at full health");
+		check.accept(near(strong.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ARMOR), 4), "live: armored");
+		check.accept(strong.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.REGENERATION), "live: regenerative");
+		TurtleHooks.setGenome(strong, base);
+		check.accept(!strong.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.REGENERATION) && near(strong.getMaxHealth(), plain.getMaxHealth()), "live: effects go when the genes do");
+
+		// grow-up drops: live, and in the nursery
+		for (var entry : List.of(Map.entry(Trait.PRODUCTIVE, 2), Map.entry(Trait.UNPRODUCTIVE, 0))) {
+			Genome g = Genome.of(TurtleTypes.DIRT, List.of(entry.getKey()), Map.of(Gene.YIELD, 5f), true);
+			TurtleEntity t = live.apply(g);
+			world.spawnEntity(t);
+			var box = t.getBoundingBox().expand(3);
+			world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true).forEach(net.minecraft.entity.Entity::discard);
+			t.setBreedingAge(-100);
+			t.setBreedingAge(0);
+			var drops = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true);
+			int scutes = drops.stream().filter(e -> e.getStack().isOf(net.minecraft.item.Items.TURTLE_SCUTE)).mapToInt(e -> e.getStack().getCount()).sum();
+			int dirt = drops.stream().filter(e -> e.getStack().isOf(net.minecraft.item.Items.DIRT)).mapToInt(e -> e.getStack().getCount()).sum();
+			check.accept(scutes == entry.getValue() && dirt == 2 * entry.getValue(), entry.getKey() + " live drops: " + scutes + " scutes, " + dirt + " dirt");
+			check.accept(TurtleHooks.dropCount(g) == 2 * entry.getValue(), entry.getKey() + " drop count");
+			drops.forEach(net.minecraft.entity.Entity::discard);
+			t.discard();
+
+			BlockPos nursery = at.add(2, 0, 2);
+			buildNursery(world, nursery);
+			if (world.getBlockEntity(nursery) instanceof NurseryBlockEntity be) {
+				be.receive(Cargo.of(StoredTurtle.of(g, true).withAge(-1)));
+				be.serverTick(world);
+				int s = 0, d = 0;
+				for (int i = 0; i < NurseryBlockEntity.SLOT_FOOD; i++) {
+					if (be.getStack(i).isOf(net.minecraft.item.Items.TURTLE_SCUTE)) s += be.getStack(i).getCount();
+					if (be.getStack(i).isOf(net.minecraft.item.Items.DIRT)) d += be.getStack(i).getCount();
+				}
+				check.accept(s == entry.getValue() && d == 2 * entry.getValue(), entry.getKey() + " nursery drops: " + s + " scutes, " + d + " dirt");
+				be.clear();
+			} else check.accept(false, "nursery for drop test");
+			clearBox(world, nursery.add(-1, 0, -1), nursery.add(2, 3, 2));
+			world.getEntitiesByClass(net.minecraft.entity.Entity.class, new net.minecraft.util.math.Box(at).expand(8), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity)).forEach(net.minecraft.entity.Entity::discard);
+		}
+
+		// stored turtles and clutches
+		check.accept(StoredTurtle.of(plainGenome(Trait.BOOSTED), true).age() == -12000, "carrier / tube hatchlings use their growth genes");
+		check.accept(new org.devines.cheloniculture.block.IncubatorClutch(plainGenome(Trait.BOOSTED), plainGenome(Trait.BOOSTED), 1, 0).hatchTicks() == IncubatorBlockEntity.BASE_HATCH_TICKS / 2
+			&& new org.devines.cheloniculture.block.IncubatorClutch(plainGenome(Trait.SLUGGISH), plainGenome(Trait.SLUGGISH), 1, 0).hatchTicks() == IncubatorBlockEntity.BASE_HATCH_TICKS * 2, "incubator hatch time follows parents");
+		BlockPos eggs = at.add(-3, 0, -3);
+		TurtleHooks.recordClutch(world, eggs, plainGenome(Trait.BOOSTED), plainGenome(Trait.BOOSTED));
+		check.accept(near(TurtleHooks.eggTimeFactor(world, eggs), 0.5) && near(TurtleHooks.eggTimeFactor(world, eggs.up()), 1), "egg blocks hatch at the parents' pace");
+
+		// tank: infertile pairs never breed, fertile pairs breed sooner
+		BlockPos controller = buildTank(world, at.add(-1, 1, -1), 4, 4);
+		if (world.getBlockEntity(controller) instanceof TankBlockEntity tank) {
+			tank.validate();
+			for (Genome g : List.of(plainGenome(Trait.INFERTILE), base, plainGenome(Trait.FERTILE), plainGenome(Trait.FERTILE))) tank.receive(Cargo.of(StoredTurtle.of(g, false)));
+			tank.match(0, 1);
+			tank.match(2, 3);
+			tank.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8));
+			check.accept(!tank.breed(tank.pairOf(0), r), "tank: an infertile turtle makes no clutch");
+			check.accept(tank.breedTicks(tank.pairOf(2)) == TankBlockEntity.BREED_TICKS / 2, "tank: fertile pair breeds twice as often");
+			for (int i = 0; i < TankBlockEntity.BREED_TICKS / 2; i++) tank.serverTick(world);
+			check.accept(tank.pendingClutches() == 1 && tank.pairOf(0).progress() == 0, "tank: only the fertile pair progressed");
+			tank.turtles().clear();
+			tank.clearPending();
+			tank.clear();
+		} else check.accept(false, "tank for gene test");
+		clearBox(world, at.add(-6, -1, -6), at.add(6, 4, 6));
+
+		// live breeding rules
+		TurtleEntity mum = live.apply(base), sterile = live.apply(plainGenome(Trait.INFERTILE));
+		mum.setLoveTicks(600);
+		sterile.setLoveTicks(600);
+		check.accept(!mum.canBreedWith(sterile) && !sterile.canBreedWith(mum), "live: nobody mates with an infertile turtle");
+		sterile.setLoveTicks(0);
+		check.accept(!sterile.canEat(), "live: infertile turtles refuse breeding food");
+
+		// temper and thorns
+		TurtleEntity hostile = live.apply(plainGenome(Trait.HOSTILE)), prey = live.apply(base);
+		world.spawnEntity(hostile);
+		prey.refreshPositionAndAngles(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, 0, 0);
+		world.spawnEntity(prey);
+		check.accept(TurtleBrain.pickTarget(hostile) == prey, "hostile gene attacks other turtles");
+		TurtleHooks.setGenome(hostile, plainGenome(Trait.NEUTRAL));
+		check.accept(TurtleBrain.pickTarget(hostile) == null, "neutral leaves others alone until hit");
+		hostile.setAttacker(prey);
+		check.accept(TurtleBrain.pickTarget(hostile) == prey, "neutral fights back");
+		TurtleHooks.setGenome(hostile, plainGenome(Trait.PASSIVE, Trait.HOSTILE));
+		check.accept(TurtleBrain.pickTarget(hostile) == null, "passive never attacks");
+		TurtleHooks.setGenome(hostile, plainGenome(Trait.THORNY));
+		float before = prey.getHealth();
+		hostile.damage(world, world.getDamageSources().mobAttack(prey), 1f);
+		check.accept(prey.getHealth() < before, "thorny hurts whoever strikes it");
+		hostile.discard();
+		prey.discard();
+		clearBox(world, at.add(-6, -1, -6), at.add(6, -1, 6));
+
+		// old saves
+		var old = new com.google.gson.Gson().fromJson("{\"type\":\"dirt\",\"traits\":[\"brisk\",\"sluggish\",\"barren\",\"quick_grower\",\"nonsense\"],\"values\":{\"vitality\":7,\"speed\":4,\"fertility\":5,\"growth\":4,\"yield\":4},\"bred\":true}", com.google.gson.JsonElement.class);
+		Genome m = Genome.CODEC.parse(JsonOps.INSTANCE, old).result().orElse(null);
+		check.accept(m != null && m.traitList().equals(List.of(Trait.FAST, Trait.SLOW, Trait.BOOSTED)), "old traits map to new genes: " + (m == null ? null : m.traits()));
+		check.accept(m != null && m.base(Gene.HEALTH) == 7 && m.base(Gene.DAMAGE) == 5 && m.base(Gene.ARMOR) == 0 && m.base(Gene.FERTILITY) == 2 && m.canBreed(),
+			"old values: vitality becomes health, new genes default, barren stays a fertility penalty");
+		check.accept(m != null && Genome.CODEC.parse(JsonOps.INSTANCE, Genome.CODEC.encodeStart(JsonOps.INSTANCE, m).getOrThrow()).getOrThrow().equals(m), "migrated genome roundtrips");
+		Genome slow = plainGenome(Trait.SLUGGISH);
+		check.accept(Genome.CODEC.parse(JsonOps.INSTANCE, Genome.CODEC.encodeStart(JsonOps.INSTANCE, slow).getOrThrow()).getOrThrow().equals(slow), "new sluggish is not migrated to slow");
 	}
 
 	private static void buildNursery(ServerWorld world, BlockPos origin) {
@@ -736,7 +942,7 @@ public final class ChelonicultureCommand {
 			check.accept(tank.pairs().size() == 1, "the GUI matches pairs");
 			tank.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 2));
 			// the timed path, not just the helper: a fed pair breeds on its own after BREED_TICKS
-			for (int i = 0; i < TankBlockEntity.BREED_TICKS; i++) tank.serverTick(world);
+			for (int i = 0, n = tank.breedTicks(tank.pairs().get(0)); i < n; i++) tank.serverTick(world);
 			check.accept(tank.getStack(0).isEmpty(), "a fed pair breeds on the timer");
 			tank.clearPending();
 			tank.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 2));
@@ -745,7 +951,7 @@ public final class ChelonicultureCommand {
 			for (int i = 0; i < 200 && inc.clutchCount() == 0; i++) tickMachines(world, chain);
 			check.accept(inc.clutchCount() == 1 && tank.pendingClutches() == 0, "clutch travels tank -> incubator");
 			int eggs = inc.eggCount();
-			for (int i = 0; i < IncubatorBlockEntity.BASE_HATCH_TICKS + 200 && nursery.babyCount() < eggs; i++) tickMachines(world, chain);
+			for (int i = 0; i < IncubatorBlockEntity.BASE_HATCH_TICKS * 5 && nursery.babyCount() < eggs; i++) tickMachines(world, chain);
 			check.accept(nursery.babyCount() == eggs, "hatchlings travel incubator -> nursery: " + nursery.babyCount() + "/" + eggs);
 			check.accept(world.getEntitiesByClass(TurtleEntity.class, area, e -> true).isEmpty(), "piped turtles never become entities");
 			nursery.setStack(NurseryBlockEntity.SLOT_FOOD, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 64));
@@ -763,10 +969,11 @@ public final class ChelonicultureCommand {
 			check.accept(nursery.getStack(NurseryBlockEntity.SLOT_FOOD).getCount() == 5, "right-click puts seagrass in the nursery");
 			feeder.getInventory().clear();
 			int room = tank.shape().capacity() - tank.turtles().size();
+			int scutes = nursery.occupants().stream().mapToInt(t -> t.genome().dropMultiplier()).sum(); // a slot gene may have mutated
 			for (int i = 0; i < 60000 && (nursery.babyCount() + nursery.grownCount() > 0 || i % 100 != 0); i++) tickMachines(world, chain);
 			for (int i = 0; i < 200; i++) tickMachines(world, chain);
 			check.accept(tank.turtles().size() == 2 + Math.min(room, eggs), "grown turtles go back to the tank while it has room: " + tank.turtles().size() + " eggs " + eggs);
-			check.accept(nursery.count(net.minecraft.item.Items.TURTLE_SCUTE) == eggs, "scutes are kept in the nursery");
+			check.accept(nursery.count(net.minecraft.item.Items.TURTLE_SCUTE) == scutes, "scutes are kept in the nursery");
 			check.accept(drops.getAsInt() == 0, "the chain drops nothing on the ground");
 
 			// full tank -> the next adult goes to the gate

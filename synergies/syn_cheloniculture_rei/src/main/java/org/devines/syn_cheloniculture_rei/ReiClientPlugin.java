@@ -9,7 +9,11 @@ import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.client.BuiltinClientPlugin;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.text.Text;
 import org.devines.cheloniculture.ModBlocks;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.genetics.Gene;
+import org.devines.cheloniculture.genetics.Trait;
 import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
@@ -66,7 +70,19 @@ public class ReiClientPlugin implements REIClientPlugin {
 			IncubatorBlockEntity.BASE_HATCH_TICKS / 20, IncubatorBlockEntity.BASE_HATCH_TICKS / 40, IncubatorBlockEntity.MAX_CLUTCHES);
 		info(EntryStacks.of(ModPotions.stack(ModPotions.GENE_CATALYST)), "info.catalyst", Genetics.Inheritance.CATALYZED.valueSpread());
 		info(EntryStacks.of(ModPotions.stack(ModPotions.GENETIC_STABILIZER)), "info.stabilizer", Genetics.Inheritance.STABILIZED.valueSpread(),
-			percent(Genetics.Inheritance.STABILIZED.traitPassChance()), percent(Genetics.Inheritance.NORMAL.traitPassChance()));
+			Genetics.Inheritance.STABILIZED.geneWeight());
+		slotGenes();
+	}
+
+	/** The Genome Scanner's information page lists the inheritance rules and every slot gene. */
+	private static void slotGenes() {
+		var scanner = EntryStacks.of(ModItems.GENOME_SCANNER);
+		BuiltinClientPlugin.getInstance().registerInformation(scanner, Draw.tr("slot_genes"), lines -> {
+			lines.add(Draw.tr("info.slots", Trait.MAX_SLOTS, percent(Genetics.SLOT_MUTATION_CHANCE)));
+			for (Trait t : Trait.values()) lines.add(Text.translatable(t.langKey()).append(": ").append(Text.translatable(t.descKey())));
+			lines.add(Draw.tr("info.values", Text.translatable(Gene.YIELD.langKey())));
+			return lines;
+		});
 	}
 
 	private static String percent(double p) { return Draw.percent(p); }

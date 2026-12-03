@@ -74,13 +74,13 @@ public class TankScreen extends MachineScreen {
 				ctx.getMatrices().translate(0, 0, 200); // above the turtle model
 				String label = Integer.toString(n + 1);
 				ctx.drawText(textRenderer, label, cx + CW - 3 - textRenderer.getWidth(label), cy + 2, color, true);
-				bar(ctx, cx + 1, cy + CH - 6, CW - 3, 5, pair.progress() * 1000 / TankBlockEntity.BREED_TICKS, color);
+				bar(ctx, cx + 1, cy + CH - 6, CW - 3, 5, Math.min(1000, pair.progress() * 1000 / tank.breedTicks(pair)), color);
 				ctx.getMatrices().pop();
 			}
 			if (over && hover != null) {
 				if (pair == null) hover.add(Text.translatable("gui.cheloniculture.tank.pair_click").formatted(Formatting.YELLOW));
 				else {
-					int seconds = (TankBlockEntity.BREED_TICKS - pair.progress()) / 20;
+					int seconds = Math.max(0, tank.breedTicks(pair) - pair.progress()) / 20;
 					hover.add(Text.translatable("gui.cheloniculture.tank.pair_info", tank.pairs().indexOf(pair) + 1,
 						String.format("%d:%02d", seconds / 60, seconds % 60)).formatted(Formatting.GREEN));
 					hover.add(Text.translatable("gui.cheloniculture.tank.unpair_click").formatted(Formatting.YELLOW));

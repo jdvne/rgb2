@@ -234,7 +234,7 @@ public final class TurtleTypes {
 	private static List<Identifier> own(String path) { return List.of(Identifier.of("cheloniculture", path)); }
 
 	private static TurtleType reg(String id, int tint, List<Identifier> drops, EnumSet<Marker> markers, float size) {
-		TurtleType t = new TurtleType(id, tint, false, drops, Map.of(), Collections.unmodifiableSet(markers), size);
+		TurtleType t = new TurtleType(id, tint, false, drops, Collections.unmodifiableSet(markers), size);
 		ALL.put(id, t);
 		return t;
 	}

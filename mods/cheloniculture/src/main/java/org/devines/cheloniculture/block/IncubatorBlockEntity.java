@@ -34,7 +34,6 @@ import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
 import org.devines.cheloniculture.TurtleHooks;
-import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
 
@@ -49,8 +48,11 @@ import java.util.List;
 public class IncubatorBlockEntity extends LockableContainerBlockEntity implements TubePort {
 	public static final int SLOT_TAGS = 0, SLOT_MODIFIER = 1, SLOT_FUEL = 2, SIZE = 3;
 	public static final int MAX_CLUTCHES = 3, ABSORB_RADIUS = 4;
-	/** Synced numbers for the GUI: [0] burn ticks left, [1] burn total, then per clutch: eggs, progress, mother type index, father type index. */
-	public static final int DATA_COUNT = 2 + 4 * MAX_CLUTCHES;
+	/**
+	 * Synced numbers for the GUI: [0] burn ticks left, [1] burn total, then per clutch: eggs, progress, mother type index,
+	 * father type index; then from {@link #DATA_HATCH_TICKS} the progress each clutch needs.
+	 */
+	public static final int DATA_HATCH_TICKS = 2 + 4 * MAX_CLUTCHES, DATA_COUNT = DATA_HATCH_TICKS + MAX_CLUTCHES;
 	public static final int BASE_HATCH_TICKS = 2400;
 
 	private DefaultedList<ItemStack> items = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
@@ -65,6 +67,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		@Override public int get(int i) {
 			if (i == 0) return burnTime;
 			if (i == 1) return burnTotal;
+			if (i >= DATA_HATCH_TICKS) return i - DATA_HATCH_TICKS < clutches.size() ? clutches.get(i - DATA_HATCH_TICKS).hatchTicks() : BASE_HATCH_TICKS;
 			int c = (i - 2) / 4, f = (i - 2) % 4;
 			if (c >= clutches.size()) return f >= 2 ? -1 : 0;
 			IncubatorClutch k = clutches.get(c);
@@ -168,7 +171,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		List<IncubatorClutch> next = new ArrayList<>();
 		for (IncubatorClutch c : be.clutches) {
 			IncubatorClutch ticked = c.withProgress(c.progress() + speed);
-			if (ticked.progress() >= BASE_HATCH_TICKS) be.hatch(sw, pos, ticked); else next.add(ticked);
+			if (ticked.progress() >= ticked.hatchTicks()) be.hatch(sw, pos, ticked); else next.add(ticked);
 		}
 		if (next.size() != be.clutches.size() || sw.getTime() % 100 == 0) be.markDirty();
 		be.clutches = next;
@@ -188,7 +191,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 			Genome g = clutch.plain() ? Genetics.wild(TurtleTypes.GREEN, world.getRandom())
 				: Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), 1.0, inheritance);
 			TurtleHooks.setGenome(baby, g);
-			baby.setBreedingAge(-(int) (24000 / Gene.multiplier(g.level(Gene.GROWTH))));
+			baby.setBreedingAge(-g.growTicks());
 			baby.setHomePos(pos);
 			baby.refreshPositionAndAngles(pos.getX() + 0.5 + (world.getRandom().nextDouble() - 0.5) * 0.5, pos.getY() + 1.0,
 				pos.getZ() + 0.5 + (world.getRandom().nextDouble() - 0.5) * 0.5, world.getRandom().nextFloat() * 360f, 0f);
@@ -213,8 +216,8 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	/** Human-readable status for the Genome Scanner. */
 	public Text statusText() {
 		if (clutches.isEmpty()) return Text.translatable("message.cheloniculture.incubator_empty");
-		int best = clutches.stream().mapToInt(IncubatorClutch::progress).max().orElse(0);
-		int ticksLeft = (BASE_HATCH_TICKS - best) / (isHeated() ? 2 : 1);
+		int soonest = clutches.stream().mapToInt(c -> c.hatchTicks() - c.progress()).min().orElse(0);
+		int ticksLeft = soonest / (isHeated() ? 2 : 1);
 		String time = String.format("%d:%02d", ticksLeft / 1200, (ticksLeft / 20) % 60);
 		return Text.translatable("message.cheloniculture.incubator_status", clutches.size(), eggCount(), time)
 			.append(isHeated() ? Text.translatable("message.cheloniculture.incubator_heated") : Text.empty());

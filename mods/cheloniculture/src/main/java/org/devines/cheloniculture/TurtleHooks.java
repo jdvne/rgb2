@@ -4,6 +4,11 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TurtleEggBlock;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -24,6 +29,7 @@ import org.devines.cheloniculture.behavior.Roles;
 import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
+import org.devines.cheloniculture.genetics.Trait;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.cheloniculture.automation.Release;
@@ -37,6 +43,7 @@ import java.util.List;
 /** Glue between vanilla turtle events (called from mixins / entity events) and the genetics rules. */
 public final class TurtleHooks {
 	static final long CLUTCH_LIFETIME_TICKS = 144_000; // 2 hours; eggs hatch long before this
+	public static final float THORNS_DAMAGE = 2;
 	static final Identifier SPEED_MOD = Identifier.of(Cheloniculture.MOD_ID, "gene_speed");
 	static final Identifier SIZE_MOD = Identifier.of(Cheloniculture.MOD_ID, "type_size");
 	static final Identifier HEALTH_MOD = Identifier.of(Cheloniculture.MOD_ID, "gene_vitality");
@@ -79,12 +86,39 @@ public final class TurtleHooks {
 	}
 
 	static void applyAttributes(TurtleEntity t, Genome g) {
-		modifier(t, EntityAttributes.MOVEMENT_SPEED, SPEED_MOD, Gene.multiplier(g.level(Gene.SPEED)) - 1);
+		boolean wasFull = t.getHealth() >= t.getMaxHealth();
+		modifier(t, EntityAttributes.MOVEMENT_SPEED, SPEED_MOD, g.speedFactor() - 1);
 		modifier(t, EntityAttributes.SCALE, SIZE_MOD, scaleOf(g.turtleType()) - 1);
 		EntityAttributeInstance armor = t.getAttributeInstance(EntityAttributes.ARMOR);
-		if (armor != null) armor.setBaseValue(Roles.armor(g.turtleType()));
-		modifier(t, EntityAttributes.MAX_HEALTH, HEALTH_MOD, Gene.multiplier(g.level(Gene.VITALITY)) - 1);
-		if (t.getHealth() > t.getMaxHealth()) t.setHealth(t.getMaxHealth());
+		if (armor != null) armor.setBaseValue(g.armorPoints(Roles.armor(g.turtleType())));
+		modifier(t, EntityAttributes.MAX_HEALTH, HEALTH_MOD, g.healthFactor() - 1);
+		if (wasFull || t.getHealth() > t.getMaxHealth()) t.setHealth(t.getMaxHealth());
+		regeneration(t, g);
+	}
+
+	/** The Regenerative gene: an endless Regeneration I, put back if anything clears it. */
+	private static void regeneration(TurtleEntity t, Genome g) {
+		if (t.getWorld().isClient) return;
+		StatusEffectInstance now = t.getStatusEffect(StatusEffects.REGENERATION);
+		if (g.has(Trait.REGENERATIVE)) {
+			if (now == null) t.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, StatusEffectInstance.INFINITE, 0, true, false));
+		} else if (now != null && now.isInfinite() && now.isAmbient()) {
+			t.removeStatusEffect(StatusEffects.REGENERATION);
+		}
+	}
+
+	/** Upkeep for slot genes on a live turtle. */
+	public static void geneTick(TurtleEntity t) {
+		Genome g = genomeOf(t);
+		if (g != null && t.age % 100 == 0 && g.has(Trait.REGENERATIVE)) regeneration(t, g);
+	}
+
+	/** The Thorny gene: whoever strikes it gets pricked. */
+	public static void thorns(ServerWorld world, TurtleEntity t, DamageSource source) {
+		Genome g = genomeOf(t);
+		if (g != null && g.has(Trait.THORNY) && source.getAttacker() instanceof LivingEntity attacker && attacker != t && !source.isOf(DamageTypes.THORNS)) {
+			attacker.damage(world, world.getDamageSources().thorns(t), THORNS_DAMAGE);
+		}
 	}
 
 	/** A mining turtle is shrunk from the turtle's 1.2 block width to exactly one block. */
@@ -105,7 +139,7 @@ public final class TurtleHooks {
 			if (clutch != null) {
 				Genome child = Genetics.breed(clutch.mother(), clutch.father(), world.getRandom());
 				setGenome(turtle, child);
-				turtle.setBreedingAge(-(int) (24000 / Gene.multiplier(child.level(Gene.GROWTH))));
+				turtle.setBreedingAge(-child.growTicks());
 				return;
 			}
 		}
@@ -163,6 +197,12 @@ public final class TurtleHooks {
 		world.setAttached(ModAttachments.CLUTCHES, list);
 	}
 
+	/** Hatch time multiplier of the egg block at {@code pos}; 1 for eggs nobody here laid. */
+	public static double eggTimeFactor(ServerWorld world, BlockPos pos) {
+		Clutch c = findClutch(world, pos);
+		return c == null ? 1 : Genome.hatchTimeFactor(c.mother(), c.father());
+	}
+
 	@Nullable
 	public static Clutch findClutch(ServerWorld world, BlockPos pos) {
 		for (Clutch c : clutches(world)) if (c.pos() == pos.asLong()) return c;
@@ -195,18 +235,18 @@ public final class TurtleHooks {
 		return items.isEmpty() ? null : items.get(random.nextInt(items.size()));
 	}
 
-	/** How many of {@link #dropItem} a turtle with this genome drops (scales with the yield gene). */
-	public static int dropCount(Genome g) { return dropCountForYield(g.level(Gene.YIELD)); }
+	/** How many of {@link #dropItem} a turtle with this genome drops: the yield gene, times Productive / Unproductive. */
+	public static int dropCount(Genome g) { return dropCountForYield(g.level(Gene.YIELD)) * g.dropMultiplier(); }
 
 	public static int dropCountForYield(float yieldLevel) { return Math.max(1, Math.round(yieldLevel / 3f)); }
 
-	/** Productive types drop extra resources when they grow up, on top of the vanilla scute. */
+	/** Productive types drop extra resources when they grow up, on top of the scute (see TurtleEntityMixin). */
 	public static void onGrowUp(TurtleEntity turtle) {
 		// Vanilla fires onGrowUp when crossing the baby/adult line in EITHER direction (e.g. /data merge Age:-100); only reward growing up.
 		if (turtle.isBaby()) return;
 		if (!(turtle.getWorld() instanceof ServerWorld world) || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
 		Genome g = genomeOf(turtle);
-		if (g == null) return;
+		if (g == null || g.dropMultiplier() == 0) return;
 		Item item = dropItem(g.turtleType(), world.getRandom());
 		if (item != null) turtle.dropStack(world, new ItemStack(item, dropCount(g)));
 	}
