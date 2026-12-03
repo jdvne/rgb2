@@ -31,22 +31,29 @@ def panel(x, y):                                            # frosted, solid: nu
 
 def flat(x, y): return FACE
 
-# the controllers' access panel: a small plate in the middle of a pane (pixels 3..12), the rest of the texture unused
-def access_panel(x, y):
-    if not (3 <= x <= 12 and 3 <= y <= 12): return T
-    if x in (3, 12) or y in (3, 12): return c(0x3F7C80)
-    if 5 <= x <= 10 and 5 <= y <= 8:                        # screen: the water level
-        if x in (5, 10) or y in (5, 8): return c(0x23454A)
-        return c(0x4FA8E8) if y == 7 else c(0xBFE9F7)
-    if y == 10 and x in (5, 6): return c(0x7FE07F)          # lamp
-    if y == 10 and x in (9, 10): return c(0xF2C14E)         # button
-    return c(0x8FC6D6) if x != 4 and y != 4 else c(0xB4E0EA)
+# the controllers' access panel: a small plate in the middle of a face (pixels 3..12), the rest of the texture unused
+TEAL = {"rim": 0x3F7C80, "dark": 0x23454A, "body": 0x8FC6D6, "lit": 0xB4E0EA}
+GOLD = {"rim": 0x9A6E1C, "dark": 0x5C4210, "body": 0xE0B43C, "lit": 0xF2D27A}   # climate tier, as climate_panel
 
-def access_panel_back(x, y):
-    if not (3 <= x <= 12 and 3 <= y <= 12): return T
-    if x in (3, 12) or y in (3, 12): return c(0x3F7C80)
-    if (x, y) in ((4, 4), (11, 4), (4, 11), (11, 11)): return c(0x23454A)   # screws
-    return c(0x8FC6D6)
+def access_panel(pal, base=lambda x, y: T):
+    def px(x, y):
+        if not (3 <= x <= 12 and 3 <= y <= 12): return base(x, y)
+        if x in (3, 12) or y in (3, 12): return c(pal["rim"])
+        if 5 <= x <= 10 and 5 <= y <= 8:                    # screen: the water level
+            if x in (5, 10) or y in (5, 8): return c(pal["dark"])
+            return c(0x4FA8E8) if y == 7 else c(0xBFE9F7)
+        if y == 10 and x in (5, 6): return c(0x7FE07F)      # lamp
+        if y == 10 and x in (9, 10): return c(0xF26B4E)     # button
+        return c(pal["lit"]) if x == 4 or y == 4 else c(pal["body"])
+    return px
+
+def access_panel_back(pal):
+    def px(x, y):
+        if not (3 <= x <= 12 and 3 <= y <= 12): return T
+        if x in (3, 12) or y in (3, 12): return c(pal["rim"])
+        if (x, y) in ((4, 4), (11, 4), (4, 11), (11, 11)): return c(pal["dark"])   # screws
+        return c(pal["body"])
+    return px
 
 def nursery_glass(x, y): return c(0xCFE9EE) if glint(x, y) else T
 
@@ -100,8 +107,13 @@ write_png(B / "tank_panel.png", panel)
 write_png(B / "automation_casing.png", frame(casing))
 write_png(B / "tide_gate_side.png", frame(gate_side))
 write_png(B / "tide_gate_top.png", frame(gate_top))
-write_png(B / "access_panel.png", access_panel)
-write_png(B / "access_panel_back.png", access_panel_back)
+write_png(B / "access_panel.png", access_panel(TEAL))
+write_png(B / "access_panel_back.png", access_panel_back(TEAL))
+write_png(B / "access_panel_climate.png", access_panel(GOLD))
+write_png(B / "access_panel_back_climate.png", access_panel_back(GOLD))
+# the tank controller's outer face: its glass with the panel set into it (one face, so it never sorts behind the glass)
+write_png(B / "tank_controller.png", access_panel(TEAL, tank_glass))
+write_png(B / "tank_controller_formed.png", access_panel(TEAL, tank_glass_formed))
 write_png(B / "tank_face.png", flat)
 write_png(I / "pearl.png", pearl)
 write_png(I / "turtle_carrier.png", carrier(False))

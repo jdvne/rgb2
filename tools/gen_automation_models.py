@@ -107,20 +107,21 @@ write("blockstates/tank_frame.json", {"multipart": [{"when": {"formed": "false"}
       {"when": {"formed": "true"}, "apply": {"model": NS + "tank_frame_formed"}}, *rims()]})
 item("tank_frame", "tank_frame")
 
-# the controllers' access panel: a 10x10 plate, 2 thick, standing in the block, front to the north
-def access_panel(z0=7, z1=9):
+# the controllers' access panel: a 10x10 plate against the block's north (outer) wall
+PANEL_UV = {"north": [3, 3, 13, 13], "south": [3, 3, 13, 13], "east": [15, 3, 16, 13], "west": [0, 3, 1, 13], "up": [3, 0, 13, 1], "down": [3, 15, 13, 16]}
+
+def access_panel(z0, z1, front=True):
     faces = {"north": "#p", "south": "#b", "east": "#e", "west": "#e", "up": "#e", "down": "#e"}
-    uv = {"north": [3, 3, 13, 13], "south": [3, 3, 13, 13], "east": [7, 3, 9, 13], "west": [7, 3, 9, 13], "up": [3, 7, 13, 9], "down": [3, 7, 13, 9]}
-    return {"from": [3, 3, z0], "to": [13, 13, z1], "faces": {f: {"texture": t, "uv": uv[f]} for f, t in faces.items()}}
+    if not front: del faces["north"]
+    return {"from": [3, 3, z0], "to": [13, 13, z1], "faces": {f: {"texture": t, "uv": PANEL_UV[f]} for f, t in faces.items()}}
 
 PANEL = {"p": "access_panel", "b": "access_panel_back", "e": "tank_panel"}
+PANEL_CLIMATE = {"p": "access_panel_climate", "b": "access_panel_back_climate", "e": "climate_panel"}
 
-def shell():  # a glass cube that culls like tank glass does
-    return {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"texture": "#g", "cullface": f} for f in SIDES}}
-
-# tank controller: a pane of tank glass with the panel in its middle, facing out of the tank once formed
-for suffix, glass in (("", "tank_glass"), ("_formed", "tank_glass_formed")):
-    model(f"tank_controller{suffix}", {"g": glass, **PANEL}, [shell(), access_panel()])
+# tank controller: a pane of tank glass whose outer (north) face carries the panel, the plate's body just behind it
+for suffix in ("", "_formed"):
+    shell = {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"texture": "#f" if f == "north" else "#g", "cullface": f} for f in SIDES}}
+    model(f"tank_controller{suffix}", {"g": "tank_glass" + suffix, "f": "tank_controller" + suffix, **PANEL}, [shell, access_panel(0, 1, front=False)])
 variants = {}
 for formed in ("false", "true"):
     for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
@@ -178,7 +179,7 @@ def climate_models(name, formed):
     for e in elements:
         if any(f["texture"] == "#g" for f in e["faces"].values()): tinted(e)
     if lamp_top: elements.append(lamp((8, 13, 8), (16, 14, 16)))
-    textures = {"c": "climate_panel", "g": "climate_pane", "l": "climate_lamp", **(PANEL if name == "nursery_controller" else {})}
+    textures = {"c": "climate_panel", "g": "climate_pane", "l": "climate_lamp", **(PANEL_CLIMATE if name == "nursery_controller" else {})}
     model(f"{name}_climate", textures, elements, vanilla=VANILLA)
     if name == "nursery_dry_floor":
         for family, tex in FAMILIES.items():
@@ -222,7 +223,7 @@ write("items/biome_sample.json", {"model": {"type": "minecraft:condition", "prop
 
 for name, loose, formed in (("nursery_dry_floor", loose_floor("s"), floor("s")), ("nursery_wet_floor", loose_floor("w"), floor("w")),
                             ("nursery_frame", loose_frame, upper),
-                            ("nursery_controller", loose_frame + [access_panel()], upper + [access_panel(0.75, 1.75)])):
+                            ("nursery_controller", loose_frame + [access_panel(0, 1)], upper + [access_panel(0, 0.45)])):
     textures = {**NT, **PANEL} if name == "nursery_controller" else NT
     model(name, textures, loose, vanilla=VANILLA)
     model(f"{name}_formed", textures, formed, vanilla=VANILLA)

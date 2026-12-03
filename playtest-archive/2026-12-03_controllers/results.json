@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-03T19:07:32.928679Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 5
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_controllers": {
+      "title": "Glass tank controller, nursery controller",
+      "items": {
+        "tank_look": {
+          "text": "The Tank Controller looks like Tank Glass with a small access panel standing in its middle, in hand and placed (panel faces you)",
+          "state": "fail",
+          "auto": false,
+          "note": "looks correct, but move the panel to the outer wall of the block, not in the full center of the block",
+          "time": "2026-12-03T19:05:38.795518Z"
+        },
+        "tank_formed": {
+          "text": "In a formed tank the controller reads as one more glass pane (no rim or seam with the glass next to it), panel facing out; you can see the turtles through it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:05:57.863118Z"
+        },
+        "tank_gui": {
+          "text": "Using the controller (and any other tank block) still opens the tank GUI",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:06:01.725456Z"
+        },
+        "nursery_look": {
+          "text": "The Nursery Controller looks like a Nursery Frame with the access panel, in hand and placed",
+          "state": "fail",
+          "auto": false,
+          "note": "yes, but similar issue to the other controller. also goes invisible from certain angles",
+          "time": "2026-12-03T19:06:31.168793Z"
+        },
+        "nursery_needs": {
+          "text": "A nursery with 4 frames on top does not form; swap one frame for the controller and it forms, the panel on an outer pane",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:06:51.199908Z"
+        },
+        "nursery_climate": {
+          "text": "A Nursery Climate Kit on the new nursery: the controller turns gold and gets its lamp like the frames",
+          "state": "fail",
+          "auto": false,
+          "note": "the controller did not turn gold",
+          "time": "2026-12-03T19:07:29.059996Z"
+        }
+      }
+    }
+  }
+}

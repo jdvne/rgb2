@@ -4,9 +4,9 @@
   "c": "cheloniculture:block/climate_panel",
   "g": "cheloniculture:block/climate_pane",
   "l": "cheloniculture:block/climate_lamp",
-  "p": "cheloniculture:block/access_panel",
-  "b": "cheloniculture:block/access_panel_back",
-  "e": "cheloniculture:block/tank_panel",
+  "p": "cheloniculture:block/access_panel_climate",
+  "b": "cheloniculture:block/access_panel_back_climate",
+  "e": "cheloniculture:block/climate_panel",
   "s": "minecraft:block/sand",
   "w": "minecraft:block/water_still",
   "particle": "cheloniculture:block/climate_panel"
@@ -292,12 +292,12 @@
    "from": [
     3,
     3,
-    0.75
+    0
    ],
    "to": [
     13,
     13,
-    1.75
+    0.45
    ],
    "faces": {
     "north": {
@@ -321,18 +321,18 @@
     "east": {
      "texture": "#e",
      "uv": [
-      7,
+      15,
       3,
-      9,
+      16,
       13
      ]
     },
     "west": {
      "texture": "#e",
      "uv": [
-      7,
+      0,
       3,
-      9,
+      1,
       13
      ]
     },
@@ -340,18 +340,18 @@
      "texture": "#e",
      "uv": [
       3,
-      7,
+      0,
       13,
-      9
+      1
      ]
     },
     "down": {
      "texture": "#e",
      "uv": [
       3,
-      7,
+      15,
       13,
-      9
+      16
      ]
     }
    }
