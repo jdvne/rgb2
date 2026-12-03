@@ -3,57 +3,409 @@
   "corner=0,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=0,formed=true": {
+  "corner=0,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 0
+  },
+  "corner=0,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 0
   },
   "corner=1,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=1,formed=true": {
+  "corner=1,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 90
+  },
+  "corner=1,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 90
   },
   "corner=2,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=2,formed=true": {
+  "corner=2,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 0
+  },
+  "corner=2,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 0
   },
   "corner=3,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=3,formed=true": {
+  "corner=3,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 90
+  },
+  "corner=3,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 90
   },
   "corner=4,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=4,formed=true": {
+  "corner=4,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 270
+  },
+  "corner=4,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 270
   },
   "corner=5,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=5,formed=true": {
+  "corner=5,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 180
+  },
+  "corner=5,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 180
   },
   "corner=6,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=6,formed=true": {
+  "corner=6,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 270
+  },
+  "corner=6,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 270
   },
   "corner=7,formed=false": {
    "model": "cheloniculture:block/nursery_dry_floor"
   },
-  "corner=7,formed=true": {
+  "corner=7,formed=true,climate=false": {
    "model": "cheloniculture:block/nursery_dry_floor_formed",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=none": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_sand",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=red_sand": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_red_sand",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=grass": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_grass",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=podzol": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_podzol",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=snow": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_snow",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=mud": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mud",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=stone": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_stone",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=mycelium": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_mycelium",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=nether": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_nether",
+   "y": 180
+  },
+  "corner=7,formed=true,climate=true,substrate=end": {
+   "model": "cheloniculture:block/nursery_dry_floor_climate_end",
    "y": 180
   }
  }

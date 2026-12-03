@@ -310,5 +310,21 @@
 	"miner.cheloniculture.facing.0": "Facing South",
 	"miner.cheloniculture.facing.1": "Facing West",
 	"miner.cheloniculture.facing.2": "Facing North",
-	"miner.cheloniculture.facing.3": "Facing East"
+	"miner.cheloniculture.facing.3": "Facing East",
+	"block.cheloniculture.climate_incubator": "Climate Incubator",
+	"block.cheloniculture.climate_nursery": "Climate Nursery",
+	"item.cheloniculture.incubator_climate_kit": "Incubator Climate Kit",
+	"item.cheloniculture.nursery_climate_kit": "Nursery Climate Kit",
+	"item.cheloniculture.biome_sample": "Biome Sample",
+	"tooltip.cheloniculture.sample_empty": "Empty: use it to record the biome you stand in",
+	"message.cheloniculture.sample_recorded": "Recorded: %s",
+	"message.cheloniculture.sample_holds": "Holds %s (sneak-use to wipe)",
+	"message.cheloniculture.sample_wiped": "Sample wiped.",
+	"message.cheloniculture.already_upgraded": "Already a climate machine.",
+	"gui.cheloniculture.climate.no_sample": "No sample",
+	"gui.cheloniculture.climate.warm_white": "Warm white",
+	"gui.cheloniculture.incubator.tip_biome.1": "Biome Sample",
+	"gui.cheloniculture.incubator.tip_biome.2": "Sets the biome inside. Not used up.",
+	"gui.cheloniculture.incubator.tip_lamp.1": "Lamp dye",
+	"gui.cheloniculture.incubator.tip_lamp.2": "Colors the interior light. Not used up; empty is warm white."
 }

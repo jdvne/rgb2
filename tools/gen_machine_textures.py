@@ -43,9 +43,52 @@ def glass(x, y):
     if (x - y) in (-1, 0) and 6 <= x <= 9 and False: return c(0xFFFFFF)
     return T
 
+# ---- climate tier: gold-trimmed body, faint glass and a white lamp (both tinted in game by the dye) ------------------
+GOLD = {0x6E3A22: 0x8A6414, 0xA45B30: 0xE0B43C, 0x934E29: 0xC4962A, 0xE0A060: 0xFFF0A8}
+
+def gilded(fn):
+    """The basic texture with its frame and rivets turned to gold."""
+    def px(x, y):
+        p = fn(x, y)
+        swap = GOLD.get((p[0] << 16) | (p[1] << 8) | p[2])
+        return c(swap) if swap is not None else p
+    return px
+
+def climate_glass(x, y):
+    p = glass(x, y)
+    if p == T: return (255, 255, 255, 56)
+    return (255, 255, 255, 255) if x in (0, 15) or y in (0, 15) else (235, 235, 235, 200)
+
+def lamp(x, y): return c(0xFFFFFF) if 1 <= x <= 14 and 1 <= y <= 14 else c(0xD8D8D8)
+
+# ---- climate tier items ----------------------------------------------------------------------------------------------
+def picture(rows, palette):
+    return lambda x, y: c(palette[rows[y][x]]) if rows[y][x] in palette else T
+
+BOTTLE = ["................", "......kkkk......", "......kwwk......", ".......ww.......", "......w..w......", ".....w....w.....",
+          "....w......w....", "....w......w....", "....wddddddw....", "....wsssssSw....", "....wssSsssw....", "....wsssssSw....",
+          ".....wsSssw.....", "......wwww......", "................", "................"]
+BOTTLE_COLORS = {"k": 0x9A6A3A, "w": 0xCFE9EE}
+KIT = ["................", "................", "..kkkkkkkkkkkk..", "..kggggggggggk..", "..kgGGGGGGGGgk..", "..kgGGGppGGGgk..",
+       "..kgGGpPPpGGgk..", "..kgGGpPPpGGgk..", "..kgGGGppGGGgk..", "..kgGGGGGGGGgk..", "..kgmmmmmmmmgk..", "..kgmmmmmmmmgk..",
+       "..kggggggggggk..", "..kkkkkkkkkkkk..", "................", "................"]
+
+def kit(metal): return picture(KIT, {"k": 0x4A3410, "g": 0xE0B43C, "G": 0xC4962A, "p": 0xB8D8E8, "P": 0xFFFFFF, "m": metal})
+
+def climate_textures():
+    B, I = TEX / "block", TEX / "item"
+    write_png(B / "climate_incubator_base.png", gilded(base)); write_png(B / "climate_incubator_top.png", gilded(top))
+    write_png(B / "climate_glass.png", climate_glass); write_png(B / "climate_lamp.png", lamp)
+    write_png(B / "climate_panel.png", lambda x, y: c(0xE0B43C) if noise(x, y, 5) < 0.7 else c(0xC4962A))
+    write_png(I / "biome_sample.png", picture(BOTTLE, BOTTLE_COLORS))
+    write_png(I / "biome_sample_full.png", picture(BOTTLE, {**BOTTLE_COLORS, "d": 0x5DA130, "s": 0x8A5A32, "S": 0x6E4526}))
+    write_png(I / "incubator_climate_kit.png", kit(0xB9692F))
+    write_png(I / "nursery_climate_kit.png", kit(0x4F8B88))
+
 def main():
     B = TEX / "block"
     write_png(B / "incubator_base.png", base); write_png(B / "incubator_top.png", top); write_png(B / "incubator_glass.png", glass)
+    climate_textures()
     print("wrote incubator block textures + catalyst/stabilizer icons")
     if "--sheet" in sys.argv:
         files = [str(B / f"incubator_{n}.png") for n in ("base", "top", "glass")]

@@ -13,7 +13,8 @@ import org.devines.cheloniculture.ModScreens;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 
 /**
- * Container for the incubator GUI: three machine slots (tags, modifier, fuel) plus the player's inventory.
+ * Container for the incubator GUI: three machine slots (tags, modifier, fuel), two more on a climate incubator (biome
+ * sample, lamp dye) in a row of their own, plus the player's inventory.
  * Clutch progress and fuel are synced through the property delegate (see IncubatorBlockEntity.DATA_COUNT).
  */
 public class IncubatorScreenHandler extends ScreenHandler {
@@ -21,23 +22,34 @@ public class IncubatorScreenHandler extends ScreenHandler {
 	public static final int[] SLOT_X = {26, 80, 134};
 	public static final int SLOT_Y = 92;
 	public static final int INV_TOP = 158;
+	public static final int[] CLIMATE_X = {8, 94};
+	/** The climate row sits where the basic inventory would start and pushes the inventory down. */
+	public static final int CLIMATE_Y = 156, CLIMATE_EXTRA = 24;
 
 	public final Inventory inventory;
 	public final PropertyDelegate data;
 
-	public IncubatorScreenHandler(int syncId, PlayerInventory playerInventory) {
-		this(syncId, playerInventory, new SimpleInventory(IncubatorBlockEntity.SIZE), new ArrayPropertyDelegate(IncubatorBlockEntity.DATA_COUNT));
+	public final boolean climate;
+
+	/** Client side. */
+	public IncubatorScreenHandler(int syncId, PlayerInventory playerInventory, boolean climate) {
+		this(syncId, playerInventory, new SimpleInventory(IncubatorBlockEntity.SIZE), new ArrayPropertyDelegate(IncubatorBlockEntity.DATA_COUNT), climate);
 	}
 
-	public IncubatorScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate data) {
+	public IncubatorScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate data, boolean climate) {
 		super(ModScreens.INCUBATOR, syncId);
 		checkSize(inventory, IncubatorBlockEntity.SIZE);
 		checkDataCount(data, IncubatorBlockEntity.DATA_COUNT);
 		this.inventory = inventory;
 		this.data = data;
+		this.climate = climate;
 		inventory.onOpen(playerInventory.player);
-		for (int i = 0; i < IncubatorBlockEntity.SIZE; i++) addSlot(new RuleSlot(inventory, i, SLOT_X[i], SLOT_Y));
-		addPlayerSlots(playerInventory, 8, INV_TOP);
+		for (int i = 0; i < IncubatorBlockEntity.BASIC_SIZE; i++) addSlot(new RuleSlot(inventory, i, SLOT_X[i], SLOT_Y));
+		if (climate) {
+			addSlot(new RuleSlot(inventory, IncubatorBlockEntity.SLOT_BIOME, CLIMATE_X[0], CLIMATE_Y));
+			addSlot(new RuleSlot(inventory, IncubatorBlockEntity.SLOT_LAMP, CLIMATE_X[1], CLIMATE_Y));
+		}
+		addPlayerSlots(playerInventory, 8, INV_TOP + (climate ? CLIMATE_EXTRA : 0));
 		addProperties(data);
 	}
 
@@ -48,6 +60,9 @@ public class IncubatorScreenHandler extends ScreenHandler {
 
 		@Override public boolean canInsert(ItemStack stack) { return IncubatorBlockEntity.accepts(index, stack); }
 	}
+
+	/** How many of the slots belong to the machine (they come first, in inventory order). */
+	public int machineSlots() { return climate ? IncubatorBlockEntity.SIZE : IncubatorBlockEntity.BASIC_SIZE; }
 
 	@Override
 	public boolean canUse(PlayerEntity player) { return inventory.canPlayerUse(player); }
@@ -65,7 +80,7 @@ public class IncubatorScreenHandler extends ScreenHandler {
 		if (slot != null && slot.hasStack()) {
 			ItemStack stack = slot.getStack();
 			moved = stack.copy();
-			int machine = IncubatorBlockEntity.SIZE, end = slots.size();
+			int machine = machineSlots(), end = slots.size();
 			if (index < machine) {
 				if (!insertItem(stack, machine, end, true)) return ItemStack.EMPTY;
 			} else {

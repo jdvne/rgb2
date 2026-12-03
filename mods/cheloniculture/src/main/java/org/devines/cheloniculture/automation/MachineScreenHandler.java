@@ -1,6 +1,8 @@
 package org.devines.cheloniculture.automation;
 
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.minecraft.block.BlockState;
+import org.devines.cheloniculture.climate.Climate;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -33,6 +35,19 @@ public class MachineScreenHandler extends ScreenHandler {
 
 	public static final Layout TANK = new Layout(236, 238, new int[][] {{14, 127}}, 3);
 	public static final Layout NURSERY = new Layout(236, 236, nurserySlots(), 9);
+	public static final Layout CLIMATE_NURSERY = new Layout(236, 262, climateNurserySlots(), 9);
+
+	public static Layout nursery(BlockState state) {
+		return state.getBlock() instanceof NurseryBlock && state.get(Climate.CLIMATE) ? CLIMATE_NURSERY : NURSERY;
+	}
+
+	private static int[][] climateNurserySlots() {
+		int[][] out = java.util.Arrays.copyOf(nurserySlots(), NurseryBlockEntity.SIZE);
+		out[NurseryBlockEntity.SLOT_BIOME] = new int[] {12, 156};
+		out[NurseryBlockEntity.SLOT_LAMP] = new int[] {124, 156};
+		return out;
+	}
+
 	public static final Layout GATE = new Layout(196, 214, new int[][] {{22, 66}, {138, 66}, {22, 96}}, 3);
 	/** Button id: take the tide gate's stored XP. */
 	public static final int BUTTON_XP = 0;
@@ -84,7 +99,7 @@ public class MachineScreenHandler extends ScreenHandler {
 	}
 
 	static void open(PlayerEntity player, MachineBlockEntity machine, ScreenHandlerType<MachineScreenHandler> type, PropertyDelegate data, Text title) {
-		Layout layout = machine instanceof TankBlockEntity ? TANK : machine instanceof NurseryBlockEntity ? NURSERY : GATE;
+		Layout layout = machine instanceof TankBlockEntity ? TANK : machine instanceof NurseryBlockEntity ? nursery(machine.getWorld().getBlockState(machine.getPos())) : GATE;
 		machine.sync();
 		player.openHandledScreen(new ExtendedScreenHandlerFactory<BlockPos>() {
 			@Override public BlockPos getScreenOpeningData(ServerPlayerEntity p) { return machine.getPos(); }
@@ -101,7 +116,13 @@ public class MachineScreenHandler extends ScreenHandler {
 
 		@Override
 		public boolean canInsert(ItemStack stack) {
-			if (layout == TANK || layout == NURSERY && getIndex() == NurseryBlockEntity.SLOT_FOOD) return stack.isOf(Items.SEAGRASS);
+			if (layout == TANK) return stack.isOf(Items.SEAGRASS);
+			if (layout == NURSERY || layout == CLIMATE_NURSERY) return switch (getIndex()) {
+				case NurseryBlockEntity.SLOT_FOOD -> stack.isOf(Items.SEAGRASS);
+				case NurseryBlockEntity.SLOT_BIOME -> Climate.isSample(stack);
+				case NurseryBlockEntity.SLOT_LAMP -> Climate.isDye(stack);
+				default -> false;
+			};
 			if (layout != GATE || getIndex() != TideGateBlockEntity.SLOT_INPUT) return false;
 			StoredTurtle t = TurtleCarrierItem.turtle(stack);
 			return t != null && !t.baby() && !t.tagged();

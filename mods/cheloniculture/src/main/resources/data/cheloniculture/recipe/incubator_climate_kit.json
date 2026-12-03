@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GPG",
+    "PLP",
+    "GPG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "cheloniculture:pearl",
+    "L": "minecraft:glowstone"
+  },
+  "result": {
+    "id": "cheloniculture:incubator_climate_kit",
+    "count": 1
+  }
+}

@@ -11,6 +11,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.automation.ModAutomation;
+import org.devines.cheloniculture.item.BiomeSampleItem;
 import org.devines.cheloniculture.item.GenomeScannerItem;
 import org.devines.cheloniculture.item.TurtleCarrierItem;
 import org.devines.cheloniculture.genetics.TurtleType;
@@ -37,6 +38,10 @@ public final class ModItems {
 	public static final Item PEARL = register("pearl", Item::new, new Item.Settings());
 	public static final Item TURTLE_CARRIER = register("turtle_carrier", TurtleCarrierItem::new, new Item.Settings().maxCount(1));
 
+	public static final Item BIOME_SAMPLE = register("biome_sample", BiomeSampleItem::new, new Item.Settings().maxCount(16));
+	public static final Item INCUBATOR_CLIMATE_KIT = register("incubator_climate_kit", Item::new, new Item.Settings());
+	public static final Item NURSERY_CLIMATE_KIT = register("nursery_climate_kit", Item::new, new Item.Settings());
+
 	/** One spawn egg per turtle type, in tree order. */
 	public static final Map<TurtleType, Item> SPAWN_EGGS = spawnEggs();
 
@@ -61,6 +66,9 @@ public final class ModItems {
 				entries.add(TAGGING_PLIERS);
 				entries.add(ModBlocks.INCUBATOR_ITEM);
 				entries.add(TURTLE_CARRIER);
+				entries.add(INCUBATOR_CLIMATE_KIT);
+				entries.add(NURSERY_CLIMATE_KIT);
+				entries.add(BIOME_SAMPLE);
 				ModAutomation.ITEMS.forEach(entries::add);
 				entries.add(PEARL);
 				entries.add(ModPotions.stack(ModPotions.GENE_CATALYST));

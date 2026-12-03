@@ -1,6 +1,12 @@
 package org.devines.cheloniculture.automation;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.climate.Climate;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -30,6 +36,8 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	/** While stocked, one seagrass every this many ticks goes to the youngest hatchling, a tenth of its whole growth. */
 	public static final int FEED_INTERVAL = 100, FEEDS_TO_GROW = 10;
 	public static final int SLOT_FOOD = 9;
+	/** Climate tier only. */
+	public static final int SLOT_BIOME = 10, SLOT_LAMP = 11, SIZE = 12;
 
 	private List<StoredTurtle> babies = new ArrayList<>();
 	private List<StoredTurtle> grown = new ArrayList<>();
@@ -37,7 +45,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	/** Ticks left on the seagrass being eaten. */
 	private int eating;
 
-	public NurseryBlockEntity(BlockPos pos, BlockState state) { super(ModAutomation.NURSERY_BE, pos, state, 10); }
+	public NurseryBlockEntity(BlockPos pos, BlockState state) { super(ModAutomation.NURSERY_BE, pos, state, SIZE); }
 
 	public int babyCount() { return master().babies.size(); }
 	public int grownCount() { return master().grown.size(); }
@@ -63,6 +71,32 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		return world.getBlockEntity(NurseryBlock.origin(pos, state())) instanceof NurseryBlockEntity m ? m : this;
 	}
 
+	public boolean isClimate() { return formed() && state().get(Climate.CLIMATE); }
+
+	/** The sampled biome shared by the cube, or null (basic nursery or no sample). */
+	public @Nullable Identifier biome() { return isClimate() ? Climate.biomeOf(getStack(SLOT_BIOME)) : null; }
+
+	/** Turns a formed nursery into a climate nursery, contents untouched. False if it is loose or already one. */
+	public boolean upgrade() {
+		if (world == null || !formed() || isClimate()) return false;
+		for (BlockPos p : NurseryBlock.cube(NurseryBlock.origin(pos, state()))) {
+			world.setBlockState(p, world.getBlockState(p).with(Climate.CLIMATE, true), Block.NOTIFY_ALL);
+		}
+		return true;
+	}
+
+	/** Brings all eight blocks' lamp color and substrate in line with the two climate slots. */
+	public void syncLook() {
+		if (world == null || world.isClient || !isClimate()) return;
+		ItemStack sample = getStack(SLOT_BIOME), dye = getStack(SLOT_LAMP);
+		for (BlockPos p : NurseryBlock.cube(NurseryBlock.origin(pos, state()))) {
+			BlockState now = world.getBlockState(p);
+			if (!(now.getBlock() instanceof NurseryBlock)) continue;
+			BlockState next = Climate.dress(world, now, sample, dye);
+			if (next != now) world.setBlockState(p, next, Block.NOTIFY_ALL);
+		}
+	}
+
 	/** Turtles in slot order for the GUI and renderer: still growing first, then grown ones waiting to leave. */
 	public List<StoredTurtle> occupants() {
 		List<StoredTurtle> all = new ArrayList<>(babies);
@@ -81,10 +115,13 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	@Override
 	public void serverTick(ServerWorld world) {
 		if (!isMaster()) return;
+		syncLook();
+		Identifier biome = biome();
 		boolean changed = false;
 		if (eating > 0) eating--;
 		else if (feed(world)) { eating = FEED_INTERVAL; changed = true; }
 		for (int i = 0; i < babies.size(); i++) {
+			if (!Climate.allows(babies.get(i).genome(), biome)) continue;
 			StoredTurtle t = babies.get(i).withAge(Math.min(0, babies.get(i).age() + SPEED));
 			babies.set(i, t);
 			if (!t.baby() && collect(t)) { babies.remove(i--); grown.add(t); changed = true; }
@@ -99,8 +136,11 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	public boolean feed(ServerWorld world) {
 		ItemStack food = items.get(SLOT_FOOD);
 		if (food.isEmpty() || babies.isEmpty()) return false;
-		int youngest = 0;
-		for (int i = 1; i < babies.size(); i++) if (babies.get(i).age() < babies.get(youngest).age()) youngest = i;
+		int youngest = -1;
+		for (int i = 0; i < babies.size(); i++) {
+			if (Climate.allows(babies.get(i).genome(), biome()) && (youngest < 0 || babies.get(i).age() < babies.get(youngest).age())) youngest = i;
+		}
+		if (youngest < 0) return false;
 		StoredTurtle t = babies.get(youngest);
 		// stop just short of grown so the normal tick collects the drops
 		babies.set(youngest, t.withAge(Math.min(-1, t.age() + StoredTurtle.growTicks(t.genome()) / FEEDS_TO_GROW)));
@@ -169,7 +209,8 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	@Override
 	public void use(PlayerEntity player) {
 		if (!formed()) player.sendMessage(status(), true);
-		else MachineScreenHandler.open(player, master(), ModScreens.NURSERY, master().data, Text.translatable("block.cheloniculture.nursery"));
+		else MachineScreenHandler.open(player, master(), ModScreens.NURSERY, master().data,
+			Text.translatable(isClimate() ? "block.cheloniculture.climate_nursery" : "block.cheloniculture.nursery"));
 	}
 
 	@Override
@@ -178,16 +219,40 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		return Text.translatable("message.cheloniculture.nursery_status", babyCount(), grownCount());
 	}
 
-	@Override public boolean isValid(int slot, ItemStack stack) { return slot == SLOT_FOOD && stack.isOf(Items.SEAGRASS); }
-	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return slot != SLOT_FOOD; }
+	@Override
+	public boolean isValid(int slot, ItemStack stack) {
+		return switch (slot) {
+			case SLOT_FOOD -> stack.isOf(Items.SEAGRASS);
+			case SLOT_BIOME -> isClimate() && Climate.isSample(stack);
+			case SLOT_LAMP -> isClimate() && Climate.isDye(stack);
+			default -> false;
+		};
+	}
+	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return slot < SLOT_FOOD; }
 	@Override protected int storageSlots() { return SLOT_FOOD; }
 
-	@Override public boolean handles(ItemStack stack) { return super.handles(stack) || stack.isOf(Items.SEAGRASS); }
+	@Override
+	public boolean handles(ItemStack stack) {
+		return super.handles(stack) || stack.isOf(Items.SEAGRASS) || stack.isOf(ModItems.NURSERY_CLIMATE_KIT)
+			|| isClimate() && (Climate.isSample(stack) || Climate.isDye(stack));
+	}
 
 	@Override
 	public void useItem(PlayerEntity player, ItemStack stack) {
 		NurseryBlockEntity m = master();
 		if (!m.formed()) { player.sendMessage(status(), true); return; }
+		if (stack.isOf(ModItems.NURSERY_CLIMATE_KIT)) {
+			if (m.upgrade()) {
+				stack.decrementUnlessCreative(1, player);
+				player.getWorld().playSound(null, pos, SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 0.8f, 1.1f);
+			} else player.sendMessage(Text.translatable("message.cheloniculture.already_upgraded"), true);
+			return;
+		}
+		if (Climate.isSample(stack) || Climate.isDye(stack)) {
+			Climate.swapIn(player, stack, m, Climate.isDye(stack) ? SLOT_LAMP : SLOT_BIOME);
+			m.syncLook();
+			return;
+		}
 		if (!stack.isOf(Items.SEAGRASS)) { super.useItem(player, stack); return; }
 		ItemStack food = m.items.get(SLOT_FOOD);
 		int n = Math.min(stack.getCount(), stack.getMaxCount() - food.getCount());

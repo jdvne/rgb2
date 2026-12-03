@@ -4,6 +4,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.slot.Slot;
@@ -12,6 +13,7 @@ import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.Cheloniculture;
 import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
+import org.devines.cheloniculture.climate.Climate;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
@@ -29,18 +31,20 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 	private static final int EDGE = 0xFF0B0704, BRASS = 0xFFB9692F, PANEL = 0xFF2E1F15, CELL = 0xFF1A110B, SLOT_IN = 0xFF4A3322;
 	private static final int CLUTCH_TOP = 20, CLUTCH_STEP = 21, CLUTCH_H = 19, STATUS_TOP = 122;
 	private static final ItemStack EGG = new ItemStack(Items.TURTLE_EGG);
-	/** Flat silhouettes shown in empty machine slots (tools/gen_slot_icons.py): tags, modifier potion, fuel. */
+	/** Flat silhouettes shown in empty machine slots (tools/gen_slot_icons.py): tags, modifier potion, fuel, biome sample, dye. */
 	private static final Identifier[] SILHOUETTES = {
 		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_name_tag.png"),
 		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_potion.png"),
-		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_fuel.png")};
+		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_fuel.png"),
+		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_biome.png"),
+		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_dye.png")};
 
 	private enum Align { LEFT, CENTER, RIGHT }
 
 	public IncubatorScreen(IncubatorScreenHandler handler, PlayerInventory inventory, Text title) {
 		super(handler, inventory, title);
 		this.backgroundWidth = W;
-		this.backgroundHeight = H;
+		this.backgroundHeight = H + (handler.climate ? IncubatorScreenHandler.CLIMATE_EXTRA : 0);
 	}
 
 	@Override
@@ -72,7 +76,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 
 	@Override
 	protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
-		int x = this.x, y = this.y;
+		int x = this.x, y = this.y, H = backgroundHeight;
 		ctx.fill(x - 1, y - 1, x + W + 1, y + H + 1, EDGE);
 		ctx.fill(x, y, x + W, y + H, BRASS);
 		ctx.fill(x + 2, y + 2, x + W - 2, y + H - 2, PANEL);
@@ -81,14 +85,15 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 			ctx.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, EDGE);
 			ctx.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, SLOT_IN);
 		}
-		for (int i = 0; i < SILHOUETTES.length; i++) silhouette(ctx, i);
+		for (int i = 0; i < handler.machineSlots(); i++) silhouette(ctx, i);
+		if (handler.climate) drawClimate(ctx);
 
 		boolean heated = handler.data.get(0) > 0;
 		int nClutches = 0;
 		for (int i = 0; i < IncubatorBlockEntity.MAX_CLUTCHES; i++) if (handler.data.get(2 + i * 4) > 0) nClutches++;
 
 		// header: title on the left, clutch count on the right (one line, no collisions)
-		text(ctx, Text.translatable("gui.cheloniculture.incubator.title").getString(), x + PAD, y + 7, 0xFFFFFFFF, 80, Align.LEFT, true);
+		text(ctx, Text.translatable(handler.climate ? "block.cheloniculture.climate_incubator" : "gui.cheloniculture.incubator.title").getString(), x + PAD, y + 7, 0xFFFFFFFF, 80, Align.LEFT, true);
 		text(ctx, Text.translatable("gui.cheloniculture.incubator.clutches", nClutches, IncubatorBlockEntity.MAX_CLUTCHES).getString(),
 			x + PAD + 84, y + 7, 0xFFE0C9A8, CONTENT - 84, Align.RIGHT, false);
 
@@ -127,6 +132,18 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		Slot s = handler.slots.get(machineSlot);
 		if (s.hasStack()) return;
 		ctx.drawTexture(RenderLayer::getGuiTextured, SILHOUETTES[machineSlot], x + s.x, y + s.y, 0f, 0f, 16, 16, 16, 16);
+	}
+
+	/** The climate row: what is in the sample slot and the lamp slot. */
+	private void drawClimate(DrawContext ctx) {
+		int ty = y + IncubatorScreenHandler.CLIMATE_Y + 4;
+		Identifier biome = Climate.biomeOf(handler.inventory.getStack(IncubatorBlockEntity.SLOT_BIOME));
+		Text biomeText = biome != null ? Climate.biomeName(biome) : Text.translatable("gui.cheloniculture.climate.no_sample");
+		text(ctx, biomeText.getString(), x + IncubatorScreenHandler.CLIMATE_X[0] + 20, ty, biome != null ? 0xFF7FD6D0 : 0xFF9A8672, 62, Align.LEFT, false);
+		ItemStack dye = handler.inventory.getStack(IncubatorBlockEntity.SLOT_LAMP);
+		int color = 0xFF000000 | Climate.color(Climate.lightOf(dye));
+		Text lamp = dye.getItem() instanceof DyeItem d ? Text.translatable("color.minecraft." + d.getColor().getName()) : Text.translatable("gui.cheloniculture.climate.warm_white");
+		text(ctx, lamp.getString(), x + IncubatorScreenHandler.CLIMATE_X[1] + 20, ty, color, 62, Align.LEFT, false);
 	}
 
 	private void drawClutch(DrawContext ctx, int cx, int cy, int i, boolean heated) {
@@ -171,8 +188,8 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 	@Override
 	protected void drawMouseoverTooltip(DrawContext ctx, int mouseX, int mouseY) {
 		int idx = focusedSlot == null ? -1 : handler.slots.indexOf(focusedSlot);
-		if (idx >= 0 && idx < IncubatorBlockEntity.SIZE && !focusedSlot.hasStack() && handler.getCursorStack().isEmpty()) {
-			String[] keys = {"tags", "modifier", "fuel"};
+		if (idx >= 0 && idx < handler.machineSlots() && !focusedSlot.hasStack() && handler.getCursorStack().isEmpty()) {
+			String[] keys = {"tags", "modifier", "fuel", "biome", "lamp"};
 			ctx.drawTooltip(textRenderer, List.of(Text.translatable("gui.cheloniculture.incubator.tip_" + keys[idx] + ".1"), Text.translatable("gui.cheloniculture.incubator.tip_" + keys[idx] + ".2")), Optional.empty(), mouseX, mouseY);
 			return;
 		}

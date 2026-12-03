@@ -13,6 +13,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.Cheloniculture;
+import org.devines.cheloniculture.climate.Climate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +40,8 @@ public final class ModAutomation {
 	public static final BlockEntityType<TideGateBlockEntity> TIDE_GATE_BE = blockEntity("tide_gate", TideGateBlockEntity::new, TIDE_GATE);
 
 	private static Block nursery(String name) {
-		return register(name, s -> new NurseryBlock(s, NurseryBlockEntity::new, () -> ModAutomation.NURSERY_BE), metal().nonOpaque());
+		return register(name, s -> new NurseryBlock(s, NurseryBlockEntity::new, () -> ModAutomation.NURSERY_BE),
+			metal().nonOpaque().luminance(s -> s.get(Climate.CLIMATE) ? Climate.LUMINANCE : 0));
 	}
 
 	private static AbstractBlock.Settings glass() {
