@@ -268,6 +268,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		fit(matrices, state);
 		if (type.equals("mining")) minerHoldings(matrices, vertices, light, state, look, model.getRootPart().getChild("right_front_leg"));
 		if (type.equals("fire")) flames(matrices, vertices, state.age);
+		if (look.chested() && !type.equals("mining")) packChest(matrices, vertices, light);
 		if (look.saddled()) {
 			matrices.push();
 			matrices.translate(0, 17.2f / 16f, 3f / 16f);
@@ -327,6 +328,17 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 			items.renderItem(new ItemStack(Items.CHEST), ModelTransformationMode.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, vertices, MinecraftClient.getInstance().world, 0);
 			matrices.pop();
 		}
+	}
+
+	/** A tamed turtle's chest, on the back of its shell behind where a saddle sits. */
+	private static void packChest(MatrixStack matrices, VertexConsumerProvider vertices, int light) {
+		matrices.push();
+		matrices.translate(0, 13.5f / 16f, 10f / 16f);
+		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
+		matrices.scale(1.5f, 1.5f, 1.5f);
+		MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(Items.CHEST), ModelTransformationMode.FIXED, light,
+			OverlayTexture.DEFAULT_UV, matrices, vertices, MinecraftClient.getInstance().world, 0);
+		matrices.pop();
 	}
 
 	/** Two crossed sheets of vanilla fire standing on the shell, stepping through the texture's 32 frames. */

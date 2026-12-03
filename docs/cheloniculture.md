@@ -39,9 +39,10 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts.
 - **Hostile** (attack survival players within 12 blocks, not on Peaceful): Hostile, Monster, Undead, Guardian, Wither (adds
   wither), Blazing (sets alight), Crying, and Creeper (hisses, swells, explodes). Turtles never target turtles, and
   there is no group revenge.
+  (The Goading Rod is the one deliberate exception.)
 - **Fighters** (Barbarian 1, Warrior 2, Knight 3, Ranger arrows 2; winged versions fly): feed kelp (1 in 3) to tame,
   empty hand to sit or follow. Like dogs they attack what you attack and what attacks you; they hit another turtle only
-  when you do. Warriors and Knights have armor.
+  when you do (never a tagged one). Warriors and Knights have armor.
 - **Missile**: tamed the same way; flies at its owner's target and explodes, dying.
 - **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
@@ -49,6 +50,24 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts.
   starting at its own block (up to 16x16; depth unlimited by default), unloading into any container touching the start block. It goes around containers, machines,
   unbreakable blocks and anything the pickaxe cannot harvest, leaving them in place. It is fireproof. It only works while its chunk is loaded.
 - Explosions follow `mobGriefing`. Tamed, saddled and equipped turtles never swim off. A turtle carrier forgets loyalty.
+
+## Turtle chests ✅
+Right-click your own tamed adult turtle (fighter, mount, pegasus) with a chest: 27 slots on its back. Sneak + empty hand opens
+it (owner only); sneak + shears takes it off. Code: `behavior/Pack`.
+- On a mount or pegasus the sneak-click now opens the chest; the saddle screen is still on the inventory key while riding.
+- The chest and everything in it **drop on the ground** when the turtle dies, is scooped into a carrier or is sheared. Carriers,
+  tubes and machines never hold turtle cargo, which is why nothing can be lost or copied inside them.
+- A chested turtle never swims off. Missile turtles take no chest (they die by exploding). Mining turtles keep their own chest.
+- Not a turtle type: the group's tree has no pack turtle.
+
+## Fighting (selective breeding) ✅
+The **Goading Rod** (two sticks and red dye): right-click one turtle, then a second within 12 blocks, and they fight to the death
+with their type's damage and armor and their `vitality` health, so culling keeps the sturdier line. Code: `behavior/Duel`.
+- Refused: tagged or named turtles, babies, someone else's, saddled, chested, equipped, leashed, ridden or sitting turtles,
+  mining turtles, and Creeper and Missile turtles (they explode).
+- Ends when one dies, on sneak + rod, when either is tagged, when they get 24 blocks apart, after 90 s, or on reload.
+- Fighting turtles cannot hurt other turtles, so stray arrows are harmless. The loser drops no loot or XP.
+- An owner's attack no longer sends their fighters after a **tagged** turtle.
 
 ## Items ✅
 
@@ -128,9 +147,8 @@ place (`canIncubate(genome, biome)`) used by both machines; hatch and grow rules
 - 🔜 Incubator v2: insert turtles/eggs by hand, more modifier types (fertility, growth), redstone output, bigger multiblock.
 - 🔜 Things to spend pearls on.
 - 🔜 Tag visuals (collar/particle).
-- 🔜 More types: rideable, inventory (chest turtle), giant, fighter (needs `strength` gene use + attack goals), farming/productive types for other resources.
+- 🔜 More types: rideable, giant, fighter (needs `strength` gene use + attack goals), farming/productive types for other resources.
 - 💭 Non-breeding acquisition: feed items to mutate, find strange turtles in structures, manual genome editing at a "gene splicer".
-- 💭 Forced fighting between turtles for selective breeding (pit/arena item).
 - 💭 Better scanner UI (model preview, gene history, tooltips) and a pack-wide synergy API through `packcore`.
 - 💭 Datapack-driven types (move `TurtleTypes` to JSON) once the shape settles.
 

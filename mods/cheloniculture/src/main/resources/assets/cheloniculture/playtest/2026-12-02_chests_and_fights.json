@@ -1,0 +1,38 @@
+{
+  "title": "Turtle chests and fights",
+  "items": [
+    {
+      "id": "chest_on",
+      "text": "Tame a barbarian with kelp, then right-click it with a chest: the chest shows on its back",
+      "auto": { "signal": "cheloniculture:turtle_pack_seen" },
+      "run": [ "cheloniculture showcase barbarian", "give @s kelp 32", "give @s chest 2", "give @s shears" ],
+      "hint": "Check it does not clash badly with the weapon"
+    },
+    {
+      "id": "chest_open",
+      "text": "Sneak + empty hand opens 27 slots; items are still there after leaving and rejoining the world"
+    },
+    {
+      "id": "chest_off",
+      "text": "Sneak + shears drops the chest and its items; so does scooping it into a carrier",
+      "run": [ "give @s cheloniculture:turtle_carrier" ]
+    },
+    {
+      "id": "mount_chest",
+      "text": "Chested mount: sneak-click opens the chest, you can still ride it, E while riding opens the saddle",
+      "run": [ "cheloniculture showcase mount", "give @s saddle", "give @s chest" ],
+      "hint": "Ride it bare until it stops throwing you, then saddle and chest it"
+    },
+    {
+      "id": "goad",
+      "text": "Goading Rod on two turtles: they close in and fight until one dies, then the winner calms down",
+      "run": [ "give @s cheloniculture:goading_rod", "cheloniculture spawn warrior", "cheloniculture spawn dirt" ],
+      "hint": "Try it on land and note if it takes too long"
+    },
+    {
+      "id": "goad_stop",
+      "text": "Sneak + rod stops a fight; a tagged turtle is refused with a message",
+      "run": [ "cheloniculture spawn dirt", "cheloniculture spawn dirt", "give @s name_tag 2", "give @s cheloniculture:tagging_pliers" ]
+    }
+  ]
+}

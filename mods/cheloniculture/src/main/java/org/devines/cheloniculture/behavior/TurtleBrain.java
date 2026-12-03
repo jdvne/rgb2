@@ -24,6 +24,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.Saddles;
+import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +33,8 @@ import java.util.EnumSet;
 
 /**
  * The goals behind the behavior types. Every turtle gets them; each checks the turtle's type when it runs. There is
- * deliberately no group revenge, and nothing picks another turtle as a target except an owner's own attack.
+ * deliberately no group revenge, and nothing picks another
+ * turtle as a target except an owner's own attack or a player's goading rod ({@link Duel}).
  */
 public final class TurtleBrain {
 	private static final Identifier HURRY = Identifier.of("cheloniculture", "hurry");
@@ -51,6 +53,8 @@ public final class TurtleBrain {
 	public static LivingEntity pickTarget(TurtleEntity t) {
 		TurtleType type = Roles.of(t);
 		if (t.isBaby()) return null;
+		TurtleEntity rival = Duel.opponent(t);
+		if (rival != null) return rival;
 		if (Roles.hostile(type)) {
 			if (t.getWorld().getDifficulty() == Difficulty.PEACEFUL) return null;
 			PlayerEntity p = t.getWorld().getClosestPlayer(t.getX(), t.getY(), t.getZ(), 12, e -> e instanceof PlayerEntity q && !q.isCreative() && !q.isSpectator() && q.isAlive());
@@ -73,8 +77,8 @@ public final class TurtleBrain {
 		if (e.getUuid().equals(Loyalty.owner(t))) return false;
 		if (e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) return false;
 		if (e instanceof TurtleEntity other) {
-			// turtles only fight each other on command, and never a stablemate
-			return commanded && (Loyalty.owner(other) == null || !Loyalty.owner(other).equals(Loyalty.owner(t)));
+			// turtles only fight each other on command, never a stablemate and never a tagged turtle
+			return commanded && !TurtleHooks.isTagged(other) && (Loyalty.owner(other) == null || !Loyalty.owner(other).equals(Loyalty.owner(t)));
 		}
 		return true;
 	}
@@ -127,6 +131,8 @@ public final class TurtleBrain {
 		private final TurtleEntity t;
 		private LivingEntity target;
 		private int cooldown, fuse, draw;
+		/** The current target is a goading rod opponent. */
+		private boolean dueling;
 
 		Attack(TurtleEntity t) {
 			this.t = t;
@@ -138,12 +144,20 @@ public final class TurtleBrain {
 		@Override
 		public boolean shouldContinue() {
 			if (target == null || !target.isAlive() || Loyalty.sitting(t) || t.squaredDistanceTo(target) > 24 * 24) return false;
+			// a duel starting or ending (broken up, tagged, timed out) changes who to go for
+			TurtleEntity rival = Duel.opponent(t);
+			if (rival != null ? rival != target : dueling) return false;
+			if (rival == null && target instanceof TurtleEntity other && TurtleHooks.isTagged(other)) return false;
 			return !(target instanceof PlayerEntity p && (p.isCreative() || p.isSpectator()));
 		}
 
 		@Override public boolean shouldRunEveryTick() { return true; }
 
-		@Override public void start() { hurry(t, true); }
+		@Override
+		public void start() {
+			dueling = target == Duel.opponent(t);
+			hurry(t, true);
+		}
 
 		@Override
 		public void stop() {
