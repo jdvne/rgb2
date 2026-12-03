@@ -1,0 +1,42 @@
+{
+  "title": "Modded turtles lay nearby",
+  "items": [
+    {
+      "id": "ours_lays_here",
+      "text": "A dirt turtle whose home is far away digs and lays on the sand next to it",
+      "run": [
+        "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand",
+        "cheloniculture pair dirt dirt",
+        "execute as @e[type=turtle,distance=..6] run data merge entity @s {HomePosX:100000}"
+      ],
+      "hint": "Stand on open flat ground. Allow up to a minute"
+    },
+    {
+      "id": "ours_hatches",
+      "text": "Those eggs hatch into dirt-line babies, not plain green ones",
+      "run": ["gamerule randomTickSpeed 300", "give @s cheloniculture:genome_scanner"],
+      "hint": "Scan a baby, then set randomTickSpeed back to 3"
+    },
+    {
+      "id": "wild_stays_vanilla",
+      "text": "A plain green turtle with a far home does not lay here; it heads off toward home",
+      "run": [
+        "kill @e[type=turtle,distance=..20]",
+        "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand",
+        "cheloniculture pair green green",
+        "execute as @e[type=turtle,distance=..6] run data merge entity @s {HomePosX:100000}"
+      ]
+    },
+    {
+      "id": "incubator_nearby",
+      "text": "A far-from-home turtle laying next to an incubator puts the clutch in it",
+      "run": [
+        "kill @e[type=turtle,distance=..20]",
+        "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand",
+        "setblock ~2 ~ ~ cheloniculture:incubator",
+        "cheloniculture pair dirt dirt",
+        "execute as @e[type=turtle,distance=..6] run data merge entity @s {HomePosX:100000}"
+      ]
+    }
+  ]
+}

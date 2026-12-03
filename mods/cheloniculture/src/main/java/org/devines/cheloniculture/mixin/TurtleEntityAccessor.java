@@ -9,4 +9,8 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface TurtleEntityAccessor {
 	@Invoker("getHomePos")
 	BlockPos chelo$homePos();
+
+	/** For the selftest: put an egg in a turtle without mating it. */
+	@Invoker("setHasEgg")
+	void chelo$setHasEgg(boolean hasEgg);
 }

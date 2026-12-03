@@ -38,6 +38,8 @@ import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.block.IncubatorBlock;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.mixin.MobEntityAccessor;
+import org.devines.cheloniculture.mixin.TurtleEntityAccessor;
 import org.devines.cheloniculture.Saddles;
 import org.devines.cheloniculture.screen.SaddleScreenHandler;
 import net.minecraft.entity.Saddleable;
@@ -530,6 +532,30 @@ public final class ChelonicultureCommand {
 		check.accept(cmdTurtle != null && TurtleHooks.homePos(cmdTurtle).isWithinDistance(cmdTurtle.getPos(), 9.0), "command-spawned turtle has its home next to it (needed to lay eggs)");
 		check.accept(cmdTurtle != null && cmdTurtle.isInLove(), "pair/spawn can start turtles in love");
 		if (cmdTurtle != null) cmdTurtle.discard();
+
+		// 10a. our turtles lay on the sand they are at, however far home is; plain wild green ones still need to be home
+		BlockPos farSand = surface.add(0, 40, 0);
+		for (BlockPos p : BlockPos.iterate(farSand.add(-2, -1, -2), farSand.add(2, -1, 2))) world.setBlockState(p, Blocks.SAND.getDefaultState());
+		for (TurtleType type : List.of(TurtleTypes.DIRT, TurtleTypes.GREEN)) {
+			TurtleEntity layer = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+			layer.setHomePos(farSand.add(500, 0, 0));
+			layer.refreshPositionAndAngles(farSand.getX() + 0.5, farSand.getY(), farSand.getZ() + 0.5, 0, 0);
+			TurtleHooks.setGenome(layer, Genetics.wild(type, r));
+			world.spawnEntity(layer);
+			((TurtleEntityAccessor) layer).chelo$setHasEgg(true);
+			var goals = ((MobEntityAccessor) layer).chelo$goalSelector();
+			// the goal waits up to 400 ticks before looking for sand, then digs for 200
+			for (int i = 0; i < 1500 && layer.hasEgg(); i++) goals.tick();
+			if (type == TurtleTypes.GREEN) {
+				check.accept(layer.hasEgg() && world.getBlockState(farSand).isAir(), "wild green turtle must not lay away from home");
+			} else {
+				check.accept(!layer.hasEgg() && world.getBlockState(farSand).isOf(Blocks.TURTLE_EGG), "our turtle lays on sand away from home");
+				check.accept(TurtleHooks.findClutch(world, farSand) != null, "clutch laid away from home is recorded at the egg");
+			}
+			layer.discard();
+			world.removeBlock(farSand, false);
+		}
+		for (BlockPos p : BlockPos.iterate(farSand.add(-2, -1, -2), farSand.add(2, -1, 2))) world.removeBlock(p, false);
 
 		// 10b. every type has a spawn egg that spawns that type
 		for (TurtleType t : all) {
