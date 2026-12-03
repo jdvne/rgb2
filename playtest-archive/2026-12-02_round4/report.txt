@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T03:51:08.160942Z on Minecraft 1.21.4
+
+Round 4 fixes: 2 pass, 2 FAIL, 0 skip, 0 pending (4 recorded)
+
+TOTAL: 2 pass, 2 fail, 0 skip
+
+FAILED:
+  [Round 4 fixes] Mining: turn and move it from the screen; the turtle visibly faces the way forward goes
+      note: it is not turning towards the way it is going or mining
+  [Round 4 fixes] Pegasus: it flies around while you break it in; thrown mid-air you float down
+      note: no floating down, I want to be dropped and take fall damage if relevant
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

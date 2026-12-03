@@ -154,7 +154,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		text(ctx, String.format("%d:%02d", leftTicks / 1200, (leftTicks / 20) % 60), cx + 124, cy + 6, 0xFFE0C9A8, CONTENT - 128, Align.RIGHT, false);
 	}
 
-	/** A parent type: colour swatch + short name, fitted to maxW. Returns the x after it. */
+	/** A parent type: color swatch + short name, fitted to maxW. Returns the x after it. */
 	private int parent(DrawContext ctx, int px, int py, int typeIndex, int maxW) {
 		List<TurtleType> all = TurtleTypes.all();
 		if (typeIndex < 0 || typeIndex >= all.size()) return px;

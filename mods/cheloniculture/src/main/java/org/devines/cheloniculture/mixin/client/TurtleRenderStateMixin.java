@@ -10,6 +10,12 @@ public class TurtleRenderStateMixin implements TypeHolder {
 	@Unique private String chelo$type = "";
 	@Unique private int chelo$tagSide = 0;
 
+	@Unique private TypeHolder.Look chelo$look = TypeHolder.Look.NONE;
+
+	@Override public TypeHolder.Look chelo$look() { return chelo$look; }
+
+	@Override public void chelo$setLook(TypeHolder.Look look) { this.chelo$look = look; }
+
 	@Override public String chelo$getType() { return chelo$type; }
 
 	@Override public void chelo$setType(String typeId) { this.chelo$type = typeId; }

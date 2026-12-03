@@ -34,13 +34,13 @@ public class TideGateScreen extends MachineScreen {
 		boolean wet = handler.data.get(1) == 1;
 		bar(ctx, x + 48, y + 68, 80, 12, handler.data.get(0), 0xFF4FA8F0);
 		box(ctx, x + 128, y + 71, 3, 6, BRASS);
-		centred(ctx, Text.translatable(!wet ? "gui.cheloniculture.gate.dry" : queue.isEmpty() ? "gui.cheloniculture.gate.idle" : "gui.cheloniculture.gate.releasing"),
+		centered(ctx, Text.translatable(!wet ? "gui.cheloniculture.gate.dry" : queue.isEmpty() ? "gui.cheloniculture.gate.idle" : "gui.cheloniculture.gate.releasing"),
 			x + 88, y + 55, !wet ? WARN : queue.isEmpty() ? MUTED : GOOD, 88);
-		centred(ctx, Text.translatable("gui.cheloniculture.gate.carrier"), x + 30, y + 55, MUTED, 40);
-		centred(ctx, Text.translatable("item.cheloniculture.pearl"), x + 146, y + 55, MUTED, 40);
+		centered(ctx, Text.translatable("gui.cheloniculture.gate.carrier"), x + 30, y + 55, MUTED, 40);
+		centered(ctx, Text.translatable("item.cheloniculture.pearl"), x + 146, y + 55, MUTED, 40);
 		silhouette(ctx, TideGateBlockEntity.SLOT_INPUT, "carrier");
 		silhouette(ctx, TideGateBlockEntity.SLOT_PEARLS, "pearl");
-		centred(ctx, Text.translatable("gui.cheloniculture.gate.xp", handler.data.get(2)), x + 78, y + 100, 0xFFB6F25A, 60);
+		centered(ctx, Text.translatable("gui.cheloniculture.gate.xp", handler.data.get(2)), x + 78, y + 100, 0xFFB6F25A, 60);
 		collect.active = handler.data.get(2) > 0;
 	}
 }

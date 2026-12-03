@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-03T04:04:28.323058Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_round8": {
+      "title": "Quarry start",
+      "items": {
+        "quarry_here": {
+          "text": "Quarry starts in the turtle\u0027s own column; a chest behind it sits right at the edge",
+          "state": "fail",
+          "auto": false,
+          "note": "make the pick type affect mining speed, and add a chest outline to the chest slot",
+          "time": "2026-12-03T04:04:26.480018Z"
+        }
+      }
+    }
+  }
+}

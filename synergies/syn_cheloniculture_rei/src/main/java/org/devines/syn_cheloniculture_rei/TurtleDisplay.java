@@ -17,7 +17,12 @@ import java.util.Optional;
  * or {@code type} (genome, production) drive the drawing. Built client-side from static data, so never serialized.
  */
 record TurtleDisplay(CategoryIdentifier<TurtleDisplay> category, List<EntryIngredient> inputs, List<EntryIngredient> outputs,
-					 @Nullable TurtleType type, @Nullable TurtleTypes.Route route) implements Display {
+					 @Nullable TurtleType type, @Nullable TurtleTypes.Route route, int page) implements Display {
+	TurtleDisplay(CategoryIdentifier<TurtleDisplay> category, List<EntryIngredient> inputs, List<EntryIngredient> outputs,
+				  @Nullable TurtleType type, @Nullable TurtleTypes.Route route) {
+		this(category, inputs, outputs, type, route, 0);
+	}
+
 	@Override public List<EntryIngredient> getInputEntries() { return inputs; }
 	@Override public List<EntryIngredient> getOutputEntries() { return outputs; }
 	@Override public CategoryIdentifier<?> getCategoryIdentifier() { return category; }

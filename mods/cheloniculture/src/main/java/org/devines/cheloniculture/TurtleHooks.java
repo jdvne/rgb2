@@ -18,6 +18,9 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
+import org.devines.cheloniculture.behavior.Loyalty;
+import org.devines.cheloniculture.behavior.Miner;
+import org.devines.cheloniculture.behavior.Roles;
 import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
@@ -35,6 +38,7 @@ import java.util.List;
 public final class TurtleHooks {
 	static final long CLUTCH_LIFETIME_TICKS = 144_000; // 2 hours; eggs hatch long before this
 	static final Identifier SPEED_MOD = Identifier.of(Cheloniculture.MOD_ID, "gene_speed");
+	static final Identifier SIZE_MOD = Identifier.of(Cheloniculture.MOD_ID, "type_size");
 	static final Identifier HEALTH_MOD = Identifier.of(Cheloniculture.MOD_ID, "gene_vitality");
 
 	public static void register() {
@@ -76,9 +80,15 @@ public final class TurtleHooks {
 
 	static void applyAttributes(TurtleEntity t, Genome g) {
 		modifier(t, EntityAttributes.MOVEMENT_SPEED, SPEED_MOD, Gene.multiplier(g.level(Gene.SPEED)) - 1);
+		modifier(t, EntityAttributes.SCALE, SIZE_MOD, scaleOf(g.turtleType()) - 1);
+		EntityAttributeInstance armor = t.getAttributeInstance(EntityAttributes.ARMOR);
+		if (armor != null) armor.setBaseValue(Roles.armor(g.turtleType()));
 		modifier(t, EntityAttributes.MAX_HEALTH, HEALTH_MOD, Gene.multiplier(g.level(Gene.VITALITY)) - 1);
 		if (t.getHealth() > t.getMaxHealth()) t.setHealth(t.getMaxHealth());
 	}
+
+	/** A mining turtle is shrunk from the turtle's 1.2 block width to exactly one block. */
+	public static float scaleOf(TurtleType type) { return type == TurtleTypes.MINING ? 1 / 1.2f : type.size(); }
 
 	private static void modifier(TurtleEntity t, net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attr, Identifier id, double amount) {
 		EntityAttributeInstance inst = t.getAttributeInstance(attr);
@@ -166,12 +176,23 @@ public final class TurtleHooks {
 
 	// ---- growth & the sea ----------------------------------------------------------------------------------------
 
-	/** The extra resource a type drops when it grows up, or null for non-productive types. */
+	/** Every extra resource a type can drop when it grows up (empty for non-productive types). */
+	public static List<Item> dropItems(TurtleType type) {
+		return type.drops().stream().map(Registries.ITEM::get).filter(i -> i != net.minecraft.item.Items.AIR).toList();
+	}
+
+	/** The type's representative resource (the first of {@link #dropItems}), or null for non-productive types. */
 	@Nullable
 	public static Item dropItem(TurtleType type) {
-		if (type.drop() == null) return null;
-		Item item = Registries.ITEM.get(type.drop());
-		return item == net.minecraft.item.Items.AIR ? null : item;
+		List<Item> items = dropItems(type);
+		return items.isEmpty() ? null : items.get(0);
+	}
+
+	/** What one grow-up actually drops: a random pick for types with several (rainbow). */
+	@Nullable
+	public static Item dropItem(TurtleType type, net.minecraft.util.math.random.Random random) {
+		List<Item> items = dropItems(type);
+		return items.isEmpty() ? null : items.get(random.nextInt(items.size()));
 	}
 
 	/** How many of {@link #dropItem} a turtle with this genome drops (scales with the yield gene). */
@@ -186,7 +207,7 @@ public final class TurtleHooks {
 		if (!(turtle.getWorld() instanceof ServerWorld world) || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
 		Genome g = genomeOf(turtle);
 		if (g == null) return;
-		Item item = dropItem(g.turtleType());
+		Item item = dropItem(g.turtleType(), world.getRandom());
 		if (item != null) turtle.dropStack(world, new ItemStack(item, dropCount(g)));
 	}
 
@@ -197,7 +218,8 @@ public final class TurtleHooks {
 	 */
 	public static boolean isReleasable(TurtleEntity t) {
 		if (t.isBaby() || t.hasCustomName() || t.isLeashed() || t.hasPassengers()) return false;
-		return isOurs(t) && !isTagged(t);
+		// a saddled, tamed or equipped turtle is somebody's
+		return isOurs(t) && !isTagged(t) && !Saddles.isSaddled(t) && Loyalty.owner(t) == null && !Miner.equipped(t);
 	}
 
 	/** Bred through the mod, or any non-green type. Plain wild green turtles stay vanilla. */

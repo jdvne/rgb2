@@ -1,0 +1,148 @@
+{
+  "updated": "2026-12-03T03:37:55.456204Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 18
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_fixes": {
+      "title": "Fixes: miner, fighters, looks",
+      "items": {
+        "quarry": {
+          "text": "Mining quarry: put a chest touching it, press Quarry; goes around chests/bedrock, returns and fills the chest",
+          "state": "fail",
+          "auto": false,
+          "note": "the turtles should not be able to spin and should hold their facing direction. this looks way too different from a regular turtle.",
+          "time": "2026-12-03T03:27:50.867053Z"
+        },
+        "miner_look": {
+          "text": "Mining: new 1x1 machine look; your actual pickaxe held out front, swinging while digging",
+          "state": "fail",
+          "auto": false,
+          "note": "default depth should be ~ (infinite) but can be changed. in the UI make the current facing direction clear",
+          "time": "2026-12-03T03:29:53.123660Z"
+        },
+        "miner_chest": {
+          "text": "Mining: chest in the second slot adds 27 slots and shows on its back",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:29:59.117803Z"
+        },
+        "tamed": {
+          "text": "Tamed: red collar, Following/Staying label; baby gear is baby sized",
+          "state": "fail",
+          "auto": false,
+          "note": "no collar. let\u0027s just do it like horses with no real tell",
+          "time": "2026-12-03T03:31:24.558389Z"
+        },
+        "knight": {
+          "text": "Knight keeps up with and hits what you hit",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:31:45.005303Z"
+        },
+        "ranger": {
+          "text": "Ranger raises and draws its bow before each shot",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:32:25.205719Z"
+        },
+        "winged": {
+          "text": "Winged Knight / Ranger: fight the same way from the air",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:32:58.405674Z"
+        },
+        "pegasus": {
+          "text": "Pegasus: flatter wings, small on the baby",
+          "state": "fail",
+          "auto": false,
+          "note": "let\u0027s make this and the mountable one require taming like horses",
+          "time": "2026-12-03T03:33:45.040412Z"
+        },
+        "fire": {
+          "text": "Fire: flowing shell with animated flame on its back",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:34:33.703389Z"
+        },
+        "undead": {
+          "text": "Undead burns in sunlight",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:34:49.601582Z"
+        },
+        "crying": {
+          "text": "Crying: tear streaks and dripping water",
+          "state": "fail",
+          "auto": false,
+          "note": "no ghast face on back",
+          "time": "2026-12-03T03:35:01.813947Z"
+        },
+        "blazing": {
+          "text": "Blazing: no blaze head",
+          "state": "fail",
+          "auto": false,
+          "note": "that is a bunch of blaze faces. I just want it to be inspired by it and its palette",
+          "time": "2026-12-03T03:35:30.556880Z"
+        },
+        "ender": {
+          "text": "Ender: purple eyes only; baby drops ender fragment",
+          "state": "fail",
+          "auto": false,
+          "note": "make it teleport when hit and become hostile, like endermen",
+          "time": "2026-12-03T03:35:48.713944Z"
+        },
+        "fur": {
+          "text": "Hide: leather scales",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:35:57.502716Z"
+        },
+        "order": {
+          "text": "Order: one yin-yang swirl down the sides",
+          "state": "fail",
+          "auto": false,
+          "note": "black is on the wrong side on the sides",
+          "time": "2026-12-03T03:36:15.608784Z"
+        },
+        "world": {
+          "text": "World: elephants carrying a flat world with waterfalls",
+          "state": "fail",
+          "auto": false,
+          "note": "closer, but make the water look like water and the grass / mountains / greenery look like respective minecraft versions. make it all overall flatter too",
+          "time": "2026-12-03T03:37:09.147334Z"
+        },
+        "employed": {
+          "text": "Employed: only a rear collar on its back",
+          "state": "fail",
+          "auto": false,
+          "note": "remove the rear collar. the collar model is perfect",
+          "time": "2026-12-03T03:37:33.761825Z"
+        },
+        "neutral": {
+          "text": "Neutral: balance scales instead of the face",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:37:38.044105Z"
+        },
+        "items": {
+          "text": "Raw lava and water icons animate; 4 ender fragments make a pearl",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:37:52.544501Z"
+        }
+      }
+    }
+  }
+}

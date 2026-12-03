@@ -118,6 +118,8 @@ public class TankBlockEntity extends MachineBlockEntity {
 		return true;
 	}
 
+	@Override public boolean suits(Cargo cargo) { return !cargo.small() && cargo.turtle().isPresent(); }
+
 	@Override
 	public int priority(Cargo cargo) {
 		if (cargo.small() || cargo.turtle().isEmpty()) return 0;

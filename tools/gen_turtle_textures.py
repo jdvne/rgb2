@@ -4,9 +4,10 @@
     python3 tools/gen_turtle_textures.py            # writes assets/cheloniculture/textures/entity/turtle/<type>.png
     python3 tools/gen_turtle_textures.py --sheet out.png   # (needs ImageMagick) contact sheet for eyeballing
 
-The vanilla sea-turtle texture is a 16-colour palette image, so each type is made in two steps:
-  1. PALETTE: every vanilla colour is mapped to the type's own ramp (shell/skin greens -> 8 steps, plastron tans -> 5 steps).
+The vanilla sea-turtle texture is a 16-color palette image, so each type is made in two steps:
+  1. PALETTE: every vanilla color is mapped to the type's own ramp (shell/skin greens -> 8 steps, plastron tans -> 5 steps).
   2. DETAILS: type-specific pixel work on the shell and head (speckles, clumps, cracks, plating, sparkles).
+Types added by tree v2 (block materials and shell emblems) live in turtle_textures_v2.py.
 Edit the PALETTES / detail functions below and re-run. The vanilla texture is read from the Minecraft jar Loom downloaded.
 """
 import struct, sys, zipfile, zlib, glob, hashlib, subprocess
@@ -82,10 +83,18 @@ def inside(x, y, boxes): return any(a <= x < c and b <= y < d for a, b, c, d in 
 
 
 # ---- PNG I/O ------------------------------------------------------------------------------------------------------
+def minecraft_jar():
+    """Loom's jar: in this checkout, or in the user-wide cache (fresh git worktrees only have the latter)."""
+    for base in (ROOT / ".gradle/loom-cache", Path.home() / ".gradle/caches/fabric-loom"):
+        found = glob.glob(str(base / "minecraftMaven/net/minecraft/minecraft-merged*/1.21.4-net*/minecraft-merged-*-v2.jar"))
+        found = [f for f in found if "intermediary" not in f]
+        if found:
+            return found[0]
+    sys.exit("Minecraft jar not found; run ./gradlew :cheloniculture:genSources once first")
+
+
 def read_vanilla():
-    jar = glob.glob(str(ROOT / ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/minecraft-merged-*-v2.jar"))
-    if not jar:
-        sys.exit("Minecraft jar not found; run ./gradlew :cheloniculture:genSources once first")
+    jar = [minecraft_jar()]
     data = zipfile.ZipFile(jar[0]).read(VANILLA)
     pos, idat, plte, trns, hdr = 8, b"", b"", b"", None
     while pos < len(data):
@@ -143,7 +152,7 @@ def recolor(vanilla, pal):
                 kind, i = key
                 r2, g2, b2 = hexc(pal[kind][i]); out[y][x] = (r2, g2, b2, 255); cls[y][x] = key
             elif (r, g, b) == EYE_WHITE: r2, g2, b2 = hexc(pal["eye"]); out[y][x] = (r2, g2, b2, 255)
-            else: out[y][x] = (r, g, b, a)  # pupils keep their dark colour
+            else: out[y][x] = (r, g, b, a)  # pupils keep their dark color
     return out, cls
 
 
@@ -185,7 +194,7 @@ def d_brittle(out, cls, pal):
 
 
 def d_hard(out, cls, pal):
-    # armour plating: straight seams with bright rivets
+    # armor plating: straight seams with bright rivets
     for x, y, _ in shell(cls):
         if x % 6 == 0 or y % 6 == 0: put(out, x, y, 0x24103A)
         if x % 6 == 2 and y % 6 == 2: put(out, x, y, 0xE8D8FF)
@@ -222,19 +231,27 @@ DETAILS = dict(
 
 
 def main():
+    import turtle_textures_v2
+    palettes, details = turtle_textures_v2.ramp_tools(globals())
+    PALETTES.update(palettes)
+    DETAILS.update(details)
+    import turtle_textures_v3
+    frames = turtle_textures_v3.build(globals(), PALETTES, DETAILS)
     vanilla = read_vanilla()
     for name, pal in PALETTES.items():
-        out, cls = recolor(vanilla, pal)
-        DETAILS[name](out, cls, pal)
-        write_png(OUT / f"{name}.png", out)
+        for suffix, detail in [("", DETAILS[name])] + [(f"_f{k}", d) for k, d in enumerate(frames.get(name, []))]:
+            out, cls = recolor(vanilla, pal)
+            detail(out, cls, pal)
+            write_png(OUT / f"{name}{suffix}.png", out)
         print("wrote", (OUT / f"{name}.png").relative_to(ROOT))
+    turtle_textures_v3.extras(globals(), OUT.parent.parent.parent)
     if "--sheet" in sys.argv:
         dest = sys.argv[sys.argv.index("--sheet") + 1]
         files = [str(OUT / f"{n}.png") for n in PALETTES]
         rows = []
-        for i in range(0, len(files), 3):
-            rows += ["(", *files[i:i + 3], "+append", ")"]
-        subprocess.run(["magick", "-background", "#222", "-filter", "point", *rows, "-append", "-resize", "400%", dest], check=True)
+        for i in range(0, len(files), 8):
+            rows += ["(", *files[i:i + 8], "+append", ")"]
+        subprocess.run(["magick", "-background", "#222", "-filter", "point", *rows, "-append", "-resize", "200%", dest], check=True)
 
 
 if __name__ == "__main__":

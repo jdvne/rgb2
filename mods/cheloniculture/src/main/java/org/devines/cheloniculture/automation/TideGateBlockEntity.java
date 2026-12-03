@@ -96,6 +96,8 @@ public class TideGateBlockEntity extends MachineBlockEntity {
 	/** Tagged and named turtles are keepers; the gate never takes them. */
 	private static boolean gateAccepts(StoredTurtle t) { return !t.baby() && !t.tagged(); }
 
+	@Override public boolean suits(Cargo cargo) { return cargo.turtle().isPresent() && gateAccepts(cargo.turtle().get()); }
+
 	@Override
 	public int priority(Cargo cargo) {
 		return cargo.turtle().isPresent() && gateAccepts(cargo.turtle().get()) && queue.size() < QUEUE ? 1 : 0;

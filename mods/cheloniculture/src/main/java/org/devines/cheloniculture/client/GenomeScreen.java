@@ -97,7 +97,10 @@ public class GenomeScreen extends Screen {
 		ItemStack scute = new ItemStack(Items.TURTLE_SCUTE, 1);
 		Item dropItem = TurtleHooks.dropItem(type);
 		drawProduct(ctx, scute, cx, ry);
-		if (dropItem != null) drawProduct(ctx, new ItemStack(dropItem, TurtleHooks.dropCount(g)), cx + 112, ry);
+		if (dropItem != null) {
+			if (type.drops().size() > 1) ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.random_dye").append(" x" + TurtleHooks.dropCount(g)), cx + 112, ry + 5, 0xFFD0D8D2, false);
+			else drawProduct(ctx, new ItemStack(dropItem, TurtleHooks.dropCount(g)), cx + 112, ry);
+		}
 		else ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.no_extra"), cx + 112, ry + 5, 0xFF8A948E, false);
 	}
 

@@ -33,7 +33,7 @@ public final class TankParts {
 	/** Frames only: 0 beam along x, 1 along y, 2 along z, 3 corner. */
 	public static final IntProperty SHAPE = IntProperty.of("shape", 0, 3);
 
-	/** Which neighbours are solid tank blocks (frames, controller): no outline is drawn towards them. */
+	/** Which neighbors are solid tank blocks (frames, controller): no outline is drawn toward them. */
 	public static final java.util.Map<Direction, BooleanProperty> JOINS = new java.util.EnumMap<>(Direction.class);
 	static {
 		for (Direction d : Direction.values()) JOINS.put(d, BooleanProperty.of(d.asString()));

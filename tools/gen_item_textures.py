@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate raw_ruby / ruby / raw_obsidian item textures by recolouring vanilla raw-ore lumps (stdlib only).
+"""Generate raw_ruby / ruby / raw_obsidian item textures by recoloring vanilla raw-ore lumps (stdlib only).
 
 Each vanilla pixel keeps its light->dark rank (so the shading/highlights match the vanilla raw ores) and is mapped onto
-a new colour ramp. raw_ruby is based on raw_gold's lump, raw_obsidian on raw_iron's.
+a new color ramp. raw_ruby is based on raw_gold's lump, raw_obsidian on raw_iron's.
     python3 tools/gen_item_textures.py [--sheet out.png]   # sheet needs ImageMagick
 """
 import glob, struct, subprocess, sys, zipfile, zlib
@@ -15,13 +15,13 @@ VANILLA = "assets/minecraft/textures/item/{}.png"
 # ramps are dark -> light
 RAMPS = {
     "raw_ruby": ("raw_gold", [0x4A0A1E, 0x6A0E26, 0x84122E, 0xA01A38, 0xC22848, 0xE03A5A, 0xF0627A, 0xFF8F9C, 0xFFC8D0]),
-    # Exactly the obsidian block's five colours (#000001 #06030B #100C1C #271E3D #3B2754) with interpolated mids.
+    # Exactly the obsidian block's five colors (#000001 #06030B #100C1C #271E3D #3B2754) with interpolated mids.
     "raw_obsidian": ("raw_iron", [0x000001, 0x06030B, 0x0B0714, 0x100C1C, 0x1B1530, 0x271E3D, 0x31244A, 0x3B2754]),
 }
 
 
 def lerp_ramp(ramp, n):
-    """Pick n evenly spaced colours from a ramp (dark -> light)."""
+    """Pick n evenly spaced colors from a ramp (dark -> light)."""
     if n == 1: return [ramp[len(ramp) // 2]]
     return [ramp[round(i * (len(ramp) - 1) / (n - 1))] for i in range(n)]
 

@@ -1,0 +1,100 @@
+{
+  "title": "Round 3 fixes",
+  "items": [
+    {
+      "id": "miner_look",
+      "text": "Mining: looks like a turtle again (hazard rim, hard hat), holds your pickaxe, never turns on its own",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s diamond_pickaxe",
+        "give @s chest 3"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "miner_ui",
+      "text": "Mining screen shows which way it faces; depth starts at ~ and can be changed"
+    },
+    {
+      "id": "quarry",
+      "text": "Quarry with a touching chest: goes around obstacles, returns and fills the chest"
+    },
+    {
+      "id": "mount_tame",
+      "text": "Mount: climb on bare-handed until it stops throwing you, then saddle and ride",
+      "run": [
+        "cheloniculture showcase mount",
+        "give @s saddle"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "pegasus_tame",
+      "text": "Pegasus: tame the same way, saddle, fly",
+      "run": [
+        "cheloniculture showcase pegasus",
+        "give @s saddle"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "no_tell",
+      "text": "Tamed fighter has no collar or label",
+      "run": [
+        "cheloniculture showcase barbarian",
+        "give @s kelp 32"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "ender",
+      "text": "Ender: harmless until hit, then teleports and attacks (survival)",
+      "run": [
+        "cheloniculture showcase ender",
+        "gamemode survival"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "crying",
+      "text": "Crying: no ghast face",
+      "run": [
+        "cheloniculture showcase crying",
+        "gamemode creative"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "blazing",
+      "text": "Blazing: blaze colors, no faces",
+      "run": [
+        "cheloniculture showcase blazing"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "order",
+      "text": "Order: yin-yang sides match the top",
+      "run": [
+        "cheloniculture showcase order"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "world",
+      "text": "World: flatter, with Minecraft water, grass, stone and leaves",
+      "run": [
+        "cheloniculture showcase world"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "employed",
+      "text": "Employed: no collar painted on the shell, 3D collar kept",
+      "run": [
+        "cheloniculture showcase employed"
+      ],
+      "hint": "' sets it up"
+    }
+  ]
+}

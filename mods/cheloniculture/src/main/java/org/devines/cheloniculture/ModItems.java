@@ -26,6 +26,11 @@ public final class ModItems {
 	public static final Item RAW_RUBY = register("raw_ruby", Item::new, new Item.Settings());
 	public static final Item RUBY = register("ruby", Item::new, new Item.Settings());
 	public static final Item RAW_OBSIDIAN = register("raw_obsidian", Item::new, new Item.Settings());
+	public static final Item RAW_LAVA = register("raw_lava", Item::new, new Item.Settings());
+	public static final Item RAW_WATER = register("raw_water", Item::new, new Item.Settings());
+	public static final Item WITHER_BONE_FRAGMENT = register("wither_bone_fragment", Item::new, new Item.Settings());
+	public static final Item BLAZE_SPLINTER = register("blaze_splinter", Item::new, new Item.Settings());
+	public static final Item ENDER_FRAGMENT = register("ender_fragment", Item::new, new Item.Settings());
 	public static final Item GENOME_SCANNER = register("genome_scanner", GenomeScannerItem::new, new Item.Settings().maxCount(1));
 	public static final Item TAGGING_PLIERS = register("tagging_pliers", TaggingPliersItem::new, new Item.Settings().maxCount(1));
 
@@ -63,6 +68,11 @@ public final class ModItems {
 				entries.add(RAW_RUBY);
 				entries.add(RUBY);
 				entries.add(RAW_OBSIDIAN);
+				entries.add(ENDER_FRAGMENT);
+				entries.add(RAW_LAVA);
+				entries.add(RAW_WATER);
+				entries.add(WITHER_BONE_FRAGMENT);
+				entries.add(BLAZE_SPLINTER);
 				SPAWN_EGGS.values().forEach(entries::add);
 			})
 			.build());

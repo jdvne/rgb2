@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
-/** Shared block behaviour for the tank controller, nursery and tide gate; the block entity does the work. */
+/** Shared block behavior for the tank controller, nursery and tide gate; the block entity does the work. */
 public class MachineBlock extends BlockWithEntity {
 	private final BiFunction<BlockPos, BlockState, MachineBlockEntity> factory;
 	private final Supplier<BlockEntityType<? extends MachineBlockEntity>> type;

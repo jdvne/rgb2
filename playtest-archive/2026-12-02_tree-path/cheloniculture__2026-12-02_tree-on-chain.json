@@ -1,0 +1,19 @@
+{
+  "title": "Tree v2 on the processing chain",
+  "items": [
+    { "id": "chain_types", "text": "Put new types through tank, incubator and nursery: names and colours read right in the GUIs and carrier tooltip",
+      "hint": "' gives a carrier and spawn eggs", "run": [ "give @s cheloniculture:turtle_carrier 4", "give @s cheloniculture:wooden_turtle_spawn_egg 2", "give @s cheloniculture:large_turtle_spawn_egg 2" ] },
+    { "id": "chain_sizes", "text": "Large / Small turtles in tank, tubes and nursery look sized but not badly clipped",
+      "hint": "Note anything poking through glass" },
+    { "id": "nursery_rainbow", "text": "Rainbow babies raised in a nursery leave a mix of dyes in its inventory" },
+    { "id": "world_out", "text": "A World turtle leaving a machine or carrier is not stuck or suffocating",
+      "run": [ "give @s cheloniculture:world_turtle_spawn_egg 1" ] },
+    { "id": "jumps", "text": "Breeding tree: top buttons jump to their region, Zoom toggles, nothing spills outside the panel" },
+    { "id": "click", "text": "Tree: clicking a turtle opens its genome page; dragging opens nothing; R / U work on hover" },
+    { "id": "genome_pages", "text": "Red turtle's genome page: arrows page through recipes, nothing overflows; hover the key letters",
+      "auto": { "signal": "cheloniculture:rei_genome:red" } },
+    { "id": "looks", "text": "Spawn some new types: each looks distinct", "hint": "Name any that look wrong or too alike" },
+    { "id": "grow_drops", "text": "Loose baby coal and nether wood turtles drop coal / warped stem on growing up",
+      "run": [ "cheloniculture spawn coal baby", "cheloniculture spawn nether_wood baby" ] }
+  ]
+}

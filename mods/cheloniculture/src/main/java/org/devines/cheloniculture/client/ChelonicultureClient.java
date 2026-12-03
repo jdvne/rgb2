@@ -18,6 +18,8 @@ public class ChelonicultureClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.INCUBATOR, RenderLayer.getCutout()); // glass dome
 		HandledScreens.register(ModScreens.INCUBATOR, IncubatorScreen::new);
+		HandledScreens.register(ModScreens.SADDLE, SaddleScreen::new);
+		HandledScreens.register(ModScreens.MINER, MinerScreen::new);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.SMALL_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.LARGE_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.TANK_GLASS, RenderLayer.getTranslucent());

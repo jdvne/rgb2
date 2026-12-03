@@ -19,7 +19,7 @@ public class TubeBlockEntity extends SyncedBlockEntity {
 	private int progress;
 	/** The direction the cargo is moving, for the renderer. */
 	private Direction heading = Direction.NORTH;
-	/** The last level direction it travelled, which it keeps facing while going up or down. */
+	/** The last level direction it traveled, which it keeps facing while going up or down. */
 	private Direction facing = Direction.NORTH;
 	/** Where it will leave this block, for the renderer; null while there is nowhere to go. */
 	private Direction exit;

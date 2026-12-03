@@ -18,6 +18,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import org.devines.cheloniculture.genetics.Marker;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 
@@ -64,9 +65,10 @@ final class TurtleEntries implements EntryDefinition<TurtleType> {
 		@Override
 		public Tooltip getTooltip(EntryStack<TurtleType> entry, TooltipContext context) {
 			TurtleType t = entry.getValue();
-			return Tooltip.create(context.getPoint(), List.of(
-				name(t),
-				Text.literal("Cheloniculture").formatted(Formatting.BLUE, Formatting.ITALIC)));
+			List<Text> lines = new java.util.ArrayList<>(List.of(name(t)));
+			for (Marker m : t.markers()) lines.add(Text.translatable(m.langKey()).withColor(m.color & 0xFFFFFF));
+			lines.add(Text.literal("Cheloniculture").formatted(Formatting.BLUE, Formatting.ITALIC));
+			return Tooltip.create(context.getPoint(), lines);
 		}
 	}
 }

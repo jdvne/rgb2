@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T03:55:21.816645Z on Minecraft 1.21.4
+
+Round 5 fixes: 1 pass, 1 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 1 pass, 1 fail, 0 skip
+
+FAILED:
+  [Round 5 fixes] Mining: during a quarry it turns toward each block it moves into or mines; turn buttons turn it too
+      note: make the chest clickable onto the turtle. make it appear on the turtle wider and more embedded, sort of like half a chest sticking out of it. make the pick actually in the fin. rotation should be smoothly animated
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

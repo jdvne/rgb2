@@ -1,0 +1,25 @@
+{
+  "title": "Follow and pickaxe tiers",
+  "items": [
+    {
+      "id": "no_follow",
+      "text": "Tamed mount and pegasus do not follow you",
+      "run": [
+        "cheloniculture showcase mount"
+      ],
+      "hint": "Climb on until it accepts, then walk away; pegasus too"
+    },
+    {
+      "id": "pick_tier",
+      "text": "Mining with a stone pickaxe goes around diamond ore and obsidian",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s stone_pickaxe",
+        "give @s chest",
+        "give @s diamond_ore 4",
+        "give @s obsidian 4"
+      ],
+      "hint": "Place the ores in the dig area, then Quarry"
+    }
+  ]
+}

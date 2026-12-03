@@ -6,7 +6,7 @@ import org.devines.cheloniculture.block.IncubatorClutch;
 
 import java.util.Optional;
 
-/** One thing travelling through a tube: a clutch of eggs, or a turtle. Exactly one of the two is present. */
+/** One thing traveling through a tube: a clutch of eggs, or a turtle. Exactly one of the two is present. */
 public record Cargo(Optional<StoredTurtle> turtle, Optional<IncubatorClutch> clutch) {
 	public static final Codec<Cargo> CODEC = RecordCodecBuilder.create(i -> i.group(
 		StoredTurtle.CODEC.optionalFieldOf("turtle").forGetter(Cargo::turtle),

@@ -1,0 +1,14 @@
+{
+  "title": "Tree drag + path tab",
+  "items": [
+    { "id": "drag", "text": "Breeding Tree: click-drag pans only; the page never detaches or flies to the favorites panel",
+      "hint": "R on a turtle entry, then the tree tab", "auto": { "signal": "cheloniculture:rei_tree" } },
+    { "id": "click", "text": "A click (no drag) on a turtle opens its genome page; a drag opens nothing" },
+    { "id": "tabs", "text": "The All Links tab is gone; jump buttons and Zoom still work" },
+    { "id": "path", "text": "R on Diamond: 'Path to Turtle' tab shows only what is needed, both parents drawn",
+      "auto": { "signal": "cheloniculture:rei_path" } },
+    { "id": "path_big", "text": "R on World: the long path is followable (Start / Goal / Zoom, drag, hover)" },
+    { "id": "chain_types", "text": "New types through tank, incubator, nursery: names, colors and sizes read right",
+      "run": [ "give @s cheloniculture:turtle_carrier 4", "give @s cheloniculture:wooden_turtle_spawn_egg 2", "give @s cheloniculture:large_turtle_spawn_egg 2" ] }
+  ]
+}

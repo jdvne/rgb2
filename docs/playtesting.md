@@ -65,4 +65,6 @@ When you add or change a mechanic, put items for it in the current session's lis
 - `/cheloniculture carrier <type> [baby]`: a carrier with a **bred** turtle (spawn eggs make wild ones, worth no pearls)
 - `/cheloniculture tank <w> <d>`: build a tank to your east; `/cheloniculture machines <ticks>`: fast-forward nearby tubes and machines
 - **Turtle spawn eggs** (Cheloniculture creative tab, one per type): right-click the ground for an adult, sneak for a baby
+- `/cheloniculture showcase <type>`: an adult and a baby of one type in front of you (replaces the last pair)
+- `/cheloniculture demo`: builds a stocked tank → incubator → nursery → tank / tide gate chain south-east of you (clears that area); `machines <ticks>` fast-forwards it
 - `/cheloniculture spawn <type> [baby]`, `info`, `simulate <a> <b> <n>`, `selftest`

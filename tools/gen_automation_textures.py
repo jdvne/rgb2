@@ -17,7 +17,7 @@ def tank_glass(x, y):
 
 def tank_glass_formed(x, y): return (225, 248, 252, 255) if glint(x, y) else T
 
-# tank edges are solid, in the controller's colours
+# tank edges are solid, in the controller's colors
 RIM_S, INNER, FACE = (0xD6, 0xF4, 0xFA, 255), (0xB4, 0xE0, 0xEA, 255), (0x8F, 0xC6, 0xD6, 255)
 
 def corner(x, y):

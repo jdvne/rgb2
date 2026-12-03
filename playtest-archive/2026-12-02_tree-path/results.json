@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-03T00:56:30.268954Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 8
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_tree-on-chain": {
+      "title": "Tree v2 on the processing chain",
+      "items": {
+        "click": {
+          "text": "Tree: clicking a turtle opens its genome page; dragging opens nothing; R / U work on hover",
+          "state": "fail",
+          "auto": false,
+          "note": "dragging did a weird gui thing. clicking did not bring up genome page",
+          "time": "2026-12-03T00:55:54.132929Z"
+        },
+        "genome_pages": {
+          "text": "Red turtle\u0027s genome page: arrows page through recipes, nothing overflows; hover the key letters",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T00:56:01.966301Z"
+        },
+        "looks": {
+          "text": "Spawn some new types: each looks distinct",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:56:30.268099Z"
+        }
+      }
+    }
+  }
+}

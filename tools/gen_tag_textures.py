@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the ear-tag entity texture and the Tagging Pliers icon, in the vanilla name tag's colour scheme (stdlib only).
+"""Generate the ear-tag entity texture and the Tagging Pliers icon, in the vanilla name tag's color scheme (stdlib only).
 
     python3 tools/gen_tag_textures.py
-Palette below is sampled from vanilla's item/name_tag.png: parchment tan, dark brown outline, grey-brown speckles, silver loop.
+Palette below is sampled from vanilla's item/name_tag.png: parchment tan, dark brown outline, gray-brown speckles, silver loop.
 """
 import struct, zlib
 from pathlib import Path
@@ -33,7 +33,7 @@ def entity_tag(x, y):
         if x in (0, 9) or y in (0, 5): return BROWN
         h = (x * 7 + y * 13) % 9
         return INK if h == 0 else INK_D if h == 4 else TAN_D if (x + y) % 3 == 0 else TAN
-    if 8 <= y < 10 and x < 4:                  # clip: silver loop with the vanilla blue-grey shadow
+    if 8 <= y < 10 and x < 4:                  # clip: silver loop with the vanilla blue-gray shadow
         return SILVER if y == 8 and x < 2 else SILVER_M if y == 8 else SILVER_D if x < 2 else BLUE
     return TAN
 
@@ -55,7 +55,7 @@ def pliers():
         for x, y in line(P, end):
             put(x, y, STEEL); put(x + off[0], y + off[1], STEEL_D)
     for x, y, col in ((13, 3, TAN), (14, 3, TAN), (13, 4, TAN_D), (14, 4, BROWN), (13, 5, TAN_D), (14, 5, BROWN), (12, 4, BROWN),
-                      (12, 2, SILVER), (13, 2, SILVER_M), (14, 2, SILVER_D)):   # name-tag-coloured tag in the jaws, silver loop on top
+                      (12, 2, SILVER), (13, 2, SILVER_M), (14, 2, SILVER_D)):   # name-tag-colored tag in the jaws, silver loop on top
         put(x, y, col)
     put(8, 8, PIV); put(9, 8, PIV); put(8, 9, PIV)
     return lambda x, y: g.get((x, y), (0, 0, 0, 0))

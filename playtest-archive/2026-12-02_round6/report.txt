@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T03:59:05.082103Z on Minecraft 1.21.4
+
+Mining turtle polish: 4 pass, 0 FAIL, 0 skip, 0 pending (4 recorded)
+
+TOTAL: 4 pass, 0 fail, 0 skip
+
+NOTES:
+  [Mining turtle polish] (pass) The pickaxe is held in the front flipper and swings while digging
+      note: make sure if the turtle has an inadequate pick, it treats the block it cannot mine as a blocker and attempts to navigate around it
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

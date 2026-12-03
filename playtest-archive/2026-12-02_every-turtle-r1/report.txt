@@ -1,0 +1,74 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T02:39:23.081527Z on Minecraft 1.21.4
+
+Every new turtle: 28 pass, 32 FAIL, 0 skip, 0 pending (60 recorded)
+
+TOTAL: 28 pass, 32 fail, 0 skip
+
+FAILED:
+  [Every new turtle] Mount: saddle shadow on the shell; click with a saddle to put it on (the real saddle appears)
+      note: I don't want a saddle texture. it should be a model like a horse or pig, and it should look like the vanilla saddle
+  [Every new turtle] Wooden: look, drops oak log
+      note: wooden should not just be oak, it should be any overworld wood at random.  also the texture is too circular and should match wood more. 
+  [Every new turtle] Lava: look, drops magma block
+      note: animate its back and make it emit fire particles. should drop "raw lava" which is like the other raw blocks but appears as stone containing some liquid lava. add a recipe shapeless 8 raw lava + 1 bucket = 1 lava bucket
+  [Every new turtle] Nether: look, no drop
+      note: redesign to be a smattering of the nether, with representation of netherrack, lava, nether brick, and the blacks of wastes/bastions
+  [Every new turtle] Nether Wood: look, drops warped stem
+      note: should be nether stem turtle and drop both stem types
+  [Every new turtle] Hostile: look, no drop
+      note: mob AI should make it a hostile mob.  The turtles which are supposed to attack players are the Hostile, Monster, Undead, Guardian, Wither, Blazing, Crying, and Creeper. Oh I should mention, no turtle should attack another turtle due to its genes or typingTurtles should only in-fight if commanded to (combat turtle) or if they get crossfired (ranger turtle)[9:34 PM]Blu⁹⁰: If a turtle gets attacked, other turtles will not come to its aid
+  [Every new turtle] Fire: look, no drop
+      note: make this more like fire and animated
+  [Every new turtle] Water: look, no drop
+      note: make this more like vanilla water and animated. also should drop raw water, like raw lava works with a similar recipe for water bucket
+  [Every new turtle] Ice: look, no drop
+      note: should drop ice blocks. make the ice more like the vanilla texture
+  [Every new turtle] Barbarian: look, no drop
+      note: give him luscious gold locks, leather arm bands, and make the axe more epic, maybe 3d model on his back. it's the tier 1 of combat turtlesIt has the base stats of a turtle with 1 heart of attack damage base. all of this kind of turtle should function like a dog, fed kelp will give player loyalty/domestication
+  [Every new turtle] Warrior: look, no drop
+      note: make the helmet actually 3d and worn by the warrior. give a 3d modeled sword on back
+  [Every new turtle] Large: look, no drop, size x2
+      note: does not need the expansion icon on back
+  [Every new turtle] Small: look, no drop, size x0.5
+      note: does not need the shrink icon on its back
+  [Every new turtle] Pegasus: look, no drop
+      note: wings should be 3d modeled and animated. functions like the mount turtle but has flight abilities as well. should be able to fly around with movement on its own
+  [Every new turtle] Mining: look, no drop
+      note: mining turtle will be very advanced. it should be prepared to be given a pickaxe via the player giving it to it like equipping an item or chest on a horse. it should not move at all and align itself with the center of blocks. this is our paired-down version of a mining turtle from computercraft mods. it won't be a programmable computer but its gui will allow you to move it around, rotate it, and trigger it to quarry an area block by block like mining turtles would, depositing into a chest.
+  [Every new turtle] Knight: look, no drop
+      note: needs advanced modeling and combat abilities similar to others
+  [Every new turtle] Ranger: look, no drop
+      note: needs advanced model and combat abilities like others
+  [Every new turtle] Winged Knight: look, no drop
+      note: needs advanced combat abilities and 3d models like others
+  [Every new turtle] Winged Ranger: look, no drop
+      note: needs advanced combat abilities and modeling like others
+  [Every new turtle] Monster: look, no drop
+      note: should be hostile
+  [Every new turtle] Fur: look, drops leather
+      note: rename to "hide turtle" and make it more leathery
+  [Every new turtle] Meat: look, drops beef
+      note: horrifying texture. make this look more like a combo of all of the raw meats in the game
+  [Every new turtle] Undead: look, drops rotten flesh
+      note: should be hostile. no need for logo on back, just make it more like the vanilla zombie
+  [Every new turtle] Wither: look, drops wither skeleton skull
+      note: use the wither skeleton skull texture on the back not a random skull. also make it drop a wither bone fragment, 9 of which craft into a wither skull
+  [Every new turtle] Blazing: look, drops blaze rod
+      note: use more of the blaze texture; make it drop a blaze splinter (diagonal texture), 3 of which placed in a bottom left to top right diagonal can be crafted into a blaze rod
+  [Every new turtle] Crying: look, drops ghast tear
+      note: make this look more like a ghast inspired
+  [Every new turtle] Ender: look, drops ender pearl
+      note: make this more enderman inspired
+  [Every new turtle] Creeper: look, drops gunpowder
+      note: needs to act like a creeper
+  [Every new turtle] Missile: look, no drop
+      note:  It can fly through the air and it targets mobs the same way a tamed wolf would. Upon targeting a mob, it flies at them and explodes once it reaches them. This kills the turtle instantly.
+  [Every new turtle] Employed: look, no drop, size x1.35
+      note: make it look like it is wearing more of a suit, and put the collar and tie as 3d model in the correct place around neck
+  [Every new turtle] Order: look, no drop, size x1.6
+      note: give it more of a yin and yang style
+  [Every new turtle] World: look, drops heart of the sea, size x3
+      note: should be more like there is a whole flat earth on back, spilling over to the sides, not just a circle map. also should not have a drop. it should also be size 5x
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

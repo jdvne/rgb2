@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-03T03:51:08.160942Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 3
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_round4": {
+      "title": "Round 4 fixes",
+      "items": {
+        "miner_face": {
+          "text": "Mining: turn and move it from the screen; the turtle visibly faces the way forward goes",
+          "state": "fail",
+          "auto": false,
+          "note": "it is not turning towards the way it is going or mining",
+          "time": "2026-12-03T03:49:56.619037Z"
+        },
+        "pegasus_buck": {
+          "text": "Pegasus: it flies around while you break it in; thrown mid-air you float down",
+          "state": "fail",
+          "auto": false,
+          "note": "no floating down, I want to be dropped and take fall damage if relevant",
+          "time": "2026-12-03T03:50:42.717772Z"
+        },
+        "ender_angry": {
+          "text": "Ender: hit it; it teleports, then comes back and attacks",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:50:51.506590Z"
+        },
+        "order_sides": {
+          "text": "Order: shell walls and flippers match the half of the yin-yang above them",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:50:58.757544Z"
+        }
+      }
+    }
+  }
+}

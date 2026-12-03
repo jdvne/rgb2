@@ -1,0 +1,90 @@
+{
+  "updated": "2026-12-03T01:04:38.794820Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 5
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_tree-on-chain": {
+      "title": "Tree v2 on the processing chain",
+      "items": {
+        "click": {
+          "text": "Tree: clicking a turtle opens its genome page; dragging opens nothing; R / U work on hover",
+          "state": "fail",
+          "auto": false,
+          "note": "dragging did a weird gui thing. clicking did not bring up genome page",
+          "time": "2026-12-03T00:55:54.132929Z"
+        },
+        "genome_pages": {
+          "text": "Red turtle\u0027s genome page: arrows page through recipes, nothing overflows; hover the key letters",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T00:56:01.966301Z"
+        },
+        "looks": {
+          "text": "Spawn some new types: each looks distinct",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:56:30.268099Z"
+        },
+        "grow_drops": {
+          "text": "Loose baby coal and nether wood turtles drop coal / warped stem on growing up",
+          "state": "fail",
+          "auto": false,
+          "note": "nether wood turtles should be called stem turtles instead and can equally drop both types of stems",
+          "time": "2026-12-03T00:58:02.962131Z"
+        }
+      }
+    },
+    "cheloniculture:2026-12-02_tree-path": {
+      "title": "Tree drag + path tab",
+      "items": {
+        "drag": {
+          "text": "Breeding Tree: click-drag pans only; the page never detaches or flies to the favourites panel",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T01:00:07.131387Z"
+        },
+        "path": {
+          "text": "R on Diamond: \u0027Path to Turtle\u0027 tab shows only what is needed, both parents drawn",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T01:00:13.979603Z"
+        },
+        "click": {
+          "text": "A click (no drag) on a turtle opens its genome page; a drag opens nothing",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T01:01:09.856142Z"
+        },
+        "tabs": {
+          "text": "The All Links tab is gone; jump buttons and Zoom still work",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T01:01:12.966825Z"
+        },
+        "path_big": {
+          "text": "R on World: the long path is followable (Start / Goal / Zoom, drag, hover)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T01:03:58.950113Z"
+        },
+        "chain_types": {
+          "text": "New types through tank, incubator, nursery: names, colours and sizes read right",
+          "state": "skip",
+          "auto": false,
+          "note": "build a setup from tank to incubator to nursery to gate for me to test with via command",
+          "time": "2026-12-03T01:04:34.322622Z"
+        }
+      }
+    }
+  }
+}

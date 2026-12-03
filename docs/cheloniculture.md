@@ -25,31 +25,35 @@ Every turtle (vanilla `TurtleEntity`, no custom entity) carries a **genome**, st
 
 Tuning lives in `genetics/TurtleTypes.java` (types, `CROSSES`, `MUTATIONS`) and `genetics/Genetics.java` (rates). `/cheloniculture simulate a b n` prints the offspring distribution so you can balance without breeding for real.
 
-## Current type tree ✅ (v1 from the friend group)
+## Current type tree ✅ (v2 from the friend group)
 
-| Child | Parents | Chance | Drops on grow-up |
-|---|---|---|---|
-| red | green × green | 8.3% |  |
-| yellow | green × green | 8.3% |  |
-| blue | green × green | 8.3% |  |
-| soft | red × yellow | 50% |  |
-| brittle | blue × yellow | 50% |  |
-| hard | blue × red | 30% |  |
-| nature | soft × blue | 40% |  |
-| magic | brittle × yellow | 40% |  |
-| industrial | hard × red | 40% |  |
-| dirt | nature × soft | 25% | dirt |
-| moss | nature × dirt | 25% | moss_block |
-| gravel | hard × dirt | 25% | gravel |
-| sand | gravel × industrial | 25% | sand |
-| stone | gravel × hard | 25% | cobblestone |
+75 types and 80 crosses, listed with their parents, drops, sizes and open questions in
+[cheloniculture/breeding-tree-v2.md](cheloniculture/breeding-tree-v2.md) (diagram next to it). Vanilla → three colors →
+blends and the soft / brittle / hard families → block, ore, Nether, End, fighter and mob lines → World Turtle.
 
-Green × green rolls once: 8.3% each of red, yellow and blue. There are no single-parent mutations in this tree. Types from the earlier prototype tree load as green. Raw ruby / raw obsidian items still exist, but no turtle produces them yet.
+Each type carries the diagram's **markers** (`Marker`): **P** drops a resource on grow-up, **S** has its own body size (the
+`scale` attribute, so hitbox included). **B** (behavior), **N** (Nether) and **E** (End) are recorded and shown in REI but do nothing yet. There are no single-parent mutations. Types removed in earlier trees load as vanilla.
+
+## Type behaviors ✅
+Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts.
+- **Hostile** (attack survival players within 12 blocks, not on Peaceful): Hostile, Monster, Undead, Guardian, Wither (adds
+  wither), Blazing (sets alight), Crying, and Creeper (hisses, swells, explodes). Turtles never target turtles, and
+  there is no group revenge.
+- **Fighters** (Barbarian 1, Warrior 2, Knight 3, Ranger arrows 2; winged versions fly): feed kelp (1 in 3) to tame,
+  empty hand to sit or follow. Like dogs they attack what you attack and what attacks you; they hit another turtle only
+  when you do. Warriors and Knights have armor.
+- **Missile**: tamed the same way; flies at its owner's target and explodes, dying.
+- **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage.
+- **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
+- **Mining**: give it a pickaxe. It never walks or turns on its own; its screen moves and turns it a block at a time and quarries a box
+  starting at its own block (up to 16x16; depth unlimited by default), unloading into any container touching the start block. It goes around containers, machines,
+  unbreakable blocks and anything the pickaxe cannot harvest, leaving them in place. It is fireproof. It only works while its chunk is loaded.
+- Explosions follow `mobGriefing`. Tamed, saddled and equipped turtles never swim off. A turtle carrier forgets loyalty.
 
 ## Items ✅
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status, and what it produces when grown up; E closes it).
-- **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colours (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
+- **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colors (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
 - **Raw Ruby / Ruby / Raw Obsidian** – raw drops (textures recolored from the vanilla raw-ore lumps by `tools/gen_item_textures.py`); smelting or blasting turns them into the real thing. No turtle in the current tree produces the raw gems yet. Ruby is the pack name's namesake.
 - **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 (1:00 while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tags** (each hatchling gets auto-tagged, and named if the tag was renamed), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Breaking it returns plain turtle eggs. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
 - **Gene Catalyst** (gene values scatter 2.5x further from the parents) and **Genetic Stabilizer** (values stay close to the parents' mean, each parental trait passes 90% instead of 50%) – they act on **gene inheritance only, never on mutation odds** (new types, new traits and big value jumps are unaffected). Potions brewed in a brewing stand: Awkward Potion + Fermented Spider Eye, and Awkward Potion + Amethyst Shard.
@@ -63,7 +67,7 @@ Turtles inside machines, tubes and carriers are **data** (`automation/StoredTurt
 Chain: **tank → incubator → nursery → tank, else tide gate**.
 
 - **Turtle Carrier** – holds one turtle, unstackable, stats in the tooltip. Use on a turtle / block / machine.
-- **Tubes** – small ones carry eggs and babies, large ones adults, one block per 20 ticks. They connect to machines and to any block of a tank. Cargo always takes the **shortest** way to a machine that will take it; for turtles an **open tube end** also counts, and the turtle comes out of it (eggs never do). At equal distance: machine over open end, tank over gate. A broken tube lets its turtle out.
+- **Tubes** – small ones carry eggs and babies, large ones adults, one block per 20 ticks. They connect to machines and to any block of a tank. Cargo always takes the **shortest** way to a machine that will take it; for turtles an **open tube end** also counts, and the turtle comes out of it (eggs never do). At equal distance: machine over open end, tank over gate. A broken tube lets its turtle out. A turtle with nowhere to go yet waits only in a line that reaches a machine meant for it, so a hatchling never backs into the egg line.
 - **Turtle Tank** – 4 tall multiblock: **Tank Frames** on all twelve edges, **Tank Glass** for floor, walls and roof, a half sand / half water layer, a layer of air. Inside 2–16 blocks wide and deep, rectangles allowed. Holds one adult per whole 2×2 square (3×3 holds 1; 16×16 holds 64). A **Tank Controller** replaces one wall pane; tubes connect to any part of the finished tank. Once complete, the blocks switch to a connected look and using any of them opens the tank GUI. Pairs are matched by hand in the GUI (click two turtles); only matched pairs breed, each on its own 5 min timer, eating 2 seagrass.
 - **Incubator** – also takes clutches from small tubes; with a small tube attached, hatchlings leave as data. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
 - **Nursery** – a 2×2×2 multiblock: 2 **Dry Floors** and 2 **Wet Floors** below, 4 **Nursery Frames** on top. Raises 8 babies at 2× vanilla speed; while stocked, one seagrass every 5 s goes to the youngest and adds a tenth of its growth. Scutes and resources go into its inventory; grown turtles leave at once: into a large tube if one is attached, otherwise out on top as live turtles. Breaking any block empties it.
@@ -76,8 +80,47 @@ Chain: **tank → incubator → nursery → tank, else tide gate**.
 The pack ships **Roughly Enough Items**; `synergies/syn_cheloniculture_rei` adds the turtle pages. (EMI was the first choice but has no 1.21.4 build, and JEI's 1.21.4 builds are NeoForge only.)
 
 - Every turtle type is its own REI entry (searchable, textured portrait). **R** = how to get it, **U** = what it leads to.
-- **Turtle Genome**: generation, comes-from / leads-to routes, gene caps, drop. **Turtle Breeding Tree**: the whole tree on one page, in a simple tab and an all-links tab (hover names the parents, click opens the genome page). **Turtle Breeding**: parents → offspring with chance (the incubator potions never change it). **Turtle Production**: drop on grow-up and count by yield.
-- All numbers come from `TurtleTypes`, `Genetics`, `TurtleHooks` and the incubator constants, so tuning the tree updates the pages. The tree layout is hand-laid in `TreeCategory.PLACES` (one trunk parent per type, the other drawn as a small +turtle); add new types there.
+- **Turtle Genome**: generation, markers, comes-from / leads-to routes (paged), gene caps, drops. **Turtle Breeding Tree**: the whole tree on one pannable page (drag, wheel, shift-wheel, jump buttons, zoom; hover boxes parents and children, click opens the genome page, R / U work). **Path to Turtle** (R on a type): only the crosses needed to get from vanilla turtles to it, both parents drawn; where a type has several recipes, the one needing the fewest turtles. **Turtle Breeding**: parents → offspring with chance (the incubator potions never change it). **Turtle Production**: drops on grow-up and count by yield.
+- All numbers come from `TurtleTypes`, `Genetics`, `TurtleHooks` and the incubator constants, so tuning the tree updates the pages. The tree layout is automatic (`TreeLayout`): column = generation, one trunk parent per type.
+
+## Proposal: upgraded incubator and nursery 💭 (not built)
+
+Status: a design to react to. Nothing here is implemented.
+
+**Goal.** A second tier of both machines where the player picks the **biome** inside and the **color of the interior light**.
+
+**Upgrading.** Craft an upgrade from the basic machine, so the first tier stays the entry point:
+
+| Machine | Tier 2 | Made from | Also gains |
+|---|---|---|---|
+| Incubator | **Climate Incubator** | incubator + Pearls + glowstone + gold | a biome slot and a lamp slot |
+| Nursery | **Climate Nursery** (2×2×2: dry and wet floors, frames on top) | nursery floors and frames + Pearls + glowstone | the same two slots, shared by the cube |
+
+An in-place upgrade kit (right-click the placed machine, contents kept) is friendlier than breaking it, because breaking a nursery empties it.
+
+**Biome control.** A **Biome Sample** item: use an empty sample while standing in a biome to record it, then put it in the machine.
+It is not consumed. This makes travel the unlock, needs no list in the GUI, and works with modded biomes. The alternative, a
+dropdown of biome families fed with blocks (sand = beach, netherrack = Nether, end stone = End), is simpler but gives no reason to explore.
+The biome should be a property of the machine only: the world's real biome is never changed. Inside, it drives the substrate
+texture, ambient particles, and any breeding rule that asks "which biome is this clutch in".
+
+**Light color.** A dye in the lamp slot (not consumed; right-click with another to swap; empty = warm white). It tints the lamp,
+dome glass and particles. Cosmetic by default. Block light cannot be colored in vanilla, so this is the machine's own render
+(tinted model or renderer), not colored light cast on the room; shaders may add glow but we should not depend on them.
+
+**Suggestion only: how N and E turtles could use this.** Not in the diagram; to be decided by the group.
+
+- N clutches only hatch in a Climate Incubator holding a Nether sample; E clutches only with an End sample. Outside, they pause rather than die.
+- N / E babies only grow in a Climate Nursery with the matching sample.
+- This gives the climate tier a purpose and leaves the *parents* breeding anywhere, so the tree stays reachable. Nether Turtle itself
+  (obsidian × magic) is the first N type, so the player needs a Nether sample by then, which they can get on the trip for netherrack.
+- Softer variant: any machine works, but a matching biome gives a speed or yield bonus.
+- Light color stays cosmetic. Tying it to genetics (for example color turtles) would be a separate decision.
+
+**Open questions.** One biome per machine or per clutch? Should the tank get the same upgrade? Fuel or Pearl upkeep? Sample reusable or consumed?
+
+**Build notes (for later).** Store biome and light color on the block entity and sync them; keep the climate check in one
+place (`canIncubate(genome, biome)`) used by both machines; hatch and grow rules belong with the existing tick methods.
 
 ## Roadmap
 

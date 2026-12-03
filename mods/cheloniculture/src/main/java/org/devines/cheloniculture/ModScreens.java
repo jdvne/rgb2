@@ -9,11 +9,23 @@ import net.minecraft.registry.Registry;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.util.Identifier;
+import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.network.codec.PacketCodecs;
+import org.devines.cheloniculture.screen.SaddleScreenHandler;
+import org.devines.cheloniculture.screen.MinerScreenHandler;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
 
 public final class ModScreens {
 	public static final ScreenHandlerType<IncubatorScreenHandler> INCUBATOR = Registry.register(Registries.SCREEN_HANDLER,
 		Identifier.of(Cheloniculture.MOD_ID, "incubator"), new ScreenHandlerType<>(IncubatorScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+
+	public static final ExtendedScreenHandlerType<SaddleScreenHandler, Integer> SADDLE = Registry.register(Registries.SCREEN_HANDLER,
+		Identifier.of(Cheloniculture.MOD_ID, "saddle"), new ExtendedScreenHandlerType<>(
+			(id, inv, entity) -> new SaddleScreenHandler(id, inv, inv.player.getWorld().getEntityById(entity) instanceof TurtleEntity t ? t : null),
+			PacketCodecs.VAR_INT.cast()));
+
+	public static final ExtendedScreenHandlerType<MinerScreenHandler, Integer> MINER = Registry.register(Registries.SCREEN_HANDLER,
+		Identifier.of(Cheloniculture.MOD_ID, "miner"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv), PacketCodecs.VAR_INT.cast()));
 
 	public static final ExtendedScreenHandlerType<MachineScreenHandler, BlockPos> TANK = machine("tank", () -> ModScreens.TANK, MachineScreenHandler.TANK);
 	public static final ExtendedScreenHandlerType<MachineScreenHandler, BlockPos> NURSERY = machine("nursery", () -> ModScreens.NURSERY, MachineScreenHandler.NURSERY);

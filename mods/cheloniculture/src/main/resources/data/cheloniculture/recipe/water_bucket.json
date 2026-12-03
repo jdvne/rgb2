@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "cheloniculture:raw_water",
+    "cheloniculture:raw_water",
+    "cheloniculture:raw_water",
+    "cheloniculture:raw_water",
+    "cheloniculture:raw_water",
+    "cheloniculture:raw_water",
+    "cheloniculture:raw_water",
+    "cheloniculture:raw_water",
+    "minecraft:bucket"
+  ],
+  "result": {
+    "id": "minecraft:water_bucket",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T04:04:28.323058Z on Minecraft 1.21.4
+
+Quarry start: 0 pass, 1 FAIL, 0 skip, 0 pending (1 recorded)
+
+TOTAL: 0 pass, 1 fail, 0 skip
+
+FAILED:
+  [Quarry start] Quarry starts in the turtle's own column; a chest behind it sits right at the edge
+      note: make the pick type affect mining speed, and add a chest outline to the chest slot
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

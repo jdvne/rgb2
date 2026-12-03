@@ -1,0 +1,17 @@
+{
+  "title": "Quarry start",
+  "items": [
+    {
+      "id": "quarry_here",
+      "text": "Quarry starts in the turtle's own column; a chest behind it sits right at the edge",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s stone_pickaxe",
+        "give @s chest 2",
+        "give @s diamond_ore 4",
+        "give @s obsidian 4"
+      ],
+      "hint": "Turtle is the near left corner; it still goes around ores it cannot mine"
+    }
+  ]
+}

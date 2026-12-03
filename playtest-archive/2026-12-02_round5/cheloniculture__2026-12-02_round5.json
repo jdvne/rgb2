@@ -1,0 +1,24 @@
+{
+  "title": "Round 5 fixes",
+  "items": [
+    {
+      "id": "miner_job_face",
+      "text": "Mining: during a quarry it turns toward each block it moves into or mines; turn buttons turn it too",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s diamond_pickaxe",
+        "give @s chest"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "pegasus_drop",
+      "text": "Pegasus: throws you with no float; you take fall damage",
+      "run": [
+        "cheloniculture showcase pegasus",
+        "gamemode survival"
+      ],
+      "hint": "' sets it up"
+    }
+  ]
+}

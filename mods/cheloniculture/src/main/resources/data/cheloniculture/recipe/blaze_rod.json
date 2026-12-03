@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  #",
+    " # ",
+    "#  "
+  ],
+  "key": {
+    "#": "cheloniculture:blaze_splinter"
+  },
+  "result": {
+    "id": "minecraft:blaze_rod",
+    "count": 1
+  }
+}

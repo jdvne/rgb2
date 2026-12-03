@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T03:45:34.503601Z on Minecraft 1.21.4
+
+Round 3 fixes: 8 pass, 4 FAIL, 0 skip, 0 pending (12 recorded)
+
+TOTAL: 8 pass, 4 fail, 0 skip
+
+FAILED:
+  [Round 3 fixes] Mining screen shows which way it faces; depth starts at ~ and can be changed
+      note: make sure the turtle turns and faces the correct direction it moves
+  [Round 3 fixes] Pegasus: tame the same way, saddle, fly
+      note: make the pegasus fly around as you try to tame it
+  [Round 3 fixes] Ender: harmless until hit, then teleports and attacks (survival)
+      note: teleport works but does not become hostile
+  [Round 3 fixes] Order: yin-yang sides match the top
+      note: coloring still seems flipped on the sides. it is white under black and black under white
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

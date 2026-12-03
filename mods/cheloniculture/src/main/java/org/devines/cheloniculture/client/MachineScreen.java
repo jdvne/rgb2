@@ -77,8 +77,8 @@ abstract class MachineScreen extends HandledScreen<MachineScreenHandler> {
 		box(ctx, bx + 1, by + 1, (w - 2) * Math.max(0, Math.min(1000, permille)) / 1000, h - 2, color);
 	}
 
-	/** Text shrunk to fit {@code maxW}, centred on {@code cx}. */
-	void centred(DrawContext ctx, Text text, int cx, int ty, int color, int maxW) {
+	/** Text shrunk to fit {@code maxW}, centered on {@code cx}. */
+	void centered(DrawContext ctx, Text text, int cx, int ty, int color, int maxW) {
 		int w = textRenderer.getWidth(text);
 		float scale = w > maxW ? (float) maxW / w : 1f;
 		ctx.getMatrices().push();

@@ -14,7 +14,7 @@ import java.util.List;
 /** The tank: every turtle slot (scroll for big tanks), click two turtles to match them, each pair with its own bar. */
 public class TankScreen extends MachineScreen {
 	private static final int COLS = 8, ROWS = 3, CW = 27, CH = 27;
-	/** Pair colours, so partners can be told apart. */
+	/** Pair colors, so partners can be told apart. */
 	private static final int[] COLORS = {0xFF7FE0A0, 0xFFFFC266, 0xFFFF8FB0, 0xFF8FB8FF, 0xFFD59CFF, 0xFFFFF07A, 0xFF7FE8E8, 0xFFFF9A6A};
 	private int scroll;
 	/** The turtle waiting for a partner, or -1. */
@@ -93,9 +93,9 @@ public class TankScreen extends MachineScreen {
 		}
 
 		Text status = Text.translatable(selected >= 0 ? "gui.cheloniculture.tank.pick_partner" : "gui.cheloniculture.tank.state_" + state);
-		centred(ctx, status, x + backgroundWidth / 2, y + 113, selected < 0 && state == 0 ? GOOD : WARN, backgroundWidth - 16);
+		centered(ctx, status, x + backgroundWidth / 2, y + 113, selected < 0 && state == 0 ? GOOD : WARN, backgroundWidth - 16);
 		silhouette(ctx, 0, "seagrass");
-		centred(ctx, Text.translatable("gui.cheloniculture.tank.food", TankBlockEntity.FOOD_PER_BREED), x + 92, y + 131, MUTED, 110);
-		centred(ctx, Text.translatable("gui.cheloniculture.tank.clutches", handler.data.get(1), TankBlockEntity.MAX_PENDING), x + 192, y + 131, TEXT, 70);
+		centered(ctx, Text.translatable("gui.cheloniculture.tank.food", TankBlockEntity.FOOD_PER_BREED), x + 92, y + 131, MUTED, 110);
+		centered(ctx, Text.translatable("gui.cheloniculture.tank.clutches", handler.data.get(1), TankBlockEntity.MAX_PENDING), x + 192, y + 131, TEXT, 70);
 	}
 }

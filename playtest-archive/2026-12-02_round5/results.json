@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-03T03:55:21.816645Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_round5": {
+      "title": "Round 5 fixes",
+      "items": {
+        "miner_job_face": {
+          "text": "Mining: during a quarry it turns toward each block it moves into or mines; turn buttons turn it too",
+          "state": "fail",
+          "auto": false,
+          "note": "make the chest clickable onto the turtle. make it appear on the turtle wider and more embedded, sort of like half a chest sticking out of it. make the pick actually in the fin. rotation should be smoothly animated",
+          "time": "2026-12-03T03:53:54.066868Z"
+        },
+        "pegasus_drop": {
+          "text": "Pegasus: throws you with no float; you take fall damage",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:55:19.470278Z"
+        }
+      }
+    }
+  }
+}

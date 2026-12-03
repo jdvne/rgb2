@@ -1,5 +1,7 @@
 package org.devines.cheloniculture.client;
 
+import net.minecraft.item.ItemStack;
+
 /** Mixed into TurtleEntityRenderState to carry per-turtle data to the renderer. */
 public interface TypeHolder {
 	/** Turtle type id; "" = vanilla look. */
@@ -11,4 +13,13 @@ public interface TypeHolder {
 	int chelo$getTagSide();
 
 	void chelo$setTagSide(int side);
+
+	/** What the gear renderer needs beyond the type. */
+	record Look(boolean saddled, boolean flying, boolean tamed, boolean drawing, boolean digging, boolean chested, ItemStack tool) {
+		public static final Look NONE = new Look(false, false, false, false, false, false, ItemStack.EMPTY);
+	}
+
+	Look chelo$look();
+
+	void chelo$setLook(Look look);
 }

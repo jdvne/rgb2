@@ -28,7 +28,7 @@ public class TubeRenderer implements BlockEntityRenderer<TubeBlockEntity> {
 		Cargo cargo = be.cargo();
 		if (cargo == null || be.getWorld() == null) return;
 		if (PackCore.hasSignalListeners()) PackCore.signal("cheloniculture:tube_cargo");
-		// first half: from the face it came in by to the middle; second half: out towards where it goes next
+		// first half: from the face it came in by to the middle; second half: out toward where it goes next
 		float at = Math.min(1f, (be.progress() + tickDelta) / TubeBlockEntity.TICKS_PER_BLOCK) - 0.5f;
 		Direction d = at < 0 ? be.heading() : be.exit();
 		if (d == null) { d = be.heading(); at = 0; } // waiting: sit in the middle

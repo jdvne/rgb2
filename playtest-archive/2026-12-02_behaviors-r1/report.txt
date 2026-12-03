@@ -1,0 +1,52 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T03:13:21.145045Z on Minecraft 1.21.4
+
+Behaviors and new looks: 18 pass, 19 FAIL, 0 skip, 0 pending (37 recorded)
+
+TOTAL: 18 pass, 19 fail, 0 skip
+
+FAILED:
+  [Behaviors and new looks] Pegasus: 3D flapping wings, flies on its own; saddle it and fly (look up to climb)
+      note: make the wings themselves flatter instead of so many individual feathers. also the wings are still huge on the baby
+  [Behaviors and new looks] Barbarian: gold hair, arm bands, 3D axe; kelp tames; it follows, sits, fights what you hit
+      note: give it (and others like it) a clearer way to indicate it is tamed, idle, and following. sword too big like wings on baby
+  [Behaviors and new looks] Warrior: 3D helmet and sword; tames and hits harder
+      note: same feedback as barbarian
+  [Behaviors and new looks] Knight: helmet with plume, shield, sword
+      note: same feedback as barbarian. also seems not to hit things I target
+  [Behaviors and new looks] Ranger: hood, quiver, bow; tamed one shoots your target
+      note: same feedback as barbarian. also make the bow clearly shoot when it shoots, as if the turtle uses it
+  [Behaviors and new looks] Winged Knight: wings; flies when following and attacking
+      note: same feedback as knight and others
+  [Behaviors and new looks] Winged Ranger: shoots from the air
+      note: same feedback as ranger and the others
+  [Behaviors and new looks] Blazing: blaze look; sets you alight
+      note: no blaze head on back, just styling inspired
+  [Behaviors and new looks] Mining: sits centered; a pickaxe click equips it (shows on its back); empty hand opens controls
+      note: remove pickaxe logo on the back. add some styling to more clearly indicate what it is and can do. make sure its size is exactly 1x1 block. make the pickaxe model represent the actual one given, and put it in hand for it to actually mine with it not on back. add a slot for it to be given a chest to have more inventory
+  [Behaviors and new looks] Mining: chest touching it, press Quarry; it digs the box, returns and unloads
+      note: did not seem to fill the chest
+  [Behaviors and new looks] Fire: animated fire, flame particles
+      note: that animation is a bit odd. make it more like the lava, and maybe add a short animated fire model protruding from its back
+  [Behaviors and new looks] Hide: leathery
+      note: should look more natural like a turtle that is leathery. imagine if the scales were made of leather
+  [Behaviors and new looks] Undead: zombie skin; attacks in survival
+      note: should burn in sunlight too
+  [Behaviors and new looks] Crying: ghast look
+      note: make it look crying too
+  [Behaviors and new looks] Ender: enderman look
+      note: no enderman eyes on the back, just color the turtle eyes. also make it drop an ender fragment, which is a fragment of pearl. 4 of them in a box should make a pearl
+  [Behaviors and new looks] Order: yin-yang
+      note: sides don't accurately match up with the yin and yang. make the whole thing swirl appropriately
+  [Behaviors and new looks] Employed: suit, 3D collar and tie at the neck
+      note: very close but tie should not show on the back at all, should just look like a rear collar
+  [Behaviors and new looks] World: flat earth spilling over the sides, 5x size, no extra drop
+      note: that does not look like land and water going over the side properly. I want it to be like actual depictions of the world turtle
+  [Behaviors and new looks] Neutral: look (not reached last round)
+      note: face is unsettling. make it a better representation of neutral
+
+NOTES:
+  [Behaviors and new looks] (pass) 8 raw lava or raw water + bucket crafts the full bucket
+      note: animate the raw lava and water items
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

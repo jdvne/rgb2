@@ -18,6 +18,8 @@ import java.util.WeakHashMap;
 final class TurtleDummies {
 	private static final Map<StoredTurtle, TurtleEntity> CACHE = new WeakHashMap<>();
 
+	private static final float MAX_SIZE = 1.5f;
+
 	/** A cached stand-in entity showing this turtle, or null. */
 	static TurtleEntity get(StoredTurtle data, World world) {
 		TurtleEntity t = CACHE.get(data);
@@ -44,8 +46,10 @@ final class TurtleDummies {
 	static void draw(StoredTurtle data, World world, float yaw, float scale, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
 		TurtleEntity t = get(data, world);
 		if (t == null) return;
+		// type size shows in machines too, capped so giants stay roughly inside the glass and tubes
+		float sized = scale * Math.min(MAX_SIZE, data.genome().turtleType().size());
 		matrices.push();
-		matrices.scale(scale, scale, scale);
+		matrices.scale(sized, sized, sized);
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw));
 		var dispatcher = MinecraftClient.getInstance().getEntityRenderDispatcher();
 		dispatcher.setRenderShadows(false);

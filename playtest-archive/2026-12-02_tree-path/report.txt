@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T00:56:30.268954Z on Minecraft 1.21.4
+
+Tree v2 on the processing chain: 2 pass, 1 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 2 pass, 1 fail, 0 skip
+
+FAILED:
+  [Tree v2 on the processing chain] Tree: clicking a turtle opens its genome page; dragging opens nothing; R / U work on hover
+      note: dragging did a weird gui thing. clicking did not bring up genome page
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

@@ -1,0 +1,161 @@
+{
+  "title": "Fixes: miner, fighters, looks",
+  "items": [
+    {
+      "id": "quarry",
+      "text": "Mining quarry: put a chest touching it, press Quarry; goes around chests/bedrock, returns and fills the chest",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s diamond_pickaxe",
+        "give @s chest 3"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "miner_look",
+      "text": "Mining: new 1x1 machine look; your actual pickaxe held out front, swinging while digging"
+    },
+    {
+      "id": "miner_chest",
+      "text": "Mining: chest in the second slot adds 27 slots and shows on its back"
+    },
+    {
+      "id": "tamed",
+      "text": "Tamed: red collar, Following/Staying label; baby gear is baby sized",
+      "run": [
+        "cheloniculture showcase barbarian",
+        "give @s kelp 32"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "knight",
+      "text": "Knight keeps up with and hits what you hit",
+      "run": [
+        "cheloniculture showcase knight",
+        "give @s kelp 32",
+        "summon pig ~6 ~ ~"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "ranger",
+      "text": "Ranger raises and draws its bow before each shot",
+      "run": [
+        "cheloniculture showcase ranger",
+        "give @s kelp 32",
+        "summon pig ~8 ~ ~"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "winged",
+      "text": "Winged Knight / Ranger: fight the same way from the air",
+      "run": [
+        "cheloniculture showcase winged_ranger",
+        "give @s kelp 32",
+        "summon pig ~8 ~ ~"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "pegasus",
+      "text": "Pegasus: flatter wings, small on the baby",
+      "run": [
+        "cheloniculture showcase pegasus"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "fire",
+      "text": "Fire: flowing shell with animated flame on its back",
+      "run": [
+        "cheloniculture showcase fire"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "undead",
+      "text": "Undead burns in sunlight",
+      "run": [
+        "cheloniculture showcase undead",
+        "time set noon"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "crying",
+      "text": "Crying: tear streaks and dripping water",
+      "run": [
+        "cheloniculture showcase crying"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "blazing",
+      "text": "Blazing: no blaze head",
+      "run": [
+        "cheloniculture showcase blazing"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "ender",
+      "text": "Ender: purple eyes only; baby drops ender fragment",
+      "run": [
+        "cheloniculture showcase ender"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "fur",
+      "text": "Hide: leather scales",
+      "run": [
+        "cheloniculture showcase fur"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "order",
+      "text": "Order: one yin-yang swirl down the sides",
+      "run": [
+        "cheloniculture showcase order"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "world",
+      "text": "World: elephants carrying a flat world with waterfalls",
+      "run": [
+        "cheloniculture showcase world"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "employed",
+      "text": "Employed: only a rear collar on its back",
+      "run": [
+        "cheloniculture showcase employed"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "neutral",
+      "text": "Neutral: balance scales instead of the face",
+      "run": [
+        "cheloniculture showcase neutral"
+      ],
+      "hint": "' spawns one"
+    },
+    {
+      "id": "items",
+      "text": "Raw lava and water icons animate; 4 ender fragments make a pearl",
+      "run": [
+        "give @s cheloniculture:raw_lava",
+        "give @s cheloniculture:raw_water",
+        "give @s cheloniculture:ender_fragment 4"
+      ],
+      "hint": "' spawns one"
+    }
+  ]
+}

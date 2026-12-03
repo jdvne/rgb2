@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T01:09:48.890196Z on Minecraft 1.21.4
+
+Demo chain with tree v2 turtles: 4 pass, 2 FAIL, 0 skip, 0 pending (6 recorded)
+
+TOTAL: 4 pass, 2 fail, 0 skip
+
+FAILED:
+  [Demo chain with tree v2 turtles] ' fast-forwards 5 min: clutches go to the incubator and hatchlings on to the nursery
+      note: hatchling tried to go back into the tank from the nursery. how can we ensure direction of flow?
+  [Demo chain with tree v2 turtles] The World turtle goes through tubes and out without getting stuck
+      note: no world turtle to test on
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

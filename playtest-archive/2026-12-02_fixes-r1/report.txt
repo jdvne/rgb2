@@ -1,0 +1,30 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T03:37:55.456204Z on Minecraft 1.21.4
+
+Fixes: miner, fighters, looks: 9 pass, 10 FAIL, 0 skip, 0 pending (19 recorded)
+
+TOTAL: 9 pass, 10 fail, 0 skip
+
+FAILED:
+  [Fixes: miner, fighters, looks] Mining quarry: put a chest touching it, press Quarry; goes around chests/bedrock, returns and fills the chest
+      note: the turtles should not be able to spin and should hold their facing direction. this looks way too different from a regular turtle.
+  [Fixes: miner, fighters, looks] Mining: new 1x1 machine look; your actual pickaxe held out front, swinging while digging
+      note: default depth should be ~ (infinite) but can be changed. in the UI make the current facing direction clear
+  [Fixes: miner, fighters, looks] Tamed: red collar, Following/Staying label; baby gear is baby sized
+      note: no collar. let's just do it like horses with no real tell
+  [Fixes: miner, fighters, looks] Pegasus: flatter wings, small on the baby
+      note: let's make this and the mountable one require taming like horses
+  [Fixes: miner, fighters, looks] Crying: tear streaks and dripping water
+      note: no ghast face on back
+  [Fixes: miner, fighters, looks] Blazing: no blaze head
+      note: that is a bunch of blaze faces. I just want it to be inspired by it and its palette
+  [Fixes: miner, fighters, looks] Ender: purple eyes only; baby drops ender fragment
+      note: make it teleport when hit and become hostile, like endermen
+  [Fixes: miner, fighters, looks] Order: one yin-yang swirl down the sides
+      note: black is on the wrong side on the sides
+  [Fixes: miner, fighters, looks] World: elephants carrying a flat world with waterfalls
+      note: closer, but make the water look like water and the grass / mountains / greenery look like respective minecraft versions. make it all overall flatter too
+  [Fixes: miner, fighters, looks] Employed: only a rear collar on its back
+      note: remove the rear collar. the collar model is perfect
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

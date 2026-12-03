@@ -1,0 +1,42 @@
+{
+  "title": "Round 4 fixes",
+  "items": [
+    {
+      "id": "miner_face",
+      "text": "Mining: turn and move it from the screen; the turtle visibly faces the way forward goes",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s diamond_pickaxe"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "pegasus_buck",
+      "text": "Pegasus: it flies around while you break it in; thrown mid-air you float down",
+      "run": [
+        "cheloniculture showcase pegasus",
+        "give @s saddle",
+        "gamemode survival"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "ender_angry",
+      "text": "Ender: hit it; it teleports, then comes back and attacks",
+      "run": [
+        "cheloniculture showcase ender",
+        "gamemode survival"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "order_sides",
+      "text": "Order: shell walls and flippers match the half of the yin-yang above them",
+      "run": [
+        "cheloniculture showcase order",
+        "gamemode creative"
+      ],
+      "hint": "' sets it up"
+    }
+  ]
+}

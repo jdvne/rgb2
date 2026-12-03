@@ -1,0 +1,274 @@
+{
+  "updated": "2026-12-03T03:13:21.145045Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 36
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_behaviors": {
+      "title": "Behaviors and new looks",
+      "items": {
+        "saddle": {
+          "text": "Mount: saddle looks like the vanilla one; ride it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:55:24.132562Z"
+        },
+        "pegasus": {
+          "text": "Pegasus: 3D flapping wings, flies on its own; saddle it and fly (look up to climb)",
+          "state": "fail",
+          "auto": false,
+          "note": "make the wings themselves flatter instead of so many individual feathers. also the wings are still huge on the baby",
+          "time": "2026-12-03T02:56:01.570351Z"
+        },
+        "barbarian": {
+          "text": "Barbarian: gold hair, arm bands, 3D axe; kelp tames; it follows, sits, fights what you hit",
+          "state": "fail",
+          "auto": false,
+          "note": "give it (and others like it) a clearer way to indicate it is tamed, idle, and following. sword too big like wings on baby",
+          "time": "2026-12-03T02:57:24.901941Z"
+        },
+        "warrior": {
+          "text": "Warrior: 3D helmet and sword; tames and hits harder",
+          "state": "fail",
+          "auto": false,
+          "note": "same feedback as barbarian",
+          "time": "2026-12-03T02:57:39.288034Z"
+        },
+        "knight": {
+          "text": "Knight: helmet with plume, shield, sword",
+          "state": "fail",
+          "auto": false,
+          "note": "same feedback as barbarian. also seems not to hit things I target",
+          "time": "2026-12-03T02:59:21.035389Z"
+        },
+        "ranger": {
+          "text": "Ranger: hood, quiver, bow; tamed one shoots your target",
+          "state": "fail",
+          "auto": false,
+          "note": "same feedback as barbarian. also make the bow clearly shoot when it shoots, as if the turtle uses it",
+          "time": "2026-12-03T02:59:39.370321Z"
+        },
+        "winged_knight": {
+          "text": "Winged Knight: wings; flies when following and attacking",
+          "state": "fail",
+          "auto": false,
+          "note": "same feedback as knight and others",
+          "time": "2026-12-03T03:00:05.670903Z"
+        },
+        "winged_ranger": {
+          "text": "Winged Ranger: shoots from the air",
+          "state": "fail",
+          "auto": false,
+          "note": "same feedback as ranger and the others",
+          "time": "2026-12-03T03:00:21.820416Z"
+        },
+        "missile": {
+          "text": "Missile: tame it, hit a mob; it flies in, explodes and dies",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:00:37.458364Z"
+        },
+        "hostile": {
+          "text": "Hostile turtle attacks you in survival and ignores other turtles",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:00:47.008237Z"
+        },
+        "wither": {
+          "text": "Wither: wither skull on back; inflicts wither",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:01:01.215205Z"
+        },
+        "blazing": {
+          "text": "Blazing: blaze look; sets you alight",
+          "state": "fail",
+          "auto": false,
+          "note": "no blaze head on back, just styling inspired",
+          "time": "2026-12-03T03:01:13.886656Z"
+        },
+        "creeper": {
+          "text": "Creeper: hisses, swells, explodes; backing off defuses it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:01:44.071306Z"
+        },
+        "mining_equip": {
+          "text": "Mining: sits centered; a pickaxe click equips it (shows on its back); empty hand opens controls",
+          "state": "fail",
+          "auto": false,
+          "note": "remove pickaxe logo on the back. add some styling to more clearly indicate what it is and can do. make sure its size is exactly 1x1 block. make the pickaxe model represent the actual one given, and put it in hand for it to actually mine with it not on back. add a slot for it to be given a chest to have more inventory",
+          "time": "2026-12-03T03:04:39.800113Z"
+        },
+        "mining_move": {
+          "text": "Mining screen: move and turn it a block at a time",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T03:02:29.978755Z"
+        },
+        "mining_quarry": {
+          "text": "Mining: chest touching it, press Quarry; it digs the box, returns and unloads",
+          "state": "fail",
+          "auto": false,
+          "note": "did not seem to fill the chest",
+          "time": "2026-12-03T03:05:40.616073Z"
+        },
+        "lava": {
+          "text": "Lava: animated shell, flames, baby drops raw lava",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:05:57.508994Z"
+        },
+        "fire": {
+          "text": "Fire: animated fire, flame particles",
+          "state": "fail",
+          "auto": false,
+          "note": "that animation is a bit odd. make it more like the lava, and maybe add a short animated fire model protruding from its back",
+          "time": "2026-12-03T03:06:36.917061Z"
+        },
+        "water": {
+          "text": "Water: animated like water; baby drops raw water",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:06:46.155132Z"
+        },
+        "buckets": {
+          "text": "8 raw lava or raw water + bucket crafts the full bucket",
+          "state": "pass",
+          "auto": false,
+          "note": "animate the raw lava and water items",
+          "time": "2026-12-03T03:07:35.272235Z"
+        },
+        "fragments": {
+          "text": "9 wither bone fragments make a skull; 3 blaze splinters on a diagonal make a rod",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:07:49.227148Z"
+        },
+        "wooden": {
+          "text": "Wooden: new bark and plank look; drops a random log",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:08:00.576597Z"
+        },
+        "nether": {
+          "text": "Nether: netherrack, lava, brick and blackstone mix",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:08:08.376036Z"
+        },
+        "nether_wood": {
+          "text": "Nether Stem: renamed; drops warped or crimson stem",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:08:16.021132Z"
+        },
+        "ice": {
+          "text": "Ice: looks like ice; drops ice",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:08:23.576221Z"
+        },
+        "fur": {
+          "text": "Hide: leathery",
+          "state": "fail",
+          "auto": false,
+          "note": "should look more natural like a turtle that is leathery. imagine if the scales were made of leather",
+          "time": "2026-12-03T03:08:51.834218Z"
+        },
+        "meat": {
+          "text": "Meat: raw meat patchwork",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:09:03.626403Z"
+        },
+        "undead": {
+          "text": "Undead: zombie skin; attacks in survival",
+          "state": "fail",
+          "auto": false,
+          "note": "should burn in sunlight too",
+          "time": "2026-12-03T03:09:18.993131Z"
+        },
+        "crying": {
+          "text": "Crying: ghast look",
+          "state": "fail",
+          "auto": false,
+          "note": "make it look crying too",
+          "time": "2026-12-03T03:09:43.267244Z"
+        },
+        "ender": {
+          "text": "Ender: enderman look",
+          "state": "fail",
+          "auto": false,
+          "note": "no enderman eyes on the back, just color the turtle eyes. also make it drop an ender fragment, which is a fragment of pearl. 4 of them in a box should make a pearl",
+          "time": "2026-12-03T03:10:35.634266Z"
+        },
+        "large": {
+          "text": "Large: no icon",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:10:41.381241Z"
+        },
+        "small": {
+          "text": "Small: no icon",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:10:43.625719Z"
+        },
+        "order": {
+          "text": "Order: yin-yang",
+          "state": "fail",
+          "auto": false,
+          "note": "sides don\u0027t accurately match up with the yin and yang. make the whole thing swirl appropriately",
+          "time": "2026-12-03T03:11:08.541912Z"
+        },
+        "employed": {
+          "text": "Employed: suit, 3D collar and tie at the neck",
+          "state": "fail",
+          "auto": false,
+          "note": "very close but tie should not show on the back at all, should just look like a rear collar",
+          "time": "2026-12-03T03:11:52.557370Z"
+        },
+        "world": {
+          "text": "World: flat earth spilling over the sides, 5x size, no extra drop",
+          "state": "fail",
+          "auto": false,
+          "note": "that does not look like land and water going over the side properly. I want it to be like actual depictions of the world turtle",
+          "time": "2026-12-03T03:12:44.558913Z"
+        },
+        "rainbow": {
+          "text": "Rainbow: look, drops a random dye (not reached last round)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:12:54.595217Z"
+        },
+        "neutral": {
+          "text": "Neutral: look (not reached last round)",
+          "state": "fail",
+          "auto": false,
+          "note": "face is unsettling. make it a better representation of neutral",
+          "time": "2026-12-03T03:13:18.112970Z"
+        }
+      }
+    }
+  }
+}

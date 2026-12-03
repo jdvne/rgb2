@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-03T00:03:21.534631Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_tree-v2": {
+      "title": "Breeding tree v2 (75 types)",
+      "items": {
+        "all_links": {
+          "text": "\u0027All Links\u0027 tab: hovering makes a turtle\u0027s lines followable",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T00:03:09.815875Z"
+        },
+        "hover": {
+          "text": "Hover a turtle: parents boxed orange, children blue, recipe on the bottom line",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T00:03:10.862254Z"
+        },
+        "tree": {
+          "text": "Open the breeding tree in REI: readable, drag and wheel (shift \u003d sideways) move it",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T00:03:21.533660Z"
+        }
+      }
+    }
+  }
+}

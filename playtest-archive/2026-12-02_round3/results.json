@@ -1,0 +1,99 @@
+{
+  "updated": "2026-12-03T03:45:34.503601Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 11
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_round3": {
+      "title": "Round 3 fixes",
+      "items": {
+        "miner_look": {
+          "text": "Mining: looks like a turtle again (hazard rim, hard hat), holds your pickaxe, never turns on its own",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:41:52.876442Z"
+        },
+        "miner_ui": {
+          "text": "Mining screen shows which way it faces; depth starts at ~ and can be changed",
+          "state": "fail",
+          "auto": false,
+          "note": "make sure the turtle turns and faces the correct direction it moves",
+          "time": "2026-12-03T03:42:11.971417Z"
+        },
+        "quarry": {
+          "text": "Quarry with a touching chest: goes around obstacles, returns and fills the chest",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:42:18.421061Z"
+        },
+        "mount_tame": {
+          "text": "Mount: climb on bare-handed until it stops throwing you, then saddle and ride",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:42:59.519630Z"
+        },
+        "pegasus_tame": {
+          "text": "Pegasus: tame the same way, saddle, fly",
+          "state": "fail",
+          "auto": false,
+          "note": "make the pegasus fly around as you try to tame it",
+          "time": "2026-12-03T03:43:26.737402Z"
+        },
+        "no_tell": {
+          "text": "Tamed fighter has no collar or label",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:44:04.482723Z"
+        },
+        "ender": {
+          "text": "Ender: harmless until hit, then teleports and attacks (survival)",
+          "state": "fail",
+          "auto": false,
+          "note": "teleport works but does not become hostile",
+          "time": "2026-12-03T03:44:32.654585Z"
+        },
+        "crying": {
+          "text": "Crying: no ghast face",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:44:39.752296Z"
+        },
+        "blazing": {
+          "text": "Blazing: blaze colors, no faces",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:44:44.198678Z"
+        },
+        "order": {
+          "text": "Order: yin-yang sides match the top",
+          "state": "fail",
+          "auto": false,
+          "note": "coloring still seems flipped on the sides. it is white under black and black under white",
+          "time": "2026-12-03T03:45:06.629674Z"
+        },
+        "world": {
+          "text": "World: flatter, with Minecraft water, grass, stone and leaves",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:45:26.911762Z"
+        },
+        "employed": {
+          "text": "Employed: no collar painted on the shell, 3D collar kept",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:45:32.167886Z"
+        }
+      }
+    }
+  }
+}

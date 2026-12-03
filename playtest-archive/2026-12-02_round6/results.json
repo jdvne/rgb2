@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-03T03:59:05.082103Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_round6": {
+      "title": "Mining turtle polish",
+      "items": {
+        "miner_chest_click": {
+          "text": "Mining: right-click it with a chest to load it on",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:58:09.505544Z"
+        },
+        "miner_chest_look": {
+          "text": "The chest sits wide and half sunk into the shell",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:58:10.904501Z"
+        },
+        "miner_pick_fin": {
+          "text": "The pickaxe is held in the front flipper and swings while digging",
+          "state": "pass",
+          "auto": false,
+          "note": "make sure if the turtle has an inadequate pick, it treats the block it cannot mine as a blocker and attempts to navigate around it",
+          "time": "2026-12-03T03:59:00.109824Z"
+        },
+        "miner_turn": {
+          "text": "Turns sweep smoothly, both from the buttons and during a quarry",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T03:58:57.754291Z"
+        }
+      }
+    }
+  }
+}

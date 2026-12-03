@@ -87,7 +87,7 @@ cube("tank_glass_formed", "tank_glass_formed")
 write("blockstates/tank_glass.json", {"variants": {"formed=false": {"model": NS + "tank_glass"}, "formed=true": {"model": NS + "tank_glass_formed"}}})
 item("tank_glass", "tank_glass")
 
-# frames, controller and ports: a plain face when formed, plus a rim wherever the neighbour is not another of them
+# frames, controller and ports: a plain face when formed, plus a rim wherever the neighbor is not another of them
 DIRS = {"west": (0, False), "east": (0, True), "down": (1, False), "up": (1, True), "north": (2, False), "south": (2, True)}
 for d, (axis, high) in DIRS.items():
     elements = []
@@ -119,18 +119,18 @@ def plate(name):
 
 plate("tank_controller")
 
-# ---- nursery: each block of the cube is one octant (modelled as the north-west one) ----------------------------------
+# ---- nursery: each block of the cube is one octant (modeled as the north-west one) ----------------------------------
 def pane(a, b, face): return box(a, b, "g", (face,))
 
 def material(kind, a, b, faces=SIDES):  # a block of sand, or water (tinted like the biome's)
     e = box(a, b, kind, faces)
     for face in e["faces"].values():
-        del face["uv"]                     # texture follows position, so neighbours line up
+        del face["uv"]                     # texture follows position, so neighbors line up
         if kind == "w": face["tintindex"] = 0
     return e
 
 def floor(kind):  # the north-west octant of the bottom layer: frame up the corner and round the foot
-    # water has no faces towards the rest of the cube (south, east), so two wet floors read as one pool
+    # water has no faces toward the rest of the cube (south, east), so two wet floors read as one pool
     faces = ("up", "down", "north", "west") if kind == "w" else SIDES
     return [material(kind, (0.5, 2, 0.5), (16, 8, 16), faces),
             box((0, 0, 2), (2, 2, 16), "c"), box((2, 0, 0), (16, 2, 2), "c"), box((2, 0, 2), (16, 2, 16), "c"),

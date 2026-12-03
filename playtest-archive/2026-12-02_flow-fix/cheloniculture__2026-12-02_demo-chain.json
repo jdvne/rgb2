@@ -1,0 +1,15 @@
+{
+  "title": "Demo chain with tree v2 turtles",
+  "items": [
+    { "id": "build", "text": "Stand on open flat ground, press ' : a stocked chain appears to the south-east",
+      "hint": "It clears the area it builds in. F3 shows which way you face",
+      "run": [ "cheloniculture demo" ], "auto": { "block_near": "cheloniculture:incubator", "radius": 12 } },
+    { "id": "tank", "text": "Tank GUI: Large, Small, Rainbow, Diamond read right, in two matched pairs, and look sized in the water" },
+    { "id": "breed", "text": "' fast-forwards 5 min: clutches go to the incubator and hatchlings on to the nursery",
+      "run": [ "cheloniculture machines 8000" ] },
+    { "id": "nursery", "text": "Nursery: names and sizes read right; it collects scutes, dyes, coal and other drops" },
+    { "id": "gate", "text": "With the tank full, grown turtles reach the tide gate and release for Pearls and XP",
+      "run": [ "cheloniculture machines 8000" ] },
+    { "id": "world", "text": "The World turtle goes through tubes and out without getting stuck" }
+  ]
+}

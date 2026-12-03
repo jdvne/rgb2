@@ -1,0 +1,11 @@
+{
+  "title": "Hatchling flow + World turtle",
+  "items": [
+    { "id": "flow", "text": "Build the chain and fast-forward until the nursery is full: no hatchling enters the egg tube between tank and incubator",
+      "hint": "' builds, then run /cheloniculture machines 8000 a couple of times",
+      "run": [ "cheloniculture demo" ] },
+    { "id": "world", "text": "World turtle: use the carrier on the nursery, fast-forward, and watch it leave through the large tubes without getting stuck",
+      "hint": "Do this on a fresh demo build, before the nursery fills. ' gives the carrier",
+      "run": [ "cheloniculture carrier world baby" ] }
+  ]
+}

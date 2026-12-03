@@ -1,0 +1,23 @@
+{
+  "title": "Breeding tree v2 (75 types)",
+  "items": [
+    { "id": "tree", "text": "Open the breeding tree in REI: readable, drag and wheel (shift = sideways) move it",
+      "hint": "R on a turtle entry, then the tree tab", "auto": { "signal": "cheloniculture:rei_tree" } },
+    { "id": "jumps", "text": "Top buttons: Start / Colours / Blocks / Fighters / Mobs / World jump there, Zoom toggles an overview",
+      "hint": "Nothing should spill outside the panel" },
+    { "id": "hover", "text": "Hover a turtle: parents boxed orange, children blue, recipe on the bottom line",
+      "auto": { "signal": "cheloniculture:rei_tree_hover" } },
+    { "id": "click", "text": "Click a turtle: its genome page opens. Dragging must not open anything",
+      "hint": "R / U while hovering should work too" },
+    { "id": "all_links", "text": "'All Links' tab: hovering makes a turtle's lines followable",
+      "auto": { "signal": "cheloniculture:rei_tree_links" } },
+    { "id": "genome_pages", "text": "Red turtle's genome page: arrows page through all its recipes, nothing overflows; hover the key letters",
+      "hint": "R on Red Turtle", "auto": { "signal": "cheloniculture:rei_genome:red" } },
+    { "id": "looks", "text": "Spawn eggs in the Cheloniculture tab: spawn a handful of new types and check their looks",
+      "hint": "Note any that look wrong or too alike" },
+    { "id": "sizes", "text": "Small, Large, Ancient and World turtles are visibly different sizes and still walk and swim",
+      "hint": "' spawns them", "run": [ "cheloniculture spawn small", "cheloniculture spawn large", "cheloniculture spawn ancient", "cheloniculture spawn world" ] },
+    { "id": "drops", "text": "Baby coal, rainbow and nether wood turtles drop coal / a dye / warped stem on growing up",
+      "hint": "' spawns babies; wait 5s", "run": [ "cheloniculture spawn coal baby", "cheloniculture spawn rainbow baby", "cheloniculture spawn nether_wood baby" ] }
+  ]
+}

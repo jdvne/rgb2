@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-03T04:02:11.046786Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_round7": {
+      "title": "Follow and pickaxe tiers",
+      "items": {
+        "pick_tier": {
+          "text": "Mining with a stone pickaxe goes around diamond ore and obsidian",
+          "state": "fail",
+          "auto": false,
+          "note": "quarrying should start on the current block the turtle is on, not the block in front of it. that way the chest is right against the edge of the quarry",
+          "time": "2026-12-03T04:01:25.124167Z"
+        },
+        "no_follow": {
+          "text": "Tamed mount and pegasus do not follow you",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T04:02:09.008461Z"
+        }
+      }
+    }
+  }
+}

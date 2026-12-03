@@ -112,6 +112,9 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 
 	/** Clutches arriving through a small tube. */
 	@Override
+	public boolean suits(Cargo cargo) { return cargo.clutch().isPresent(); }
+
+	@Override
 	public int priority(Cargo cargo) { return cargo.clutch().isPresent() && clutches.size() < MAX_CLUTCHES ? 2 : 0; }
 
 	@Override

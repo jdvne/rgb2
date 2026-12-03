@@ -29,11 +29,11 @@ public class NurseryScreen extends MachineScreen {
 			card(ctx, cx + 1, cy, CW - 2, CH - 7, t, mouseX, mouseY);
 			int grown = handler.data.get(i);
 			bar(ctx, cx + 1, cy + CH - 6, CW - 2, 6, t == null ? 0 : grown, grown >= 1000 ? WARN : GOOD);
-			if (t == null) centred(ctx, Text.translatable("gui.cheloniculture.nursery.empty"), cx + CW / 2, cy + 13, MUTED, CW - 8);
-			else if (grown >= 1000) centred(ctx, Text.translatable("gui.cheloniculture.nursery.grown"), cx + CW / 2, cy + 23, WARN, CW - 6);
+			if (t == null) centered(ctx, Text.translatable("gui.cheloniculture.nursery.empty"), cx + CW / 2, cy + 13, MUTED, CW - 8);
+			else if (grown >= 1000) centered(ctx, Text.translatable("gui.cheloniculture.nursery.grown"), cx + CW / 2, cy + 23, WARN, CW - 6);
 		}
 		silhouette(ctx, NurseryBlockEntity.SLOT_FOOD, "seagrass");
 		bar(ctx, x + 11, y + 142, 18, 6, handler.data.get(8), GOOD); // drains as the current seagrass is eaten
-		centred(ctx, Text.translatable("gui.cheloniculture.nursery.collected"), x + backgroundWidth / 2, y + 112, MUTED, backgroundWidth - 16);
+		centered(ctx, Text.translatable("gui.cheloniculture.nursery.collected"), x + backgroundWidth / 2, y + 112, MUTED, backgroundWidth - 16);
 	}
 }

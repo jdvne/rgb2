@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/.claude/worktrees/turtle-tree-v2-443fd2/runner/run/config/playtest/results.json)
+updated 2026-12-03T01:04:38.794820Z on Minecraft 1.21.4
+
+Tree drag + path tab: 5 pass, 0 FAIL, 1 skip, 0 pending (6 recorded)
+
+TOTAL: 5 pass, 0 fail, 1 skip
+
+NOTES:
+  [Tree drag + path tab] (skip) New types through tank, incubator, nursery: names, colours and sizes read right
+      note: build a setup from tank to incubator to nursery to gate for me to test with via command
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

@@ -1,0 +1,435 @@
+{
+  "updated": "2026-12-03T02:39:23.081527Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 56
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_every-turtle": {
+      "title": "Every new turtle",
+      "items": {
+        "mount_gui": {
+          "text": "Mount: sneak-click, or the inventory key while riding, opens the horse-style saddle screen",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T01:58:33.766102Z"
+        },
+        "mount_saddle": {
+          "text": "Mount: saddle shadow on the shell; click with a saddle to put it on (the real saddle appears)",
+          "state": "fail",
+          "auto": false,
+          "note": "I don\u0027t want a saddle texture. it should be a model like a horse or pig, and it should look like the vanilla saddle",
+          "time": "2026-12-03T01:59:05.755729Z"
+        },
+        "mount_ride": {
+          "text": "Mount: empty-hand click rides; steer on land and in water; sneak dismounts",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T01:59:37.241259Z"
+        },
+        "purple": {
+          "text": "Purple: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:01:01.418638Z"
+        },
+        "dark_green": {
+          "text": "Green: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:01:14.420631Z"
+        },
+        "orange": {
+          "text": "Orange: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:01:18.703101Z"
+        },
+        "black": {
+          "text": "Black: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:01:43.151784Z"
+        },
+        "white": {
+          "text": "White: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:01:51.902732Z"
+        },
+        "wooden": {
+          "text": "Wooden: look, drops oak log",
+          "state": "fail",
+          "auto": false,
+          "note": "wooden should not just be oak, it should be any overworld wood at random.  also the texture is too circular and should match wood more. ",
+          "time": "2026-12-03T02:03:46.763546Z"
+        },
+        "ore": {
+          "text": "Ore: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:04:10.913856Z"
+        },
+        "lapis": {
+          "text": "Lapis: look, drops lapis lazuli",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:04:21.258115Z"
+        },
+        "redstone": {
+          "text": "Redstone: look, drops redstone",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:04:29.322746Z"
+        },
+        "copper": {
+          "text": "Copper: look, drops raw copper",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:04:36.808337Z"
+        },
+        "coal": {
+          "text": "Coal: look, drops coal",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:04:46.722365Z"
+        },
+        "gold": {
+          "text": "Gold: look, drops raw gold",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:04:55.058814Z"
+        },
+        "iron": {
+          "text": "Iron: look, drops raw iron",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:05:07.359065Z"
+        },
+        "emerald": {
+          "text": "Emerald: look, drops emerald",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:05:16.510843Z"
+        },
+        "diamond": {
+          "text": "Diamond: look, drops diamond",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:05:41.259055Z"
+        },
+        "lava": {
+          "text": "Lava: look, drops magma block",
+          "state": "fail",
+          "auto": false,
+          "note": "animate its back and make it emit fire particles. should drop \"raw lava\" which is like the other raw blocks but appears as stone containing some liquid lava. add a recipe shapeless 8 raw lava + 1 bucket \u003d 1 lava bucket",
+          "time": "2026-12-03T02:16:02.088999Z"
+        },
+        "obsidian": {
+          "text": "Obsidian: look, drops raw obsidian",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:10:30.436422Z"
+        },
+        "nether": {
+          "text": "Nether: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "redesign to be a smattering of the nether, with representation of netherrack, lava, nether brick, and the blacks of wastes/bastions",
+          "time": "2026-12-03T02:11:49.209898Z"
+        },
+        "nether_wood": {
+          "text": "Nether Wood: look, drops warped stem",
+          "state": "fail",
+          "auto": false,
+          "note": "should be nether stem turtle and drop both stem types",
+          "time": "2026-12-03T02:13:40.524394Z"
+        },
+        "soul_sand": {
+          "text": "Soul Sand: look, drops soul sand",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:15:26.213209Z"
+        },
+        "netherrack": {
+          "text": "Netherrack: look, drops netherrack",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:15:40.562958Z"
+        },
+        "ancient_debris": {
+          "text": "Ancient Debris: look, drops ancient debris",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:16:20.133882Z"
+        },
+        "quartz": {
+          "text": "Quartz: look, drops quartz",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:16:33.389524Z"
+        },
+        "hostile": {
+          "text": "Hostile: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "mob AI should make it a hostile mob.  The turtles which are supposed to attack players are the Hostile, Monster, Undead, Guardian, Wither, Blazing, Crying, and Creeper. Oh I should mention, no turtle should attack another turtle due to its genes or typingTurtles should only in-fight if commanded to (combat turtle) or if they get crossfired (ranger turtle)[9:34 PM]Blu⁹⁰: If a turtle gets attacked, other turtles will not come to its aid",
+          "time": "2026-12-03T02:35:54.540946Z"
+        },
+        "fire": {
+          "text": "Fire: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "make this more like fire and animated",
+          "time": "2026-12-03T02:17:51.428965Z"
+        },
+        "water": {
+          "text": "Water: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "make this more like vanilla water and animated. also should drop raw water, like raw lava works with a similar recipe for water bucket",
+          "time": "2026-12-03T02:18:29.975358Z"
+        },
+        "ice": {
+          "text": "Ice: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "should drop ice blocks. make the ice more like the vanilla texture",
+          "time": "2026-12-03T02:19:04.521703Z"
+        },
+        "barbarian": {
+          "text": "Barbarian: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "give him luscious gold locks, leather arm bands, and make the axe more epic, maybe 3d model on his back. it\u0027s the tier 1 of combat turtlesIt has the base stats of a turtle with 1 heart of attack damage base. all of this kind of turtle should function like a dog, fed kelp will give player loyalty/domestication",
+          "time": "2026-12-03T02:28:44.653030Z"
+        },
+        "warrior": {
+          "text": "Warrior: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "make the helmet actually 3d and worn by the warrior. give a 3d modeled sword on back",
+          "time": "2026-12-03T02:27:58.138102Z"
+        },
+        "large": {
+          "text": "Large: look, no drop, size x2",
+          "state": "fail",
+          "auto": false,
+          "note": "does not need the expansion icon on back",
+          "time": "2026-12-03T02:22:09.188050Z"
+        },
+        "small": {
+          "text": "Small: look, no drop, size x0.5",
+          "state": "fail",
+          "auto": false,
+          "note": "does not need the shrink icon on its back",
+          "time": "2026-12-03T02:22:24.454526Z"
+        },
+        "pegasus": {
+          "text": "Pegasus: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "wings should be 3d modeled and animated. functions like the mount turtle but has flight abilities as well. should be able to fly around with movement on its own",
+          "time": "2026-12-03T02:23:07.671736Z"
+        },
+        "mining": {
+          "text": "Mining: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "mining turtle will be very advanced. it should be prepared to be given a pickaxe via the player giving it to it like equipping an item or chest on a horse. it should not move at all and align itself with the center of blocks. this is our paired-down version of a mining turtle from computercraft mods. it won\u0027t be a programmable computer but its gui will allow you to move it around, rotate it, and trigger it to quarry an area block by block like mining turtles would, depositing into a chest.",
+          "time": "2026-12-03T02:25:52.504481Z"
+        },
+        "knight": {
+          "text": "Knight: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "needs advanced modeling and combat abilities similar to others",
+          "time": "2026-12-03T02:26:41.768132Z"
+        },
+        "ranger": {
+          "text": "Ranger: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "needs advanced model and combat abilities like others",
+          "time": "2026-12-03T02:27:01.435413Z"
+        },
+        "winged_knight": {
+          "text": "Winged Knight: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "needs advanced combat abilities and 3d models like others",
+          "time": "2026-12-03T02:27:24.735925Z"
+        },
+        "winged_ranger": {
+          "text": "Winged Ranger: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "needs advanced combat abilities and modeling like others",
+          "time": "2026-12-03T02:27:48.052030Z"
+        },
+        "mob": {
+          "text": "Mob: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:29:22.311988Z"
+        },
+        "monster": {
+          "text": "Monster: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": "should be hostile",
+          "time": "2026-12-03T02:29:40.867409Z"
+        },
+        "fur": {
+          "text": "Fur: look, drops leather",
+          "state": "fail",
+          "auto": false,
+          "note": "rename to \"hide turtle\" and make it more leathery",
+          "time": "2026-12-03T02:30:27.935210Z"
+        },
+        "meat": {
+          "text": "Meat: look, drops beef",
+          "state": "fail",
+          "auto": false,
+          "note": "horrifying texture. make this look more like a combo of all of the raw meats in the game",
+          "time": "2026-12-03T02:30:51.137947Z"
+        },
+        "undead": {
+          "text": "Undead: look, drops rotten flesh",
+          "state": "fail",
+          "auto": false,
+          "note": "should be hostile. no need for logo on back, just make it more like the vanilla zombie",
+          "time": "2026-12-03T02:31:24.354220Z"
+        },
+        "guardian": {
+          "text": "Guardian: look, drops prismarine shard",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:31:33.690198Z"
+        },
+        "wither": {
+          "text": "Wither: look, drops wither skeleton skull",
+          "state": "fail",
+          "auto": false,
+          "note": "use the wither skeleton skull texture on the back not a random skull. also make it drop a wither bone fragment, 9 of which craft into a wither skull",
+          "time": "2026-12-03T02:32:26.711838Z"
+        },
+        "blazing": {
+          "text": "Blazing: look, drops blaze rod",
+          "state": "fail",
+          "auto": false,
+          "note": "use more of the blaze texture; make it drop a blaze splinter (diagonal texture), 3 of which placed in a bottom left to top right diagonal can be crafted into a blaze rod",
+          "time": "2026-12-03T02:33:43.700019Z"
+        },
+        "crying": {
+          "text": "Crying: look, drops ghast tear",
+          "state": "fail",
+          "auto": false,
+          "note": "make this look more like a ghast inspired",
+          "time": "2026-12-03T02:34:12.464216Z"
+        },
+        "ender": {
+          "text": "Ender: look, drops ender pearl",
+          "state": "fail",
+          "auto": false,
+          "note": "make this more enderman inspired",
+          "time": "2026-12-03T02:34:32.866667Z"
+        },
+        "creeper": {
+          "text": "Creeper: look, drops gunpowder",
+          "state": "fail",
+          "auto": false,
+          "note": "needs to act like a creeper",
+          "time": "2026-12-03T02:34:59.799389Z"
+        },
+        "chorus": {
+          "text": "Chorus: look, drops chorus fruit",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:35:09.045954Z"
+        },
+        "end_stone": {
+          "text": "End Stone: look, drops end stone",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:35:16.595731Z"
+        },
+        "resourceful": {
+          "text": "Resourceful: look, no drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:35:24.987518Z"
+        },
+        "missile": {
+          "text": "Missile: look, no drop",
+          "state": "fail",
+          "auto": false,
+          "note": " It can fly through the air and it targets mobs the same way a tamed wolf would. Upon targeting a mob, it flies at them and explodes once it reaches them. This kills the turtle instantly.",
+          "time": "2026-12-03T02:39:18.381947Z"
+        },
+        "employed": {
+          "text": "Employed: look, no drop, size x1.35",
+          "state": "fail",
+          "auto": false,
+          "note": "make it look like it is wearing more of a suit, and put the collar and tie as 3d model in the correct place around neck",
+          "time": "2026-12-03T02:36:59.107658Z"
+        },
+        "ancient": {
+          "text": "Ancient: look, no drop, size x1.8",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:37:18.088113Z"
+        },
+        "chaos": {
+          "text": "Chaos: look, no drop, size x1.6",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T02:37:27.489085Z"
+        },
+        "order": {
+          "text": "Order: look, no drop, size x1.6",
+          "state": "fail",
+          "auto": false,
+          "note": "give it more of a yin and yang style",
+          "time": "2026-12-03T02:37:41.982780Z"
+        },
+        "world": {
+          "text": "World: look, drops heart of the sea, size x3",
+          "state": "fail",
+          "auto": false,
+          "note": "should be more like there is a whole flat earth on back, spilling over to the sides, not just a circle map. also should not have a drop. it should also be size 5x",
+          "time": "2026-12-03T02:39:01.147804Z"
+        }
+      }
+    }
+  }
+}

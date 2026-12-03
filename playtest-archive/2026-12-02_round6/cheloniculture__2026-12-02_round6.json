@@ -1,0 +1,27 @@
+{
+  "title": "Mining turtle polish",
+  "items": [
+    {
+      "id": "miner_chest_click",
+      "text": "Mining: right-click it with a chest to load it on",
+      "run": [
+        "cheloniculture showcase mining",
+        "give @s diamond_pickaxe",
+        "give @s chest 3"
+      ],
+      "hint": "' sets it up"
+    },
+    {
+      "id": "miner_chest_look",
+      "text": "The chest sits wide and half sunk into the shell"
+    },
+    {
+      "id": "miner_pick_fin",
+      "text": "The pickaxe is held in the front flipper and swings while digging"
+    },
+    {
+      "id": "miner_turn",
+      "text": "Turns sweep smoothly, both from the buttons and during a quarry"
+    }
+  ]
+}

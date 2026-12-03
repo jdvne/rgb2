@@ -8,8 +8,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Routing through connected tubes of one size. */
 public final class Tubes {
@@ -18,7 +20,7 @@ public final class Tubes {
 	/** Where the next move goes: along the tube, into a machine, or out of an open tube end. */
 	public enum Kind { ALONG, MACHINE, OUT }
 
-	/** The next step from a tube towards the nearest destination, and how many moves away that destination is. */
+	/** The next step from a tube toward the nearest destination, and how many moves away that destination is. */
 	public record Step(Direction direction, Kind kind, int distance) {}
 
 	/** What a tube can deliver to at this position: a machine, or the tank any of whose blocks this is. */
@@ -80,6 +82,25 @@ public final class Tubes {
 		return best;
 	}
 
+	/** Does the tube line from {@code start} reach any machine meant for this cargo, full or not? */
+	private static boolean leadsToward(ServerWorld world, BlockPos start, Cargo cargo) {
+		ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(start));
+		Set<BlockPos> seen = new HashSet<>(queue);
+		while (!queue.isEmpty() && seen.size() <= MAX_SEARCH) {
+			BlockPos pos = queue.poll();
+			for (Direction d : Direction.values()) {
+				BlockPos n = pos.offset(d);
+				if (!world.isChunkLoaded(n)) continue;
+				if (isTube(world.getBlockState(n), cargo.small())) {
+					if (seen.add(n)) queue.add(n);
+				} else if (portAt(world, n) instanceof TubePort port && port.suits(cargo)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	public static boolean isTube(BlockState state, boolean small) {
 		return state.getBlock() instanceof TubeBlock t && t.small == small;
 	}
@@ -93,7 +114,8 @@ public final class Tubes {
 
 	/**
 	 * Push cargo from a machine (any of its blocks) into the attached tube with the shortest way on. False = hold on to
-	 * it. A turtle goes into a tube even with nowhere to go yet, and waits there; eggs need a destination.
+	 * it. A turtle goes into a tube even with nowhere to go yet, and waits there, provided the line reaches a machine that takes
+	 * its kind (so a hatchling never backs into the egg line); eggs need a destination.
 	 */
 	public static boolean send(ServerWorld world, List<BlockPos> machine, Cargo cargo) {
 		TubeBlockEntity best = null, spare = null;
@@ -105,7 +127,7 @@ public final class Tubes {
 				if (!isTube(world.getBlockState(p), cargo.small()) || !(world.getBlockEntity(p) instanceof TubeBlockEntity tube)) continue;
 				Step step = route(world, p, cargo);
 				if (step != null && step.distance() < bestDistance) { best = tube; bestSide = d; bestDistance = step.distance(); }
-				else if (step == null && spare == null && tube.cargo() == null) { spare = tube; spareSide = d; }
+				else if (step == null && spare == null && tube.cargo() == null && leadsToward(world, p, cargo)) { spare = tube; spareSide = d; }
 			}
 		}
 		if (best == null && cargo.turtle().isPresent()) { best = spare; bestSide = spareSide; }

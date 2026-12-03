@@ -1,5 +1,10 @@
 package org.devines.cheloniculture.command;
 
+import org.devines.cheloniculture.behavior.Loyalty;
+import org.devines.cheloniculture.behavior.Miner;
+import org.devines.cheloniculture.behavior.MinerState;
+import org.devines.cheloniculture.behavior.Roles;
+import org.devines.cheloniculture.behavior.TurtleBrain;
 import org.devines.cheloniculture.automation.TubeBlock;
 import org.devines.cheloniculture.automation.TankParts;
 import org.devines.cheloniculture.automation.NurseryBlock;
@@ -33,9 +38,13 @@ import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.block.IncubatorBlock;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.Saddles;
+import org.devines.cheloniculture.screen.SaddleScreenHandler;
+import net.minecraft.entity.Saddleable;
 import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
+import org.devines.cheloniculture.genetics.Marker;
 import org.devines.cheloniculture.genetics.Trait;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
@@ -46,7 +55,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** /cheloniculture spawn|info|simulate|selftest  (op only; meant for balancing and automated checks). */
+/** /cheloniculture spawn|demo|info|simulate|selftest  (op only; meant for balancing and automated checks). */
 public final class ChelonicultureCommand {
 	private static final SuggestionProvider<ServerCommandSource> TYPES = (ctx, b) -> CommandSource.suggestMatching(TurtleTypes.ids(), b);
 
@@ -73,6 +82,9 @@ public final class ChelonicultureCommand {
 					.executes(c -> tank(c, IntegerArgumentType.getInteger(c, "width"), IntegerArgumentType.getInteger(c, "depth"))))))
 			.then(CommandManager.literal("machines").then(CommandManager.argument("ticks", IntegerArgumentType.integer(1, 24000))
 				.executes(c -> machines(c, IntegerArgumentType.getInteger(c, "ticks")))))
+			.then(CommandManager.literal("showcase").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
+				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))))
+			.then(CommandManager.literal("demo").executes(ChelonicultureCommand::demo))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("simulate")
 				.then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
@@ -176,6 +188,79 @@ public final class ChelonicultureCommand {
 		return 1;
 	}
 
+	private static final String SHOWCASE = "chelo_showcase";
+
+	/** Test helper: one adult (looks, size, abilities) and one baby (drops, 5s later) of a type, replacing the last pair shown. */
+	private static int showcase(CommandContext<ServerCommandSource> c, String typeId) {
+		ServerCommandSource src = c.getSource();
+		if (!TurtleTypes.exists(typeId)) { src.sendError(Text.literal("Unknown type: " + typeId)); return 0; }
+		ServerWorld world = src.getWorld();
+		TurtleType type = TurtleTypes.byId(typeId);
+		var near = new net.minecraft.util.math.Box(src.getPosition(), src.getPosition()).expand(32);
+		for (TurtleEntity old : world.getEntitiesByClass(TurtleEntity.class, near, t -> t.getCommandTags().contains(SHOWCASE))) old.discard();
+		var ahead = net.minecraft.util.math.Vec3d.fromPolar(0, src.getRotation().y);
+		var side = new net.minecraft.util.math.Vec3d(-ahead.z, 0, ahead.x);
+		var front = src.getPosition().add(ahead.multiply(1.5 + type.size()));
+		for (boolean baby : new boolean[] {false, true}) {
+			TurtleEntity t = spawnTurtle(world, baby ? front.add(side.multiply(1 + type.size())) : front, type, baby, false);
+			if (t == null) return 0;
+			TurtleHooks.setGenome(t, TurtleHooks.ensureGenome(t)); // size and gene attributes
+			t.addCommandTag(SHOWCASE);
+		}
+		var drops = TurtleHooks.dropItems(type);
+		Text drop = drops.isEmpty() ? Text.literal("nothing extra") : drops.size() > 1 ? Text.literal("one of " + drops.size() + " resources") : drops.get(0).getName();
+		src.sendFeedback(() -> Text.translatable(type.langKey()).append(": the baby grows in 5s and drops a scute plus ").append(drop), false);
+		return 1;
+	}
+
+	/** Test helper: a stocked tank -> incubator -> nursery -> tank / tide gate chain, just south-east of the player. */
+	private static int demo(CommandContext<ServerCommandSource> c) {
+		ServerCommandSource src = c.getSource();
+		buildDemo(src.getWorld(), BlockPos.ofFloored(src.getPosition()).add(9, 1, 5));
+		src.sendFeedback(() -> Text.literal("Built a stocked chain to your south-east (it cleared that area). /cheloniculture machines 6000 fast-forwards 5 minutes."), false);
+		return 1;
+	}
+
+	/** {@code o} is the tank's inside corner; the whole setup spans o + (-6..4, -2..3, -3..4). */
+	private static void buildDemo(ServerWorld world, BlockPos o) {
+		Random r = world.getRandom();
+		clearBox(world, o.add(-7, -1, -4), o.add(5, 3, 5));
+		for (BlockPos p : BlockPos.iterate(o.add(-7, -2, -4), o.add(5, -2, 5))) world.setBlockState(p, Blocks.SMOOTH_STONE.getDefaultState());
+
+		BlockPos controller = buildTank(world, o, 4, 4);
+		BlockPos incPos = o.add(-3, 0, 2), nurseryPos = o.add(-6, 0, 2), gatePos = o.add(2, 0, -2);
+		world.setBlockState(o.add(-2, 0, 2), ModAutomation.SMALL_TUBE.getDefaultState());
+		world.setBlockState(incPos, ModBlocks.INCUBATOR.getDefaultState());
+		world.setBlockState(o.add(-4, 0, 2), ModAutomation.SMALL_TUBE.getDefaultState());
+		buildNursery(world, nurseryPos);
+		for (int z = -2; z <= 1; z++) world.setBlockState(o.add(-5, 0, z), ModAutomation.LARGE_TUBE.getDefaultState());
+		for (int x = -4; x <= 1; x++) world.setBlockState(o.add(x, 0, -2), ModAutomation.LARGE_TUBE.getDefaultState());
+		// a one-block pool behind the gate, walled so the water stays put
+		BlockPos pool = gatePos.north();
+		for (BlockPos wall : List.of(pool.down(), pool.north(), pool.east(), pool.west())) world.setBlockState(wall, ModAutomation.TANK_GLASS.getDefaultState());
+		world.setBlockState(gatePos, ModAutomation.TIDE_GATE.getDefaultState());
+		world.setBlockState(pool, Blocks.WATER.getDefaultState());
+
+		if (world.getBlockEntity(controller) instanceof TankBlockEntity tank) {
+			tank.validate();
+			for (TurtleType t : List.of(TurtleTypes.LARGE, TurtleTypes.SMALL, TurtleTypes.RAINBOW, TurtleTypes.DIAMOND))
+				tank.receive(Cargo.of(StoredTurtle.of(Genetics.wild(t, r).withBred(true), false)));
+			tank.match(0, 1);
+			tank.match(2, 3);
+			tank.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 64));
+		}
+		if (world.getBlockEntity(incPos) instanceof IncubatorBlockEntity inc) {
+			inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 16));
+			Genome wooden = Genetics.wild(TurtleTypes.WOODEN, r);
+			IncubatorBlockEntity.tryAbsorb(world, incPos, wooden, wooden, 2);
+		}
+		if (world.getBlockEntity(nurseryPos) instanceof NurseryBlockEntity nursery) {
+			nursery.setStack(NurseryBlockEntity.SLOT_FOOD, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 16));
+			for (TurtleType t : List.of(TurtleTypes.RAINBOW, TurtleTypes.COAL, TurtleTypes.LARGE, TurtleTypes.WORLD))
+				nursery.receive(Cargo.of(StoredTurtle.of(Genetics.wild(t, r).withBred(true), true)));
+		}
+	}
+
 	/** Test helper: fast-forward every tube, machine and incubator nearby. */
 	private static int machines(CommandContext<ServerCommandSource> c, int ticks) {
 		ServerCommandSource src = c.getSource();
@@ -265,11 +350,11 @@ public final class ChelonicultureCommand {
 			for (Gene gene : Gene.values()) check.accept(k.base(gene) >= 0 && k.base(gene) <= k.turtleType().cap(gene) && k.level(gene) <= k.turtleType().cap(gene), "child " + gene + " within caps");
 		}
 
-		// 3. tree behaves: green x green only yields green and the three colours, each in its own slice; red x yellow -> soft
+		// 3. tree behaves: green x green only yields green and the three colors, each in its own slice; red x yellow -> soft
 		Map<String, Integer> gg = new LinkedHashMap<>();
 		for (int i = 0; i < 20000; i++) gg.merge(Genetics.breed(Genetics.wild(TurtleTypes.GREEN, r), Genetics.wild(TurtleTypes.GREEN, r), r).type(), 1, Integer::sum);
-		check.accept(gg.keySet().stream().allMatch(t -> List.of("green", "red", "yellow", "blue").contains(t)), "green x green only yields green + colours: " + gg);
-		for (String colour : List.of("red", "yellow", "blue")) check.accept(Math.abs(gg.getOrDefault(colour, 0) / 20000.0 - 0.083) < 0.01, "green x green -> " + colour + " should be 8.3%: " + gg);
+		check.accept(gg.keySet().stream().allMatch(t -> List.of("green", "red", "yellow", "blue").contains(t)), "green x green only yields green + colors: " + gg);
+		for (String color : List.of("red", "yellow", "blue")) check.accept(Math.abs(gg.getOrDefault(color, 0) / 20000.0 - 0.083) < 0.01, "green x green -> " + color + " should be 8.3%: " + gg);
 		int soft = 0;
 		for (int i = 0; i < 2000; i++) if (Genetics.breed(Genetics.wild(TurtleTypes.RED, r), Genetics.wild(TurtleTypes.YELLOW, r), r).type().equals("soft")) soft++;
 		check.accept(soft > 900 && soft < 1100, "red x yellow -> soft should be 50% (" + soft + "/2000)");
@@ -289,6 +374,28 @@ public final class ChelonicultureCommand {
 			check.accept(Math.abs(hits / (double) n - expected) < 0.025, "odds for " + route.result().id() + " expected " + expected + " rolled " + hits / (double) n);
 		}
 		for (TurtleType t : all) check.accept(t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0, t.id() + " is reachable in the breeding tree");
+
+		// 3c. tree v2: the diagram's counts, shared pairs never exceed one roll, markers match what is implemented
+		check.accept(all.size() == 75 && TurtleTypes.CROSSES.size() == 80, "tree v2 has 75 types and 80 crosses, got " + all.size() + " / " + TurtleTypes.CROSSES.size());
+		for (TurtleType a : all) for (TurtleType b : all) {
+			double total = TurtleTypes.CROSSES.stream().filter(x -> (x.a() == a && x.b() == b) || (x.a() == b && x.b() == a)).mapToDouble(TurtleTypes.Cross::chance).sum();
+			check.accept(total <= 1 + 1e-9, a.id() + " x " + b.id() + " crosses total " + total);
+		}
+		expect(check, TurtleTypes.BLUE, TurtleTypes.YELLOW, Map.of(TurtleTypes.BRITTLE, 0.5, TurtleTypes.DARK_GREEN, 0.1));
+		expect(check, TurtleTypes.BLUE, TurtleTypes.ORANGE, Map.of(TurtleTypes.BLACK, 0.85, TurtleTypes.WHITE, 0.1, TurtleTypes.RAINBOW, 0.05));
+		expect(check, TurtleTypes.NEUTRAL, TurtleTypes.MAGIC, Map.of(TurtleTypes.LARGE, 0.1, TurtleTypes.SMALL, 0.1));
+		expect(check, TurtleTypes.CHAOS, TurtleTypes.ORDER, Map.of(TurtleTypes.WORLD, 1.0));
+		for (TurtleType t : all) {
+			check.accept(t.has(Marker.PRODUCTION) == t.productive(), t.id() + ": P marker and drop must agree");
+			check.accept(t.has(Marker.SIZE) == (t.size() != 1f), t.id() + ": S marker and size must agree");
+			check.accept(TurtleHooks.dropItems(t).size() == t.drops().size(), t.id() + ": unknown drop item in " + t.drops());
+			for (String asset : List.of("textures/entity/turtle/" + t.id() + ".png", "items/" + t.id() + "_turtle_spawn_egg.json")) {
+				check.accept(t == TurtleTypes.GREEN && asset.endsWith(".png") || Cheloniculture.class.getResource("/assets/cheloniculture/" + asset) != null, "missing " + asset);
+			}
+			TurtleEntity sized = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+			TurtleHooks.setGenome(sized, Genetics.wild(t, r));
+			check.accept(Math.abs(sized.getScale() - TurtleHooks.scaleOf(t)) < 1e-4, t.id() + " scale should be " + t.size() + ", is " + sized.getScale());
+		}
 
 		// 4. egg -> hatchling path in a real world
 		BlockPos surface = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, world.getSpawnPos());
@@ -327,12 +434,12 @@ public final class ChelonicultureCommand {
 				TurtleHooks.onGrowUp(pt);
 				var drops = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true);
 				int total = drops.stream().mapToInt(e -> e.getStack().getCount()).sum();
-				if (t.drop() == null) {
+				if (t.drops().isEmpty()) {
 					check.accept(drops.isEmpty(), t.id() + " should drop nothing extra, dropped " + total);
 				} else {
-					boolean rightItem = drops.stream().allMatch(e -> net.minecraft.registry.Registries.ITEM.getId(e.getStack().getItem()).equals(t.drop()));
+					boolean rightItem = drops.stream().allMatch(e -> t.drops().contains(net.minecraft.registry.Registries.ITEM.getId(e.getStack().getItem())));
 					int expected = Math.max(1, Math.round(Math.min(yield, t.cap(Gene.YIELD)) / 3f));
-					check.accept(!drops.isEmpty() && rightItem && total == expected, t.id() + " yield " + yield + " expected " + expected + " x " + t.drop() + " got " + total);
+					check.accept(!drops.isEmpty() && rightItem && total == expected, t.id() + " yield " + yield + " expected " + expected + " x " + t.drops() + " got " + total);
 				}
 				drops.forEach(net.minecraft.entity.Entity::discard);
 				pt.discard();
@@ -474,6 +581,24 @@ public final class ChelonicultureCommand {
 
 		// 13. automation: data turtles, tank shapes, rewards, the whole chain
 		automationTest(world, surface.up(24), r, check);
+
+		// the demo command's setup really works as a chain
+		BlockPos demo = surface.up(24);
+		buildDemo(world, demo);
+		var demoTank = world.getBlockEntity(demo.add(-1, 1, 0)) instanceof TankBlockEntity t ? t : null;
+		var demoNursery = world.getBlockEntity(demo.add(-6, 0, 2)) instanceof NurseryBlockEntity n ? n : null;
+		var demoGate = world.getBlockEntity(demo.add(2, 0, -2)) instanceof TideGateBlockEntity g ? g : null;
+		check.accept(demoTank != null && demoTank.shape() != null && demoTank.turtles().size() == 4 && demoTank.pairs().size() == 2, "demo: stocked tank with two pairs");
+		check.accept(demoNursery != null && demoNursery.formed() && demoNursery.babyCount() == 4, "demo: stocked nursery");
+		check.accept(demoGate != null && demoGate.inWater(), "demo: tide gate has water");
+		List<BlockPos> demoParts = new ArrayList<>();
+		for (BlockPos p : BlockPos.iterate(demo.add(-7, -1, -4), demo.add(5, 3, 5))) if (world.getBlockEntity(p) != null) demoParts.add(p.toImmutable());
+		for (int i = 0; i < 40000 && demoGate != null && demoGate.queued() == 0 && demoGate.count(ModItems.PEARL) == 0; i++) tickMachines(world, demoParts);
+		check.accept(demoGate != null && (demoGate.queued() > 0 || demoGate.count(ModItems.PEARL) > 0), "demo: grown turtles reach the tide gate");
+		for (BlockPos p : demoParts) if (world.getBlockEntity(p) instanceof net.minecraft.inventory.Inventory inv) inv.clear();
+		clearBox(world, demo.add(-7, -2, -4), demo.add(5, 3, 5));
+		for (var e : world.getEntitiesByClass(net.minecraft.entity.Entity.class, new net.minecraft.util.math.Box(demo).expand(24),
+				e -> e instanceof net.minecraft.entity.ItemEntity || e instanceof net.minecraft.entity.ExperienceOrbEntity || e instanceof TurtleEntity)) e.discard();
 
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);
@@ -707,6 +832,31 @@ public final class ChelonicultureCommand {
 		clearBox(world, o.add(-6, -1, -5), o.add(5, 2, 5));
 		sweep.run();
 
+		// a hatchling with nowhere to go yet waits on the nursery side, never in the tube that brings eggs from the tank
+		BlockPos flow = o.add(0, 8, 0);
+		buildTank(world, flow, 4, 4);
+		if (world.getBlockEntity(flow.add(-1, 1, 0)) instanceof TankBlockEntity t) t.validate();
+		BlockPos eggTube = flow.add(-2, 0, 2), flowInc = flow.add(-3, 0, 2), babyTube = flow.add(-4, 0, 2);
+		world.setBlockState(eggTube, ModAutomation.SMALL_TUBE.getDefaultState());
+		world.setBlockState(flowInc, ModBlocks.INCUBATOR.getDefaultState());
+		world.setBlockState(babyTube, ModAutomation.SMALL_TUBE.getDefaultState());
+		buildNursery(world, flow.add(-6, 0, 2));
+		if (world.getBlockEntity(flow.add(-6, 0, 2)) instanceof NurseryBlockEntity full
+				&& world.getBlockEntity(eggTube) instanceof TubeBlockEntity eggs && world.getBlockEntity(babyTube) instanceof TubeBlockEntity babies) {
+			StoredTurtle hatchling = StoredTurtle.of(Genetics.wild(TurtleTypes.RED, r), true);
+			for (int i = 0; i < NurseryBlockEntity.CAPACITY; i++) full.receive(Cargo.of(hatchling));
+			check.accept(Tubes.send(world, flowInc, Cargo.of(hatchling)) && babies.cargo() != null, "a hatchling waits in the tube to a full nursery");
+			check.accept(!Tubes.send(world, flowInc, Cargo.of(hatchling)) && eggs.cargo() == null, "a hatchling never backs into the egg tube toward the tank");
+			full.clear();
+		} else {
+			check.accept(false, "flow test machines exist");
+		}
+		clearBox(world, flow.add(-6, -1, -1), flow.add(4, 2, 4));
+		sweep.run();
+
+		saddleTest(world, o.add(0, 12, 0), r, check);
+		behaviorTest(world, o.add(0, 12, 0), r, check);
+
 		// grown turtles leave a nursery at once: on top without a tube, otherwise out of the open end of the tube
 		BlockPos lone = o.add(6, 6, 6);
 		buildNursery(world, lone);
@@ -716,6 +866,13 @@ public final class ChelonicultureCommand {
 			nursery.receive(Cargo.of(nearly));
 			nursery.serverTick(world);
 			check.accept(nursery.occupants().isEmpty() && out.get().size() == 1, "with no tube, a grown turtle pops out immediately");
+			sweep.run();
+			for (int i = 0; i < 8; i++) {
+				nursery.receive(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.RAINBOW, r), false).withAge(-1)));
+				nursery.serverTick(world);
+			}
+			long dyes = TurtleHooks.dropItems(TurtleTypes.RAINBOW).stream().filter(d -> nursery.count(d) > 0).count();
+			check.accept(dyes > 1, "a nursery collects varied dyes from rainbow turtles, got " + dyes + " kind(s)");
 			sweep.run();
 			for (int i = 1; i <= 3; i++) world.setBlockState(lone.add(-i, 0, 0), ModAutomation.LARGE_TUBE.getDefaultState());
 			world.setBlockState(lone.add(0, 0, -1), ModAutomation.LARGE_TUBE.getDefaultState());
@@ -733,8 +890,219 @@ public final class ChelonicultureCommand {
 		sweep.run();
 	}
 
+	private static void saddleTest(ServerWorld world, BlockPos at, Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		var here = net.minecraft.util.math.Vec3d.ofBottomCenter(at);
+		player.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
+		TurtleEntity mount = spawnTurtle(world, here, TurtleTypes.MOUNT, false, false);
+		TurtleEntity plain = spawnTurtle(world, here, TurtleTypes.LARGE, false, false);
+		TurtleEntity young = spawnTurtle(world, here, TurtleTypes.MOUNT, true, false);
+		check.accept(mount.getControllingPassenger() == null && !((Saddleable) mount).isSaddled(), "a mount turtle starts bare");
+		check.accept(!((Saddleable) plain).canBeSaddled() && !((Saddleable) young).canBeSaddled(), "only adult mount turtles take a saddle");
+
+		check.accept(!((Saddleable) mount).canBeSaddled(), "an untamed mount takes no saddle");
+		// riding it breaks it in: temper climbs with every throw until it gives in
+		for (int i = 0; i < 40 && Loyalty.owner(mount) == null; i++) Loyalty.breakIn(mount, player);
+		check.accept(player.getUuid().equals(Loyalty.owner(mount)), "breaking in tames a mount turtle");
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SADDLE));
+		player.interact(plain, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(!Saddles.isSaddled(plain) && player.getMainHandStack().getCount() == 1, "other turtles refuse the saddle");
+		player.interact(mount, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(Saddles.isSaddled(mount) && player.getMainHandStack().isEmpty(), "clicking with a saddle saddles a mount turtle");
+		// a fake player cannot actually mount, so riding and steering are playtested; here the click must be taken
+		check.accept(player.interact(mount, net.minecraft.util.Hand.MAIN_HAND).isAccepted(), "clicking a saddled mount turtle gets on");
+		check.accept(!player.interact(plain, net.minecraft.util.Hand.MAIN_HAND).isAccepted(), "an empty-handed click on another turtle does nothing");
+		check.accept(!TurtleHooks.isReleasable(mount), "a saddled turtle does not swim off");
+
+		var screen = new SaddleScreenHandler(0, player.getInventory(), mount);
+		check.accept(screen.getSlot(0).getStack().isOf(net.minecraft.item.Items.SADDLE), "the saddle screen shows the saddle");
+		screen.quickMove(player, 0);
+		check.accept(!Saddles.isSaddled(mount) && player.getInventory().count(net.minecraft.item.Items.SADDLE) == 1, "taking it from the screen unsaddles");
+
+		var area = new net.minecraft.util.math.Box(at).expand(4);
+		for (var e : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true)) e.discard();
+		Saddles.set(mount, true);
+		mount.damage(world, world.getDamageSources().lightningBolt(), 1000f);
+		var dropped = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true);
+		check.accept(dropped.size() == 1 && dropped.get(0).getStack().isOf(net.minecraft.item.Items.SADDLE), "a killed mount turtle returns only the saddle");
+		dropped.forEach(net.minecraft.entity.Entity::discard);
+		player.getInventory().clear();
+		mount.discard();
+		plain.discard();
+		young.discard();
+	}
+
+	private static void behaviorTest(ServerWorld world, BlockPos at, Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		for (String recipe : List.of("lava_bucket", "water_bucket", "wither_skeleton_skull", "blaze_rod", "ender_pearl")) {
+			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, recipe));
+			check.accept(world.getServer().getRecipeManager().get(key).isPresent(), "recipe " + recipe + " loads");
+		}
+		for (TurtleType t : List.of(TurtleTypes.HOSTILE, TurtleTypes.MONSTER, TurtleTypes.UNDEAD, TurtleTypes.GUARDIAN, TurtleTypes.WITHER,
+				TurtleTypes.BLAZING, TurtleTypes.CRYING, TurtleTypes.CREEPER)) check.accept(Roles.hostile(t) && !Roles.tameable(t), t.id() + " is hostile");
+		check.accept(!Roles.hostile(TurtleTypes.ENDER) && !Roles.hostile(TurtleTypes.GREEN), "other turtles are not hostile");
+		for (String frame : List.of("lava", "fire", "water")) for (int i = 0; i < 8; i++) {
+			check.accept(Cheloniculture.class.getResource("/assets/cheloniculture/textures/entity/turtle/" + frame + "_f" + i + ".png") != null, "frame " + frame + i);
+		}
+
+		var here = net.minecraft.util.math.Vec3d.ofBottomCenter(at);
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		player.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
+
+		// kelp tames a fighter (1 in 3 each), never a plain turtle
+		TurtleEntity dog = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false), plain = spawnTurtle(world, here, TurtleTypes.DIRT, false, false);
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.KELP, 64));
+		player.interact(plain, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(Loyalty.owner(plain) == null && player.getMainHandStack().getCount() == 64, "plain turtles ignore kelp");
+		for (int i = 0; i < 64 && Loyalty.owner(dog) == null; i++) player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(player.getUuid().equals(Loyalty.owner(dog)) && !TurtleHooks.isReleasable(dog), "kelp tames a barbarian, and it stays");
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
+		player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(Loyalty.sitting(dog), "an empty hand tells a tamed turtle to stay");
+		check.accept(TurtleBrain.pickTarget(plain) == null && TurtleBrain.pickTarget(dog) == null, "nothing picks a fight unprovoked");
+
+		TurtleEntity ender = spawnTurtle(world, here, TurtleTypes.ENDER, false, false);
+		var pig = EntityType.PIG.create(world, SpawnReason.COMMAND);
+		pig.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
+		world.spawnEntity(pig);
+		check.accept(TurtleBrain.pickTarget(ender) == null, "an ender turtle starts harmless");
+		// on a real floor: hit it, then let it tick; it must teleport and still come back to fight (not just panic)
+		BlockPos arena = at.up(40);
+		for (BlockPos p : BlockPos.iterate(arena.add(-9, -5, -9), arena.add(9, -1, 9))) world.setBlockState(p, Blocks.STONE.getDefaultState());
+		ender.refreshPositionAndAngles(arena.getX() + 0.5, arena.getY(), arena.getZ() + 0.5, 0, 0);
+		pig.refreshPositionAndAngles(arena.getX() + 2.5, arena.getY(), arena.getZ() + 0.5, 0, 0);
+		var was = ender.getPos();
+		ender.damage(world, world.getDamageSources().mobAttack(pig), 1);
+		check.accept(ender.getPos().squaredDistanceTo(was) > 0.01, "a hit ender turtle teleports");
+		check.accept(TurtleBrain.pickTarget(ender) == pig, "a hit ender turtle turns on its attacker");
+		for (int i = 0; i < 200 && pig.getHealth() == pig.getMaxHealth(); i++) {
+			ender.age++;
+			ender.tick();
+		}
+		check.accept(pig.getHealth() < pig.getMaxHealth(), "it reaches its attacker and bites back, ending " + ender.distanceTo(pig) + " away");
+		clearBox(world, arena.add(-9, -5, -9), arena.add(9, 3, 9));
+		ender.discard();
+		pig.discard();
+
+		TurtleEntity pegasus = spawnTurtle(world, here, TurtleTypes.PEGASUS, false, false);
+		Loyalty.tame(pegasus, player.getUuid());
+		check.accept(((Saddleable) pegasus).canBeSaddled(), "a tamed pegasus takes a saddle");
+		dog.discard();
+		plain.discard();
+		pegasus.discard();
+
+		int slower = Integer.MAX_VALUE;
+		for (var pickaxe : List.of(net.minecraft.item.Items.WOODEN_PICKAXE, net.minecraft.item.Items.STONE_PICKAXE, net.minecraft.item.Items.IRON_PICKAXE,
+				net.minecraft.item.Items.DIAMOND_PICKAXE, net.minecraft.item.Items.NETHERITE_PICKAXE, net.minecraft.item.Items.GOLDEN_PICKAXE)) {
+			int ticks = Miner.digTicks(world, new net.minecraft.item.ItemStack(pickaxe), 1.5f);
+			check.accept(ticks < slower, "each better pickaxe digs faster: " + pickaxe + " " + ticks);
+			slower = ticks;
+		}
+		check.accept(Cheloniculture.class.getResource("/assets/cheloniculture/textures/gui/sprites/container/slot/chest.png") != null, "chest slot outline");
+
+		// the snake path only ever moves one block at a time
+		for (int[] size : new int[][] {{1, 1, 3}, {3, 4, 3}, {4, 3, 2}, {2, 2, 4}}) {
+			for (int i = 1; i < size[0] * size[1] * size[2]; i++) {
+				var a = Miner.cell(i - 1, size[0], size[1]);
+				var b = Miner.cell(i, size[0], size[1]);
+				check.accept(Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY()) + Math.abs(a.getZ() - b.getZ()) == 1, "quarry path step " + i);
+			}
+		}
+
+		// a quarry in the sky: dig a 3x3x2 box of stone into a chest behind the turtle
+		BlockPos home = at.up(20);
+		clearBox(world, home.add(-3, -4, -3), home.add(3, 2, 5));
+		for (BlockPos p : BlockPos.iterate(home.add(-2, -1, 0), home.add(0, 0, 2))) world.setBlockState(p, p.equals(home) ? Blocks.AIR.getDefaultState() : Blocks.STONE.getDefaultState());
+		world.setBlockState(home.north(), Blocks.CHEST.getDefaultState());
+		TurtleEntity miner = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(home), TurtleTypes.MINING, false, false);
+		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0); // facing +z
+		Miner.press(miner, Miner.QUARRY);
+		var state = Miner.state(miner);
+		check.accept(state.status == Miner.NO_PICKAXE, "no quarrying without a pickaxe");
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE));
+		player.interact(miner, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(Miner.equipped(miner) && player.getMainHandStack().isEmpty(), "clicking with a pickaxe equips it");
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST, 2));
+		player.interact(miner, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(Miner.state(miner).chested() && player.getMainHandStack().getCount() == 1, "clicking with a chest loads one onto it");
+		Miner.state(miner).items.set(MinerState.CHEST_SLOT, net.minecraft.item.ItemStack.EMPTY);
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
+		check.accept(state.depth == 0, "quarry depth is unlimited by default");
+		state.depth = 2;
+		Miner.press(miner, Miner.QUARRY);
+		int turns = 0, wrong = 0;
+		for (int i = 0; i < 2000 && state.phase != MinerState.IDLE; i++) {
+			BlockPos before = miner.getBlockPos();
+			Miner.work(miner, world, state, 4);
+			BlockPos moved = miner.getBlockPos().subtract(before);
+			// the last step home also resets the facing, so it is checked separately
+			if ((moved.getX() != 0 || moved.getZ() != 0) && state.phase != MinerState.IDLE) {
+				turns++;
+				var way = net.minecraft.util.math.Direction.getFacing(moved.getX(), 0, moved.getZ());
+				if (Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(miner.getYaw() - way.getPositiveHorizontalDegrees())) > 0.01) wrong++;
+			}
+		}
+		check.accept(turns > 0 && wrong == 0, "a quarrying turtle faces the way it moves: " + wrong + " of " + turns + " wrong");
+		check.accept(Miner.heading(state).getHorizontalQuarterTurns() == state.facing, "and faces its starting way once home");
+		check.accept(state.status == Miner.DONE && miner.getBlockPos().equals(home), "quarry finishes back where it started: " + state.status + " " + miner.getBlockPos());
+		int left = 0;
+		for (BlockPos p : BlockPos.iterate(home.add(-2, -1, 0), home.add(0, 0, 2))) if (!world.getBlockState(p).isAir()) left++;
+		int got = world.getBlockEntity(home.north()) instanceof net.minecraft.block.entity.ChestBlockEntity chest ? chest.count(net.minecraft.item.Items.COBBLESTONE) : -1;
+		check.accept(left == 0 && got == 17, "quarry clears its box into the chest: " + left + " left, " + got + " cobblestone");
+		miner.setYaw(137);
+		Miner.tick(miner, world);
+		check.accept(Math.abs(miner.getYaw() - Miner.heading(state).getPositiveHorizontalDegrees()) < 0.01 && miner.isAiDisabled(), "a mining turtle holds its facing");
+		Miner.press(miner, Miner.UP);
+		check.accept(miner.getBlockPos().equals(home.up()), "the screen buttons move it a block");
+		// it goes around what it will not break
+		for (BlockPos p : BlockPos.iterate(home.add(-2, -1, 0), home.add(0, 0, 2))) world.setBlockState(p, p.equals(home) ? Blocks.AIR.getDefaultState() : Blocks.STONE.getDefaultState());
+		BlockPos bedrock = home.add(0, 0, 2), barrel = home.add(-1, -1, 2);
+		world.setBlockState(bedrock, Blocks.BEDROCK.getDefaultState());
+		world.setBlockState(barrel, Blocks.BARREL.getDefaultState());
+		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
+		state.items.set(MinerState.CHEST_SLOT, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST));
+		Miner.press(miner, Miner.QUARRY);
+		for (int i = 0; i < 2000 && state.phase != MinerState.IDLE; i++) Miner.work(miner, world, state, 4);
+		check.accept(state.status == Miner.SKIPPED && miner.getBlockPos().equals(home) && state.emptied() && state.chested(),
+			"a quarry with obstacles finishes, comes home and unloads: " + state.status + " " + miner.getBlockPos());
+		int remaining = 0;
+		for (BlockPos p : BlockPos.iterate(home.add(-2, -1, 0), home.add(0, 0, 2))) if (!world.getBlockState(p).isAir()) remaining++;
+		check.accept(remaining == 2 && world.getBlockState(bedrock).isOf(Blocks.BEDROCK) && world.getBlockState(barrel).isOf(Blocks.BARREL),
+			"only the bedrock and the barrel are left: " + remaining);
+		// ore beyond the pickaxe's tier is just another obstacle: left alone, with the rest dug around it
+		for (BlockPos p : BlockPos.iterate(home.add(-2, -1, 0), home.add(0, 0, 2))) world.setBlockState(p, p.equals(home) ? Blocks.AIR.getDefaultState() : Blocks.STONE.getDefaultState());
+		BlockPos diamond = home.add(0, 0, 2), obsidian = home.add(-1, 0, 2);
+		world.setBlockState(diamond, Blocks.DIAMOND_ORE.getDefaultState());
+		world.setBlockState(obsidian, Blocks.OBSIDIAN.getDefaultState());
+		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
+		state.items.set(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.STONE_PICKAXE));
+		Miner.press(miner, Miner.QUARRY);
+		for (int i = 0; i < 4000 && state.phase != MinerState.IDLE; i++) Miner.work(miner, world, state, 20);
+		int kept = 0;
+		for (BlockPos p : BlockPos.iterate(home.add(-2, -1, 0), home.add(0, 0, 2))) if (!world.getBlockState(p).isAir()) kept++;
+		check.accept(state.status == Miner.SKIPPED && miner.getBlockPos().equals(home) && kept == 2
+				&& world.getBlockState(diamond).isOf(Blocks.DIAMOND_ORE) && world.getBlockState(obsidian).isOf(Blocks.OBSIDIAN),
+			"a stone pickaxe goes around diamond ore and obsidian: " + state.status + ", " + kept + " left");
+		state.items.set(MinerState.CHEST_SLOT, net.minecraft.item.ItemStack.EMPTY);
+		check.accept(state.hasRoom() && !state.cargo(MinerState.BASE_SLOTS), "extra slots only exist with a chest");
+		miner.calculateDimensions(); // a ticking turtle picks up its new scale by itself
+		check.accept(Math.abs(miner.getWidth() - 1) < 0.01, "a mining turtle is one block wide: " + miner.getWidth());
+		miner.discard();
+		clearBox(world, home.add(-3, -4, -3), home.add(3, 2, 5));
+		player.getInventory().clear();
+	}
+
 	private static void clearBox(ServerWorld world, BlockPos a, BlockPos b) {
 		for (BlockPos p : BlockPos.iterate(a, b)) world.setBlockState(p, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+	}
+
+	/** The pair's crosses are exactly these children at these chances; the parents share whatever is left. */
+	private static void expect(java.util.function.BiConsumer<Boolean, String> check, TurtleType a, TurtleType b, Map<TurtleType, Double> children) {
+		var odds = Genetics.typeOdds(a, b, 1.0);
+		double left = 1 - children.values().stream().mapToDouble(Double::doubleValue).sum();
+		children.forEach((t, p) -> check.accept(Math.abs(odds.getOrDefault(t, 0.0) - p) < 1e-9, a.id() + " x " + b.id() + " -> " + t.id() + " should be " + p + ": " + odds.get(t)));
+		check.accept(Math.abs(odds.getOrDefault(a, 0.0) - left / 2) < 1e-9, a.id() + " x " + b.id() + " parent share");
 	}
 
 	private ChelonicultureCommand() {}

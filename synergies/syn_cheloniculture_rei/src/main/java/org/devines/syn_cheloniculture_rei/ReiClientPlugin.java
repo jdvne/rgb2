@@ -34,7 +34,7 @@ public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
 		if (!PackCore.isEnabled(MOD_ID)) return;
-		registry.add(new GenomeCategory(), new TreeCategory(false), new TreeCategory(true), new BreedingCategory(), new ProductionCategory());
+		registry.add(new GenomeCategory(), new PathCategory(), new TreeCategory(), new BreedingCategory(), new ProductionCategory());
 		registry.addWorkstations(BreedingCategory.ID, EntryStacks.of(ModBlocks.INCUBATOR_ITEM));
 	}
 
@@ -43,19 +43,23 @@ public class ReiClientPlugin implements REIClientPlugin {
 		if (!PackCore.isEnabled(MOD_ID)) return;
 		List<EntryIngredient> everyType = TurtleTypes.all().stream().map(ReiClientPlugin::turtle).toList();
 		for (TurtleType t : TurtleTypes.all()) {
-			registry.add(new TurtleDisplay(GenomeCategory.ID, List.of(turtle(t)), List.of(turtle(t)), t, null));
+			for (int page = 0; page < GenomeCategory.pages(t); page++) {
+				registry.add(new TurtleDisplay(GenomeCategory.ID, List.of(turtle(t)), List.of(turtle(t)), t, null, page));
+			}
 		}
 		registry.add(new TurtleDisplay(TreeCategory.ID, everyType, everyType, null, null));
-		registry.add(new TurtleDisplay(TreeCategory.ALL_LINKS_ID, everyType, everyType, null, null));
+		for (TurtleType t : TurtleTypes.all()) {
+			if (t != TurtleTypes.GREEN) registry.add(new TurtleDisplay(PathCategory.ID, List.of(), List.of(turtle(t)), t, null));
+		}
 		for (TurtleTypes.Route r : TurtleTypes.routes()) {
 			List<EntryIngredient> parents = new ArrayList<>(List.of(turtle(r.a())));
 			if (r.b() != null) parents.add(turtle(r.b()));
 			registry.add(new TurtleDisplay(BreedingCategory.ID, parents, List.of(turtle(r.result())), null, r));
 		}
 		for (TurtleType t : TurtleTypes.all()) {
-			if (TurtleHooks.dropItem(t) == null) continue;
+			if (!t.productive()) continue;
 			registry.add(new TurtleDisplay(ProductionCategory.ID, List.of(turtle(t)),
-				List.of(EntryIngredient.of(EntryStacks.of(TurtleHooks.dropItem(t))), EntryIngredient.of(EntryStacks.of(new ItemStack(Items.TURTLE_SCUTE)))), t, null));
+				List.of(ProductionCategory.drops(t), EntryIngredient.of(EntryStacks.of(new ItemStack(Items.TURTLE_SCUTE)))), t, null));
 		}
 
 		info(EntryStacks.of(ModBlocks.INCUBATOR_ITEM), "info.incubator", IncubatorBlockEntity.ABSORB_RADIUS,

@@ -1,0 +1,317 @@
+{
+  "title": "Behaviors and new looks",
+  "items": [
+    {
+      "id": "saddle",
+      "text": "Mount: saddle looks like the vanilla one; ride it",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase mount",
+        "give @s saddle"
+      ]
+    },
+    {
+      "id": "pegasus",
+      "text": "Pegasus: 3D flapping wings, flies on its own; saddle it and fly (look up to climb)",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase pegasus",
+        "give @s saddle"
+      ]
+    },
+    {
+      "id": "barbarian",
+      "text": "Barbarian: gold hair, arm bands, 3D axe; kelp tames; it follows, sits, fights what you hit",
+      "hint": "Survival; hit a pig or zombie",
+      "run": [
+        "cheloniculture showcase barbarian",
+        "give @s kelp 32"
+      ]
+    },
+    {
+      "id": "warrior",
+      "text": "Warrior: 3D helmet and sword; tames and hits harder",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase warrior",
+        "give @s kelp 32"
+      ]
+    },
+    {
+      "id": "knight",
+      "text": "Knight: helmet with plume, shield, sword",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase knight",
+        "give @s kelp 32"
+      ]
+    },
+    {
+      "id": "ranger",
+      "text": "Ranger: hood, quiver, bow; tamed one shoots your target",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase ranger",
+        "give @s kelp 32"
+      ]
+    },
+    {
+      "id": "winged_knight",
+      "text": "Winged Knight: wings; flies when following and attacking",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase winged_knight",
+        "give @s kelp 32"
+      ]
+    },
+    {
+      "id": "winged_ranger",
+      "text": "Winged Ranger: shoots from the air",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase winged_ranger",
+        "give @s kelp 32"
+      ]
+    },
+    {
+      "id": "missile",
+      "text": "Missile: tame it, hit a mob; it flies in, explodes and dies",
+      "hint": "' spawns turtle, kelp and a pig",
+      "run": [
+        "cheloniculture showcase missile",
+        "give @s kelp 32",
+        "summon pig ~6 ~ ~"
+      ]
+    },
+    {
+      "id": "hostile",
+      "text": "Hostile turtle attacks you in survival and ignores other turtles",
+      "hint": "Same for Monster, Undead, Guardian, Crying",
+      "run": [
+        "cheloniculture showcase hostile",
+        "gamemode survival"
+      ]
+    },
+    {
+      "id": "wither",
+      "text": "Wither: wither skull on back; inflicts wither",
+      "hint": "' spawns one",
+      "run": [
+        "gamemode survival",
+        "cheloniculture showcase wither"
+      ]
+    },
+    {
+      "id": "blazing",
+      "text": "Blazing: blaze look; sets you alight",
+      "hint": "' spawns one",
+      "run": [
+        "gamemode survival",
+        "cheloniculture showcase blazing"
+      ]
+    },
+    {
+      "id": "creeper",
+      "text": "Creeper: hisses, swells, explodes; backing off defuses it",
+      "hint": "' spawns one",
+      "run": [
+        "gamemode survival",
+        "cheloniculture showcase creeper"
+      ]
+    },
+    {
+      "id": "mining_equip",
+      "text": "Mining: sits centered; a pickaxe click equips it (shows on its back); empty hand opens controls",
+      "hint": "Switch back to creative if you like",
+      "run": [
+        "gamemode creative",
+        "cheloniculture showcase mining",
+        "give @s diamond_pickaxe",
+        "give @s chest"
+      ]
+    },
+    {
+      "id": "mining_move",
+      "text": "Mining screen: move and turn it a block at a time",
+      "auto": {
+        "signal": "cheloniculture:miner_screen"
+      }
+    },
+    {
+      "id": "mining_quarry",
+      "text": "Mining: chest touching it, press Quarry; it digs the box, returns and unloads",
+      "hint": "Face it at solid ground"
+    },
+    {
+      "id": "lava",
+      "text": "Lava: animated shell, flames, baby drops raw lava",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase lava"
+      ]
+    },
+    {
+      "id": "fire",
+      "text": "Fire: animated fire, flame particles",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase fire"
+      ]
+    },
+    {
+      "id": "water",
+      "text": "Water: animated like water; baby drops raw water",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase water"
+      ]
+    },
+    {
+      "id": "buckets",
+      "text": "8 raw lava or raw water + bucket crafts the full bucket",
+      "run": [
+        "give @s cheloniculture:raw_lava 8",
+        "give @s cheloniculture:raw_water 8",
+        "give @s bucket 2"
+      ]
+    },
+    {
+      "id": "fragments",
+      "text": "9 wither bone fragments make a skull; 3 blaze splinters on a diagonal make a rod",
+      "run": [
+        "give @s cheloniculture:wither_bone_fragment 9",
+        "give @s cheloniculture:blaze_splinter 3",
+        "give @s crafting_table"
+      ]
+    },
+    {
+      "id": "wooden",
+      "text": "Wooden: new bark and plank look; drops a random log",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase wooden"
+      ]
+    },
+    {
+      "id": "nether",
+      "text": "Nether: netherrack, lava, brick and blackstone mix",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase nether"
+      ]
+    },
+    {
+      "id": "nether_wood",
+      "text": "Nether Stem: renamed; drops warped or crimson stem",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase nether_wood"
+      ]
+    },
+    {
+      "id": "ice",
+      "text": "Ice: looks like ice; drops ice",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase ice"
+      ]
+    },
+    {
+      "id": "fur",
+      "text": "Hide: leathery",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase fur"
+      ]
+    },
+    {
+      "id": "meat",
+      "text": "Meat: raw meat patchwork",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase meat"
+      ]
+    },
+    {
+      "id": "undead",
+      "text": "Undead: zombie skin; attacks in survival",
+      "hint": "' spawns one",
+      "run": [
+        "gamemode creative",
+        "cheloniculture showcase undead"
+      ]
+    },
+    {
+      "id": "crying",
+      "text": "Crying: ghast look",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase crying"
+      ]
+    },
+    {
+      "id": "ender",
+      "text": "Ender: enderman look",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase ender"
+      ]
+    },
+    {
+      "id": "large",
+      "text": "Large: no icon",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase large"
+      ]
+    },
+    {
+      "id": "small",
+      "text": "Small: no icon",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase small"
+      ]
+    },
+    {
+      "id": "order",
+      "text": "Order: yin-yang",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase order"
+      ]
+    },
+    {
+      "id": "employed",
+      "text": "Employed: suit, 3D collar and tie at the neck",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase employed"
+      ]
+    },
+    {
+      "id": "world",
+      "text": "World: flat earth spilling over the sides, 5x size, no extra drop",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase world"
+      ]
+    },
+    {
+      "id": "rainbow",
+      "text": "Rainbow: look, drops a random dye (not reached last round)",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase rainbow"
+      ]
+    },
+    {
+      "id": "neutral",
+      "text": "Neutral: look (not reached last round)",
+      "hint": "' spawns one",
+      "run": [
+        "cheloniculture showcase neutral"
+      ]
+    }
+  ]
+}

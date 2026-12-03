@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the incubator's empty-slot silhouettes (stdlib only), like vanilla's empty armor-slot outlines.
 
-Each silhouette is the alpha outline of a real vanilla item texture filled with one flat colour, so an empty slot hints
+Each silhouette is the alpha outline of a real vanilla item texture filled with one flat color, so an empty slot hints
 "put this kind of item here" without looking like an item that is already there.
 
     python3 tools/gen_slot_icons.py [--sheet out.png]    # sheet needs ImageMagick

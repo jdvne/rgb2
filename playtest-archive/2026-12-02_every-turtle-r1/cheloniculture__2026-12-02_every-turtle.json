@@ -1,0 +1,498 @@
+{
+  "title": "Every new turtle",
+  "items": [
+    {
+      "id": "mount_saddle",
+      "text": "Mount: saddle shadow on the shell; click with a saddle to put it on (the real saddle appears)",
+      "hint": "' spawns one and gives a saddle",
+      "run": [
+        "cheloniculture showcase mount",
+        "give @s saddle"
+      ]
+    },
+    {
+      "id": "mount_ride",
+      "text": "Mount: empty-hand click rides; steer on land and in water; sneak dismounts",
+      "hint": "Looking up or down dives in water"
+    },
+    {
+      "id": "mount_gui",
+      "text": "Mount: sneak-click, or the inventory key while riding, opens the horse-style saddle screen",
+      "auto": {
+        "signal": "cheloniculture:saddle_screen"
+      }
+    },
+    {
+      "id": "purple",
+      "text": "Purple: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase purple"
+      ]
+    },
+    {
+      "id": "dark_green",
+      "text": "Green: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase dark_green"
+      ]
+    },
+    {
+      "id": "orange",
+      "text": "Orange: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase orange"
+      ]
+    },
+    {
+      "id": "black",
+      "text": "Black: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase black"
+      ]
+    },
+    {
+      "id": "white",
+      "text": "White: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase white"
+      ]
+    },
+    {
+      "id": "rainbow",
+      "text": "Rainbow: look, drops a random dye",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase rainbow"
+      ]
+    },
+    {
+      "id": "wooden",
+      "text": "Wooden: look, drops oak log",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase wooden"
+      ]
+    },
+    {
+      "id": "ore",
+      "text": "Ore: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase ore"
+      ]
+    },
+    {
+      "id": "lapis",
+      "text": "Lapis: look, drops lapis lazuli",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase lapis"
+      ]
+    },
+    {
+      "id": "redstone",
+      "text": "Redstone: look, drops redstone",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase redstone"
+      ]
+    },
+    {
+      "id": "copper",
+      "text": "Copper: look, drops raw copper",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase copper"
+      ]
+    },
+    {
+      "id": "coal",
+      "text": "Coal: look, drops coal",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase coal"
+      ]
+    },
+    {
+      "id": "gold",
+      "text": "Gold: look, drops raw gold",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase gold"
+      ]
+    },
+    {
+      "id": "iron",
+      "text": "Iron: look, drops raw iron",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase iron"
+      ]
+    },
+    {
+      "id": "emerald",
+      "text": "Emerald: look, drops emerald",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase emerald"
+      ]
+    },
+    {
+      "id": "diamond",
+      "text": "Diamond: look, drops diamond",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase diamond"
+      ]
+    },
+    {
+      "id": "lava",
+      "text": "Lava: look, drops magma block",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase lava"
+      ]
+    },
+    {
+      "id": "obsidian",
+      "text": "Obsidian: look, drops raw obsidian",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase obsidian"
+      ]
+    },
+    {
+      "id": "nether",
+      "text": "Nether: look, no drop",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase nether"
+      ]
+    },
+    {
+      "id": "nether_wood",
+      "text": "Nether Wood: look, drops warped stem",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase nether_wood"
+      ]
+    },
+    {
+      "id": "soul_sand",
+      "text": "Soul Sand: look, drops soul sand",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase soul_sand"
+      ]
+    },
+    {
+      "id": "netherrack",
+      "text": "Netherrack: look, drops netherrack",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase netherrack"
+      ]
+    },
+    {
+      "id": "ancient_debris",
+      "text": "Ancient Debris: look, drops ancient debris",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase ancient_debris"
+      ]
+    },
+    {
+      "id": "quartz",
+      "text": "Quartz: look, drops quartz",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase quartz"
+      ]
+    },
+    {
+      "id": "hostile",
+      "text": "Hostile: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase hostile"
+      ]
+    },
+    {
+      "id": "neutral",
+      "text": "Neutral: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase neutral"
+      ]
+    },
+    {
+      "id": "fire",
+      "text": "Fire: look, no drop",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase fire"
+      ]
+    },
+    {
+      "id": "water",
+      "text": "Water: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase water"
+      ]
+    },
+    {
+      "id": "ice",
+      "text": "Ice: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase ice"
+      ]
+    },
+    {
+      "id": "barbarian",
+      "text": "Barbarian: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase barbarian"
+      ]
+    },
+    {
+      "id": "warrior",
+      "text": "Warrior: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase warrior"
+      ]
+    },
+    {
+      "id": "large",
+      "text": "Large: look, no drop, size x2",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase large"
+      ]
+    },
+    {
+      "id": "small",
+      "text": "Small: look, no drop, size x0.5",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase small"
+      ]
+    },
+    {
+      "id": "pegasus",
+      "text": "Pegasus: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase pegasus"
+      ]
+    },
+    {
+      "id": "mining",
+      "text": "Mining: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase mining"
+      ]
+    },
+    {
+      "id": "knight",
+      "text": "Knight: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase knight"
+      ]
+    },
+    {
+      "id": "ranger",
+      "text": "Ranger: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase ranger"
+      ]
+    },
+    {
+      "id": "winged_knight",
+      "text": "Winged Knight: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase winged_knight"
+      ]
+    },
+    {
+      "id": "winged_ranger",
+      "text": "Winged Ranger: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase winged_ranger"
+      ]
+    },
+    {
+      "id": "mob",
+      "text": "Mob: look, no drop",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase mob"
+      ]
+    },
+    {
+      "id": "monster",
+      "text": "Monster: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase monster"
+      ]
+    },
+    {
+      "id": "fur",
+      "text": "Fur: look, drops leather",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase fur"
+      ]
+    },
+    {
+      "id": "meat",
+      "text": "Meat: look, drops beef",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase meat"
+      ]
+    },
+    {
+      "id": "undead",
+      "text": "Undead: look, drops rotten flesh",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase undead"
+      ]
+    },
+    {
+      "id": "guardian",
+      "text": "Guardian: look, drops prismarine shard",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase guardian"
+      ]
+    },
+    {
+      "id": "wither",
+      "text": "Wither: look, drops wither skeleton skull",
+      "hint": "ability not built: press ; and say what it should do. Nether rule not defined",
+      "run": [
+        "cheloniculture showcase wither"
+      ]
+    },
+    {
+      "id": "blazing",
+      "text": "Blazing: look, drops blaze rod",
+      "hint": "ability not built: press ; and say what it should do. Nether rule not defined",
+      "run": [
+        "cheloniculture showcase blazing"
+      ]
+    },
+    {
+      "id": "crying",
+      "text": "Crying: look, drops ghast tear",
+      "hint": "ability not built: press ; and say what it should do. Nether rule not defined",
+      "run": [
+        "cheloniculture showcase crying"
+      ]
+    },
+    {
+      "id": "ender",
+      "text": "Ender: look, drops ender pearl",
+      "hint": "ability not built: press ; and say what it should do. End rule not defined",
+      "run": [
+        "cheloniculture showcase ender"
+      ]
+    },
+    {
+      "id": "creeper",
+      "text": "Creeper: look, drops gunpowder",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase creeper"
+      ]
+    },
+    {
+      "id": "chorus",
+      "text": "Chorus: look, drops chorus fruit",
+      "hint": "End rule not defined",
+      "run": [
+        "cheloniculture showcase chorus"
+      ]
+    },
+    {
+      "id": "end_stone",
+      "text": "End Stone: look, drops end stone",
+      "hint": "End rule not defined",
+      "run": [
+        "cheloniculture showcase end_stone"
+      ]
+    },
+    {
+      "id": "resourceful",
+      "text": "Resourceful: look, no drop",
+      "hint": "Nether rule not defined",
+      "run": [
+        "cheloniculture showcase resourceful"
+      ]
+    },
+    {
+      "id": "missile",
+      "text": "Missile: look, no drop",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase missile"
+      ]
+    },
+    {
+      "id": "employed",
+      "text": "Employed: look, no drop, size x1.35",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase employed"
+      ]
+    },
+    {
+      "id": "ancient",
+      "text": "Ancient: look, no drop, size x1.8",
+      "hint": "End rule not defined",
+      "run": [
+        "cheloniculture showcase ancient"
+      ]
+    },
+    {
+      "id": "chaos",
+      "text": "Chaos: look, no drop, size x1.6",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase chaos"
+      ]
+    },
+    {
+      "id": "order",
+      "text": "Order: look, no drop, size x1.6",
+      "hint": "' shows an adult and a baby",
+      "run": [
+        "cheloniculture showcase order"
+      ]
+    },
+    {
+      "id": "world",
+      "text": "World: look, drops heart of the sea, size x3",
+      "hint": "ability not built: press ; and say what it should do",
+      "run": [
+        "cheloniculture showcase world"
+      ]
+    }
+  ]
+}

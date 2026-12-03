@@ -8,6 +8,21 @@ RUN=runner/run-server
 
 stage() { "${G[@]}" :runner:stagePack; }
 
+# Game settings (keybinds, GUI scale, video) are shared by every git worktree: runner/run/options.txt links to the main
+# checkout's copy. Worlds stay per worktree. A worktree's own earlier file is kept as options.txt.bak.
+share_options() {
+	local main shared here=runner/run/options.txt
+	main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")
+	shared=$main/$here
+	[ -d "$main/runner" ] && [ "$main" != "$(pwd -P)" ] || return 0
+	[ -L "$here" ] && return 0
+	mkdir -p "$(dirname "$here")" "$(dirname "$shared")"
+	if [ -f "$here" ]; then
+		if [ -f "$shared" ]; then mv "$here" "$here.bak"; else mv "$here" "$shared"; fi
+	fi
+	ln -s "$shared" "$here"
+}
+
 prep_server() {
 	mkdir -p "$RUN"
 	echo "eula=true" > "$RUN/eula.txt"
@@ -18,6 +33,7 @@ case "${1:-help}" in
 	client)  # ./dev client [username]   dev client (offline). Run twice with different names to test multiplayer locally.
 		# Auto-joins the "dev" world if runner/run/saves/dev exists (create it once with ./dev make-world).
 		w=(); [ -d runner/run/saves/dev ] && w=(-Pworld=dev)
+		share_options
 		marker=runner/run/config/playtest/submitted; rm -f "$marker"
 		rc=0; "${G[@]}" :runner:runClient ${w[@]+"${w[@]}"} ${2:+-Pusername="$2"} || rc=$?
 		# "Submit results to Claude & quit" (U menu): print the report where whoever launched the client will see it.
@@ -37,14 +53,14 @@ case "${1:-help}" in
 		python3 tools/playtest_report.py --validate || exit 1
 		prep_server; log=$RUN/smoke.log; : > "$log"
 		( while ! grep -q 'Done (' "$log" 2>/dev/null; do
-			grep -qE 'Crash report|FATAL' "$log" && break; sleep 1; done
+			grep -qE 'Crash report|FATAL|BUILD FAILED' "$log" && break; sleep 1; done
 		  echo "cheloniculture selftest"
-		  for _ in $(seq 1 60); do grep -qE 'CHELO_SELFTEST (PASS|FAIL)|Crash report' "$log" && break; sleep 1; done
+		  for _ in $(seq 1 60); do grep -qE 'CHELO_SELFTEST (PASS|FAIL)|Crash report|BUILD FAILED' "$log" && break; sleep 1; done
 		  echo stop ) \
 			| "${G[@]}" :runner:runServer 2>&1 | tee "$log" >/dev/null || true
 		if grep -q 'CHELO_SELFTEST PASS' "$log" && ! grep -qE 'Exception|Crash report|FATAL|\[ERROR\]' "$log"; then
 			echo "SMOKE OK"; grep -E 'CHELO_SELFTEST|loaded|ready' "$log" | head
-		else echo "SMOKE FAILED -- see $log"; grep -E 'CHELO_SELFTEST|Exception|ERROR|FATAL|Caused by' "$log" | head -20; exit 1; fi ;;
+		else echo "SMOKE FAILED -- see $log"; grep -E 'CHELO_SELFTEST|Exception|ERROR|FATAL|Caused by|error:|BUILD FAILED' "$log" | head -20; exit 1; fi ;;
 	results) # summary of what you marked in the in-game playtest checklist (pass/fail/notes)
 		shift; python3 tools/playtest_report.py "$@" ;;
 	playtest-archive) # ./dev playtest-archive [label]   retire the current checklists + results before writing the next session's

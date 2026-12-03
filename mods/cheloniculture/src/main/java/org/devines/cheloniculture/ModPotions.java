@@ -19,7 +19,7 @@ import net.minecraft.util.Identifier;
 /**
  * The incubator's modifier items are real potions, brewed in a brewing stand:
  * Awkward Potion + Fermented Spider Eye = Gene Catalyst, Awkward Potion + Amethyst Shard = Genetic Stabilizer.
- * (Their only "effects" are harmless markers that give the bottles their colour.)
+ * (Their only "effects" are harmless markers that give the bottles their color.)
  */
 public final class ModPotions {
 	private static final class Marker extends StatusEffect {

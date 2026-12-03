@@ -14,6 +14,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import org.devines.cheloniculture.Saddles;
 import org.devines.cheloniculture.ModComponents;
 import org.devines.cheloniculture.automation.StoredTurtle;
 import org.jetbrains.annotations.Nullable;
@@ -37,6 +38,7 @@ public class TurtleCarrierItem extends Item {
 		if (!(entity instanceof TurtleEntity t) || turtle(stack) != null || !t.isAlive() || t.isLeashed() || t.hasPassengers()) return ActionResult.PASS;
 		if (user.getWorld().isClient) return ActionResult.SUCCESS;
 		// in creative mode `stack` is a throwaway copy: writing to it would delete the turtle
+		Saddles.drop((ServerWorld) user.getWorld(), t); // a packed turtle carries no saddle
 		set(user.getStackInHand(hand), StoredTurtle.from(t));
 		t.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 1f, 1f);
 		t.discard();

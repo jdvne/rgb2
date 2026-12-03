@@ -6,8 +6,14 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.state.TurtleEntityRenderState;
 import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.item.ItemStack;
+import org.devines.cheloniculture.behavior.Loyalty;
 import org.devines.cheloniculture.Cheloniculture;
+import org.devines.cheloniculture.ModAttachments;
+import org.devines.cheloniculture.Saddles;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.client.SmoothTurn;
+import org.devines.cheloniculture.client.TurtleGearFeature;
 import org.devines.cheloniculture.client.TurtleTagFeature;
 import org.devines.cheloniculture.client.TypeHolder;
 import org.devines.cheloniculture.genetics.Genome;
@@ -29,7 +35,21 @@ public class TurtleEntityRendererMixin {
 	@Inject(method = "updateRenderState(Lnet/minecraft/entity/passive/TurtleEntity;Lnet/minecraft/client/render/entity/state/TurtleEntityRenderState;F)V", at = @At("TAIL"))
 	private void chelo$readType(TurtleEntity turtle, TurtleEntityRenderState state, float tickDelta, CallbackInfo ci) {
 		Genome g = TurtleHooks.genomeOf(turtle);
-		((TypeHolder) state).chelo$setType(g == null || g.turtleType() == TurtleTypes.GREEN ? "" : g.type());
+		String type = g == null || g.turtleType() == TurtleTypes.GREEN ? "" : g.type();
+		((TypeHolder) state).chelo$setType(type);
+		ItemStack tool = turtle.getAttached(ModAttachments.TOOL);
+		boolean tamed = Loyalty.owner(turtle) != null;
+		((TypeHolder) state).chelo$setLook(new TypeHolder.Look(Saddles.isSaddled(turtle),
+			turtle.hasNoGravity() && !type.equals("mining") || !turtle.isOnGround() && !turtle.isTouchingWater(), tamed,
+			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DRAWING)), Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DIGGING)),
+			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.CHESTED)), tool == null ? ItemStack.EMPTY : tool));
+		Float heading = turtle.getAttached(ModAttachments.HEADING);
+		if (heading != null && type.equals("mining") && !turtle.isBaby()) {
+			// the client's own body smoothing would leave it turned toward wherever it last moved
+			state.bodyYaw = SmoothTurn.yaw(turtle, heading, tickDelta);
+			state.yawDegrees = 0;
+			state.pitch = 0;
+		}
 		String side = TurtleHooks.tagSide(turtle);
 		((TypeHolder) state).chelo$setTagSide(side == null ? 0 : side.equals("left") ? 1 : 2);
 	}
@@ -39,11 +59,15 @@ public class TurtleEntityRendererMixin {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private void chelo$addTagLayer(EntityRendererFactory.Context context, CallbackInfo ci) {
 		((LivingEntityRendererAccessor) this).chelo$addFeature(new TurtleTagFeature((FeatureRendererContext) this));
+		((LivingEntityRendererAccessor) this).chelo$addFeature(new TurtleGearFeature((FeatureRendererContext) this));
 	}
 
 	@Inject(method = "getTexture(Lnet/minecraft/client/render/entity/state/TurtleEntityRenderState;)Lnet/minecraft/util/Identifier;", at = @At("HEAD"), cancellable = true)
 	private void chelo$texture(TurtleEntityRenderState state, CallbackInfoReturnable<Identifier> cir) {
 		String type = ((TypeHolder) state).chelo$getType();
+		if (type.equals("lava") || type.equals("fire") || type.equals("water")) {
+			type += "_f" + (int) (state.age / 3f) % 8; // entity textures can't animate on their own
+		}
 		if (!type.isEmpty()) {
 			cir.setReturnValue(TEXTURES.computeIfAbsent(type, t -> Identifier.of(Cheloniculture.MOD_ID, "textures/entity/turtle/" + t + ".png")));
 		}

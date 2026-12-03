@@ -1,33 +1,38 @@
 {
-	"criteria": {
-		"tick": {
-			"trigger": "minecraft:tick"
-		}
-	},
-	"requirements": [
-		[
-			"tick"
-		]
-	],
-	"rewards": {
-		"recipes": [
-			"cheloniculture:genome_scanner",
-			"cheloniculture:incubator",
-			"cheloniculture:obsidian_from_blasting_raw_obsidian",
-			"cheloniculture:obsidian_from_smelting_raw_obsidian",
-			"cheloniculture:ruby_from_blasting_raw_ruby",
-			"cheloniculture:ruby_from_smelting_raw_ruby",
-			"cheloniculture:tagging_pliers",
-			"cheloniculture:small_tube",
-			"cheloniculture:large_tube",
-			"cheloniculture:tank_controller",
-			"cheloniculture:nursery_dry_floor",
-			"cheloniculture:nursery_wet_floor",
-			"cheloniculture:nursery_frame",
-			"cheloniculture:tide_gate",
-			"cheloniculture:turtle_carrier",
-			"cheloniculture:tank_frame",
-			"cheloniculture:tank_glass"
-		]
-	}
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cheloniculture:genome_scanner",
+      "cheloniculture:incubator",
+      "cheloniculture:obsidian_from_blasting_raw_obsidian",
+      "cheloniculture:obsidian_from_smelting_raw_obsidian",
+      "cheloniculture:ruby_from_blasting_raw_ruby",
+      "cheloniculture:ruby_from_smelting_raw_ruby",
+      "cheloniculture:tagging_pliers",
+      "cheloniculture:small_tube",
+      "cheloniculture:large_tube",
+      "cheloniculture:tank_controller",
+      "cheloniculture:nursery_dry_floor",
+      "cheloniculture:nursery_wet_floor",
+      "cheloniculture:nursery_frame",
+      "cheloniculture:tide_gate",
+      "cheloniculture:turtle_carrier",
+      "cheloniculture:tank_frame",
+      "cheloniculture:tank_glass",
+      "cheloniculture:lava_bucket",
+      "cheloniculture:water_bucket",
+      "cheloniculture:wither_skeleton_skull",
+      "cheloniculture:blaze_rod",
+      "cheloniculture:ender_pearl"
+    ]
+  }
 }
