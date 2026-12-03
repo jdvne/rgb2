@@ -1,0 +1,62 @@
+{
+  "updated": "2026-12-03T04:10:34.477310Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "cheloniculture:2026-12-02_routing": {
+      "title": "Nursery exits and shortest route",
+      "items": {
+        "pop": {
+          "text": "Nursery with no tube: a grown turtle pops out on top at once",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:33:13.706603Z"
+        },
+        "openend": {
+          "text": "Nursery with a tube to nowhere: grown turtles ride it and come out the end",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:33:15.555618Z"
+        },
+        "shortest": {
+          "text": "With two tubes or a branch, turtles take the shortest way (open end, tank or gate)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T00:33:17.303684Z"
+        }
+      }
+    },
+    "cheloniculture:2026-12-02_round9": {
+      "title": "Pickaxe speed and chest slot",
+      "items": {
+        "pick_speed": {
+          "text": "Mining: wooden pickaxe is clearly slower than diamond (or netherite)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T04:10:30.218560Z"
+        },
+        "chest_outline": {
+          "text": "Mining screen: the empty chest slot shows a chest outline",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T04:10:30.473556Z"
+        },
+        "quarry_here": {
+          "text": "Quarry starts in the turtle\u0027s own column; a chest behind it sits right at the edge",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T04:10:30.773641Z"
+        }
+      }
+    }
+  }
+}

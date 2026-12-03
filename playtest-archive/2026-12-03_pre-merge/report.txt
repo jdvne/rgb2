@@ -1,0 +1,7 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T04:10:34.477310Z on Minecraft 1.21.4
+
+
+TOTAL: 0 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

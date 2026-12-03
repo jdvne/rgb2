@@ -1,0 +1,224 @@
+{
+  "title": "Genes, laying, climate, chests, fights",
+  "items": [
+    {
+      "id": "scanner_genes",
+      "text": "Genes: Scanner: 7 gene values and 5 gene slots with effects all fit on screen",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture genes fast healthy armored regenerative thorny",
+        "give @s cheloniculture:genome_scanner"
+      ],
+      "auto": {
+        "signal": "cheloniculture:scanner_opened"
+      }
+    },
+    {
+      "id": "live_stats",
+      "text": "Genes: That turtle is clearly quick, and hitting it pricks you",
+      "run": [
+        "gamemode survival"
+      ],
+      "hint": "Use a bare hand"
+    },
+    {
+      "id": "hostile",
+      "text": "Genes: A Hostile turtle chases and bites you and other turtles",
+      "run": [
+        "difficulty easy",
+        "gamemode survival",
+        "cheloniculture spawn green",
+        "cheloniculture genes hostile"
+      ]
+    },
+    {
+      "id": "infertile",
+      "text": "Genes: An Infertile turtle refuses seagrass",
+      "run": [
+        "cheloniculture spawn green",
+        "cheloniculture genes infertile",
+        "give @s seagrass 4"
+      ]
+    },
+    {
+      "id": "rei_genes",
+      "text": "Genes: REI: Genome Scanner info page lists all genes; Obsidian genome page shows limits without overflow",
+      "hint": "R on the scanner; R then genome tab on Obsidian Turtle"
+    },
+    {
+      "id": "ours_lays_here",
+      "text": "Laying: A dirt turtle whose home is far away digs and lays on the sand next to it",
+      "run": [
+        "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand",
+        "cheloniculture pair dirt dirt",
+        "execute as @e[type=turtle,distance=..6] run data merge entity @s {HomePosX:100000}"
+      ],
+      "hint": "Stand on open flat ground. Allow up to a minute"
+    },
+    {
+      "id": "ours_hatches",
+      "text": "Laying: Those eggs hatch into dirt-line babies, not plain green ones",
+      "run": [
+        "gamerule randomTickSpeed 300",
+        "give @s cheloniculture:genome_scanner"
+      ],
+      "hint": "Scan a baby, then set randomTickSpeed back to 3"
+    },
+    {
+      "id": "wild_stays_vanilla",
+      "text": "Laying: A plain green turtle with a far home does not lay here; it heads off toward home",
+      "run": [
+        "kill @e[type=turtle,distance=..20]",
+        "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand",
+        "cheloniculture pair green green",
+        "execute as @e[type=turtle,distance=..6] run data merge entity @s {HomePosX:100000}"
+      ]
+    },
+    {
+      "id": "incubator_nearby",
+      "text": "Laying: A far-from-home turtle laying next to an incubator puts the clutch in it",
+      "run": [
+        "kill @e[type=turtle,distance=..20]",
+        "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 sand",
+        "setblock ~2 ~ ~ cheloniculture:incubator",
+        "cheloniculture pair dirt dirt",
+        "execute as @e[type=turtle,distance=..6] run data merge entity @s {HomePosX:100000}"
+      ]
+    },
+    {
+      "id": "kits",
+      "text": "Climate: Kits and Biome Sample show recipes and have clear icons",
+      "run": [
+        "give @s cheloniculture:incubator_climate_kit",
+        "give @s cheloniculture:nursery_climate_kit",
+        "give @s cheloniculture:biome_sample 4",
+        "give @s cheloniculture:incubator",
+        "give @s cheloniculture:pearl 8",
+        "give @s red_dye",
+        "give @s light_blue_dye"
+      ]
+    },
+    {
+      "id": "record",
+      "text": "Climate: Use an empty sample in two different biomes: tooltip names each",
+      "hint": "Point at the sky; sneak-use wipes one",
+      "auto": {
+        "inventory_has": "cheloniculture:biome_sample"
+      }
+    },
+    {
+      "id": "inc_upgrade",
+      "text": "Climate: Right-click a stocked incubator with its kit: turns gold, eggs and slots stay",
+      "run": [
+        "cheloniculture lay red 3"
+      ],
+      "hint": "Place the incubator first, then run"
+    },
+    {
+      "id": "inc_gui",
+      "text": "Climate: Climate incubator screen: sample + dye slots fit, names readable, nothing cut off",
+      "hint": "Also check at your usual GUI scale",
+      "auto": {
+        "signal": "cheloniculture:climate_incubator_screen"
+      }
+    },
+    {
+      "id": "inc_look",
+      "text": "Climate: Sample changes the floor under the eggs; dye colors lamp, glass and motes",
+      "hint": "Right-click with a sample or dye to swap; try a snowy and a sandy sample"
+    },
+    {
+      "id": "nur_upgrade",
+      "text": "Climate: Kit on a stocked formed nursery: whole cube turns gold, babies stay",
+      "run": [
+        "cheloniculture demo",
+        "give @s cheloniculture:nursery_climate_kit"
+      ]
+    },
+    {
+      "id": "nur_gui",
+      "text": "Climate: Climate nursery screen: both new slots sit cleanly above your inventory",
+      "auto": {
+        "signal": "cheloniculture:climate_nursery_screen"
+      }
+    },
+    {
+      "id": "nur_look",
+      "text": "Climate: Nursery sand, water color, lamp, glass and particles follow sample and dye",
+      "hint": "Babies should still be visible through the glass"
+    },
+    {
+      "id": "glass",
+      "text": "Climate: Basic incubator and nursery look as before (glass is now drawn translucent)"
+    },
+    {
+      "id": "break",
+      "text": "Climate: Breaking a climate machine gives back kit, sample and dye"
+    },
+    {
+      "id": "chest_on",
+      "text": "Chests: Tame a barbarian with kelp, then right-click it with a chest: the chest shows on its back",
+      "auto": {
+        "signal": "cheloniculture:turtle_pack_seen"
+      },
+      "run": [
+        "cheloniculture showcase barbarian",
+        "give @s kelp 32",
+        "give @s chest 2",
+        "give @s shears"
+      ],
+      "hint": "Check it does not clash badly with the weapon"
+    },
+    {
+      "id": "chest_open",
+      "text": "Chests: Sneak + empty hand opens 27 slots; items are still there after leaving and rejoining the world"
+    },
+    {
+      "id": "chest_off",
+      "text": "Chests: Sneak + shears drops the chest and its items; so does scooping it into a carrier",
+      "run": [
+        "give @s cheloniculture:turtle_carrier"
+      ]
+    },
+    {
+      "id": "mount_chest",
+      "text": "Chests: Chested mount: sneak-click opens the chest, you can still ride it, E while riding opens the saddle",
+      "run": [
+        "cheloniculture showcase mount",
+        "give @s saddle",
+        "give @s chest"
+      ],
+      "hint": "Ride it bare until it stops throwing you, then saddle and chest it"
+    },
+    {
+      "id": "goad",
+      "text": "Fights: Goading Rod on two turtles: they close in and fight until one dies, then the winner calms down",
+      "run": [
+        "give @s cheloniculture:goading_rod",
+        "cheloniculture spawn warrior",
+        "cheloniculture spawn dirt"
+      ],
+      "hint": "Try it on land and note if it takes too long"
+    },
+    {
+      "id": "goad_stop",
+      "text": "Fights: Sneak + rod stops a fight; a tagged turtle is refused with a message",
+      "run": [
+        "cheloniculture spawn dirt",
+        "cheloniculture spawn dirt",
+        "give @s name_tag 2",
+        "give @s cheloniculture:tagging_pliers"
+      ]
+    },
+    {
+      "id": "goad_passive",
+      "text": "Fights + genes: the Goading Rod refuses a Passive turtle with a message",
+      "run": [
+        "cheloniculture spawn dirt",
+        "cheloniculture genes passive",
+        "cheloniculture spawn dirt",
+        "give @s cheloniculture:goading_rod"
+      ]
+    }
+  ]
+}
