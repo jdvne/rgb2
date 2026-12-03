@@ -522,7 +522,7 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleHooks.sideFor(180, 1, 0).equals("right"), "yaw 180: viewer to the east is on the turtle's right");
 
 		// 8. recipes all parsed and registered
-		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_frame", "tank_frame", "tank_glass", "tide_gate",
+		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate",
 			"ruby_from_smelting_raw_ruby", "ruby_from_blasting_raw_ruby", "obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
 			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, rid));
 			check.accept(c.getSource().getServer().getRecipeManager().get(key).isPresent(), "recipe " + rid + " loaded");
@@ -870,7 +870,7 @@ public final class ChelonicultureCommand {
 		List<BlockPos> cube = NurseryBlock.cube(origin);
 		for (int n = 7; n >= 0; n--) { // the master (corner 0) goes in last
 			int i = n;
-			var block = (i & 2) != 0 ? ModAutomation.NURSERY_FRAME : i == 0 || i == 1 ? ModAutomation.NURSERY_DRY : ModAutomation.NURSERY_WET;
+			var block = i == 2 ? ModAutomation.NURSERY_CONTROLLER : (i & 2) != 0 ? ModAutomation.NURSERY_FRAME : i == 0 || i == 1 ? ModAutomation.NURSERY_DRY : ModAutomation.NURSERY_WET;
 			world.setBlockState(cube.get(i), block.getDefaultState());
 		}
 	}
@@ -942,6 +942,8 @@ public final class ChelonicultureCommand {
 			t.validate();
 			check.accept(world.getBlockState(pane).get(TankParts.FORMED) && world.getBlockState(edge).get(TankParts.SHAPE) == 0
 				&& world.getBlockState(o.add(-1, -1, -1)).get(TankParts.SHAPE) == 3, "formed tank switches its blocks over");
+			check.accept(world.getBlockState(c).get(net.minecraft.state.property.Properties.HORIZONTAL_FACING) == net.minecraft.util.math.Direction.WEST
+				&& !TankParts.isSolidPart(world.getBlockState(c)), "the controller is a pane whose panel faces out of the tank");
 			check.accept(TankParts.controllerFor(world, pane) == t && TankParts.controllerFor(world, o.add(10, 2, 4)) == t, "any part of the tank finds its controller");
 			world.setBlockState(pane, Blocks.AIR.getDefaultState());
 			t.validate();
@@ -966,8 +968,13 @@ public final class ChelonicultureCommand {
 		world.setBlockState(o.add(-2, 0, 2), ModAutomation.SMALL_TUBE.getDefaultState());
 		world.setBlockState(incPos, ModBlocks.INCUBATOR.getDefaultState());
 		world.setBlockState(o.add(-4, 0, 2), ModAutomation.SMALL_TUBE.getDefaultState());
+		// without its controller (four plain frames on top) the cube stays loose
+		List<BlockPos> nurCube = NurseryBlock.cube(nurPos);
+		for (int i = 7; i >= 0; i--) world.setBlockState(nurCube.get(i), ((i & 2) != 0 ? ModAutomation.NURSERY_FRAME : i < 2 ? ModAutomation.NURSERY_DRY : ModAutomation.NURSERY_WET).getDefaultState());
+		check.accept(!world.getBlockState(nurPos).get(NurseryBlock.FORMED), "a nursery without a controller does not form");
+		clearBox(world, nurPos, nurPos.add(1, 1, 1));
 		buildNursery(world, nurPos);
-		check.accept(NurseryBlock.cube(nurPos).stream().allMatch(p -> world.getBlockState(p).get(NurseryBlock.FORMED)), "floors and frames form a nursery");
+		check.accept(NurseryBlock.cube(nurPos).stream().allMatch(p -> world.getBlockState(p).get(NurseryBlock.FORMED)), "floors, frames and a controller form a nursery");
 		check.accept(world.getBlockEntity(nurPos) instanceof NurseryBlockEntity last && last.isMaster(), "the last-placed block knows it is formed");
 		for (int z = -2; z <= 1; z++) world.setBlockState(o.add(-5, 0, z), ModAutomation.LARGE_TUBE.getDefaultState());
 		for (int x = -4; x <= 1; x++) world.setBlockState(o.add(x, 0, -2), ModAutomation.LARGE_TUBE.getDefaultState());

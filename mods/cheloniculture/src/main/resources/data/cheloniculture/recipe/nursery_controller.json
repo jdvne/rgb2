@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"CGC",
+		"GSG",
+		"CGC"
+	],
+	"key": {
+		"G": "minecraft:glass",
+		"C": "minecraft:copper_ingot",
+		"S": "minecraft:turtle_scute"
+	},
+	"result": {
+		"id": "cheloniculture:nursery_controller",
+		"count": 1
+	}
+}

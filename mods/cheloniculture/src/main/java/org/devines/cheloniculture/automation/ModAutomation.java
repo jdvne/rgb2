@@ -19,24 +19,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/** Registration of the automation chain: tubes, tank controller and port, nursery, tide gate. */
+/** Registration of the automation chain: tubes, tank parts and controller, nursery parts and controller, tide gate. */
 public final class ModAutomation {
 	/** Items of the blocks below, in creative tab order. */
 	public static final List<Item> ITEMS = new ArrayList<>();
 
 	public static final Block SMALL_TUBE = register("small_tube", s -> new TubeBlock(true, s), glass());
 	public static final Block LARGE_TUBE = register("large_tube", s -> new TubeBlock(false, s), glass());
-	public static final Block TANK = register("tank_controller", s -> new TankParts.Machine(s, TankBlockEntity::new, () -> ModAutomation.TANK_BE), metal().nonOpaque());
+	/** A pane of tank glass with an access panel in it. */
+	public static final Block TANK = register("tank_controller", s -> new TankParts.Machine(s, TankBlockEntity::new, () -> ModAutomation.TANK_BE), clear());
 	public static final Block TANK_FRAME = register("tank_frame", TankParts.Frame::new, metal().nonOpaque());
-	public static final Block TANK_GLASS = register("tank_glass", TankParts.Glass::new, glass().solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false));
+	public static final Block TANK_GLASS = register("tank_glass", TankParts.Glass::new, clear());
 	public static final Block NURSERY_DRY = nursery("nursery_dry_floor");
 	public static final Block NURSERY_WET = nursery("nursery_wet_floor");
 	public static final Block NURSERY_FRAME = nursery("nursery_frame");
+	/** Takes the place of one of the four frames: a nursery needs exactly one. */
+	public static final Block NURSERY_CONTROLLER = nursery("nursery_controller");
 	public static final Block TIDE_GATE = register("tide_gate", s -> new MachineBlock(s, TideGateBlockEntity::new, () -> ModAutomation.TIDE_GATE_BE), metal());
 
 	public static final BlockEntityType<TubeBlockEntity> TUBE_BE = blockEntity("tube", TubeBlockEntity::new, SMALL_TUBE, LARGE_TUBE);
 	public static final BlockEntityType<TankBlockEntity> TANK_BE = blockEntity("tank_controller", TankBlockEntity::new, TANK);
-	public static final BlockEntityType<NurseryBlockEntity> NURSERY_BE = blockEntity("nursery", NurseryBlockEntity::new, NURSERY_DRY, NURSERY_WET, NURSERY_FRAME);
+	public static final BlockEntityType<NurseryBlockEntity> NURSERY_BE = blockEntity("nursery", NurseryBlockEntity::new, NURSERY_DRY, NURSERY_WET, NURSERY_FRAME, NURSERY_CONTROLLER);
 	public static final BlockEntityType<TideGateBlockEntity> TIDE_GATE_BE = blockEntity("tide_gate", TideGateBlockEntity::new, TIDE_GATE);
 
 	private static Block nursery(String name) {
@@ -46,6 +49,11 @@ public final class ModAutomation {
 
 	private static AbstractBlock.Settings glass() {
 		return AbstractBlock.Settings.create().strength(0.6f).sounds(BlockSoundGroup.GLASS).nonOpaque();
+	}
+
+	/** See-through like glass: no suffocation, no blocked view. */
+	private static AbstractBlock.Settings clear() {
+		return glass().solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false);
 	}
 
 	private static AbstractBlock.Settings metal() {

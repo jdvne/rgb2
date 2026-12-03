@@ -24,8 +24,8 @@ public class ChelonicultureClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.MINER, MinerScreen::new);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.SMALL_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.LARGE_TUBE, RenderLayer.getTranslucent());
-		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.TANK_GLASS, RenderLayer.getTranslucent());
-		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_FRAME);
+		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.TANK_GLASS, ModAutomation.TANK);
+		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_FRAME, ModAutomation.NURSERY_CONTROLLER);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.NURSERY_WET, RenderLayer.getTranslucent());
 		// tint 0 is nursery water, tint 1 the climate tier's lamp and glass
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> {
@@ -34,7 +34,7 @@ public class ChelonicultureClient implements ClientModInitializer {
 			return world == null || pos == null ? 0x3F76E4 : BiomeColors.getWaterColor(world, pos);
 		}, ModAutomation.NURSERY_WET);
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> tint == 1 ? Climate.color(state.get(Climate.LIGHT)) : -1,
-			ModBlocks.INCUBATOR, ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_FRAME);
+			ModBlocks.INCUBATOR, ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_FRAME, ModAutomation.NURSERY_CONTROLLER);
 		HandledScreens.register(ModScreens.TANK, TankScreen::new);
 		HandledScreens.register(ModScreens.NURSERY, NurseryScreen::new);
 		HandledScreens.register(ModScreens.TIDE_GATE, TideGateScreen::new);
