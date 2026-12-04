@@ -35,6 +35,8 @@ public enum ClimateFamily implements StringIdentifiable {
 		this.particle = particle;
 	}
 
+	public String langKey() { return "climate_family.cheloniculture." + asString(); }
+
 	@Override public String asString() { return name().toLowerCase(Locale.ROOT); }
 
 	/** Tags first, then the name and temperature, so modded biomes land somewhere sensible. */

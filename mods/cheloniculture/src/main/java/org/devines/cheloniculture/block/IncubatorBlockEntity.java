@@ -6,6 +6,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.climate.Climate;
+import org.devines.cheloniculture.climate.Conditions;
+import org.devines.cheloniculture.climate.Habitat;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LockableContainerBlockEntity;
@@ -165,6 +167,18 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	/** The sampled biome, or null (basic machine or no sample). */
 	public @Nullable Identifier biome() { return isClimate() ? Climate.biomeOf(items.get(SLOT_BIOME)) : null; }
 
+	/**
+	 * What the eggs sit in: the sampled biome (or the real one), and lava with a Nether sample or lava right next to the
+	 * incubator, otherwise water. Parents that need lava or water need it here (see {@link Climate#allowsHatch}).
+	 */
+	public Conditions conditions() {
+		if (world == null) return Conditions.of(null, null, Habitat.only(Habitat.Medium.WATER));
+		Conditions c = Conditions.machine(world, pos, biome(), isClimate() ? items.get(SLOT_LAMP) : ItemStack.EMPTY, Habitat.Medium.WATER);
+		boolean lava = Climate.fluidOf(c.family()) == Habitat.Medium.LAVA;
+		for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.values()) lava |= world.getFluidState(pos.offset(d)).isIn(net.minecraft.registry.tag.FluidTags.LAVA);
+		return lava ? new Conditions(c.biome(), c.family(), c.nether(), c.light(), Habitat.only(Habitat.Medium.LAVA)) : c;
+	}
+
 	/** Brings the block's lamp color and substrate in line with the two climate slots. */
 	public void syncLook() {
 		if (world == null || world.isClient || !isClimate()) return;
@@ -202,8 +216,9 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 			hot.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 1, 0.2, 0.02, 0.2, 0.005);
 		}
 		List<IncubatorClutch> next = new ArrayList<>();
+		Conditions here = be.conditions();
 		for (IncubatorClutch c : be.clutches) {
-			boolean allowed = Climate.allows(c.mother(), be.biome()) && Climate.allows(c.father(), be.biome());
+			boolean allowed = Climate.allowsHatch(c.mother(), c.father(), here);
 			IncubatorClutch ticked = c.withProgress(c.progress() + (allowed ? speed : 0));
 			if (ticked.progress() >= ticked.hatchTicks()) be.hatch(sw, pos, ticked); else next.add(ticked);
 		}
@@ -254,7 +269,20 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		int ticksLeft = soonest / (isHeated() ? 2 : 1);
 		String time = String.format("%d:%02d", ticksLeft / 1200, (ticksLeft / 20) % 60);
 		return Text.translatable("message.cheloniculture.incubator_status", clutches.size(), eggCount(), time)
-			.append(isHeated() ? Text.translatable("message.cheloniculture.incubator_heated") : Text.empty());
+			.append(isHeated() ? Text.translatable("message.cheloniculture.incubator_heated") : Text.empty())
+			.append(pausedText());
+	}
+
+	/** Why a clutch isn't hatching: a parent needs lava (or water) that this incubator doesn't have. */
+	private Text pausedText() {
+		Conditions here = conditions();
+		for (IncubatorClutch c : clutches) {
+			for (Genome parent : List.of(c.mother(), c.father())) if (!here.canHatch(parent.turtleType())) {
+				return Text.translatable("message.cheloniculture.incubator_needs_fluid", Text.translatable(parent.turtleType().langKey()),
+					Text.translatable(Habitat.fluid(parent.turtleType()).medium().langKey()));
+			}
+		}
+		return Text.empty();
 	}
 
 	// ---- inventory / screen ------------------------------------------------------------------------------------------

@@ -7,6 +7,11 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import org.devines.cheloniculture.climate.ClimateFamily;
+import org.devines.cheloniculture.climate.Conditions;
+import org.devines.cheloniculture.climate.Habitat;
+import org.devines.cheloniculture.climate.Production;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Genome;
@@ -17,7 +22,7 @@ import java.util.List;
 
 /** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. */
 public class GenomeScreen extends Screen {
-	private static final int W = 230, H = 252;
+	private static final int W = 230, H = 300;
 	private final TurtleEntity turtle;
 
 	public GenomeScreen(TurtleEntity turtle) {
@@ -96,11 +101,39 @@ public class GenomeScreen extends Screen {
 			ry += 13;
 		}
 
+		// where it likes to live, and how it fares right here
 		ry += 4;
+		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.habitat"), cx, ry, 0xFFFFFFFF, true);
+		ry += 13;
+		Habitat.Fluid fluid = Habitat.fluid(type);
+		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.lives_in", Text.translatable(fluid.medium().langKey()),
+			Text.translatable(fluid.needs() ? "screen.cheloniculture.needs" : "screen.cheloniculture.prefers")), cx, ry, 0xFFD0D8D2, false);
+		ry += 11;
+		Habitat.Prefs prefs = Habitat.climate(type);
+		Text climates = Text.translatable("screen.cheloniculture.ideal", families(prefs.ideal())).formatted(Formatting.GREEN)
+			.append(Text.literal(" · ").formatted(Formatting.GRAY))
+			.append(Text.translatable("screen.cheloniculture.disliked", families(prefs.disliked())).formatted(Formatting.RED));
+		drawTrimmed(ctx, climates, cx, ry);
+		ry += 11;
+		Conditions here = Conditions.at(turtle.getWorld(), turtle.getBlockPos());
+		double climate = Habitat.climateFactor(type, here.family()), factor = here.factor(type);
+		Text verdict = Text.translatable(climate > 1 ? "screen.cheloniculture.here_ideal" : climate < 1 ? "screen.cheloniculture.here_disliked" : "screen.cheloniculture.here_neutral",
+			Text.translatable(here.family().langKey()), String.format("%.2f", factor).replaceAll("0+$", "").replaceAll("\\.$", ""));
+		drawTrimmed(ctx, verdict.copy().formatted(climate > 1 ? Formatting.GREEN : climate < 1 ? Formatting.RED : Formatting.GRAY), cx, ry);
+		ry += 13;
+
+		ry += 2;
 		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.produces"), cx, ry, 0xFFFFFFFF, true);
 		ry += 13;
 		ItemStack scute = new ItemStack(Items.TURTLE_SCUTE, 1);
 		Item dropItem = TurtleHooks.dropItem(type);
+		Conditions at = Conditions.at(turtle.getWorld(), turtle.getBlockPos());
+		// what it would drop right here: the log for this biome, the color of the light overhead
+		boolean byColor = Production.multicolor(type) && at.light() == null;
+		if (!byColor) {
+			Item local = Production.pick(type, at, net.minecraft.util.math.random.Random.create(0));
+			if (local != null) dropItem = local;
+		}
 		if (g.dropMultiplier() == 0) {
 			ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.nothing"), cx, ry + 5, 0xFF8A948E, false);
 			return;
@@ -108,10 +141,23 @@ public class GenomeScreen extends Screen {
 		scute.setCount(g.dropMultiplier());
 		drawProduct(ctx, scute, cx, ry);
 		if (dropItem != null) {
-			if (type.drops().size() > 1) ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.random_dye").append(" x" + TurtleHooks.dropCount(g)), cx + 112, ry + 5, 0xFFD0D8D2, false);
+			if (byColor) ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.random_color").append(" x" + TurtleHooks.dropCount(g)), cx + 112, ry + 5, 0xFFD0D8D2, false);
 			else drawProduct(ctx, new ItemStack(dropItem, TurtleHooks.dropCount(g)), cx + 112, ry);
 		}
 		else ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.no_extra"), cx + 112, ry + 5, 0xFF8A948E, false);
+	}
+
+	private static Text families(java.util.Set<ClimateFamily> set) {
+		net.minecraft.text.MutableText out = Text.empty();
+		for (ClimateFamily f : ClimateFamily.values()) if (set.contains(f)) {
+			if (!out.getSiblings().isEmpty()) out.append(", ");
+			out.append(Text.translatable(f.langKey()));
+		}
+		return out;
+	}
+
+	private void drawTrimmed(DrawContext ctx, Text text, int px, int py) {
+		ctx.drawText(textRenderer, textRenderer.wrapLines(text, W - 20).get(0), px, py, 0xFFD0D8D2, false);
 	}
 
 	/** An item icon with its count and name, for the "Produces" row. */

@@ -112,6 +112,7 @@ public final class TurtleHooks {
 	public static void geneTick(TurtleEntity t) {
 		Genome g = genomeOf(t);
 		if (g != null && t.age % 100 == 0 && g.has(Trait.REGENERATIVE)) regeneration(t, g);
+		if (g != null) climateGrowth(t, g);
 	}
 
 	/** The Thorny gene: whoever strikes it gets pricked. */
@@ -160,6 +161,23 @@ public final class TurtleHooks {
 	}
 
 	// ---- breeding / laying -------------------------------------------------------------------------------------
+
+	/** A turtle that needs water or lava only mates with it within reach (see {@link org.devines.cheloniculture.climate.Habitat}). */
+	public static boolean fluidLetsBreed(TurtleEntity t) {
+		Genome g = genomeOf(t);
+		if (g == null || !org.devines.cheloniculture.climate.Habitat.fluid(g.turtleType()).needs()) return true;
+		return org.devines.cheloniculture.climate.Conditions.fluidsNear(t.getWorld(), t.getBlockPos(), org.devines.cheloniculture.climate.Conditions.FLUID_REACH)
+			.contains(org.devines.cheloniculture.climate.Habitat.fluid(g.turtleType()).medium());
+	}
+
+	/** A nest site for this mother: one that needs lava or water lays only with it within reach of the nest. */
+	public static boolean fluidLetsLay(TurtleEntity mother, net.minecraft.world.WorldView world, BlockPos nest) {
+		Genome g = genomeOf(mother);
+		if (g == null || !(world instanceof net.minecraft.world.World w)) return true;
+		var f = org.devines.cheloniculture.climate.Habitat.fluid(g.turtleType());
+		if (!f.needs() || f.medium() == org.devines.cheloniculture.climate.Habitat.Medium.DRY) return true;
+		return org.devines.cheloniculture.climate.Conditions.fluidsNear(w, nest, org.devines.cheloniculture.climate.Conditions.FLUID_REACH).contains(f.medium());
+	}
 
 	public static void recordParents(TurtleEntity mother, TurtleEntity father) {
 		mother.setAttached(ModAttachments.PENDING_PARENTS, new Clutch.Parents(ensureGenome(mother), ensureGenome(father)));
@@ -259,8 +277,22 @@ public final class TurtleHooks {
 		if (!(turtle.getWorld() instanceof ServerWorld world) || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
 		Genome g = genomeOf(turtle);
 		if (g == null || g.dropMultiplier() == 0) return;
-		Item item = dropItem(g.turtleType(), world.getRandom());
-		if (item != null) turtle.dropStack(world, new ItemStack(item, dropCount(g)));
+		ItemStack drop = org.devines.cheloniculture.climate.Production.drop(g, org.devines.cheloniculture.climate.Conditions.at(world, turtle.getBlockPos()), world.getRandom());
+		if (!drop.isEmpty()) turtle.dropStack(world, drop);
+	}
+
+	/** How often a wild baby's climate is looked at; growth is nudged by the whole interval's worth each time. */
+	public static final int CLIMATE_INTERVAL = 40;
+
+	/**
+	 * A wild baby grows faster in its ideal climate (and near its fluid), slower in one it dislikes: vanilla ages it one tick
+	 * per tick, this adds or takes away the difference.
+	 */
+	private static void climateGrowth(TurtleEntity t, Genome g) {
+		if (!(t.getWorld() instanceof ServerWorld world) || !t.isBaby() || t.age % CLIMATE_INTERVAL != 0) return;
+		double f = org.devines.cheloniculture.climate.Conditions.at(world, t.getBlockPos()).factor(g.turtleType());
+		int delta = (int) Math.round((f - 1) * CLIMATE_INTERVAL);
+		if (delta != 0) t.setBreedingAge(Math.min(0, t.getBreedingAge() + delta));
 	}
 
 	/**

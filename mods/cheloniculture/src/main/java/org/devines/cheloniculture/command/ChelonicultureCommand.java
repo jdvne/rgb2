@@ -875,7 +875,9 @@ public final class ChelonicultureCommand {
 				} else {
 					boolean rightItem = drops.stream().allMatch(e -> t.drops().contains(net.minecraft.registry.Registries.ITEM.getId(e.getStack().getItem())));
 					int expected = Math.max(1, Math.round(Math.max(t.floor(Gene.YIELD), Math.min(yield, t.cap(Gene.YIELD))) / 3f));
-					check.accept(!drops.isEmpty() && rightItem && total == expected, t.id() + " yield " + yield + " expected " + expected + " x " + t.drops() + " got " + total);
+					// the climate where it grew up scales that (fraction rolled), see climate/Habitat
+					double scaled = expected * org.devines.cheloniculture.climate.Conditions.at(world, pt.getBlockPos()).factor(t);
+					check.accept(rightItem && total >= Math.floor(scaled) && total <= Math.ceil(scaled), t.id() + " yield " + yield + " expected " + scaled + " x " + t.drops() + " got " + total);
 				}
 				drops.forEach(net.minecraft.entity.Entity::discard);
 				pt.discard();
@@ -1162,7 +1164,8 @@ public final class ChelonicultureCommand {
 			var drops = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true);
 			int scutes = drops.stream().filter(e -> e.getStack().isOf(net.minecraft.item.Items.TURTLE_SCUTE)).mapToInt(e -> e.getStack().getCount()).sum();
 			int dirt = drops.stream().filter(e -> e.getStack().isOf(net.minecraft.item.Items.DIRT)).mapToInt(e -> e.getStack().getCount()).sum();
-			check.accept(scutes == entry.getValue() && dirt == 2 * entry.getValue(), entry.getKey() + " live drops: " + scutes + " scutes, " + dirt + " dirt");
+			double liveF = org.devines.cheloniculture.climate.Conditions.at(world, t.getBlockPos()).factor(TurtleTypes.DIRT); // climate, see climate/Habitat
+			check.accept(scutes == entry.getValue() && dirt >= Math.floor(2 * entry.getValue() * liveF) && dirt <= Math.ceil(2 * entry.getValue() * liveF), entry.getKey() + " live drops: " + scutes + " scutes, " + dirt + " dirt");
 			check.accept(TurtleHooks.dropCount(g) == 2 * entry.getValue(), entry.getKey() + " drop count");
 			drops.forEach(net.minecraft.entity.Entity::discard);
 			t.discard();
@@ -1177,7 +1180,8 @@ public final class ChelonicultureCommand {
 					if (be.getStack(i).isOf(net.minecraft.item.Items.TURTLE_SCUTE)) s += be.getStack(i).getCount();
 					if (be.getStack(i).isOf(net.minecraft.item.Items.DIRT)) d += be.getStack(i).getCount();
 				}
-				check.accept(s == entry.getValue() && d == 2 * entry.getValue(), entry.getKey() + " nursery drops: " + s + " scutes, " + d + " dirt");
+				double nf = be.conditions().factor(TurtleTypes.DIRT);
+				check.accept(s == entry.getValue() && d >= Math.floor(2 * entry.getValue() * nf) && d <= Math.ceil(2 * entry.getValue() * nf), entry.getKey() + " nursery drops: " + s + " scutes, " + d + " dirt");
 				be.clear();
 			} else check.accept(false, "nursery for drop test");
 			clearBox(world, nursery.add(-1, 0, -1), nursery.add(2, 3, 2));
@@ -1570,7 +1574,7 @@ public final class ChelonicultureCommand {
 		}
 		check.accept(Climate.family(world, net.minecraft.util.Identifier.of("gone", "biome")) == ClimateFamily.NONE
 			&& Climate.family(world, null) == ClimateFamily.NONE, "an unknown or missing biome looks basic");
-		check.accept(Climate.allows(Genetics.wild(TurtleTypes.NETHER, r), null), "no biome rule has been decided: everything is allowed");
+		HabitatChecks.run(world, o.add(0, 20, 0), r, check);
 
 		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
 		player.getInventory().clear();
@@ -1665,7 +1669,11 @@ public final class ChelonicultureCommand {
 				&& !nursery.canExtract(NurseryBlockEntity.SLOT_LAMP, nether, net.minecraft.util.math.Direction.DOWN), "hoppers cannot take the sample or dye");
 			int age = nursery.occupants().get(0).age();
 			nursery.serverTick(world);
-			check.accept(nursery.occupants().get(0).age() > age, "babies still grow in a climate nursery");
+			check.accept(nursery.occupants().get(0).age() == age, "a sea turtle waits in a Nether nursery (it holds lava)");
+			nursery.receive(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.NETHER, r), true)));
+			int netherAge = nursery.occupants().get(1).age();
+			nursery.serverTick(world);
+			check.accept(nursery.occupants().get(1).age() > netherAge, "a Nether turtle grows in a Nether nursery");
 			var saved = net.minecraft.util.collection.DefaultedList.ofSize(NurseryBlockEntity.SIZE, net.minecraft.item.ItemStack.EMPTY);
 			net.minecraft.inventory.Inventories.readNbt(nursery.createNbt(world.getRegistryManager()), saved, world.getRegistryManager());
 			check.accept(net.minecraft.util.Identifier.ofVanilla("nether_wastes").equals(Climate.biomeOf(saved.get(NurseryBlockEntity.SLOT_BIOME))),
