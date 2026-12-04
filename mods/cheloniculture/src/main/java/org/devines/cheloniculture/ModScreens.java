@@ -24,7 +24,7 @@ public final class ModScreens {
 			PacketCodecs.VAR_INT.cast()));
 
 	public static final ExtendedScreenHandlerType<MinerScreenHandler, Integer> MINER = Registry.register(Registries.SCREEN_HANDLER,
-		Identifier.of(Cheloniculture.MOD_ID, "miner"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv), PacketCodecs.VAR_INT.cast()));
+		Identifier.of(Cheloniculture.MOD_ID, "miner"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv, (int) entity), PacketCodecs.VAR_INT.cast()));
 
 	public static final ExtendedScreenHandlerType<MachineScreenHandler, BlockPos> TANK = machine("tank", () -> ModScreens.TANK, MachineScreenHandler.TANK);
 	public static final ExtendedScreenHandlerType<MachineScreenHandler, BlockPos> NURSERY = machine("nursery", () -> ModScreens.NURSERY, MachineScreenHandler.NURSERY);
@@ -37,7 +37,7 @@ public final class ModScreens {
 				layout == MachineScreenHandler.NURSERY ? MachineScreenHandler.nursery(inv.player.getWorld().getBlockState(pos)) : layout, pos), BlockPos.PACKET_CODEC));
 	}
 
-	public static void register() {} // forces class load (and therefore registration)
+	public static void register() { MinerScreenHandler.Go.register(); } // forces class load (and therefore registration)
 
 	private ModScreens() {}
 }

@@ -113,13 +113,26 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - **Missile**: tamed the same way; flies at its owner's target and explodes, dying.
 - **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
-- **Mining**: give it a pickaxe. It never walks or turns on its own; its screen moves and turns it a block at a time. Tabs down the left
-  of the screen pick its task (switchable only while it is stopped; `MinerTask`, saved in `MinerState`, old saves default to Quarry):
+- **Mining**: give it a pickaxe, a chest and kelp. Its screen has an **On/Off** switch. On (the default), it never walks or turns on
+  its own; its screen moves and turns it a block at a time. Off, it is an ordinary turtle: AI and gravity back, it wanders, follows
+  seagrass and **breeds** (feeding a switched-on miner only tells you to switch it off); its job waits. Switched on again it settles
+  into the block it is in and carries on; a quarry or tunnel it was walked away from is found again (it travels back to the start,
+  unloads and resumes). Tabs down the left of the screen pick its task (switchable only while it is stopped; `MinerTask`, saved in
+  `MinerState`, old saves default to Quarry, switched on and unfueled):
   - **Quarry**: digs a box starting at its own block (up to 16x16; depth unlimited by default), unloading into any container touching the start block.
+  - **Tunnel**: width x height x length (default 1x2x32; up to 9x9x128), centered on it, floor at its level, forward. Unloads like the quarry.
   - **Block breaker**: stays put and breaks whatever block appears in front of it (looks every 2 ticks when idle, so cobblestone generators and
     pistons work), at the same pickaxe speed and wear. Drops go into a container directly behind it, else its cargo, else the ground; cargo
     collected without a container moves into one placed behind it later.
-  Both leave containers, machines, unbreakable blocks and anything the pickaxe cannot harvest in place (the quarry goes around them). It is fireproof. It only works while its chunk is loaded.
+  - **Move**: type X Y Z, **Abs** (world coordinates) or **Rel** (offsets from where it stands, world axes), press Go. It plans a
+    route (A* within loaded chunks, digging costs extra so it prefers open space) and digs through what is in the way. Up to 256 blocks per axis.
+  - **Fuel**: digging burns kelp from the fuel slot (kelp 2 points, dried kelp 4, dried kelp block 40; a block costs 1). With a worn
+    Mending pickaxe a block costs 2 and repairs 2 durability. Moving through open space is free.
+  - **Resupply**: when the pickaxe breaks or the fuel runs out, a quarry/tunnel goes home and takes a pickaxe and a stack of kelp from
+    the containers touching its start (waiting there until some appear); a breaker takes them from the container behind it.
+  All of them leave containers, machines, unbreakable blocks and anything the pickaxe cannot harvest in place (the quarry goes around them). It is fireproof. It only works while its chunk is loaded.
+  Test helpers: `/cheloniculture miner [worn|mending|nofuel]` (a fueled miner facing a stone wall, chest with a spare pickaxe behind it),
+  `miner pair` (two switched-off miners and seagrass), `miner ff <ticks>` (runs the nearest miner's job now).
 - Explosions follow `mobGriefing`. Tamed, saddled and equipped turtles never swim off. A turtle carrier forgets loyalty.
 
 ## Turtle chests ✅
@@ -245,7 +258,7 @@ Not in the diagram; to be decided by the group.
 
 ## Tutorials ✅
 
-Eight Try It Out tutorials (genetics, breeding, incubator, tank, automated farm, fighters, mining, climate) live in
+Eight Try It Out tutorials (genetics, breeding, incubator, tank, automated farm, fighters, mining (quarry, tunnel, breaker), climate) live in
 `synergies/syn_cheloniculture_tryitout`; see [tryitout.md](tryitout.md).
 
 ## Testing

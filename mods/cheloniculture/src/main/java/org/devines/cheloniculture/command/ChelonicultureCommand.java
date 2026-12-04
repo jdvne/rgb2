@@ -107,6 +107,7 @@ public final class ChelonicultureCommand {
 				.then(CommandManager.literal("dry").executes(c -> tideGate(c, 1)))
 				.then(CommandManager.literal("open").executes(c -> tideGate(c, 2)))
 				.then(CommandManager.literal("turtles").executes(c -> tideTurtles(c.getSource(), c.getSource().getPlayerOrThrow().getBlockPos(), 3))))
+			.then(MinerCommands.node())
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
 					.then(CommandManager.argument("genes", StringArgumentType.greedyString())
@@ -425,6 +426,7 @@ public final class ChelonicultureCommand {
 				var state = Miner.state(t);
 				state.items.set(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE));
 				state.items.set(MinerState.CHEST_SLOT, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST));
+				state.items.set(MinerState.FUEL_SLOT, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DRIED_KELP_BLOCK, 4));
 				t.setPersistent();
 				continue;
 			}
@@ -1507,6 +1509,7 @@ public final class ChelonicultureCommand {
 
 		saddleTest(world, o.add(0, 12, 0), r, check);
 		behaviorTest(world, o.add(0, 12, 0), r, check);
+		MinerCommands.selftest(world, o.add(0, 12, 0), check);
 		packTest(world, o.add(0, 12, 0), check);
 		duelTest(world, o.add(0, 12, 0), check);
 
@@ -1943,6 +1946,7 @@ public final class ChelonicultureCommand {
 		miner.refreshPositionAndAngles(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0); // facing +z
 		Miner.press(miner, Miner.START);
 		var state = Miner.state(miner);
+		state.items.set(MinerState.FUEL_SLOT, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DRIED_KELP_BLOCK, 64));
 		check.accept(state.status == Miner.NO_PICKAXE, "no quarrying without a pickaxe");
 		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE));
 		player.interact(miner, net.minecraft.util.Hand.MAIN_HAND);

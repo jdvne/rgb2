@@ -61,10 +61,10 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		TurtleBrain.addGoals((TurtleEntity) (Object) this, goalSelector);
 	}
 
-	/** A mining turtle stays exactly where it was put. */
+	/** A mining turtle that is switched on stays exactly where it was put. */
 	@Inject(method = "travel", at = @At("HEAD"), cancellable = true)
 	private void chelo$holdStill(Vec3d input, CallbackInfo ci) {
-		if (Miner.isMiner((TurtleEntity) (Object) this)) {
+		if (Miner.active((TurtleEntity) (Object) this)) {
 			setVelocity(Vec3d.ZERO);
 			ci.cancel();
 		}
@@ -92,7 +92,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	/** It may have to swim through lava. */
 	@Override public boolean isFireImmune() { return Miner.isMiner((TurtleEntity) (Object) this) || super.isFireImmune(); }
 
-	@Override public boolean isPushable() { return !Miner.isMiner((TurtleEntity) (Object) this) && super.isPushable(); }
+	@Override public boolean isPushable() { return !Miner.active((TurtleEntity) (Object) this) && super.isPushable(); }
 
 	@Override
 	public boolean handleFallDamage(float distance, float multiplier, DamageSource source) {
