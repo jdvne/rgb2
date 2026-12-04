@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-04T02:02:44.682215Z on Minecraft 1.21.4
+
+Tide gate ruins with the portal ring: 0 pass, 2 FAIL, 3 skip, 0 pending (5 recorded)
+
+TOTAL: 0 pass, 2 fail, 3 skip
+
+FAILED:
+  [Tide gate ruins with the portal ring] The ocean tide gate ruins show a broken tide gate portal ring between two stone pillars: some frames missing, a few with pearls, no old tide gate machine, and it is not open
+      note: I might be seeing an old one so I see the regular gate
+  [Tide gate ruins with the portal ring] The buried tide gate is flat beach with only pillar tops showing; digging down between them uncovers the broken ring full of sand, with a chest and suspicious sand nearby
+      note: same as the other, I am seeing one I already discovered and is thus old
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

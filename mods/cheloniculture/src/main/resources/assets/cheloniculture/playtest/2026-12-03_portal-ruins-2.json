@@ -1,0 +1,17 @@
+{ "title": "Tide gate ruins with the portal ring (fresh ones)", "items": [
+  { "id": "ocean_ring", "text": "The ocean tide gate ruins show a broken tide gate portal ring between two stone pillars: some frames missing, a few with pearls, no old tide gate machine, and it is not open",
+    "setup": "Teleports you above the nearest newly generated ocean tide gate ruins with night vision and water breathing",
+    "run": [ "cheloniculture visit tide_gate_ruins" ] },
+  { "id": "restore", "text": "Filling the ruin's missing frames and putting a pearl in every socket turns its water-filled opening into a working gate (blue swirl)",
+    "setup": "Gives you 4 tide gate frames and 8 pearls",
+    "run": [ "give @s cheloniculture:tide_gate_frame 4", "give @s cheloniculture:pearl 8" ] },
+  { "id": "restored_turtles", "text": "Releasable turtles near the restored ruin swim into its gate and are released for pearls and XP",
+    "setup": "Spawns 3 releasable turtles next to you (stand near the restored gate first)",
+    "run": [ "cheloniculture tidegate turtles" ] },
+  { "id": "buried_ring", "text": "The buried tide gate is flat beach with only pillar tops showing; digging down between them uncovers the broken ring full of sand, with a chest and suspicious sand nearby",
+    "setup": "Teleports you to the nearest newly generated buried tide gate and gives you a shovel and a brush",
+    "run": [ "cheloniculture visit buried_tide_gate", "give @s diamond_shovel", "give @s brush" ] },
+  { "id": "ruin_loot", "text": "The tide gate ruins' chest or suspicious gravel sometimes gives tide gate frames along with pearls",
+    "setup": "Gives you a brush",
+    "run": [ "give @s brush" ] }
+] }

@@ -142,7 +142,7 @@ public final class ChelonicultureCommand {
 
 	private static final List<String> STRUCTURES = List.of("turtle_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate");
 
-	/** Teleports the player to the nearest generated structure of that kind (underwater ones: just above it, with night vision). */
+	/** Teleports the player to the nearest not-yet-generated structure of that kind (generating it) (underwater ones: just above it, with night vision). */
 	private static int visit(CommandContext<ServerCommandSource> c, String id) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerCommandSource src = c.getSource();
 		net.minecraft.server.network.ServerPlayerEntity player = src.getPlayerOrThrow();
@@ -150,8 +150,9 @@ public final class ChelonicultureCommand {
 		var registry = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE);
 		var entry = registry.getEntry(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id)).orElse(null);
 		if (entry == null) { src.sendError(Text.literal("Unknown structure: " + id)); return 0; }
-		var found = world.getChunkManager().getChunkGenerator().locateStructure(world, net.minecraft.registry.entry.RegistryEntryList.of(entry), player.getBlockPos(), 100, false);
-		if (found == null) { src.sendError(Text.literal("No " + id + " within 1600 blocks")); return 0; }
+		// skip ones in chunks that already exist (like treasure maps do): those were built by older code, or already found
+		var found = world.getChunkManager().getChunkGenerator().locateStructure(world, net.minecraft.registry.entry.RegistryEntryList.of(entry), player.getBlockPos(), 100, true);
+		if (found == null) { src.sendError(Text.literal("No new " + id + " within 1600 blocks")); return 0; }
 		BlockPos at = found.getFirst();
 		var start = world.getChunk(at).getStructureStart(entry.value()); // generates the chunk
 		if (start == null || !start.hasChildren()) { src.sendError(Text.literal("Found " + id + " at " + at.toShortString() + " but it has no pieces")); return 0; }

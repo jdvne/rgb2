@@ -1,0 +1,76 @@
+{
+  "updated": "2026-12-04T02:02:44.682215Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 4
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_structures-5": {
+      "title": "Structures 5: tube water redone",
+      "items": {
+        "tube_steady": {
+          "text": "Water in filled tubes stays put from every camera angle (no flicker, no see-through gaps) and reads as one body along runs, bends and joints",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:31:00.540186Z"
+        },
+        "tube_rim": {
+          "text": "Where a filled tube joins an unfilled one, a rim collar sits at the joint and the water ends flat against it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:31:10.691730Z"
+        },
+        "tube_cargo": {
+          "text": "A turtle swimming through a filled tube is still visible inside the water",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:31:17.739273Z"
+        }
+      }
+    },
+    "cheloniculture:2026-12-03_portal-ruins": {
+      "title": "Tide gate ruins with the portal ring",
+      "items": {
+        "ocean_ring": {
+          "text": "The ocean tide gate ruins show a broken tide gate portal ring between two stone pillars: some frames missing, a few with pearls, no old tide gate machine, and it is not open",
+          "state": "fail",
+          "auto": false,
+          "note": "I might be seeing an old one so I see the regular gate",
+          "time": "2026-12-04T02:02:00.927850Z"
+        },
+        "restore": {
+          "text": "Filling the ruin\u0027s missing frames and putting a pearl in every socket turns its water-filled opening into a working gate (blue swirl)",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T02:02:07.122130Z"
+        },
+        "restored_turtles": {
+          "text": "Releasable turtles near the restored ruin swim into its gate and are released for pearls and XP",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T02:02:11.918561Z"
+        },
+        "buried_ring": {
+          "text": "The buried tide gate is flat beach with only pillar tops showing; digging down between them uncovers the broken ring full of sand, with a chest and suspicious sand nearby",
+          "state": "fail",
+          "auto": false,
+          "note": "same as the other, I am seeing one I already discovered and is thus old",
+          "time": "2026-12-04T02:02:37.533441Z"
+        },
+        "ruin_loot": {
+          "text": "The tide gate ruins\u0027 chest or suspicious gravel sometimes gives tide gate frames along with pearls",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T02:02:42.722124Z"
+        }
+      }
+    }
+  }
+}
