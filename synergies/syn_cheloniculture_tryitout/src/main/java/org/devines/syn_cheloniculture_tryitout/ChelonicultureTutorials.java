@@ -175,17 +175,18 @@ public class ChelonicultureTutorials implements ModInitializer {
 			.text("chain_how")
 			.register();
 
-		// the player-built tide gate: frame faces the player, bottom row sunk into the ground so turtles walk straight in
+		// the player-built tide gate: frame faces the player, bottom row standing on the ground (turtles step up into it),
+		// prismarine in the corners and slabs in front
 		Tutorial.builder(id("tidegate")).mods(Cheloniculture.MOD_ID).order(55).icon(() -> ModAutomation.TIDE_FRAME)
 			.scene("gate", s -> {
-				ChelonicultureCommand.buildTideGate(s.world(), s.pos(-1, 0, 4), Direction.Axis.X, 7, true);
-				s.view(0, 0, -1, -0.5, 1, 4);
+				ChelonicultureCommand.tideGateSteps(s.world(), ChelonicultureCommand.buildTideGate(s.world(), s.pos(-1, 1, 4), Direction.Axis.X, 7, true));
+				s.view(0, 0, -1, -0.5, 2, 4);
 				s.give(ModItems.PEARL, 1);
 			})
-			.expect("seven of the eight sockets hold a pearl", s -> s.get(-1, -1, 4).isOf(ModAutomation.TIDE_FRAME) && !s.get(-1, -1, 4).get(TideFrameBlock.PEARLED)
-				&& s.get(1, 1, 4).get(TideFrameBlock.PEARLED))
+			.expect("seven of the eight sockets hold a pearl", s -> s.get(-1, 0, 4).isOf(ModAutomation.TIDE_FRAME) && !s.get(-1, 0, 4).get(TideFrameBlock.PEARLED)
+				&& s.get(1, 2, 4).get(TideFrameBlock.PEARLED) && s.get(-2, 0, 4).isOf(Blocks.DARK_PRISMARINE))
 			.action("open", s -> {
-				TideFrameBlock.insertPearl(s.world(), s.pos(-1, -1, 4), new ItemStack(ModItems.PEARL), null);
+				TideFrameBlock.insertPearl(s.world(), s.pos(-1, 0, 4), new ItemStack(ModItems.PEARL), null);
 				for (int i = 0; i < 3; i++) {
 					TurtleEntity t = turtle(s, i == 1 ? TurtleTypes.NATURE : TurtleTypes.SOFT, i - 1.5, 0, false, false);
 					TurtleHooks.setGenome(t, TurtleHooks.genomeOf(t).withBred(true));
@@ -193,11 +194,11 @@ public class ChelonicultureTutorials implements ModInitializer {
 				TurtleEntity keeper = tagged(turtle(s, TurtleTypes.SOFT, 2.5, -1, false, false));
 				TurtleHooks.setGenome(keeper, TurtleHooks.genomeOf(keeper).withBred(true));
 			})
-			.expect("the gate is open and turtles wait in front of it", s -> s.get(-1, 0, 4).isOf(ModAutomation.TIDE_PORTAL) && s.get(0, 1, 4).isOf(ModAutomation.TIDE_PORTAL)
+			.expect("the gate is open and turtles wait in front of it", s -> s.get(-1, 1, 4).isOf(ModAutomation.TIDE_PORTAL) && s.get(0, 2, 4).isOf(ModAutomation.TIDE_PORTAL)
 				&& s.entities(TurtleEntity.class).size() == 4)
 			.scene("build", s -> {
 				s.view(0, 0, -1, 0, 1, 4);
-				s.give(new ItemStack(ModAutomation.TIDE_FRAME, 8), new ItemStack(ModItems.PEARL, 8), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.WATER_BUCKET));
+				s.give(new ItemStack(ModAutomation.TIDE_FRAME, 8), new ItemStack(ModItems.PEARL, 8), new ItemStack(Items.WATER_BUCKET), new ItemStack(Blocks.DARK_PRISMARINE, 4));
 			})
 			.register();
 

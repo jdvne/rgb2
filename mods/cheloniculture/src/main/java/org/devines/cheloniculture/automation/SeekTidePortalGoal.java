@@ -12,8 +12,8 @@ import java.util.EnumSet;
 
 /**
  * Releasable turtles that notice an open tide gate head for it and go through. Close in, they stop pathfinding and swim
- * or walk straight at it; touching (or standing right under) an opening block lets them go, so a gate that is one block up
- * from the ground still works.
+ * or walk straight at it; touching (or standing right under) an opening block lets them go. Turtles step up a whole block
+ * (vanilla gives them a step height of 1), so they climb onto a gate's bottom row, which stands on the ground.
  */
 public final class SeekTidePortalGoal extends Goal {
 	private static final int GIVE_UP = 1200;

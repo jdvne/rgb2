@@ -188,6 +188,8 @@ def climate_models(name, formed):
 
 def climate_variants(name, corner, formed, y):
     key = f"corner={corner},formed=true,climate=true"
+    if name == "nursery_wet_floor":  # the pool holds lava in the Nether (NurseryBlock.LAVA)
+        return {f"{key},lava={l}": {"model": NS + f"{name}_climate" + ("_lava" if l == "true" else ""), "y": y} for l in ("false", "true")}
     if name != "nursery_dry_floor": return {key: {"model": NS + f"{name}_climate", "y": y}}
     return {f"{key},substrate={f}": {"model": NS + (f"{name}_climate_{f}" if t else f"{name}_climate"), "y": y} for f, t in FAMILIES.items()}
 
@@ -229,11 +231,17 @@ for name, loose, formed in (("nursery_dry_floor", loose_floor("s"), floor("s")),
     model(name, textures, loose, vanilla=VANILLA)
     model(f"{name}_formed", textures, formed, vanilla=VANILLA)
     climate_models(name, formed)
+    wet = name == "nursery_wet_floor"
+    if wet:  # lava versions: the same models with lava for the water (the color provider leaves lava untinted)
+        for m in (name, f"{name}_formed", f"{name}_climate"):
+            write(f"models/block/{m}_lava.json", {"parent": NS + m, "textures": {"w": "minecraft:block/lava_still"}})
+    lava = (lambda key, model: {f"{key},lava={l}": {**model, "model": model["model"] + ("_lava" if l == "true" else "")} for l in ("false", "true")}) \
+        if wet else (lambda key, model: {key: model})
     variants = {}
     for corner in range(8):
         x, z = corner & 1, corner >> 2 & 1
-        variants[f"corner={corner},formed=false"] = {"model": NS + name}
-        variants[f"corner={corner},formed=true,climate=false"] = {"model": NS + f"{name}_formed", "y": ROT[(x, z)]}
+        variants.update(lava(f"corner={corner},formed=false", {"model": NS + name}))
+        variants.update(lava(f"corner={corner},formed=true,climate=false", {"model": NS + f"{name}_formed", "y": ROT[(x, z)]}))
         variants.update(climate_variants(name, corner, formed, ROT[(x, z)]))
     write(f"blockstates/{name}.json", {"variants": variants})
     item(name, name)

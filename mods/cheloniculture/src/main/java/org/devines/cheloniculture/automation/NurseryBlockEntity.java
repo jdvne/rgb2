@@ -97,6 +97,28 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		}
 	}
 
+	/**
+	 * What the pool holds: lava in a Nether biome, or in a climate nursery whose sample is from the Nether; water
+	 * otherwise. Read by the wet floors' {@link NurseryBlock#LAVA} state, which draws it.
+	 */
+	public net.minecraft.fluid.Fluid fluid() {
+		if (world == null) return net.minecraft.fluid.Fluids.WATER;
+		NurseryBlockEntity m = master();
+		boolean lava = NurseryBlock.inNether(world, m.pos)
+			|| m.isClimate() && Climate.family(world, m.biome()) == org.devines.cheloniculture.climate.ClimateFamily.NETHER;
+		return lava ? net.minecraft.fluid.Fluids.LAVA : net.minecraft.fluid.Fluids.WATER;
+	}
+
+	/** Brings the two wet floors' pool in line with {@link #fluid()}. */
+	public void syncFluid() {
+		if (world == null || world.isClient || !formed()) return;
+		boolean lava = fluid() == net.minecraft.fluid.Fluids.LAVA;
+		for (BlockPos p : NurseryBlock.cube(NurseryBlock.origin(pos, state()))) {
+			BlockState now = world.getBlockState(p);
+			if (now.isOf(ModAutomation.NURSERY_WET) && now.get(NurseryBlock.LAVA) != lava) world.setBlockState(p, now.with(NurseryBlock.LAVA, lava), Block.NOTIFY_ALL);
+		}
+	}
+
 	/** Turtles in slot order for the GUI and renderer: still growing first, then grown ones waiting to leave. */
 	public List<StoredTurtle> occupants() {
 		List<StoredTurtle> all = new ArrayList<>(babies);
@@ -116,6 +138,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	public void serverTick(ServerWorld world) {
 		if (!isMaster()) return;
 		syncLook();
+		if (age % 20 == 0) syncFluid();
 		Identifier biome = biome();
 		boolean changed = false;
 		if (eating > 0) eating--;
@@ -230,6 +253,27 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 			default -> false;
 		};
 	}
+	private static final int[] PRODUCTS = {0, 1, 2, 3, 4, 5, 6, 7, 8}, FOOD = {SLOT_FOOD}, TOP = {SLOT_FOOD, SLOT_BIOME, SLOT_LAMP};
+
+	/**
+	 * Hoppers, through any of the eight blocks: seagrass in from the top and sides (and, on a climate nursery, a sample
+	 * and a dye from the top), the grow-up drops out of the bottom.
+	 */
+	@Override
+	public int[] getAvailableSlots(Direction side) {
+		return switch (side) {
+			case DOWN -> PRODUCTS;
+			case UP -> isClimate() ? TOP : FOOD;
+			default -> FOOD;
+		};
+	}
+
+	/** The sample and the dye are one of each, like a hand puts them in. */
+	@Override
+	public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
+		return isValid(slot, stack) && (slot == SLOT_FOOD || getStack(slot).isEmpty());
+	}
+
 	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return slot < SLOT_FOOD; }
 	@Override protected int storageSlots() { return SLOT_FOOD; }
 
@@ -253,6 +297,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		if (Climate.isSample(stack) || Climate.isDye(stack)) {
 			Climate.swapIn(player, stack, m, Climate.isDye(stack) ? SLOT_LAMP : SLOT_BIOME);
 			m.syncLook();
+			m.syncFluid();
 			return;
 		}
 		if (!stack.isOf(Items.SEAGRASS)) { super.useItem(player, stack); return; }

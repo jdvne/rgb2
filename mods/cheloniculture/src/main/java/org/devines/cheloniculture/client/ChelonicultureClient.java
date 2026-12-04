@@ -39,6 +39,7 @@ public class ChelonicultureClient implements ClientModInitializer {
 		// tint 0 is nursery water, tint 1 the climate tier's lamp and glass
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> {
 			if (tint == 1) return Climate.color(state.get(Climate.LIGHT));
+			if (state.get(org.devines.cheloniculture.automation.NurseryBlock.LAVA)) return -1; // lava keeps its own color
 			if (state.get(Climate.CLIMATE) && state.get(Climate.SUBSTRATE) != ClimateFamily.NONE) return state.get(Climate.SUBSTRATE).water;
 			return world == null || pos == null ? 0x3F76E4 : BiomeColors.getWaterColor(world, pos);
 		}, ModAutomation.NURSERY_WET);

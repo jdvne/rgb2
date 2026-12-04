@@ -27,21 +27,28 @@ public class NurseryBlock extends MachineBlock implements net.minecraft.block.Wa
 	public static final BooleanProperty FORMED = BooleanProperty.of("formed");
 	/** Position in the cube: bit 0 = +x, bit 1 = +y, bit 2 = +z. */
 	public static final IntProperty CORNER = IntProperty.of("corner", 0, 7);
+	/** Wet floors only: the pool holds lava, not water (a nursery in the Nether, or a climate nursery with a Nether sample). */
+	public static final BooleanProperty LAVA = BooleanProperty.of("lava");
 
 	public NurseryBlock(Settings settings, BiFunction<BlockPos, BlockState, MachineBlockEntity> factory, Supplier<BlockEntityType<? extends MachineBlockEntity>> type) {
 		super(settings, factory, type);
-		setDefaultState(Climate.basic(getStateManager().getDefaultState().with(FORMED, false).with(CORNER, 0).with(WATERLOGGED, false)));
+		setDefaultState(Climate.basic(getStateManager().getDefaultState().with(FORMED, false).with(CORNER, 0).with(WATERLOGGED, false).with(LAVA, false)));
 	}
 
 	@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) {
-		b.add(FORMED, CORNER, WATERLOGGED);
+		b.add(FORMED, CORNER, WATERLOGGED, LAVA);
 		Climate.appendProperties(b);
 	}
 
 	@Override
 	public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext ctx) {
 		BlockState s = super.getPlacementState(ctx);
-		return s == null ? null : s.with(WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == net.minecraft.fluid.Fluids.WATER);
+		return s == null ? null : s.with(WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == net.minecraft.fluid.Fluids.WATER)
+			.with(LAVA, this == ModAutomation.NURSERY_WET && inNether(ctx.getWorld(), ctx.getBlockPos()));
+	}
+
+	public static boolean inNether(net.minecraft.world.WorldView world, BlockPos pos) {
+		return world.getBiome(pos).isIn(net.minecraft.registry.tag.BiomeTags.IS_NETHER);
 	}
 
 	@Override
@@ -59,6 +66,8 @@ public class NurseryBlock extends MachineBlock implements net.minecraft.block.Wa
 	@Override
 	public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
 		if (state.get(FORMED) && (state.get(CORNER) & 2) != 0) Climate.ambience(state, world, pos, random); // from the top layer
+		if (state.get(LAVA) && random.nextInt(8) == 0) // the odd pop from the pool, kept inside the glass
+			world.addParticle(net.minecraft.particle.ParticleTypes.LAVA, pos.getX() + 0.2 + random.nextDouble() * 0.6, pos.getY() + 0.5, pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0, 0, 0);
 	}
 
 	/** The eight positions of a cube, in corner order. */
@@ -115,7 +124,8 @@ public class NurseryBlock extends MachineBlock implements net.minecraft.block.Wa
 			if (state.get(Climate.CLIMATE)) ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(ModItems.NURSERY_CLIMATE_KIT));
 			for (BlockPos p : cube(origin)) {
 				BlockState s = world.getBlockState(p);
-				if (!p.equals(pos) && s.getBlock() instanceof NurseryBlock) world.setBlockState(p, s.getBlock().getDefaultState().with(WATERLOGGED, s.get(WATERLOGGED)), Block.NOTIFY_ALL);
+				if (!p.equals(pos) && s.getBlock() instanceof NurseryBlock)
+					world.setBlockState(p, s.getBlock().getDefaultState().with(WATERLOGGED, s.get(WATERLOGGED)).with(LAVA, s.isOf(ModAutomation.NURSERY_WET) && inNether(world, p)), Block.NOTIFY_ALL);
 			}
 		}
 		super.onStateReplaced(state, world, pos, newState, moved);

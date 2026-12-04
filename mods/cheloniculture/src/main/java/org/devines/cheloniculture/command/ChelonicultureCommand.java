@@ -107,6 +107,9 @@ public final class ChelonicultureCommand {
 				.then(CommandManager.literal("dry").executes(c -> tideGate(c, 1)))
 				.then(CommandManager.literal("open").executes(c -> tideGate(c, 2)))
 				.then(CommandManager.literal("turtles").executes(c -> tideTurtles(c.getSource(), c.getSource().getPlayerOrThrow().getBlockPos(), 3))))
+			.then(CommandManager.literal("hoppers").executes(ChelonicultureCommand::hopperRig))
+			.then(CommandManager.literal("nursery").executes(c -> nurseryHere(c, false))
+				.then(CommandManager.literal("nether").executes(c -> nurseryHere(c, true))))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
 					.then(CommandManager.argument("genes", StringArgumentType.greedyString())
@@ -297,8 +300,8 @@ public final class ChelonicultureCommand {
 	}
 
 	/**
-	 * Test helper: a tide gate frame 5 blocks ahead of the player, standing across their view with its bottom row sunk into
-	 * the ground (so turtles walk straight in). Mode 0: water inside, seven pearls in, the player gets the eighth. Mode 1
+	 * Test helper: a tide gate frame 5 blocks ahead of the player, standing across their view with its bottom row on the
+	 * ground (turtles step up into it) and prismarine slabs in front of and behind it. Mode 0: water inside, seven pearls in, the player gets the eighth. Mode 1
 	 * ("dry"): all eight pearls, no water; the player gets water buckets. Mode 2 ("open"): open, with three releasable
 	 * turtles and a tagged one that should stay.
 	 */
@@ -309,10 +312,11 @@ public final class ChelonicultureCommand {
 		net.minecraft.util.math.Direction facing = player.getHorizontalFacing();
 		net.minecraft.util.math.Direction.Axis axis = facing.rotateYClockwise().getAxis();
 		BlockPos feet = player.getBlockPos();
-		BlockPos origin = feet.offset(facing, 5);
+		BlockPos origin = feet.offset(facing, 5).up();
 		TidePortal.Gate g = new TidePortal.Gate(origin, axis);
-		clearBox(world, g.at(-2, 0).offset(facing, -3), g.at(3, 3).offset(facing, 3)); // room in front of and behind it
+		clearBox(world, g.at(-2, -1).offset(facing, -3), g.at(3, 3).offset(facing, 3)); // room in front of and behind it
 		buildTideGate(world, origin, axis, mode == 0 ? 7 : 8, mode != 1);
+		tideGateSteps(world, g);
 		switch (mode) {
 			case 0 -> {
 				player.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(ModItems.PEARL));
@@ -320,8 +324,7 @@ public final class ChelonicultureCommand {
 			}
 			case 1 -> {
 				player.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.WATER_BUCKET));
-				player.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.WATER_BUCKET));
-				src.sendFeedback(() -> Text.literal("Built a tide gate frame 5 blocks ahead with all 8 pearls but no water. Pour water into the top of the opening."), false);
+				src.sendFeedback(() -> Text.literal("Built a tide gate frame 5 blocks ahead with all 8 pearls but no water. Empty the water bucket onto any frame: it fills the whole opening."), false);
 			}
 			default -> {
 				TidePortal.tryOpen(world, origin.down());
@@ -334,6 +337,91 @@ public final class ChelonicultureCommand {
 				src.sendFeedback(() -> Text.literal("Opened a tide gate 5 blocks ahead. Three bred turtles should walk in for pearls; the tagged one stays."), false);
 			}
 		}
+		return 1;
+	}
+
+	/**
+	 * Test helper: four stations in a row ahead of the player, left to right, each with a hopper on top, one on the near
+	 * side and one underneath emptying into a chest: an incubator (name tags and a catalyst on top, coal at the side), a
+	 * tide gate machine by water (two full carriers on top), a nursery with two nearly grown hatchlings (seagrass on top
+	 * and at the side) and a lone tank controller (seagrass on top and at the side).
+	 */
+	private static int hopperRig(CommandContext<ServerCommandSource> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		var player = src.getPlayerOrThrow();
+		ServerWorld world = src.getWorld();
+		var facing = player.getHorizontalFacing();
+		var right = facing.rotateYClockwise();
+		BlockPos base = player.getBlockPos().offset(facing, 4).offset(right, -7);
+		clearBox(world, base.offset(facing, -2).down(2), base.offset(facing, 3).offset(right, 15).up(4));
+		for (BlockPos p : BlockPos.iterate(base.offset(facing, -2).down(2), base.offset(facing, 3).offset(right, 15).down(2))) world.setBlockState(p, Blocks.STONE.getDefaultState());
+		java.util.function.BiConsumer<BlockPos, List<net.minecraft.item.ItemStack>> top = (machine, items) -> hopper(world, machine.up(), net.minecraft.util.math.Direction.DOWN, items);
+		java.util.function.BiConsumer<BlockPos, List<net.minecraft.item.ItemStack>> side = (machine, items) -> hopper(world, machine.offset(facing.getOpposite()), facing, items);
+		java.util.function.Consumer<BlockPos> under = machine -> {
+			hopper(world, machine.down(), net.minecraft.util.math.Direction.DOWN, List.of());
+			world.setBlockState(machine.down(2), Blocks.CHEST.getDefaultState().with(net.minecraft.block.ChestBlock.FACING, facing.getOpposite()));
+		};
+
+		BlockPos inc = base;
+		world.setBlockState(inc, ModBlocks.INCUBATOR.getDefaultState());
+		top.accept(inc, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 4), ModPotions.stack(ModPotions.GENE_CATALYST)));
+		side.accept(inc, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 8)));
+		under.accept(inc);
+
+		BlockPos gate = base.offset(right, 4);
+		world.setBlockState(gate, ModAutomation.TIDE_GATE.getDefaultState());
+		world.setBlockState(gate.offset(facing), Blocks.WATER.getDefaultState());
+		List<net.minecraft.item.ItemStack> carriers = new ArrayList<>();
+		for (int i = 0; i < 2; i++) {
+			var carrier = new net.minecraft.item.ItemStack(ModItems.TURTLE_CARRIER);
+			TurtleCarrierItem.set(carrier, StoredTurtle.of(Genetics.wild(TurtleTypes.SOFT, world.getRandom()).withBred(true), false));
+			carriers.add(carrier);
+		}
+		top.accept(gate, carriers);
+		under.accept(gate);
+
+		BlockPos nur = base.offset(right, 8);
+		buildNursery(world, nur);
+		if (world.getBlockEntity(nur) instanceof NurseryBlockEntity n)
+			for (int i = 0; i < 2; i++) n.receive(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.SOFT, world.getRandom()).withBred(true), true).withAge(-400)));
+		hopper(world, nur.up(2), net.minecraft.util.math.Direction.DOWN, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 16)));
+		side.accept(nur, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 16)));
+		under.accept(nur);
+
+		BlockPos tank = base.offset(right, 13);
+		world.setBlockState(tank, ModAutomation.TANK.getDefaultState());
+		top.accept(tank, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
+		side.accept(tank, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
+		under.accept(tank);
+		src.sendFeedback(() -> Text.literal("Hopper rig ahead, left to right: incubator, tide gate (in water), nursery, tank controller. "
+			+ "Top and side hoppers should empty into them; the chests under the tide gate and nursery fill with pearls, carriers and drops, "
+			+ "the ones under the incubator and tank stay empty."), false);
+		return 1;
+	}
+
+	private static void hopper(ServerWorld world, BlockPos pos, net.minecraft.util.math.Direction facing, List<net.minecraft.item.ItemStack> items) {
+		world.setBlockState(pos, Blocks.HOPPER.getDefaultState().with(net.minecraft.block.HopperBlock.FACING, facing));
+		if (world.getBlockEntity(pos) instanceof net.minecraft.block.entity.HopperBlockEntity h) for (int i = 0; i < items.size(); i++) h.setStack(i, items.get(i).copy());
+	}
+
+	/** Test helper: a nursery 3 blocks ahead with three hatchlings. {@code nether}: the ground around it becomes a Nether biome first, so its pool is lava. */
+	private static int nurseryHere(CommandContext<ServerCommandSource> c, boolean nether) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		var player = src.getPlayerOrThrow();
+		ServerWorld world = src.getWorld();
+		BlockPos at = player.getBlockPos().offset(player.getHorizontalFacing(), 3);
+		clearBox(world, at.add(-1, 0, -1), at.add(2, 3, 2));
+		if (nether) {
+			String box = (at.getX() - 4) + " " + (at.getY() - 2) + " " + (at.getZ() - 4) + " " + (at.getX() + 5) + " " + (at.getY() + 4) + " " + (at.getZ() + 5);
+			src.getServer().getCommandManager().executeWithPrefix(src.withSilent().withLevel(4), "fillbiome " + box + " minecraft:nether_wastes");
+		}
+		buildNursery(world, at);
+		if (world.getBlockEntity(at) instanceof NurseryBlockEntity n) {
+			for (int i = 0; i < 3; i++) n.receive(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.SOFT, world.getRandom()).withBred(true), true)));
+			n.syncFluid();
+		}
+		src.sendFeedback(() -> Text.literal(nether ? "Built a nursery 3 blocks ahead on Nether ground (nether_wastes biome): its pool should be lava."
+			: "Built a nursery 3 blocks ahead: its pool is water (lava if this is a Nether biome)."), false);
 		return 1;
 	}
 
@@ -355,6 +443,7 @@ public final class ChelonicultureCommand {
 	 */
 	public static TidePortal.Gate buildTideGate(ServerWorld world, BlockPos origin, net.minecraft.util.math.Direction.Axis axis, int pearls, boolean water) {
 		TidePortal.Gate g = new TidePortal.Gate(origin, axis);
+		for (BlockPos p : g.corners()) world.setBlockState(p, TidePortal.CORNER, net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
 		List<BlockPos> frames = g.frames();
 		net.minecraft.util.math.Direction.Axis normal = axis == net.minecraft.util.math.Direction.Axis.X ? net.minecraft.util.math.Direction.Axis.Z : net.minecraft.util.math.Direction.Axis.X;
 		for (int i = 0; i < frames.size(); i++)
@@ -363,6 +452,15 @@ public final class ChelonicultureCommand {
 		// no neighbor updates: water placed here would otherwise open a fully pearled ring right away
 		for (BlockPos p : g.inside()) world.setBlockState(p, (water ? Blocks.WATER : Blocks.AIR).getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
 		return g;
+	}
+
+	/** Prismarine brick slabs in front of and behind the gate's bottom row, a half step up for turtles and players. */
+	public static void tideGateSteps(ServerWorld world, TidePortal.Gate g) {
+		net.minecraft.util.math.Direction front = g.axis() == net.minecraft.util.math.Direction.Axis.X ? net.minecraft.util.math.Direction.SOUTH : net.minecraft.util.math.Direction.EAST;
+		for (int along = 0; along <= 1; along++) for (net.minecraft.util.math.Direction d : List.of(front, front.getOpposite())) {
+			BlockPos p = g.at(along, -1).offset(d);
+			if (world.getBlockState(p).isReplaceable()) world.setBlockState(p, Blocks.PRISMARINE_BRICK_SLAB.getDefaultState());
+		}
 	}
 
 	/** Build a valid tank with the given inside size: floor at {@code min.down()}, controller in the middle of nowhere on the west wall. */
@@ -634,9 +732,12 @@ public final class ChelonicultureCommand {
 						world.setBlockState(fp, (fs.isOf(ModAutomation.TIDE_FRAME) ? fs : ModAutomation.TIDE_FRAME.getDefaultState()).with(org.devines.cheloniculture.automation.TideFrameBlock.PEARLED, true)
 							.with(org.devines.cheloniculture.automation.TideFrameBlock.WATERLOGGED, true), net.minecraft.block.Block.NOTIFY_LISTENERS);
 					}
-					for (int x = 3; x <= 4; x++) for (int y = 1; y <= 2; y++) world.setBlockState(piece.worldPos(x, y, 2), Blocks.WATER.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
-					BlockPos anyFrame = piece.worldPos(2, 1, 2);
-					check.accept(TidePortal.tryOpen(world, anyFrame) && world.getBlockState(piece.worldPos(3, 1, 2)).isOf(ModAutomation.TIDE_PORTAL),
+					// the ring stands on the floor (y 0): its bottom row at y 1, the opening at y 2..3
+					check.accept(java.util.Arrays.stream(org.devines.cheloniculture.world.RuinPiece.gateRing(0)).mapToInt(f -> f[1]).min().orElse(0) == 1,
+						what + ": the ring's bottom row stands on the floor");
+					for (int x = 3; x <= 4; x++) for (int y = 2; y <= 3; y++) world.setBlockState(piece.worldPos(x, y, 2), Blocks.WATER.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+					BlockPos anyFrame = piece.worldPos(2, 2, 2);
+					check.accept(TidePortal.tryOpen(world, anyFrame) && world.getBlockState(piece.worldPos(3, 2, 2)).isOf(ModAutomation.TIDE_PORTAL),
 						what + ": the restored ring opens as a tide gate");
 				}
 				for (BlockPos p : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
@@ -1049,6 +1150,7 @@ public final class ChelonicultureCommand {
 		automationTest(world, surface.up(24), r, check);
 		climateTest(world, surface.up(24), r, check);
 		tideGateTest(world, surface.up(24), check);
+		tideAutomationTest(world, surface.up(24), check);
 
 		// the demo command's setup really works as a chain
 		BlockPos demo = surface.up(24);
@@ -1621,7 +1723,7 @@ public final class ChelonicultureCommand {
 			inc.setStack(IncubatorBlockEntity.SLOT_LAMP, net.minecraft.item.ItemStack.EMPTY);
 			IncubatorBlockEntity.tick(world, o, world.getBlockState(o), inc);
 			check.accept(world.getBlockState(o).get(Climate.LIGHT) == 0, "an empty lamp slot is warm white");
-			check.accept(!inc.canTransferTo(inc, IncubatorBlockEntity.SLOT_BIOME, nether), "hoppers leave the sample alone");
+			check.accept(java.util.Arrays.stream(net.minecraft.util.math.Direction.values()).noneMatch(d -> inc.canExtract(IncubatorBlockEntity.SLOT_BIOME, nether, d)), "hoppers leave the sample alone");
 			inc.setStack(IncubatorBlockEntity.SLOT_LAMP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.BLUE_DYE));
 			var gui = new org.devines.cheloniculture.screen.IncubatorScreenHandler(0, player.getInventory(), inc, inc.propertyDelegate(), true);
 			player.getInventory().clear();
@@ -2076,6 +2178,14 @@ public final class ChelonicultureCommand {
 		check.accept(frames.stream().allMatch(f -> g.equals(TidePortal.find(world, f, false, false))), "a tide gate ring is found from each of its eight blocks");
 		check.accept(TidePortal.find(world, frames.get(0), true, false) == null, "an empty ring is not ready");
 		check.accept(world.getBlockState(frames.get(0)).get(TideFrameBlock.AXIS) == Z, "the sockets face out of the gate");
+		check.accept(g.corners().size() == 4 && g.corners().stream().allMatch(p -> world.getBlockState(p).equals(TidePortal.CORNER))
+			&& g.corners().stream().noneMatch(frames::contains) && g.corners().contains(at.add(-1, -1, 0)) && g.corners().contains(at.add(2, 2, 0)),
+			"a built gate has prismarine in all four corners, outside the ring");
+		check.accept(TidePortal.CORNER.getHardness(world, g.corners().get(0)) >= 0 && TidePortal.CORNER.isToolRequired(),
+			"the corners break with a pickaxe like the frames");
+		world.setBlockState(g.corners().get(1), Blocks.AIR.getDefaultState());
+		check.accept(g.equals(TidePortal.find(world, frames.get(0), false, false)), "a ring is still a ring without its corners");
+		world.setBlockState(g.corners().get(1), TidePortal.CORNER);
 		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
 		player.getInventory().clear();
 		player.getAbilities().creativeMode = false;
@@ -2121,10 +2231,12 @@ public final class ChelonicultureCommand {
 		tagged.discard();
 		green.discard();
 
-		// for real, ticking turtles: from ten blocks out on grass, straight and at an angle, they walk in (the bottom row of the
-		// gate is sunk into the ground, as /cheloniculture tidegate builds it)
-		for (BlockPos p : BlockPos.iterate(at.add(-8, -1, -1), at.add(9, -1, 13))) if (!world.getBlockState(p).isOf(ModAutomation.TIDE_FRAME)) world.setBlockState(p, Blocks.GRASS_BLOCK.getDefaultState());
-		for (BlockPos start : List.of(at.add(1, 0, 11), at.add(7, 0, 10), at.add(-6, 0, 9))) {
+		// for real, ticking turtles: from ten blocks out on grass, straight and at an angle, they walk in. The gate's bottom
+		// row stands on the ground (as /cheloniculture tidegate builds it), so they step up a whole block, without slabs
+		for (BlockPos p : BlockPos.iterate(at.add(-8, -2, -1), at.add(9, -2, 13))) world.setBlockState(p, Blocks.GRASS_BLOCK.getDefaultState());
+		check.accept(frames.subList(0, 2).stream().allMatch(f -> f.getY() == at.getY() - 1 && world.getBlockState(f.down()).isOf(Blocks.GRASS_BLOCK)),
+			"the bottom row stands on the ground, one block up");
+		for (BlockPos start : List.of(at.add(1, -1, 11), at.add(7, -1, 10), at.add(-6, -1, 9))) {
 			TurtleEntity walker = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(start), TurtleTypes.SOFT, false, false);
 			TurtleHooks.setGenome(walker, TurtleHooks.genomeOf(walker).withBred(true));
 			int walked = 0;
@@ -2136,7 +2248,7 @@ public final class ChelonicultureCommand {
 		// as `tidegate open` then `tidegate turtles` 10 blocks back: three side by side, 15 blocks out, bumping into each other
 		List<TurtleEntity> trio = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
-			TurtleEntity w = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(1, 0, 13)).add(i - 1, 0, 0), i == 1 ? TurtleTypes.NATURE : TurtleTypes.SOFT, false, false);
+			TurtleEntity w = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(1, -1, 13)).add(i - 1, 0, 0), i == 1 ? TurtleTypes.NATURE : TurtleTypes.SOFT, false, false);
 			TurtleHooks.setGenome(w, TurtleHooks.genomeOf(w).withBred(true));
 			trio.add(w);
 		}
@@ -2146,6 +2258,10 @@ public final class ChelonicultureCommand {
 			+ trio.stream().filter(w -> !w.isRemoved()).map(w -> w.getPos().subtract(net.minecraft.util.math.Vec3d.of(at)).toString()).toList());
 		Cheloniculture.LOGGER.info("tide gate trio took {} ticks", together);
 		trio.forEach(TurtleEntity::discard);
+		// no slabs needed: turtles step up a whole block on their own
+		TurtleEntity idle = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(1, -1, 11)), TurtleTypes.SOFT, false, false);
+		check.accept(idle.getStepHeight() >= 1, "turtles step up onto the gate's bottom row: step height " + idle.getStepHeight());
+		idle.discard();
 
 		// breaking the ring drains the gate; the pearl in a broken frame is lost
 		var drops = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(frames.get(2)), world, frames.get(2), null);
@@ -2176,6 +2292,163 @@ public final class ChelonicultureCommand {
 		for (var e : world.getEntitiesByClass(net.minecraft.entity.Entity.class, area,
 				e -> e instanceof net.minecraft.entity.ItemEntity || e instanceof net.minecraft.entity.ExperienceOrbEntity || e instanceof TurtleEntity)) e.discard();
 		player.getInventory().clear();
+	}
+
+	/** Tide gate notes round 4: water buckets fill the opening, hoppers per face on every machine, the Nether nursery's lava. */
+	private static void tideAutomationTest(ServerWorld world, BlockPos at, java.util.function.BiConsumer<Boolean, String> check) {
+		var X = net.minecraft.util.math.Direction.Axis.X;
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		player.getAbilities().creativeMode = false;
+		var hand = net.minecraft.util.Hand.MAIN_HAND;
+		clearBox(world, at.add(-4, -2, -4), at.add(6, 5, 4));
+
+		// a water bucket on any frame fills the whole opening (never waterlogs the frame), and a pearled ring opens
+		TidePortal.Gate g = buildTideGate(world, at, X, 8, false);
+		BlockPos top = g.frames().get(2);
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(net.minecraft.item.Items.WATER_BUCKET));
+		var hit = new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(top), net.minecraft.util.math.Direction.SOUTH, top, false);
+		var used = world.getBlockState(top).onUseWithItem(player.getMainHandStack(), world, player, hand, hit);
+		check.accept(used.isAccepted() && player.getMainHandStack().isOf(net.minecraft.item.Items.BUCKET), "a water bucket empties onto a frame: " + used);
+		check.accept(!world.getBlockState(top).get(TideFrameBlock.WATERLOGGED), "the frame is not waterlogged");
+		check.accept(g.inside().stream().allMatch(p -> world.getBlockState(p).isOf(Blocks.WATER) || world.getBlockState(p).isOf(ModAutomation.TIDE_PORTAL)),
+			"one bucket fills the whole opening");
+		for (BlockPos f : g.frames()) world.getBlockState(f).scheduledTick(world, f, world.getRandom());
+		check.accept(g.inside().stream().allMatch(p -> world.getBlockState(p).isOf(ModAutomation.TIDE_PORTAL)), "and the pearled gate opens");
+		check.accept(!((TideFrameBlock) ModAutomation.TIDE_FRAME).canFillWithFluid(player, world, top, world.getBlockState(top), net.minecraft.fluid.Fluids.WATER),
+			"dispensers and buckets cannot waterlog a frame");
+		clearBox(world, at.add(-4, -2, -4), at.add(6, 5, 4));
+		// a frame on its own: the water goes in front of the clicked face
+		BlockPos lone = at.up(2);
+		world.setBlockState(lone, ModAutomation.TIDE_FRAME.getDefaultState());
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(net.minecraft.item.Items.WATER_BUCKET));
+		world.getBlockState(lone).onUseWithItem(player.getMainHandStack(), world, player, hand,
+			new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(lone), net.minecraft.util.math.Direction.EAST, lone, false));
+		check.accept(world.getBlockState(lone.east()).isOf(Blocks.WATER) && !world.getBlockState(lone).get(TideFrameBlock.WATERLOGGED),
+			"a bucket on a lone frame puts the water in front of it");
+		clearBox(world, at.add(-4, -2, -4), at.add(6, 5, 4));
+		player.getInventory().clear();
+
+		// hoppers: what goes in and comes out on which face
+		var UP = net.minecraft.util.math.Direction.UP; var DOWN = net.minecraft.util.math.Direction.DOWN; var NORTH = net.minecraft.util.math.Direction.NORTH;
+		BlockPos inc = at;
+		world.setBlockState(inc, ModBlocks.INCUBATOR.getDefaultState());
+		check.accept(hopperIn(world, inc, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 4)) == 4
+			&& hopperIn(world, inc, NORTH, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 4)) == 0, "incubator: name tags go in from the top only");
+		check.accept(hopperIn(world, inc, NORTH, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 8)) == 8
+			&& hopperIn(world, inc, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 8)) == 0, "incubator: fuel goes in from the sides only");
+		check.accept(hopperIn(world, inc, UP, ModPotions.stack(ModPotions.GENE_CATALYST)) == 1,
+			"incubator: a modifier potion goes in from the top");
+		check.accept(hopperIn(world, inc, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIRT)) == 0, "incubator: junk stays out");
+		check.accept(hopperOut(world, inc, DOWN) == 0 && hopperOut(world, inc, NORTH) == 0 && hopperOut(world, inc, UP) == 0, "incubator: nothing is pulled out of it");
+		world.setBlockState(inc.down(), Blocks.HOPPER.getDefaultState());
+		if (world.getBlockEntity(inc.down()) instanceof net.minecraft.block.entity.HopperBlockEntity hopper)
+			check.accept(!net.minecraft.block.entity.HopperBlockEntity.extract(world, hopper) && hopper.isEmpty(), "a vanilla hopper under an incubator leaves its fuel alone");
+		var incBe = world.getBlockEntity(inc) instanceof IncubatorBlockEntity ib ? ib : null;
+		check.accept(incBe != null && incBe.getStack(IncubatorBlockEntity.SLOT_FUEL).getCount() == 8 && incBe.getStack(IncubatorBlockEntity.SLOT_TAGS).getCount() == 4,
+			"the incubator kept its fuel and tags");
+		if (incBe != null) incBe.clear();
+		clearBox(world, inc.down(), inc);
+
+		BlockPos gate = at;
+		world.setBlockState(gate, ModAutomation.TIDE_GATE.getDefaultState());
+		var full = new net.minecraft.item.ItemStack(ModItems.TURTLE_CARRIER);
+		TurtleCarrierItem.set(full, StoredTurtle.of(Genetics.wild(TurtleTypes.SOFT, world.getRandom()).withBred(true), false));
+		check.accept(hopperIn(world, gate, NORTH, full.copy()) == 1 && hopperIn(world, gate, DOWN, full.copy()) == 0, "tide gate: full carriers go in from the top and sides");
+		if (world.getBlockEntity(gate) instanceof TideGateBlockEntity tg) {
+			tg.setStack(TideGateBlockEntity.SLOT_INPUT, net.minecraft.item.ItemStack.EMPTY);
+			tg.setStack(TideGateBlockEntity.SLOT_PEARLS, new net.minecraft.item.ItemStack(ModItems.PEARL, 3));
+			tg.setStack(TideGateBlockEntity.SLOT_SPENT, new net.minecraft.item.ItemStack(ModItems.TURTLE_CARRIER));
+			check.accept(hopperIn(world, gate, UP, new net.minecraft.item.ItemStack(ModItems.PEARL)) == 0, "tide gate: pearls cannot be pushed in");
+			check.accept(hopperOut(world, gate, NORTH) == 0 && hopperOut(world, gate, DOWN) == 4, "tide gate: pearls and empty carriers come out of the bottom only");
+			tg.clear();
+		} else check.accept(false, "tide gate placed for hopper test");
+		clearBox(world, gate, gate);
+
+		BlockPos tank = at;
+		world.setBlockState(tank, ModAutomation.TANK.getDefaultState());
+		check.accept(hopperIn(world, tank, NORTH, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 5)) == 5
+			&& hopperIn(world, tank, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 5)) == 5
+			&& hopperIn(world, tank, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.KELP)) == 0, "tank: seagrass from any face, nothing else");
+		check.accept(hopperOut(world, tank, DOWN) == 0, "tank: its seagrass stays in");
+		if (world.getBlockEntity(tank) instanceof net.minecraft.inventory.Inventory ti) ti.clear();
+		clearBox(world, tank, tank);
+
+		buildNursery(world, at);
+		BlockPos frame = at.add(1, 1, 1); // a top block that is not the master: hoppers reach the shared inventory through it
+		if (world.getBlockEntity(at) instanceof NurseryBlockEntity nur) {
+			check.accept(hopperIn(world, frame, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 6)) == 6
+				&& hopperIn(world, at.add(1, 0, 1), NORTH, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 6)) == 6
+				&& nur.getStack(NurseryBlockEntity.SLOT_FOOD).getCount() == 12, "nursery: seagrass from the top and sides of any block");
+			check.accept(hopperIn(world, frame, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_SCUTE)) == 0, "nursery: its drop slots take nothing in");
+			nur.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_SCUTE, 2));
+			check.accept(hopperOut(world, at.add(1, 0, 0), NORTH) == 0 && hopperOut(world, at.add(1, 0, 0), DOWN) == 2
+				&& nur.getStack(NurseryBlockEntity.SLOT_FOOD).getCount() == 12, "nursery: drops come out of the bottom, the seagrass stays");
+			nur.clear();
+		} else check.accept(false, "nursery formed for hopper test");
+		check.accept(world.getBlockEntity(at) instanceof NurseryBlockEntity n && n.fluid() == net.minecraft.fluid.Fluids.WATER
+			&& !world.getBlockState(at.add(0, 0, 1)).get(NurseryBlock.LAVA), "an overworld nursery holds water");
+
+		// the Nether nursery: lava in logic and in the wet floors' state (which draws it)
+		ServerWorld nether = world.getServer().getWorld(net.minecraft.world.World.NETHER);
+		if (nether != null) {
+			BlockPos np = new BlockPos(at.getX(), 100, at.getZ());
+			nether.getChunk(np);
+			clearBox(nether, np.add(-1, -1, -1), np.add(2, 2, 2));
+			buildNursery(nether, np);
+			if (nether.getBlockEntity(np) instanceof NurseryBlockEntity nn) {
+				nn.serverTick(nether);
+				check.accept(nn.fluid() == net.minecraft.fluid.Fluids.LAVA, "a nursery in a Nether biome holds lava: " + nether.getBiome(np).getIdAsString());
+				check.accept(NurseryBlock.cube(np).stream().filter(p -> nether.getBlockState(p).isOf(ModAutomation.NURSERY_WET)).allMatch(p -> nether.getBlockState(p).get(NurseryBlock.LAVA))
+					&& NurseryBlock.cube(np).stream().filter(p -> !nether.getBlockState(p).isOf(ModAutomation.NURSERY_WET)).noneMatch(p -> nether.getBlockState(p).get(NurseryBlock.LAVA)),
+					"its two wet floors show lava, the rest nothing");
+				check.accept(nether.getBlockState(np.add(0, 0, 1)).getLuminance() > 0, "the lava pool glows");
+			} else check.accept(false, "nursery formed in the Nether");
+			nether.setBlockState(np.add(1, 1, 1), Blocks.AIR.getDefaultState()); // breaking it: the loose wet floors keep their lava
+			check.accept(nether.getBlockState(np.add(0, 0, 1)).isOf(ModAutomation.NURSERY_WET) && nether.getBlockState(np.add(0, 0, 1)).get(NurseryBlock.LAVA),
+				"a loose wet floor in the Nether still holds lava");
+			clearBox(nether, np.add(-1, -1, -1), np.add(2, 2, 2));
+		} else check.accept(false, "the Nether is loaded for the nursery test");
+		// a climate nursery with a Nether sample, in the overworld
+		if (world.getBlockEntity(at) instanceof NurseryBlockEntity cn && cn.upgrade()) {
+			var sample = new net.minecraft.item.ItemStack(ModItems.BIOME_SAMPLE);
+			sample.set(org.devines.cheloniculture.ModComponents.BIOME, net.minecraft.util.Identifier.ofVanilla("nether_wastes"));
+			check.accept(hopperIn(world, at.add(1, 1, 0), UP, sample) == 1 && hopperIn(world, at.add(1, 1, 0), UP, sample.copy()) == 0,
+				"climate nursery: one sample goes in from the top, not two");
+			cn.serverTick(world);
+			cn.serverTick(world); // age moves on: the fluid is looked at every second
+			for (int i = 0; i < 20; i++) cn.serverTick(world);
+			check.accept(cn.fluid() == net.minecraft.fluid.Fluids.LAVA && world.getBlockState(at.add(0, 0, 1)).get(NurseryBlock.LAVA), "a Nether sample turns a climate nursery's pool to lava");
+			cn.setStack(NurseryBlockEntity.SLOT_BIOME, net.minecraft.item.ItemStack.EMPTY);
+			for (int i = 0; i < 21; i++) cn.serverTick(world);
+			check.accept(!world.getBlockState(at.add(0, 0, 1)).get(NurseryBlock.LAVA), "and taking it out turns it back to water");
+			cn.clear();
+		} else check.accept(false, "climate nursery for the lava test");
+		clearBox(world, at.add(-1, -1, -1), at.add(2, 2, 2));
+		for (var e : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(at).expand(6), e -> true)) e.discard();
+	}
+
+	/** How many of {@code stack} a hopper-like pipe (Fabric's transfer API, which goes through the SidedInventory) puts in on {@code side}. */
+	private static long hopperIn(ServerWorld world, BlockPos pos, net.minecraft.util.math.Direction side, net.minecraft.item.ItemStack stack) {
+		var storage = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(world, pos, side);
+		if (storage == null) return -1;
+		try (var t = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+			long n = storage.insert(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(stack), stack.getCount(), t);
+			t.commit();
+			return n;
+		}
+	}
+
+	/** How many items in all a pipe pulls out of {@code side}. */
+	private static long hopperOut(ServerWorld world, BlockPos pos, net.minecraft.util.math.Direction side) {
+		var storage = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(world, pos, side);
+		if (storage == null) return -1;
+		long n = 0;
+		try (var t = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+			for (var view : storage.nonEmptyViews()) n += view.extract(view.getResource(), view.getAmount(), t);
+			t.commit();
+		}
+		return n;
 	}
 
 	public static void clearBox(ServerWorld world, BlockPos a, BlockPos b) {

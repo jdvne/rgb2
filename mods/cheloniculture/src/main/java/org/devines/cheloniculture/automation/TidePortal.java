@@ -30,8 +30,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The player-built tide gate: a standing 4x4 ring of {@link TideFrameBlock}s (corners optional) around a 2x2 opening. Once
- * all eight frame blocks hold a pearl and the opening is filled with water, it turns into with {@link TidePortalBlock}s: still water that never flows, with a blue swirl. Releasable turtles nearby swim or walk into it and are let go for the usual reward.
+ * The player-built tide gate: a standing 4x4 ring of {@link TideFrameBlock}s around a 2x2 opening. The four corners are
+ * not part of the ring: anything goes there, and gates this mod builds put {@link #CORNER} in them. Once all eight frame
+ * blocks hold a pearl and the opening is filled with water, it turns into {@link TidePortalBlock}s: still water that never
+ * flows, with a blue swirl. Releasable turtles nearby swim or walk into it (stepping up onto the bottom row) and are let go
+ * for the usual reward.
  */
 public final class TidePortal {
 	/** How far away turtles notice an open gate. */
@@ -42,6 +45,9 @@ public final class TidePortal {
 	/** The eight frame positions as (along, up) from the opening's lower-near corner: bottom, top, left, right. */
 	private static final int[][] RING = {{0, -1}, {1, -1}, {0, 2}, {1, 2}, {-1, 0}, {-1, 1}, {2, 0}, {2, 1}};
 	private static final int[][] INSIDE = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+	private static final int[][] CORNERS = {{-1, -1}, {2, -1}, {-1, 2}, {2, 2}};
+	/** What gates built by this mod (commands, tutorials, ruins) put in the corners: prismarine to go with the frames. */
+	public static final net.minecraft.block.BlockState CORNER = net.minecraft.block.Blocks.DARK_PRISMARINE.getDefaultState();
 
 	/** A gate's opening: its lower corner and the horizontal axis it runs along. */
 	public record Gate(BlockPos origin, Direction.Axis axis) {
@@ -52,6 +58,13 @@ public final class TidePortal {
 		public List<BlockPos> frames() {
 			List<BlockPos> out = new ArrayList<>();
 			for (int[] r : RING) out.add(at(r[0], r[1]));
+			return out;
+		}
+
+		/** The four corners of the ring, outside it: decoration only. */
+		public List<BlockPos> corners() {
+			List<BlockPos> out = new ArrayList<>();
+			for (int[] r : CORNERS) out.add(at(r[0], r[1]));
 			return out;
 		}
 

@@ -1,0 +1,6 @@
+{
+ "parent": "cheloniculture:block/nursery_wet_floor_climate",
+ "textures": {
+  "w": "minecraft:block/lava_still"
+ }
+}
