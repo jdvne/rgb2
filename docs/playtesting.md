@@ -66,5 +66,6 @@ When you add or change a mechanic, put items for it in the current session's lis
 - `/cheloniculture tank <w> <d>`: build a tank to your east; `/cheloniculture machines <ticks>`: fast-forward nearby tubes and machines
 - **Turtle spawn eggs** (Cheloniculture creative tab, one per type): right-click the ground for an adult, sneak for a baby
 - `/cheloniculture showcase <type>`: an adult and a baby of one type in front of you (replaces the last pair)
+- `/cheloniculture tidegate`: a tide gate frame 5 blocks ahead with 7 of 8 pearls (you get the 8th); `tidegate open` opens it and sends in three bred turtles plus a tagged one; `tidegate turtles` spawns three releasable turtles where you stand
 - `/cheloniculture demo`: builds a stocked tank → incubator → nursery → tank / tide gate chain south-east of you (clears that area); `machines <ticks>` fast-forwards it
 - `/cheloniculture spawn <type> [baby]`, `info`, `simulate <a> <b> <n>`, `selftest`

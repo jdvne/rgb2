@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Textures for the automation chain: tubes, tank, the controllers' access panel, nursery, tide gate, pearl, turtle carrier (stdlib only)."""
+"""Textures for the automation chain: tubes, tank, the controllers' access panel, nursery, tide gate machine, tide gate frame and portal, pearl, turtle carrier (stdlib only)."""
+import math
 from gen_machine_textures import TEX, T, c, noise, write_png
 
 # ---- glass look for tubes and the tank: thin bright rims, a soft highlight, a pale tint -------------------------------
@@ -96,6 +97,38 @@ def carrier(full):
         return T
     return px
 
+# ---- player-built tide gate: prismarine-like frame with a pearl socket, and a standing sheet of water ------------------
+def tide_bricks(x, y):
+    if y in (0, 15) or x in (0, 15): return c(0x1E4A4C)
+    if y in (5, 10) or (x == 7 and y < 5) or (x == 3 and 5 < y < 10) or (x == 11 and y > 10): return c(0x2F6E6A)   # mortar
+    return c(0x5BA89A) if noise(x, y, 7) < 0.6 else (c(0x4E9688) if noise(x, y, 8) < 0.7 else c(0x6FC0AE))
+
+def tide_frame_side(pearl):
+    def px(x, y):
+        d = (x - 7.5) ** 2 + (y - 7.5) ** 2
+        if d <= 13:                                          # the socket, with the pearl set into it once filled
+            if not pearl: return c(0x10292B) if d > 8 else c(0x1A3A3C)
+            if d > 9: return c(0x6D8FA6)
+            if (x - 6.5) ** 2 + (y - 6.5) ** 2 < 1.5: return c(0xFFFFFF)
+            return c(0xDDF0F5) if x + y < 15 else c(0xA9CBDA)
+        if d <= 20: return c(0xC9A44A) if pearl else c(0x8C8F93)   # rim: brass once it holds a pearl
+        return tide_bricks(x, y)
+    return px
+
+def tide_frame_top(x, y):
+    if 5 <= x <= 10 and 5 <= y <= 10 and (x in (5, 10) or y in (5, 10)): return c(0x8C8F93)
+    return tide_bricks(x, y)
+
+FRAMES = 8
+def tide_portal(x, y):
+    """Animated: slow diagonal swells of pale sea water with drifting glints, a strip of 16x16 frames."""
+    k, yy = y // 16, y % 16
+    a = math.sin((x + yy) / 2.6 + k * 2 * math.pi / FRAMES) + 0.6 * math.sin((x - yy) / 3.7 - k * 2 * math.pi / FRAMES)
+    t = (a + 1.6) / 3.2
+    r, g, b = (int(40 + 120 * t), int(150 + 80 * t), int(190 + 55 * t))
+    if (x * 7 + yy * 3 + k * 5) % 37 == 0: return (240, 255, 255, 220)
+    return (r, g, b, int(110 + 60 * t))
+
 B, I = TEX / "block", TEX / "item"
 write_png(B / "tube_rim.png", tube_rim)
 write_png(B / "tank_glass.png", tank_glass)
@@ -119,3 +152,8 @@ write_png(I / "pearl.png", pearl)
 write_png(I / "turtle_carrier.png", carrier(False))
 write_png(I / "turtle_carrier_full.png", carrier(True))
 print("wrote automation textures")
+write_png(B / "tide_gate_frame_side.png", tide_frame_side(False))
+write_png(B / "tide_gate_frame_side_pearled.png", tide_frame_side(True))
+write_png(B / "tide_gate_frame_top.png", tide_frame_top)
+write_png(B / "tide_gate_portal.png", tide_portal, 16, 16 * FRAMES)
+(B / "tide_gate_portal.png.mcmeta").write_text('{ "animation": { "frametime": 3, "interpolate": true } }\n')

@@ -49,6 +49,7 @@ public final class TurtleBrain {
 		goals.add(-1, new Attack(t));
 		goals.add(1, new Follow(t));
 		goals.add(2, new Soar(t));
+		goals.add(2, new org.devines.cheloniculture.automation.SeekTidePortalGoal(t)); // with the tempt goal, before wandering
 	}
 
 	/** Who this turtle wants to hurt right now, or null. */

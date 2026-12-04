@@ -1,0 +1,6 @@
+{
+	"variants": {
+		"axis=x": { "model": "cheloniculture:block/tide_gate_portal_ns" },
+		"axis=z": { "model": "cheloniculture:block/tide_gate_portal_ew" }
+	}
+}

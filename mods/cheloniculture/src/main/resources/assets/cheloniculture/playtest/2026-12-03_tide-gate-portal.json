@@ -1,0 +1,23 @@
+{ "title": "Tide gate portal", "items": [
+  { "id": "craft", "text": "Craft Tide Gate Frames: turtle scute in the middle, prismarine bricks on the edges, shards in the corners makes 4",
+    "auto": { "inventory_has": "cheloniculture:tide_gate_frame", "count": 1 },
+    "run": [ "clear @s", "give @s minecraft:turtle_scute 2", "give @s minecraft:prismarine_bricks 8", "give @s minecraft:prismarine_shard 8" ] },
+  { "id": "open", "text": "Put the pearl you got into the empty socket (bottom row): the opening fills with water, a sound plays and 'The tide gate opens' shows",
+    "hint": "Builds a frame 5 blocks ahead with 7 of 8 pearls in",
+    "auto": { "block_near": "cheloniculture:tide_gate_portal", "radius": 12 },
+    "run": [ "cheloniculture tidegate" ] },
+  { "id": "count", "text": "Pearling a frame of an unfinished ring says how many pearls are set (e.g. 3 of 8); a frame without a full ring says nothing",
+    "run": [ "give @s cheloniculture:tide_gate_frame 8", "give @s cheloniculture:pearl 8" ] },
+  { "id": "looks", "text": "The open gate looks right: rippling sheet with glints, the water stays inside the frame (nothing spills out front or back), particles drift into it",
+    "run": [ "cheloniculture tidegate open" ] },
+  { "id": "no_players", "text": "Walk into the open gate: a thin wall stops you. Try in survival too",
+    "run": [ "cheloniculture tidegate open" ] },
+  { "id": "release", "text": "Three bred turtles walk into the gate within ~10 seconds; each leaves a pearl and XP on your side. The tagged turtle stays",
+    "run": [ "cheloniculture tidegate open" ] },
+  { "id": "range", "text": "Turtles spawned 10 blocks away from an open gate head over and go through",
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]", "tp @s ^ ^ ^-10", "cheloniculture tidegate turtles" ] },
+  { "id": "break", "text": "In survival, break a frame block: the whole opening drains (no water left behind) and the frame and its pearl drop",
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]", "gamemode survival", "give @s minecraft:diamond_pickaxe" ] },
+  { "id": "tryitout", "text": "Try It Out (H) > Tide gate: finish the gate, 'Send turtles through' and 'Build your own' all work",
+    "run": [ "gamemode creative" ] }
+] }

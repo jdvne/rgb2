@@ -1,0 +1,8 @@
+{
+	"parent": "minecraft:block/cube_bottom_top",
+	"textures": {
+		"top": "cheloniculture:block/tide_gate_frame_top",
+		"side": "cheloniculture:block/tide_gate_frame_side",
+		"bottom": "cheloniculture:block/tide_gate_frame_top"
+	}
+}

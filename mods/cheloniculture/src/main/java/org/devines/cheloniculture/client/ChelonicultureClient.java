@@ -27,6 +27,7 @@ public class ChelonicultureClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.TANK_GLASS, ModAutomation.TANK);
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_FRAME, ModAutomation.NURSERY_CONTROLLER);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.NURSERY_WET, RenderLayer.getTranslucent());
+		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.TIDE_PORTAL, RenderLayer.getTranslucent()); // a sheet of water
 		// tint 0 is nursery water, tint 1 the climate tier's lamp and glass
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> {
 			if (tint == 1) return Climate.color(state.get(Climate.LIGHT));

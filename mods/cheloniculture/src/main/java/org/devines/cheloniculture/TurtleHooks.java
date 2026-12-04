@@ -296,6 +296,8 @@ public final class TurtleHooks {
 	public static void seaTick(TurtleEntity turtle) {
 		if (!(turtle.getWorld() instanceof ServerWorld world) || turtle.age % 20 != 0 || !turtle.isTouchingWater()) return;
 		if (!isReleasable(turtle)) return;
+		// with an open tide gate in reach it heads for the gate instead (and pays out there)
+		if (org.devines.cheloniculture.automation.TidePortal.nearest(world, turtle.getBlockPos()) != null) return;
 		if (world.getRandom().nextInt(12) == 0) {
 			releaseEffects(world, turtle);
 			turtle.discard();
@@ -306,7 +308,7 @@ public final class TurtleHooks {
 	 * The "gone to sea" send-off. Plain bubble particles die the moment they leave water, so a turtle near the surface showed
 	 * almost nothing: this mixes a dense underwater burst and rising columns with splash droplets that show above water.
 	 */
-	private static void releaseEffects(ServerWorld world, TurtleEntity turtle) {
+	public static void releaseEffects(ServerWorld world, TurtleEntity turtle) {
 		double x = turtle.getX(), y = turtle.getY(), z = turtle.getZ();
 		world.spawnParticles(ParticleTypes.BUBBLE, x, y + 0.2, z, 120, 0.6, 0.35, 0.6, 0.15);
 		world.spawnParticles(ParticleTypes.BUBBLE_COLUMN_UP, x, y, z, 80, 0.5, 0.2, 0.5, 0.2);

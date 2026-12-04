@@ -1,0 +1,616 @@
+{
+  "updated": "2026-12-02T19:38:06.119623Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "cheloniculture:5_recipe_browser",
+    "index": 7
+  },
+  "lists": {
+    "cheloniculture:1_tour": {
+      "title": "1. Tour: items \u0026 looks",
+      "items": {
+        "kit": {
+          "text": "Grab the test kit (press \u0027)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:00:34.406712Z"
+        },
+        "see_ruby": {
+          "text": "Ruby: red crystal facets",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:00:34.985038Z"
+        },
+        "tag_right": {
+          "text": "Pliers: stand on a turtle\u0027s RIGHT, right-click",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:00:34.986124Z"
+        },
+        "see_sandy": {
+          "text": "Sandy: tan with sand grains",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:00:34.986800Z"
+        },
+        "tag_left": {
+          "text": "Pliers: stand on a turtle\u0027s LEFT, right-click",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:00:34.987717Z"
+        },
+        "see_green": {
+          "text": "Green turtle: vanilla look",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:00:34.988388Z"
+        },
+        "tab": {
+          "text": "Creative tab \u0027Cheloniculture\u0027 has every item + a scanner icon",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:06:02.447306Z"
+        },
+        "see_mossy": {
+          "text": "Mossy: dark with lime moss clumps",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:06:09.347179Z"
+        },
+        "see_sickly": {
+          "text": "Sickly: pale with brown blotches",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:06:09.348590Z"
+        },
+        "see_copper": {
+          "text": "Copper: orange with teal patina",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:06:09.349058Z"
+        },
+        "see_obsidian": {
+          "text": "Obsidian: dark purple with glowing cracks",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:06:09.349423Z"
+        },
+        "spawn": {
+          "text": "Spawn every turtle type (press \u0027)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:06:56.161347Z"
+        },
+        "baby_tex": {
+          "text": "Baby turtles use the right textures too, no stretching",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:07:09.562377Z"
+        },
+        "scan_open": {
+          "text": "Right-click a turtle with the Genome Scanner: screen opens",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:07:12.060780Z"
+        },
+        "scan_ui": {
+          "text": "Scanner screen is readable: bars, cap marker, 5 slots, title color",
+          "state": "skip",
+          "auto": false,
+          "note": "hitting \"e\" (inventory bind) should close the gui. I want to see what it produces as well in the GUI",
+          "time": "2026-12-02T18:11:47.689721Z"
+        },
+        "no_nametag": {
+          "text": "Pliers with NO name tag in inventory refuse with a message",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:12:17.244992Z"
+        },
+        "tag_visual": {
+          "text": "Ear tag is visible on the matching flipper (adult and baby)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:12:26.143367Z"
+        },
+        "untag": {
+          "text": "Sneak + right-click with pliers removes the tag",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:12:46.595893Z"
+        },
+        "named": {
+          "text": "A turtle named by a plain vanilla name tag counts as tagged",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:12:58.542373Z"
+        },
+        "scan_ui2": {
+          "text": "Scanner screen: bars/slots readable, \u0027Produces when grown up\u0027 shows the drop, and E closes it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:42:36.952746Z"
+        }
+      }
+    },
+    "cheloniculture:2_genetics": {
+      "title": "2. Genetics, drops \u0026 recipes",
+      "items": {
+        "ruby_drop": {
+          "text": "Baby ruby turtle grows up and drops Raw Ruby (press \u0027, wait ~5s, pick it up)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:13:19.254623Z"
+        },
+        "ruby_smelt": {
+          "text": "Smelt Raw Ruby into a Ruby",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:13:55.764716Z"
+        },
+        "ruby_look": {
+          "text": "Ruby is a cushion-cut gem; raw lumps look like vanilla raws",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:14:03.051302Z"
+        },
+        "copper_drop": {
+          "text": "Copper turtle drops Raw Copper",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:14:13.260071Z"
+        },
+        "obs_drop": {
+          "text": "Obsidian turtle drops Raw Obsidian (color matches the block)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:14:22.254292Z"
+        },
+        "plain_drop": {
+          "text": "Green turtle growing up drops only a scute, no extra resource",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:14:37.352561Z"
+        },
+        "deage": {
+          "text": "De-aging an ADULT ruby drops nothing (regression)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:14:42.960901Z"
+        },
+        "simulate": {
+          "text": "Offspring odds look sane in chat",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:14:56.259801Z"
+        },
+        "info": {
+          "text": "/cheloniculture info prints a readable genome",
+          "state": "pass",
+          "auto": false,
+          "note": "I want to add NEI/JEI or whatever the most modern version is, and I want special pages for turtle genomes where I can explore the genetic breeding tree stuff",
+          "time": "2026-12-02T18:16:10.164174Z"
+        },
+        "recipes": {
+          "text": "Recipe book lists: pliers, scanner, incubator, catalyst, stabilizer (+ raw smelting)",
+          "state": "pass",
+          "auto": false,
+          "note": "I think I want catalyst and stabilizer to be brewed in brewing stand",
+          "time": "2026-12-02T18:17:59.589901Z"
+        },
+        "craft_pliers": {
+          "text": "Craft the Tagging Pliers: iron, copper, red dye",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:18:48.291315Z"
+        },
+        "recipes2": {
+          "text": "Recipe book lists: pliers, scanner, incubator (+ raw ruby/obsidian smelting)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:45:17.183445Z"
+        },
+        "brew_catalyst": {
+          "text": "Brew a Mutation Catalyst: awkward potion + fermented spider eye",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:58:35.215654Z"
+        },
+        "brew_stabilizer": {
+          "text": "Brew a Genetic Stabilizer: awkward potion + amethyst shard",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:58:36.625179Z"
+        }
+      }
+    },
+    "cheloniculture:3_incubator": {
+      "title": "3. Incubator",
+      "items": {
+        "have": {
+          "text": "Have an Incubator (run the kit on list 1)",
+          "state": "pass",
+          "auto": true,
+          "note": "give the incubator a 3d model in inventory",
+          "time": "2026-12-02T18:25:08.345615Z"
+        },
+        "place": {
+          "text": "Place it on the ground",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:19:38.793038Z"
+        },
+        "model": {
+          "text": "Model looks right: glass dome, hay inside, glowing vent, no gaps",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:19:44.737527Z"
+        },
+        "ui": {
+          "text": "Right-click it: the hopper-style UI opens",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:19:49.988609Z"
+        },
+        "slots": {
+          "text": "Slot rules: slot1 only name tags, slot2 only catalyst/stabilizer, slot3 only coal/charcoal/blaze rod, slots 4-5 reject everything",
+          "state": "fail",
+          "auto": false,
+          "note": "I don\u0027t want 5 slots, I want a dedicated UI that visually explains what is going on",
+          "time": "2026-12-02T18:20:33.426473Z"
+        },
+        "load": {
+          "text": "Load it: 2 name tags, 1 catalyst, 1 coal",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:21:01.715587Z"
+        },
+        "lay": {
+          "text": "Fake a turtle laying here (press \u0027)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:22:05.469260Z"
+        },
+        "status": {
+          "text": "Genome Scanner on the block says \u00271 clutch(es), 3 eggs, next hatch in ...\u0027",
+          "state": "fail",
+          "auto": false,
+          "note": "it says it, but I want the GUI itself to represent this info",
+          "time": "2026-12-02T18:22:21.034602Z"
+        },
+        "hatch": {
+          "text": "Fast-forward (press \u0027): hatchlings pop out on top, with sound + particles",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:22:29.012891Z"
+        },
+        "tagged": {
+          "text": "2 of the 3 hatchlings carry ear tags (name tags used up)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:22:29.014643Z"
+        },
+        "consumed": {
+          "text": "Catalyst, coal and name tags are used up (open the UI)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:22:51.518379Z"
+        },
+        "range": {
+          "text": "Lay from 6+ blocks away: NOT absorbed (chat says so)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:23:02.611934Z"
+        },
+        "cap": {
+          "text": "A 4th clutch is refused (holds 3)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:23:13.112149Z"
+        },
+        "break": {
+          "text": "Break it with a clutch inside: you get turtle eggs back, slot contents spill",
+          "state": "pass",
+          "auto": false,
+          "note": "I want it to also visually have eggs inside",
+          "time": "2026-12-02T18:23:39.740312Z"
+        },
+        "have2": {
+          "text": "Have an Incubator (run the kit on list 1); it is a 3D block in your inventory and hand",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:45:23.519195Z"
+        },
+        "eggs_inside": {
+          "text": "Egg clusters appear inside the glass dome (one per clutch, up to 3) and vanish when they hatch",
+          "state": "fail",
+          "auto": false,
+          "note": "eggs appeared inside but models appear broken. also hitting backspace on this testing mod is deleting entire words in notes not just chars",
+          "time": "2026-12-02T18:47:16.413704Z"
+        },
+        "gui_slots": {
+          "text": "GUI: hover each empty slot for an explanation; ghost icons show what belongs; try putting dirt in (it must refuse)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:58:13.649189Z"
+        },
+        "gui_status": {
+          "text": "GUI explains itself: clutch rows (eggs, parent types, progress bar, time left) and status lines for heat, modifier and tags",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:58:15.648556Z"
+        },
+        "break2": {
+          "text": "Break it with a clutch inside: you get turtle eggs back and slot contents spill",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:58:22.901565Z"
+        },
+        "eggs_inside2": {
+          "text": "Egg clusters inside the dome look like real turtle eggs (spotted shells), one cluster per clutch, and vanish when they hatch",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:18:12.684254Z"
+        }
+      }
+    },
+    "cheloniculture:4_breeding": {
+      "title": "4. Real breeding (vanilla behavior)",
+      "items": {
+        "hatch": {
+          "text": "Egg hatches into babies; scan one: it says Bred",
+          "state": "skip",
+          "auto": false,
+          "note": "did not complete",
+          "time": "2026-12-02T18:27:07.520131Z"
+        },
+        "pair": {
+          "text": "Spawn two sandy turtles by a sand beach near water (press \u0027)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:25:16.138328Z"
+        },
+        "love": {
+          "text": "Feed both seagrass: hearts appear",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:25:30.638410Z"
+        },
+        "lay": {
+          "text": "Mother walks to her beach, digs and lays an egg block",
+          "state": "fail",
+          "auto": false,
+          "note": "no digging or laying happened",
+          "time": "2026-12-02T18:26:38.754780Z"
+        },
+        "inherit": {
+          "text": "Baby type/genes are plausible given the parents",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:27:08.957888Z"
+        },
+        "mutation": {
+          "text": "Across clutches a new type (sandy/mossy/sickly) shows up sometimes",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:27:18.869544Z"
+        },
+        "absorb": {
+          "text": "With an incubator within 4 blocks of the nesting spot, the egg goes into it instead of a block",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:27:24.222484Z"
+        },
+        "sea": {
+          "text": "Untagged bred adults in water swim off in a burst of bubbles after ~15s",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:27:54.512544Z"
+        },
+        "stay": {
+          "text": "A tagged turtle never leaves",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:27:54.870505Z"
+        },
+        "hatch2": {
+          "text": "Egg hatches into babies; scan one: it says Bred",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T18:52:17.351062Z"
+        },
+        "pair2": {
+          "text": "Stand on a sand beach by water; press \u0027 to spawn a pair already in love",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:59:37.094843Z"
+        },
+        "mate": {
+          "text": "They mate (hearts)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:59:38.251273Z"
+        },
+        "dig_lay": {
+          "text": "The mother walks to nearby sand, digs and lays an egg block",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T18:59:40.248002Z"
+        },
+        "inherit2": {
+          "text": "Baby type/genes are plausible given the parents",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:04:13.430948Z"
+        },
+        "mutation2": {
+          "text": "Across several clutches a new type (sandy/mossy/sickly/copper) shows up sometimes",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:04:21.018587Z"
+        },
+        "absorb2": {
+          "text": "With an incubator within 4 blocks of the nesting spot, the egg goes into it instead of becoming a block",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:20:46.022689Z"
+        },
+        "stay2": {
+          "text": "A tagged turtle never leaves",
+          "state": "pending",
+          "auto": false,
+          "note": "make it so that vanilla turtles never despawn and baby modded turtles don\u0027t despawn, but modded adult turtles swim off / despawn if untagged. I want a natural method to dispose of unneeded turtles without killing them, so \"releasing\" them is the way",
+          "time": "2026-12-02T19:05:47.739546Z"
+        },
+        "release": {
+          "text": "Release: sneak + pliers on an adult SANDY/MOSSY/bred turtle standing in water: it swims off in bubbles within ~15s (no harm)",
+          "state": "fail",
+          "auto": false,
+          "note": "despawn worked, but there weren\u0027t really many bubbles",
+          "time": "2026-12-02T19:19:56.881603Z"
+        },
+        "stay3": {
+          "text": "A tagged turtle never leaves, even in water",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:20:02.473813Z"
+        },
+        "vanilla_stays": {
+          "text": "A plain wild green turtle (vanilla spawn egg) never leaves, tagged or not",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:20:05.424607Z"
+        },
+        "babies_stay": {
+          "text": "Baby turtles of any type never leave",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:20:06.925315Z"
+        }
+      }
+    },
+    "cheloniculture:5_recipe_browser": {
+      "title": "5. Recipe browser (REI)",
+      "items": {
+        "tree": {
+          "text": "Click a turtle entry, open the \u0027Turtle Breeding Tree\u0027 tab: the whole tree fits and reads well",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T19:34:51.121453Z"
+        },
+        "breeding": {
+          "text": "Turtle Breeding tab: parents, offspring and chance (with Catalyst / Stabilizer numbers)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T19:35:19.620488Z"
+        },
+        "genome": {
+          "text": "Turtle Genome page for Obsidian: comes from Ruby + Mossy 15%, speed capped at 3, drops raw obsidian",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-02T19:36:07.910892Z"
+        },
+        "list": {
+          "text": "Open your inventory: REI\u0027s item list is there; search \u0027turtle\u0027 shows 7 turtle entries + eggs",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:36:22.251906Z"
+        },
+        "browse": {
+          "text": "Explore: from the Green page click through Sandy -\u003e Copper -\u003e Ruby -\u003e Obsidian",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:36:24.704144Z"
+        },
+        "production": {
+          "text": "R on Raw Ruby: Turtle Production page shows Ruby turtle, drop count by Yield",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:36:47.705813Z"
+        },
+        "crafting": {
+          "text": "R on Tagging Pliers, Genome Scanner and Incubator shows their crafting recipes; R on Ruby shows smelting",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-02T19:37:15.950606Z"
+        },
+        "brewing": {
+          "text": "R on Mutation Catalyst and Genetic Stabilizer shows the brewing stand recipe",
+          "state": "fail",
+          "auto": false,
+          "note": "recipe shows correctly, but items are under minecraft and not cheloniculture mod",
+          "time": "2026-12-02T19:38:06.119549Z"
+        }
+      }
+    }
+  }
+}

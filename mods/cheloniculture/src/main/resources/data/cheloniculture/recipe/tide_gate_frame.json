@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"pattern": [
+		"SBS",
+		"BTB",
+		"SBS"
+	],
+	"key": {
+		"S": "minecraft:prismarine_shard",
+		"B": "minecraft:prismarine_bricks",
+		"T": "minecraft:turtle_scute"
+	},
+	"result": {
+		"id": "cheloniculture:tide_gate_frame",
+		"count": 4
+	}
+}

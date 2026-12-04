@@ -23,6 +23,7 @@ import org.devines.cheloniculture.automation.NurseryBlockEntity;
 import org.devines.cheloniculture.automation.StoredTurtle;
 import org.devines.cheloniculture.automation.TankBlockEntity;
 import org.devines.cheloniculture.automation.TubeBlockEntity;
+import org.devines.cheloniculture.automation.TideFrameBlock;
 import org.devines.cheloniculture.automation.TideGateBlockEntity;
 import org.devines.cheloniculture.behavior.Loyalty;
 import org.devines.cheloniculture.behavior.Miner;
@@ -172,6 +173,32 @@ public class ChelonicultureTutorials implements ModInitializer {
 			.expect("the incubator's first clutch hatched and moved on", s -> s.blockEntity(2, 0, 6, IncubatorBlockEntity.class).clutches().stream()
 				.noneMatch(c -> c.mother().type().equals(TurtleTypes.WOODEN.id())))
 			.text("chain_how")
+			.register();
+
+		// the player-built tide gate: frame faces the player, bottom row sunk into the ground so turtles walk straight in
+		Tutorial.builder(id("tidegate")).mods(Cheloniculture.MOD_ID).order(55).icon(() -> ModAutomation.TIDE_FRAME)
+			.scene("gate", s -> {
+				ChelonicultureCommand.buildTideGate(s.world(), s.pos(-1, 0, 4), Direction.Axis.X, 7);
+				s.view(0, 0, -1, -0.5, 1, 4);
+				s.give(ModItems.PEARL, 1);
+			})
+			.expect("seven of the eight sockets hold a pearl", s -> s.get(-1, -1, 4).isOf(ModAutomation.TIDE_FRAME) && !s.get(-1, -1, 4).get(TideFrameBlock.PEARLED)
+				&& s.get(1, 1, 4).get(TideFrameBlock.PEARLED))
+			.action("open", s -> {
+				TideFrameBlock.insertPearl(s.world(), s.pos(-1, -1, 4), new ItemStack(ModItems.PEARL), null);
+				for (int i = 0; i < 3; i++) {
+					TurtleEntity t = turtle(s, i == 1 ? TurtleTypes.NATURE : TurtleTypes.SOFT, i - 1.5, 0, false, false);
+					TurtleHooks.setGenome(t, TurtleHooks.genomeOf(t).withBred(true));
+				}
+				TurtleEntity keeper = tagged(turtle(s, TurtleTypes.SOFT, 2.5, -1, false, false));
+				TurtleHooks.setGenome(keeper, TurtleHooks.genomeOf(keeper).withBred(true));
+			})
+			.expect("the gate is open and turtles wait in front of it", s -> s.get(-1, 0, 4).isOf(ModAutomation.TIDE_PORTAL) && s.get(0, 1, 4).isOf(ModAutomation.TIDE_PORTAL)
+				&& s.entities(TurtleEntity.class).size() == 4)
+			.scene("build", s -> {
+				s.view(0, 0, -1, 0, 1, 4);
+				s.give(new ItemStack(ModAutomation.TIDE_FRAME, 8), new ItemStack(ModItems.PEARL, 8), new ItemStack(Items.WATER_BUCKET));
+			})
 			.register();
 
 		Tutorial.builder(id("fighters")).mods(Cheloniculture.MOD_ID).order(60).icon(() -> Items.SADDLE)

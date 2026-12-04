@@ -1,0 +1,6 @@
+{
+	"variants": {
+		"pearled=false": { "model": "cheloniculture:block/tide_gate_frame" },
+		"pearled=true": { "model": "cheloniculture:block/tide_gate_frame_pearled" }
+	}
+}
