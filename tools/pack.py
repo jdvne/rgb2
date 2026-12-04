@@ -196,9 +196,11 @@ def cmd_autoupdate(args):
     comps = [{"uid": "net.minecraft", "version": MANIFEST["minecraft"], "important": True},
              {"uid": "net.fabricmc.intermediary", "version": MANIFEST["minecraft"], "dependencyOnly": True},
              {"uid": "net.fabricmc.fabric-loader", "version": MANIFEST["loaderVersion"]}]
-    # the working directory of a pre-launch command is the instance's game folder; -g skips the installer's window
+    # the working directory of a pre-launch command is the instance's game folder; -g skips the installer's window.
+    # Prism reads instance.cfg as Qt INI: the value must be quoted as a whole, with the inner quotes escaped (a bare
+    # leading quote eats the space after it: "javaw.exe-jar")
     cfg = (f"[General]\nConfigVersion=1.3\nInstanceType=OneSix\nname={name}\nAutomaticJava=true\niconKey=rgb2\n"
-           f"OverrideCommands=true\nPreLaunchCommand=\"$INST_JAVA\" -jar packwiz-installer-bootstrap.jar -g {PACK_URL}\n")
+           f"OverrideCommands=true\nPreLaunchCommand=\"\\\"$INST_JAVA\\\" -jar packwiz-installer-bootstrap.jar -g {PACK_URL}\"\n")
     out = ROOT / "dist"; out.mkdir(exist_ok=True)
     target = out / (re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-") + "-autoupdate.zip")
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
