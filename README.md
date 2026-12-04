@@ -19,12 +19,14 @@ Turtles now have genomes: a **type**, five **gene values** and up to five **gene
 ## 🐢 Friends: install & play (5 minutes, no coding)
 
 1. Install [Prism Launcher](https://prismlauncher.org/) (you already have it) and sign in with your Minecraft account.
-2. Download the latest **`Rubies-Guns-Briars-and-Bamboos.mrpack`** from the [Releases page](../../releases/latest) (don't unzip it).
-3. In Prism: **Add Instance → Import** → drop in the `.mrpack` file (or paste its download link) → **OK**.
-4. Launch the new **Rubies, Guns, Briars, and Bamboos** instance. First launch downloads everything.
+2. Download **`Rubies-Guns-Briars-and-Bamboos-autoupdate.zip`** from the [Releases page](../../releases/latest) (don't unzip it).
+3. In Prism: **Add Instance → Import** → drop in the zip (or paste its download link) → **OK**.
+4. Launch the new **Rubies, Guns, Briars, and Bamboos** instance. A small updater runs first and downloads everything.
 5. **Join the host:** when the host says they're live, press **Esc → Invite/Friends** (provided by the [Essential](https://essential.gg) mod), accept the invite, and you're in. No port forwarding, no server addresses.
 
-**Updating:** when we announce a new release, download the new `.mrpack` and import it again as a new instance (or re-import over the old one if Prism offers). Everyone must be on the **same version** to play together; the version is in the file name on the Releases page and shown in the mod list.
+**Updating:** nothing to do. Every time you press Play, the updater brings the instance up to the latest release (only what changed is downloaded), so everyone stays on the same version. Your worlds and settings are left alone.
+
+Prefer no auto-updates? Import the plain `.mrpack` from the Releases page instead, and re-import each new one yourself.
 
 **Something broke?** Prism → right-click instance → **Logs/Folder**, and send the `latest.log` to Josh.
 
@@ -67,7 +69,10 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 
 ### Releasing
 
-Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.4.0 && git push --tags`. GitHub Actions builds and attaches `Rubies-Guns-Briars-and-Bamboos.mrpack` to a Release.
+Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.4.0 && git push --tags`. GitHub Actions builds the Release
+(the `.mrpack`, the auto-update instance zip and our jars) and pushes that tag's [packwiz](https://packwiz.infra.link) pack to
+the `pack` branch. Friends' auto-update instances read `pack.toml` from that branch on every launch, so **only tags reach
+them**, never work on `main`. To roll everyone back, run **Actions → Release → Run workflow** with an older tag.
 
 ### Notes
 - The dev client is offline, so Essential/online play only works via `./dev play`.
