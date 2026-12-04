@@ -19,10 +19,12 @@ Turtles now have genomes: a **type**, five **gene values** and up to five **gene
 ## 🐢 Friends: install & play (5 minutes, no coding)
 
 1. Install [Prism Launcher](https://prismlauncher.org/) (you already have it) and sign in with your Minecraft account.
-2. Download **`Rubies-Guns-Briars-and-Bamboos-autoupdate.zip`** from the [Releases page](../../releases/latest) (don't unzip it).
-3. In Prism: **Add Instance → Import** → drop in the zip (or paste its download link) → **OK**.
-4. Launch the new **Rubies, Guns, Briars, and Bamboos** instance. A small updater runs first and downloads everything.
-5. **Join the host:** when the host says they're live, press **Esc → Invite/Friends** (provided by the [Essential](https://essential.gg) mod), accept the invite, and you're in. No port forwarding, no server addresses.
+2. In Prism: **Add Instance → Import**, paste this link, **OK**:
+   ```
+   https://github.com/jdvne/rgb2/releases/latest/download/Rubies-Guns-Briars-and-Bamboos-autoupdate.zip
+   ```
+3. Launch the new **Rubies, Guns, Briars, and Bamboos** instance. A small updater runs first and downloads everything.
+4. **Join the host:** when the host says they're live, press **Esc → Invite/Friends** (provided by the [Essential](https://essential.gg) mod), accept the invite, and you're in. No port forwarding, no server addresses.
 
 **Updating:** nothing to do. Every time you press Play, the updater brings the instance up to the latest release (only what changed is downloaded), so everyone stays on the same version. Your worlds and settings are left alone.
 
