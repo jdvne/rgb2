@@ -178,7 +178,7 @@ public class ChelonicultureTutorials implements ModInitializer {
 		// the player-built tide gate: frame faces the player, bottom row sunk into the ground so turtles walk straight in
 		Tutorial.builder(id("tidegate")).mods(Cheloniculture.MOD_ID).order(55).icon(() -> ModAutomation.TIDE_FRAME)
 			.scene("gate", s -> {
-				ChelonicultureCommand.buildTideGate(s.world(), s.pos(-1, 0, 4), Direction.Axis.X, 7);
+				ChelonicultureCommand.buildTideGate(s.world(), s.pos(-1, 0, 4), Direction.Axis.X, 7, true);
 				s.view(0, 0, -1, -0.5, 1, 4);
 				s.give(ModItems.PEARL, 1);
 			})
@@ -197,7 +197,7 @@ public class ChelonicultureTutorials implements ModInitializer {
 				&& s.entities(TurtleEntity.class).size() == 4)
 			.scene("build", s -> {
 				s.view(0, 0, -1, 0, 1, 4);
-				s.give(new ItemStack(ModAutomation.TIDE_FRAME, 8), new ItemStack(ModItems.PEARL, 8), new ItemStack(Items.WATER_BUCKET));
+				s.give(new ItemStack(ModAutomation.TIDE_FRAME, 8), new ItemStack(ModItems.PEARL, 8), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.WATER_BUCKET));
 			})
 			.register();
 

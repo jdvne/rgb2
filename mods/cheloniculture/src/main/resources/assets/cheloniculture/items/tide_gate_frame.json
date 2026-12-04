@@ -1,6 +1,6 @@
 {
-	"model": {
-		"type": "minecraft:model",
-		"model": "cheloniculture:block/tide_gate_frame"
-	}
+ "model": {
+  "type": "minecraft:model",
+  "model": "cheloniculture:block/tide_gate_frame"
+ }
 }

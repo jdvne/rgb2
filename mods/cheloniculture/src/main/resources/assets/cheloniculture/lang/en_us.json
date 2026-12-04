@@ -159,6 +159,7 @@
 	"message.cheloniculture.gate_status": "Tide Gate: %s waiting, %s XP stored",
 	"message.cheloniculture.tide_gate_open": "The tide gate opens. Releasable turtles nearby will swim through it.",
 	"message.cheloniculture.tide_gate_pearls": "Tide gate: %s of %s pearls set",
+	"message.cheloniculture.tide_gate_water": "Tide gate: all pearls set. Fill the opening with water to open it.",
 	"message.cheloniculture.gate_dry": "Tide Gate needs water touching it (%s waiting, %s XP stored)",
 	"tank.cheloniculture.status": "Tank %sx%s: %s/%s turtles, %s seagrass, %s clutch(es) waiting",
 	"tank.cheloniculture.no_inside": "Tank: put the controller in a wall in place of a glass pane, beside the sand/water or air layer.",

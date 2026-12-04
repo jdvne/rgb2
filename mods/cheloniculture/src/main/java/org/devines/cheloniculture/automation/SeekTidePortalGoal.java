@@ -45,7 +45,7 @@ public final class SeekTidePortalGoal extends Goal {
 	@Override
 	public void start() {
 		ticks = 0;
-		moveTo(1.4);
+		moveTo(2.0);
 	}
 
 	@Override
@@ -54,8 +54,14 @@ public final class SeekTidePortalGoal extends Goal {
 		t.getNavigation().stop();
 	}
 
+	/**
+	 * Path to the bottom row of the opening. Vanilla's turtle move control only moves while the navigation has a path, so
+	 * this never stops the navigation to steer by hand (that is what left turtles parked a few blocks short).
+	 */
 	private void moveTo(double speed) {
-		Vec3d c = Vec3d.ofBottomCenter(target);
+		BlockPos aim = target;
+		while (t.getWorld().getBlockState(aim.down()).isOf(ModAutomation.TIDE_PORTAL)) aim = aim.down();
+		Vec3d c = Vec3d.ofBottomCenter(aim);
 		t.getNavigation().startMovingTo(c.x, c.y, c.z, speed);
 	}
 
@@ -70,11 +76,11 @@ public final class SeekTidePortalGoal extends Goal {
 				if (world.getBlockState(p).isOf(ModAutomation.TIDE_PORTAL) && TidePortal.enter(world, t, p.toImmutable())) return;
 			}
 		}
-		if (t.squaredDistanceTo(c) < 9) {
-			t.getNavigation().stop();
-			t.getMoveControl().moveTo(c.x, target.getY(), c.z, 1.2);
-		} else if (ticks % 20 == 0 || t.getNavigation().isIdle()) {
-			moveTo(1.4);
+		if (ticks % 20 == 0 || t.getNavigation().isIdle()) moveTo(2.0);
+		// the last half block: a path can end on the node just outside, so nudge it in
+		if (t.squaredDistanceTo(c) < 4 && t.getNavigation().isIdle()) {
+			Vec3d push = c.subtract(t.getPos()).multiply(1, 0, 1).normalize().multiply(0.08);
+			t.addVelocity(push.x, 0, push.z);
 		}
 	}
 }

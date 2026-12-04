@@ -28,7 +28,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 
 /**
  * The open face of a tide gate: a standing sheet of water. It never flows (no fluid ticks are ever scheduled), turtles pass
- * into it and are released, and everything else meets a thin wall, so players cannot go in. Like a nether portal it
+ * into it and are released; players can step in too but only get nausea. Like a nether portal it
  * collapses when its ring is broken.
  */
 public class TidePortalBlock extends Block {
@@ -49,17 +49,21 @@ public class TidePortalBlock extends Block {
 		return state.get(AXIS) == Direction.Axis.X ? X_SHAPE : Z_SHAPE;
 	}
 
+	/**
+	 * Empty for every real entity: turtles and players step in like a nether portal. Without an entity (water flow checks
+	 * and block-face tests) it is a full cube, so outside water can neither flow in nor be fed by the gate's own water.
+	 */
 	@Override
 	protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-		if (context instanceof EntityShapeContext e && e.getEntity() instanceof TurtleEntity) return net.minecraft.util.shape.VoxelShapes.empty();
-		return getOutlineShape(state, world, pos, context);
+		if (context instanceof EntityShapeContext e && e.getEntity() == null) return net.minecraft.util.shape.VoxelShapes.fullCube();
+		return net.minecraft.util.shape.VoxelShapes.empty();
 	}
 
 	@Override
 	protected FluidState getFluidState(BlockState state) { return Fluids.WATER.getStill(false); }
 
 	@Override
-	protected boolean canPathfindThrough(BlockState state, NavigationType type) { return type == NavigationType.WATER; }
+	protected boolean canPathfindThrough(BlockState state, NavigationType type) { return type != NavigationType.AIR; }
 
 	/** In the gate's own plane every neighbor must be another opening block or a pearled frame. */
 	public static boolean intact(BlockState state, WorldView world, BlockPos pos) {
@@ -87,6 +91,12 @@ public class TidePortalBlock extends Block {
 	@Override
 	protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
 		if (world instanceof ServerWorld sw && entity instanceof TurtleEntity t) TidePortal.enter(sw, t, pos);
+		// players can stand in it but never go anywhere: the sea only makes them dizzy
+		if (!world.isClient && entity instanceof net.minecraft.entity.player.PlayerEntity p) {
+			var nausea = p.getStatusEffect(net.minecraft.entity.effect.StatusEffects.NAUSEA);
+			if (nausea == null || nausea.getDuration() < 100)
+				p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NAUSEA, 200, 0, true, false, true));
+		}
 	}
 
 	@Override

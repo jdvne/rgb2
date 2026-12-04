@@ -1,0 +1,22 @@
+Playtest results (~/git/rgb2/.claude/worktrees/agitated-swartz-1d7b9c/runner/run/config/playtest/results.json)
+updated 2026-12-04T01:30:38.999608Z on Minecraft 1.21.4
+
+Tide gate portal: 3 pass, 6 FAIL, 0 skip, 0 pending (9 recorded)
+
+TOTAL: 3 pass, 6 fail, 0 skip
+
+FAILED:
+  [Tide gate portal] Pearling a frame of an unfinished ring says how many pearls are set (e.g. 3 of 8); a frame without a full ring says nothing
+      note: I want the frames to have solid outer edges and a 3d model for "insetting" the pearl in the middle. it should appear 3d inside the frame, and when frame is broken it is lost
+  [Tide gate portal] The open gate looks right: rippling sheet with glints, the water stays inside the frame (nothing spills out front or back), particles drift into it
+      note: I think it should be required to be water filled before activation can occur
+  [Tide gate portal] Walk into the open gate: a thin wall stops you. Try in survival too
+      note: make it like a nether portal with with the swirl but in blue, and give the player a nausea effect. never actually put them in the dimension though
+  [Tide gate portal] Three bred turtles walk into the gate within ~10 seconds; each leaves a pearl and XP on your side. The tagged turtle stays
+      note: the turtles did not seem to walk in
+  [Tide gate portal] Turtles spawned 10 blocks away from an open gate head over and go through
+      note: they walked up but did not enter
+  [Tide gate portal] Try It Out (H) > Tide gate: finish the gate, 'Send turtles through' and 'Build your own' all work
+      note: works fine but the same bugs from before affect turtles actually going through
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

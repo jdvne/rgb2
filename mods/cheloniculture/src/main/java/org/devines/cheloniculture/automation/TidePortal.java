@@ -31,8 +31,7 @@ import java.util.List;
 
 /**
  * The player-built tide gate: a standing 4x4 ring of {@link TideFrameBlock}s (corners optional) around a 2x2 opening. Once
- * all eight frame blocks hold a pearl, the opening fills with {@link TidePortalBlock}s: still water that never flows and
- * that players cannot pass. Releasable turtles nearby swim or walk into it and are let go for the usual reward.
+ * all eight frame blocks hold a pearl and the opening is filled with water, it turns into with {@link TidePortalBlock}s: still water that never flows, with a blue swirl. Releasable turtles nearby swim or walk into it and are let go for the usual reward.
  */
 public final class TidePortal {
 	/** How far away turtles notice an open gate. */
@@ -73,21 +72,21 @@ public final class TidePortal {
 
 	/**
 	 * The gate that {@code frame} is part of, if its ring is complete. {@code needPearls}: every frame must hold a pearl.
-	 * The opening must be air, water or already open.
+	 * {@code needWater}: the opening must be all water (or already open); otherwise air also counts.
 	 */
 	@Nullable
-	public static Gate find(WorldView world, BlockPos frame, boolean needPearls) {
+	public static Gate find(WorldView world, BlockPos frame, boolean needPearls, boolean needWater) {
 		for (Direction.Axis axis : List.of(Direction.Axis.X, Direction.Axis.Z)) {
 			for (int[] r : RING) {
 				BlockPos o = axis == Direction.Axis.X ? frame.add(-r[0], -r[1], 0) : frame.add(0, -r[1], -r[0]);
 				Gate g = new Gate(o, axis);
-				if (complete(world, g, needPearls)) return g;
+				if (complete(world, g, needPearls, needWater)) return g;
 			}
 		}
 		return null;
 	}
 
-	private static boolean complete(WorldView world, Gate g, boolean needPearls) {
+	private static boolean complete(WorldView world, Gate g, boolean needPearls, boolean needWater) {
 		for (BlockPos p : g.frames()) {
 			BlockState s = world.getBlockState(p);
 			if (!s.isOf(ModAutomation.TIDE_FRAME) || needPearls && !s.get(TideFrameBlock.PEARLED)) return false;
@@ -95,14 +94,14 @@ public final class TidePortal {
 		for (BlockPos p : g.inside()) {
 			BlockState s = world.getBlockState(p);
 			boolean water = s.isOf(net.minecraft.block.Blocks.WATER);
-			if (!s.isAir() && !water && !s.isOf(ModAutomation.TIDE_PORTAL)) return false;
+			if (!(water || s.isOf(ModAutomation.TIDE_PORTAL) || !needWater && s.isAir())) return false;
 		}
 		return true;
 	}
 
-	/** Opens the gate this frame belongs to, if all eight pearls are in. True if it opened now. */
+	/** Opens the gate this frame belongs to, if all eight pearls are in and the opening is full of water. True if it opened now. */
 	public static boolean tryOpen(World world, BlockPos frame) {
-		Gate g = find(world, frame, true);
+		Gate g = find(world, frame, true, true);
 		if (g == null) return false;
 		boolean any = false;
 		BlockState portal = ModAutomation.TIDE_PORTAL.getDefaultState().with(Properties.HORIZONTAL_AXIS, g.axis());
@@ -111,6 +110,10 @@ public final class TidePortal {
 			// no neighbor updates: the half-built opening must not collapse itself, and the water must not start flowing
 			world.setBlockState(p, portal, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 			any = true;
+		}
+		if (any) { // the sockets turn to face out of the gate
+			Direction.Axis normal = g.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+			for (BlockPos p : g.frames()) world.setBlockState(p, world.getBlockState(p).with(TideFrameBlock.AXIS, normal), Block.NOTIFY_LISTENERS);
 		}
 		if (any && world instanceof ServerWorld sw) {
 			Vec3d c = g.center();

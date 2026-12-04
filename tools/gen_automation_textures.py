@@ -97,37 +97,55 @@ def carrier(full):
         return T
     return px
 
-# ---- player-built tide gate: prismarine-like frame with a pearl socket, and a standing sheet of water ------------------
+# ---- player-built tide gate: prismarine frame with solid beveled edges, a recessed socket and a pearl bead -------------
 def tide_bricks(x, y):
-    if y in (0, 15) or x in (0, 15): return c(0x1E4A4C)
-    if y in (5, 10) or (x == 7 and y < 5) or (x == 3 and 5 < y < 10) or (x == 11 and y > 10): return c(0x2F6E6A)   # mortar
+    if y in (6, 10) or (x == 8 and y < 6) or (x == 5 and 6 < y < 10) or (x == 10 and y > 10): return c(0x2F6E6A)   # mortar
     return c(0x5BA89A) if noise(x, y, 7) < 0.6 else (c(0x4E9688) if noise(x, y, 8) < 0.7 else c(0x6FC0AE))
 
-def tide_frame_side(pearl):
+def tide_edge(x, y):
+    """Solid 2px beveled rim: dark outline, light on the top/left, shade on the bottom/right. None inside."""
+    if x in (0, 15) or y in (0, 15): return c(0x173B3D)
+    if x == 1 or y == 1: return c(0x9ADCCB)
+    if x == 14 or y == 14: return c(0x2A5F5B)
+    return None
+
+def tide_frame_side(x, y):
+    e = tide_edge(x, y)
+    return e if e else tide_bricks(x, y)
+
+def tide_frame_face(pearl):
+    """The socket side. The 6x6 hole (5..10) is cut out in the model; a 1px collar rings it (brass once pearled)."""
     def px(x, y):
-        d = (x - 7.5) ** 2 + (y - 7.5) ** 2
-        if d <= 13:                                          # the socket, with the pearl set into it once filled
-            if not pearl: return c(0x10292B) if d > 8 else c(0x1A3A3C)
-            if d > 9: return c(0x6D8FA6)
-            if (x - 6.5) ** 2 + (y - 6.5) ** 2 < 1.5: return c(0xFFFFFF)
-            return c(0xDDF0F5) if x + y < 15 else c(0xA9CBDA)
-        if d <= 20: return c(0xC9A44A) if pearl else c(0x8C8F93)   # rim: brass once it holds a pearl
+        e = tide_edge(x, y)
+        if e: return e
+        if 4 <= x <= 11 and 4 <= y <= 11 and (x in (4, 11) or y in (4, 11)): return c(0xD9B04E) if pearl else c(0x8C8F93)
+        if 5 <= x <= 10 and 5 <= y <= 10: return c(0x10292B)
         return tide_bricks(x, y)
     return px
 
-def tide_frame_top(x, y):
-    if 5 <= x <= 10 and 5 <= y <= 10 and (x in (5, 10) or y in (5, 10)): return c(0x8C8F93)
-    return tide_bricks(x, y)
+def tide_socket(x, y):
+    """Inside of the hole: dark, a little lighter toward the middle."""
+    d = max(abs(x - 7.5), abs(y - 7.5))
+    return c(0x1A3A3C) if d < 3 else c(0x10292B)
 
-FRAMES = 8
+def tide_pearl(x, y):
+    """A 4x4 bead in the middle (the model maps 6..10 of this texture), shaded like the pearl item."""
+    if not (6 <= x <= 9 and 6 <= y <= 9): return c(0xA9CBDA)
+    if (x, y) == (6, 6): return c(0xFFFFFF)
+    if x + y <= 13: return c(0xE4F2F6)
+    return c(0xB8D6E2) if x + y == 14 else c(0x8FB4C6)
+
+FRAMES = 32
 def tide_portal(x, y):
-    """Animated: slow diagonal swells of pale sea water with drifting glints, a strip of 16x16 frames."""
+    """Animated like a nether portal's swirl, but sea blue: a spiral turning around the middle of every block."""
     k, yy = y // 16, y % 16
-    a = math.sin((x + yy) / 2.6 + k * 2 * math.pi / FRAMES) + 0.6 * math.sin((x - yy) / 3.7 - k * 2 * math.pi / FRAMES)
-    t = (a + 1.6) / 3.2
-    r, g, b = (int(40 + 120 * t), int(150 + 80 * t), int(190 + 55 * t))
-    if (x * 7 + yy * 3 + k * 5) % 37 == 0: return (240, 255, 255, 220)
-    return (r, g, b, int(110 + 60 * t))
+    dx, dy = x - 7.5, yy - 7.5
+    r, ang = math.hypot(dx, dy), math.atan2(dy, dx)
+    ph = k * 2 * math.pi / FRAMES
+    v = math.sin(2 * ang + r * 0.75 - ph) * 0.65 + math.sin(r * 1.4 - 2 * ph + noise(x, yy, 3) * 1.5) * 0.35
+    t = (v + 1) / 2
+    if t > 0.93: return (215, 245, 255, 230)
+    return (int(25 + 80 * t), int(70 + 130 * t), int(165 + 85 * t), int(175 + 40 * t))
 
 B, I = TEX / "block", TEX / "item"
 write_png(B / "tube_rim.png", tube_rim)
@@ -152,8 +170,10 @@ write_png(I / "pearl.png", pearl)
 write_png(I / "turtle_carrier.png", carrier(False))
 write_png(I / "turtle_carrier_full.png", carrier(True))
 print("wrote automation textures")
-write_png(B / "tide_gate_frame_side.png", tide_frame_side(False))
-write_png(B / "tide_gate_frame_side_pearled.png", tide_frame_side(True))
-write_png(B / "tide_gate_frame_top.png", tide_frame_top)
+write_png(B / "tide_gate_frame_side.png", tide_frame_side)
+write_png(B / "tide_gate_frame_face.png", tide_frame_face(False))
+write_png(B / "tide_gate_frame_face_pearled.png", tide_frame_face(True))
+write_png(B / "tide_gate_frame_socket.png", tide_socket)
+write_png(B / "tide_gate_pearl.png", tide_pearl)
 write_png(B / "tide_gate_portal.png", tide_portal, 16, 16 * FRAMES)
-(B / "tide_gate_portal.png.mcmeta").write_text('{ "animation": { "frametime": 3, "interpolate": true } }\n')
+(B / "tide_gate_portal.png.mcmeta").write_text('{ "animation": { "frametime": 2 } }\n')

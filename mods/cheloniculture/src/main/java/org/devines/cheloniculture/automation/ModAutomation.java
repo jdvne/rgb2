@@ -40,7 +40,7 @@ public final class ModAutomation {
 	public static final Block TIDE_GATE = register("tide_gate", s -> new MachineBlock(s, TideGateBlockEntity::new, () -> ModAutomation.TIDE_GATE_BE), metal());
 	/** The player-built tide gate: eight of these in a ring, a pearl in each, open a {@link #TIDE_PORTAL}. */
 	public static final Block TIDE_FRAME = register("tide_gate_frame", TideFrameBlock::new,
-		AbstractBlock.Settings.create().mapColor(MapColor.CYAN).strength(1.5f, 6f).sounds(BlockSoundGroup.STONE)
+		AbstractBlock.Settings.create().mapColor(MapColor.CYAN).strength(1.5f, 6f).sounds(BlockSoundGroup.STONE).nonOpaque()
 			.luminance(s -> s.get(TideFrameBlock.PEARLED) ? 3 : 0));
 	public static final Block TIDE_PORTAL = registerBlock("tide_gate_portal", TidePortalBlock::new,
 		AbstractBlock.Settings.create().mapColor(MapColor.WATER_BLUE).strength(-1f, 3600000f).dropsNothing().nonOpaque()
