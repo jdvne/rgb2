@@ -1,0 +1,8 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-03T19:19:30.442762Z on Minecraft 1.21.4
+
+Try It Out: block breaker, merged machines: 5 pass, 0 FAIL, 0 skip, 0 pending (5 recorded)
+
+TOTAL: 5 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

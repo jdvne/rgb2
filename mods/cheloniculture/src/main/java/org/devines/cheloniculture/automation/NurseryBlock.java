@@ -21,19 +21,39 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /** A 2x2x2 cube forms one nursery: two dry and two wet floor blocks below, three frames and the controller on top. */
-public class NurseryBlock extends MachineBlock {
+public class NurseryBlock extends MachineBlock implements net.minecraft.block.Waterloggable {
+	/** Underwater (ruined labs, or built in the sea) the parts hold water like glass panes do, so it renders cleanly. */
+	public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
 	public static final BooleanProperty FORMED = BooleanProperty.of("formed");
 	/** Position in the cube: bit 0 = +x, bit 1 = +y, bit 2 = +z. */
 	public static final IntProperty CORNER = IntProperty.of("corner", 0, 7);
 
 	public NurseryBlock(Settings settings, BiFunction<BlockPos, BlockState, MachineBlockEntity> factory, Supplier<BlockEntityType<? extends MachineBlockEntity>> type) {
 		super(settings, factory, type);
-		setDefaultState(Climate.basic(getStateManager().getDefaultState().with(FORMED, false).with(CORNER, 0)));
+		setDefaultState(Climate.basic(getStateManager().getDefaultState().with(FORMED, false).with(CORNER, 0).with(WATERLOGGED, false)));
 	}
 
 	@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) {
-		b.add(FORMED, CORNER);
+		b.add(FORMED, CORNER, WATERLOGGED);
 		Climate.appendProperties(b);
+	}
+
+	@Override
+	public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext ctx) {
+		BlockState s = super.getPlacementState(ctx);
+		return s == null ? null : s.with(WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == net.minecraft.fluid.Fluids.WATER);
+	}
+
+	@Override
+	protected net.minecraft.fluid.FluidState getFluidState(BlockState state) {
+		return state.get(WATERLOGGED) ? net.minecraft.fluid.Fluids.WATER.getStill(false) : super.getFluidState(state);
+	}
+
+	@Override
+	protected BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.WorldView world, net.minecraft.world.tick.ScheduledTickView tickView,
+			BlockPos pos, net.minecraft.util.math.Direction direction, BlockPos neighborPos, BlockState neighborState, Random random) {
+		if (state.get(WATERLOGGED)) tickView.scheduleFluidTick(pos, net.minecraft.fluid.Fluids.WATER, net.minecraft.fluid.Fluids.WATER.getTickRate(world));
+		return super.getStateForNeighborUpdate(state, world, tickView, pos, direction, neighborPos, neighborState, random);
 	}
 
 	@Override
@@ -95,7 +115,7 @@ public class NurseryBlock extends MachineBlock {
 			if (state.get(Climate.CLIMATE)) ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(ModItems.NURSERY_CLIMATE_KIT));
 			for (BlockPos p : cube(origin)) {
 				BlockState s = world.getBlockState(p);
-				if (!p.equals(pos) && s.getBlock() instanceof NurseryBlock) world.setBlockState(p, s.getBlock().getDefaultState(), Block.NOTIFY_ALL);
+				if (!p.equals(pos) && s.getBlock() instanceof NurseryBlock) world.setBlockState(p, s.getBlock().getDefaultState().with(WATERLOGGED, s.get(WATERLOGGED)), Block.NOTIFY_ALL);
 			}
 		}
 		super.onStateReplaced(state, world, pos, newState, moved);

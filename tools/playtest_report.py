@@ -50,6 +50,9 @@ def validate():
                     if not any(sig == l or (l[-1] in ":_" and sig.startswith(l)) for l in lits):
                         errors.append(f"{where}: nothing emits signal '{sig}' (no matching PackCore.signal in the code)")
             if not all(isinstance(c, str) for c in it.get("run", [])): errors.append(f"{where}: run must be a list of command strings")
+            if it.get("run") and not it.get("setup"): errors.append(f"{where}: items with run commands need a 'setup' line saying what the ' key does")
+            if it.get("text", "").startswith("'") or "press '" in it.get("text", ""):
+                errors.append(f"{where}: text is the acceptance criteria; put what the ' key does in 'setup'")
     if errors:
         print("PLAYTEST CHECKLIST PROBLEMS:"); [print("  -", e) for e in errors]; return 1
     print(f"playtest checklists OK ({len(files)} lists)")

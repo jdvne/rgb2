@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-04T01:22:17.424762Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_structures-4": {
+      "title": "Structures 4: seamless water in filled tubes",
+      "items": {
+        "tube_seams": {
+          "text": "Water inside filled tubes looks like one continuous body along straight runs, bends and joints, with no seams between blocks",
+          "state": "fail",
+          "auto": false,
+          "note": "there are now transparent gaps and the water flickers in and out by camera angle",
+          "time": "2026-12-04T01:21:08.717451Z"
+        },
+        "tube_shapes": {
+          "text": "Filled tubes in a corner, a T-joint, a vertical bend and against a machine (flange) are closed at every open side and seamless where they join",
+          "state": "fail",
+          "auto": false,
+          "note": "when a filled pipe meets an unfilled one, it should have a rim edge there to kind of indicate that transition \"holding\" the water in",
+          "time": "2026-12-04T01:22:10.984862Z"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "cheloniculture:ruin",
+  "kind": "buried_tide_gate",
+  "biomes": "#cheloniculture:has_structure/buried_tide_gate",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

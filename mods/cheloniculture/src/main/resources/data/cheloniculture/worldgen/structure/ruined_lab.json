@@ -1,0 +1,8 @@
+{
+  "type": "cheloniculture:ruin",
+  "kind": "lab",
+  "biomes": "#cheloniculture:has_structure/ruined_lab",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

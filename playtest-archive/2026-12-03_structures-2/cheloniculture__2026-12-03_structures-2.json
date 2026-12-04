@@ -1,0 +1,16 @@
+{ "title": "Structures, round 2: press ' on each item to set it up", "items": [
+  { "id": "nest_visit", "text": "' takes you to the nearest turtle nest and gives a brush: a small sand mound on a dry beach with 1-2 suspicious sand blocks in it",
+    "run": [ "cheloniculture visit turtle_nest", "give @s brush" ] },
+  { "id": "nest_brush", "text": "Brush the suspicious sand: 1-2 turtle eggs, tooltip 'Dug from a nest: laid by a X and a Y turtle'",
+    "auto": { "inventory_has": "minecraft:turtle_egg" } },
+  { "id": "nest_hatch", "text": "' gives 2 red x yellow nest eggs and a scanner. Place them on sand, then run /cheloniculture hatch: the babies scan as red, yellow, soft or orange (not plain green)",
+    "run": [ "cheloniculture nesteggs red yellow", "give @s cheloniculture:genome_scanner" ] },
+  { "id": "nest_incubator", "text": "' gives an incubator and 2 blue x yellow nest eggs. Place the incubator, right-click it with the eggs: its screen shows a Blue x Yellow clutch. /cheloniculture incubate 6000 hatches it",
+    "run": [ "give @s cheloniculture:incubator", "cheloniculture nesteggs blue yellow" ] },
+  { "id": "lab_tubes", "text": "' takes you above the nearest ruined lab (night vision): tubes are now waterlogged, with no air pockets around them",
+    "run": [ "cheloniculture visit ruined_lab" ] },
+  { "id": "buried_gate", "text": "' takes you to a buried tide gate: only broken pillar tops and a little rubble show above flat beach (no raised sand box). Dig 3-4 down between the pillars: tide gate (or cracked brick), large tube, chest, suspicious sand",
+    "run": [ "cheloniculture visit buried_tide_gate", "give @s brush", "give @s diamond_shovel" ] },
+  { "id": "gate_ocean", "text": "' takes you to the ocean tide gate ruins: still looks as it did",
+    "run": [ "cheloniculture visit tide_gate_ruins" ] }
+] }

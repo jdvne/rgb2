@@ -1,0 +1,8 @@
+{ "title": "Structures 4: seamless water in filled tubes", "items": [
+  { "id": "tube_seams", "text": "Water inside filled tubes looks like one continuous body along straight runs, bends and joints, with no seams between blocks",
+    "setup": "Builds two 10-block tube runs to your south (the far one water-filled) and sends a baby turtle down each",
+    "run": [ "cheloniculture tuberace" ] },
+  { "id": "tube_shapes", "text": "Filled tubes in a corner, a T-joint, a vertical bend and against a machine (flange) are closed at every open side and seamless where they join",
+    "setup": "Gives you 16 small tubes, 4 large tubes, a water bucket and an incubator",
+    "run": [ "give @s cheloniculture:small_tube 16", "give @s cheloniculture:large_tube 4", "give @s water_bucket", "give @s cheloniculture:incubator" ] }
+] }

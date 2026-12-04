@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-04T01:18:59.151604Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 5
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_structures-3": {
+      "title": "Structures 3: sand layers, water-filled tubes, nursery underwater",
+      "items": {
+        "panel": {
+          "text": "This panel shows each item as what should be true, with the setup line below it and blank lines between the item, setup, hint and note",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:16:14.758736Z"
+        },
+        "nest_mound": {
+          "text": "A turtle nest stands out on a flat beach as a mound that slopes off gradually in sand layers, with 1-2 suspicious sand blocks under its middle",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:16:46.869799Z"
+        },
+        "sand_layer": {
+          "text": "Sand layers stack like snow (right-click a layer with another to add one, up to a full block), never melt, 3 sand crafts 6 layers and 2 layers craft back to 1 sand",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:17:21.214554Z"
+        },
+        "tube_fill": {
+          "text": "A water bucket on a tube fills its inside with water you can see through the glass; an empty bucket drains it; sneaking with a bucket waterlogs or drains around the tube instead",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:17:52.392666Z"
+        },
+        "tube_race": {
+          "text": "The blue baby in the water-filled tube comes out of the far end first, in about half the time the red baby in the air tube takes",
+          "state": "fail",
+          "auto": false,
+          "note": "it moved faster but there is a seam between each water in the water filled pipes",
+          "time": "2026-12-04T01:18:31.523709Z"
+        },
+        "lab_underwater": {
+          "text": "In a ruined lab, nursery frames and floors show all their edges from every angle under water, and the tubes are waterlogged and water-filled",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:18:51.896785Z"
+        }
+      }
+    }
+  }
+}

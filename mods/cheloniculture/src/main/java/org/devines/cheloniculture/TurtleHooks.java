@@ -182,6 +182,12 @@ public final class TurtleHooks {
 		if (state.isOf(Blocks.TURTLE_EGG)) world.setBlockState(eggPos, state.with(TurtleEggBlock.EGGS, eggs));
 	}
 
+	/** A turtle egg item was placed as a block: a nest egg brings its parents along as the block's clutch. */
+	public static void onEggPlaced(ServerWorld world, BlockPos pos, ItemStack stack) {
+		Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
+		if (p != null) recordClutch(world, pos, p.mother(), p.father());
+	}
+
 	public static int clutchSize(float fertility, net.minecraft.util.math.random.Random random) {
 		return Math.max(1, Math.min(4, 1 + (int) Math.floor(fertility / 3.0 + random.nextDouble())));
 	}

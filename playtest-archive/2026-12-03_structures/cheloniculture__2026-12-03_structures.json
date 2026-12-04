@@ -1,0 +1,10 @@
+{ "title": "Cheloniculture structures: nests, ruined lab, tide gate ruins", "items": [
+  { "id": "nest_place", "text": "On a dry beach: /place structure cheloniculture:turtle_nest. A small sand mound appears with 1-2 suspicious sand blocks under it" },
+  { "id": "nest_brush", "text": "Brush the suspicious sand: you get 1-2 turtle eggs whose tooltip says 'laid by a X and a Y turtle'" },
+  { "id": "nest_hatch", "text": "Place a nest egg on sand and let it hatch (/time set night speeds it up): the hatchling's genome (scanner) comes from those parents, not plain green" },
+  { "id": "nest_incubator", "text": "Put nest eggs into an incubator by hand: the clutch shows the parent types instead of plain eggs" },
+  { "id": "lab", "text": "/locate structure cheloniculture:ruined_lab, then go there: a crumbled copper lab on the sea floor with a broken tank, nursery, tubes, chest and suspicious sand/gravel finds. Nothing forms on its own" },
+  { "id": "gate", "text": "/locate structure cheloniculture:tide_gate_ruins: stone pillars and an arch over a (sometimes missing) tide gate, a large tube, a chest and suspicious gravel" },
+  { "id": "buried_gate", "text": "/locate structure cheloniculture:buried_tide_gate: pillar tops sticking out of a beach; dig down to find the gate, a chest and suspicious sand" },
+  { "id": "looks", "text": "Overall: do the structures look right, nothing floating or cut off at chunk borders? Note anything odd" }
+] }

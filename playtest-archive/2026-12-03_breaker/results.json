@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-03T19:19:30.442762Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 4
+  },
+  "lists": {
+    "tryitout:2026-12-03_tryitout-breaker": {
+      "title": "Try It Out: block breaker, merged machines",
+      "items": {
+        "breaker_build": {
+          "text": "Mining turtle \u003e Build a block breaker: a cobblestone generator in front of the miner, a chest behind it, and no lava or water escaping",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T19:18:00.866285Z"
+        },
+        "breaker_do": {
+          "text": "Rebuild, then \u0027Start it for me\u0027 (J) does the same without the screen",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-03T19:18:11.425256Z"
+        },
+        "breaker_tab": {
+          "text": "Open the miner, pick the Block breaker tab, press Start: it breaks each new cobblestone and the chest behind it fills",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:18:22.764846Z"
+        },
+        "quarry_start": {
+          "text": "The quarry step\u0027s \u0027Start digging\u0027 still works with the new Start button",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:18:45.715126Z"
+        },
+        "controllers": {
+          "text": "Tank, automated farm and climate scenes show the new tank and nursery controllers (access panels) and still form and run",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-03T19:19:28.615282Z"
+        }
+      }
+    }
+  }
+}

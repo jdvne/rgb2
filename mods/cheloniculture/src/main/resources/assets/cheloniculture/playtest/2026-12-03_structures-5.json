@@ -1,0 +1,11 @@
+{ "title": "Structures 5: tube water redone", "items": [
+  { "id": "tube_steady", "text": "Water in filled tubes stays put from every camera angle (no flicker, no see-through gaps) and reads as one body along runs, bends and joints",
+    "setup": "Builds two 10-block tube runs to your south (the far one water-filled) and sends a baby turtle down each",
+    "run": [ "cheloniculture tuberace" ] },
+  { "id": "tube_rim", "text": "Where a filled tube joins an unfilled one, a rim collar sits at the joint and the water ends flat against it",
+    "setup": "Gives you 16 small tubes, 4 large tubes, a water bucket and an incubator",
+    "run": [ "give @s cheloniculture:small_tube 16", "give @s cheloniculture:large_tube 4", "give @s water_bucket", "give @s cheloniculture:incubator" ] },
+  { "id": "tube_cargo", "text": "A turtle swimming through a filled tube is still visible inside the water",
+    "setup": "Builds the tube race again",
+    "run": [ "cheloniculture tuberace" ] }
+] }

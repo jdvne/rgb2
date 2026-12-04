@@ -140,6 +140,21 @@ with their type's damage and armor and their `vitality` health, so culling keeps
 - Fighting turtles cannot hurt other turtles, so stray arrows are harmless. The loser drops no loot or XP.
 - An owner's attack no longer sends their fighters after a **tagged** turtle.
 
+## Structures ✅
+Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where and how often is data in `data/cheloniculture/worldgen`.
+- **Turtle Nest** (beaches, above the waterline): a small sand mound with 1-2 suspicious sand blocks. Brushing one gives 1-2
+  **nest eggs**: turtle eggs carrying two wild parents (`NestEggs.Pool.NEST`, mostly green and the three colors). Placed on sand
+  they record their clutch like a laid egg; put in an incubator they hatch as a real clutch. Tooltip names the parents.
+- **Ruined Cheloniculture Lab** (oceans, sea floor): crumbled copper walls around a broken tank, a broken nursery and an
+  incubator (sometimes) joined by snapped tubes, a chest and 1-4 suspicious sand/gravel finds (pearls, tools, climate kits,
+  catalyst/stabilizer potions, lab-pool nest eggs). The machines never form on their own.
+- **Tide Gate Ruins** (oceans): stone pillars and a fallen arch over a tide gate (60%), a large tube, a chest and suspicious
+  gravel. **Buried Tide Gate** (beaches): the same, silted up so only the pillar tops show.
+- **Sand Layer**: sand in 1-8 layers like snow (stack by right-clicking; never melts). 3 sand -> 6 layers, 2 layers -> 1 sand.
+  Nest mounds slope off in them.
+- Test with `/cheloniculture visit <turtle_nest|ruined_lab|tide_gate_ruins|buried_tide_gate>` (teleports to the nearest one),
+  `/cheloniculture nesteggs [a b]`, `/cheloniculture hatch` (egg blocks within 8 hatch now).
+
 ## Items ✅
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status, and what it produces when grown up; E closes it).
@@ -161,6 +176,9 @@ Chain: **tank → incubator → nursery → tank, else tide gate**.
 - **Turtle Tank** – 4 tall multiblock: **Tank Frames** on all twelve edges, **Tank Glass** for floor, walls and roof, a half sand / half water layer, a layer of air. Inside 2–16 blocks wide and deep, rectangles allowed. Holds one adult per whole 2×2 square (3×3 holds 1; 16×16 holds 64). A **Tank Controller** (a pane of tank glass with an access panel in it) replaces one wall pane; tubes connect to any part of the finished tank. Once complete, the blocks switch to a connected look and using any of them opens the tank GUI. Pairs are matched by hand in the GUI (click two turtles); only matched pairs breed, each on its own timer (5 min at average fertility; Infertile pairs never), eating 2 seagrass.
 - **Incubator** – also takes clutches from small tubes; with a small tube attached, hatchlings leave as data. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
 - **Nursery** – a 2×2×2 multiblock: 2 **Dry Floors** and 2 **Wet Floors** below, 3 **Nursery Frames** and a **Nursery Controller** (a frame with an access panel) on top. Raises 8 babies at 2× vanilla speed; while stocked, one seagrass every 5 s goes to the youngest and adds a tenth of its growth. Scutes and resources go into its inventory; grown turtles leave at once: into a large tube if one is attached, otherwise out on top as live turtles. Breaking any block empties it.
+- **Tubes** can be waterlogged (water around them, as any waterloggable block) and, separately, **water-filled** (a water bucket
+  fills the inside, an empty bucket drains it; sneak to waterlog instead). Turtles cross filled tubes twice as fast.
+  `/cheloniculture tuberace` shows it. Ruins under the sea have both. Nursery parts are waterloggable too.
 - **Tide Gate** – touching water, releases one adult every 10 s (queue of 8). Refuses tagged/named turtles. Furnace-like GUI: carrier slot in, Pearl slot out, XP stored until you take Pearls or press Collect XP. Hoppers can feed full carriers and pull Pearls and empty carriers. Costs 4 Pearls to craft.
 
 **Rewards** (`automation/Release`, same for gate and hand release): a bred adult of generation 2+ gives 1 **Pearl** and 2×generation XP; other bred turtles give 1 XP; unbred nothing. Hand release is sneak + pliers on an untagged adult, anywhere; the pearl goes to the inventory. Turtles that swim off on their own give nothing. Killing a bred or non-green turtle drops nothing (no XP either). What pearls buy beyond the gate is not designed yet.

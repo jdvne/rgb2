@@ -19,6 +19,14 @@ public class ChelonicultureClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.INCUBATOR, RenderLayer.getTranslucent()); // glass dome (tinted on the climate tier)
+		// nest eggs say who laid them
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+			org.devines.cheloniculture.Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
+			if (p == null) return;
+			lines.add(Math.min(1, lines.size()), net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg",
+				net.minecraft.text.Text.translatable(p.mother().turtleType().langKey()),
+				net.minecraft.text.Text.translatable(p.father().turtleType().langKey())).formatted(net.minecraft.util.Formatting.GRAY));
+		});
 		HandledScreens.register(ModScreens.INCUBATOR, IncubatorScreen::new);
 		HandledScreens.register(ModScreens.SADDLE, SaddleScreen::new);
 		HandledScreens.register(ModScreens.MINER, MinerScreen::new);

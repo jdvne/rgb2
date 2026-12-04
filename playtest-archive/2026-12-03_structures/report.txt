@@ -1,0 +1,24 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-04T00:55:32.844240Z on Minecraft 1.21.4
+
+Cheloniculture structures: nests, ruined lab, tide gate ruins: 0 pass, 7 FAIL, 1 skip, 0 pending (8 recorded)
+
+TOTAL: 0 pass, 7 fail, 1 skip
+
+FAILED:
+  [Cheloniculture structures: nests, ruined lab, tide gate ruins] On a dry beach: /place structure cheloniculture:turtle_nest. A small sand mound appears with 1-2 suspicious sand blocks under it
+      note: nothing happened
+  [Cheloniculture structures: nests, ruined lab, tide gate ruins] Place a nest egg on sand and let it hatch (/time set night speeds it up): the hatchling's genome (scanner) comes from those parents, not plain green
+      note: you have to do more scripting to make this testing easier, remember that
+  [Cheloniculture structures: nests, ruined lab, tide gate ruins] Put nest eggs into an incubator by hand: the clutch shows the parent types instead of plain eggs
+      note: implement scripts to help me playtest
+  [Cheloniculture structures: nests, ruined lab, tide gate ruins] /locate structure cheloniculture:ruined_lab, then go there: a crumbled copper lab on the sea floor with a broken tank, nursery, tubes, chest and suspicious sand/gravel finds. Nothing forms on its own
+      note: looks good, but make the pipes waterloggable and therefore waterlogged when spawning underwater in this structure
+  [Cheloniculture structures: nests, ruined lab, tide gate ruins] /locate structure cheloniculture:tide_gate_ruins: stone pillars and an arch over a (sometimes missing) tide gate, a large tube, a chest and suspicious gravel
+      note: looks good, but I want to add an actual tide gate like a portal thing similar to nether portal but the portal blocks are waterlogged. this should be buildable by players and turtles should want to use it but players cannot actually go in. it should be a 4x4 square frame (corners not needed) with some sort of pearl-based thing to activate it, maybe pearls get placed in the frame but on the side like an end portal. we can figure out later what to do with the current tide gate
+  [Cheloniculture structures: nests, ruined lab, tide gate ruins] /locate structure cheloniculture:buried_tide_gate: pillar tops sticking out of a beach; dig down to find the gate, a chest and suspicious sand
+      note: there is a box of sand sticking up like 3 blocks and I cannot find the chest and stuff
+  [Cheloniculture structures: nests, ruined lab, tide gate ruins] Overall: do the structures look right, nothing floating or cut off at chunk borders? Note anything odd
+      note: buried tide gate is pretty off
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

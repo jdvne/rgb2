@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:sand"
+  },
+  "result": {
+    "id": "cheloniculture:sand_layer",
+    "count": 6
+  }
+}

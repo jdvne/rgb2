@@ -1,0 +1,8 @@
+{
+  "type": "cheloniculture:ruin",
+  "kind": "nest",
+  "biomes": "#cheloniculture:has_structure/turtle_nest",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

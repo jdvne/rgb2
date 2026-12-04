@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-04T01:22:17.424762Z on Minecraft 1.21.4
+
+Structures 4: seamless water in filled tubes: 0 pass, 2 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 0 pass, 2 fail, 0 skip
+
+FAILED:
+  [Structures 4: seamless water in filled tubes] Water inside filled tubes looks like one continuous body along straight runs, bends and joints, with no seams between blocks
+      note: there are now transparent gaps and the water flickers in and out by camera angle
+  [Structures 4: seamless water in filled tubes] Filled tubes in a corner, a T-joint, a vertical bend and against a machine (flange) are closed at every open side and seamless where they join
+      note: when a filled pipe meets an unfilled one, it should have a rim edge there to kind of indicate that transition "holding" the water in
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

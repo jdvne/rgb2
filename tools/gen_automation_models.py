@@ -63,6 +63,7 @@ def tubes(name, a):
             edges.append(edge)
             model(f"{name}_edge_{f}_{g}", t, [edge])
             parts.append({"when": {"OR": [{f: v, g: v} for v in (joined, "none")]}, "apply": {"model": NS + f"{name}_edge_{f}_{g}"}})
+    # water inside filled tubes is drawn by client/TubeRenderer (it needs the neighbors, and its own render pass)
     write(f"blockstates/{name}.json", {"multipart": parts})
     def rotated(e):  # the north arm turned to face south, for the inventory model
         (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]

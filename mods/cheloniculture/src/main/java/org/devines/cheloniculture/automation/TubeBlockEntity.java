@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Holds at most one cargo and hands it on after {@link #TICKS_PER_BLOCK}. Waits if the way is blocked or full. */
+/** Holds at most one cargo and hands it on after {@link TubeBlock#ticksPerBlock} (half as long when water-filled). Waits if the way is blocked or full. */
 public class TubeBlockEntity extends SyncedBlockEntity {
 	public static final int TICKS_PER_BLOCK = 20;
 
@@ -52,7 +52,7 @@ public class TubeBlockEntity extends SyncedBlockEntity {
 	}
 
 	public static void tick(World world, BlockPos pos, BlockState state, TubeBlockEntity be) {
-		if (be.cargo == null || !(world instanceof ServerWorld sw) || ++be.progress < TICKS_PER_BLOCK) return;
+		if (be.cargo == null || !(world instanceof ServerWorld sw) || ++be.progress < TubeBlock.ticksPerBlock(state)) return;
 		be.progress = 0;
 		Tubes.Step step = Tubes.route(sw, pos, be.cargo);
 		if (step == null) return; // nowhere to go yet; try again later

@@ -1,0 +1,71 @@
+{
+  "updated": "2026-12-04T00:55:32.844240Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 7
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_structures": {
+      "title": "Cheloniculture structures: nests, ruined lab, tide gate ruins",
+      "items": {
+        "nest_place": {
+          "text": "On a dry beach: /place structure cheloniculture:turtle_nest. A small sand mound appears with 1-2 suspicious sand blocks under it",
+          "state": "fail",
+          "auto": false,
+          "note": "nothing happened",
+          "time": "2026-12-04T00:47:10.817664Z"
+        },
+        "nest_brush": {
+          "text": "Brush the suspicious sand: you get 1-2 turtle eggs whose tooltip says \u0027laid by a X and a Y turtle\u0027",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T00:47:25.555932Z"
+        },
+        "nest_hatch": {
+          "text": "Place a nest egg on sand and let it hatch (/time set night speeds it up): the hatchling\u0027s genome (scanner) comes from those parents, not plain green",
+          "state": "fail",
+          "auto": false,
+          "note": "you have to do more scripting to make this testing easier, remember that",
+          "time": "2026-12-04T00:48:12.182168Z"
+        },
+        "nest_incubator": {
+          "text": "Put nest eggs into an incubator by hand: the clutch shows the parent types instead of plain eggs",
+          "state": "fail",
+          "auto": false,
+          "note": "implement scripts to help me playtest",
+          "time": "2026-12-04T00:48:27.766928Z"
+        },
+        "lab": {
+          "text": "/locate structure cheloniculture:ruined_lab, then go there: a crumbled copper lab on the sea floor with a broken tank, nursery, tubes, chest and suspicious sand/gravel finds. Nothing forms on its own",
+          "state": "fail",
+          "auto": false,
+          "note": "looks good, but make the pipes waterloggable and therefore waterlogged when spawning underwater in this structure",
+          "time": "2026-12-04T00:49:39.649821Z"
+        },
+        "gate": {
+          "text": "/locate structure cheloniculture:tide_gate_ruins: stone pillars and an arch over a (sometimes missing) tide gate, a large tube, a chest and suspicious gravel",
+          "state": "fail",
+          "auto": false,
+          "note": "looks good, but I want to add an actual tide gate like a portal thing similar to nether portal but the portal blocks are waterlogged. this should be buildable by players and turtles should want to use it but players cannot actually go in. it should be a 4x4 square frame (corners not needed) with some sort of pearl-based thing to activate it, maybe pearls get placed in the frame but on the side like an end portal. we can figure out later what to do with the current tide gate",
+          "time": "2026-12-04T00:53:46.011427Z"
+        },
+        "buried_gate": {
+          "text": "/locate structure cheloniculture:buried_tide_gate: pillar tops sticking out of a beach; dig down to find the gate, a chest and suspicious sand",
+          "state": "fail",
+          "auto": false,
+          "note": "there is a box of sand sticking up like 3 blocks and I cannot find the chest and stuff",
+          "time": "2026-12-04T00:55:06.395287Z"
+        },
+        "looks": {
+          "text": "Overall: do the structures look right, nothing floating or cut off at chunk borders? Note anything odd",
+          "state": "fail",
+          "auto": false,
+          "note": "buried tide gate is pretty off",
+          "time": "2026-12-04T00:55:30.185897Z"
+        }
+      }
+    }
+  }
+}

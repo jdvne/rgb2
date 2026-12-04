@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-04T01:18:59.151604Z on Minecraft 1.21.4
+
+Structures 3: sand layers, water-filled tubes, nursery underwater: 5 pass, 1 FAIL, 0 skip, 0 pending (6 recorded)
+
+TOTAL: 5 pass, 1 fail, 0 skip
+
+FAILED:
+  [Structures 3: sand layers, water-filled tubes, nursery underwater] The blue baby in the water-filled tube comes out of the far end first, in about half the time the red baby in the air tube takes
+      note: it moved faster but there is a seam between each water in the water filled pipes
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

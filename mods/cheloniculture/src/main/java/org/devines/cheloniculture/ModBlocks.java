@@ -30,6 +30,19 @@ public final class ModBlocks {
 
 	public static final Item INCUBATOR_ITEM = registerItem();
 
+	private static final RegistryKey<Block> SAND_LAYER_KEY = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Cheloniculture.MOD_ID, "sand_layer"));
+	/** Sand in layers, like snow: nest mounds and building. */
+	public static final Block SAND_LAYER = Registry.register(Registries.BLOCK, SAND_LAYER_KEY, new org.devines.cheloniculture.block.SandLayerBlock(
+		AbstractBlock.Settings.create().registryKey(SAND_LAYER_KEY).mapColor(MapColor.PALE_YELLOW).strength(0.3f).sounds(BlockSoundGroup.SAND)
+		.replaceable().notSolid().pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY)
+		.blockVision((s, w, p) -> s.get(net.minecraft.block.SnowBlock.LAYERS) >= 8)));
+	public static final Item SAND_LAYER_ITEM = blockItem(SAND_LAYER_KEY, SAND_LAYER);
+
+	private static Item blockItem(RegistryKey<Block> blockKey, Block block) {
+		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, blockKey.getValue());
+		return Registry.register(Registries.ITEM, key, new BlockItem(block, new Item.Settings().registryKey(key).useBlockPrefixedTranslationKey()));
+	}
+
 	private static Item registerItem() {
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, INCUBATOR_ID);
 		return Registry.register(Registries.ITEM, key, new BlockItem(INCUBATOR, new Item.Settings().registryKey(key).useBlockPrefixedTranslationKey()));

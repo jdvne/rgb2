@@ -93,6 +93,15 @@ public final class ChelonicultureCommand {
 				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))
 				.then(CommandManager.literal("ready").executes(c -> showcaseReady(c, StringArgumentType.getString(c, "type"))))))
 			.then(CommandManager.literal("demo").executes(ChelonicultureCommand::demo))
+			.then(CommandManager.literal("visit").then(CommandManager.argument("structure", StringArgumentType.word())
+				.suggests((ctx, b) -> CommandSource.suggestMatching(STRUCTURES, b))
+				.executes(c -> visit(c, StringArgumentType.getString(c, "structure")))))
+			.then(CommandManager.literal("nesteggs").executes(c -> nestEggs(c, null, null))
+				.then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
+					.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
+						.executes(c -> nestEggs(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
+			.then(CommandManager.literal("hatch").executes(ChelonicultureCommand::hatch))
+			.then(CommandManager.literal("tuberace").executes(ChelonicultureCommand::tubeRace))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
 					.then(CommandManager.argument("genes", StringArgumentType.greedyString())
@@ -103,7 +112,11 @@ public final class ChelonicultureCommand {
 					.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
 						.then(CommandManager.argument("n", IntegerArgumentType.integer(1, 200000))
 							.executes(c -> simulate(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"), IntegerArgumentType.getInteger(c, "n")))))))
-			.then(CommandManager.literal("selftest").executes(ChelonicultureCommand::selftest)));
+			.then(CommandManager.literal("selftest").executes(c -> {
+				// brigadier hides exceptions behind "an unexpected error"; log them so smoke shows the cause
+				try { return selftest(c); }
+				catch (Throwable e) { Cheloniculture.LOGGER.error("CHELO_SELFTEST FAIL: threw", e); throw e; }
+			})));
 	}
 
 	/**
@@ -120,6 +133,107 @@ public final class ChelonicultureCommand {
 		if (inLove) t.setLoveTicks(600);
 		world.spawnEntity(t);
 		return t;
+	}
+
+	private static final List<String> STRUCTURES = List.of("turtle_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate");
+
+	/** Teleports the player to the nearest generated structure of that kind (underwater ones: just above it, with night vision). */
+	private static int visit(CommandContext<ServerCommandSource> c, String id) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		net.minecraft.server.network.ServerPlayerEntity player = src.getPlayerOrThrow();
+		ServerWorld world = src.getWorld();
+		var registry = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE);
+		var entry = registry.getEntry(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id)).orElse(null);
+		if (entry == null) { src.sendError(Text.literal("Unknown structure: " + id)); return 0; }
+		var found = world.getChunkManager().getChunkGenerator().locateStructure(world, net.minecraft.registry.entry.RegistryEntryList.of(entry), player.getBlockPos(), 100, false);
+		if (found == null) { src.sendError(Text.literal("No " + id + " within 1600 blocks")); return 0; }
+		BlockPos at = found.getFirst();
+		var start = world.getChunk(at).getStructureStart(entry.value()); // generates the chunk
+		if (start == null || !start.hasChildren()) { src.sendError(Text.literal("Found " + id + " at " + at.toShortString() + " but it has no pieces")); return 0; }
+		var box = start.getBoundingBox();
+		int floor = box.getMinY() + 8; // the piece box reaches 8 below its floor
+		int x = box.getCenter().getX(), z = box.getCenter().getZ();
+		for (BlockPos p : BlockPos.iterate(box.getMinX() >> 4, 0, box.getMinZ() >> 4, box.getMaxX() >> 4, 0, box.getMaxZ() >> 4)) world.getChunk(p.getX(), p.getZ());
+		boolean wet = id.equals("ruined_lab") || id.equals("tide_gate_ruins");
+		double y = wet ? floor + 8 : world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z) + 1;
+		// stand off to the north so it is in view, looking at it
+		player.teleport(world, x + 0.5, y, box.getMinZ() - 3 + 0.5, java.util.Set.of(), 0, wet ? 50 : 30, true);
+		if (wet) {
+			player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 20 * 600, 0, false, false));
+			player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WATER_BREATHING, 20 * 600, 0, false, false));
+		}
+		src.sendFeedback(() -> Text.literal("Teleported to the " + id + " at " + x + " " + floor + " " + z), false);
+		return 1;
+	}
+
+	/** Gives two nest eggs (one clutch) with the given parent types, or random nest-pool parents. */
+	private static int nestEggs(CommandContext<ServerCommandSource> c, String a, String b) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		var r = src.getWorld().getRandom();
+		var parents = org.devines.cheloniculture.world.NestEggs.roll(org.devines.cheloniculture.world.NestEggs.Pool.NEST, r);
+		if (a != null) {
+			if (!TurtleTypes.exists(a) || !TurtleTypes.exists(b)) { src.sendError(Text.literal("Unknown type")); return 0; }
+			parents = new org.devines.cheloniculture.Clutch.Parents(Genetics.wild(TurtleTypes.byId(a), r), Genetics.wild(TurtleTypes.byId(b), r));
+		}
+		src.getPlayerOrThrow().giveItemStack(org.devines.cheloniculture.world.NestEggs.egg(parents, 2));
+		var p = parents;
+		src.sendFeedback(() -> Text.literal("Gave 2 nest eggs: " + p.mother().type() + " x " + p.father().type()), false);
+		return 1;
+	}
+
+	/** Two 10-block small tube runs side by side to your south, the far one water-filled, a baby turtle sent down each. */
+	private static int tubeRace(CommandContext<ServerCommandSource> c) {
+		ServerCommandSource src = c.getSource();
+		buildTubeRace(src.getWorld(), BlockPos.ofFloored(src.getPosition()));
+		src.sendFeedback(() -> Text.literal("Tube race to your south: red baby in the air tube (near), blue baby in the water-filled tube (far). Blue should come out first, in half the time."), false);
+		return 1;
+	}
+
+	static void buildTubeRace(ServerWorld world, BlockPos o) {
+		clearBox(world, o.add(-1, 0, 2), o.add(12, 3, 6));
+		for (int lane = 0; lane < 2; lane++) {
+			boolean filled = lane == 1;
+			for (int x = 0; x < 10; x++) {
+				world.setBlockState(o.add(x, 1, 3 + lane * 2), ModAutomation.SMALL_TUBE.getDefaultState().with(TubeBlock.FILLED, filled), net.minecraft.block.Block.NOTIFY_ALL);
+			}
+			// a tide gate closes the start (tubes join it but it takes no babies), so the only way out is the far end
+			world.setBlockState(o.add(-1, 1, 3 + lane * 2), ModAutomation.TIDE_GATE.getDefaultState());
+			for (int x = 0; x < 10; x++) {
+				BlockPos p = o.add(x, 1, 3 + lane * 2);
+				world.setBlockState(p, ((TubeBlock) ModAutomation.SMALL_TUBE).connected(world, p), net.minecraft.block.Block.NOTIFY_ALL);
+			}
+			if (world.getBlockEntity(o.add(0, 1, 3 + lane * 2)) instanceof TubeBlockEntity t) {
+				t.put(Cargo.of(StoredTurtle.of(Genetics.wild(filled ? TurtleTypes.BLUE : TurtleTypes.RED, world.getRandom()), true)));
+			}
+		}
+	}
+
+	/** Hatches every turtle egg block within 8 blocks right now, the way vanilla does (so clutches apply). */
+	private static int hatch(CommandContext<ServerCommandSource> c) {
+		ServerCommandSource src = c.getSource();
+		ServerWorld world = src.getWorld();
+		BlockPos center = BlockPos.ofFloored(src.getPosition());
+		int babies = 0;
+		for (BlockPos p : BlockPos.iterate(center.add(-8, -4, -8), center.add(8, 4, 8))) {
+			var st = world.getBlockState(p);
+			if (!st.isOf(Blocks.TURTLE_EGG)) continue;
+			BlockPos pos = p.toImmutable();
+			int eggs = st.get(net.minecraft.block.TurtleEggBlock.EGGS);
+			world.removeBlock(pos, false);
+			world.syncWorldEvent(net.minecraft.world.WorldEvents.BLOCK_BROKEN, pos, net.minecraft.block.Block.getRawIdFromState(st));
+			for (int j = 0; j < eggs; j++) {
+				TurtleEntity t = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
+				if (t == null) continue;
+				t.setBreedingAge(-24000);
+				t.setHomePos(pos);
+				t.refreshPositionAndAngles(pos.getX() + 0.3 + j * 0.2, pos.getY(), pos.getZ() + 0.3, 0, 0);
+				world.spawnEntity(t);
+				babies++;
+			}
+		}
+		int n = babies;
+		src.sendFeedback(() -> Text.literal(n == 0 ? "No turtle eggs within 8 blocks" : "Hatched " + n + " turtle(s); scan them with the genome scanner"), false);
+		return n;
 	}
 
 	private static int spawn(CommandContext<ServerCommandSource> c, String typeId, boolean baby) {
@@ -380,6 +494,172 @@ public final class ChelonicultureCommand {
 	// ------------------------------------------------------------------------------------------------------------
 	// Self test: prints "CHELO_SELFTEST PASS" / "CHELO_SELFTEST FAIL" (./dev smoke greps for it).
 	// ------------------------------------------------------------------------------------------------------------
+
+	private static void structuresTest(ServerWorld world, BlockPos base, Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		var structures = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE);
+		var sets = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE_SET);
+		for (String id : List.of("turtle_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate")) {
+			check.accept(structures.get(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id)) instanceof org.devines.cheloniculture.world.RuinStructure, "structure " + id + " registered");
+		}
+		for (String id : List.of("turtle_nests", "ruined_labs", "tide_gate_ruins", "buried_tide_gates")) {
+			check.accept(sets.containsId(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id)), "structure set " + id + " registered");
+		}
+
+		// build each kind a few times (rotations and seeds vary) and count what it left
+		var gen = world.getChunkManager().getChunkGenerator();
+		for (var kind : org.devines.cheloniculture.world.RuinStructure.Kind.values()) {
+			for (int i = 0; i < 4; i++) {
+				var piece = new org.devines.cheloniculture.world.RuinPiece(kind, base, net.minecraft.util.BlockRotation.values()[i], r.nextLong());
+				var box = piece.getBoundingBox();
+				clearBox(world, new BlockPos(box.getMinX() - 1, box.getMinY() - 8, box.getMinZ() - 1), new BlockPos(box.getMaxX() + 1, box.getMaxY(), box.getMaxZ() + 1));
+				// ground to build on: sand (a beach), with a floor of stone below so nothing falls
+				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY() - 1, box.getMinZ() - 1, box.getMaxX() + 1, base.getY() - 1, box.getMaxZ() + 1)) world.setBlockState(p, Blocks.STONE.getDefaultState());
+				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY(), box.getMinZ() - 1, box.getMaxX() + 1, base.getY(), box.getMaxZ() + 1)) world.setBlockState(p, Blocks.SAND.getDefaultState());
+				piece.generate(world, world.getStructureAccessor(), gen, r, new net.minecraft.util.math.BlockBox(box.getMinX() - 1, world.getBottomY(), box.getMinZ() - 1, box.getMaxX() + 1, world.getTopYInclusive(), box.getMaxZ() + 1), new net.minecraft.util.math.ChunkPos(base), base);
+				int brush = 0, chests = 0, frames = 0, gates = 0, tubes = 0, nursery = 0, layers = 0;
+				boolean lootOk = true;
+				for (BlockPos p : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
+					var st = world.getBlockState(p);
+					if (st.isOf(Blocks.SUSPICIOUS_SAND) || st.isOf(Blocks.SUSPICIOUS_GRAVEL)) {
+						brush++;
+						lootOk &= world.getBlockEntity(p) instanceof net.minecraft.block.entity.BrushableBlockEntity be && be.createNbt(world.getRegistryManager()).contains("LootTable");
+						lootOk &= !world.getBlockState(p.down()).isAir();
+					}
+					if (st.isOf(Blocks.CHEST)) { chests++; lootOk &= world.getBlockEntity(p) instanceof net.minecraft.block.entity.ChestBlockEntity ch && ch.getLootTable() != null; }
+					if (st.isOf(ModAutomation.TANK_FRAME)) frames++;
+					if (st.isOf(ModBlocks.SAND_LAYER)) layers++;
+					if (st.isOf(ModAutomation.TIDE_GATE) || st.isOf(Blocks.STONE_BRICKS) || st.isOf(Blocks.MOSSY_STONE_BRICKS) || st.isOf(Blocks.CRACKED_STONE_BRICKS)) gates++;
+					if (st.getBlock() instanceof TubeBlock) tubes++;
+					if (st.getBlock() instanceof NurseryBlock) { nursery++; lootOk &= !st.get(NurseryBlock.FORMED); }
+				}
+				String what = kind + " #" + i;
+				check.accept(lootOk, what + ": every chest and suspicious block has a loot table and support; ruins stay unformed");
+				switch (kind) {
+					case NEST -> check.accept(brush >= 1 && brush <= 2 && chests == 0 && layers >= 8, what + ": one or two buried clutches (" + brush + ") under a mound sloping off in sand layers (" + layers + ")");
+					case LAB -> check.accept(brush >= 1 && chests == 1 && frames >= 4 && tubes >= 1 && nursery >= 2, what + ": lab has finds " + brush + ", chest " + chests + ", tank frames " + frames + ", tubes " + tubes + ", nursery " + nursery);
+					case TIDE_GATE, BURIED_TIDE_GATE -> check.accept(brush >= 1 && chests == 1 && gates >= 40, what + ": tide gate ruin has finds " + brush + ", chest " + chests + ", stonework " + gates);
+				}
+				if (kind == org.devines.cheloniculture.world.RuinStructure.Kind.BURIED_TIDE_GATE) {
+					check.accept(world.getBlockState(piece.getBoundingBox().getCenter().withY(base.getY())).isOf(Blocks.SAND), what + ": buried under sand");
+					int raisedSand = 0;
+					for (BlockPos p : BlockPos.iterate(box.getMinX(), base.getY() + 1, box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) if (world.getBlockState(p).isOf(Blocks.SAND)) raisedSand++;
+					check.accept(raisedSand == 0, what + ": sand fill stops at the beach surface, " + raisedSand + " sand above it");
+				}
+				for (BlockPos p : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
+					if (world.getBlockEntity(p) instanceof net.minecraft.inventory.Inventory inv) inv.clear();
+				}
+				clearBox(world, new BlockPos(box.getMinX() - 1, box.getMinY() - 8, box.getMinZ() - 1), new BlockPos(box.getMaxX() + 1, box.getMaxY(), box.getMaxZ() + 1));
+			}
+		}
+		// tubes hold water: placed in water they are waterlogged, and stay so when they reconnect
+		BlockPos wet = base.up(3);
+		world.setBlockState(wet, Blocks.WATER.getDefaultState());
+		world.setBlockState(wet, ModAutomation.SMALL_TUBE.getDefaultState().with(TubeBlock.WATERLOGGED, true));
+		var tube = (TubeBlock) ModAutomation.SMALL_TUBE;
+		check.accept(world.getFluidState(wet).isStill() && tube.connected(world, wet).get(TubeBlock.WATERLOGGED), "waterlogged tube holds water and keeps it when reconnecting");
+		check.accept(!ModAutomation.SMALL_TUBE.getDefaultState().get(TubeBlock.WATERLOGGED), "tubes are dry by default");
+		// filled (water inside) is separate from waterlogged (water outside), and halves the time per block
+		var filled = ModAutomation.SMALL_TUBE.getDefaultState().with(TubeBlock.FILLED, true);
+		check.accept(!ModAutomation.SMALL_TUBE.getDefaultState().get(TubeBlock.FILLED) && !filled.get(TubeBlock.WATERLOGGED), "filled and waterlogged are separate");
+		check.accept(TubeBlock.ticksPerBlock(filled) * 2 == TubeBlock.ticksPerBlock(ModAutomation.SMALL_TUBE.getDefaultState()), "turtles cross filled tubes twice as fast");
+		world.setBlockState(wet, filled);
+		check.accept(tube.connected(world, wet).get(TubeBlock.FILLED), "a filled tube stays filled when it reconnects");
+		// the tube race: the baby in the water-filled run comes out first
+		{
+			BlockPos o = base.add(30, 0, 0);
+			buildTubeRace(world, o);
+			check.accept(world.getBlockEntity(o.add(0, 1, 3)) instanceof TubeBlockEntity tb0 && tb0.cargo() != null, "tube race starts with a turtle in the first tube: " + world.getBlockState(o.add(0, 1, 3)) + " at " + o);
+			List<BlockPos> race = new ArrayList<>();
+			for (int lane = 0; lane < 2; lane++) for (int x = 0; x < 10; x++) race.add(o.add(x, 1, 3 + lane * 2));
+			int airAt = -1, waterAt = -1;
+			for (int t = 0; t < 400 && (airAt < 0 || waterAt < 0); t++) {
+				for (BlockPos p : race) if (world.getBlockEntity(p) instanceof TubeBlockEntity tb) TubeBlockEntity.tick(world, p, world.getBlockState(p), tb);
+				boolean airDone = true, waterDone = true;
+				for (BlockPos p : race) if (world.getBlockEntity(p) instanceof TubeBlockEntity tb && tb.cargo() != null) { if (p.getZ() == o.getZ() + 3) airDone = false; else waterDone = false; }
+				if (airDone && airAt < 0) airAt = t;
+				if (waterDone && waterAt < 0) waterAt = t;
+			}
+			check.accept(waterAt > 0 && airAt > 0 && waterAt * 2 <= airAt + 2, "tube race: water-filled run is twice as fast (" + waterAt + " vs " + airAt + " ticks)");
+			clearBox(world, o.add(-1, 0, 2), o.add(12, 3, 6));
+			for (var e : world.getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(o).expand(20), e -> true)) e.discard();
+		}
+
+		// nursery parts hold water too
+		world.setBlockState(wet, ModAutomation.NURSERY_FRAME.getDefaultState().with(NurseryBlock.WATERLOGGED, true));
+		check.accept(world.getFluidState(wet).isStill() && !ModAutomation.NURSERY_FRAME.getDefaultState().get(NurseryBlock.WATERLOGGED), "nursery parts can be waterlogged");
+		// sand layers: 1-8 like snow, never melt, drop one per layer
+		world.setBlockState(wet.down(), Blocks.SAND.getDefaultState());
+		world.setBlockState(wet, ModBlocks.SAND_LAYER.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 5));
+		var layerDrops = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(wet), world, wet, null);
+		check.accept(layerDrops.size() == 1 && layerDrops.getFirst().isOf(ModBlocks.SAND_LAYER_ITEM) && layerDrops.getFirst().getCount() == 5, "five sand layers drop five: " + layerDrops);
+		check.accept(!world.getBlockState(wet).hasRandomTicks(), "sand layers never melt");
+		world.setBlockState(wet.down(), Blocks.AIR.getDefaultState());
+		world.setBlockState(wet, Blocks.AIR.getDefaultState());
+
+		// a nest on grass instead of sand is skipped
+		var grassNest = new org.devines.cheloniculture.world.RuinPiece(org.devines.cheloniculture.world.RuinStructure.Kind.NEST, base, net.minecraft.util.BlockRotation.NONE, 1);
+		var gb = grassNest.getBoundingBox();
+		for (BlockPos p : BlockPos.iterate(gb.getMinX(), base.getY(), gb.getMinZ(), gb.getMaxX(), base.getY(), gb.getMaxZ())) world.setBlockState(p, Blocks.GRASS_BLOCK.getDefaultState());
+		grassNest.generate(world, world.getStructureAccessor(), gen, r, new net.minecraft.util.math.BlockBox(gb.getMinX(), world.getBottomY(), gb.getMinZ(), gb.getMaxX(), world.getTopYInclusive(), gb.getMaxZ()), new net.minecraft.util.math.ChunkPos(base), base);
+		boolean anySus = false;
+		for (BlockPos p : BlockPos.iterate(gb.getMinX(), gb.getMinY(), gb.getMinZ(), gb.getMaxX(), gb.getMaxY(), gb.getMaxZ())) anySus |= world.getBlockState(p).isOf(Blocks.SUSPICIOUS_SAND);
+		check.accept(!anySus, "no nest off the sand");
+		clearBox(world, new BlockPos(gb.getMinX(), gb.getMinY(), gb.getMinZ()), new BlockPos(gb.getMaxX(), gb.getMaxY(), gb.getMaxZ()));
+
+		// loot: the nest's suspicious sand gives 1-2 eggs with parents from the nest pool; lab finds and chests roll
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		for (var key : List.of(org.devines.cheloniculture.world.RuinPiece.NEST_LOOT, org.devines.cheloniculture.world.RuinPiece.LAB_DIG_LOOT, org.devines.cheloniculture.world.RuinPiece.GATE_DIG_LOOT,
+				org.devines.cheloniculture.world.RuinPiece.LAB_CHEST_LOOT, org.devines.cheloniculture.world.RuinPiece.GATE_CHEST_LOOT)) {
+			var table = world.getServer().getReloadableRegistries().getLootTable(key);
+			check.accept(table != net.minecraft.loot.LootTable.EMPTY, "loot table " + key.getValue() + " exists");
+			boolean dig = key.getValue().getPath().startsWith("archaeology");
+			for (int i = 0; i < 40; i++) {
+				var ctx = new net.minecraft.loot.context.LootWorldContext.Builder(world).add(net.minecraft.loot.context.LootContextParameters.ORIGIN, base.toCenterPos());
+				if (dig) ctx.add(net.minecraft.loot.context.LootContextParameters.THIS_ENTITY, player).add(net.minecraft.loot.context.LootContextParameters.TOOL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.BRUSH));
+				var items = table.generateLoot(ctx.build(dig ? net.minecraft.loot.context.LootContextTypes.ARCHAEOLOGY : net.minecraft.loot.context.LootContextTypes.CHEST), r.nextLong());
+				check.accept(!items.isEmpty() && (!dig || items.size() == 1), key.getValue() + " rolls " + (dig ? "one find" : "something"));
+				for (var stack : items) {
+					if (!stack.isOf(net.minecraft.item.Items.TURTLE_EGG)) continue;
+					var parents = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
+					check.accept(parents != null, key.getValue() + ": loot eggs have parents");
+				}
+				if (key == org.devines.cheloniculture.world.RuinPiece.NEST_LOOT) {
+					var stack = items.getFirst();
+					var parents = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
+					check.accept(stack.getCount() >= 1 && stack.getCount() <= 2 && parents != null
+						&& org.devines.cheloniculture.world.NestEggs.Pool.NEST.types().contains(parents.mother().turtleType())
+						&& org.devines.cheloniculture.world.NestEggs.Pool.NEST.types().contains(parents.father().turtleType())
+						&& !parents.mother().bred(), "nest loot: 1-2 eggs from the nest pool, got " + stack);
+				}
+			}
+		}
+
+		// a nest egg placed on sand hatches from its parents; one put in an incubator is a real clutch, not plain eggs
+		var parents = new org.devines.cheloniculture.Clutch.Parents(Genetics.wild(TurtleTypes.RED, r), Genetics.wild(TurtleTypes.YELLOW, r));
+		var egg = org.devines.cheloniculture.world.NestEggs.egg(parents, 2);
+		var eggCopy = org.devines.cheloniculture.world.NestEggs.egg(parents, 1);
+		check.accept(net.minecraft.item.ItemStack.areItemsAndComponentsEqual(egg, eggCopy), "eggs of one nest stack together");
+		var json = net.minecraft.item.ItemStack.CODEC.encodeStart(world.getRegistryManager().getOps(JsonOps.INSTANCE), egg).getOrThrow();
+		var back = net.minecraft.item.ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), json).getOrThrow();
+		check.accept(parents.equals(org.devines.cheloniculture.world.NestEggs.parentsOf(back)), "nest egg parents survive saving");
+		BlockPos eggPos = base.up(2);
+		world.setBlockState(eggPos.down(), Blocks.SAND.getDefaultState());
+		world.setBlockState(eggPos, Blocks.TURTLE_EGG.getDefaultState());
+		TurtleHooks.onEggPlaced(world, eggPos, egg);
+		var clutch = TurtleHooks.findClutch(world, eggPos);
+		check.accept(clutch != null && clutch.mother().equals(parents.mother()) && clutch.father().equals(parents.father()), "placed nest egg records its clutch");
+		TurtleHooks.onEggPlaced(world, eggPos.up(), new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_EGG));
+		check.accept(TurtleHooks.findClutch(world, eggPos.up()) == null, "plain egg records no clutch");
+		world.setBlockState(eggPos, ModBlocks.INCUBATOR.getDefaultState());
+		if (world.getBlockEntity(eggPos) instanceof IncubatorBlockEntity inc) {
+			check.accept(inc.addEggs(egg.getCount(), parents, r) == 2, "incubator takes the nest eggs");
+			var k = inc.clutches().getFirst();
+			check.accept(!k.plain() && k.mother().type().equals("red") && k.father().type().equals("yellow"), "incubator keeps nest egg parents");
+			inc.clear();
+		} else check.accept(false, "incubator placed for nest egg test");
+		world.setBlockState(eggPos, Blocks.AIR.getDefaultState());
+		world.setBlockState(eggPos.down(), Blocks.AIR.getDefaultState());
+	}
 
 	private static int selftest(CommandContext<ServerCommandSource> c) {
 		List<String> failures = new ArrayList<>();
@@ -688,6 +968,10 @@ public final class ChelonicultureCommand {
 		clearBox(world, demo.add(-7, -2, -4), demo.add(5, 3, 5));
 		for (var e : world.getEntitiesByClass(net.minecraft.entity.Entity.class, new net.minecraft.util.math.Box(demo).expand(24),
 				e -> e instanceof net.minecraft.entity.ItemEntity || e instanceof net.minecraft.entity.ExperienceOrbEntity || e instanceof TurtleEntity)) e.discard();
+
+		// 14. worldgen structures: registered, each layout builds what it promises, nest eggs carry their parents
+		try { structuresTest(world, surface.up(60), r, check); }
+		catch (RuntimeException e) { Cheloniculture.LOGGER.error("structures selftest threw", e); check.accept(false, "structures selftest threw " + e); }
 
 		String result = failures.isEmpty() ? "CHELO_SELFTEST PASS (" + checks[0] + " checks)" : "CHELO_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(10).toList());
 		Cheloniculture.LOGGER.info(result);
@@ -1217,7 +1501,7 @@ public final class ChelonicultureCommand {
 		world.setBlockState(o, ModBlocks.INCUBATOR.getDefaultState());
 		if (world.getBlockEntity(o) instanceof IncubatorBlockEntity inc) {
 			inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 2));
-			inc.addPlainEggs(3, r);
+			inc.addEggs(3, null, r);
 			check.accept(!inc.isValid(IncubatorBlockEntity.SLOT_BIOME, desert) && inc.biome() == null, "a basic incubator takes no sample");
 			player.getInventory().clear();
 			useOn.accept(o, new net.minecraft.item.ItemStack(ModItems.INCUBATOR_CLIMATE_KIT, 2));
@@ -1663,7 +1947,7 @@ public final class ChelonicultureCommand {
 		world.setBlockState(front, Blocks.BARREL.getDefaultState());
 		for (int i = 0; i < 40; i++) Miner.tick(miner, world);
 		check.accept(world.getBlockState(front).isOf(Blocks.BARREL) && state.status == Miner.BLOCKED, "a breaker leaves containers alone");
-		((net.minecraft.inventory.Inventory) world.getBlockEntity(back)).clear();
+		if (world.getBlockEntity(back) instanceof net.minecraft.inventory.Inventory inv) inv.clear();
 		world.setBlockState(back, Blocks.AIR.getDefaultState());
 		world.setBlockState(front, Blocks.STONE.getDefaultState());
 		for (int i = 0; i < 40 && !world.getBlockState(front).isAir(); i++) Miner.tick(miner, world);
@@ -1675,7 +1959,7 @@ public final class ChelonicultureCommand {
 		world.setBlockState(front, Blocks.STONE.getDefaultState());
 		for (int i = 0; i < 40; i++) Miner.tick(miner, world);
 		check.accept(state.phase == MinerState.IDLE && world.getBlockState(front).isOf(Blocks.STONE), "a stopped breaker breaks nothing");
-		((net.minecraft.inventory.Inventory) world.getBlockEntity(back)).clear();
+		if (world.getBlockEntity(back) instanceof net.minecraft.inventory.Inventory inv2) inv2.clear();
 		miner.calculateDimensions(); // a ticking turtle picks up its new scale by itself
 		check.accept(Math.abs(miner.getWidth() - 1) < 0.01, "a mining turtle is one block wide: " + miner.getWidth());
 		miner.discard();

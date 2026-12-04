@@ -47,11 +47,19 @@ Add a JSON file at `assets/<modid>/playtest/<date>_<label>.json` (a new name eac
 
 ```json
 { "title": "Incubator", "items": [
-  { "id": "place", "text": "Place it near sand", "hint": "shown under the current item",
+  { "id": "place", "text": "An incubator placed within 4 blocks of sand shows an empty clutch list",
+    "setup": "Gives you an incubator",
+    "hint": "shown under the current item",
     "auto": { "block_near": "cheloniculture:incubator", "radius": 8 },
     "run":  [ "give @s cheloniculture:incubator" ] }
 ] }
 ```
+
+- `text` is the **acceptance criteria**: what is true when it works, not steps. No key instructions in it.
+- `setup` says in plain words what `'` does; the panel shows it under the current item, set off by blank lines like the hint
+  and the note. Required whenever `run` is set (`./dev playtest-check` enforces it).
+- Give every item a `run` that gets the tester straight to the thing being tested (teleport, kit, build, fast-forward);
+  add debug commands when none exist.
 
 `auto` is one of: `{"inventory_has": "modid:item", "count": 1}`, `{"block_near": "modid:block", "radius": 8}` (max 12), or `{"signal": "modid:event"}`. Signals come from code: call `PackCore.signal("modid:event")` where the thing is observable on the client (see `client/PlaytestProbes.java`; probes only run when the playtest mod is installed). `./dev playtest-check` (also part of `./dev smoke`) validates every checklist and fails if a `signal` isn't emitted anywhere.
 

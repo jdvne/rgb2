@@ -1,0 +1,64 @@
+{
+  "updated": "2026-12-04T01:10:04.932884Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 6
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_structures-2": {
+      "title": "Structures, round 2: press \u0027 on each item to set it up",
+      "items": {
+        "nest_brush": {
+          "text": "Brush the suspicious sand: 1-2 turtle eggs, tooltip \u0027Dug from a nest: laid by a X and a Y turtle\u0027",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-04T01:02:50.068147Z"
+        },
+        "nest_visit": {
+          "text": "\u0027 takes you to the nearest turtle nest and gives a brush: a small sand mound on a dry beach with 1-2 suspicious sand blocks in it",
+          "state": "fail",
+          "auto": false,
+          "note": "it worked but the mound wasn\u0027t obvious enough. maybe we add a sand layer block like snow layers so we can have some gradual mounding. it would also be nice in general to be able to craft and use. also the apostrophe format is no good. the test should be described in acceptance criteria terms. maybe make it where the command description is put below like the note. make new line spaces between that section and the others need it too",
+          "time": "2026-12-04T01:07:19.234923Z"
+        },
+        "nest_hatch": {
+          "text": "\u0027 gives 2 red x yellow nest eggs and a scanner. Place them on sand, then run /cheloniculture hatch: the babies scan as red, yellow, soft or orange (not plain green)",
+          "state": "pass",
+          "auto": false,
+          "note": "it came out soft",
+          "time": "2026-12-04T01:05:55.521089Z"
+        },
+        "nest_incubator": {
+          "text": "\u0027 gives an incubator and 2 blue x yellow nest eggs. Place the incubator, right-click it with the eggs: its screen shows a Blue x Yellow clutch. /cheloniculture incubate 6000 hatches it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:07:58.335132Z"
+        },
+        "lab_tubes": {
+          "text": "\u0027 takes you above the nearest ruined lab (night vision): tubes are now waterlogged, with no air pockets around them",
+          "state": "fail",
+          "auto": false,
+          "note": "tubes look good but nursery frames have weird missing edges sometimes underwater. also add water filled vs waterlogged pipes. water filled should allow turtles to move faster through them. it can be air filled or water filled and separated waterlogged or not",
+          "time": "2026-12-04T01:09:21.843188Z"
+        },
+        "buried_gate": {
+          "text": "\u0027 takes you to a buried tide gate: only broken pillar tops and a little rubble show above flat beach (no raised sand box). Dig 3-4 down between the pillars: tide gate (or cracked brick), large tube, chest, suspicious sand",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:09:56.815840Z"
+        },
+        "gate_ocean": {
+          "text": "\u0027 takes you to the ocean tide gate ruins: still looks as it did",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:10:02.669857Z"
+        }
+      }
+    }
+  }
+}

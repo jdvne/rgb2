@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "cheloniculture:sand_layer",
+    "cheloniculture:sand_layer"
+  ],
+  "result": {
+    "id": "minecraft:sand",
+    "count": 1
+  }
+}

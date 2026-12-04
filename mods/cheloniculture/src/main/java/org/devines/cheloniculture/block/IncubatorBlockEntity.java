@@ -103,12 +103,19 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		return false;
 	}
 
-	/** Turtle egg items put in by hand: up to four become a clutch. Returns how many were taken. */
-	public int addPlainEggs(int offered, net.minecraft.util.math.random.Random random) {
+	/**
+	 * Turtle egg items put in by hand: up to four become a clutch. Plain eggs hatch as wild green turtles; nest eggs
+	 * ({@code parents} set) hatch as a real clutch of those parents. Returns how many were taken.
+	 */
+	public int addEggs(int offered, @org.jetbrains.annotations.Nullable org.devines.cheloniculture.Clutch.Parents parents, net.minecraft.util.math.random.Random random) {
 		if (clutches.size() >= MAX_CLUTCHES || offered <= 0) return 0;
 		int eggs = Math.min(offered, 4);
-		Genome parent = Genetics.wild(TurtleTypes.GREEN, random);
-		clutches.add(new IncubatorClutch(parent, parent, eggs, 0, true));
+		if (parents != null) {
+			clutches.add(new IncubatorClutch(parents.mother(), parents.father(), eggs, 0));
+		} else {
+			Genome parent = Genetics.wild(TurtleTypes.GREEN, random);
+			clutches.add(new IncubatorClutch(parent, parent, eggs, 0, true));
+		}
 		markDirty();
 		syncEggVisual();
 		return eggs;

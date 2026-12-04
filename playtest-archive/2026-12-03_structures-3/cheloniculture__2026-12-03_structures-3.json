@@ -1,0 +1,18 @@
+{ "title": "Structures 3: sand layers, water-filled tubes, nursery underwater", "items": [
+  { "id": "panel", "text": "This panel shows each item as what should be true, with the setup line below it and blank lines between the item, setup, hint and note" },
+  { "id": "nest_mound", "text": "A turtle nest stands out on a flat beach as a mound that slopes off gradually in sand layers, with 1-2 suspicious sand blocks under its middle",
+    "setup": "Teleports you to the nearest turtle nest and gives you a brush",
+    "run": [ "cheloniculture visit turtle_nest", "give @s brush" ] },
+  { "id": "sand_layer", "text": "Sand layers stack like snow (right-click a layer with another to add one, up to a full block), never melt, 3 sand crafts 6 layers and 2 layers craft back to 1 sand",
+    "setup": "Gives you 3 sand and 16 sand layers",
+    "run": [ "give @s sand 3", "give @s cheloniculture:sand_layer 16" ] },
+  { "id": "tube_fill", "text": "A water bucket on a tube fills its inside with water you can see through the glass; an empty bucket drains it; sneaking with a bucket waterlogs or drains around the tube instead",
+    "setup": "Gives you 8 small tubes, a water bucket and an empty bucket",
+    "run": [ "give @s cheloniculture:small_tube 8", "give @s water_bucket", "give @s bucket" ] },
+  { "id": "tube_race", "text": "The blue baby in the water-filled tube comes out of the far end first, in about half the time the red baby in the air tube takes",
+    "setup": "Builds two 10-block tube runs to your south (the far one water-filled) and sends a baby turtle down each",
+    "run": [ "cheloniculture tuberace" ] },
+  { "id": "lab_underwater", "text": "In a ruined lab, nursery frames and floors show all their edges from every angle under water, and the tubes are waterlogged and water-filled",
+    "setup": "Teleports you above the nearest ruined lab with night vision and water breathing",
+    "run": [ "cheloniculture visit ruined_lab" ] }
+] }

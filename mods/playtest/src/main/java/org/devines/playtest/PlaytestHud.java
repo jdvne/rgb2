@@ -47,12 +47,18 @@ public final class PlaytestHud {
 				if (isCur) wrap(tr, lines, text, textW, color, false, true, "      ", MAX_WRAP);
 				else lines.add(new Line(Text.literal(shorten(tr, text, textW)).asOrderedText(), color, false, false));
 			}
+			// the current item's details, each in its own block with a blank line before it
 			Checklist.Item cur = Playtest.currentItem();
-			if (cur != null && !cur.hint().isEmpty()) wrap(tr, lines, cur.hint(), textW, 0xFFB8C7FF, false, false, "", MAX_WRAP);
+			if (cur != null && !cur.run().isEmpty()) {
+				gap(lines);
+				wrap(tr, lines, "setup (' key): " + (cur.setup().isEmpty() ? String.join(", ", cur.run()) : cur.setup()), textW, 0xFF8FE0FF, false, false, "", MAX_WRAP);
+			}
+			if (cur != null && !cur.hint().isEmpty()) { gap(lines); wrap(tr, lines, cur.hint(), textW, 0xFFB8C7FF, false, false, "", MAX_WRAP); }
 			Results.Entry curEntry = cur == null ? null : Playtest.RESULTS.get(list.id(), cur.id());
-			if (curEntry != null && !curEntry.note().isEmpty()) wrap(tr, lines, "note: " + curEntry.note(), textW, 0xFFE8D27A, false, false, "", 3);
-			if (Playtest.flashUntil > System.currentTimeMillis()) wrap(tr, lines, Playtest.flash, textW, 0xFF77DD77, true, false, "", 2);
+			if (curEntry != null && !curEntry.note().isEmpty()) { gap(lines); wrap(tr, lines, "note: " + curEntry.note(), textW, 0xFFE8D27A, false, false, "", 3); }
+			if (Playtest.flashUntil > System.currentTimeMillis()) { gap(lines); wrap(tr, lines, Playtest.flash, textW, 0xFF77DD77, true, false, "", 2); }
 		}
+		gap(lines);
 		wrap(tr, lines, "Y pass   N fail   , skip   [ ] move   ' run commands   ; note   U lists   \\ hide", textW, 0xFF8A8A8A, false, false, "", 3);
 
 		int x = 6, y = 6;
@@ -64,6 +70,8 @@ public final class PlaytestHud {
 			ry += ROW;
 		}
 	}
+
+	private static void gap(List<Line> out) { out.add(new Line(OrderedText.EMPTY, 0, false, false)); }
 
 	/** Word-wrap text into lines (continuation lines indented), capped at maxLines with an ellipsis on the last. */
 	private static void wrap(TextRenderer tr, List<Line> out, String text, int width, int color, boolean shadow, boolean highlight, String indent, int maxLines) {

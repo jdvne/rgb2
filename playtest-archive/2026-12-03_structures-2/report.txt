@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-04T01:10:04.932884Z on Minecraft 1.21.4
+
+Structures, round 2: press ' on each item to set it up: 5 pass, 2 FAIL, 0 skip, 0 pending (7 recorded)
+
+TOTAL: 5 pass, 2 fail, 0 skip
+
+FAILED:
+  [Structures, round 2: press ' on each item to set it up] ' takes you to the nearest turtle nest and gives a brush: a small sand mound on a dry beach with 1-2 suspicious sand blocks in it
+      note: it worked but the mound wasn't obvious enough. maybe we add a sand layer block like snow layers so we can have some gradual mounding. it would also be nice in general to be able to craft and use. also the apostrophe format is no good. the test should be described in acceptance criteria terms. maybe make it where the command description is put below like the note. make new line spaces between that section and the others need it too
+  [Structures, round 2: press ' on each item to set it up] ' takes you above the nearest ruined lab (night vision): tubes are now waterlogged, with no air pockets around them
+      note: tubes look good but nursery frames have weird missing edges sometimes underwater. also add water filled vs waterlogged pipes. water filled should allow turtles to move faster through them. it can be air filled or water filled and separated waterlogged or not
+
+NOTES:
+  [Structures, round 2: press ' on each item to set it up] (pass) ' gives 2 red x yellow nest eggs and a scanner. Place them on sand, then run /cheloniculture hatch: the babies scan as red, yellow, soft or orange (not plain green)
+      note: it came out soft
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)
