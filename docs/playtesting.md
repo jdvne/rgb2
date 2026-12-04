@@ -74,7 +74,7 @@ When you add or change a mechanic, put items for it in the current session's lis
 - `/cheloniculture tank <w> <d>`: build a tank to your east; `/cheloniculture machines <ticks>`: fast-forward nearby tubes and machines
 - **Turtle spawn eggs** (Cheloniculture creative tab, one per type; the plain turtle uses vanilla's Turtle Spawn Egg): right-click the ground for an adult, sneak for a baby
 - `/cheloniculture lineup`: one tagged adult of every type in a fenced pen south of you
-- `/cheloniculture clutch <a> <b>`: a clutch of 3 eggs from an `a` and a `b` turtle on sand 2 blocks ahead (for the Egg Net)
+- `/cheloniculture clutch <a> <b>`: a clutch of 3 eggs from an `a` and a `b` turtle on sand 2 blocks ahead (for the Net)
 - **Gene Editor** (creative tab, creative + op only): edit a turtle's gene values and slot genes on the spot
 - `/cheloniculture showcase <type>`: an adult and a baby of one type in front of you (replaces the last pair)
 - `/cheloniculture tidegate`: a water-filled tide gate frame 5 blocks ahead with 7 of 8 pearls (you get the 8th); `tidegate dry` has all 8 pearls but no water (you get buckets); `tidegate open` opens it and sends in three bred turtles plus a tagged one; `tidegate turtles` spawns three releasable turtles where you stand

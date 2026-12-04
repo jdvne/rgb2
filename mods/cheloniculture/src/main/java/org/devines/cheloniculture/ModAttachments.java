@@ -74,9 +74,6 @@ public final class ModAttachments {
 	/** How used to riders an untamed mount or pegasus is, out of 100. */
 	public static final AttachmentType<Integer> TEMPER = AttachmentRegistry.createPersistent(id("temper"), Codec.INT);
 
-	/** Kelp fed so far by would-be owners of an untamed fighter (see Loyalty.KELP_TO_TAME). */
-	public static final AttachmentType<Integer> KELP_FED = AttachmentRegistry.createPersistent(id("kelp_fed"), Codec.INT);
-
 	/** On a mother turtle between mating and laying. */
 	public static final AttachmentType<Clutch.Parents> PENDING_PARENTS =
 		AttachmentRegistry.createPersistent(id("pending_parents"), Clutch.Parents.CODEC);

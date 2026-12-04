@@ -16,7 +16,10 @@ import java.util.UUID;
 
 /** Dog-like ownership: feed kelp until it trusts you, then right-click with an empty hand to sit or follow. */
 public final class Loyalty {
-	/** Kelp it takes to befriend a turtle. Kelp is cheap, so this is deliberately a stack's worth of feeding. */
+	/**
+	 * Each kelp has a 1 in KELP_TO_TAME chance to win a turtle over, so it takes this many on average (often more or fewer).
+	 * Kelp is cheap, so the odds are deliberately low.
+	 */
 	public static final int KELP_TO_TAME = 12;
 
 	@Nullable
@@ -40,12 +43,7 @@ public final class Loyalty {
 
 	/** One kelp for an untamed turtle; true when it was the one that won it over. */
 	public static boolean feedKelp(TurtleEntity t, UUID player) {
-		int fed = t.getAttachedOrElse(ModAttachments.KELP_FED, 0) + 1;
-		if (fed < KELP_TO_TAME) {
-			t.setAttached(ModAttachments.KELP_FED, fed);
-			return false;
-		}
-		t.removeAttached(ModAttachments.KELP_FED);
+		if (t.getRandom().nextInt(KELP_TO_TAME) != 0) return false;
 		tame(t, player);
 		return true;
 	}

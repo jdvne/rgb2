@@ -10,7 +10,7 @@
 	"effect.cheloniculture.stabilized": "Stabilized",
 	"item.cheloniculture.genome_scanner": "Genome Scanner",
 	"item.cheloniculture.tagging_pliers": "Tagging Pliers",
-	"item.cheloniculture.egg_net": "Egg Net",
+	"item.cheloniculture.egg_net": "Net",
 	"item.cheloniculture.egg_net.tooltip": "Use on turtle eggs to pick them up whole, parents and all.",
 	"item.cheloniculture.gene_editor": "Gene Editor",
 	"item.cheloniculture.gene_editor.tooltip": "Creative only: use on a turtle to edit its genes.",

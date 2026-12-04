@@ -107,7 +107,7 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
   wither), Blazing (sets alight), Crying, and Creeper (hisses, swells, explodes). Turtles never target turtles, and
   there is no group revenge. The deliberate exceptions are the Goading Rod and the Hostile gene; Passive turtles
   cannot be goaded.
-- **Fighters** (Barbarian 1, Warrior 2, Knight 3, Ranger arrows 2; winged versions fly): feed kelp to tame (12 kelp, `Loyalty.KELP_TO_TAME`; hearts when it is yours),
+- **Fighters** (Barbarian 1, Warrior 2, Knight 3, Ranger arrows 2; winged versions fly): feed kelp to tame (1 in 12 per kelp, `Loyalty.KELP_TO_TAME`; hearts when it is yours),
   empty hand to sit or follow. Like dogs they attack what you attack and what attacks you; they hit another turtle only
   when you do (never a tagged one). Warriors and Knights have armor.
 - **Missile**: tamed the same way; flies at its owner's target and explodes, dying.
@@ -162,7 +162,7 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status, and what it produces when grown up; E closes it).
 - **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colors (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
-- **Egg Net** – 64 uses, 5 string around a stick. Right-click a turtle egg block: all its eggs come back as items, unbroken, carrying the clutch's parents (like nest eggs), so they hatch the same babies on sand or in an incubator. Plain wild eggs come back plain. That is all it does (`item/EggNetItem`; texture from `tools/gen_tool_textures.py`).
+- **Net** (id `egg_net`) – 64 uses, 5 string around a stick. Right-click a turtle egg block: all its eggs come back as items, unbroken, carrying the clutch's parents (like nest eggs), so they hatch the same babies on sand or in an incubator. Plain wild eggs come back plain. That is all it does (`item/EggNetItem`; texture from `tools/gen_tool_textures.py`).
 - **Gene Editor** – creative tab only, no recipe. Right-click a turtle: the genome sheet, but drag a bar to set a gene value, click a slot to clear it, and click a gene on the right to add it. Edits go to the server (`item/GeneEdit`), which applies them only for creative players with op (cheats on); type and bred/wild stay as they were, and the type's limits still apply.
 - **Leads** – every turtle takes a lead, all types (vanilla turtles don't). A leashed miner can be led to a new spot and settles into its new block when let go.
 - **Names** – an unnamed turtle is called by its type ("Creeper Turtle"), so death messages say which turtle it was. The baseline type (id `green`) is plain "Turtle", spawned by the vanilla Turtle Spawn Egg.

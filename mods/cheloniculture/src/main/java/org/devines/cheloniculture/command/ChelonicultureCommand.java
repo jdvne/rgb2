@@ -2009,15 +2009,30 @@ public final class ChelonicultureCommand {
 		player.getInventory().clear();
 		player.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
 
-		// kelp tames a fighter after exactly KELP_TO_TAME feedings, never a plain turtle
+		// kelp tames a fighter (1 in KELP_TO_TAME each), never a plain turtle
 		TurtleEntity dog = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false), plain = spawnTurtle(world, here, TurtleTypes.DIRT, false, false);
 		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.KELP, 64));
 		player.interact(plain, net.minecraft.util.Hand.MAIN_HAND);
 		check.accept(Loyalty.owner(plain) == null && player.getMainHandStack().getCount() == 64, "plain turtles ignore kelp");
-		for (int i = 0; i < Loyalty.KELP_TO_TAME - 1; i++) player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
-		check.accept(Loyalty.owner(dog) == null, "one kelp short of " + Loyalty.KELP_TO_TAME + " leaves it untamed");
-		player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
-		check.accept(player.getMainHandStack().getCount() == 64 - Loyalty.KELP_TO_TAME && Loyalty.KELP_TO_TAME >= 8, "taming eats exactly " + Loyalty.KELP_TO_TAME + " kelp");
+		// on average it takes KELP_TO_TAME kelp (low odds, kelp is cheap), but not a fixed count
+		int fedTotal = 0, rounds = 100, fewest = Integer.MAX_VALUE, most = 0;
+		for (int round = 0; round < rounds; round++) {
+			dog.removeAttached(org.devines.cheloniculture.ModAttachments.OWNER);
+			int fed = 0;
+			while (Loyalty.owner(dog) == null && fed < 1000) {
+				player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.KELP, 64));
+				player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
+				fed++;
+			}
+			fedTotal += fed;
+			fewest = Math.min(fewest, fed);
+			most = Math.max(most, fed);
+		}
+		double mean = fedTotal / (double) rounds;
+		check.accept(mean > Loyalty.KELP_TO_TAME * 0.7 && mean < Loyalty.KELP_TO_TAME * 1.3 && Loyalty.KELP_TO_TAME >= 8,
+			"taming takes about " + Loyalty.KELP_TO_TAME + " kelp on average: " + mean);
+		check.accept(fewest < most, "taming is a roll, not a fixed count: " + fewest + ".." + most);
+		check.accept(player.getMainHandStack().getCount() == 63, "each try eats one kelp");
 		check.accept(player.getUuid().equals(Loyalty.owner(dog)) && !TurtleHooks.isReleasable(dog), "kelp tames a barbarian, and it stays");
 		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
 		player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
