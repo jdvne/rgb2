@@ -16,11 +16,12 @@ import java.util.Optional;
 
 /**
  * Cheloniculture's worldgen structures, all built by code in {@link RuinPiece} (no templates): a buried turtle nest on
- * beaches, a ruined lab on the sea floor, and tide gate ruins, sunken in the ocean or buried in a beach.
+ * beaches, a ruined lab on the sea floor, and tide gate ruins (a broken tide gate portal ring), sunken in the ocean or
+ * buried in a beach.
  */
 public class RuinStructure extends Structure {
 	public enum Kind implements StringIdentifiable {
-		NEST(5, 5, false), LAB(13, 11, true), TIDE_GATE(7, 5, true), BURIED_TIDE_GATE(7, 5, false);
+		NEST(5, 5, false), LAB(13, 11, true), TIDE_GATE(8, 5, true), BURIED_TIDE_GATE(8, 5, false);
 
 		public static final Codec<Kind> CODEC = StringIdentifiable.createCodec(Kind::values);
 		public final int width, depth;

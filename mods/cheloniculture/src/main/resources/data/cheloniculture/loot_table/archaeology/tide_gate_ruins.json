@@ -78,6 +78,11 @@
           "type": "minecraft:item",
           "name": "cheloniculture:tagging_pliers",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cheloniculture:tide_gate_frame",
+          "weight": 3
         }
       ]
     }

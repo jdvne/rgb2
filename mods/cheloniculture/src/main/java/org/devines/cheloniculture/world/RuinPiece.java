@@ -241,19 +241,20 @@ public class RuinPiece extends StructurePiece {
 	// ---- tide gate ruins -----------------------------------------------------------------------------------------
 
 	/**
-	 * Two stone pillars and a fallen arch over a tide gate, fed by a large tube from behind; a chest and buried finds.
-	 * The beach version is the same sluice silted up: buried to the pillars' shoulders, only their tops showing.
+	 * A wrecked tide gate portal between two stone pillars under a fallen arch: the 4x4 frame ring (see
+	 * {@link org.devines.cheloniculture.automation.TidePortal}) with some frames gone and only a few pearls left, so it
+	 * never opens by itself but can be restored (the chest and the finds hold spare frames and pearls). A broken large
+	 * tube leads up to it from behind. The beach version is the same, silted up: only the pillar tops show.
 	 */
 	private void tideGate(Canvas c, boolean buried) {
 		Random r = Random.create(seed);
-		boolean gate = r.nextFloat() < 0.6f;
 		int w = kind.width, d = kind.depth;
 		int sink = buried ? 4 : 0; // the beach version's floor sits this far under the sand
 		int ground = 0; // local y of the beach surface: the buried version is filled with sand up to here
 		Block dig = buried ? Blocks.SUSPICIOUS_SAND : Blocks.SUSPICIOUS_GRAVEL;
+		int fy = -sink, gy = fy + 1; // floor, and the opening's bottom row
 
 		for (int x = 0; x < w; x++) for (int z = 0; z < d; z++) {
-			int fy = -sink;
 			c.foundation(x, fy, z, Blocks.STONE_BRICKS.getDefaultState());
 			if (!buried && (x == 0 || x == w - 1) && z != d - 1 && c.noise(x, 0, z, 13) < 0.3f) continue; // the chest's row stays
 			c.set(x, fy, z, stoneBrick(c, x, fy, z));
@@ -262,32 +263,46 @@ public class RuinPiece extends StructurePiece {
 				else c.clear(x, y, z);
 			}
 		}
-		// pillars either side of the gate, the arch between them mostly fallen
-		for (int px : new int[] {1, 5}) {
-			// buried pillars break off a block or two above the sand: the only sign of what is below
-			int top = (buried ? 2 : 5) - (c.noise(px, 0, 2, 14) < 0.4f ? 1 : 0);
-			for (int y = -sink + 1; y <= top; y++) c.set(px, y, 2, stoneBrick(c, px, y, 2));
+		// pillars either side of the ring, the arch over it mostly fallen
+		for (int px : new int[] {1, 6}) {
+			int top = (buried ? 2 : gy + 4) - (c.noise(px, 0, 2, 14) < 0.4f ? 1 : 0);
+			for (int y = gy; y <= top; y++) c.set(px, y, 2, stoneBrick(c, px, y, 2));
 			if (!buried && c.noise(px, 1, 2, 15) < 0.5f) c.set(px, top + 1, 2, Blocks.STONE_BRICK_SLAB.getDefaultState());
 		}
-		if (!buried) for (int x = 2; x <= 4; x++) if (c.noise(x, 5, 2, 16) < 0.4f) c.set(x, 5, 2, Blocks.STONE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP));
+		if (!buried) for (int x = 2; x <= 5; x++) if (c.noise(x, 5, 2, 16) < 0.4f) c.set(x, gy + 4, 2, Blocks.STONE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP));
 		// rubble from the arch
 		for (int x = 0; x < w; x++) for (int z = 0; z < d; z++) {
-			int y = Math.max(-sink + 1, ground + 1);
+			int y = Math.max(gy, ground + 1);
 			if (c.get(x, y, z).isAir() || c.get(x, y, z).isOf(Blocks.WATER)) {
-				if (c.noise(x, y, z, 17) < 0.12f) c.set(x, y, z, Blocks.COBBLESTONE.getDefaultState());
-				else if (!buried && c.noise(x, y, z, 18) < 0.2f) c.set(x, y, z, Blocks.SEAGRASS.getDefaultState());
+				if (z != 2 && c.noise(x, y, z, 17) < 0.12f) c.set(x, y, z, Blocks.COBBLESTONE.getDefaultState());
+				else if (!buried && z != 2 && c.noise(x, y, z, 18) < 0.2f) c.set(x, y, z, Blocks.SEAGRASS.getDefaultState());
 			}
 		}
 
-		int gy = -sink + 1;
-		if (gate) c.set(3, gy, 2, ModAutomation.TIDE_GATE.getDefaultState());
-		else c.set(3, gy, 2, Blocks.CRACKED_STONE_BRICKS.getDefaultState());
+		// the ring: opening x 3..4, rows gy..gy+1, along local x; frames below, above and either side
+		int[][] ring = gateRing(fy);
+		boolean[] kept = new boolean[ring.length];
+		int keptCount = 0;
+		for (int i = 0; i < ring.length; i++) if (kept[i] = c.noise(ring[i][0], ring[i][1], 2, 23) < 0.7f) keptCount++;
+		if (keptCount == ring.length) kept[r.nextInt(ring.length)] = false; // never whole: it must not open by itself
+		// the sockets face out of the gate (along z); the frame's axis property does not turn with the structure
+		BlockState frame = org.devines.cheloniculture.automation.ModAutomation.TIDE_FRAME.getDefaultState()
+			.with(org.devines.cheloniculture.automation.TideFrameBlock.AXIS, c.axis(net.minecraft.util.math.Direction.Axis.Z));
+		for (int i = 0; i < ring.length; i++) {
+			int x = ring[i][0], y = ring[i][1];
+			if (kept[i]) c.set(x, y, 2, frame.with(org.devines.cheloniculture.automation.TideFrameBlock.PEARLED, c.noise(x, y, 2, 24) < 0.3f));
+			else if (y == fy) c.set(x, y, 2, Blocks.CRACKED_STONE_BRICKS.getDefaultState());
+			else if (!buried || y > ground) c.clear(x, y, 2);
+		}
+		// the opening: water under the sea, silted sand on the beach (the column fill already put it there)
+		for (int x = 3; x <= 4; x++) for (int y = gy; y <= gy + 1; y++) if (!buried) c.clear(x, y, 2);
+
 		// the large tube that fed it, from behind
 		for (int z = 3; z <= 4; z++) if (c.noise(3, gy, z, 19) < 0.7f) c.set(3, gy, z, ModAutomation.LARGE_TUBE.getDefaultState());
-		c.chest(r.nextBoolean() ? 0 : 6, gy, 4, Direction.NORTH, GATE_CHEST_LOOT);
+		c.chest(r.nextBoolean() ? 0 : 7, gy, 4, Direction.NORTH, GATE_CHEST_LOOT);
 		c.brushable(1, gy, 0, dig, GATE_DIG_LOOT);
-		if (r.nextBoolean()) c.brushable(5, gy, 4, dig, GATE_DIG_LOOT);
-		if (buried) c.brushable(2, gy, 3, dig, GATE_DIG_LOOT);
+		if (r.nextBoolean()) c.brushable(6, gy, 4, dig, GATE_DIG_LOOT);
+		if (buried) c.brushable(5, gy, 3, dig, GATE_DIG_LOOT);
 	}
 
 	private static BlockState stoneBrick(Canvas c, int x, int y, int z) {
@@ -295,7 +310,24 @@ public class RuinPiece extends StructurePiece {
 		return (n < 0.4f ? Blocks.MOSSY_STONE_BRICKS : n < 0.65f ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).getDefaultState();
 	}
 
-	/** Pseudo-random 0..1 for a local position, the same in every chunk that sees it. */
+	/** Where a local position of this piece is in the world. */
+	public BlockPos worldPos(int x, int y, int z) {
+		int w = kind.width, d = kind.depth;
+		return switch (rotation) {
+			case NONE -> origin.add(x, y, z);
+			case CLOCKWISE_90 -> origin.add(d - 1 - z, y, x);
+			case CLOCKWISE_180 -> origin.add(w - 1 - x, y, d - 1 - z);
+			case COUNTERCLOCKWISE_90 -> origin.add(z, y, w - 1 - x);
+		};
+	}
+
+	/** The tide gate ring's eight frame positions (local x, y; all at z = 2), for a floor at {@code fy}. */
+	public static int[][] gateRing(int fy) {
+		int gy = fy + 1;
+		return new int[][] {{3, fy}, {4, fy}, {3, gy + 2}, {4, gy + 2}, {2, gy}, {2, gy + 1}, {5, gy}, {5, gy + 1}};
+	}
+
+		/** Pseudo-random 0..1 for a local position, the same in every chunk that sees it. */
 	float noise(int x, int y, int z, int salt) {
 		long h = seed ^ x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL ^ z * 0x165667B19E3779F9L ^ salt * 0xD6E8FEB86659FD93L;
 		h ^= h >>> 33; h *= 0xff51afd7ed558ccdL; h ^= h >>> 33; h *= 0xc4ceb9fe1a85ec53L; h ^= h >>> 33;
@@ -315,17 +347,16 @@ public class RuinPiece extends StructurePiece {
 			this.seaLevel = seaLevel;
 		}
 
-		BlockPos at(int x, int y, int z) {
-			int w = kind.width, d = kind.depth;
-			return switch (rotation) {
-				case NONE -> origin.add(x, y, z);
-				case CLOCKWISE_90 -> origin.add(d - 1 - z, y, x);
-				case CLOCKWISE_180 -> origin.add(w - 1 - x, y, d - 1 - z);
-				case COUNTERCLOCKWISE_90 -> origin.add(z, y, w - 1 - x);
-			};
-		}
+		BlockPos at(int x, int y, int z) { return worldPos(x, y, z); }
 
 		float noise(int x, int y, int z, int salt) { return RuinPiece.this.noise(x, y, z, salt); }
+
+		/** A local horizontal axis as it lies in the world (blocks with an axis property don't turn it themselves). */
+		net.minecraft.util.math.Direction.Axis axis(net.minecraft.util.math.Direction.Axis local) {
+			boolean turned = rotation == BlockRotation.CLOCKWISE_90 || rotation == BlockRotation.COUNTERCLOCKWISE_90;
+			if (!turned || local == net.minecraft.util.math.Direction.Axis.Y) return local;
+			return local == net.minecraft.util.math.Direction.Axis.X ? net.minecraft.util.math.Direction.Axis.Z : net.minecraft.util.math.Direction.Axis.X;
+		}
 
 		BlockState get(int x, int y, int z) { return world.getBlockState(at(x, y, z)); }
 

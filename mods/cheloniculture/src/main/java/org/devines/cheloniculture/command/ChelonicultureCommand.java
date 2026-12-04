@@ -18,6 +18,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.EntityType;
@@ -589,7 +590,7 @@ public final class ChelonicultureCommand {
 				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY() - 1, box.getMinZ() - 1, box.getMaxX() + 1, base.getY() - 1, box.getMaxZ() + 1)) world.setBlockState(p, Blocks.STONE.getDefaultState());
 				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY(), box.getMinZ() - 1, box.getMaxX() + 1, base.getY(), box.getMaxZ() + 1)) world.setBlockState(p, Blocks.SAND.getDefaultState());
 				piece.generate(world, world.getStructureAccessor(), gen, r, new net.minecraft.util.math.BlockBox(box.getMinX() - 1, world.getBottomY(), box.getMinZ() - 1, box.getMaxX() + 1, world.getTopYInclusive(), box.getMaxZ() + 1), new net.minecraft.util.math.ChunkPos(base), base);
-				int brush = 0, chests = 0, frames = 0, gates = 0, tubes = 0, nursery = 0, layers = 0;
+				int brush = 0, chests = 0, frames = 0, gates = 0, tubes = 0, nursery = 0, layers = 0, frameBlocks = 0, oldGates = 0;
 				boolean lootOk = true;
 				for (BlockPos p : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
 					var st = world.getBlockState(p);
@@ -601,7 +602,12 @@ public final class ChelonicultureCommand {
 					if (st.isOf(Blocks.CHEST)) { chests++; lootOk &= world.getBlockEntity(p) instanceof net.minecraft.block.entity.ChestBlockEntity ch && ch.getLootTable() != null; }
 					if (st.isOf(ModAutomation.TANK_FRAME)) frames++;
 					if (st.isOf(ModBlocks.SAND_LAYER)) layers++;
-					if (st.isOf(ModAutomation.TIDE_GATE) || st.isOf(Blocks.STONE_BRICKS) || st.isOf(Blocks.MOSSY_STONE_BRICKS) || st.isOf(Blocks.CRACKED_STONE_BRICKS)) gates++;
+					if (st.isOf(Blocks.STONE_BRICKS) || st.isOf(Blocks.MOSSY_STONE_BRICKS) || st.isOf(Blocks.CRACKED_STONE_BRICKS)) gates++;
+					if (st.isOf(ModAutomation.TIDE_FRAME)) {
+						frameBlocks++;
+						lootOk &= TidePortal.find(world, p, false, false) == null; // a ring is never whole, so it never opens
+					}
+					if (st.isOf(ModAutomation.TIDE_GATE)) oldGates++;
 					if (st.getBlock() instanceof TubeBlock) tubes++;
 					if (st.getBlock() instanceof NurseryBlock) { nursery++; lootOk &= !st.get(NurseryBlock.FORMED); }
 				}
@@ -610,13 +616,26 @@ public final class ChelonicultureCommand {
 				switch (kind) {
 					case NEST -> check.accept(brush >= 1 && brush <= 2 && chests == 0 && layers >= 8, what + ": one or two buried clutches (" + brush + ") under a mound sloping off in sand layers (" + layers + ")");
 					case LAB -> check.accept(brush >= 1 && chests == 1 && frames >= 4 && tubes >= 1 && nursery >= 2, what + ": lab has finds " + brush + ", chest " + chests + ", tank frames " + frames + ", tubes " + tubes + ", nursery " + nursery);
-					case TIDE_GATE, BURIED_TIDE_GATE -> check.accept(brush >= 1 && chests == 1 && gates >= 40, what + ": tide gate ruin has finds " + brush + ", chest " + chests + ", stonework " + gates);
+					case TIDE_GATE, BURIED_TIDE_GATE -> check.accept(brush >= 1 && chests == 1 && gates >= 40 && frameBlocks >= 2 && frameBlocks <= 7 && oldGates == 0,
+						what + ": tide gate ruin has finds " + brush + ", chest " + chests + ", stonework " + gates + ", a broken portal ring of " + frameBlocks + " frames");
 				}
 				if (kind == org.devines.cheloniculture.world.RuinStructure.Kind.BURIED_TIDE_GATE) {
 					check.accept(world.getBlockState(piece.getBoundingBox().getCenter().withY(base.getY())).isOf(Blocks.SAND), what + ": buried under sand");
 					int raisedSand = 0;
 					for (BlockPos p : BlockPos.iterate(box.getMinX(), base.getY() + 1, box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) if (world.getBlockState(p).isOf(Blocks.SAND)) raisedSand++;
 					check.accept(raisedSand == 0, what + ": sand fill stops at the beach surface, " + raisedSand + " sand above it");
+				}
+				if (kind == org.devines.cheloniculture.world.RuinStructure.Kind.TIDE_GATE) {
+					// restoring the ring (missing frames, all pearls, water in the opening) makes a working gate, in every rotation
+					for (int[] f : org.devines.cheloniculture.world.RuinPiece.gateRing(0)) {
+						BlockPos fp = piece.worldPos(f[0], f[1], 2);
+						BlockState fs = world.getBlockState(fp);
+						world.setBlockState(fp, (fs.isOf(ModAutomation.TIDE_FRAME) ? fs : ModAutomation.TIDE_FRAME.getDefaultState()).with(org.devines.cheloniculture.automation.TideFrameBlock.PEARLED, true), net.minecraft.block.Block.NOTIFY_LISTENERS);
+					}
+					for (int x = 3; x <= 4; x++) for (int y = 1; y <= 2; y++) world.setBlockState(piece.worldPos(x, y, 2), Blocks.WATER.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+					BlockPos anyFrame = piece.worldPos(2, 1, 2);
+					check.accept(TidePortal.tryOpen(world, anyFrame) && world.getBlockState(piece.worldPos(3, 1, 2)).isOf(ModAutomation.TIDE_PORTAL),
+						what + ": the restored ring opens as a tide gate");
 				}
 				for (BlockPos p : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
 					if (world.getBlockEntity(p) instanceof net.minecraft.inventory.Inventory inv) inv.clear();

@@ -148,8 +148,11 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
 - **Ruined Cheloniculture Lab** (oceans, sea floor): crumbled copper walls around a broken tank, a broken nursery and an
   incubator (sometimes) joined by snapped tubes, a chest and 1-4 suspicious sand/gravel finds (pearls, tools, climate kits,
   catalyst/stabilizer potions, lab-pool nest eggs). The machines never form on their own.
-- **Tide Gate Ruins** (oceans): stone pillars and a fallen arch over a tide gate (60%), a large tube, a chest and suspicious
-  gravel. **Buried Tide Gate** (beaches): the same, silted up so only the pillar tops show.
+- **Tide Gate Ruins** (oceans): a wrecked **tide gate portal** between two stone pillars under a fallen arch. Each of the
+  ring's 8 frames survives 70% of the time (at least one is always gone) and about a third of those still hold a pearl, so
+  it never opens by itself; restore it (missing frames, pearls, water) and it works. The chest and the suspicious gravel
+  hold spare frames and pearls; a broken large tube leads up from behind. **Buried Tide Gate** (beaches): the same, silted
+  up so only the pillar tops show; the ring and the opening are full of sand. The machine Tide Gate is not placed in ruins.
 - **Sand Layer**: sand in 1-8 layers like snow (stack by right-clicking; never melts). 3 sand -> 6 layers, 2 layers -> 1 sand.
   Nest mounds slope off in them.
 - Test with `/cheloniculture visit <turtle_nest|ruined_lab|tide_gate_ruins|buried_tide_gate>` (teleports to the nearest one),
