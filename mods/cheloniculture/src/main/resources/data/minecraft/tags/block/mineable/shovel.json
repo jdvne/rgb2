@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "cheloniculture:sand_layer"
+    "cheloniculture:sand_layer",
+    "cheloniculture:gravel_layer"
   ]
 }

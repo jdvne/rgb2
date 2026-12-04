@@ -19,15 +19,22 @@ public class ChelonicultureClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.INCUBATOR, RenderLayer.getTranslucent()); // glass dome (tinted on the climate tier)
-		// nest eggs keep their parents a secret: "Parents: ???", and a hint to hatch them
+		// eggs with parents: wild ones keep them secret ("Parents: ???" and a hint to hatch them), bred ones name both
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
-			if (org.devines.cheloniculture.world.NestEggs.parentsOf(stack) == null) return;
-			if (org.devines.packcore.PackCore.hasSignalListeners()) org.devines.packcore.PackCore.signal("cheloniculture:nest_egg_tooltip");
+			org.devines.cheloniculture.Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
+			if (p == null) return;
+			boolean wild = org.devines.cheloniculture.world.NestEggs.isWild(stack);
+			if (org.devines.packcore.PackCore.hasSignalListeners()) {
+				if (wild) org.devines.packcore.PackCore.signal("cheloniculture:nest_egg_tooltip");
+				else org.devines.packcore.PackCore.signal("cheloniculture:bred_egg_tooltip");
+			}
 			int at = Math.min(1, lines.size());
-			lines.add(at, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg",
-				net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.unknown").formatted(net.minecraft.util.Formatting.GOLD))
-				.formatted(net.minecraft.util.Formatting.GRAY));
-			lines.add(at + 1, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.hint")
+			net.minecraft.text.Text who = wild
+				? net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.unknown").formatted(net.minecraft.util.Formatting.GOLD)
+				: net.minecraft.text.Text.translatable("message.cheloniculture.egg_pair", net.minecraft.text.Text.translatable(p.mother().turtleType().langKey()),
+					net.minecraft.text.Text.translatable(p.father().turtleType().langKey())).formatted(net.minecraft.util.Formatting.WHITE);
+			lines.add(at, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg", who).formatted(net.minecraft.util.Formatting.GRAY));
+			if (wild) lines.add(at + 1, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.hint")
 				.formatted(net.minecraft.util.Formatting.DARK_GRAY, net.minecraft.util.Formatting.ITALIC));
 		});
 		HandledScreens.register(ModScreens.INCUBATOR, IncubatorScreen::new);

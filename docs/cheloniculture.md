@@ -166,7 +166,7 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
   Nest mounds slope off in them.
 - Test with `/cheloniculture visit <turtle_nest|gravel_nest|ruined_lab|tide_gate_ruins|buried_tide_gate>` (teleports to the
   nearest one), `/cheloniculture nesteggs [a b | pool <nest|lab|gravel>]`, `wildclutch <pool>` (a secret clutch into the
-  incubator next to you), `eggblocks` (a wild and a bred egg block to scan), `/cheloniculture hatch` (egg blocks within 8 hatch now).
+  incubator next to you), `eggkit` (wild and bred egg items to compare), `/cheloniculture hatch` (egg blocks within 8 hatch now).
 
 ## Items ✅
 

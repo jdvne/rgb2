@@ -110,10 +110,15 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	 * ({@code parents} set) hatch as a real clutch of those parents. Returns how many were taken.
 	 */
 	public int addEggs(int offered, @org.jetbrains.annotations.Nullable org.devines.cheloniculture.Clutch.Parents parents, net.minecraft.util.math.random.Random random) {
+		return addEggs(offered, parents, true, random);
+	}
+
+	/** As above; {@code mystery}: wild eggs, whose parents the GUI shows as "???". */
+	public int addEggs(int offered, @org.jetbrains.annotations.Nullable org.devines.cheloniculture.Clutch.Parents parents, boolean mystery, net.minecraft.util.math.random.Random random) {
 		if (clutches.size() >= MAX_CLUTCHES || offered <= 0) return 0;
 		int eggs = Math.min(offered, 4);
 		if (parents != null) {
-			clutches.add(IncubatorClutch.mystery(parents.mother(), parents.father(), eggs));
+			clutches.add(new IncubatorClutch(parents.mother(), parents.father(), eggs, 0, false, mystery));
 		} else {
 			Genome parent = Genetics.wild(TurtleTypes.GREEN, random);
 			clutches.add(new IncubatorClutch(parent, parent, eggs, 0, true));

@@ -19,6 +19,7 @@ public final class ModStructures {
 
 	public static void register() {
 		Registry.register(Registries.LOOT_FUNCTION_TYPE, Identifier.of(Cheloniculture.MOD_ID, "nest_parents"), NestEggs.LootFunction.TYPE);
+		Registry.register(Registries.LOOT_FUNCTION_TYPE, Identifier.of(Cheloniculture.MOD_ID, "egg_clutch"), NestEggs.ClutchFunction.TYPE);
 	}
 
 	private ModStructures() {}

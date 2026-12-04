@@ -1,0 +1,13 @@
+{ "title": "Wild nests: egg items and gravel layers", "items": [
+  { "id": "egg_items", "text": "Wild nest eggs and bred eggs are separate stacks: the nest eggs read \"Parents: ???\" with a hint, the bred ones \"Parents: Red Turtle × Yellow Turtle\"; placed on sand and scanned, each egg block says the same",
+    "setup": "Gives you a genome scanner, 2 wild nest eggs, 2 bred red × yellow eggs and sand",
+    "auto": { "signal": "cheloniculture:bred_egg_tooltip" },
+    "run": [ "give @s cheloniculture:genome_scanner", "cheloniculture eggkit" ] },
+  { "id": "silk_touch", "text": "Breaking a placed egg block with Silk Touch gives back an egg with the same parents (wild stays ???, bred stays named), and eggs of different parents never stack",
+    "setup": "Gives you a Silk Touch pickaxe, the egg kit and a scanner",
+    "run": [ "give @s minecraft:diamond_pickaxe[enchantments={\"minecraft:silk_touch\":1}]", "give @s cheloniculture:genome_scanner", "cheloniculture eggkit" ] },
+  { "id": "gravel_nest_layers", "text": "Gravel nests slope off in gravel layers (like the sand nests' sand layers), with a few loose stones in the rim; Gravel Layers are craftable (3 gravel -> 6) and stack by right-clicking",
+    "setup": "Teleports you to a newly generated gravel nest and gives you a brush and some gravel",
+    "auto": { "block_near": "cheloniculture:gravel_layer", "radius": 12 },
+    "run": [ "give @s minecraft:brush", "give @s minecraft:gravel 6", "cheloniculture visit gravel_nest" ] }
+] }

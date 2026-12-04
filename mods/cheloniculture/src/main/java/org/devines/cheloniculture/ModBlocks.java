@@ -38,6 +38,14 @@ public final class ModBlocks {
 		.blockVision((s, w, p) -> s.get(net.minecraft.block.SnowBlock.LAYERS) >= 8)));
 	public static final Item SAND_LAYER_ITEM = blockItem(SAND_LAYER_KEY, SAND_LAYER);
 
+	private static final RegistryKey<Block> GRAVEL_LAYER_KEY = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Cheloniculture.MOD_ID, "gravel_layer"));
+	/** Gravel in layers, like the sand layer: gravel nest heaps and building. */
+	public static final Block GRAVEL_LAYER = Registry.register(Registries.BLOCK, GRAVEL_LAYER_KEY, new org.devines.cheloniculture.block.SandLayerBlock(
+		AbstractBlock.Settings.create().registryKey(GRAVEL_LAYER_KEY).mapColor(MapColor.STONE_GRAY).strength(0.4f).sounds(BlockSoundGroup.GRAVEL)
+		.replaceable().notSolid().pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY)
+		.blockVision((s, w, p) -> s.get(net.minecraft.block.SnowBlock.LAYERS) >= 8)));
+	public static final Item GRAVEL_LAYER_ITEM = blockItem(GRAVEL_LAYER_KEY, GRAVEL_LAYER);
+
 	private static Item blockItem(RegistryKey<Block> blockKey, Block block) {
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, blockKey.getValue());
 		return Registry.register(Registries.ITEM, key, new BlockItem(block, new Item.Settings().registryKey(key).useBlockPrefixedTranslationKey()));

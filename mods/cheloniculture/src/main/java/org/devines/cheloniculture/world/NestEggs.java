@@ -119,11 +119,22 @@ public final class NestEggs {
 		return new Clutch.Parents(Genetics.wildNest(mother, random), Genetics.wildNest(father, random));
 	}
 
+	/** Wild eggs (nest, ruin): the parents are kept secret. */
 	public static ItemStack egg(Clutch.Parents parents, int count) {
+		ItemStack stack = bredEgg(parents, count);
+		stack.set(ModComponents.WILD, true);
+		return stack;
+	}
+
+	/** Eggs of known parents (an egg block of a bred clutch picked up with silk touch). */
+	public static ItemStack bredEgg(Clutch.Parents parents, int count) {
 		ItemStack stack = new ItemStack(Items.TURTLE_EGG, count);
 		stack.set(ModComponents.PARENTS, parents);
 		return stack;
 	}
+
+	/** A wild egg: its parents show as "???". */
+	public static boolean isWild(ItemStack stack) { return Boolean.TRUE.equals(stack.get(ModComponents.WILD)); }
 
 	@Nullable
 	public static Clutch.Parents parentsOf(ItemStack stack) {
@@ -146,12 +157,40 @@ public final class NestEggs {
 
 		@Override
 		protected ItemStack process(ItemStack stack, LootContext context) {
-			if (stack.isOf(Items.TURTLE_EGG)) stack.set(ModComponents.PARENTS, roll(pool, context.getRandom()));
+			if (stack.isOf(Items.TURTLE_EGG)) {
+				stack.set(ModComponents.PARENTS, roll(pool, context.getRandom()));
+				stack.set(ModComponents.WILD, true);
+			}
 			return stack;
 		}
 
 		@Override
 		public LootFunctionType<LootFunction> getType() { return TYPE; }
+	}
+
+	/**
+	 * Loot function {@code cheloniculture:egg_clutch}, on the turtle egg block's silk touch drop: the egg item keeps the
+	 * clutch recorded at that block (parents, and whether they are a mystery), so eggs of different parents never stack.
+	 */
+	public static final class ClutchFunction extends ConditionalLootFunction {
+		public static final MapCodec<ClutchFunction> CODEC = RecordCodecBuilder.mapCodec(i -> addConditionsField(i).apply(i, ClutchFunction::new));
+		public static final LootFunctionType<ClutchFunction> TYPE = new LootFunctionType<>(CODEC);
+
+		ClutchFunction(List<LootCondition> conditions) { super(conditions); }
+
+		@Override
+		protected ItemStack process(ItemStack stack, LootContext context) {
+			var origin = context.get(net.minecraft.loot.context.LootContextParameters.ORIGIN);
+			if (!stack.isOf(Items.TURTLE_EGG) || origin == null) return stack;
+			Clutch c = org.devines.cheloniculture.TurtleHooks.findClutch(context.getWorld(), net.minecraft.util.math.BlockPos.ofFloored(origin));
+			if (c == null) return stack;
+			stack.set(ModComponents.PARENTS, new Clutch.Parents(c.mother(), c.father()));
+			if (c.mystery()) stack.set(ModComponents.WILD, true);
+			return stack;
+		}
+
+		@Override
+		public LootFunctionType<ClutchFunction> getType() { return TYPE; }
 	}
 
 	private NestEggs() {}

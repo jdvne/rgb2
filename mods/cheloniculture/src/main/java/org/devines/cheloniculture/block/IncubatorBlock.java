@@ -83,7 +83,8 @@ public class IncubatorBlock extends BlockWithEntity {
 		}
 		if (!stack.isOf(Items.TURTLE_EGG)) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
 		if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
-			int taken = be.addEggs(stack.getCount(), org.devines.cheloniculture.world.NestEggs.parentsOf(stack), world.getRandom());
+			int taken = be.addEggs(stack.getCount(), org.devines.cheloniculture.world.NestEggs.parentsOf(stack),
+				org.devines.cheloniculture.world.NestEggs.isWild(stack), world.getRandom());
 			if (taken > 0) {
 				stack.decrementUnlessCreative(taken, player);
 				world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_LAY_EGG, SoundCategory.BLOCKS, 0.5f, 1.1f);

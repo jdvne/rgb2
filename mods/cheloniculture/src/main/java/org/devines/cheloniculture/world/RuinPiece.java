@@ -143,7 +143,7 @@ public class RuinPiece extends StructurePiece {
 	}
 
 	/**
-	 * A gravel nest on a stony shore: a heap of gravel ringed with loose stones, one or two clutches buried under it
+	 * A gravel nest on a stony shore: a heap of gravel sloping off in gravel layers, with loose stones in the rim, one or two clutches buried under it
 	 * (suspicious gravel) and, now and then, other finds in the rim.
 	 */
 	private void gravelNest(Canvas c) {
@@ -154,23 +154,25 @@ public class RuinPiece extends StructurePiece {
 		Random r = Random.create(seed);
 		boolean second = r.nextBoolean();
 		int sx = r.nextBoolean() ? 1 : 3;
+		// a heap that slopes off in gravel layers, like the sand nest, with loose stones round the rim
 		for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) {
 			int ring = Math.max(Math.abs(x - 2), Math.abs(z - 2));
 			boolean plus = x == 2 || z == 2;
-			float n = c.noise(x, 1, z, 25);
+			float n = c.noise(x, 1, z, 25), stone = c.noise(x, 1, z, 26);
 			if (ring <= 1) c.set(x, 0, z, Blocks.GRAVEL.getDefaultState()); // the bed the eggs are buried in
 			if (!c.get(x, 1, z).isAir()) continue;
 			if (ring <= 1 && plus) {
 				c.set(x, 1, z, Blocks.GRAVEL.getDefaultState());
-				if (ring == 0) c.set(x, 2, z, Blocks.GRAVEL.getDefaultState());
+				c.set(x, 2, z, gravelLayers(ring == 0 ? 3 + (int) (n * 2) : 1 + (int) (n * 2))); // 3-4 on the crown, 1-2 on the arms
 			} else if (ring == 1) {
-				c.set(x, 1, z, (n < 0.6f ? Blocks.GRAVEL : Blocks.COBBLESTONE).getDefaultState());
+				c.set(x, 1, z, gravelLayers(5 + (int) (n * 2))); // 5-6 in the inner corners
 			} else if (plus || Math.abs(x - 2) + Math.abs(z - 2) == 3) {
-				// loose stones round the rim
-				if (n < 0.3f) c.set(x, 1, z, Blocks.COBBLESTONE.getDefaultState());
-				else if (n < 0.5f) c.set(x, 1, z, Blocks.MOSSY_COBBLESTONE.getDefaultState());
-				else if (n < 0.65f) c.set(x, 1, z, Blocks.ANDESITE_SLAB.getDefaultState());
-				else if (n < 0.8f) c.set(x, 1, z, Blocks.STONE_BUTTON.getDefaultState().with(Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.FLOOR));
+				if (stone < 0.2f) c.set(x, 1, z, Blocks.COBBLESTONE.getDefaultState());
+				else if (stone < 0.35f) c.set(x, 1, z, Blocks.MOSSY_COBBLESTONE.getDefaultState());
+				else c.set(x, 1, z, gravelLayers(2 + (int) (n * 2))); // 2-3 on the rim
+			} else if (n < 0.5f) {
+				c.set(x, 1, z, stone < 0.5f ? gravelLayers(1)
+					: Blocks.STONE_BUTTON.getDefaultState().with(Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.FLOOR)); // the rim's corners, now and then
 			}
 		}
 		c.brushable(2, 0, 2, Blocks.SUSPICIOUS_GRAVEL, GRAVEL_NEST_LOOT, Blocks.STONE);
@@ -182,6 +184,10 @@ public class RuinPiece extends StructurePiece {
 			int[] f = rim[(start + i) % rim.length];
 			c.brushable(f[0], 0, f[1], Blocks.SUSPICIOUS_GRAVEL, GRAVEL_FINDS_LOOT, Blocks.STONE);
 		}
+	}
+
+	private static BlockState gravelLayers(int n) {
+		return ModBlocks.GRAVEL_LAYER.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, Math.max(1, Math.min(8, n)));
 	}
 
 	private static BlockState layers(int n) {

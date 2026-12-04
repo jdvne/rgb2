@@ -107,7 +107,7 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("wildclutch").then(CommandManager.argument("pool", StringArgumentType.word())
 				.suggests((ctx, b) -> CommandSource.suggestMatching(java.util.Arrays.stream(org.devines.cheloniculture.world.NestEggs.Pool.values()).map(org.devines.cheloniculture.world.NestEggs.Pool::asString), b))
 				.executes(c -> wildClutch(c, StringArgumentType.getString(c, "pool")))))
-			.then(CommandManager.literal("eggblocks").executes(ChelonicultureCommand::eggBlocks))
+			.then(CommandManager.literal("eggkit").executes(ChelonicultureCommand::eggKit))
 			.then(CommandManager.literal("hatch").executes(ChelonicultureCommand::hatch))
 			.then(CommandManager.literal("tuberace").executes(ChelonicultureCommand::tubeRace))
 			.then(CommandManager.literal("tidegate").executes(c -> tideGate(c, 0))
@@ -220,20 +220,15 @@ public final class ChelonicultureCommand {
 		return taken > 0 ? 1 : 0;
 	}
 
-	/** Two turtle egg blocks on sand 2 and 4 blocks east of you: a wild nest clutch (parents ???) and a bred red x yellow one. */
-	private static int eggBlocks(CommandContext<ServerCommandSource> c) {
+	/** Egg items to compare: two wild nest eggs (parents ???), two bred red x yellow eggs (parents named), and sand to place them on. */
+	private static int eggKit(CommandContext<ServerCommandSource> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerCommandSource src = c.getSource();
-		ServerWorld world = src.getWorld();
-		BlockPos here = BlockPos.ofFloored(src.getPosition());
-		var r = world.getRandom();
-		for (int i = 0; i < 2; i++) {
-			BlockPos at = here.east(2 + 2 * i);
-			world.setBlockState(at.down(), Blocks.SAND.getDefaultState());
-			world.setBlockState(at, Blocks.TURTLE_EGG.getDefaultState().with(net.minecraft.block.TurtleEggBlock.EGGS, 2));
-			if (i == 0) TurtleHooks.onEggPlaced(world, at, org.devines.cheloniculture.world.NestEggs.egg(org.devines.cheloniculture.world.NestEggs.roll(org.devines.cheloniculture.world.NestEggs.Pool.NEST, r), 1));
-			else TurtleHooks.recordClutch(world, at, Genetics.wild(TurtleTypes.RED, r), Genetics.wild(TurtleTypes.YELLOW, r));
-		}
-		src.sendFeedback(() -> Text.literal("Egg blocks east of you: 2 blocks away a wild nest clutch, 4 blocks away a bred red x yellow clutch. Scan each with the genome scanner."), false);
+		var r = src.getWorld().getRandom();
+		var player = src.getPlayerOrThrow();
+		player.giveItemStack(org.devines.cheloniculture.world.NestEggs.egg(org.devines.cheloniculture.world.NestEggs.roll(org.devines.cheloniculture.world.NestEggs.Pool.NEST, r), 2));
+		player.giveItemStack(org.devines.cheloniculture.world.NestEggs.bredEgg(new org.devines.cheloniculture.Clutch.Parents(Genetics.wild(TurtleTypes.RED, r), Genetics.wild(TurtleTypes.YELLOW, r)), 2));
+		player.giveItemStack(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SAND, 4));
+		src.sendFeedback(() -> Text.literal("Gave 2 wild nest eggs, 2 bred red x yellow eggs (separate stacks) and sand to place them on"), false);
 		return 1;
 	}
 
@@ -654,7 +649,7 @@ public final class ChelonicultureCommand {
 				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY() - 1, box.getMinZ() - 1, box.getMaxX() + 1, base.getY() - 1, box.getMaxZ() + 1)) world.setBlockState(p, Blocks.STONE.getDefaultState());
 				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY(), box.getMinZ() - 1, box.getMaxX() + 1, base.getY(), box.getMaxZ() + 1)) world.setBlockState(p, groundBlock.getDefaultState());
 				piece.generate(world, world.getStructureAccessor(), gen, r, new net.minecraft.util.math.BlockBox(box.getMinX() - 1, world.getBottomY(), box.getMinZ() - 1, box.getMaxX() + 1, world.getTopYInclusive(), box.getMaxZ() + 1), new net.minecraft.util.math.ChunkPos(base), base);
-				int brush = 0, chests = 0, frames = 0, gates = 0, tubes = 0, nursery = 0, layers = 0, frameBlocks = 0, oldGates = 0, gravel = 0, eggDigs = 0;
+				int brush = 0, chests = 0, frames = 0, gates = 0, tubes = 0, nursery = 0, layers = 0, frameBlocks = 0, oldGates = 0, gravel = 0, gravelLayers = 0, eggDigs = 0;
 				boolean lootOk = true;
 				for (BlockPos p : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
 					var st = world.getBlockState(p);
@@ -667,6 +662,7 @@ public final class ChelonicultureCommand {
 					if (st.isOf(ModAutomation.TANK_FRAME)) frames++;
 					if (st.isOf(ModBlocks.SAND_LAYER)) layers++;
 					if (st.isOf(Blocks.GRAVEL)) gravel++;
+					if (st.isOf(ModBlocks.GRAVEL_LAYER)) gravelLayers++;
 					if (st.isOf(Blocks.SUSPICIOUS_GRAVEL) && world.getBlockEntity(p) instanceof net.minecraft.block.entity.BrushableBlockEntity be
 						&& be.createNbt(world.getRegistryManager()).getString("LootTable").equals(org.devines.cheloniculture.world.RuinPiece.GRAVEL_NEST_LOOT.getValue().toString())) eggDigs++;
 					if (st.isOf(Blocks.STONE_BRICKS) || st.isOf(Blocks.MOSSY_STONE_BRICKS) || st.isOf(Blocks.CRACKED_STONE_BRICKS)) gates++;
@@ -682,8 +678,8 @@ public final class ChelonicultureCommand {
 				check.accept(lootOk, what + ": every chest and suspicious block has a loot table and support; ruins stay unformed");
 				switch (kind) {
 					case NEST -> check.accept(brush >= 1 && brush <= 2 && chests == 0 && layers >= 8, what + ": one or two buried clutches (" + brush + ") under a mound sloping off in sand layers (" + layers + ")");
-					case GRAVEL_NEST -> check.accept(eggDigs >= 1 && eggDigs <= 2 && brush > eggDigs && chests == 0 && gravel >= 8,
-						what + ": one or two clutches (" + eggDigs + ") and other finds (" + (brush - eggDigs) + ") in suspicious gravel under a gravel heap (" + gravel + ")");
+					case GRAVEL_NEST -> check.accept(eggDigs >= 1 && eggDigs <= 2 && brush > eggDigs && chests == 0 && gravel >= 5 && gravelLayers >= 8,
+						what + ": one or two clutches (" + eggDigs + ") and other finds (" + (brush - eggDigs) + ") in suspicious gravel under a gravel heap (" + gravel + ") sloping off in gravel layers (" + gravelLayers + ")");
 					case LAB -> check.accept(brush >= 1 && chests == 1 && frames >= 4 && tubes >= 1 && nursery >= 2, what + ": lab has finds " + brush + ", chest " + chests + ", tank frames " + frames + ", tubes " + tubes + ", nursery " + nursery);
 					case TIDE_GATE, BURIED_TIDE_GATE -> check.accept(brush >= 1 && chests == 1 && gates >= 40 && frameBlocks >= 2 && frameBlocks <= 7 && oldGates == 0,
 						what + ": tide gate ruin has finds " + brush + ", chest " + chests + ", stonework " + gates + ", a broken portal ring of " + frameBlocks + " frames");
@@ -759,6 +755,10 @@ public final class ChelonicultureCommand {
 		var layerDrops = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(wet), world, wet, null);
 		check.accept(layerDrops.size() == 1 && layerDrops.getFirst().isOf(ModBlocks.SAND_LAYER_ITEM) && layerDrops.getFirst().getCount() == 5, "five sand layers drop five: " + layerDrops);
 		check.accept(!world.getBlockState(wet).hasRandomTicks(), "sand layers never melt");
+		world.setBlockState(wet, ModBlocks.GRAVEL_LAYER.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 3));
+		var gravelDrops = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(wet), world, wet, null);
+		check.accept(gravelDrops.size() == 1 && gravelDrops.getFirst().isOf(ModBlocks.GRAVEL_LAYER_ITEM) && gravelDrops.getFirst().getCount() == 3 && !world.getBlockState(wet).hasRandomTicks(),
+			"three gravel layers drop three and never melt: " + gravelDrops);
 		world.setBlockState(wet.down(), Blocks.AIR.getDefaultState());
 		world.setBlockState(wet, Blocks.AIR.getDefaultState());
 
@@ -811,6 +811,12 @@ public final class ChelonicultureCommand {
 		var egg = org.devines.cheloniculture.world.NestEggs.egg(parents, 2);
 		var eggCopy = org.devines.cheloniculture.world.NestEggs.egg(parents, 1);
 		check.accept(net.minecraft.item.ItemStack.areItemsAndComponentsEqual(egg, eggCopy), "eggs of one nest stack together");
+		var otherNest = org.devines.cheloniculture.world.NestEggs.egg(new org.devines.cheloniculture.Clutch.Parents(Genetics.wild(TurtleTypes.RED, r), Genetics.wild(TurtleTypes.YELLOW, r)), 1);
+		var bredSame = org.devines.cheloniculture.world.NestEggs.bredEgg(parents, 1);
+		check.accept(!net.minecraft.item.ItemStack.areItemsAndComponentsEqual(egg, otherNest) && !net.minecraft.item.ItemStack.areItemsAndComponentsEqual(egg, bredSame)
+			&& !net.minecraft.item.ItemStack.areItemsAndComponentsEqual(bredSame, new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_EGG)),
+			"eggs of different parents (or wild vs bred, or plain) never stack");
+		check.accept(org.devines.cheloniculture.world.NestEggs.isWild(egg) && !org.devines.cheloniculture.world.NestEggs.isWild(bredSame), "nest eggs are wild, bred eggs are not");
 		var json = net.minecraft.item.ItemStack.CODEC.encodeStart(world.getRegistryManager().getOps(JsonOps.INSTANCE), egg).getOrThrow();
 		var back = net.minecraft.item.ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), json).getOrThrow();
 		check.accept(parents.equals(org.devines.cheloniculture.world.NestEggs.parentsOf(back)), "nest egg parents survive saving");
@@ -824,6 +830,27 @@ public final class ChelonicultureCommand {
 		check.accept(org.devines.cheloniculture.item.GenomeScannerItem.eggText(clutch).getString().contains("???"), "scanning nest eggs shows Parents: ???, got " + org.devines.cheloniculture.item.GenomeScannerItem.eggText(clutch).getString());
 		TurtleHooks.recordClutch(world, eggPos.east(), parents.mother(), parents.father());
 		var bredClutch = TurtleHooks.findClutch(world, eggPos.east());
+		// silk touch keeps the clutch on the egg item: wild stays wild, bred stays named, plain stays plain
+		{
+			var silk = new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE);
+			silk.addEnchantment(world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getOrThrow(net.minecraft.enchantment.Enchantments.SILK_TOUCH), 1);
+			world.setBlockState(eggPos.east().down(), Blocks.SAND.getDefaultState());
+			world.setBlockState(eggPos.east(), Blocks.TURTLE_EGG.getDefaultState());
+			var wildDrop = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(eggPos), world, eggPos, null, null, silk);
+			var bredDrop = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(eggPos.east()), world, eggPos.east(), null, null, silk);
+			check.accept(wildDrop.size() == 1 && parents.equals(org.devines.cheloniculture.world.NestEggs.parentsOf(wildDrop.getFirst())) && org.devines.cheloniculture.world.NestEggs.isWild(wildDrop.getFirst()),
+				"silk-touched wild egg block drops a wild egg with its parents: " + wildDrop);
+			check.accept(bredDrop.size() == 1 && parents.equals(org.devines.cheloniculture.world.NestEggs.parentsOf(bredDrop.getFirst())) && !org.devines.cheloniculture.world.NestEggs.isWild(bredDrop.getFirst()),
+				"silk-touched bred egg block drops a bred egg naming its parents: " + bredDrop);
+			BlockPos plainPos = eggPos.east(2);
+			world.setBlockState(plainPos.down(), Blocks.SAND.getDefaultState());
+			world.setBlockState(plainPos, Blocks.TURTLE_EGG.getDefaultState());
+			var plainDrop = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(plainPos), world, plainPos, null, null, silk);
+			check.accept(plainDrop.size() == 1 && org.devines.cheloniculture.world.NestEggs.parentsOf(plainDrop.getFirst()) == null, "silk-touched plain egg block drops a plain egg");
+			TurtleHooks.onEggPlaced(world, plainPos, bredDrop.getFirst());
+			check.accept(TurtleHooks.findClutch(world, plainPos) != null && !TurtleHooks.findClutch(world, plainPos).mystery(), "a re-placed bred egg keeps named parents");
+			for (BlockPos q : List.of(eggPos.east(), eggPos.east().down(), plainPos, plainPos.down())) world.setBlockState(q, Blocks.AIR.getDefaultState());
+		}
 		String bredText = org.devines.cheloniculture.item.GenomeScannerItem.eggText(bredClutch).getString();
 		check.accept(bredClutch != null && !bredClutch.mystery() && bredText.contains("Red Turtle × Yellow Turtle") && !bredText.contains("Turtle Turtle"),
 			"scanning bred eggs names both parents once: " + bredText);
@@ -837,6 +864,8 @@ public final class ChelonicultureCommand {
 			var k = inc.clutches().getFirst();
 			check.accept(!k.plain() && k.mother().type().equals("red") && k.father().type().equals("yellow"), "incubator keeps nest egg parents");
 			check.accept(k.mystery() && !inc.clutches().isEmpty(), "incubator shows nest egg parents as ???");
+			inc.addEggs(2, parents, false, r);
+			check.accept(inc.clutches().size() == 2 && !inc.clutches().get(1).mystery(), "incubator names the parents of bred egg items");
 			inc.clear();
 		} else check.accept(false, "incubator placed for nest egg test");
 		world.setBlockState(eggPos, Blocks.AIR.getDefaultState());

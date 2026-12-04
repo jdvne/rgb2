@@ -70,6 +70,7 @@ public final class ModItems {
 				entries.add(GOADING_ROD);
 				entries.add(ModBlocks.INCUBATOR_ITEM);
 				entries.add(ModBlocks.SAND_LAYER_ITEM);
+				entries.add(ModBlocks.GRAVEL_LAYER_ITEM);
 				entries.add(TURTLE_CARRIER);
 				entries.add(INCUBATOR_CLIMATE_KIT);
 				entries.add(NURSERY_CLIMATE_KIT);
