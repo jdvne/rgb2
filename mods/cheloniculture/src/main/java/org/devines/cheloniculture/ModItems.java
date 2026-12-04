@@ -36,6 +36,10 @@ public final class ModItems {
 	public static final Item GENOME_SCANNER = register("genome_scanner", GenomeScannerItem::new, new Item.Settings().maxCount(1));
 	public static final Item TAGGING_PLIERS = register("tagging_pliers", TaggingPliersItem::new, new Item.Settings().maxCount(1));
 
+	public static final Item EGG_NET = register("egg_net", org.devines.cheloniculture.item.EggNetItem::new, new Item.Settings().maxDamage(64));
+	/** Creative only: edit a turtle's genes on the spot. Not craftable. */
+	public static final Item GENE_EDITOR = register("gene_editor", org.devines.cheloniculture.item.GeneEditorItem::new, new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC));
+
 	public static final Item GOADING_ROD = register("goading_rod", GoadingRodItem::new, new Item.Settings().maxCount(1));
 
 	public static final Item PEARL = register("pearl", Item::new, new Item.Settings());
@@ -45,12 +49,16 @@ public final class ModItems {
 	public static final Item INCUBATOR_CLIMATE_KIT = register("incubator_climate_kit", Item::new, new Item.Settings());
 	public static final Item NURSERY_CLIMATE_KIT = register("nursery_climate_kit", Item::new, new Item.Settings());
 
-	/** One spawn egg per turtle type, in tree order. */
+	/** One spawn egg per turtle type, in tree order. The baseline type (green) is the plain vanilla turtle, so its egg is vanilla's. */
 	public static final Map<TurtleType, Item> SPAWN_EGGS = spawnEggs();
 
 	private static Map<TurtleType, Item> spawnEggs() {
 		Map<TurtleType, Item> eggs = new LinkedHashMap<>();
-		for (TurtleType t : TurtleTypes.all()) eggs.put(t, register(t.id() + "_turtle_spawn_egg", s -> new TurtleSpawnEggItem(t, s), new Item.Settings()));
+		for (TurtleType t : TurtleTypes.all()) {
+			// green's own egg stays registered only so stacks in old worlds load; they turn into the vanilla egg (TurtleSpawnEggItem)
+			Item egg = register(t.id() + "_turtle_spawn_egg", s -> new TurtleSpawnEggItem(t, s), new Item.Settings());
+			eggs.put(t, t == TurtleTypes.GREEN ? net.minecraft.item.Items.TURTLE_SPAWN_EGG : egg);
+		}
 		return eggs;
 	}
 
@@ -68,6 +76,8 @@ public final class ModItems {
 				entries.add(GENOME_SCANNER);
 				entries.add(TAGGING_PLIERS);
 				entries.add(GOADING_ROD);
+				entries.add(EGG_NET);
+				entries.add(GENE_EDITOR);
 				entries.add(ModBlocks.INCUBATOR_ITEM);
 				entries.add(ModBlocks.SAND_LAYER_ITEM);
 				entries.add(TURTLE_CARRIER);

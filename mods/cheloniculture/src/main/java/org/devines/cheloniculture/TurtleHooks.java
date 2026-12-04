@@ -209,6 +209,12 @@ public final class TurtleHooks {
 		world.setAttached(ModAttachments.CLUTCHES, list);
 	}
 
+	/** Drop the clutch record at {@code pos} (its eggs were picked up). */
+	public static void forgetClutch(ServerWorld world, BlockPos pos) {
+		List<Clutch> list = new ArrayList<>(clutches(world));
+		if (list.removeIf(c -> c.pos() == pos.asLong())) world.setAttached(ModAttachments.CLUTCHES, list);
+	}
+
 	/** Hatch time multiplier of the egg block at {@code pos}; 1 for eggs nobody here laid. */
 	public static double eggTimeFactor(ServerWorld world, BlockPos pos) {
 		Clutch c = findClutch(world, pos);
@@ -294,7 +300,8 @@ public final class TurtleHooks {
 		player.addExperience(reward.xp());
 		releaseEffects(world, turtle);
 		turtle.discard();
-		player.sendMessage(net.minecraft.text.Text.translatable(reward.pearls() > 0 ? "message.cheloniculture.released_pearl" : "message.cheloniculture.released"), true);
+		// the pearl landing in the inventory says enough; only explain when there is none
+		if (reward.pearls() == 0) player.sendMessage(net.minecraft.text.Text.translatable("message.cheloniculture.released"), true);
 		return true;
 	}
 

@@ -18,6 +18,15 @@ public class TurtleSpawnEggItem extends Item {
 		this.type = type;
 	}
 
+	/** The old green egg (from before green became the plain vanilla turtle) swaps itself for the vanilla Turtle Spawn Egg. */
+	@Override
+	public void inventoryTick(net.minecraft.item.ItemStack stack, net.minecraft.world.World world, net.minecraft.entity.Entity entity, int slot, boolean selected) {
+		if (type == org.devines.cheloniculture.genetics.TurtleTypes.GREEN && !world.isClient && entity instanceof net.minecraft.entity.player.PlayerEntity p
+				&& p.getInventory().getStack(slot) == stack) {
+			p.getInventory().setStack(slot, new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_SPAWN_EGG, stack.getCount()));
+		}
+	}
+
 	@Override
 	public ActionResult useOnBlock(ItemUsageContext context) {
 		if (!(context.getWorld() instanceof ServerWorld world)) return ActionResult.SUCCESS;

@@ -94,6 +94,10 @@ public final class ChelonicultureCommand {
 				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))
 				.then(CommandManager.literal("ready").executes(c -> showcaseReady(c, StringArgumentType.getString(c, "type"))))))
 			.then(CommandManager.literal("demo").executes(ChelonicultureCommand::demo))
+			.then(CommandManager.literal("lineup").executes(ChelonicultureCommand::lineup))
+			.then(CommandManager.literal("clutch").then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
+				.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
+					.executes(c -> clutch(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
 			.then(CommandManager.literal("visit").then(CommandManager.argument("structure", StringArgumentType.word())
 				.suggests((ctx, b) -> CommandSource.suggestMatching(STRUCTURES, b))
 				.executes(c -> visit(c, StringArgumentType.getString(c, "structure")))))
@@ -247,6 +251,43 @@ public final class ChelonicultureCommand {
 		if (!TurtleTypes.exists(typeId)) { src.sendError(Text.literal("Unknown type: " + typeId)); return 0; }
 		if (spawnTurtle(src.getWorld(), src.getPosition(), TurtleTypes.byId(typeId), baby, false) == null) return 0;
 		src.sendFeedback(() -> Text.literal("Spawned a " + (baby ? "baby " : "") + typeId + " turtle" + (baby ? " (grows up in 5s)" : "")), true);
+		return 1;
+	}
+
+	/** Test helper: one tagged adult of every type in a fenced stone pen south of you (leads, names). */
+	private static int lineup(CommandContext<ServerCommandSource> c) {
+		ServerCommandSource src = c.getSource();
+		ServerWorld world = src.getWorld();
+		BlockPos o = BlockPos.ofFloored(src.getPosition()).south(3);
+		List<TurtleType> all = TurtleTypes.all();
+		int cols = 10, rows = (all.size() + cols - 1) / cols;
+		clearBox(world, o.add(-1, 0, -1), o.add(cols * 3, 6, rows * 4));
+		for (BlockPos p : BlockPos.iterate(o.add(-2, -1, -2), o.add(cols * 3 + 1, -1, rows * 4 + 1))) world.setBlockState(p, Blocks.STONE.getDefaultState());
+		for (BlockPos p : BlockPos.iterate(o.add(-2, 0, -2), o.add(cols * 3 + 1, 0, rows * 4 + 1))) {
+			boolean edge = p.getX() == o.getX() - 2 || p.getX() == o.getX() + cols * 3 + 1 || p.getZ() == o.getZ() - 2 || p.getZ() == o.getZ() + rows * 4 + 1;
+			if (edge && !p.equals(o.add(-2, 0, -2).east(2))) world.setBlockState(p, Blocks.OAK_FENCE.getDefaultState());
+		}
+		for (int i = 0; i < all.size(); i++) {
+			TurtleEntity t = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(o.add((i % cols) * 3, 0, (i / cols) * 4)), all.get(i), false, false);
+			if (t == null) continue;
+			t.setAttached(ModAttachments.TAG_SIDE, "left"); // stays put, never swims off
+			t.setPersistent();
+		}
+		src.sendFeedback(() -> Text.literal("Penned one tagged adult of each of the " + all.size() + " types south of you (the gap in the north fence lets you lead them out)."), false);
+		return 1;
+	}
+
+	/** Test helper: a sand block 2 ahead of you with a clutch of 3 eggs laid by an {@code a} and a {@code b} turtle. */
+	private static int clutch(CommandContext<ServerCommandSource> c, String a, String b) {
+		ServerCommandSource src = c.getSource();
+		if (!TurtleTypes.exists(a) || !TurtleTypes.exists(b)) { src.sendError(Text.literal("Unknown type")); return 0; }
+		ServerWorld world = src.getWorld();
+		net.minecraft.util.math.Direction facing = src.getEntity() != null ? src.getEntity().getHorizontalFacing() : net.minecraft.util.math.Direction.SOUTH;
+		BlockPos pos = BlockPos.ofFloored(src.getPosition()).offset(facing, 2);
+		world.setBlockState(pos.down(), Blocks.SAND.getDefaultState());
+		world.setBlockState(pos, Blocks.TURTLE_EGG.getDefaultState().with(net.minecraft.block.TurtleEggBlock.EGGS, 3));
+		TurtleHooks.recordClutch(world, pos, Genetics.wild(TurtleTypes.byId(a), world.getRandom()), Genetics.wild(TurtleTypes.byId(b), world.getRandom()));
+		src.sendFeedback(() -> Text.literal("A clutch of 3 " + a + " x " + b + " eggs sits 2 blocks ahead"), false);
 		return 1;
 	}
 
@@ -1509,6 +1550,7 @@ public final class ChelonicultureCommand {
 		behaviorTest(world, o.add(0, 12, 0), r, check);
 		packTest(world, o.add(0, 12, 0), check);
 		duelTest(world, o.add(0, 12, 0), check);
+		tamingToolsTest(world, o.add(0, 12, 0), Random.create(777), check); // own random: leaves the shared sequence (and the layouts the structure checks roll) as it was
 
 		// grown turtles leave a nursery at once: on top without a tube, otherwise out of the open end of the tube
 		BlockPos lone = o.add(6, 6, 6);
@@ -1857,6 +1899,99 @@ public final class ChelonicultureCommand {
 		player.getInventory().clear();
 	}
 
+	/** Leads on every type, the egg net, the gene editor, the plain vanilla baseline, and turtle types in death messages. */
+	private static void tamingToolsTest(ServerWorld world, BlockPos at, Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		var here = net.minecraft.util.math.Vec3d.ofBottomCenter(at);
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		player.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
+
+		// every type takes a lead, the plain vanilla turtle included
+		for (TurtleType type : TurtleTypes.all()) {
+			TurtleEntity t = spawnTurtle(world, here, type, false, false);
+			if (t == null) { check.accept(false, "spawn " + type.id()); continue; }
+			boolean could = t.canLeashAttachTo();
+			t.attachLeash(player, true);
+			check.accept(could && t.isLeashed() && t.getLeashHolder() == player, "a lead goes on a " + type.id() + " turtle");
+			t.detachLeashWithoutDrop();
+			t.discard();
+		}
+
+		// the baseline type is the plain vanilla turtle: named "Turtle", spawned from vanilla's spawn egg
+		check.accept(ModItems.SPAWN_EGGS.get(TurtleTypes.GREEN) == net.minecraft.item.Items.TURTLE_SPAWN_EGG, "green's spawn egg is the vanilla turtle spawn egg");
+		net.minecraft.item.Item legacyEgg = net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, "green_turtle_spawn_egg"));
+		player.getInventory().setStack(0, new net.minecraft.item.ItemStack(legacyEgg, 3));
+		player.getInventory().getStack(0).inventoryTick(world, player, 0, false);
+		check.accept(player.getInventory().getStack(0).isOf(net.minecraft.item.Items.TURTLE_SPAWN_EGG) && player.getInventory().getStack(0).getCount() == 3,
+			"an old green spawn egg turns into the vanilla one");
+		player.getInventory().clear();
+
+		// death messages name the turtle's type
+		TurtleEntity creeper = spawnTurtle(world, here, TurtleTypes.CREEPER, false, false), knight = spawnTurtle(world, here, TurtleTypes.KNIGHT, false, false);
+		String blown = world.getDamageSources().explosion(creeper, creeper).getDeathMessage(player).getString();
+		check.accept(blown.contains("blown up") && blown.contains(Text.translatable(TurtleTypes.CREEPER.langKey()).getString()), "death message names a creeper turtle: " + blown);
+		String slain = world.getDamageSources().mobAttack(knight).getDeathMessage(player).getString();
+		check.accept(slain.contains(Text.translatable(TurtleTypes.KNIGHT.langKey()).getString()), "death message names a knight turtle: " + slain);
+		TurtleEntity plainOne = spawnTurtle(world, here, TurtleTypes.GREEN, false, false);
+		check.accept(plainOne.getName().getContent() instanceof net.minecraft.text.TranslatableTextContent tc && tc.getKey().equals(TurtleTypes.GREEN.langKey()),
+			"a plain turtle is called by the baseline type");
+		creeper.setCustomName(Text.literal("Boom"));
+		check.accept(creeper.getName().getString().equals("Boom"), "a named turtle keeps its name");
+		for (TurtleEntity t : List.of(creeper, knight, plainOne)) t.discard();
+
+		// the egg net scoops a laid clutch up whole, genomes intact, and a plain egg as plain eggs
+		BlockPos nest = at.up(2);
+		world.setBlockState(nest.down(), Blocks.SAND.getDefaultState());
+		world.setBlockState(nest, Blocks.TURTLE_EGG.getDefaultState().with(net.minecraft.block.TurtleEggBlock.EGGS, 3));
+		Genome mom = Genetics.wild(TurtleTypes.RED, r), dad = Genetics.wild(TurtleTypes.BLUE, r);
+		TurtleHooks.recordClutch(world, nest, mom, dad);
+		net.minecraft.item.ItemStack eggNet = new net.minecraft.item.ItemStack(ModItems.EGG_NET);
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, eggNet);
+		var hit = new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(nest), net.minecraft.util.math.Direction.UP, nest, false);
+		eggNet.useOnBlock(new net.minecraft.item.ItemUsageContext(player, net.minecraft.util.Hand.MAIN_HAND, hit));
+		net.minecraft.item.ItemStack got = net.minecraft.item.ItemStack.EMPTY;
+		for (int i = 0; i < player.getInventory().size(); i++) if (player.getInventory().getStack(i).isOf(net.minecraft.item.Items.TURTLE_EGG)) got = player.getInventory().getStack(i);
+		var parents = org.devines.cheloniculture.world.NestEggs.parentsOf(got);
+		check.accept(world.getBlockState(nest).isAir() && got.getCount() == 3, "the egg net picks up all 3 eggs unbroken");
+		check.accept(parents != null && parents.mother().equals(mom) && parents.father().equals(dad), "netted eggs keep their parents' genomes");
+		check.accept(TurtleHooks.findClutch(world, nest) == null, "the netted clutch leaves no record behind");
+		check.accept(eggNet.getDamage() == 1 && eggNet.isDamageable(), "the egg net wears by one per scoop");
+		// placed back down it is the same clutch again
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, got.copyWithCount(1));
+		player.getMainHandStack().useOnBlock(new net.minecraft.item.ItemUsageContext(player, net.minecraft.util.Hand.MAIN_HAND,
+			new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(nest.down()), net.minecraft.util.math.Direction.UP, nest.down(), false)));
+		var back = TurtleHooks.findClutch(world, nest);
+		check.accept(world.getBlockState(nest).isOf(Blocks.TURTLE_EGG) && back != null && back.mother().equals(mom), "a netted egg placed again hatches the same clutch");
+		player.getInventory().clear();
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(ModItems.EGG_NET));
+		world.setBlockState(nest, Blocks.TURTLE_EGG.getDefaultState());
+		TurtleHooks.forgetClutch(world, nest);
+		player.getMainHandStack().useOnBlock(new net.minecraft.item.ItemUsageContext(player, net.minecraft.util.Hand.MAIN_HAND, hit));
+		net.minecraft.item.ItemStack plainEgg = net.minecraft.item.ItemStack.EMPTY;
+		for (int i = 0; i < player.getInventory().size(); i++) if (player.getInventory().getStack(i).isOf(net.minecraft.item.Items.TURTLE_EGG)) plainEgg = player.getInventory().getStack(i);
+		check.accept(plainEgg.getCount() == 1 && org.devines.cheloniculture.world.NestEggs.parentsOf(plainEgg) == null, "a plain wild egg nets as a plain egg");
+		world.setBlockState(nest.down(), Blocks.AIR.getDefaultState());
+		player.getInventory().clear();
+
+		// the gene editor: only creative ops get edits applied, and an edit stays within the rules
+		check.accept(!org.devines.cheloniculture.item.GeneEdit.allowed(player), "a survival non-op cannot use the gene editor");
+		TurtleEntity subject = spawnTurtle(world, here, TurtleTypes.RED, false, false);
+		Genome before = TurtleHooks.genomeOf(subject);
+		Map<String, Float> wild = new java.util.LinkedHashMap<>(before.values());
+		wild.put(Gene.SPEED.id(), 99f);
+		wild.put(Gene.HEALTH.id(), 7f);
+		Genome asked = new Genome(TurtleTypes.WORLD.id(), java.util.Arrays.stream(Trait.values()).map(Trait::id).toList(), wild, !before.bred());
+		Genome edited = org.devines.cheloniculture.item.GeneEdit.set(subject, asked);
+		check.accept(TurtleHooks.genomeOf(subject) == edited && edited.base(Gene.HEALTH) == 7f && edited.base(Gene.SPEED) == Gene.MAX_LEVEL,
+			"the gene editor sets values, clamped to 0..10");
+		check.accept(edited.traits().size() == Trait.MAX_SLOTS && edited.type().equals("red") && edited.bred() == before.bred(),
+			"the gene editor fills at most 5 slots and leaves type and origin alone");
+		check.accept(org.devines.cheloniculture.item.GeneEdit.set(subject, edited.withTraits(List.of())).traits().isEmpty(), "the gene editor clears slots");
+		check.accept(world.getServer().getRecipeManager().get(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE,
+			net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, "egg_net"))).isPresent(), "the egg net has a recipe");
+		subject.discard();
+	}
+
 	private static void behaviorTest(ServerWorld world, BlockPos at, Random r, java.util.function.BiConsumer<Boolean, String> check) {
 		for (String recipe : List.of("lava_bucket", "water_bucket", "wither_skeleton_skull", "blaze_rod", "ender_pearl")) {
 			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, recipe));
@@ -1874,12 +2009,15 @@ public final class ChelonicultureCommand {
 		player.getInventory().clear();
 		player.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
 
-		// kelp tames a fighter (1 in 3 each), never a plain turtle
+		// kelp tames a fighter after exactly KELP_TO_TAME feedings, never a plain turtle
 		TurtleEntity dog = spawnTurtle(world, here, TurtleTypes.BARBARIAN, false, false), plain = spawnTurtle(world, here, TurtleTypes.DIRT, false, false);
 		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.KELP, 64));
 		player.interact(plain, net.minecraft.util.Hand.MAIN_HAND);
 		check.accept(Loyalty.owner(plain) == null && player.getMainHandStack().getCount() == 64, "plain turtles ignore kelp");
-		for (int i = 0; i < 64 && Loyalty.owner(dog) == null; i++) player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
+		for (int i = 0; i < Loyalty.KELP_TO_TAME - 1; i++) player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(Loyalty.owner(dog) == null, "one kelp short of " + Loyalty.KELP_TO_TAME + " leaves it untamed");
+		player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);
+		check.accept(player.getMainHandStack().getCount() == 64 - Loyalty.KELP_TO_TAME && Loyalty.KELP_TO_TAME >= 8, "taming eats exactly " + Loyalty.KELP_TO_TAME + " kelp");
 		check.accept(player.getUuid().equals(Loyalty.owner(dog)) && !TurtleHooks.isReleasable(dog), "kelp tames a barbarian, and it stays");
 		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
 		player.interact(dog, net.minecraft.util.Hand.MAIN_HAND);

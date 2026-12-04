@@ -118,6 +118,7 @@ public final class Miner {
 
 	public static void tick(TurtleEntity t, ServerWorld world) {
 		if (!isMiner(t)) return;
+		if (t.isLeashed()) { t.setNoGravity(false); return; } // being led somewhere: it settles into its new block once let go
 		hold(t);
 		MinerState s = state(t);
 		sync(t, s);

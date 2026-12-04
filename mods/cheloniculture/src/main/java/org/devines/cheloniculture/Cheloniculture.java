@@ -22,6 +22,7 @@ public class Cheloniculture implements ModInitializer {
 		ModComponents.register();
 		ModAutomation.register();
 		ModItems.register();
+		org.devines.cheloniculture.item.GeneEdit.register();
 		org.devines.cheloniculture.world.ModStructures.register();
 		TurtleHooks.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ChelonicultureCommand.register(dispatcher));

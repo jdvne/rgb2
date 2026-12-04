@@ -61,10 +61,10 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		TurtleBrain.addGoals((TurtleEntity) (Object) this, goalSelector);
 	}
 
-	/** A mining turtle stays exactly where it was put. */
+	/** A mining turtle stays exactly where it was put (unless someone leads it away on a lead). */
 	@Inject(method = "travel", at = @At("HEAD"), cancellable = true)
 	private void chelo$holdStill(Vec3d input, CallbackInfo ci) {
-		if (Miner.isMiner((TurtleEntity) (Object) this)) {
+		if (Miner.isMiner((TurtleEntity) (Object) this) && !isLeashed()) {
 			setVelocity(Vec3d.ZERO);
 			ci.cancel();
 		}
@@ -88,6 +88,20 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		}
 		return hurt;
 	}
+
+	/**
+	 * An unnamed turtle is called by its type ("Creeper Turtle"; the baseline type is plain "Turtle"), so death messages,
+	 * subtitles and the like say which turtle it was.
+	 */
+	@Override
+	protected net.minecraft.text.Text getDefaultName() {
+		Genome g = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
+		return g != null ? net.minecraft.text.Text.translatable(g.turtleType().langKey()) : super.getDefaultName();
+	}
+
+	/** Vanilla turtles refuse leads; every Cheloniculture turtle (any type) takes one. */
+	@Inject(method = "canBeLeashed", at = @At("HEAD"), cancellable = true)
+	private void chelo$leashable(CallbackInfoReturnable<Boolean> cir) { cir.setReturnValue(true); }
 
 	/** It may have to swim through lava. */
 	@Override public boolean isFireImmune() { return Miner.isMiner((TurtleEntity) (Object) this) || super.isFireImmune(); }

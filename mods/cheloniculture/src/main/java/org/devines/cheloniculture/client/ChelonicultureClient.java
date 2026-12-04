@@ -52,5 +52,6 @@ public class ChelonicultureClient implements ClientModInitializer {
 		BlockEntityRendererFactories.register(ModAutomation.TANK_BE, context -> new TankRenderer());
 		PlaytestProbes.register();
 		Bridge.openScanner = turtle -> MinecraftClient.getInstance().setScreen(new GenomeScreen(turtle));
+		Bridge.openGeneEditor = turtle -> MinecraftClient.getInstance().setScreen(new GeneEditorScreen(turtle));
 	}
 }
