@@ -35,9 +35,9 @@ jobs:
         # our jars are release assets: the packwiz pack downloads them from here
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/*.mrpack dist/*-autoupdate.zip runner/build/pack/mods/*.jar --clobber
+            gh release upload "$TAG" dist/*.mrpack dist/*.zip runner/build/pack/mods/*.jar --clobber
           else
-            gh release create "$TAG" dist/*.mrpack dist/*-autoupdate.zip runner/build/pack/mods/*.jar --title "$TAG" --generate-notes
+            gh release create "$TAG" dist/*.mrpack dist/*.zip runner/build/pack/mods/*.jar --title "$TAG" --generate-notes
           fi
       - name: Point friends' instances at this release (pack branch)
         run: |

@@ -6,7 +6,7 @@
   pack.py mrpack              build dist/<name>.mrpack that friends import into Prism
   pack.py lock [--update]     (re)resolve external mods from Modrinth into packs/<pack>.lock.json
   pack.py packwiz <tag>       build dist/packwiz/ (the auto-update pack published on the `pack` branch for <tag>)
-  pack.py autoupdate [jar]    build dist/<name>-autoupdate.zip: a Prism instance that syncs to the latest release on launch
+  pack.py autoupdate [jar]    build dist/<name>.zip: a Prism instance that syncs to the latest release on launch
 """
 import hashlib, json, os, re, shutil, sys, urllib.parse, urllib.request, zipfile
 from pathlib import Path
@@ -202,7 +202,8 @@ def cmd_autoupdate(args):
     cfg = (f"[General]\nConfigVersion=1.3\nInstanceType=OneSix\nname={name}\nAutomaticJava=true\niconKey=rgb2\n"
            f"OverrideCommands=true\nPreLaunchCommand=\"\\\"$INST_JAVA\\\" -jar packwiz-installer-bootstrap.jar -g {PACK_URL}\"\n")
     out = ROOT / "dist"; out.mkdir(exist_ok=True)
-    target = out / (re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-") + "-autoupdate.zip")
+    # Prism names the imported instance after the file, so it carries just the pack's name
+    target = out / (re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-") + ".zip")
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("instance.cfg", cfg)
         z.writestr("mmc-pack.json", json.dumps({"components": comps, "formatVersion": 1}, indent=4))

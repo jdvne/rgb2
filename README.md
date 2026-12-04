@@ -21,7 +21,7 @@ Turtles now have genomes: a **type**, five **gene values** and up to five **gene
 1. Install [Prism Launcher](https://prismlauncher.org/) (you already have it) and sign in with your Minecraft account.
 2. In Prism: **Add Instance → Import**, paste this link, **OK**:
    ```
-   https://github.com/jdvne/rgb2/releases/latest/download/Rubies-Guns-Briars-and-Bamboos-autoupdate.zip
+   https://github.com/jdvne/rgb2/releases/latest/download/Rubies-Guns-Briars-and-Bamboos.zip
    ```
 3. Launch the new **Rubies, Guns, Briars, and Bamboos** instance. A small updater runs first and downloads everything.
 4. **Join the host:** when the host says they're live, press **Esc → Invite/Friends** (provided by the [Essential](https://essential.gg) mod), accept the invite, and you're in. No port forwarding, no server addresses.
