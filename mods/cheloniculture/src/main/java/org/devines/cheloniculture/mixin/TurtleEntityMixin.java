@@ -70,12 +70,13 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		}
 	}
 
-	/** An ender turtle jumps away when hurt. */
+	/** An ender turtle jumps away when hurt; knights take less. */
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
 		// a dueling turtle's stray arrows hurt nobody else's turtle
 		if (source.getAttacker() instanceof TurtleEntity attacker && Duel.dueling(attacker) && Duel.opponent(attacker) != (Object) this) return false;
-		boolean hurt = super.damage(world, source, amount);
+		// a knight's built-in armor, beyond its armor points
+		boolean hurt = super.damage(world, source, amount * Roles.damageTaken(Roles.of((TurtleEntity) (Object) this)));
 		if (hurt) TurtleHooks.thorns(world, (TurtleEntity) (Object) this, source);
 		if (hurt && isAlive() && Roles.of((TurtleEntity) (Object) this) == TurtleTypes.ENDER) {
 			for (int i = 0; i < 16; i++) {
