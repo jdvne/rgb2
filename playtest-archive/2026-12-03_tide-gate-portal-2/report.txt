@@ -1,0 +1,16 @@
+Playtest results (~/git/rgb2/.claude/worktrees/agitated-swartz-1d7b9c/runner/run/config/playtest/results.json)
+updated 2026-12-04T01:43:06.986396Z on Minecraft 1.21.4
+
+Tide gate portal, round 2: 6 pass, 3 FAIL, 0 skip, 0 pending (9 recorded)
+
+TOTAL: 6 pass, 3 fail, 0 skip
+
+FAILED:
+  [Tide gate portal, round 2] The open gate looks like a nether portal's swirl in sea blue, and the sockets face out of the gate
+      note: they look good but the textures should connect better
+  [Tide gate portal, round 2] Turtles spawned 10 blocks away from an open gate head over and go through
+      note: they walked over but stopped before wklking through
+  [Tide gate portal, round 2] Try It Out (H) > Tide gate: finish the gate, 'Send turtles through' (they go in) and 'Build your own' all work
+      note: water is flowing in the tutorial and completing portal did not remove flowing outside of it
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

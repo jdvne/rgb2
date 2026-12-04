@@ -105,12 +105,15 @@ public final class TidePortal {
 		if (g == null) return false;
 		boolean any = false;
 		BlockState portal = ModAutomation.TIDE_PORTAL.getDefaultState().with(Properties.HORIZONTAL_AXIS, g.axis());
-		for (BlockPos p : g.inside()) {
+		for (int[] r : INSIDE) {
+			BlockPos p = g.at(r[0], r[1]);
 			if (world.getBlockState(p).isOf(ModAutomation.TIDE_PORTAL)) continue;
 			// no neighbor updates: the half-built opening must not collapse itself, and the water must not start flowing
-			world.setBlockState(p, portal, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			world.setBlockState(p, portal.with(TidePortalBlock.QUADRANT, r[0] + 2 * r[1]), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 			any = true;
 		}
+		// now tell the neighbors: water that spilled out front and back re-checks, finds the gate shut to it, and dries up
+		if (any) for (BlockPos p : g.inside()) world.updateNeighbors(p, ModAutomation.TIDE_PORTAL);
 		if (any) { // the sockets turn to face out of the gate
 			Direction.Axis normal = g.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
 			for (BlockPos p : g.frames()) world.setBlockState(p, world.getBlockState(p).with(TideFrameBlock.AXIS, normal), Block.NOTIFY_LISTENERS);

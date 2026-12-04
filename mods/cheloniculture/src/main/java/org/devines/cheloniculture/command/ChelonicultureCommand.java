@@ -1759,7 +1759,7 @@ public final class ChelonicultureCommand {
 
 	/** The player-built tide gate: pearls and water open it, turtles walk through for pearls, water never spills. */
 	private static void tideGateTest(ServerWorld world, BlockPos at, java.util.function.BiConsumer<Boolean, String> check) {
-		clearBox(world, at.add(-4, -2, -4), at.add(6, 5, 10));
+		clearBox(world, at.add(-9, -2, -4), at.add(10, 5, 14));
 		net.minecraft.util.math.Box area = new net.minecraft.util.math.Box(at).expand(10);
 		net.minecraft.util.math.Direction.Axis X = net.minecraft.util.math.Direction.Axis.X, Z = net.minecraft.util.math.Direction.Axis.Z;
 		TidePortal.Gate g = buildTideGate(world, at, X, 0, false);
@@ -1812,14 +1812,31 @@ public final class ChelonicultureCommand {
 		tagged.discard();
 		green.discard();
 
-		// for real, ticking the turtle: from six blocks out on a floor it walks in (the gate's bottom row is sunk into the floor)
-		for (BlockPos p : BlockPos.iterate(at.add(-3, -1, -1), at.add(4, -1, 9))) if (!world.getBlockState(p).isOf(ModAutomation.TIDE_FRAME)) world.setBlockState(p, Blocks.STONE.getDefaultState());
-		TurtleEntity walker = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(1, 0, 7)), TurtleTypes.SOFT, false, false);
-		TurtleHooks.setGenome(walker, TurtleHooks.genomeOf(walker).withBred(true));
-		int walked = 0;
-		for (; walked < 1200 && !walker.isRemoved(); walked++) world.tickEntity(walker);
-		check.accept(walker.isRemoved(), "a turtle 6 blocks out walks into the gate within a minute; stuck at " + walker.getPos() + " (gate " + low.toShortString() + ")");
-		Cheloniculture.LOGGER.info("tide gate walk took {} ticks", walked);
+		// for real, ticking turtles: from ten blocks out on grass, straight and at an angle, they walk in (the bottom row of the
+		// gate is sunk into the ground, as /cheloniculture tidegate builds it)
+		for (BlockPos p : BlockPos.iterate(at.add(-8, -1, -1), at.add(9, -1, 13))) if (!world.getBlockState(p).isOf(ModAutomation.TIDE_FRAME)) world.setBlockState(p, Blocks.GRASS_BLOCK.getDefaultState());
+		for (BlockPos start : List.of(at.add(1, 0, 11), at.add(7, 0, 10), at.add(-6, 0, 9))) {
+			TurtleEntity walker = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(start), TurtleTypes.SOFT, false, false);
+			TurtleHooks.setGenome(walker, TurtleHooks.genomeOf(walker).withBred(true));
+			int walked = 0;
+			for (; walked < 1600 && !walker.isRemoved(); walked++) world.tickEntity(walker);
+			check.accept(walker.isRemoved(), "a turtle from " + start.subtract(at).toShortString() + " walks into the gate within 80 s; stuck at " + walker.getPos() + " (gate " + low.toShortString() + ")");
+			Cheloniculture.LOGGER.info("tide gate walk from {} took {} ticks", start.subtract(at).toShortString(), walked);
+			walker.discard();
+		}
+		// as `tidegate open` then `tidegate turtles` 10 blocks back: three side by side, 15 blocks out, bumping into each other
+		List<TurtleEntity> trio = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			TurtleEntity w = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(1, 0, 13)).add(i - 1, 0, 0), i == 1 ? TurtleTypes.NATURE : TurtleTypes.SOFT, false, false);
+			TurtleHooks.setGenome(w, TurtleHooks.genomeOf(w).withBred(true));
+			trio.add(w);
+		}
+		int together = 0;
+		for (; together < 2400 && trio.stream().anyMatch(w -> !w.isRemoved()); together++) for (TurtleEntity w : trio) if (!w.isRemoved()) world.tickEntity(w);
+		check.accept(trio.stream().allMatch(TurtleEntity::isRemoved), "three turtles from 13 blocks out all go through within 2 minutes; stuck at "
+			+ trio.stream().filter(w -> !w.isRemoved()).map(w -> w.getPos().subtract(net.minecraft.util.math.Vec3d.of(at)).toString()).toList());
+		Cheloniculture.LOGGER.info("tide gate trio took {} ticks", together);
+		trio.forEach(TurtleEntity::discard);
 
 		// breaking the ring drains the gate; the pearl in a broken frame is lost
 		var drops = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(frames.get(2)), world, frames.get(2), null);
@@ -1832,14 +1849,21 @@ public final class ChelonicultureCommand {
 		check.accept(TidePortal.nearest(world, at) == null, "a drained gate is no longer a target");
 
 		// the other axis, and an opening that is blocked
-		clearBox(world, at.add(-4, -2, -4), at.add(6, 5, 10));
+		clearBox(world, at.add(-9, -2, -4), at.add(10, 5, 14));
 		TidePortal.Gate z = buildTideGate(world, at, Z, 8, true);
 		world.setBlockState(z.inside().get(3), Blocks.STONE.getDefaultState());
 		check.accept(!TidePortal.tryOpen(world, z.frames().get(0)), "a blocked opening does not open");
 		world.setBlockState(z.inside().get(3), Blocks.WATER.getDefaultState());
+		BlockPos spill = z.inside().get(0).east(); // water that ran out of the opening before it opened
+		world.setBlockState(spill, Blocks.WATER.getDefaultState().with(net.minecraft.block.FluidBlock.LEVEL, 1), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
 		check.accept(TidePortal.tryOpen(world, z.frames().get(0)) && world.getBlockState(z.inside().get(3)).get(TidePortalBlock.AXIS) == Z
 			&& world.getBlockState(z.frames().get(0)).get(TideFrameBlock.AXIS) == X, "a gate along z opens, its sockets facing along x");
-		clearBox(world, at.add(-4, -2, -4), at.add(6, 5, 10));
+		check.accept(world.getFluidTickScheduler().isQueued(spill, net.minecraft.fluid.Fluids.FLOWING_WATER), "opening the gate wakes the water spilled outside");
+		world.getFluidState(spill).onScheduledTick(world, spill, world.getBlockState(spill));
+		check.accept(world.isAir(spill), "and it dries up: " + world.getBlockState(spill));
+		check.accept(world.getBlockState(z.inside().get(0)).get(TidePortalBlock.QUADRANT) == 0 && world.getBlockState(z.inside().get(3)).get(TidePortalBlock.QUADRANT) == 3,
+			"each opening block knows its quarter of the swirl");
+		clearBox(world, at.add(-9, -2, -4), at.add(10, 5, 14));
 		for (var e : world.getEntitiesByClass(net.minecraft.entity.Entity.class, area,
 				e -> e instanceof net.minecraft.entity.ItemEntity || e instanceof net.minecraft.entity.ExperienceOrbEntity || e instanceof TurtleEntity)) e.discard();
 		player.getInventory().clear();

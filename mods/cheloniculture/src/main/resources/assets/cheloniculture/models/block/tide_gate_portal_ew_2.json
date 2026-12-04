@@ -1,0 +1,42 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "portal": "cheloniculture:block/tide_gate_portal_2",
+  "particle": "cheloniculture:block/tide_gate_portal_2"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    0,
+    0
+   ],
+   "to": [
+    9,
+    16,
+    16
+   ],
+   "shade": false,
+   "faces": {
+    "west": {
+     "texture": "#portal",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#portal",
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

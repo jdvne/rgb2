@@ -59,10 +59,15 @@ public final class SeekTidePortalGoal extends Goal {
 	 * this never stops the navigation to steer by hand (that is what left turtles parked a few blocks short).
 	 */
 	private void moveTo(double speed) {
+		Vec3d c = Vec3d.ofBottomCenter(aim());
+		t.getNavigation().startMovingTo(c.x, c.y, c.z, speed);
+	}
+
+	/** The bottom row of the opening under the target. */
+	private BlockPos aim() {
 		BlockPos aim = target;
 		while (t.getWorld().getBlockState(aim.down()).isOf(ModAutomation.TIDE_PORTAL)) aim = aim.down();
-		Vec3d c = Vec3d.ofBottomCenter(aim);
-		t.getNavigation().startMovingTo(c.x, c.y, c.z, speed);
+		return aim;
 	}
 
 	@Override
@@ -71,16 +76,18 @@ public final class SeekTidePortalGoal extends Goal {
 		Vec3d c = Vec3d.ofCenter(target);
 		t.getLookControl().lookAt(c.x, c.y, c.z);
 		if (t.getWorld() instanceof ServerWorld world) {
-			Box reach = t.getBoundingBox().expand(0.15, 0.9, 0.15);
+			Box reach = t.getBoundingBox().expand(0.45, 0.9, 0.45);
 			for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(reach.minX, reach.minY, reach.minZ), BlockPos.ofFloored(reach.maxX, reach.maxY, reach.maxZ))) {
 				if (world.getBlockState(p).isOf(ModAutomation.TIDE_PORTAL) && TidePortal.enter(world, t, p.toImmutable())) return;
 			}
 		}
 		if (ticks % 20 == 0 || t.getNavigation().isIdle()) moveTo(2.0);
-		// the last half block: a path can end on the node just outside, so nudge it in
-		if (t.squaredDistanceTo(c) < 4 && t.getNavigation().isIdle()) {
-			Vec3d push = c.subtract(t.getPos()).multiply(1, 0, 1).normalize().multiply(0.08);
+		// the last steps: paths tend to end on the node in front of the gate, so steer straight in by hand
+		Vec3d in = Vec3d.ofBottomCenter(aim()).subtract(t.getPos()).multiply(1, 0, 1);
+		if (in.lengthSquared() < 2.5 * 2.5 && in.lengthSquared() > 1e-4) {
+			Vec3d push = in.normalize().multiply(0.06);
 			t.addVelocity(push.x, 0, push.z);
+			t.setYaw((float) (Math.toDegrees(Math.atan2(in.z, in.x)) - 90));
 		}
 	}
 }

@@ -1,0 +1,78 @@
+{
+  "updated": "2026-12-04T01:43:06.986396Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 8
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_tide-gate-portal-2": {
+      "title": "Tide gate portal, round 2",
+      "items": {
+        "open": {
+          "text": "Put the pearl you got into the empty socket (bottom row, right): the water turns into a blue swirl, a sound plays and \u0027The tide gate opens\u0027 shows",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-04T01:38:12.032693Z"
+        },
+        "frame_look": {
+          "text": "Tide Gate Frames have solid beveled outer edges and a socket cut into the face toward you; a pearl sits in it as a 3D bead, set a little below the surface",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:39:07.459329Z"
+        },
+        "water_needed": {
+          "text": "A dry ring with all 8 pearls stays shut (pearling it says to fill it with water). Pour water into the top two blocks: it opens on its own, and the spilled water outside dries up",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:39:39.556356Z"
+        },
+        "swirl": {
+          "text": "The open gate looks like a nether portal\u0027s swirl in sea blue, and the sockets face out of the gate",
+          "state": "fail",
+          "auto": false,
+          "note": "they look good but the textures should connect better",
+          "time": "2026-12-04T01:40:05.730064Z"
+        },
+        "nausea": {
+          "text": "Walk into the gate: you can stand in it, get nausea, and nothing else happens",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:40:10.666Z"
+        },
+        "release": {
+          "text": "Three bred turtles walk into the gate within ~20 seconds; each leaves a pearl and XP on your side. The tagged turtle stays",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:40:45.914758Z"
+        },
+        "range": {
+          "text": "Turtles spawned 10 blocks away from an open gate head over and go through",
+          "state": "fail",
+          "auto": false,
+          "note": "they walked over but stopped before wklking through",
+          "time": "2026-12-04T01:41:30.655053Z"
+        },
+        "break": {
+          "text": "In survival, break a pearled frame: the whole opening drains (no water left) and only the frame drops, its pearl is gone",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:41:55.139690Z"
+        },
+        "tryitout": {
+          "text": "Try It Out (H) \u003e Tide gate: finish the gate, \u0027Send turtles through\u0027 (they go in) and \u0027Build your own\u0027 all work",
+          "state": "fail",
+          "auto": false,
+          "note": "water is flowing in the tutorial and completing portal did not remove flowing outside of it",
+          "time": "2026-12-04T01:43:04.296282Z"
+        }
+      }
+    }
+  }
+}

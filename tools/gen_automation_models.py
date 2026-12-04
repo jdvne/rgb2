@@ -276,3 +276,12 @@ write("blockstates/tide_gate_frame.json", {"variants": {
     f"axis={a},pearled={str(p).lower()}": {"model": NS + "tide_gate_frame" + ("_pearled" if p else ""), **({"y": 90} if a == "x" else {})}
     for a in ("x", "z") for p in (False, True)}})
 item("tide_gate_frame", "tide_gate_frame")
+
+# ---- tide gate portal: a thin sheet; each block shows its quarter of one big swirl. The back faces are mirrored, so the
+# swirl reads as one picture from either side (texture u runs with the gate's "along" axis on the south / west face).
+for q in range(4):
+    for name, a, b, front, back in (("ns", (0, 0, 7), (16, 16, 9), "south", "north"), ("ew", (7, 0, 0), (9, 16, 16), "west", "east")):
+        model(f"tide_gate_portal_{name}_{q}", {"portal": f"tide_gate_portal_{q}"}, [{"from": list(a), "to": list(b), "shade": False, "faces": {
+            front: {"texture": "#portal", "uv": [0, 0, 16, 16]}, back: {"texture": "#portal", "uv": [16, 0, 0, 16]}}}])
+write("blockstates/tide_gate_portal.json", {"variants": {
+    f"axis={axis},quadrant={q}": {"model": NS + f"tide_gate_portal_{name}_{q}"} for axis, name in (("x", "ns"), ("z", "ew")) for q in range(4)}})

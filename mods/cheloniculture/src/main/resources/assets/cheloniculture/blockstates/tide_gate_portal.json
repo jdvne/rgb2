@@ -1,6 +1,28 @@
 {
-	"variants": {
-		"axis=x": { "model": "cheloniculture:block/tide_gate_portal_ns" },
-		"axis=z": { "model": "cheloniculture:block/tide_gate_portal_ew" }
-	}
+ "variants": {
+  "axis=x,quadrant=0": {
+   "model": "cheloniculture:block/tide_gate_portal_ns_0"
+  },
+  "axis=x,quadrant=1": {
+   "model": "cheloniculture:block/tide_gate_portal_ns_1"
+  },
+  "axis=x,quadrant=2": {
+   "model": "cheloniculture:block/tide_gate_portal_ns_2"
+  },
+  "axis=x,quadrant=3": {
+   "model": "cheloniculture:block/tide_gate_portal_ns_3"
+  },
+  "axis=z,quadrant=0": {
+   "model": "cheloniculture:block/tide_gate_portal_ew_0"
+  },
+  "axis=z,quadrant=1": {
+   "model": "cheloniculture:block/tide_gate_portal_ew_1"
+  },
+  "axis=z,quadrant=2": {
+   "model": "cheloniculture:block/tide_gate_portal_ew_2"
+  },
+  "axis=z,quadrant=3": {
+   "model": "cheloniculture:block/tide_gate_portal_ew_3"
+  }
+ }
 }

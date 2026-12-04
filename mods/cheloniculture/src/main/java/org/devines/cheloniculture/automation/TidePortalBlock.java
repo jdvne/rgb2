@@ -33,16 +33,18 @@ import net.minecraft.world.tick.ScheduledTickView;
  */
 public class TidePortalBlock extends Block {
 	public static final EnumProperty<Direction.Axis> AXIS = Properties.HORIZONTAL_AXIS;
+	/** Which quarter of the 2x2 opening (along + 2 * up), so one big swirl spans the whole gate. */
+	public static final net.minecraft.state.property.IntProperty QUADRANT = net.minecraft.state.property.IntProperty.of("quadrant", 0, 3);
 	private static final VoxelShape X_SHAPE = Block.createCuboidShape(0, 0, 6, 16, 16, 10);
 	private static final VoxelShape Z_SHAPE = Block.createCuboidShape(6, 0, 0, 10, 16, 16);
 
 	public TidePortalBlock(Settings settings) {
 		super(settings);
-		setDefaultState(getDefaultState().with(AXIS, Direction.Axis.X));
+		setDefaultState(getDefaultState().with(AXIS, Direction.Axis.X).with(QUADRANT, 0));
 	}
 
 	@Override
-	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(AXIS); }
+	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(AXIS, QUADRANT); }
 
 	@Override
 	protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {

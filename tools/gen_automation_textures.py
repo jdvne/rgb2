@@ -136,16 +136,20 @@ def tide_pearl(x, y):
     return c(0xB8D6E2) if x + y == 14 else c(0x8FB4C6)
 
 FRAMES = 32
-def tide_portal(x, y):
-    """Animated like a nether portal's swirl, but sea blue: a spiral turning around the middle of every block."""
-    k, yy = y // 16, y % 16
-    dx, dy = x - 7.5, yy - 7.5
+def tide_swirl(X, Y, k):
+    """One frame of the big swirl that spans the whole 2x2 opening (32x32), turning like a nether portal's, in sea blue."""
+    dx, dy = X - 15.5, Y - 15.5
     r, ang = math.hypot(dx, dy), math.atan2(dy, dx)
     ph = k * 2 * math.pi / FRAMES
-    v = math.sin(2 * ang + r * 0.75 - ph) * 0.65 + math.sin(r * 1.4 - 2 * ph + noise(x, yy, 3) * 1.5) * 0.35
+    v = math.sin(2 * ang + r * 0.42 - ph) * 0.65 + math.sin(r * 0.8 - 2 * ph + noise(X, Y, 3) * 1.5) * 0.35
     t = (v + 1) / 2
     if t > 0.93: return (215, 245, 255, 230)
     return (int(25 + 80 * t), int(70 + 130 * t), int(165 + 85 * t), int(175 + 40 * t))
+
+def tide_portal(q):
+    """Quarter q (along + 2 * up) of the swirl, as an animation strip; the upper row takes the top half."""
+    along, up = q % 2, q // 2
+    return lambda x, y: tide_swirl(along * 16 + x, (1 - up) * 16 + y % 16, y // 16)
 
 B, I = TEX / "block", TEX / "item"
 write_png(B / "tube_rim.png", tube_rim)
@@ -175,5 +179,6 @@ write_png(B / "tide_gate_frame_face.png", tide_frame_face(False))
 write_png(B / "tide_gate_frame_face_pearled.png", tide_frame_face(True))
 write_png(B / "tide_gate_frame_socket.png", tide_socket)
 write_png(B / "tide_gate_pearl.png", tide_pearl)
-write_png(B / "tide_gate_portal.png", tide_portal, 16, 16 * FRAMES)
-(B / "tide_gate_portal.png.mcmeta").write_text('{ "animation": { "frametime": 2 } }\n')
+for q in range(4):
+    write_png(B / f"tide_gate_portal_{q}.png", tide_portal(q), 16, 16 * FRAMES)
+    (B / f"tide_gate_portal_{q}.png.mcmeta").write_text('{ "animation": { "frametime": 2 } }\n')
