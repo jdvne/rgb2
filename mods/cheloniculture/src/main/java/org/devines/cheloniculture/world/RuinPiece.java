@@ -44,6 +44,8 @@ import java.util.List;
  */
 public class RuinPiece extends StructurePiece {
 	public static final RegistryKey<LootTable> NEST_LOOT = loot("archaeology/turtle_nest");
+	public static final RegistryKey<LootTable> GRAVEL_NEST_LOOT = loot("archaeology/gravel_nest");
+	public static final RegistryKey<LootTable> GRAVEL_FINDS_LOOT = loot("archaeology/gravel_nest_finds");
 	public static final RegistryKey<LootTable> LAB_DIG_LOOT = loot("archaeology/ruined_lab");
 	public static final RegistryKey<LootTable> LAB_CHEST_LOOT = loot("chests/ruined_lab");
 	public static final RegistryKey<LootTable> GATE_DIG_LOOT = loot("archaeology/tide_gate_ruins");
@@ -97,6 +99,7 @@ public class RuinPiece extends StructurePiece {
 		Canvas c = new Canvas(world, chunkBox, generator.getSeaLevel());
 		switch (kind) {
 			case NEST -> nest(c);
+			case GRAVEL_NEST -> gravelNest(c);
 			case LAB -> lab(c);
 			case TIDE_GATE -> tideGate(c, false);
 			case BURIED_TIDE_GATE -> tideGate(c, true);
@@ -137,6 +140,48 @@ public class RuinPiece extends StructurePiece {
 		}
 		c.brushable(2, 0, 2, Blocks.SUSPICIOUS_SAND, NEST_LOOT);
 		if (second) c.brushable(sx, 0, 2, Blocks.SUSPICIOUS_SAND, NEST_LOOT);
+	}
+
+	/**
+	 * A gravel nest on a stony shore: a heap of gravel ringed with loose stones, one or two clutches buried under it
+	 * (suspicious gravel) and, now and then, other finds in the rim.
+	 */
+	private void gravelNest(Canvas c) {
+		// on bare stone or gravel only; another chunk may already have built its half (the heap on suspicious gravel)
+		BlockState ground = c.get(2, 0, 2), above = c.get(2, 1, 2);
+		boolean stony = ground.isIn(BlockTags.BASE_STONE_OVERWORLD) || ground.isOf(Blocks.GRAVEL) || ground.isOf(Blocks.SUSPICIOUS_GRAVEL);
+		if (!stony || !(above.isAir() || above.isOf(Blocks.GRAVEL))) return;
+		Random r = Random.create(seed);
+		boolean second = r.nextBoolean();
+		int sx = r.nextBoolean() ? 1 : 3;
+		for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) {
+			int ring = Math.max(Math.abs(x - 2), Math.abs(z - 2));
+			boolean plus = x == 2 || z == 2;
+			float n = c.noise(x, 1, z, 25);
+			if (ring <= 1) c.set(x, 0, z, Blocks.GRAVEL.getDefaultState()); // the bed the eggs are buried in
+			if (!c.get(x, 1, z).isAir()) continue;
+			if (ring <= 1 && plus) {
+				c.set(x, 1, z, Blocks.GRAVEL.getDefaultState());
+				if (ring == 0) c.set(x, 2, z, Blocks.GRAVEL.getDefaultState());
+			} else if (ring == 1) {
+				c.set(x, 1, z, (n < 0.6f ? Blocks.GRAVEL : Blocks.COBBLESTONE).getDefaultState());
+			} else if (plus || Math.abs(x - 2) + Math.abs(z - 2) == 3) {
+				// loose stones round the rim
+				if (n < 0.3f) c.set(x, 1, z, Blocks.COBBLESTONE.getDefaultState());
+				else if (n < 0.5f) c.set(x, 1, z, Blocks.MOSSY_COBBLESTONE.getDefaultState());
+				else if (n < 0.65f) c.set(x, 1, z, Blocks.ANDESITE_SLAB.getDefaultState());
+				else if (n < 0.8f) c.set(x, 1, z, Blocks.STONE_BUTTON.getDefaultState().with(Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.FLOOR));
+			}
+		}
+		c.brushable(2, 0, 2, Blocks.SUSPICIOUS_GRAVEL, GRAVEL_NEST_LOOT, Blocks.STONE);
+		if (second) c.brushable(sx, 0, 2, Blocks.SUSPICIOUS_GRAVEL, GRAVEL_NEST_LOOT, Blocks.STONE);
+		// finds in the rim: flint, a nugget, a scute, now and then a stray egg
+		int[][] rim = {{2, 0}, {0, 2}, {4, 2}, {2, 4}};
+		int finds = 1 + (r.nextFloat() < 0.4f ? 1 : 0);
+		for (int i = 0, start = r.nextInt(rim.length); i < finds; i++) {
+			int[] f = rim[(start + i) % rim.length];
+			c.brushable(f[0], 0, f[1], Blocks.SUSPICIOUS_GRAVEL, GRAVEL_FINDS_LOOT, Blocks.STONE);
+		}
 	}
 
 	private static BlockState layers(int n) {
@@ -392,11 +437,13 @@ public class RuinPiece extends StructurePiece {
 		void foundation(int x, int z, BlockState state) { foundation(x, 0, z, state); }
 
 		/** Suspicious sand or gravel with a loot table, on something solid so it can't fall. */
-		void brushable(int x, int y, int z, Block block, RegistryKey<LootTable> loot) {
+		void brushable(int x, int y, int z, Block block, RegistryKey<LootTable> loot) { brushable(x, y, z, block, loot, Blocks.SANDSTONE); }
+
+		void brushable(int x, int y, int z, Block block, RegistryKey<LootTable> loot, Block support) {
 			BlockPos p = at(x, y, z);
 			if (!chunkBox.contains(p)) return;
 			BlockState below = world.getBlockState(p.down());
-			if (below.isAir() || below.isLiquid() || below.isReplaceable()) world.setBlockState(p.down(), Blocks.SANDSTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+			if (below.isAir() || below.isLiquid() || below.isReplaceable()) world.setBlockState(p.down(), support.getDefaultState(), Block.NOTIFY_LISTENERS);
 			world.setBlockState(p, block.getDefaultState(), Block.NOTIFY_LISTENERS);
 			if (world.getBlockEntity(p) instanceof BrushableBlockEntity b) b.setLootTable(loot, (long) (noise(x, y, z, 21) * Long.MAX_VALUE));
 		}

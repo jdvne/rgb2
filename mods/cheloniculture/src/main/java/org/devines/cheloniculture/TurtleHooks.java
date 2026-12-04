@@ -185,7 +185,7 @@ public final class TurtleHooks {
 	/** A turtle egg item was placed as a block: a nest egg brings its parents along as the block's clutch. */
 	public static void onEggPlaced(ServerWorld world, BlockPos pos, ItemStack stack) {
 		Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
-		if (p != null) recordClutch(world, pos, p.mother(), p.father());
+		if (p != null) recordClutch(world, pos, p.mother(), p.father(), true);
 	}
 
 	public static int clutchSize(float fertility, net.minecraft.util.math.random.Random random) {
@@ -201,11 +201,13 @@ public final class TurtleHooks {
 		turtle.setPersistent();
 	}
 
-	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father) {
+	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father) { recordClutch(world, pos, mother, father, false); }
+
+	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father, boolean mystery) {
 		List<Clutch> list = new ArrayList<>();
 		long now = world.getTime();
 		for (Clutch c : clutches(world)) if (now - c.time() < CLUTCH_LIFETIME_TICKS && c.pos() != pos.asLong()) list.add(c);
-		list.add(new Clutch(pos.asLong(), mother, father, now));
+		list.add(new Clutch(pos.asLong(), mother, father, now, mystery));
 		world.setAttached(ModAttachments.CLUTCHES, list);
 	}
 

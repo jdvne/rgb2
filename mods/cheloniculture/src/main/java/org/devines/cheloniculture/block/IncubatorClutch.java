@@ -5,17 +5,23 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.devines.cheloniculture.genetics.Genome;
 
 /** A batch of eggs sitting in an incubator: the parents (for rolling hatchling genomes), how many eggs, and hatch progress. */
-public record IncubatorClutch(Genome mother, Genome father, int eggs, int progress, boolean plain) {
+public record IncubatorClutch(Genome mother, Genome father, int eggs, int progress, boolean plain, boolean mystery) {
 	public static final Codec<IncubatorClutch> CODEC = RecordCodecBuilder.create(i -> i.group(
 		Genome.CODEC.fieldOf("mother").forGetter(IncubatorClutch::mother),
 		Genome.CODEC.fieldOf("father").forGetter(IncubatorClutch::father),
 		Codec.INT.fieldOf("eggs").forGetter(IncubatorClutch::eggs),
 		Codec.INT.fieldOf("progress").forGetter(IncubatorClutch::progress),
-		Codec.BOOL.optionalFieldOf("plain", false).forGetter(IncubatorClutch::plain)
+		Codec.BOOL.optionalFieldOf("plain", false).forGetter(IncubatorClutch::plain),
+		Codec.BOOL.optionalFieldOf("mystery", false).forGetter(IncubatorClutch::mystery)
 	).apply(i, IncubatorClutch::new));
 
 	/** A clutch laid by turtles. {@code plain} ones are loose egg items put in by hand: they hatch as wild turtles. */
-	public IncubatorClutch(Genome mother, Genome father, int eggs, int progress) { this(mother, father, eggs, progress, false); }
+	public IncubatorClutch(Genome mother, Genome father, int eggs, int progress) { this(mother, father, eggs, progress, false, false); }
+
+	public IncubatorClutch(Genome mother, Genome father, int eggs, int progress, boolean plain) { this(mother, father, eggs, progress, plain, false); }
+
+	/** Nest and ruin eggs ({@code mystery}): the GUI shows their parents as "???". */
+	public static IncubatorClutch mystery(Genome mother, Genome father, int eggs) { return new IncubatorClutch(mother, father, eggs, 0, false, true); }
 
 	/** Progress needed to hatch: the parents' growth genes stretch or shrink the base time. */
 	public int hatchTicks() {
@@ -23,5 +29,5 @@ public record IncubatorClutch(Genome mother, Genome father, int eggs, int progre
 			: (int) Math.round(IncubatorBlockEntity.BASE_HATCH_TICKS * Genome.hatchTimeFactor(mother, father));
 	}
 
-	public IncubatorClutch withProgress(int p) { return new IncubatorClutch(mother, father, eggs, p, plain); }
+	public IncubatorClutch withProgress(int p) { return new IncubatorClutch(mother, father, eggs, p, plain, mystery); }
 }

@@ -62,6 +62,8 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	 */
 	public static final int DATA_HATCH_TICKS = 2 + 4 * MAX_CLUTCHES, DATA_COUNT = DATA_HATCH_TICKS + MAX_CLUTCHES;
 	public static final int BASE_HATCH_TICKS = 2400;
+	/** Synced in place of a parent's type index when the clutch came from a nest or ruin (parents unknown). */
+	public static final int MYSTERY = -2;
 
 	private DefaultedList<ItemStack> items = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
 	private List<IncubatorClutch> clutches = new ArrayList<>();
@@ -79,7 +81,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 			int c = (i - 2) / 4, f = (i - 2) % 4;
 			if (c >= clutches.size()) return f >= 2 ? -1 : 0;
 			IncubatorClutch k = clutches.get(c);
-			return switch (f) { case 0 -> k.eggs(); case 1 -> k.progress(); case 2 -> TurtleTypes.ids().indexOf(k.mother().type()); default -> TurtleTypes.ids().indexOf(k.father().type()); };
+			return switch (f) { case 0 -> k.eggs(); case 1 -> k.progress(); case 2 -> k.mystery() ? MYSTERY : TurtleTypes.ids().indexOf(k.mother().type()); default -> k.mystery() ? MYSTERY : TurtleTypes.ids().indexOf(k.father().type()); };
 		}
 		@Override public void set(int i, int v) {}
 		@Override public int size() { return DATA_COUNT; }
@@ -111,7 +113,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		if (clutches.size() >= MAX_CLUTCHES || offered <= 0) return 0;
 		int eggs = Math.min(offered, 4);
 		if (parents != null) {
-			clutches.add(new IncubatorClutch(parents.mother(), parents.father(), eggs, 0));
+			clutches.add(IncubatorClutch.mystery(parents.mother(), parents.father(), eggs));
 		} else {
 			Genome parent = Genetics.wild(TurtleTypes.GREEN, random);
 			clutches.add(new IncubatorClutch(parent, parent, eggs, 0, true));

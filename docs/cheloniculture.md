@@ -143,11 +143,20 @@ with their type's damage and armor and their `vitality` health, so culling keeps
 ## Structures ✅
 Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where and how often is data in `data/cheloniculture/worldgen`.
 - **Turtle Nest** (beaches, above the waterline): a small sand mound with 1-2 suspicious sand blocks. Brushing one gives 1-2
-  **nest eggs**: turtle eggs carrying two wild parents (`NestEggs.Pool.NEST`, mostly green and the three colors). Placed on sand
-  they record their clutch like a laid egg; put in an incubator they hatch as a real clutch. Tooltip names the parents.
+  **nest eggs**: turtle eggs carrying two wild parents. Placed on sand they record their clutch like a laid egg; put in an
+  incubator they hatch as a real clutch. The parents are a mystery: the tooltip, the scanner (on egg blocks) and the
+  incubator show "Parents: ???" (bred clutches still name theirs).
+- **Gravel Nest** (stony shores): a gravel heap ringed with loose stones; suspicious gravel in the middle holds 1-2 clutches
+  from the gravel pool (the stone line), and 1-2 in the rim hold flint, nuggets, coal, scutes, now and then an egg.
+- **Nest egg parents** (`world/NestEggs`): each pool weighs every reachable overworld type by `decay^generation` plus a
+  bonus for its favorites, capped by generation (beach nests and tide gate ruins: gen <= 4; labs: no greens, gen <= 5;
+  gravel nests: gen <= 4 except the stone line up to ore, gen 7). Nether and end types never come out of the ground. Half the
+  time the father is picked to make a real cross with the mother. Parents get `Genetics.wildNest` genomes: 0-3 random slot
+  genes and values scattered wider than a wild turtle's. The selftest logs each pool's odds (`CHELO nest pool`).
 - **Ruined Cheloniculture Lab** (oceans, sea floor): crumbled copper walls around a broken tank, a broken nursery and an
   incubator (sometimes) joined by snapped tubes, a chest and 1-4 suspicious sand/gravel finds (pearls, tools, climate kits,
-  catalyst/stabilizer potions, lab-pool nest eggs). The machines never form on their own.
+  catalyst/stabilizer potions, lab-pool nest eggs). The machines never form on their own. Spacing 28 / separation 6 chunks:
+  rarer than shipwrecks (24/4, the second-rarest vanilla ocean structure), more common than monuments (32/5).
 - **Tide Gate Ruins** (oceans): a wrecked **tide gate portal** between two stone pillars under a fallen arch. Each of the
   ring's 8 frames survives 70% of the time (at least one is always gone) and about a third of those still hold a pearl, so
   it never opens by itself; restore it (missing frames, pearls, water) and it works. The chest and the suspicious gravel
@@ -155,8 +164,9 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
   up so only the pillar tops show; the ring and the opening are full of sand. The machine Tide Gate is not placed in ruins.
 - **Sand Layer**: sand in 1-8 layers like snow (stack by right-clicking; never melts). 3 sand -> 6 layers, 2 layers -> 1 sand.
   Nest mounds slope off in them.
-- Test with `/cheloniculture visit <turtle_nest|ruined_lab|tide_gate_ruins|buried_tide_gate>` (teleports to the nearest one),
-  `/cheloniculture nesteggs [a b]`, `/cheloniculture hatch` (egg blocks within 8 hatch now).
+- Test with `/cheloniculture visit <turtle_nest|gravel_nest|ruined_lab|tide_gate_ruins|buried_tide_gate>` (teleports to the
+  nearest one), `/cheloniculture nesteggs [a b | pool <nest|lab|gravel>]`, `wildclutch <pool>` (a secret clutch into the
+  incubator next to you), `eggblocks` (a wild and a bred egg block to scan), `/cheloniculture hatch` (egg blocks within 8 hatch now).
 
 ## Items ✅
 

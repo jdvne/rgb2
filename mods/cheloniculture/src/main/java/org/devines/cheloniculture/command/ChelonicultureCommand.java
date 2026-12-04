@@ -98,9 +98,16 @@ public final class ChelonicultureCommand {
 				.suggests((ctx, b) -> CommandSource.suggestMatching(STRUCTURES, b))
 				.executes(c -> visit(c, StringArgumentType.getString(c, "structure")))))
 			.then(CommandManager.literal("nesteggs").executes(c -> nestEggs(c, null, null))
+				.then(CommandManager.literal("pool").then(CommandManager.argument("pool", StringArgumentType.word())
+					.suggests((ctx, b) -> CommandSource.suggestMatching(java.util.Arrays.stream(org.devines.cheloniculture.world.NestEggs.Pool.values()).map(org.devines.cheloniculture.world.NestEggs.Pool::asString), b))
+					.executes(c -> nestEggsFrom(c, StringArgumentType.getString(c, "pool")))))
 				.then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
 					.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
 						.executes(c -> nestEggs(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
+			.then(CommandManager.literal("wildclutch").then(CommandManager.argument("pool", StringArgumentType.word())
+				.suggests((ctx, b) -> CommandSource.suggestMatching(java.util.Arrays.stream(org.devines.cheloniculture.world.NestEggs.Pool.values()).map(org.devines.cheloniculture.world.NestEggs.Pool::asString), b))
+				.executes(c -> wildClutch(c, StringArgumentType.getString(c, "pool")))))
+			.then(CommandManager.literal("eggblocks").executes(ChelonicultureCommand::eggBlocks))
 			.then(CommandManager.literal("hatch").executes(ChelonicultureCommand::hatch))
 			.then(CommandManager.literal("tuberace").executes(ChelonicultureCommand::tubeRace))
 			.then(CommandManager.literal("tidegate").executes(c -> tideGate(c, 0))
@@ -140,7 +147,7 @@ public final class ChelonicultureCommand {
 		return t;
 	}
 
-	private static final List<String> STRUCTURES = List.of("turtle_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate");
+	private static final List<String> STRUCTURES = List.of("turtle_nest", "gravel_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate");
 
 	/** Teleports the player to the nearest not-yet-generated structure of that kind (generating it) (underwater ones: just above it, with night vision). */
 	private static int visit(CommandContext<ServerCommandSource> c, String id) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -184,6 +191,61 @@ public final class ChelonicultureCommand {
 		src.getPlayerOrThrow().giveItemStack(org.devines.cheloniculture.world.NestEggs.egg(parents, 2));
 		var p = parents;
 		src.sendFeedback(() -> Text.literal("Gave 2 nest eggs: " + p.mother().type() + " x " + p.father().type()), false);
+		return 1;
+	}
+
+	@org.jetbrains.annotations.Nullable
+	private static org.devines.cheloniculture.world.NestEggs.Pool pool(String id) {
+		return java.util.Arrays.stream(org.devines.cheloniculture.world.NestEggs.Pool.values()).filter(p -> p.asString().equals(id)).findFirst().orElse(null);
+	}
+
+	/** Puts a wild clutch (4 eggs, parents kept secret) from a pool into the incubator next to you, placing one if there is none. */
+	private static int wildClutch(CommandContext<ServerCommandSource> c, String poolId) {
+		ServerCommandSource src = c.getSource();
+		ServerWorld world = src.getWorld();
+		var pool = pool(poolId);
+		if (pool == null) { src.sendError(Text.literal("Unknown pool: " + poolId)); return 0; }
+		BlockPos here = BlockPos.ofFloored(src.getPosition());
+		IncubatorBlockEntity inc = null;
+		for (BlockPos p : BlockPos.iterate(here.add(-4, -2, -4), here.add(4, 2, 4))) if (world.getBlockEntity(p) instanceof IncubatorBlockEntity be) { inc = be; break; }
+		if (inc == null) {
+			BlockPos at = here.east(2);
+			world.setBlockState(at, ModBlocks.INCUBATOR.getDefaultState());
+			inc = world.getBlockEntity(at) instanceof IncubatorBlockEntity be ? be : null;
+			if (inc == null) { src.sendError(Text.literal("Could not place an incubator")); return 0; }
+			inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 16));
+		}
+		int taken = inc.addEggs(4, org.devines.cheloniculture.world.NestEggs.roll(pool, world.getRandom()), world.getRandom());
+		src.sendFeedback(() -> Text.literal(taken > 0 ? "Put a wild " + poolId + " clutch in the incubator (parents secret; /cheloniculture incubate 6000 hatches it)" : "The incubator is full"), false);
+		return taken > 0 ? 1 : 0;
+	}
+
+	/** Two turtle egg blocks on sand 2 and 4 blocks east of you: a wild nest clutch (parents ???) and a bred red x yellow one. */
+	private static int eggBlocks(CommandContext<ServerCommandSource> c) {
+		ServerCommandSource src = c.getSource();
+		ServerWorld world = src.getWorld();
+		BlockPos here = BlockPos.ofFloored(src.getPosition());
+		var r = world.getRandom();
+		for (int i = 0; i < 2; i++) {
+			BlockPos at = here.east(2 + 2 * i);
+			world.setBlockState(at.down(), Blocks.SAND.getDefaultState());
+			world.setBlockState(at, Blocks.TURTLE_EGG.getDefaultState().with(net.minecraft.block.TurtleEggBlock.EGGS, 2));
+			if (i == 0) TurtleHooks.onEggPlaced(world, at, org.devines.cheloniculture.world.NestEggs.egg(org.devines.cheloniculture.world.NestEggs.roll(org.devines.cheloniculture.world.NestEggs.Pool.NEST, r), 1));
+			else TurtleHooks.recordClutch(world, at, Genetics.wild(TurtleTypes.RED, r), Genetics.wild(TurtleTypes.YELLOW, r));
+		}
+		src.sendFeedback(() -> Text.literal("Egg blocks east of you: 2 blocks away a wild nest clutch, 4 blocks away a bred red x yellow clutch. Scan each with the genome scanner."), false);
+		return 1;
+	}
+
+	/** Gives two nest eggs rolled from a pool, the way a nest or ruin would (parents shown in chat for testing). */
+	private static int nestEggsFrom(CommandContext<ServerCommandSource> c, String poolId) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		var pool = pool(poolId);
+		if (pool == null) { src.sendError(Text.literal("Unknown pool: " + poolId)); return 0; }
+		var parents = org.devines.cheloniculture.world.NestEggs.roll(pool, src.getWorld().getRandom());
+		src.getPlayerOrThrow().giveItemStack(org.devines.cheloniculture.world.NestEggs.egg(parents, 2));
+		src.sendFeedback(() -> Text.literal("Gave 2 " + poolId + " eggs (secret: " + parents.mother().type() + " " + parents.mother().traits()
+			+ " x " + parents.father().type() + " " + parents.father().traits() + ")"), false);
 		return 1;
 	}
 
@@ -573,10 +635,10 @@ public final class ChelonicultureCommand {
 	private static void structuresTest(ServerWorld world, BlockPos base, Random r, java.util.function.BiConsumer<Boolean, String> check) {
 		var structures = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE);
 		var sets = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE_SET);
-		for (String id : List.of("turtle_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate")) {
+		for (String id : List.of("turtle_nest", "gravel_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate")) {
 			check.accept(structures.get(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id)) instanceof org.devines.cheloniculture.world.RuinStructure, "structure " + id + " registered");
 		}
-		for (String id : List.of("turtle_nests", "ruined_labs", "tide_gate_ruins", "buried_tide_gates")) {
+		for (String id : List.of("turtle_nests", "gravel_nests", "ruined_labs", "tide_gate_ruins", "buried_tide_gates")) {
 			check.accept(sets.containsId(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id)), "structure set " + id + " registered");
 		}
 
@@ -587,11 +649,12 @@ public final class ChelonicultureCommand {
 				var piece = new org.devines.cheloniculture.world.RuinPiece(kind, base, net.minecraft.util.BlockRotation.values()[i], r.nextLong());
 				var box = piece.getBoundingBox();
 				clearBox(world, new BlockPos(box.getMinX() - 1, box.getMinY() - 8, box.getMinZ() - 1), new BlockPos(box.getMaxX() + 1, box.getMaxY(), box.getMaxZ() + 1));
-				// ground to build on: sand (a beach), with a floor of stone below so nothing falls
+				// ground to build on: sand (a beach; a stony shore for the gravel nest), with a floor of stone below so nothing falls
+				var groundBlock = kind == org.devines.cheloniculture.world.RuinStructure.Kind.GRAVEL_NEST ? Blocks.STONE : Blocks.SAND;
 				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY() - 1, box.getMinZ() - 1, box.getMaxX() + 1, base.getY() - 1, box.getMaxZ() + 1)) world.setBlockState(p, Blocks.STONE.getDefaultState());
-				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY(), box.getMinZ() - 1, box.getMaxX() + 1, base.getY(), box.getMaxZ() + 1)) world.setBlockState(p, Blocks.SAND.getDefaultState());
+				for (BlockPos p : BlockPos.iterate(box.getMinX() - 1, base.getY(), box.getMinZ() - 1, box.getMaxX() + 1, base.getY(), box.getMaxZ() + 1)) world.setBlockState(p, groundBlock.getDefaultState());
 				piece.generate(world, world.getStructureAccessor(), gen, r, new net.minecraft.util.math.BlockBox(box.getMinX() - 1, world.getBottomY(), box.getMinZ() - 1, box.getMaxX() + 1, world.getTopYInclusive(), box.getMaxZ() + 1), new net.minecraft.util.math.ChunkPos(base), base);
-				int brush = 0, chests = 0, frames = 0, gates = 0, tubes = 0, nursery = 0, layers = 0, frameBlocks = 0, oldGates = 0;
+				int brush = 0, chests = 0, frames = 0, gates = 0, tubes = 0, nursery = 0, layers = 0, frameBlocks = 0, oldGates = 0, gravel = 0, eggDigs = 0;
 				boolean lootOk = true;
 				for (BlockPos p : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
 					var st = world.getBlockState(p);
@@ -603,6 +666,9 @@ public final class ChelonicultureCommand {
 					if (st.isOf(Blocks.CHEST)) { chests++; lootOk &= world.getBlockEntity(p) instanceof net.minecraft.block.entity.ChestBlockEntity ch && ch.getLootTable() != null; }
 					if (st.isOf(ModAutomation.TANK_FRAME)) frames++;
 					if (st.isOf(ModBlocks.SAND_LAYER)) layers++;
+					if (st.isOf(Blocks.GRAVEL)) gravel++;
+					if (st.isOf(Blocks.SUSPICIOUS_GRAVEL) && world.getBlockEntity(p) instanceof net.minecraft.block.entity.BrushableBlockEntity be
+						&& be.createNbt(world.getRegistryManager()).getString("LootTable").equals(org.devines.cheloniculture.world.RuinPiece.GRAVEL_NEST_LOOT.getValue().toString())) eggDigs++;
 					if (st.isOf(Blocks.STONE_BRICKS) || st.isOf(Blocks.MOSSY_STONE_BRICKS) || st.isOf(Blocks.CRACKED_STONE_BRICKS)) gates++;
 					if (st.isOf(ModAutomation.TIDE_FRAME)) {
 						frameBlocks++;
@@ -616,6 +682,8 @@ public final class ChelonicultureCommand {
 				check.accept(lootOk, what + ": every chest and suspicious block has a loot table and support; ruins stay unformed");
 				switch (kind) {
 					case NEST -> check.accept(brush >= 1 && brush <= 2 && chests == 0 && layers >= 8, what + ": one or two buried clutches (" + brush + ") under a mound sloping off in sand layers (" + layers + ")");
+					case GRAVEL_NEST -> check.accept(eggDigs >= 1 && eggDigs <= 2 && brush > eggDigs && chests == 0 && gravel >= 8,
+						what + ": one or two clutches (" + eggDigs + ") and other finds (" + (brush - eggDigs) + ") in suspicious gravel under a gravel heap (" + gravel + ")");
 					case LAB -> check.accept(brush >= 1 && chests == 1 && frames >= 4 && tubes >= 1 && nursery >= 2, what + ": lab has finds " + brush + ", chest " + chests + ", tank frames " + frames + ", tubes " + tubes + ", nursery " + nursery);
 					case TIDE_GATE, BURIED_TIDE_GATE -> check.accept(brush >= 1 && chests == 1 && gates >= 40 && frameBlocks >= 2 && frameBlocks <= 7 && oldGates == 0,
 						what + ": tide gate ruin has finds " + brush + ", chest " + chests + ", stonework " + gates + ", a broken portal ring of " + frameBlocks + " frames");
@@ -706,7 +774,8 @@ public final class ChelonicultureCommand {
 
 		// loot: the nest's suspicious sand gives 1-2 eggs with parents from the nest pool; lab finds and chests roll
 		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
-		for (var key : List.of(org.devines.cheloniculture.world.RuinPiece.NEST_LOOT, org.devines.cheloniculture.world.RuinPiece.LAB_DIG_LOOT, org.devines.cheloniculture.world.RuinPiece.GATE_DIG_LOOT,
+		for (var key : List.of(org.devines.cheloniculture.world.RuinPiece.NEST_LOOT, org.devines.cheloniculture.world.RuinPiece.GRAVEL_NEST_LOOT, org.devines.cheloniculture.world.RuinPiece.GRAVEL_FINDS_LOOT,
+				org.devines.cheloniculture.world.RuinPiece.LAB_DIG_LOOT, org.devines.cheloniculture.world.RuinPiece.GATE_DIG_LOOT,
 				org.devines.cheloniculture.world.RuinPiece.LAB_CHEST_LOOT, org.devines.cheloniculture.world.RuinPiece.GATE_CHEST_LOOT)) {
 			var table = world.getServer().getReloadableRegistries().getLootTable(key);
 			check.accept(table != net.minecraft.loot.LootTable.EMPTY, "loot table " + key.getValue() + " exists");
@@ -729,6 +798,11 @@ public final class ChelonicultureCommand {
 						&& org.devines.cheloniculture.world.NestEggs.Pool.NEST.types().contains(parents.father().turtleType())
 						&& !parents.mother().bred(), "nest loot: 1-2 eggs from the nest pool, got " + stack);
 				}
+				if (key == org.devines.cheloniculture.world.RuinPiece.GRAVEL_NEST_LOOT) {
+					var parents = org.devines.cheloniculture.world.NestEggs.parentsOf(items.getFirst());
+					check.accept(parents != null && org.devines.cheloniculture.world.NestEggs.Pool.GRAVEL.types().contains(parents.mother().turtleType())
+						&& org.devines.cheloniculture.world.NestEggs.Pool.GRAVEL.types().contains(parents.father().turtleType()), "gravel nest loot: eggs from the gravel pool");
+				}
 			}
 		}
 
@@ -746,6 +820,15 @@ public final class ChelonicultureCommand {
 		TurtleHooks.onEggPlaced(world, eggPos, egg);
 		var clutch = TurtleHooks.findClutch(world, eggPos);
 		check.accept(clutch != null && clutch.mother().equals(parents.mother()) && clutch.father().equals(parents.father()), "placed nest egg records its clutch");
+		check.accept(clutch != null && clutch.mystery(), "placed nest egg's parents are a mystery");
+		check.accept(org.devines.cheloniculture.item.GenomeScannerItem.eggText(clutch).getString().contains("???"), "scanning nest eggs shows Parents: ???, got " + org.devines.cheloniculture.item.GenomeScannerItem.eggText(clutch).getString());
+		TurtleHooks.recordClutch(world, eggPos.east(), parents.mother(), parents.father());
+		var bredClutch = TurtleHooks.findClutch(world, eggPos.east());
+		String bredText = org.devines.cheloniculture.item.GenomeScannerItem.eggText(bredClutch).getString();
+		check.accept(bredClutch != null && !bredClutch.mystery() && bredText.contains("Red Turtle × Yellow Turtle") && !bredText.contains("Turtle Turtle"),
+			"scanning bred eggs names both parents once: " + bredText);
+		var vanillaPair = new org.devines.cheloniculture.Clutch(0, Genetics.wild(TurtleTypes.GREEN, r), Genetics.wild(TurtleTypes.GREEN, r), 0);
+		check.accept(!org.devines.cheloniculture.item.GenomeScannerItem.eggText(vanillaPair).getString().contains("Turtle Turtle"), "no doubled \"Turtle Turtle\" in egg text");
 		TurtleHooks.onEggPlaced(world, eggPos.up(), new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_EGG));
 		check.accept(TurtleHooks.findClutch(world, eggPos.up()) == null, "plain egg records no clutch");
 		world.setBlockState(eggPos, ModBlocks.INCUBATOR.getDefaultState());
@@ -753,10 +836,59 @@ public final class ChelonicultureCommand {
 			check.accept(inc.addEggs(egg.getCount(), parents, r) == 2, "incubator takes the nest eggs");
 			var k = inc.clutches().getFirst();
 			check.accept(!k.plain() && k.mother().type().equals("red") && k.father().type().equals("yellow"), "incubator keeps nest egg parents");
+			check.accept(k.mystery() && !inc.clutches().isEmpty(), "incubator shows nest egg parents as ???");
 			inc.clear();
 		} else check.accept(false, "incubator placed for nest egg test");
 		world.setBlockState(eggPos, Blocks.AIR.getDefaultState());
 		world.setBlockState(eggPos.down(), Blocks.AIR.getDefaultState());
+
+		nestPoolsTest(r, check);
+	}
+
+	/** Wild egg parents: random slot genes and values, overworld types only, never past the generation cap. */
+	private static void nestPoolsTest(Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		for (var pool : org.devines.cheloniculture.world.NestEggs.Pool.values()) {
+			StringBuilder odds = new StringBuilder();
+			pool.odds().forEach((t, p) -> odds.append(t.id()).append(' ').append(String.format("%.1f%% ", p * 100)));
+			Cheloniculture.LOGGER.info("CHELO nest pool {} mother odds: {}", pool.asString(), odds);
+			int n = 2000, withGenes = 0, crosses = 0, deep = 0;
+			java.util.Set<TurtleType> seen = new java.util.HashSet<>();
+			java.util.Set<List<String>> slotSets = new java.util.HashSet<>();
+			double sum = 0, sumSq = 0;
+			boolean eligible = true;
+			String bad = "";
+			for (int i = 0; i < n; i++) {
+				var parents = org.devines.cheloniculture.world.NestEggs.roll(pool, r);
+				for (var g : List.of(parents.mother(), parents.father())) {
+					TurtleType t = g.turtleType();
+					seen.add(t);
+					int gen = TurtleTypes.generation(t);
+					if (!org.devines.cheloniculture.world.NestEggs.wildEligible(t) || t.has(org.devines.cheloniculture.genetics.Marker.NETHER)
+						|| t.has(org.devines.cheloniculture.genetics.Marker.END) || gen > org.devines.cheloniculture.world.NestEggs.MAX_GENERATION) { eligible = false; bad = t.id(); }
+					if (gen >= 2) deep++;
+					if (!g.traits().isEmpty()) withGenes++;
+					slotSets.add(g.traits());
+					float speed = g.base(Gene.SPEED);
+					sum += speed; sumSq += speed * speed;
+					if (g.bred()) { eligible = false; bad = "bred flag"; }
+				}
+				TurtleType m = parents.mother().turtleType(), f = parents.father().turtleType();
+				if (TurtleTypes.CROSSES.stream().anyMatch(c -> (c.a() == m && c.b() == f) || (c.a() == f && c.b() == m))) crosses++;
+			}
+			double sd = Math.sqrt(sumSq / (2 * n) - Math.pow(sum / (2 * n), 2));
+			String p = pool.asString();
+			check.accept(eligible, p + " pool: only overworld types, generation <= " + org.devines.cheloniculture.world.NestEggs.MAX_GENERATION + (bad.isEmpty() ? "" : ", got " + bad));
+			check.accept(withGenes > 2 * n * 0.7 && slotSets.size() > 50, p + " pool: wild parents carry random slot genes (" + withGenes + "/" + 2 * n + ", " + slotSets.size() + " different sets)");
+			check.accept(sd > 1.4, p + " pool: gene values are scattered (speed sd " + String.format("%.2f", sd) + ")");
+			check.accept(seen.size() >= 6 && deep > 2 * n * 0.15, p + " pool: some interesting types (" + seen.size() + " types, " + deep + " parents of generation 2+)");
+			check.accept(crosses > n * 0.4, p + " pool: many clutches are a real cross (" + crosses + "/" + n + ")");
+		}
+		int stoneLine = 0;
+		var line = java.util.Set.of(TurtleTypes.HARD, TurtleTypes.INDUSTRIAL, TurtleTypes.DIRT, TurtleTypes.GRAVEL, TurtleTypes.STONE, TurtleTypes.ORE);
+		for (int i = 0; i < 1000; i++) if (line.contains(org.devines.cheloniculture.world.NestEggs.roll(org.devines.cheloniculture.world.NestEggs.Pool.GRAVEL, r).mother().turtleType())) stoneLine++;
+		check.accept(stoneLine > 300, "gravel pool: mostly the stone line (" + stoneLine + "/1000 mothers)");
+		check.accept(!org.devines.cheloniculture.world.NestEggs.Pool.GRAVEL.types().contains(TurtleTypes.NETHERRACK)
+			&& !org.devines.cheloniculture.world.NestEggs.Pool.LAB.types().contains(TurtleTypes.CHAOS), "no nether, end or top-tier types in any pool");
 	}
 
 	private static int selftest(CommandContext<ServerCommandSource> c) {

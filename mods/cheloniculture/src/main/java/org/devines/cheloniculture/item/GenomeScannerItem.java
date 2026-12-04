@@ -20,7 +20,22 @@ public class GenomeScannerItem extends Item {
 			if (!context.getWorld().isClient && context.getPlayer() != null) context.getPlayer().sendMessage(be.statusText(), true);
 			return ActionResult.SUCCESS;
 		}
+		// on turtle eggs: who laid them (nest and ruin eggs: nobody knows)
+		if (context.getWorld().getBlockState(context.getBlockPos()).isOf(net.minecraft.block.Blocks.TURTLE_EGG)) {
+			if (context.getWorld() instanceof net.minecraft.server.world.ServerWorld world && context.getPlayer() != null) {
+				context.getPlayer().sendMessage(eggText(TurtleHooks.findClutch(world, context.getBlockPos())), true);
+			}
+			return ActionResult.SUCCESS;
+		}
 		return ActionResult.PASS;
+	}
+
+	public static net.minecraft.text.Text eggText(@org.jetbrains.annotations.Nullable org.devines.cheloniculture.Clutch clutch) {
+		if (clutch == null) return net.minecraft.text.Text.translatable("message.cheloniculture.egg_plain");
+		if (clutch.mystery()) return net.minecraft.text.Text.translatable("message.cheloniculture.egg_parents",
+			net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.unknown").formatted(net.minecraft.util.Formatting.GOLD));
+		return net.minecraft.text.Text.translatable("message.cheloniculture.egg_parents", net.minecraft.text.Text.translatable("message.cheloniculture.egg_pair",
+			net.minecraft.text.Text.translatable(clutch.mother().turtleType().langKey()), net.minecraft.text.Text.translatable(clutch.father().turtleType().langKey())));
 	}
 
 	@Override

@@ -14,6 +14,7 @@ import net.minecraft.util.math.random.Random;
 import org.devines.cheloniculture.Clutch;
 import org.devines.cheloniculture.ModComponents;
 import org.devines.cheloniculture.genetics.Genetics;
+import org.devines.cheloniculture.genetics.Marker;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
@@ -24,47 +25,98 @@ import java.util.Map;
 /**
  * Turtle eggs dug out of wild nests and ruins. The item is the vanilla turtle egg with a {@link ModComponents#PARENTS}
  * component: placed on sand it becomes an egg block with those parents recorded as its clutch, and put in an incubator
- * it hatches as a real clutch (not as plain eggs). Each pool is weighted towards the early tree.
+ * it hatches as a real clutch (not as plain eggs). The parents stay a mystery ("Parents: ???") until the eggs hatch.
+ * <p>
+ * Each pool weighs every reachable overworld type by how deep it sits in the breeding tree ({@link TurtleTypes#generation}):
+ * {@code decay^generation}, plus a flat bonus for the pool's own favorites, never past the pool's deepest generation
+ * (only its favorites may go deeper, up to {@link #MAX_GENERATION}). Nether and end types never come out of the ground. The mother is rolled
+ * from the pool; half the time the father is a partner she has a real cross with (so the clutch can hatch something new),
+ * otherwise he is rolled on his own.
  */
 public final class NestEggs {
+	/** No wild egg ever has a parent deeper in the tree than this (ore, for the gravel nest's stone line; never the top tiers). */
+	public static final int MAX_GENERATION = 7;
+	/** Chance the father is picked to make a real cross with the mother. */
+	public static final double CROSS_CHANCE = 0.5;
+
 	public enum Pool implements StringIdentifiable {
-		/** Beach nests: mostly green and the three colors, now and then a blend or a shell family. */
-		NEST(Map.ofEntries(
-			Map.entry(TurtleTypes.GREEN, 30), Map.entry(TurtleTypes.RED, 14), Map.entry(TurtleTypes.YELLOW, 14), Map.entry(TurtleTypes.BLUE, 14),
-			Map.entry(TurtleTypes.PURPLE, 4), Map.entry(TurtleTypes.ORANGE, 4), Map.entry(TurtleTypes.DARK_GREEN, 4),
-			Map.entry(TurtleTypes.SOFT, 2), Map.entry(TurtleTypes.BRITTLE, 2), Map.entry(TurtleTypes.HARD, 2))),
-		/** Lab stock: the colors and families, with a chance of the next tier. */
-		LAB(Map.ofEntries(
-			Map.entry(TurtleTypes.RED, 8), Map.entry(TurtleTypes.YELLOW, 8), Map.entry(TurtleTypes.BLUE, 8),
-			Map.entry(TurtleTypes.PURPLE, 5), Map.entry(TurtleTypes.ORANGE, 5), Map.entry(TurtleTypes.DARK_GREEN, 5),
-			Map.entry(TurtleTypes.BLACK, 3), Map.entry(TurtleTypes.WHITE, 3),
-			Map.entry(TurtleTypes.SOFT, 6), Map.entry(TurtleTypes.BRITTLE, 6), Map.entry(TurtleTypes.HARD, 6),
-			Map.entry(TurtleTypes.NATURE, 3), Map.entry(TurtleTypes.MAGIC, 3), Map.entry(TurtleTypes.INDUSTRIAL, 3),
-			Map.entry(TurtleTypes.SAND, 2), Map.entry(TurtleTypes.WATER, 1)));
+		/** Beach nests (and tide gate ruins): mostly green and the three colors, now and then a blend, a shell or a third-tier type. */
+		NEST(0, 4, 0.45, Map.of()),
+		/** Lab stock: no plain greens, a step deeper into the tree (moss, gravel, ice, mounts, mobs, large and small at most). */
+		LAB(1, 5, 0.6, Map.of()),
+		/** Gravel nests on stony shores: the stone line (hard, industrial, dirt, gravel, stone, ore) on top of the usual. */
+		GRAVEL(0, 4, 0.5, Map.of(TurtleTypes.HARD, 1.0, TurtleTypes.INDUSTRIAL, 0.8, TurtleTypes.DIRT, 0.6,
+			TurtleTypes.GRAVEL, 1.2, TurtleTypes.STONE, 0.6, TurtleTypes.ORE, 0.25));
 
 		public static final Codec<Pool> CODEC = StringIdentifiable.createCodec(Pool::values);
-		final List<Map.Entry<TurtleType, Integer>> weights;
-		final int total;
+		final int minGeneration, maxGeneration;
+		final double decay;
+		final Map<TurtleType, Double> bonus;
+		private List<Map.Entry<TurtleType, Double>> weights; // built on first use, once every type is registered
 
-		Pool(Map<TurtleType, Integer> weights) {
-			this.weights = List.copyOf(weights.entrySet());
-			this.total = weights.values().stream().mapToInt(Integer::intValue).sum();
+		Pool(int minGeneration, int maxGeneration, double decay, Map<TurtleType, Double> bonus) {
+			this.minGeneration = minGeneration;
+			this.maxGeneration = maxGeneration;
+			this.decay = decay;
+			this.bonus = bonus;
 		}
 
-		public List<TurtleType> types() { return weights.stream().map(Map.Entry::getKey).toList(); }
+		/** Every type this pool can roll, with its weight. */
+		public synchronized List<Map.Entry<TurtleType, Double>> weights() {
+			if (weights == null) {
+				List<Map.Entry<TurtleType, Double>> w = new java.util.ArrayList<>();
+				for (TurtleType t : TurtleTypes.all()) {
+					int gen = TurtleTypes.generation(t);
+					int cap = bonus.containsKey(t) ? MAX_GENERATION : maxGeneration;
+					if (!wildEligible(t) || gen < minGeneration || gen > cap) continue;
+					w.add(Map.entry(t, Math.pow(decay, gen) + bonus.getOrDefault(t, 0.0)));
+				}
+				weights = List.copyOf(w);
+			}
+			return weights;
+		}
 
-		TurtleType roll(Random random) {
-			int n = random.nextInt(total);
-			for (Map.Entry<TurtleType, Integer> e : weights) if ((n -= e.getValue()) < 0) return e.getKey();
-			return TurtleTypes.GREEN;
+		public List<TurtleType> types() { return weights().stream().map(Map.Entry::getKey).toList(); }
+
+		/** Each type's chance to be the mother (for balancing: logged by the selftest). */
+		public Map<TurtleType, Double> odds() {
+			double total = weights().stream().mapToDouble(Map.Entry::getValue).sum();
+			Map<TurtleType, Double> out = new java.util.LinkedHashMap<>();
+			for (var e : weights()) out.put(e.getKey(), e.getValue() / total);
+			return out;
+		}
+
+		TurtleType roll(Random random) { return pick(weights(), random); }
+
+		/** A father for this mother: half the time one she has a cross with (if the pool has one), else any. */
+		TurtleType partner(TurtleType mother, Random random) {
+			if (random.nextDouble() < CROSS_CHANCE) {
+				List<Map.Entry<TurtleType, Double>> crossing = weights().stream()
+					.filter(e -> TurtleTypes.CROSSES.stream().anyMatch(c -> (c.a() == mother && c.b() == e.getKey()) || (c.b() == mother && c.a() == e.getKey())))
+					.toList();
+				if (!crossing.isEmpty()) return pick(crossing, random);
+			}
+			return roll(random);
 		}
 
 		@Override public String asString() { return name().toLowerCase(java.util.Locale.ROOT); }
 	}
 
-	/** Two wild parents drawn from the pool (each on its own, so a nest can be a cross). */
+	/** Reachable by breeding, and of the overworld: no nether or end type is ever dug up. */
+	public static boolean wildEligible(TurtleType t) {
+		return (t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0) && !t.has(Marker.NETHER) && !t.has(Marker.END);
+	}
+
+	private static TurtleType pick(List<Map.Entry<TurtleType, Double>> weights, Random random) {
+		double n = random.nextDouble() * weights.stream().mapToDouble(Map.Entry::getValue).sum();
+		for (Map.Entry<TurtleType, Double> e : weights) if ((n -= e.getValue()) < 0) return e.getKey();
+		return weights.isEmpty() ? TurtleTypes.GREEN : weights.getLast().getKey();
+	}
+
+	/** Two wild parents from the pool, each with random genes ({@link Genetics#wildNest}). */
 	public static Clutch.Parents roll(Pool pool, Random random) {
-		return new Clutch.Parents(Genetics.wild(pool.roll(random), random), Genetics.wild(pool.roll(random), random));
+		TurtleType mother = pool.roll(random), father = pool.partner(mother, random);
+		return new Clutch.Parents(Genetics.wildNest(mother, random), Genetics.wildNest(father, random));
 	}
 
 	public static ItemStack egg(Clutch.Parents parents, int count) {

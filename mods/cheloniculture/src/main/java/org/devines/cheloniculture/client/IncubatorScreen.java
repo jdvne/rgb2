@@ -174,6 +174,10 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 	/** A parent type: color swatch + short name, fitted to maxW. Returns the x after it. */
 	private int parent(DrawContext ctx, int px, int py, int typeIndex, int maxW) {
 		List<TurtleType> all = TurtleTypes.all();
+		if (typeIndex == IncubatorBlockEntity.MYSTERY) { // nest / ruin eggs: nobody knows who laid them
+			ctx.fill(px, py + 1, px + 5, py + 6, 0xFF6E6258);
+			return px + 7 + text(ctx, "???", px + 7, py, 0xFFE8C46A, Math.max(8, maxW - 7), Align.LEFT, false);
+		}
 		if (typeIndex < 0 || typeIndex >= all.size()) return px;
 		TurtleType t = all.get(typeIndex);
 		ctx.fill(px, py + 1, px + 5, py + 6, 0xFF000000 | t.tint());

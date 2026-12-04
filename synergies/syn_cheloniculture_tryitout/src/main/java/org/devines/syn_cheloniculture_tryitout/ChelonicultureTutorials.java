@@ -122,6 +122,31 @@ public class ChelonicultureTutorials implements ModInitializer {
 			.text("modifiers")
 			.register();
 
+		Tutorial.builder(id("nests")).mods(Cheloniculture.MOD_ID).order(35).icon(() -> Items.SUSPICIOUS_GRAVEL)
+			.scene("dig", s -> {
+				s.fill(-9, -1, 0, -1, -1, 8, Blocks.SAND); // a beach on your right
+				s.fill(1, -1, 0, 9, -1, 8, Blocks.STONE); // a stony shore on your left
+				nest(s, org.devines.cheloniculture.world.RuinStructure.Kind.NEST, -7);
+				nest(s, org.devines.cheloniculture.world.RuinStructure.Kind.GRAVEL_NEST, 3);
+				s.set(0, 0, 7, ModBlocks.INCUBATOR);
+				s.blockEntity(0, 0, 7, IncubatorBlockEntity.class).setStack(IncubatorBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL, 16));
+				s.give(new ItemStack(Items.BRUSH), new ItemStack(ModItems.GENOME_SCANNER), new ItemStack(ModBlocks.INCUBATOR_ITEM));
+			})
+			.expect("a sand nest and a gravel nest, each with a clutch to brush out", s -> count(s, Blocks.SUSPICIOUS_SAND) >= 1 && count(s, Blocks.SUSPICIOUS_GRAVEL) >= 2)
+			.action("hatch", s -> {
+				IncubatorBlockEntity inc = s.blockEntity(0, 0, 7, IncubatorBlockEntity.class);
+				if (inc == null) return;
+				for (var pool : List.of(org.devines.cheloniculture.world.NestEggs.Pool.NEST, org.devines.cheloniculture.world.NestEggs.Pool.GRAVEL))
+					inc.addEggs(2, org.devines.cheloniculture.world.NestEggs.roll(pool, s.random()), s.random());
+				BlockPos p = s.pos(0, 0, 7);
+				for (int i = 0; i < IncubatorBlockEntity.BASE_HATCH_TICKS * 4 && inc.clutchCount() > 0; i++)
+					IncubatorBlockEntity.tick(s.world(), p, s.world().getBlockState(p), inc);
+			})
+			.expect("both wild clutches hatched", s -> s.blockEntity(0, 0, 7, IncubatorBlockEntity.class).clutchCount() == 0
+				&& s.entities(TurtleEntity.class).stream().filter(TurtleEntity::isBaby).count() >= 4)
+			.text("where")
+			.register();
+
 		Tutorial.builder(id("tank")).mods(Cheloniculture.MOD_ID).order(40).icon(() -> ModAutomation.TANK)
 			.scene("tank", s -> {
 				BlockPos controller = ChelonicultureCommand.buildTank(s.world(), s.pos(-2, 0, 2), 4, 4);
@@ -451,5 +476,20 @@ public class ChelonicultureTutorials implements ModInitializer {
 		s.fill(-9, -2, 7, -9, 0, 15, Blocks.SAND);
 		s.fill(9, -2, 7, 9, 0, 15, Blocks.SAND);
 		s.fill(-8, -2, 15, 8, 0, 15, Blocks.SAND);
+	}
+	/** Builds a wild nest exactly as worldgen does, with its 5x5 mound starting at (x, 0, 2). */
+	private static void nest(Scene s, org.devines.cheloniculture.world.RuinStructure.Kind kind, int x) {
+		BlockPos origin = s.pos(x, -1, 2);
+		var piece = new org.devines.cheloniculture.world.RuinPiece(kind, origin, net.minecraft.util.BlockRotation.NONE, s.random().nextLong());
+		var box = piece.getBoundingBox();
+		piece.generate(s.world(), s.world().getStructureAccessor(), s.world().getChunkManager().getChunkGenerator(), s.random(),
+			new net.minecraft.util.math.BlockBox(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ()),
+			new net.minecraft.util.math.ChunkPos(origin), origin);
+	}
+
+	private static int count(Scene s, net.minecraft.block.Block block) {
+		int n = 0;
+		for (int x = -9; x <= 9; x++) for (int z = 0; z <= 8; z++) for (int y = -2; y <= 2; y++) if (s.get(x, y, z).isOf(block)) n++;
+		return n;
 	}
 }

@@ -69,6 +69,8 @@ When you add or change a mechanic, put items for it in the current session's lis
 
 - `/cheloniculture lay <type> [eggs]`: pretend a turtle just laid here (an incubator within 4 blocks absorbs it)
 - `/cheloniculture incubate <ticks>`: fast-forward the nearest incubator
+- `/cheloniculture wildclutch <nest|lab|gravel>`: a wild clutch (parents secret) into the incubator next to you, placing one if needed
+- `/cheloniculture nesteggs pool <nest|lab|gravel>`: two nest eggs as a nest or ruin would roll them (secret parents in chat); `eggblocks`: a wild and a bred egg block to scan
 - `/cheloniculture pair <a> [b]`: two adult turtles already in love (stand on a sand beach by water; they mate and the mother lays nearby)
 - `/cheloniculture carrier <type> [baby]`: a carrier with a **bred** turtle (spawn eggs make wild ones, worth no pearls)
 - `/cheloniculture tank <w> <d>`: build a tank to your east; `/cheloniculture machines <ticks>`: fast-forward nearby tubes and machines

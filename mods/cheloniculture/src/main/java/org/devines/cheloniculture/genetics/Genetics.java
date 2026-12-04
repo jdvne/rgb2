@@ -23,6 +23,26 @@ public final class Genetics {
 		return Genome.of(type, List.of(), v, false);
 	}
 
+	/** How far a nest parent's values scatter around the wild average (every gene, damage and armor included). */
+	public static final double NEST_VALUE_SPREAD = 2.0;
+	/** Chance a nest parent has 0, 1, 2, 3 filled slots. */
+	public static final double[] NEST_SLOT_ODDS = {0.15, 0.40, 0.30, 0.15};
+
+	/**
+	 * A parent of a clutch found in the wild (nest and ruin eggs): like {@link #wild}, but its values scatter much more and
+	 * it carries a few random slot genes, so what hatches is worth scanning.
+	 */
+	public static Genome wildNest(TurtleType type, Random random) {
+		Map<Gene, Float> v = new EnumMap<>(Gene.class);
+		for (Gene g : Gene.values()) v.put(g, (float) (g.wildLevel + random.nextGaussian() * NEST_VALUE_SPREAD));
+		int count = 0;
+		for (double roll = random.nextDouble(); count < NEST_SLOT_ODDS.length - 1 && (roll -= NEST_SLOT_ODDS[count]) >= 0; ) count++;
+		List<Trait> options = new ArrayList<>(List.of(Trait.values()));
+		List<Trait> slots = new ArrayList<>();
+		for (int i = 0; i < count; i++) slots.add(options.remove(random.nextInt(options.size())));
+		return Genome.of(type, slots, v, false);
+	}
+
 	/**
 	 * How genes are passed down (not mutated): how far values scatter around the parents' mean, and how much likelier a
 	 * parent's filled slot is to be drawn than an empty one. The incubator's Gene Catalyst / Genetic Stabilizer potions pick

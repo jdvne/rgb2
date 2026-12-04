@@ -19,13 +19,16 @@ public class ChelonicultureClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.INCUBATOR, RenderLayer.getTranslucent()); // glass dome (tinted on the climate tier)
-		// nest eggs say who laid them
+		// nest eggs keep their parents a secret: "Parents: ???", and a hint to hatch them
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
-			org.devines.cheloniculture.Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
-			if (p == null) return;
-			lines.add(Math.min(1, lines.size()), net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg",
-				net.minecraft.text.Text.translatable(p.mother().turtleType().langKey()),
-				net.minecraft.text.Text.translatable(p.father().turtleType().langKey())).formatted(net.minecraft.util.Formatting.GRAY));
+			if (org.devines.cheloniculture.world.NestEggs.parentsOf(stack) == null) return;
+			if (org.devines.packcore.PackCore.hasSignalListeners()) org.devines.packcore.PackCore.signal("cheloniculture:nest_egg_tooltip");
+			int at = Math.min(1, lines.size());
+			lines.add(at, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg",
+				net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.unknown").formatted(net.minecraft.util.Formatting.GOLD))
+				.formatted(net.minecraft.util.Formatting.GRAY));
+			lines.add(at + 1, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.hint")
+				.formatted(net.minecraft.util.Formatting.DARK_GRAY, net.minecraft.util.Formatting.ITALIC));
 		});
 		HandledScreens.register(ModScreens.INCUBATOR, IncubatorScreen::new);
 		HandledScreens.register(ModScreens.SADDLE, SaddleScreen::new);

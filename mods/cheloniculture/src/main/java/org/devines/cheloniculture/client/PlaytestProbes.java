@@ -33,6 +33,9 @@ public final class PlaytestProbes {
 			}
 			if (mc.currentScreen instanceof IncubatorScreen incubator) {
 				PackCore.signal("cheloniculture:incubator_screen");
+				for (int i = 0; i < org.devines.cheloniculture.block.IncubatorBlockEntity.MAX_CLUTCHES; i++) {
+					if (incubator.getScreenHandler().data.get(4 + i * 4) == org.devines.cheloniculture.block.IncubatorBlockEntity.MYSTERY) PackCore.signal("cheloniculture:mystery_clutch_screen");
+				}
 				if (incubator.getScreenHandler().climate) PackCore.signal("cheloniculture:climate_incubator_screen");
 			}
 			if (mc.currentScreen instanceof NurseryScreen nursery && nursery.getScreenHandler().layout == MachineScreenHandler.CLIMATE_NURSERY) {
