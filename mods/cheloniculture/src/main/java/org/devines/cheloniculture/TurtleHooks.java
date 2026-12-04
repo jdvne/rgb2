@@ -247,6 +247,49 @@ public final class TurtleHooks {
 		return items.isEmpty() ? null : items.get(random.nextInt(items.size()));
 	}
 
+	/**
+	 * What one grow-up of this turtle drops. Multicolor types (rainbow, terracotta, wool) drop the item in
+	 * {@link #dropColor}; {@code world}/{@code pos} are where it grows up (a live turtle, or the nursery holding it).
+	 */
+	@Nullable
+	public static Item dropItem(Genome g, net.minecraft.util.math.random.Random random, @Nullable net.minecraft.world.World world, @Nullable BlockPos pos) {
+		TurtleType type = g.turtleType();
+		if (!TurtleTypes.multicolor(type)) return dropItem(type, random);
+		List<Item> items = dropItems(type);
+		return items.size() == 16 ? items.get(dropColor(g, random, world, pos).getId()) : dropItem(type, random);
+	}
+
+	/**
+	 * The dye color a multicolor turtle's drop takes. HOOK for the climate work: colored light at {@code pos} should
+	 * decide this when present. Until then a rainbow turtle picks at random and the rest drop their own {@link #ownColor}.
+	 */
+	public static net.minecraft.util.DyeColor dropColor(Genome g, net.minecraft.util.math.random.Random random,
+														@Nullable net.minecraft.world.World world, @Nullable BlockPos pos) {
+		return g.turtleType() == TurtleTypes.RAINBOW ? net.minecraft.util.DyeColor.byId(random.nextInt(16)) : ownColor(g);
+	}
+
+	/**
+	 * A turtle's own color (the shell of a wool / terracotta turtle): fixed per genome, so it survives carriers and machines
+	 * and is the same on client and server. Not inherited; each hatchling rolls its own.
+	 */
+	public static net.minecraft.util.DyeColor ownColor(Genome g) {
+		int h = 0;
+		for (var e : new java.util.TreeMap<>(g.values()).entrySet()) h = 31 * h + e.getKey().hashCode() * 17 + Float.floatToIntBits(e.getValue());
+		return net.minecraft.util.DyeColor.byId(Math.floorMod(h ^ (h >>> 16), 16));
+	}
+
+	/** Make a genome whose {@link #ownColor} is {@code color} by nudging one value imperceptibly (test and setup helper). */
+	public static Genome withOwnColor(Genome g, net.minecraft.util.DyeColor color) {
+		java.util.Map<String, Float> values = new java.util.HashMap<>(g.values());
+		float base = values.getOrDefault(Gene.YIELD.id(), Gene.YIELD.wildLevel);
+		for (int i = 0; i < 4096; i++) {
+			values.put(Gene.YIELD.id(), base + i * 1e-4f);
+			Genome tried = new Genome(g.type(), g.traits(), values, g.bred());
+			if (ownColor(tried) == color) return tried;
+		}
+		return g;
+	}
+
 	/** How many of {@link #dropItem} a turtle with this genome drops: the yield gene, times Productive / Unproductive. */
 	public static int dropCount(Genome g) { return dropCountForYield(g.level(Gene.YIELD)) * g.dropMultiplier(); }
 
@@ -259,7 +302,7 @@ public final class TurtleHooks {
 		if (!(turtle.getWorld() instanceof ServerWorld world) || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
 		Genome g = genomeOf(turtle);
 		if (g == null || g.dropMultiplier() == 0) return;
-		Item item = dropItem(g.turtleType(), world.getRandom());
+		Item item = dropItem(g, world.getRandom(), world, turtle.getBlockPos());
 		if (item != null) turtle.dropStack(world, new ItemStack(item, dropCount(g)));
 	}
 
@@ -271,7 +314,8 @@ public final class TurtleHooks {
 	public static boolean isReleasable(TurtleEntity t) {
 		if (t.isBaby() || t.hasCustomName() || t.isLeashed() || t.hasPassengers()) return false;
 		// a saddled, tamed or equipped turtle is somebody's
-		return isOurs(t) && !isTagged(t) && !Saddles.isSaddled(t) && Loyalty.owner(t) == null && !Miner.equipped(t) && !Pack.has(t) && !Duel.dueling(t);
+		return isOurs(t) && !isTagged(t) && !Saddles.isSaddled(t) && Loyalty.owner(t) == null && !Miner.equipped(t) && !Pack.has(t) && !Duel.dueling(t)
+			&& !org.devines.cheloniculture.behavior.Storage.hasItems(t);
 	}
 
 	/** Bred through the mod, or any non-green type. Plain wild green turtles stay vanilla. */

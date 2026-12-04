@@ -40,6 +40,7 @@ public final class Saddles {
 	public static void drop(ServerWorld world, TurtleEntity t) {
 		Miner.dropGear(world, t); // a mining turtle's pickaxe and cargo go the same way
 		Pack.drop(world, t); // and so does a carried chest
+		org.devines.cheloniculture.behavior.Storage.drop(world, t); // and a storage turtle's own chest
 		if (!isSaddled(t)) return;
 		set(t, false);
 		t.dropStack(world, new ItemStack(Items.SADDLE));

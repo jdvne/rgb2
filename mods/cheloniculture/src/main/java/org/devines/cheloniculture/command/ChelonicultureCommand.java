@@ -103,6 +103,8 @@ public final class ChelonicultureCommand {
 						.executes(c -> nestEggs(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
 			.then(CommandManager.literal("hatch").executes(ChelonicultureCommand::hatch))
 			.then(CommandManager.literal("tuberace").executes(ChelonicultureCommand::tubeRace))
+			.then(CommandManager.literal("tubeturtle").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
+				.executes(c -> tubeTurtle(c, StringArgumentType.getString(c, "type")))))
 			.then(CommandManager.literal("tidegate").executes(c -> tideGate(c, 0))
 				.then(CommandManager.literal("dry").executes(c -> tideGate(c, 1)))
 				.then(CommandManager.literal("open").executes(c -> tideGate(c, 2)))
@@ -192,6 +194,26 @@ public final class ChelonicultureCommand {
 		ServerCommandSource src = c.getSource();
 		buildTubeRace(src.getWorld(), BlockPos.ofFloored(src.getPosition()));
 		src.sendFeedback(() -> Text.literal("Tube race to your south: red baby in the air tube (near), blue baby in the water-filled tube (far). Blue should come out first, in half the time."), false);
+		return 1;
+	}
+
+	/** An adult of the given type crawling through a slow 14-block large tube to your south (how big it looks in a tube). */
+	private static int tubeTurtle(CommandContext<ServerCommandSource> c, String typeId) {
+		ServerCommandSource src = c.getSource();
+		if (!TurtleTypes.exists(typeId)) { src.sendError(Text.literal("Unknown type: " + typeId)); return 0; }
+		ServerWorld world = src.getWorld();
+		BlockPos o = BlockPos.ofFloored(src.getPosition());
+		clearBox(world, o.add(-1, 0, 2), o.add(16, 3, 4));
+		for (int x = 0; x < 14; x++) world.setBlockState(o.add(x, 1, 3), ModAutomation.LARGE_TUBE.getDefaultState(), net.minecraft.block.Block.NOTIFY_ALL);
+		world.setBlockState(o.add(-1, 1, 3), ModAutomation.TIDE_GATE.getDefaultState()); // closes the start
+		for (int x = 0; x < 14; x++) {
+			BlockPos p = o.add(x, 1, 3);
+			world.setBlockState(p, ((TubeBlock) ModAutomation.LARGE_TUBE).connected(world, p), net.minecraft.block.Block.NOTIFY_ALL);
+		}
+		if (world.getBlockEntity(o.add(0, 1, 3)) instanceof TubeBlockEntity t) {
+			t.put(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.byId(typeId), world.getRandom()), false)));
+		}
+		src.sendFeedback(() -> Text.literal("A " + typeId + " turtle is crawling through the large tube 3 blocks to your south"), false);
 		return 1;
 	}
 
@@ -812,7 +834,7 @@ public final class ChelonicultureCommand {
 		for (TurtleType t : all) check.accept(t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0, t.id() + " is reachable in the breeding tree");
 
 		// 3c. tree v2: the diagram's counts, shared pairs never exceed one roll, markers match what is implemented
-		check.accept(all.size() == 75 && TurtleTypes.CROSSES.size() == 80, "tree v2 has 75 types and 80 crosses, got " + all.size() + " / " + TurtleTypes.CROSSES.size());
+		check.accept(all.size() == 78 && TurtleTypes.CROSSES.size() == 83, "tree v2 (+storage, terracotta, wool) has 78 types and 83 crosses, got " + all.size() + " / " + TurtleTypes.CROSSES.size());
 		for (TurtleType a : all) for (TurtleType b : all) {
 			double total = TurtleTypes.CROSSES.stream().filter(x -> (x.a() == a && x.b() == b) || (x.a() == b && x.b() == a)).mapToDouble(TurtleTypes.Cross::chance).sum();
 			check.accept(total <= 1 + 1e-9, a.id() + " x " + b.id() + " crosses total " + total);
@@ -821,6 +843,7 @@ public final class ChelonicultureCommand {
 		expect(check, TurtleTypes.BLUE, TurtleTypes.ORANGE, Map.of(TurtleTypes.BLACK, 0.85, TurtleTypes.WHITE, 0.1, TurtleTypes.RAINBOW, 0.05));
 		expect(check, TurtleTypes.NEUTRAL, TurtleTypes.MAGIC, Map.of(TurtleTypes.LARGE, 0.1, TurtleTypes.SMALL, 0.1));
 		expect(check, TurtleTypes.CHAOS, TurtleTypes.ORDER, Map.of(TurtleTypes.WORLD, 1.0));
+		typesTreeTest(world, check);
 		for (TurtleType t : all) {
 			check.accept(t.has(Marker.PRODUCTION) == t.productive(), t.id() + ": P marker and drop must agree");
 			check.accept(t.has(Marker.SIZE) == (t.size() != 1f), t.id() + ": S marker and size must agree");
@@ -1508,6 +1531,7 @@ public final class ChelonicultureCommand {
 		saddleTest(world, o.add(0, 12, 0), r, check);
 		behaviorTest(world, o.add(0, 12, 0), r, check);
 		packTest(world, o.add(0, 12, 0), check);
+		storageTest(world, o.add(0, 12, 0), check);
 		duelTest(world, o.add(0, 12, 0), check);
 
 		// grown turtles leave a nursery at once: on top without a tube, otherwise out of the open end of the tube
@@ -1801,6 +1825,100 @@ public final class ChelonicultureCommand {
 		Loyalty.tame(missile, player.getUuid());
 		check.accept(!Pack.canEquip(missile), "a missile turtle takes no chest");
 		missile.discard();
+		player.getInventory().clear();
+	}
+
+	/** Playtest notes on types: new recipes, sizes, multicolor drops. */
+	private static void typesTreeTest(ServerWorld world, java.util.function.BiConsumer<Boolean, String> check) {
+		Random r = Random.create(4242); // its own, so the shared one stays in step for later tests
+		// Blu's recipes: chaos from missile x ancient, order from employed x resourceful
+		expect(check, TurtleTypes.MISSILE, TurtleTypes.ANCIENT, Map.of(TurtleTypes.CHAOS, 0.5));
+		expect(check, TurtleTypes.EMPLOYED, TurtleTypes.RESOURCEFUL, Map.of(TurtleTypes.ORDER, 0.5));
+		expect(check, TurtleTypes.DIRT, TurtleTypes.FIRE, Map.of(TurtleTypes.TERRACOTTA, 0.15));
+		expect(check, TurtleTypes.FUR, TurtleTypes.RAINBOW, Map.of(TurtleTypes.WOOL, 0.15));
+		check.accept(TurtleTypes.routes().stream().anyMatch(x -> x.result() == TurtleTypes.STORAGE), "the storage turtle has a (placeholder) recipe");
+		for (TurtleType t : List.of(TurtleTypes.CHAOS, TurtleTypes.ORDER))
+			check.accept(TurtleTypes.routes().stream().filter(x -> x.result() == t).count() == 1, t.id() + " has exactly one recipe");
+
+		// sizes: employed and order smaller than a regular turtle, the world turtle gigantic
+		check.accept(TurtleTypes.EMPLOYED.size() < 1 && TurtleTypes.ORDER.size() < 1, "employed and order turtles are smaller than a regular one");
+		check.accept(TurtleTypes.WORLD.size() >= 5 && TurtleTypes.WORLD.size() > TurtleTypes.ANCIENT.size(), "the world turtle is the biggest");
+		for (TurtleType t : List.of(TurtleTypes.EMPLOYED, TurtleTypes.ORDER, TurtleTypes.WORLD)) {
+			TurtleEntity e = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
+			TurtleHooks.setGenome(e, Genetics.wild(t, r));
+			e.calculateDimensions(); // a live turtle does this when its scale attribute changes
+			check.accept(Math.abs(e.getWidth() - EntityType.TURTLE.getWidth() * t.size()) < 1e-3, t.id() + " hitbox scales with it: " + e.getWidth());
+			e.discard();
+		}
+
+		// multicolor drops: wool and terracotta give their own color; rainbow still any dye
+		for (TurtleType t : List.of(TurtleTypes.WOOL, TurtleTypes.TERRACOTTA)) {
+			check.accept(TurtleTypes.multicolor(t) && TurtleHooks.dropItems(t).size() == 16, t.id() + " has 16 colored drops");
+			for (net.minecraft.util.DyeColor color : List.of(net.minecraft.util.DyeColor.RED, net.minecraft.util.DyeColor.LIGHT_BLUE)) {
+				Genome g = TurtleHooks.withOwnColor(Genetics.wild(t, r), color);
+				var item = TurtleHooks.dropItem(g, r, world, BlockPos.ORIGIN);
+				String want = color.asString() + "_" + t.id();
+				check.accept(TurtleHooks.ownColor(g) == color && item != null && net.minecraft.registry.Registries.ITEM.getId(item).getPath().equals(want),
+					t.id() + " in " + color + " should drop " + want + ", got " + item);
+			}
+		}
+		java.util.Set<net.minecraft.item.Item> dyes = new java.util.HashSet<>();
+		Genome rainbow = Genetics.wild(TurtleTypes.RAINBOW, r);
+		for (int i = 0; i < 200; i++) dyes.add(TurtleHooks.dropItem(rainbow, r, world, BlockPos.ORIGIN));
+		check.accept(dyes.size() > 8, "a rainbow turtle still drops many dyes: " + dyes.size());
+	}
+
+	/** The storage turtle's 54-slot chest: sneak + empty hand, kept while full, spills on death and into a carrier. */
+	private static void storageTest(ServerWorld world, BlockPos at, java.util.function.BiConsumer<Boolean, String> check) {
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		var here = net.minecraft.util.math.Vec3d.ofBottomCenter(at);
+		player.refreshPositionAndAngles(here.x + 1, here.y, here.z, 0, 0);
+		var area = new net.minecraft.util.math.Box(at).expand(4);
+		Runnable sweep = () -> world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true).forEach(net.minecraft.entity.Entity::discard);
+		java.util.function.Function<net.minecraft.item.Item, Integer> dropped = item -> world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area,
+			e -> e.getStack().isOf(item)).stream().mapToInt(e -> e.getStack().getCount()).sum();
+		var hand = net.minecraft.util.Hand.MAIN_HAND;
+		sweep.run();
+
+		TurtleEntity box = spawnTurtle(world, here, TurtleTypes.STORAGE, false, false);
+		check.accept(org.devines.cheloniculture.behavior.Storage.SIZE == 54 && org.devines.cheloniculture.behavior.Storage.view(box).size() == 54,
+			"a storage turtle holds a double chest (54 slots)");
+		player.setStackInHand(hand, net.minecraft.item.ItemStack.EMPTY);
+		check.accept(!player.interact(box, hand).isAccepted(), "a plain click does not open the storage turtle");
+		player.setSneaking(true);
+		check.accept(player.interact(box, hand).isAccepted(), "sneak + empty hand opens the storage turtle");
+		player.setSneaking(false);
+		TurtleEntity other = spawnTurtle(world, here, TurtleTypes.WOODEN, false, false);
+		player.setSneaking(true);
+		check.accept(!player.interact(other, hand).isAccepted(), "other turtles have no built-in chest");
+		player.setSneaking(false);
+		other.discard();
+
+		var inv = org.devines.cheloniculture.behavior.Storage.view(box);
+		check.accept(TurtleHooks.isReleasable(box), "an empty storage turtle can be released");
+		inv.setStack(53, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 4));
+		check.accept(!TurtleHooks.isReleasable(box), "a storage turtle with items never swims off");
+
+		var nbt = new net.minecraft.nbt.NbtCompound();
+		box.saveSelfNbt(nbt);
+		box.discard();
+		check.accept(!inv.canPlayerUse(player), "an open storage chest closes when its turtle goes");
+		TurtleEntity loaded = (TurtleEntity) EntityType.loadEntityWithPassengers(nbt, world, SpawnReason.LOAD, e -> e);
+		world.spawnEntity(loaded);
+		check.accept(org.devines.cheloniculture.behavior.Storage.view(loaded).getStack(53).getCount() == 4, "storage contents survive saving");
+
+		loaded.damage(world, world.getDamageSources().lightningBolt(), 1000f);
+		check.accept(dropped.apply(net.minecraft.item.Items.DIAMOND) == 4, "a killed storage turtle spills its contents");
+		loaded.discard();
+		sweep.run();
+
+		TurtleEntity packed = spawnTurtle(world, here, TurtleTypes.STORAGE, false, false);
+		org.devines.cheloniculture.behavior.Storage.view(packed).setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.EMERALD, 9));
+		player.setStackInHand(hand, new net.minecraft.item.ItemStack(ModItems.TURTLE_CARRIER));
+		player.interact(packed, hand);
+		check.accept(packed.isRemoved() && dropped.apply(net.minecraft.item.Items.EMERALD) == 9, "packing a storage turtle into a carrier spills its contents once");
+		sweep.run();
 		player.getInventory().clear();
 	}
 

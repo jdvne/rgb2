@@ -158,6 +158,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		TurtleEntity self = (TurtleEntity) (Object) this;
 		ActionResult special = Miner.interact(self, player, hand);
 		if (special == null) special = Pack.interact(self, player, hand);
+		if (special == null) special = org.devines.cheloniculture.behavior.Storage.interact(self, player, hand);
 		if (special == null) special = Loyalty.interact(self, player, hand);
 		if (special != null) return special;
 		// empty hand only, so food, the pliers, the scanner and carriers keep working on a mount turtle

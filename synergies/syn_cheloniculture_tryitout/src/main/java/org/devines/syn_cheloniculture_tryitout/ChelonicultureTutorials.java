@@ -6,6 +6,7 @@ import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -224,6 +225,25 @@ public class ChelonicultureTutorials implements ModInitializer {
 			})
 			.register();
 
+		Tutorial.builder(id("specialty")).mods(Cheloniculture.MOD_ID).order(65).icon(() -> Items.CHEST)
+			.scene("meet", s -> {
+				pen(s);
+				turtle(s, TurtleTypes.STORAGE, 0, 3, false, false);
+				colored(turtle(s, TurtleTypes.WOOL, -3.5, 6, false, false), DyeColor.RED);
+				colored(turtle(s, TurtleTypes.WOOL, -1.5, 6, false, false), DyeColor.LIGHT_BLUE);
+				colored(turtle(s, TurtleTypes.TERRACOTTA, 1.5, 6, false, false), DyeColor.ORANGE);
+				colored(turtle(s, TurtleTypes.TERRACOTTA, 3.5, 6, false, false), DyeColor.CYAN);
+				s.give(new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.OAK_LOG, 64), new ItemStack(ModItems.GENOME_SCANNER));
+			})
+			.expect("a storage turtle and four colored block turtles", s -> s.entities(TurtleEntity.class).size() == 5
+				&& s.entities(TurtleEntity.class).stream().filter(t -> TurtleHooks.genomeOf(t).turtleType() == TurtleTypes.STORAGE).count() == 1)
+			.action("grow", s -> {
+				colored(turtle(s, TurtleTypes.WOOL, -2, 1, true, false), DyeColor.LIME);
+				colored(turtle(s, TurtleTypes.TERRACOTTA, 2, 1, true, false), DyeColor.PURPLE);
+			})
+			.expect("two babies added", s -> s.entities(TurtleEntity.class).stream().filter(TurtleEntity::isBaby).count() == 2)
+			.register();
+
 		Tutorial.builder(id("mining")).mods(Cheloniculture.MOD_ID).order(70).icon(() -> Items.DIAMOND_PICKAXE)
 			.scene("quarry", s -> {
 				// Three layers of stone on the plot's bedrock (y -4). The miner stands on the north-east corner facing south, so
@@ -355,6 +375,12 @@ public class ChelonicultureTutorials implements ModInitializer {
 		TurtleHooks.setGenome(t, TurtleHooks.ensureGenome(t)); // size and gene attributes
 		t.setPersistent();
 		return s.adopt(t);
+	}
+
+	/** A wool or terracotta turtle in a chosen color (what it looks like and what it drops). */
+	private static TurtleEntity colored(TurtleEntity t, DyeColor color) {
+		TurtleHooks.setGenome(t, TurtleHooks.withOwnColor(TurtleHooks.ensureGenome(t), color));
+		return t;
 	}
 
 	/** An ear tag keeps a turtle that is yours from swimming off once it reaches water. */

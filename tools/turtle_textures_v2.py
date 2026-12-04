@@ -412,6 +412,22 @@ XooooXXXXXXXX
 }
 
 
+def top_texel(x, y):
+    """
+    For a texel on the shell box's walls (vanilla box UV at (7, 37), 19 x 20 x 6), the texel of the shell top (TOP) on the
+    same edge, so patterns can continue down the sides; the top itself maps to itself. None for anything else.
+    ModelPart's box layout: texture column TOP[0] is the +x edge of the top, TOP[2]-1 the -x edge; the 6-texel strip
+    above (y 37..42) is the head end (x 13..31) and the tail end (x 32..50).
+    """
+    x0, y0, x1, y1 = TOP
+    if 7 <= x < 13 and y0 <= y < y1: return x1 - 1, y              # -x wall
+    if 32 <= x < x0 and y0 <= y < y1: return x0, y                 # +x wall
+    if 13 <= x < 32 and 37 <= y < y0: return x1 - 1 - (x - 13), y0       # head end
+    if 32 <= x < 51 and 37 <= y < y0: return x1 - 1 - (x - 32), y1 - 1   # tail end
+    if x0 <= x < x1 and y0 <= y < y1: return x, y
+    return None
+
+
 def ramp_tools(g):
     """The helpers that live in gen_turtle_textures, passed in to avoid a circular import."""
     pal, put, shell, speckle, clumps, hexc, h01, inside = (g[k] for k in ("pal", "put", "shell", "speckle", "clumps", "hexc", "h01", "inside"))
@@ -497,7 +513,10 @@ def ramp_tools(g):
     def rainbow(out, cls, p):
         bands = [0xE8283C, 0xFF8C1A, 0xFFD928, 0x3CC84A, 0x28B4E8, 0x3C50D8, 0x9C3CD0]
         for x, y, i in shell(cls):
-            put(out, x, y, shade(hexc(bands[(x + y) // 3 % 7]), 1.1 - 0.04 * i))
+            # the shell's side walls take the band of the top texel they hang from, so stripes run over the edge
+            top = top_texel(x, y)
+            tx, ty = top if top else (x, y)
+            put(out, x, y, shade(hexc(bands[(tx + ty) // 3 % 7]), 1.1 - 0.04 * i))
 
     def mix(base, bits, seed, p=0.16):
         """Stone-like base with flecks taken from several ore textures."""

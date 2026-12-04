@@ -257,6 +257,35 @@ def build(g, palettes, details):
     palettes["mining"] = pal(0x8CAC5C, 0x2C4418, 0xD0B888, 0x846C44)
     details["mining"] = both(miner, details["_chest_shadow"])
     del details["_chest_shadow"]
+
+    # storage: a chest for a shell. Planks with a dark lid seam and rim, and an iron latch at the head end
+    chest_planks = tile("block/oak_planks")
+    def storage(out, cls, p):
+        x0, y0, x1, y1 = TOP
+        for x, y, i in shell(cls):
+            c = tuple(chest_planks[y % 16][x % 16][:3])
+            if inside(x, y, [TOP]):
+                if min(x - x0, x1 - 1 - x, y - y0, y1 - 1 - y) == 0: c = (64, 42, 18)        # rim
+                elif y == y0 + 5: c = (52, 34, 14)                                          # lid seam
+            elif not inside(x, y, HEAD) and (y == y0 + 5 or x in (7, 12, 32, 37)): c = (64, 42, 18)  # seam and corners on the walls
+            put(out, x, y, shade(c, 1.1 - 0.05 * i))
+        cx = (x0 + x1) // 2
+        for dx in (-1, 0, 1):
+            for dy in range(0, 4): put(out, cx + dx, y0 + 3 + dy, (40, 40, 44) if dx and dy == 3 or dy == 0 else (196, 200, 210))
+        put(out, cx, y0 + 5, (40, 40, 44))  # keyhole
+    define("storage", (160, 116, 60), storage)
+
+    # multicolor block turtles: a texture per dye color (the renderer picks <type>_<color>); the base file is the uncolored look
+    dyes = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple",
+            "blue", "brown", "green", "red", "black"]
+    def block_look(name, path, eye=0xFFFFFF):
+        tex = tile(path)
+        define(name, average([[c[:3] for c in r] for r in tex]), tiled([[(*c[:3], 255) for c in r] for r in tex]), eye=eye)
+    block_look("terracotta", "block/terracotta")
+    block_look("wool", "block/white_wool")
+    for d in dyes:
+        block_look(f"terracotta_{d}", f"block/{d}_terracotta")
+        block_look(f"wool_{d}", f"block/{d}_wool", eye=0x202020 if d == "white" else 0xFFFFFF)
     return frames
 
 

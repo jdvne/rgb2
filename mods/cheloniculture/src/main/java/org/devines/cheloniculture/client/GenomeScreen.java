@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.genetics.Trait;
@@ -108,7 +109,9 @@ public class GenomeScreen extends Screen {
 		scute.setCount(g.dropMultiplier());
 		drawProduct(ctx, scute, cx, ry);
 		if (dropItem != null) {
-			if (type.drops().size() > 1) ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.random_dye").append(" x" + TurtleHooks.dropCount(g)), cx + 112, ry + 5, 0xFFD0D8D2, false);
+			if (TurtleTypes.multicolor(type) && type != TurtleTypes.RAINBOW) // wool / terracotta: its own color
+				drawProduct(ctx, new ItemStack(TurtleHooks.dropItems(type).get(TurtleHooks.ownColor(g).getId()), TurtleHooks.dropCount(g)), cx + 112, ry);
+			else if (type.drops().size() > 1) ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.random_dye").append(" x" + TurtleHooks.dropCount(g)), cx + 112, ry + 5, 0xFFD0D8D2, false);
 			else drawProduct(ctx, new ItemStack(dropItem, TurtleHooks.dropCount(g)), cx + 112, ry);
 		}
 		else ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.no_extra"), cx + 112, ry + 5, 0xFF8A948E, false);

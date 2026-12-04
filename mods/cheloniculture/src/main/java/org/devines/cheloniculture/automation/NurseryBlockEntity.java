@@ -176,7 +176,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		int times = t.genome().dropMultiplier();
 		if (times == 0) return true; // Unproductive: nothing, not even the scute
 		boolean ok = store(new ItemStack(Items.TURTLE_SCUTE, times));
-		Item drop = TurtleHooks.dropItem(t.genome().turtleType(), world.getRandom());
+		Item drop = TurtleHooks.dropItem(t.genome(), world.getRandom(), world, pos);
 		if (ok && drop != null) ok = store(new ItemStack(drop, TurtleHooks.dropCount(t.genome())));
 		if (!ok) for (int i = 0; i < before.size(); i++) items.set(i, before.get(i));
 		return ok;

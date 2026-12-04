@@ -75,5 +75,11 @@
   "tutorial.cheloniculture.climate.record": "Record a biome",
   "tutorial.cheloniculture.climate.record.text": "1. Use the empty Biome Sample: it records the biome you stand in.\n2. Sneak + use to wipe it.\nA sample only changes how the machine looks inside. The world's biome never changes.",
   "tutorial.cheloniculture.climate.dress": "Upgrade them for me",
-  "tutorial.cheloniculture.climate.dress.text": "Upgrades both machines, gives each a biome and a light color, and puts two babies in the nursery."
+  "tutorial.cheloniculture.climate.dress.text": "Upgrades both machines, gives each a biome and a light color, and puts two babies in the nursery.",
+  "tutorial.cheloniculture.specialty": "Storage, wool and terracotta turtles",
+  "tutorial.cheloniculture.specialty.summary": "A turtle with a double chest built in, and two block turtles that come in all sixteen colors.",
+  "tutorial.cheloniculture.specialty.meet": "Meet them",
+  "tutorial.cheloniculture.specialty.meet.text": "A Storage turtle and four Wool and Terracotta turtles in a pen.\n1. Sneak + right-click the Storage turtle with an empty hand: a 54-slot chest. Anyone can open it.\n2. Its items drop if it dies or goes into a carrier. A turtle with items never swims off.\n3. Scan a Wool or Terracotta turtle: it drops its own color when it grows up.",
+  "tutorial.cheloniculture.specialty.grow": "Watch them produce",
+  "tutorial.cheloniculture.specialty.grow.text": "Adds a lime Wool baby and a purple Terracotta baby. They grow up in a few seconds and drop a block in their color."
 }

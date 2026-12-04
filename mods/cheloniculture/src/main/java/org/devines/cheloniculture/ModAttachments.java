@@ -60,6 +60,14 @@ public final class ModAttachments {
 			return items;
 		}, List::copyOf));
 
+	/** The storage turtle's built-in chest (behavior/Storage). Absent until first opened. */
+	public static final AttachmentType<DefaultedList<ItemStack>> STORAGE = AttachmentRegistry.createPersistent(id("storage"),
+		ItemStack.OPTIONAL_CODEC.listOf().xmap(saved -> {
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(org.devines.cheloniculture.behavior.Storage.SIZE, ItemStack.EMPTY);
+			for (int i = 0; i < Math.min(items.size(), saved.size()); i++) items.set(i, saved.get(i));
+			return items;
+		}, List::copyOf));
+
 	/** A fight started with the goading rod. Deliberately not saved. */
 	public static final AttachmentType<Duel.State> DUEL = AttachmentRegistry.create(id("duel"));
 

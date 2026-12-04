@@ -36,7 +36,10 @@ public class TurtleEntityRendererMixin {
 	private void chelo$readType(TurtleEntity turtle, TurtleEntityRenderState state, float tickDelta, CallbackInfo ci) {
 		Genome g = TurtleHooks.genomeOf(turtle);
 		String type = g == null || g.turtleType() == TurtleTypes.GREEN ? "" : g.type();
-		((TypeHolder) state).chelo$setType(type);
+		// wool and terracotta turtles wear their own color (textures <type>_<color>.png)
+		String texture = g != null && TurtleTypes.multicolor(g.turtleType()) && g.turtleType() != TurtleTypes.RAINBOW
+			? type + "_" + TurtleHooks.ownColor(g).asString() : type;
+		((TypeHolder) state).chelo$setType(texture);
 		ItemStack tool = turtle.getAttached(ModAttachments.TOOL);
 		boolean tamed = Loyalty.owner(turtle) != null;
 		((TypeHolder) state).chelo$setLook(new TypeHolder.Look(Saddles.isSaddled(turtle),
