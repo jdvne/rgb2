@@ -631,7 +631,8 @@ public final class ChelonicultureCommand {
 					for (int[] f : org.devines.cheloniculture.world.RuinPiece.gateRing(0)) {
 						BlockPos fp = piece.worldPos(f[0], f[1], 2);
 						BlockState fs = world.getBlockState(fp);
-						world.setBlockState(fp, (fs.isOf(ModAutomation.TIDE_FRAME) ? fs : ModAutomation.TIDE_FRAME.getDefaultState()).with(org.devines.cheloniculture.automation.TideFrameBlock.PEARLED, true), net.minecraft.block.Block.NOTIFY_LISTENERS);
+						world.setBlockState(fp, (fs.isOf(ModAutomation.TIDE_FRAME) ? fs : ModAutomation.TIDE_FRAME.getDefaultState()).with(org.devines.cheloniculture.automation.TideFrameBlock.PEARLED, true)
+							.with(org.devines.cheloniculture.automation.TideFrameBlock.WATERLOGGED, true), net.minecraft.block.Block.NOTIFY_LISTENERS);
 					}
 					for (int x = 3; x <= 4; x++) for (int y = 1; y <= 2; y++) world.setBlockState(piece.worldPos(x, y, 2), Blocks.WATER.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
 					BlockPos anyFrame = piece.worldPos(2, 1, 2);
@@ -680,6 +681,10 @@ public final class ChelonicultureCommand {
 		// nursery parts hold water too
 		world.setBlockState(wet, ModAutomation.NURSERY_FRAME.getDefaultState().with(NurseryBlock.WATERLOGGED, true));
 		check.accept(world.getFluidState(wet).isStill() && !ModAutomation.NURSERY_FRAME.getDefaultState().get(NurseryBlock.WATERLOGGED), "nursery parts can be waterlogged");
+		// tide gate frames hold water too, and a waterlogged ring still opens
+		world.setBlockState(wet, ModAutomation.TIDE_FRAME.getDefaultState().with(org.devines.cheloniculture.automation.TideFrameBlock.WATERLOGGED, true));
+		check.accept(world.getFluidState(wet).isStill() && !ModAutomation.TIDE_FRAME.getDefaultState().get(org.devines.cheloniculture.automation.TideFrameBlock.WATERLOGGED), "tide gate frames can be waterlogged");
+		world.setBlockState(wet, Blocks.AIR.getDefaultState());
 		// sand layers: 1-8 like snow, never melt, drop one per layer
 		world.setBlockState(wet.down(), Blocks.SAND.getDefaultState());
 		world.setBlockState(wet, ModBlocks.SAND_LAYER.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 5));

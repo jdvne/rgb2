@@ -19,28 +19,37 @@ import org.jetbrains.annotations.Nullable;
 
 /** One block of a tide gate's ring. Right-click it with a pearl to set the pearl into it, like an eye in an end portal frame.
  * The pearl is set for good: breaking the frame loses it. */
-public class TideFrameBlock extends Block {
+public class TideFrameBlock extends Block implements net.minecraft.block.Waterloggable {
+	/** Frames hold water around them, so sunken ruins and gates built under the sea have no air pockets. */
+	public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
 	public static final BooleanProperty PEARLED = BooleanProperty.of("pearled");
 	/** The axis the socket faces along: toward whoever placed it, and turned to face out of the gate once it opens. */
 	public static final net.minecraft.state.property.EnumProperty<net.minecraft.util.math.Direction.Axis> AXIS = net.minecraft.state.property.Properties.HORIZONTAL_AXIS;
 
 	public TideFrameBlock(Settings settings) {
 		super(settings);
-		setDefaultState(getDefaultState().with(PEARLED, false).with(AXIS, net.minecraft.util.math.Direction.Axis.Z));
+		setDefaultState(getDefaultState().with(PEARLED, false).with(AXIS, net.minecraft.util.math.Direction.Axis.Z).with(WATERLOGGED, false));
 	}
 
 	@Override
-	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(PEARLED, AXIS); }
+	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(PEARLED, AXIS, WATERLOGGED); }
 
 	@Override
 	public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext ctx) {
-		return getDefaultState().with(AXIS, ctx.getHorizontalPlayerFacing().getAxis());
+		return getDefaultState().with(AXIS, ctx.getHorizontalPlayerFacing().getAxis())
+			.with(WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == net.minecraft.fluid.Fluids.WATER);
+	}
+
+	@Override
+	protected net.minecraft.fluid.FluidState getFluidState(BlockState state) {
+		return state.get(WATERLOGGED) ? net.minecraft.fluid.Fluids.WATER.getStill(false) : super.getFluidState(state);
 	}
 
 	/** Water arriving in the opening of a fully pearled ring opens it (on a tick: neighbor updates cannot set blocks). */
 	@Override
 	protected BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.WorldView world, net.minecraft.world.tick.ScheduledTickView tickView,
 			BlockPos pos, net.minecraft.util.math.Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.math.random.Random random) {
+		if (state.get(WATERLOGGED)) tickView.scheduleFluidTick(pos, net.minecraft.fluid.Fluids.WATER, net.minecraft.fluid.Fluids.WATER.getTickRate(world));
 		if (state.get(PEARLED) && neighborState.isOf(net.minecraft.block.Blocks.WATER)) tickView.scheduleBlockTick(pos, this, 2);
 		return state;
 	}

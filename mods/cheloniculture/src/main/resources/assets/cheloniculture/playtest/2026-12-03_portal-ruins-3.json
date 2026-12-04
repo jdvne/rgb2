@@ -1,0 +1,8 @@
+{ "title": "Tide gate ruins: waterlogged frames", "items": [
+  { "id": "ocean_ring_wet", "text": "In fresh ocean tide gate ruins the ring's frames sit in water (waterlogged, no air pockets around them), and the ring is broken and not open",
+    "setup": "Teleports you above the nearest newly generated ocean tide gate ruins with night vision and water breathing",
+    "run": [ "cheloniculture visit tide_gate_ruins" ] },
+  { "id": "place_wet", "text": "A tide gate frame placed in water is waterlogged; a ring built under water still opens once every frame has a pearl",
+    "setup": "Gives you 8 tide gate frames and 8 pearls",
+    "run": [ "give @s cheloniculture:tide_gate_frame 8", "give @s cheloniculture:pearl 8" ] }
+] }

@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-04T02:49:24.683754Z on Minecraft 1.21.4
+
+Tide gate ruins with the portal ring (fresh ones): 4 pass, 1 FAIL, 0 skip, 0 pending (5 recorded)
+
+TOTAL: 4 pass, 1 fail, 0 skip
+
+FAILED:
+  [Tide gate ruins with the portal ring (fresh ones)] The ocean tide gate ruins show a broken tide gate portal ring between two stone pillars: some frames missing, a few with pearls, no old tide gate machine, and it is not open
+      note: allow these to be waterlogged and spawn so underwater
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)
