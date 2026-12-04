@@ -1,0 +1,78 @@
+{
+  "updated": "2026-12-04T01:30:38.999608Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 8
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_tide-gate-portal": {
+      "title": "Tide gate portal",
+      "items": {
+        "craft": {
+          "text": "Craft Tide Gate Frames: turtle scute in the middle, prismarine bricks on the edges, shards in the corners makes 4",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-04T01:24:06.958605Z"
+        },
+        "open": {
+          "text": "Put the pearl you got into the empty socket (bottom row): the opening fills with water, a sound plays and \u0027The tide gate opens\u0027 shows",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-04T01:24:37.406448Z"
+        },
+        "count": {
+          "text": "Pearling a frame of an unfinished ring says how many pearls are set (e.g. 3 of 8); a frame without a full ring says nothing",
+          "state": "fail",
+          "auto": false,
+          "note": "I want the frames to have solid outer edges and a 3d model for \"insetting\" the pearl in the middle. it should appear 3d inside the frame, and when frame is broken it is lost",
+          "time": "2026-12-04T01:26:02.435361Z"
+        },
+        "looks": {
+          "text": "The open gate looks right: rippling sheet with glints, the water stays inside the frame (nothing spills out front or back), particles drift into it",
+          "state": "fail",
+          "auto": false,
+          "note": "I think it should be required to be water filled before activation can occur",
+          "time": "2026-12-04T01:26:45.126736Z"
+        },
+        "no_players": {
+          "text": "Walk into the open gate: a thin wall stops you. Try in survival too",
+          "state": "fail",
+          "auto": false,
+          "note": "make it like a nether portal with with the swirl but in blue, and give the player a nausea effect. never actually put them in the dimension though",
+          "time": "2026-12-04T01:27:30.250580Z"
+        },
+        "release": {
+          "text": "Three bred turtles walk into the gate within ~10 seconds; each leaves a pearl and XP on your side. The tagged turtle stays",
+          "state": "fail",
+          "auto": false,
+          "note": "the turtles did not seem to walk in",
+          "time": "2026-12-04T01:28:23.263077Z"
+        },
+        "range": {
+          "text": "Turtles spawned 10 blocks away from an open gate head over and go through",
+          "state": "fail",
+          "auto": false,
+          "note": "they walked up but did not enter",
+          "time": "2026-12-04T01:29:05.074679Z"
+        },
+        "break": {
+          "text": "In survival, break a frame block: the whole opening drains (no water left behind) and the frame and its pearl drop",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:29:18.462574Z"
+        },
+        "tryitout": {
+          "text": "Try It Out (H) \u003e Tide gate: finish the gate, \u0027Send turtles through\u0027 and \u0027Build your own\u0027 all work",
+          "state": "fail",
+          "auto": false,
+          "note": "works fine but the same bugs from before affect turtles actually going through",
+          "time": "2026-12-04T01:30:08.530767Z"
+        }
+      }
+    }
+  }
+}

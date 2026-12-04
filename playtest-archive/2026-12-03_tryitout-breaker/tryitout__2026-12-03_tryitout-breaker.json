@@ -1,0 +1,9 @@
+{ "title": "Try It Out: block breaker, merged machines", "items": [
+  { "id": "breaker_build", "text": "Mining turtle > Build a block breaker: a cobblestone generator in front of the miner, a chest behind it, and no lava or water escaping",
+    "auto": { "signal": "tryitout:scene" } },
+  { "id": "breaker_tab", "text": "Open the miner, pick the Block breaker tab, press Start: it breaks each new cobblestone and the chest behind it fills" },
+  { "id": "breaker_do", "text": "Rebuild, then 'Start it for me' (J) does the same without the screen",
+    "auto": { "signal": "tryitout:action" } },
+  { "id": "quarry_start", "text": "The quarry step's 'Start digging' still works with the new Start button" },
+  { "id": "controllers", "text": "Tank, automated farm and climate scenes show the new tank and nursery controllers (access panels) and still form and run" }
+] }

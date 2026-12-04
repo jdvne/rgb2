@@ -1,0 +1,23 @@
+{ "title": "Tide gate portal, round 2", "items": [
+  { "id": "frame_look", "text": "Tide Gate Frames have solid beveled outer edges and a socket cut into the face toward you; a pearl sits in it as a 3D bead, set a little below the surface",
+    "hint": "Place a few, pearl some of them, look from the side too",
+    "run": [ "give @s cheloniculture:tide_gate_frame 8", "give @s cheloniculture:pearl 8" ] },
+  { "id": "open", "text": "Put the pearl you got into the empty socket (bottom row, right): the water turns into a blue swirl, a sound plays and 'The tide gate opens' shows",
+    "hint": "Builds a water-filled frame 5 blocks ahead with 7 of 8 pearls in",
+    "auto": { "block_near": "cheloniculture:tide_gate_portal", "radius": 12 },
+    "run": [ "cheloniculture tidegate" ] },
+  { "id": "water_needed", "text": "A dry ring with all 8 pearls stays shut (pearling it says to fill it with water). Pour water into the top two blocks: it opens on its own, and the spilled water outside dries up",
+    "run": [ "cheloniculture tidegate dry" ] },
+  { "id": "swirl", "text": "The open gate looks like a nether portal's swirl in sea blue, and the sockets face out of the gate",
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]" ] },
+  { "id": "nausea", "text": "Walk into the gate: you can stand in it, get nausea, and nothing else happens",
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]" ] },
+  { "id": "release", "text": "Three bred turtles walk into the gate within ~20 seconds; each leaves a pearl and XP on your side. The tagged turtle stays",
+    "run": [ "cheloniculture tidegate open" ] },
+  { "id": "range", "text": "Turtles spawned 10 blocks away from an open gate head over and go through",
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]", "tp @s ^ ^ ^-10", "cheloniculture tidegate turtles" ] },
+  { "id": "break", "text": "In survival, break a pearled frame: the whole opening drains (no water left) and only the frame drops, its pearl is gone",
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]", "gamemode survival", "give @s minecraft:diamond_pickaxe" ] },
+  { "id": "tryitout", "text": "Try It Out (H) > Tide gate: finish the gate, 'Send turtles through' (they go in) and 'Build your own' all work",
+    "run": [ "gamemode creative" ] }
+] }

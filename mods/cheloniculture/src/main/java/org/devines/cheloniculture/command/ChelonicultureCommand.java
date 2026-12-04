@@ -102,6 +102,10 @@ public final class ChelonicultureCommand {
 						.executes(c -> nestEggs(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
 			.then(CommandManager.literal("hatch").executes(ChelonicultureCommand::hatch))
 			.then(CommandManager.literal("tuberace").executes(ChelonicultureCommand::tubeRace))
+			.then(CommandManager.literal("tidegate").executes(c -> tideGate(c, 0))
+				.then(CommandManager.literal("dry").executes(c -> tideGate(c, 1)))
+				.then(CommandManager.literal("open").executes(c -> tideGate(c, 2)))
+				.then(CommandManager.literal("turtles").executes(c -> tideTurtles(c.getSource(), c.getSource().getPlayerOrThrow().getBlockPos(), 3))))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
 					.then(CommandManager.argument("genes", StringArgumentType.greedyString())
@@ -288,6 +292,75 @@ public final class ChelonicultureCommand {
 		TurtleCarrierItem.set(stack, StoredTurtle.of(Genetics.wild(TurtleTypes.byId(typeId), src.getWorld().getRandom()).withBred(true), baby));
 		src.getPlayerOrThrow().getInventory().offerOrDrop(stack);
 		return 1;
+	}
+
+	/**
+	 * Test helper: a tide gate frame 5 blocks ahead of the player, standing across their view with its bottom row sunk into
+	 * the ground (so turtles walk straight in). Mode 0: water inside, seven pearls in, the player gets the eighth. Mode 1
+	 * ("dry"): all eight pearls, no water; the player gets water buckets. Mode 2 ("open"): open, with three releasable
+	 * turtles and a tagged one that should stay.
+	 */
+	private static int tideGate(CommandContext<ServerCommandSource> c, int mode) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		var player = src.getPlayerOrThrow();
+		ServerWorld world = src.getWorld();
+		net.minecraft.util.math.Direction facing = player.getHorizontalFacing();
+		net.minecraft.util.math.Direction.Axis axis = facing.rotateYClockwise().getAxis();
+		BlockPos feet = player.getBlockPos();
+		BlockPos origin = feet.offset(facing, 5);
+		TidePortal.Gate g = new TidePortal.Gate(origin, axis);
+		clearBox(world, g.at(-2, 0).offset(facing, -3), g.at(3, 3).offset(facing, 3)); // room in front of and behind it
+		buildTideGate(world, origin, axis, mode == 0 ? 7 : 8, mode != 1);
+		switch (mode) {
+			case 0 -> {
+				player.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(ModItems.PEARL));
+				src.sendFeedback(() -> Text.literal("Built a water-filled tide gate frame 5 blocks ahead with 7 of 8 pearls. Put the pearl you got into the empty socket (bottom row, right)."), false);
+			}
+			case 1 -> {
+				player.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.WATER_BUCKET));
+				player.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.WATER_BUCKET));
+				src.sendFeedback(() -> Text.literal("Built a tide gate frame 5 blocks ahead with all 8 pearls but no water. Pour water into the top of the opening."), false);
+			}
+			default -> {
+				TidePortal.tryOpen(world, origin.down());
+				tideTurtles(src, feet.offset(facing, 2), 3);
+				TurtleEntity keeper = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(feet.offset(facing, 2)), TurtleTypes.SOFT, false, false);
+				if (keeper != null) {
+					TurtleHooks.setGenome(keeper, TurtleHooks.genomeOf(keeper).withBred(true));
+					TurtleHooks.applyTag(keeper, "left", new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG));
+				}
+				src.sendFeedback(() -> Text.literal("Opened a tide gate 5 blocks ahead. Three bred turtles should walk in for pearls; the tagged one stays."), false);
+			}
+		}
+		return 1;
+	}
+
+	/** Releasable turtles (bred, worth a pearl each) at {@code at}. */
+	private static int tideTurtles(ServerCommandSource src, BlockPos at, int n) {
+		ServerWorld world = src.getWorld();
+		for (int i = 0; i < n; i++) {
+			TurtleEntity t = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at).add(i - 1, 0, 0), i == 1 ? TurtleTypes.NATURE : TurtleTypes.SOFT, false, false);
+			if (t != null) TurtleHooks.setGenome(t, TurtleHooks.genomeOf(t).withBred(true));
+		}
+		BlockPos gate = TidePortal.nearest(world, at);
+		src.sendFeedback(() -> Text.literal(n + " releasable turtles spawned" + (gate == null ? "; no open tide gate within " + TidePortal.RANGE + " blocks" : "; nearest open gate at " + gate.toShortString())), false);
+		return 1;
+	}
+
+	/**
+	 * Eight frame blocks around a 2x2 opening at {@code origin} (lower corner), the last {@code pearls} of them pearled (so
+	 * an empty socket is the first: bottom row), and the opening filled with water or left empty.
+	 */
+	public static TidePortal.Gate buildTideGate(ServerWorld world, BlockPos origin, net.minecraft.util.math.Direction.Axis axis, int pearls, boolean water) {
+		TidePortal.Gate g = new TidePortal.Gate(origin, axis);
+		List<BlockPos> frames = g.frames();
+		net.minecraft.util.math.Direction.Axis normal = axis == net.minecraft.util.math.Direction.Axis.X ? net.minecraft.util.math.Direction.Axis.Z : net.minecraft.util.math.Direction.Axis.X;
+		for (int i = 0; i < frames.size(); i++)
+			world.setBlockState(frames.get(i), ModAutomation.TIDE_FRAME.getDefaultState().with(TideFrameBlock.PEARLED, i >= frames.size() - pearls).with(TideFrameBlock.AXIS, normal),
+				net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+		// no neighbor updates: water placed here would otherwise open a fully pearled ring right away
+		for (BlockPos p : g.inside()) world.setBlockState(p, (water ? Blocks.WATER : Blocks.AIR).getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+		return g;
 	}
 
 	/** Build a valid tank with the given inside size: floor at {@code min.down()}, controller in the middle of nowhere on the west wall. */
@@ -802,7 +875,7 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleHooks.sideFor(180, 1, 0).equals("right"), "yaw 180: viewer to the east is on the turtle's right");
 
 		// 8. recipes all parsed and registered
-		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate",
+		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate", "tide_gate_frame",
 			"ruby_from_smelting_raw_ruby", "ruby_from_blasting_raw_ruby", "obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
 			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, rid));
 			check.accept(c.getSource().getServer().getRecipeManager().get(key).isPresent(), "recipe " + rid + " loaded");
@@ -950,6 +1023,7 @@ public final class ChelonicultureCommand {
 		// 13. automation: data turtles, tank shapes, rewards, the whole chain
 		automationTest(world, surface.up(24), r, check);
 		climateTest(world, surface.up(24), r, check);
+		tideGateTest(world, surface.up(24), check);
 
 		// the demo command's setup really works as a chain
 		BlockPos demo = surface.up(24);
@@ -1964,6 +2038,118 @@ public final class ChelonicultureCommand {
 		check.accept(Math.abs(miner.getWidth() - 1) < 0.01, "a mining turtle is one block wide: " + miner.getWidth());
 		miner.discard();
 		clearBox(world, home.add(-3, -4, -3), home.add(3, 2, 5));
+		player.getInventory().clear();
+	}
+
+	/** The player-built tide gate: pearls and water open it, turtles walk through for pearls, water never spills. */
+	private static void tideGateTest(ServerWorld world, BlockPos at, java.util.function.BiConsumer<Boolean, String> check) {
+		clearBox(world, at.add(-9, -2, -4), at.add(10, 5, 14));
+		net.minecraft.util.math.Box area = new net.minecraft.util.math.Box(at).expand(10);
+		net.minecraft.util.math.Direction.Axis X = net.minecraft.util.math.Direction.Axis.X, Z = net.minecraft.util.math.Direction.Axis.Z;
+		TidePortal.Gate g = buildTideGate(world, at, X, 0, false);
+		List<BlockPos> frames = g.frames();
+		check.accept(frames.stream().allMatch(f -> g.equals(TidePortal.find(world, f, false, false))), "a tide gate ring is found from each of its eight blocks");
+		check.accept(TidePortal.find(world, frames.get(0), true, false) == null, "an empty ring is not ready");
+		check.accept(world.getBlockState(frames.get(0)).get(TideFrameBlock.AXIS) == Z, "the sockets face out of the gate");
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		player.getInventory().clear();
+		player.getAbilities().creativeMode = false;
+		var pearls = new net.minecraft.item.ItemStack(ModItems.PEARL, 8);
+		for (int i = 0; i < 7; i++) TideFrameBlock.insertPearl(world, frames.get(i), pearls, player);
+		TideFrameBlock.insertPearl(world, frames.get(0), pearls, player);
+		check.accept(pearls.getCount() == 1, "each socket takes one pearl, once: " + pearls.getCount());
+		boolean dryOpen = TideFrameBlock.insertPearl(world, frames.get(7), pearls, player);
+		check.accept(!dryOpen && pearls.isEmpty() && g.inside().stream().allMatch(world::isAir), "eight pearls do not open a dry gate");
+		for (BlockPos p : g.inside()) world.setBlockState(p, Blocks.WATER.getDefaultState());
+		for (BlockPos f : frames) world.getBlockState(f).scheduledTick(world, f, world.getRandom()); // the frames' tick after water arrives
+		check.accept(g.inside().stream().allMatch(p -> world.getBlockState(p).isOf(ModAutomation.TIDE_PORTAL)), "filling a pearled ring with water opens it");
+		BlockPos low = g.inside().get(0);
+		// even a fluid tick left over from the water poured in cannot spread it: the gate is a full cube to flowing water
+		for (BlockPos p : g.inside()) world.getFluidState(p).onScheduledTick(world, p, world.getBlockState(p));
+		check.accept(g.inside().stream().allMatch(p -> world.getFluidState(p).isStill() && world.getFluidState(p).isIn(net.minecraft.registry.tag.FluidTags.WATER)
+			&& world.isAir(p.north()) && world.isAir(p.south())), "the opening is standing water that never flows out");
+		net.minecraft.block.BlockState portal = world.getBlockState(low);
+		check.accept(portal.getCollisionShape(world, low).equals(net.minecraft.util.shape.VoxelShapes.fullCube()), "outside water can neither flow into nor feed off the gate");
+		check.accept(TidePortal.nearest(world, at.add(3, 0, 10)) != null, "turtles can find an open gate from 10 blocks");
+		check.accept(portal.getCollisionShape(world, low, net.minecraft.block.ShapeContext.of(player)).isEmpty(), "players can step into the gate");
+		player.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.NAUSEA);
+		portal.onEntityCollision(world, low, player);
+		check.accept(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.NAUSEA) && player.getWorld() == world, "a player in the gate gets nausea and stays put");
+		player.clearStatusEffects();
+
+		// a releasable turtle goes through and the reward comes out on its side; keepers and wild greens stay
+		BlockPos front = low.south(2);
+		TurtleEntity bred = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(front), TurtleTypes.SOFT, false, false);
+		TurtleHooks.setGenome(bred, TurtleHooks.genomeOf(bred).withBred(true));
+		check.accept(portal.getCollisionShape(world, low, net.minecraft.block.ShapeContext.of(bred)).isEmpty(), "turtles pass into the gate");
+		check.accept(TidePortal.enter(world, bred, low) && bred.isRemoved(), "a releasable turtle goes through the gate");
+		var dropped = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> e.getStack().isOf(ModItems.PEARL));
+		check.accept(dropped.size() == 1 && dropped.get(0).getZ() > low.getZ() + 0.5, "its pearl comes out on the side it came from");
+		check.accept(!world.getEntitiesByClass(net.minecraft.entity.ExperienceOrbEntity.class, area, e -> true).isEmpty(), "and its XP");
+		TurtleEntity tagged = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(front), TurtleTypes.SOFT, false, false);
+		TurtleHooks.setGenome(tagged, TurtleHooks.genomeOf(tagged).withBred(true));
+		TurtleHooks.applyTag(tagged, "left", new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG));
+		TurtleEntity green = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(front), TurtleTypes.GREEN, false, false);
+		check.accept(!TidePortal.enter(world, tagged, low) && !TidePortal.enter(world, green, low) && tagged.isAlive() && green.isAlive(), "tagged and wild green turtles stay");
+		tagged.age = Math.floorMod(-tagged.getId(), 20);
+		check.accept(!new SeekTidePortalGoal(tagged).canStart(), "tagged turtles ignore the gate");
+		tagged.discard();
+		green.discard();
+
+		// for real, ticking turtles: from ten blocks out on grass, straight and at an angle, they walk in (the bottom row of the
+		// gate is sunk into the ground, as /cheloniculture tidegate builds it)
+		for (BlockPos p : BlockPos.iterate(at.add(-8, -1, -1), at.add(9, -1, 13))) if (!world.getBlockState(p).isOf(ModAutomation.TIDE_FRAME)) world.setBlockState(p, Blocks.GRASS_BLOCK.getDefaultState());
+		for (BlockPos start : List.of(at.add(1, 0, 11), at.add(7, 0, 10), at.add(-6, 0, 9))) {
+			TurtleEntity walker = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(start), TurtleTypes.SOFT, false, false);
+			TurtleHooks.setGenome(walker, TurtleHooks.genomeOf(walker).withBred(true));
+			int walked = 0;
+			for (; walked < 1600 && !walker.isRemoved(); walked++) world.tickEntity(walker);
+			check.accept(walker.isRemoved(), "a turtle from " + start.subtract(at).toShortString() + " walks into the gate within 80 s; stuck at " + walker.getPos() + " (gate " + low.toShortString() + ")");
+			Cheloniculture.LOGGER.info("tide gate walk from {} took {} ticks", start.subtract(at).toShortString(), walked);
+			walker.discard();
+		}
+		// as `tidegate open` then `tidegate turtles` 10 blocks back: three side by side, 15 blocks out, bumping into each other
+		List<TurtleEntity> trio = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			TurtleEntity w = spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(1, 0, 13)).add(i - 1, 0, 0), i == 1 ? TurtleTypes.NATURE : TurtleTypes.SOFT, false, false);
+			TurtleHooks.setGenome(w, TurtleHooks.genomeOf(w).withBred(true));
+			trio.add(w);
+		}
+		int together = 0;
+		for (; together < 2400 && trio.stream().anyMatch(w -> !w.isRemoved()); together++) for (TurtleEntity w : trio) if (!w.isRemoved()) world.tickEntity(w);
+		check.accept(trio.stream().allMatch(TurtleEntity::isRemoved), "three turtles from 13 blocks out all go through within 2 minutes; stuck at "
+			+ trio.stream().filter(w -> !w.isRemoved()).map(w -> w.getPos().subtract(net.minecraft.util.math.Vec3d.of(at)).toString()).toList());
+		Cheloniculture.LOGGER.info("tide gate trio took {} ticks", together);
+		trio.forEach(TurtleEntity::discard);
+
+		// breaking the ring drains the gate; the pearl in a broken frame is lost
+		var drops = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(frames.get(2)), world, frames.get(2), null);
+		check.accept(drops.stream().noneMatch(st -> st.isOf(ModItems.PEARL)) && drops.stream().anyMatch(st -> st.isOf(ModAutomation.TIDE_FRAME.asItem())), "a broken frame drops itself but not its pearl");
+		world.setBlockState(frames.get(2), Blocks.AIR.getDefaultState());
+		for (int pass = 0; pass < 4; pass++) for (BlockPos p : g.inside()) { // the drain runs on scheduled ticks
+			if (world.getBlockState(p).isOf(ModAutomation.TIDE_PORTAL)) world.getBlockState(p).scheduledTick(world, p, world.getRandom());
+		}
+		check.accept(g.inside().stream().allMatch(p -> world.getBlockState(p).isAir()), "breaking the ring drains the gate: " + world.getBlockState(low));
+		check.accept(TidePortal.nearest(world, at) == null, "a drained gate is no longer a target");
+
+		// the other axis, and an opening that is blocked
+		clearBox(world, at.add(-9, -2, -4), at.add(10, 5, 14));
+		TidePortal.Gate z = buildTideGate(world, at, Z, 8, true);
+		world.setBlockState(z.inside().get(3), Blocks.STONE.getDefaultState());
+		check.accept(!TidePortal.tryOpen(world, z.frames().get(0)), "a blocked opening does not open");
+		world.setBlockState(z.inside().get(3), Blocks.WATER.getDefaultState());
+		BlockPos spill = z.inside().get(0).east(); // water that ran out of the opening before it opened
+		world.setBlockState(spill, Blocks.WATER.getDefaultState().with(net.minecraft.block.FluidBlock.LEVEL, 1), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+		check.accept(TidePortal.tryOpen(world, z.frames().get(0)) && world.getBlockState(z.inside().get(3)).get(TidePortalBlock.AXIS) == Z
+			&& world.getBlockState(z.frames().get(0)).get(TideFrameBlock.AXIS) == X, "a gate along z opens, its sockets facing along x");
+		check.accept(world.getFluidTickScheduler().isQueued(spill, net.minecraft.fluid.Fluids.FLOWING_WATER), "opening the gate wakes the water spilled outside");
+		world.getFluidState(spill).onScheduledTick(world, spill, world.getBlockState(spill));
+		check.accept(world.isAir(spill), "and it dries up: " + world.getBlockState(spill));
+		check.accept(world.getBlockState(z.inside().get(0)).get(TidePortalBlock.QUADRANT) == 0 && world.getBlockState(z.inside().get(3)).get(TidePortalBlock.QUADRANT) == 3,
+			"each opening block knows its quarter of the swirl");
+		clearBox(world, at.add(-9, -2, -4), at.add(10, 5, 14));
+		for (var e : world.getEntitiesByClass(net.minecraft.entity.Entity.class, area,
+				e -> e instanceof net.minecraft.entity.ItemEntity || e instanceof net.minecraft.entity.ExperienceOrbEntity || e instanceof TurtleEntity)) e.discard();
 		player.getInventory().clear();
 	}
 

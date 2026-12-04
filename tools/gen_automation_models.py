@@ -239,3 +239,50 @@ for name, loose, formed in (("nursery_dry_floor", loose_floor("s"), floor("s")),
     item(name, name)
     if name == "nursery_wet_floor":
         write(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": NS + name, "tints": [{"type": "minecraft:constant", "value": 4159204}]}})
+
+# ---- tide gate frame: a block with a 6x6 socket cut 2px into the two faces along its axis, a pearl bead set into it ----
+def uv(face, a, b):
+    (x1, y1, z1), (x2, y2, z2) = a, b
+    return {"north": [16 - x2, 16 - y2, 16 - x1, 16 - y1], "south": [x1, 16 - y2, x2, 16 - y1],
+            "east": [16 - z2, 16 - y2, 16 - z1, 16 - y1], "west": [z1, 16 - y2, z2, 16 - y1],
+            "up": [x1, z1, x2, z2], "down": [x1, 16 - z2, x2, 16 - z1]}[face]
+
+def part(a, b, faces):
+    """faces: {face: (texture, cullface or None)}; uvs follow the element so the textures line up across parts."""
+    out = {}
+    for f, (tex, cull) in faces.items():
+        out[f] = {"texture": "#" + tex, "uv": uv(f, a, b), **({"cullface": cull} if cull else {})}
+    return {"from": list(a), "to": list(b), "faces": out}
+
+def tide_frame(pearled):
+    side = lambda f: ("side", f)
+    els = [part((0, 0, 2), (16, 16, 14), {"east": side("east"), "west": side("west"), "up": side("up"), "down": side("down"),
+                                         "north": ("socket", None), "south": ("socket", None)})]
+    for z1, z2, out in ((0, 2, "north"), (14, 16, "south")):
+        face = {out: ("face", out)}
+        els += [
+            part((0, 11, z1), (16, 16, z2), {**face, "east": side("east"), "west": side("west"), "up": side("up"), "down": ("socket", None)}),
+            part((0, 0, z1), (16, 5, z2), {**face, "east": side("east"), "west": side("west"), "down": side("down"), "up": ("socket", None)}),
+            part((0, 5, z1), (5, 11, z2), {**face, "west": side("west"), "east": ("socket", None)}),
+            part((11, 5, z1), (16, 11, z2), {**face, "east": side("east"), "west": ("socket", None)}),
+        ]
+    if pearled: els.append(part((6, 6, 1), (10, 10, 15), {f: ("pearl", None) for f in SIDES}))
+    return els
+
+for pearled in (False, True):
+    name = "tide_gate_frame" + ("_pearled" if pearled else "")
+    model(name, {"side": "tide_gate_frame_side", "face": "tide_gate_frame_face" + ("_pearled" if pearled else ""),
+                 "socket": "tide_gate_frame_socket", "pearl": "tide_gate_pearl"}, tide_frame(pearled))
+write("blockstates/tide_gate_frame.json", {"variants": {
+    f"axis={a},pearled={str(p).lower()}": {"model": NS + "tide_gate_frame" + ("_pearled" if p else ""), **({"y": 90} if a == "x" else {})}
+    for a in ("x", "z") for p in (False, True)}})
+item("tide_gate_frame", "tide_gate_frame")
+
+# ---- tide gate portal: a thin sheet; each block shows its quarter of one big swirl. The back faces are mirrored, so the
+# swirl reads as one picture from either side (texture u runs with the gate's "along" axis on the south / west face).
+for q in range(4):
+    for name, a, b, front, back in (("ns", (0, 0, 7), (16, 16, 9), "south", "north"), ("ew", (7, 0, 0), (9, 16, 16), "west", "east")):
+        model(f"tide_gate_portal_{name}_{q}", {"portal": f"tide_gate_portal_{q}"}, [{"from": list(a), "to": list(b), "shade": False, "faces": {
+            front: {"texture": "#portal", "uv": [0, 0, 16, 16]}, back: {"texture": "#portal", "uv": [16, 0, 0, 16]}}}])
+write("blockstates/tide_gate_portal.json", {"variants": {
+    f"axis={axis},quadrant={q}": {"model": NS + f"tide_gate_portal_{name}_{q}"} for axis, name in (("x", "ns"), ("z", "ew")) for q in range(4)}})

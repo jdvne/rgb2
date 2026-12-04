@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-04T01:31:21.007483Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_structures-5": {
+      "title": "Structures 5: tube water redone",
+      "items": {
+        "tube_steady": {
+          "text": "Water in filled tubes stays put from every camera angle (no flicker, no see-through gaps) and reads as one body along runs, bends and joints",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:31:00.540186Z"
+        },
+        "tube_rim": {
+          "text": "Where a filled tube joins an unfilled one, a rim collar sits at the joint and the water ends flat against it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:31:10.691730Z"
+        },
+        "tube_cargo": {
+          "text": "A turtle swimming through a filled tube is still visible inside the water",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T01:31:17.739273Z"
+        }
+      }
+    }
+  }
+}

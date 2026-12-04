@@ -1,0 +1,7 @@
+Playtest results (~/git/rgb2/.claude/worktrees/agitated-swartz-1d7b9c/runner/run/config/playtest/results.json)
+updated 2026-12-02T19:38:06.119623Z on Minecraft 1.21.4
+
+
+TOTAL: 0 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

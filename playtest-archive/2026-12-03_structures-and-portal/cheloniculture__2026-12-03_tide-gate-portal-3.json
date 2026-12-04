@@ -1,0 +1,13 @@
+{ "title": "Tide gate portal, round 3", "items": [
+  { "id": "swirl", "text": "The open gate shows one big blue swirl across all four blocks, with no seams between them, from the front and from behind",
+    "auto": { "block_near": "cheloniculture:tide_gate_portal", "radius": 12 },
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]" ] },
+  { "id": "range", "text": "Turtles spawned 10 blocks back from an open gate head over and all three go through (they may need half a minute)",
+    "run": [ "cheloniculture tidegate open", "kill @e[type=turtle,distance=..8]", "tp @s ^ ^ ^-10", "cheloniculture tidegate turtles" ] },
+  { "id": "release", "text": "Three bred turtles near an open gate all walk in; each leaves a pearl and XP on your side. The tagged turtle stays",
+    "run": [ "cheloniculture tidegate open" ] },
+  { "id": "spill", "text": "Pour water into a dry, fully pearled ring and let it spill out front and back: once the gate opens, the spilled water dries up",
+    "run": [ "cheloniculture tidegate dry" ] },
+  { "id": "tryitout", "text": "Try It Out (H) > Tide gate: after finishing the gate no water is left flowing outside it, 'Send turtles through' sends them in, and in 'Build your own' spilled water dries once it opens",
+    "run": [ "gamemode creative" ] }
+] }

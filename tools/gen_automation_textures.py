@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Textures for the automation chain: tubes, tank, the controllers' access panel, nursery, tide gate, pearl, turtle carrier (stdlib only)."""
+"""Textures for the automation chain: tubes, tank, the controllers' access panel, nursery, tide gate machine, tide gate frame and portal, pearl, turtle carrier (stdlib only)."""
+import math
 from gen_machine_textures import TEX, T, c, noise, write_png
 
 # ---- glass look for tubes and the tank: thin bright rims, a soft highlight, a pale tint -------------------------------
@@ -96,6 +97,60 @@ def carrier(full):
         return T
     return px
 
+# ---- player-built tide gate: prismarine frame with solid beveled edges, a recessed socket and a pearl bead -------------
+def tide_bricks(x, y):
+    if y in (6, 10) or (x == 8 and y < 6) or (x == 5 and 6 < y < 10) or (x == 10 and y > 10): return c(0x2F6E6A)   # mortar
+    return c(0x5BA89A) if noise(x, y, 7) < 0.6 else (c(0x4E9688) if noise(x, y, 8) < 0.7 else c(0x6FC0AE))
+
+def tide_edge(x, y):
+    """Solid 2px beveled rim: dark outline, light on the top/left, shade on the bottom/right. None inside."""
+    if x in (0, 15) or y in (0, 15): return c(0x173B3D)
+    if x == 1 or y == 1: return c(0x9ADCCB)
+    if x == 14 or y == 14: return c(0x2A5F5B)
+    return None
+
+def tide_frame_side(x, y):
+    e = tide_edge(x, y)
+    return e if e else tide_bricks(x, y)
+
+def tide_frame_face(pearl):
+    """The socket side. The 6x6 hole (5..10) is cut out in the model; a 1px collar rings it (brass once pearled)."""
+    def px(x, y):
+        e = tide_edge(x, y)
+        if e: return e
+        if 4 <= x <= 11 and 4 <= y <= 11 and (x in (4, 11) or y in (4, 11)): return c(0xD9B04E) if pearl else c(0x8C8F93)
+        if 5 <= x <= 10 and 5 <= y <= 10: return c(0x10292B)
+        return tide_bricks(x, y)
+    return px
+
+def tide_socket(x, y):
+    """Inside of the hole: dark, a little lighter toward the middle."""
+    d = max(abs(x - 7.5), abs(y - 7.5))
+    return c(0x1A3A3C) if d < 3 else c(0x10292B)
+
+def tide_pearl(x, y):
+    """A 4x4 bead in the middle (the model maps 6..10 of this texture), shaded like the pearl item."""
+    if not (6 <= x <= 9 and 6 <= y <= 9): return c(0xA9CBDA)
+    if (x, y) == (6, 6): return c(0xFFFFFF)
+    if x + y <= 13: return c(0xE4F2F6)
+    return c(0xB8D6E2) if x + y == 14 else c(0x8FB4C6)
+
+FRAMES = 32
+def tide_swirl(X, Y, k):
+    """One frame of the big swirl that spans the whole 2x2 opening (32x32), turning like a nether portal's, in sea blue."""
+    dx, dy = X - 15.5, Y - 15.5
+    r, ang = math.hypot(dx, dy), math.atan2(dy, dx)
+    ph = k * 2 * math.pi / FRAMES
+    v = math.sin(2 * ang + r * 0.42 - ph) * 0.65 + math.sin(r * 0.8 - 2 * ph + noise(X, Y, 3) * 1.5) * 0.35
+    t = (v + 1) / 2
+    if t > 0.93: return (215, 245, 255, 230)
+    return (int(25 + 80 * t), int(70 + 130 * t), int(165 + 85 * t), int(175 + 40 * t))
+
+def tide_portal(q):
+    """Quarter q (along + 2 * up) of the swirl, as an animation strip; the upper row takes the top half."""
+    along, up = q % 2, q // 2
+    return lambda x, y: tide_swirl(along * 16 + x, (1 - up) * 16 + y % 16, y // 16)
+
 B, I = TEX / "block", TEX / "item"
 write_png(B / "tube_rim.png", tube_rim)
 write_png(B / "tank_glass.png", tank_glass)
@@ -119,3 +174,11 @@ write_png(I / "pearl.png", pearl)
 write_png(I / "turtle_carrier.png", carrier(False))
 write_png(I / "turtle_carrier_full.png", carrier(True))
 print("wrote automation textures")
+write_png(B / "tide_gate_frame_side.png", tide_frame_side)
+write_png(B / "tide_gate_frame_face.png", tide_frame_face(False))
+write_png(B / "tide_gate_frame_face_pearled.png", tide_frame_face(True))
+write_png(B / "tide_gate_frame_socket.png", tide_socket)
+write_png(B / "tide_gate_pearl.png", tide_pearl)
+for q in range(4):
+    write_png(B / f"tide_gate_portal_{q}.png", tide_portal(q), 16, 16 * FRAMES)
+    (B / f"tide_gate_portal_{q}.png.mcmeta").write_text('{ "animation": { "frametime": 2 } }\n')
