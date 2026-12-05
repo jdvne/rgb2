@@ -50,7 +50,7 @@ import java.util.List;
 
 /**
  * The incubator. Eggs laid within {@link #ABSORB_RADIUS} blocks are absorbed (keeping their parents' genetics) and hatch
- * here after {@link #BASE_HATCH_TICKS} (half that while fuel is burning). Slots: 0 name tags (hatchlings get tagged),
+ * here after {@link #BASE_HATCH_TICKS} (half that while fuel is burning). Slots: 0 name tag (every hatchling gets tagged and named after it; never used up),
  * 1 mutation modifier (catalyst / stabilizer potion; one is used per hatching clutch), 2 fuel;
  * climate tier only: 3 biome sample, 4 lamp dye.
  */
@@ -245,9 +245,8 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 			baby.refreshPositionAndAngles(pos.getX() + 0.5 + (world.getRandom().nextDouble() - 0.5) * 0.5, pos.getY() + 1.0,
 				pos.getZ() + 0.5 + (world.getRandom().nextDouble() - 0.5) * 0.5, world.getRandom().nextFloat() * 360f, 0f);
 			ItemStack tag = items.get(SLOT_TAGS);
-			if (tag.isOf(Items.NAME_TAG)) {   // auto-tag the hatchling on a random flipper, like the pliers would
+			if (tag.isOf(Items.NAME_TAG)) {   // auto-tag the hatchling on a random flipper; the tag stays as a pattern for the next one
 				TurtleHooks.applyTag(baby, world.getRandom().nextBoolean() ? "left" : "right", tag);
-				tag.decrement(1);
 			}
 			if (piped) waiting.add(StoredTurtle.from(baby)); else world.spawnEntity(baby);
 		}

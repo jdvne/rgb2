@@ -94,6 +94,7 @@ public final class ChelonicultureCommand {
 				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))
 				.then(CommandManager.literal("ready").executes(c -> showcaseReady(c, StringArgumentType.getString(c, "type"))))))
 			.then(CommandManager.literal("demo").executes(ChelonicultureCommand::demo))
+			.then(HabitatCommands.node())
 			.then(CommandManager.literal("visit").then(CommandManager.argument("structure", StringArgumentType.word())
 				.suggests((ctx, b) -> CommandSource.suggestMatching(STRUCTURES, b))
 				.executes(c -> visit(c, StringArgumentType.getString(c, "structure")))))
@@ -953,9 +954,9 @@ public final class ChelonicultureCommand {
 			var babies = world.getEntitiesByClass(TurtleEntity.class, box, e -> true);
 			check.accept(babies.size() == 5, "5 hatchlings (3+1+1 eggs), got " + babies.size());
 			check.accept(babies.stream().allMatch(b -> { Genome bg2 = TurtleHooks.genomeOf(b); return bg2 != null && bg2.bred() && b.isBaby(); }), "hatchlings are bred babies with genomes");
-			check.accept(babies.stream().filter(TurtleHooks::isTagged).count() == 2, "exactly 2 hatchlings tagged (2 name tags loaded)");
+			check.accept(babies.stream().filter(TurtleHooks::isTagged).count() == 5, "every hatchling tagged while a name tag is loaded");
 			check.accept(babies.stream().filter(b -> TurtleHooks.isTagged(b)).allMatch(b -> List.of("left", "right").contains(TurtleHooks.tagSide(b))), "tagged hatchlings have a flipper side");
-			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_TAGS).isEmpty(), "name tags consumed");
+			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_TAGS).getCount() == 2, "name tags are not used up");
 			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_FUEL).isEmpty(), "fuel consumed");
 			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_MODIFIER).isEmpty(), "catalyst consumed by the first hatching clutch");
 			babies.forEach(net.minecraft.entity.Entity::discard);

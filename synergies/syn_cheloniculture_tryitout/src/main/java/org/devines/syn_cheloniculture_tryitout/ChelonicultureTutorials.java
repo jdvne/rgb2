@@ -345,6 +345,49 @@ public class ChelonicultureTutorials implements ModInitializer {
 			})
 			.expect("both machines are climate machines", s -> s.blockEntity(3, 0, 4, IncubatorBlockEntity.class).isClimate() && nursery(s).isClimate())
 			.register();
+
+		Tutorial.builder(id("habitats")).mods(Cheloniculture.MOD_ID).order(85).icon(() -> Items.MAGENTA_STAINED_GLASS)
+			.scene("habitats", s -> {
+				s.fill(-7, -1, 1, 7, -1, 11, Blocks.SMOOTH_STONE);
+				s.fill(-5, -1, 3, -3, -1, 5, Blocks.LAVA);   // lava pool, left
+				s.fill(3, -1, 3, 5, -1, 5, Blocks.WATER);    // water pool, right
+				s.fill(-1, 3, 7, 1, 3, 9, Blocks.MAGENTA_STAINED_GLASS); // colored light over the middle
+				turtle(s, TurtleTypes.LAVA, -4, 4, false, false);
+				turtle(s, TurtleTypes.FIRE, -4, 3, false, false);
+				tagged(turtle(s, TurtleTypes.WATER, 4, 4, false, false));
+				ChelonicultureCommand.buildNursery(s.world(), s.pos(5, 0, 8)); // x 5..6, z 8..9
+				NurseryBlockEntity n = nursery(s, 5, 8);
+				if (n != null) n.upgrade();
+				s.give(new ItemStack(ModItems.GENOME_SCANNER), sample("birch_forest"), sample("snowy_plains"), sample("nether_wastes"),
+					new ItemStack(Items.RED_STAINED_GLASS, 8), new ItemStack(Items.LIME_STAINED_GLASS, 8), new ItemStack(Items.BLUE_DYE, 2));
+			})
+			.expect("a lava turtle lives in the lava pool", s -> s.entities(TurtleEntity.class).stream()
+				.anyMatch(t -> TurtleHooks.genomeOf(t) != null && TurtleHooks.genomeOf(t).turtleType() == TurtleTypes.LAVA && t.isFireImmune()))
+			.text("fluids")
+			.action("light", s -> {
+				for (int i = 0; i < 3; i++) {
+					TurtleEntity baby = turtle(s, TurtleTypes.RAINBOW, i - 1, 8, true, false);
+					baby.setBreedingAge(0); // grows up under the magenta glass
+				}
+			})
+			.expect("rainbow turtles under magenta glass drop magenta dye", s -> {
+				var items = s.entities(net.minecraft.entity.ItemEntity.class).stream().map(e -> e.getStack()).filter(st -> st.getItem() instanceof net.minecraft.item.DyeItem).toList();
+				return !items.isEmpty() && items.stream().allMatch(st -> st.isOf(Items.MAGENTA_DYE));
+			})
+			.action("wood", s -> {
+				NurseryBlockEntity n = nursery(s, 5, 8);
+				if (n == null) return;
+				n.setStack(NurseryBlockEntity.SLOT_BIOME, sample("birch_forest"));
+				n.syncLook();
+				for (int i = 0; i < 3; i++) n.receive(Cargo.of(StoredTurtle.of(wild(s, TurtleTypes.WOODEN).withBred(true), true).withAge(-1)));
+				for (int i = 0; i < 3; i++) n.serverTick(s.world());
+			})
+			.expect("wooden turtles grown with a birch forest sample give birch logs", s -> {
+				NurseryBlockEntity n = nursery(s, 5, 8);
+				return n != null && n.count(Items.BIRCH_LOG) > 0 && n.count(Items.OAK_LOG) == 0;
+			})
+			.text("climates")
+			.register();
 	}
 
 	// ---- helpers -----------------------------------------------------------------------------------------------------
