@@ -59,6 +59,7 @@ public class NurseryScreen extends MachineScreen {
 			}
 			if (t == null) centered(ctx, Text.translatable("gui.cheloniculture.nursery.empty"), cx + CW / 2, cy + 13, MUTED, CW - 8);
 			else if (grown >= 1000) centered(ctx, Text.translatable("gui.cheloniculture.nursery.grown"), cx + CW / 2, cy + 23, WARN, CW - 6);
+			else if (away == 0) centered(ctx, Text.translatable("gui.cheloniculture.nursery.frozen"), cx + CW / 2, cy + 23, ClimateBadge.FROZEN, CW - 6);
 		}
 		if (badgeTip != null) hover = badgeTip; // the mark's explanation beats the card's
 		silhouette(ctx, NurseryBlockEntity.SLOT_FOOD, "seagrass");

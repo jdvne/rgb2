@@ -19,7 +19,7 @@ import java.util.List;
  * dislikes (x0.5), ● grey = neutral. Hovering it explains.
  */
 final class ClimateBadge {
-	static final int IDEAL = 0xFF6FE070, DISLIKED = 0xFFFF6B5E, NEUTRAL = 0xFF9AA0A0;
+	static final int IDEAL = 0xFF6FE070, DISLIKED = 0xFFFF6B5E, NEUTRAL = 0xFF9AA0A0, FROZEN = 0xFF7FC8FF;
 
 	/** The climate a machine at {@code pos} (or near the player) gives, from what is in its sample slot. */
 	static Conditions machine(@Nullable BlockPos pos, ItemStack sample, boolean climateMachine) {
@@ -28,9 +28,10 @@ final class ClimateBadge {
 		return Conditions.machine(mc.world, at, climateMachine ? Climate.biomeOf(sample) : null, ItemStack.EMPTY);
 	}
 
-	static String symbol(double factor) { return factor > 1 ? "▲" : factor < 1 ? "▼" : "●"; }
+	/** ▲ sped up, ▼ slowed, ✕ not growing at all (a turtle away from its own dimension in a nursery), ● normal. */
+	static String symbol(double factor) { return factor <= 0 ? "✕" : factor > 1 ? "▲" : factor < 1 ? "▼" : "●"; }
 
-	static int color(double factor) { return factor > 1 ? IDEAL : factor < 1 ? DISLIKED : NEUTRAL; }
+	static int color(double factor) { return factor <= 0 ? FROZEN : factor > 1 ? IDEAL : factor < 1 ? DISLIKED : NEUTRAL; }
 
 	/** Draws the mark with its top-left at (px, py); returns true if the mouse is on it (for the tooltip). */
 	static boolean draw(DrawContext ctx, TextRenderer tr, double factor, int px, int py, int mouseX, int mouseY) {

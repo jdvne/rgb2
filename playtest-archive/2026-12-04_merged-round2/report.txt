@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T04:03:51.458946Z on Minecraft 1.21.4
+
+Merged build round 2: miner screen, leads, nursery title: 3 pass, 0 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 3 pass, 0 fail, 0 skip
+
+NOTES:
+  [Merged build round 2: miner screen, leads, nursery title] (pass) The nursery's realm (small icon + 'Nether') sits on the title line, right of 'Nursery', and overlaps nothing; hovering it explains realms
+      note: make turtles that are not being raised because of dimension show a symbol as such, and those getting sped up show a symbol
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

@@ -204,6 +204,7 @@
 	"gui.cheloniculture.nursery.realm.tip": "Set by its floors: sand + water (Overworld), soul sand + lava (Nether), four end stone floors (End). Turtles from another dimension grow at a quarter speed (Overworld turtles) or not at all (Nether and End turtles).",
 	"gui.cheloniculture.nursery.realm.stunted": "Stunted: an %s turtle grows at a quarter speed here",
 	"gui.cheloniculture.nursery.realm.frozen": "Frozen: an %s turtle does not grow here",
+	"gui.cheloniculture.nursery.frozen": "Not growing",
 	"block.cheloniculture.nursery_frame": "Nursery Frame",
 	"block.cheloniculture.nursery_controller": "Nursery Controller",
 	"gui.cheloniculture.tank.state_0": "Breeding",

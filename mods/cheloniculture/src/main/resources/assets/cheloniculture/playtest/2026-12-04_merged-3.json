@@ -1,0 +1,21 @@
+{
+ "title": "Nursery growth marks",
+ "items": [
+  {
+   "id": "frozen_mark",
+   "text": "In a Nether nursery the End hatchling's card shows a light blue \u2715 and 'Not growing'; the Overworld one a red \u25bc (stunted); hovering a mark says why",
+   "setup": "Builds a Nether nursery with a hatchling from each dimension",
+   "run": [
+    "cheloniculture nursery nether"
+   ]
+  },
+  {
+   "id": "sped_mark",
+   "text": "In a snowy climate nursery the ice hatchling shows a green \u25b2 (sped up) and the gold one a red \u25bc",
+   "setup": "Builds a climate nursery with a snowy plains sample and an ice and a gold baby",
+   "run": [
+    "cheloniculture habitat nursery snowy_plains"
+   ]
+  }
+ ]
+}

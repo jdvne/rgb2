@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-05T04:03:51.458946Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "cheloniculture:2026-12-04_merged-2": {
+      "title": "Merged build round 2: miner screen, leads, nursery title",
+      "items": {
+        "burn_bar": {
+          "text": "The miner screen has no \u0027Pick, chest, kelp\u0027 text; right of the kelp slot an orange burn bar fills when kelp goes in and shrinks as it digs, refilling from the next kelp",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:02:44.392091Z"
+        },
+        "miner_no_lead": {
+          "text": "A switched-on miner won\u0027t take a lead; switch it off in its screen and the lead goes on, and it walks like any turtle",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:03:06.088905Z"
+        },
+        "realm_title": {
+          "text": "The nursery\u0027s realm (small icon + \u0027Nether\u0027) sits on the title line, right of \u0027Nursery\u0027, and overlaps nothing; hovering it explains realms",
+          "state": "pass",
+          "auto": false,
+          "note": "make turtles that are not being raised because of dimension show a symbol as such, and those getting sped up show a symbol",
+          "time": "2026-12-05T04:03:48.548663Z"
+        }
+      }
+    }
+  }
+}
