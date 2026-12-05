@@ -7,6 +7,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.ModItems;
 import org.devines.cheloniculture.climate.Climate;
+import org.devines.cheloniculture.climate.Conditions;
+import org.devines.cheloniculture.climate.Production;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -85,6 +87,12 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		return true;
 	}
 
+	/** What the babies grow up in: the sample's biome (or the real one with no sample or a basic nursery) and the lamp's color. */
+	public Conditions conditions() {
+		if (world == null) return Conditions.of(null, null);
+		return Conditions.machine(world, pos, master().biome(), isClimate() ? master().getStack(SLOT_LAMP) : ItemStack.EMPTY);
+	}
+
 	/** Brings all eight blocks' lamp color and substrate in line with the two climate slots. */
 	public void syncLook() {
 		if (world == null || world.isClient || !isClimate()) return;
@@ -139,15 +147,16 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		if (!isMaster()) return;
 		syncLook();
 		if (age % 20 == 0) syncFluid();
-		Identifier biome = biome();
+		Conditions here = conditions();
 		boolean changed = false;
 		if (eating > 0) eating--;
-		else if (feed(world)) { eating = FEED_INTERVAL; changed = true; }
+		else if (feed(world, here)) { eating = FEED_INTERVAL; changed = true; }
 		for (int i = 0; i < babies.size(); i++) {
-			if (!Climate.allows(babies.get(i).genome(), biome)) continue;
-			StoredTurtle t = babies.get(i).withAge(Math.min(0, babies.get(i).age() + SPEED));
+			if (!Climate.allows(babies.get(i).genome(), master().biome())) continue;
+			int step = (int) Math.round(SPEED * here.factor(babies.get(i).genome().turtleType()));
+			StoredTurtle t = babies.get(i).withAge(Math.min(0, babies.get(i).age() + step));
 			babies.set(i, t);
-			if (!t.baby() && collect(t)) { babies.remove(i--); grown.add(t); changed = true; }
+			if (!t.baby() && collect(t, here)) { babies.remove(i--); grown.add(t); changed = true; }
 		}
 		age++;
 		changed |= leave(world);
@@ -156,17 +165,20 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	}
 
 	/** Eat one seagrass to push the youngest hatchling along. */
-	public boolean feed(ServerWorld world) {
+	public boolean feed(ServerWorld world) { return feed(world, conditions()); }
+
+	private boolean feed(ServerWorld world, Conditions here) {
 		ItemStack food = items.get(SLOT_FOOD);
 		if (food.isEmpty() || babies.isEmpty()) return false;
 		int youngest = -1;
 		for (int i = 0; i < babies.size(); i++) {
-			if (Climate.allows(babies.get(i).genome(), biome()) && (youngest < 0 || babies.get(i).age() < babies.get(youngest).age())) youngest = i;
+			if (Climate.allows(babies.get(i).genome(), master().biome()) && (youngest < 0 || babies.get(i).age() < babies.get(youngest).age())) youngest = i;
 		}
 		if (youngest < 0) return false;
 		StoredTurtle t = babies.get(youngest);
 		// stop just short of grown so the normal tick collects the drops
-		babies.set(youngest, t.withAge(Math.min(-1, t.age() + StoredTurtle.growTicks(t.genome()) / FEEDS_TO_GROW)));
+		int push = (int) Math.round(StoredTurtle.growTicks(t.genome()) / (double) FEEDS_TO_GROW * here.factor(t.genome().turtleType()));
+		babies.set(youngest, t.withAge(Math.min(-1, t.age() + push)));
 		food.decrement(1);
 		world.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0, 8, 0.5, 0.3, 0.5, 0.02);
 		return true;
@@ -193,14 +205,14 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	}
 
 	/** Put the grow-up products in the inventory; false (and nothing stored) if they do not fit. */
-	private boolean collect(StoredTurtle t) {
+	private boolean collect(StoredTurtle t, Conditions here) {
 		// slots 0-8 only; store() skips the food slot
 		List<ItemStack> before = items.stream().map(ItemStack::copy).toList();
 		int times = t.genome().dropMultiplier();
 		if (times == 0) return true; // Unproductive: nothing, not even the scute
 		boolean ok = store(new ItemStack(Items.TURTLE_SCUTE, times));
-		Item drop = TurtleHooks.dropItem(t.genome().turtleType(), world.getRandom());
-		if (ok && drop != null) ok = store(new ItemStack(drop, TurtleHooks.dropCount(t.genome())));
+		ItemStack drop = Production.drop(t.genome(), here, world.getRandom());
+		if (ok && !drop.isEmpty()) ok = store(drop);
 		if (!ok) for (int i = 0; i < before.size(); i++) items.set(i, before.get(i));
 		return ok;
 	}

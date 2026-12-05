@@ -100,6 +100,7 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("clutch").then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
 				.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
 					.executes(c -> clutch(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
+			.then(HabitatCommands.node())
 			.then(CommandManager.literal("visit").then(CommandManager.argument("structure", StringArgumentType.word())
 				.suggests((ctx, b) -> CommandSource.suggestMatching(STRUCTURES, b))
 				.executes(c -> visit(c, StringArgumentType.getString(c, "structure")))))
@@ -1214,7 +1215,9 @@ public final class ChelonicultureCommand {
 				} else {
 					boolean rightItem = drops.stream().allMatch(e -> t.drops().contains(net.minecraft.registry.Registries.ITEM.getId(e.getStack().getItem())));
 					int expected = Math.max(1, Math.round(Math.max(t.floor(Gene.YIELD), Math.min(yield, t.cap(Gene.YIELD))) / 3f));
-					check.accept(!drops.isEmpty() && rightItem && total == expected, t.id() + " yield " + yield + " expected " + expected + " x " + t.drops() + " got " + total);
+					// the climate where it grew up scales that (fraction rolled), see climate/Habitat
+					double scaled = expected * org.devines.cheloniculture.climate.Conditions.at(world, pt.getBlockPos()).factor(t);
+					check.accept(rightItem && total >= Math.floor(scaled) && total <= Math.ceil(scaled), t.id() + " yield " + yield + " expected " + scaled + " x " + t.drops() + " got " + total);
 				}
 				drops.forEach(net.minecraft.entity.Entity::discard);
 				pt.discard();
@@ -1283,16 +1286,18 @@ public final class ChelonicultureCommand {
 			for (var old : world.getEntitiesByClass(TurtleEntity.class, box, e -> true)) old.discard();
 			int ticks = 0, need = new org.devines.cheloniculture.block.IncubatorClutch(rm, rd, 3, 0).hatchTicks();
 			check.accept(pd.get(IncubatorBlockEntity.DATA_HATCH_TICKS) == need, "GUI data exposes the first clutch's hatch time");
+			// the climate here (parents' ideal / disliked) scales hatching too: the slowest clutch decides
+			double slowest = inc.clutches().stream().mapToDouble(k -> k.hatchTicks() / (2 * IncubatorBlockEntity.hatchFactor(k, inc.conditions()))).max().orElse(need / 2.0);
 			while (inc.clutchCount() > 0 && ticks < need + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
 			check.accept(inc.clutchCount() == 0, "all clutches hatched");
 			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "egg clusters disappear after hatching");
-			check.accept(ticks >= need / 2 - 2 && ticks <= need / 2 + 2, "fuel doubles hatch speed (took " + ticks + " ticks)");
+			check.accept(Math.abs(ticks - slowest) <= slowest * 0.1 + 2, "fuel doubles hatch speed (took " + ticks + " ticks, expected about " + Math.round(slowest) + ")");
 			var babies = world.getEntitiesByClass(TurtleEntity.class, box, e -> true);
 			check.accept(babies.size() == 5, "5 hatchlings (3+1+1 eggs), got " + babies.size());
 			check.accept(babies.stream().allMatch(b -> { Genome bg2 = TurtleHooks.genomeOf(b); return bg2 != null && bg2.bred() && b.isBaby(); }), "hatchlings are bred babies with genomes");
-			check.accept(babies.stream().filter(TurtleHooks::isTagged).count() == 2, "exactly 2 hatchlings tagged (2 name tags loaded)");
+			check.accept(babies.stream().filter(TurtleHooks::isTagged).count() == 5, "every hatchling tagged while a name tag is loaded");
 			check.accept(babies.stream().filter(b -> TurtleHooks.isTagged(b)).allMatch(b -> List.of("left", "right").contains(TurtleHooks.tagSide(b))), "tagged hatchlings have a flipper side");
-			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_TAGS).isEmpty(), "name tags consumed");
+			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_TAGS).getCount() == 2, "name tags are not used up");
 			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_FUEL).isEmpty(), "fuel consumed");
 			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_MODIFIER).isEmpty(), "catalyst consumed by the first hatching clutch");
 			babies.forEach(net.minecraft.entity.Entity::discard);
@@ -1502,7 +1507,8 @@ public final class ChelonicultureCommand {
 			var drops = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true);
 			int scutes = drops.stream().filter(e -> e.getStack().isOf(net.minecraft.item.Items.TURTLE_SCUTE)).mapToInt(e -> e.getStack().getCount()).sum();
 			int dirt = drops.stream().filter(e -> e.getStack().isOf(net.minecraft.item.Items.DIRT)).mapToInt(e -> e.getStack().getCount()).sum();
-			check.accept(scutes == entry.getValue() && dirt == 2 * entry.getValue(), entry.getKey() + " live drops: " + scutes + " scutes, " + dirt + " dirt");
+			double liveF = org.devines.cheloniculture.climate.Conditions.at(world, t.getBlockPos()).factor(TurtleTypes.DIRT); // climate, see climate/Habitat
+			check.accept(scutes == entry.getValue() && dirt >= Math.floor(2 * entry.getValue() * liveF) && dirt <= Math.ceil(2 * entry.getValue() * liveF), entry.getKey() + " live drops: " + scutes + " scutes, " + dirt + " dirt");
 			check.accept(TurtleHooks.dropCount(g) == 2 * entry.getValue(), entry.getKey() + " drop count");
 			drops.forEach(net.minecraft.entity.Entity::discard);
 			t.discard();
@@ -1517,7 +1523,8 @@ public final class ChelonicultureCommand {
 					if (be.getStack(i).isOf(net.minecraft.item.Items.TURTLE_SCUTE)) s += be.getStack(i).getCount();
 					if (be.getStack(i).isOf(net.minecraft.item.Items.DIRT)) d += be.getStack(i).getCount();
 				}
-				check.accept(s == entry.getValue() && d == 2 * entry.getValue(), entry.getKey() + " nursery drops: " + s + " scutes, " + d + " dirt");
+				double nf = be.conditions().factor(TurtleTypes.DIRT);
+				check.accept(s == entry.getValue() && d >= Math.floor(2 * entry.getValue() * nf) && d <= Math.ceil(2 * entry.getValue() * nf), entry.getKey() + " nursery drops: " + s + " scutes, " + d + " dirt");
 				be.clear();
 			} else check.accept(false, "nursery for drop test");
 			clearBox(world, nursery.add(-1, 0, -1), nursery.add(2, 3, 2));
@@ -1914,7 +1921,7 @@ public final class ChelonicultureCommand {
 		}
 		check.accept(Climate.family(world, net.minecraft.util.Identifier.of("gone", "biome")) == ClimateFamily.NONE
 			&& Climate.family(world, null) == ClimateFamily.NONE, "an unknown or missing biome looks basic");
-		check.accept(Climate.allows(Genetics.wild(TurtleTypes.NETHER, r), null), "no biome rule has been decided: everything is allowed");
+		HabitatChecks.run(world, o.add(0, 20, 0), r, check);
 
 		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
 		player.getInventory().clear();

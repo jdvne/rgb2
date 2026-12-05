@@ -36,13 +36,11 @@ public final class Climate {
 	public static final int WARM_WHITE = 0xFFE2B0, LUMINANCE = 10;
 
 	/**
-	 * THE hook for biome rules (for example "Nether turtles only hatch with a Nether sample"). Both machines ask it every
-	 * tick: the incubator about each clutch's parents, the nursery about each baby. False pauses, never kills.
-	 * {@code biome} is null for a basic machine or an empty sample slot. The group has not decided any rule yet.
+	 * THE hook for hard biome rules (for example "Nether turtles only hatch with a Nether sample"). Both machines ask it every
+	 * tick: the incubator about each clutch's parents, the nursery about each baby. False pauses, never kills. None is decided;
+	 * climate preferences only change speed and yield (see {@link Habitat}).
 	 */
-	public static boolean allows(Genome genome, @Nullable Identifier biome) {
-		return true;
-	}
+	public static boolean allows(Genome genome, @Nullable Identifier biome) { return true; }
 
 	public static void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(CLIMATE, LIGHT, SUBSTRATE); }
 

@@ -1,0 +1,8 @@
+{ "title": "Climate marks in the machine screens (round 3)", "items": [
+  { "id": "nursery_marks", "text": "Each turtle in the nursery screen has a mark in its top-right corner: green ▲ ideal climate, red ▼ disliked, grey ● neutral; hovering the mark explains it (climate and multiplier)",
+    "setup": "Builds a climate nursery 3 blocks east with a snowy plains sample and an ice and a gold baby; open it",
+    "run": [ "cheloniculture habitat nursery snowy_plains" ] },
+  { "id": "incubator_marks", "text": "Each parent on an incubator clutch has the same mark, and the time left already counts the climate (the ice clutch shows about a third of the gold clutch's time)",
+    "setup": "Places a climate incubator 2 blocks east with a snowy plains sample and lays an ice and a gold clutch into it; open it",
+    "run": [ "setblock ~2 ~ ~ cheloniculture:incubator[climate=true]", "item replace block ~2 ~ ~ container.3 with cheloniculture:biome_sample[cheloniculture:biome=\"minecraft:snowy_plains\"]", "cheloniculture lay ice 2", "cheloniculture lay gold 2" ] }
+] }

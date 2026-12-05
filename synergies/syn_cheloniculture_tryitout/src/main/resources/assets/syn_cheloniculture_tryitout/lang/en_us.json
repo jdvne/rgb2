@@ -23,7 +23,7 @@
   "tutorial.cheloniculture.incubator.setup": "Fill an incubator",
   "tutorial.cheloniculture.incubator.setup.text": "An incubator with fuel, name tags and one clutch inside. A red + yellow pair in love stands next to it.\n1. Right-click the incubator: each clutch shows its parents and time left.\n2. Watch the pair. Eggs laid within 4 blocks go straight in.\n3. Put a potion from your inventory in the modifier slot.",
   "tutorial.cheloniculture.incubator.hatch": "Hatch now",
-  "tutorial.cheloniculture.incubator.hatch.text": "Skips the wait (2 minutes per clutch, half that with fuel).\nThe babies come out wearing ear tags, from the name tags in the tag slot.",
+  "tutorial.cheloniculture.incubator.hatch.text": "Skips the wait (2 minutes per clutch, half that with fuel).\nThe babies come out wearing ear tags, from the name tag in the tag slot (it is never used up).",
   "tutorial.cheloniculture.incubator.modifiers": "Pick a potion",
   "tutorial.cheloniculture.incubator.modifiers.text": "One potion is used per clutch.\n1. Gene Catalyst: values land further from the parents. A gamble.\n2. Genetic Stabilizer: values stay close, and the parents' genes pass on more often.\nBrew either from an Awkward Potion: + Fermented Spider Eye (Catalyst), + Amethyst Shard (Stabilizer).",
   "tutorial.cheloniculture.nests": "Wild nests",
@@ -95,5 +95,15 @@
   "tutorial.cheloniculture.specialty.meet": "Meet them",
   "tutorial.cheloniculture.specialty.meet.text": "A Storage, a Wool and a Terracotta turtle in a pen.\n1. Sneak + right-click the Storage turtle with an empty hand: its chest opens (54 slots). Anyone can open it.\n2. Its items drop if it dies or goes into a carrier. A turtle with items never swims off.\n3. Wool and Terracotta turtles drop a block in a random color when they grow up. Colored light in a nursery picks the color.",
   "tutorial.cheloniculture.specialty.grow": "Watch them produce",
-  "tutorial.cheloniculture.specialty.grow.text": "Adds three Wool and three Terracotta babies. They grow up in a few seconds, each dropping a block in a random color."
+  "tutorial.cheloniculture.specialty.grow.text": "Adds three Wool and three Terracotta babies. They grow up in a few seconds, each dropping a block in a random color.",
+  "tutorial.cheloniculture.habitats": "Habitats",
+  "tutorial.cheloniculture.habitats.summary": "Each turtle has an ideal and a disliked climate; the biome and the light also change what it drops.",
+  "tutorial.cheloniculture.habitats.habitats": "Climate, biome and light",
+  "tutorial.cheloniculture.habitats.habitats.text": "An ice, a gold and a wooden turtle, magenta glass over the middle, and a climate nursery.\n1. Scan each turtle: the Habitat lines show its ideal and disliked climates and how it fares here.\n2. Ice loves snow, gold loves badlands and dislikes snow.",
+  "tutorial.cheloniculture.habitats.light": "Grow rainbows under glass",
+  "tutorial.cheloniculture.habitats.light.text": "Three rainbow babies grow up under the magenta glass and drop magenta dye.\n1. Stained glass overhead (blocks or panes) colors the light; the nearest one wins.\n2. In a climate machine the lamp dye does the same.",
+  "tutorial.cheloniculture.habitats.wood": "Grow wood from a birch forest",
+  "tutorial.cheloniculture.habitats.wood.text": "Puts a birch forest sample in the nursery and grows three wooden turtles: they give birch logs.\nThe biome picks the log: jungle gives jungle, taiga spruce, Nether forests their stems.",
+  "tutorial.cheloniculture.habitats.climates": "Climates",
+  "tutorial.cheloniculture.habitats.climates.text": "Ideal climate: hatches, grows and yields x1.5. Disliked: x0.5.\n1. In the wild the real biome counts.\n2. In a climate incubator or nursery the biome sample counts; with no sample, the biome it stands in."
 }

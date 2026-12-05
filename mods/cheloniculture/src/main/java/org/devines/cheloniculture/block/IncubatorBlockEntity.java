@@ -6,6 +6,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.climate.Climate;
+import org.devines.cheloniculture.climate.Conditions;
+import org.devines.cheloniculture.climate.Habitat;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LockableContainerBlockEntity;
@@ -48,7 +50,7 @@ import java.util.List;
 
 /**
  * The incubator. Eggs laid within {@link #ABSORB_RADIUS} blocks are absorbed (keeping their parents' genetics) and hatch
- * here after {@link #BASE_HATCH_TICKS} (half that while fuel is burning). Slots: 0 name tags (hatchlings get tagged),
+ * here after {@link #BASE_HATCH_TICKS} (half that while fuel is burning). Slots: 0 name tag (every hatchling gets tagged and named after it; never used up),
  * 1 mutation modifier (catalyst / stabilizer potion; one is used per hatching clutch), 2 fuel;
  * climate tier only: 3 biome sample, 4 lamp dye.
  */
@@ -172,6 +174,17 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	/** The sampled biome, or null (basic machine or no sample). */
 	public @Nullable Identifier biome() { return isClimate() ? Climate.biomeOf(items.get(SLOT_BIOME)) : null; }
 
+	/** The climate the eggs sit in: the sample's biome (or the real one with no sample or a basic incubator) and the lamp. */
+	public Conditions conditions() {
+		if (world == null) return Conditions.of(null, null);
+		return Conditions.machine(world, pos, biome(), isClimate() ? items.get(SLOT_LAMP) : ItemStack.EMPTY);
+	}
+
+	/** How fast a clutch hatches here: the average of both parents' climate factors (ideal x1.5, disliked x0.5). */
+	public static double hatchFactor(IncubatorClutch c, Conditions here) {
+		return (here.factor(c.mother().turtleType()) + here.factor(c.father().turtleType())) / 2;
+	}
+
 	/** Brings the block's lamp color and substrate in line with the two climate slots. */
 	public void syncLook() {
 		if (world == null || world.isClient || !isClimate()) return;
@@ -209,9 +222,11 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 			hot.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 1, 0.2, 0.02, 0.2, 0.005);
 		}
 		List<IncubatorClutch> next = new ArrayList<>();
+		Conditions here = be.conditions();
 		for (IncubatorClutch c : be.clutches) {
 			boolean allowed = Climate.allows(c.mother(), be.biome()) && Climate.allows(c.father(), be.biome());
-			IncubatorClutch ticked = c.withProgress(c.progress() + (allowed ? speed : 0));
+			int step = allowed ? Habitat.scale(speed, hatchFactor(c, here), sw.getRandom()) : 0;
+			IncubatorClutch ticked = c.withProgress(c.progress() + step);
 			if (ticked.progress() >= ticked.hatchTicks()) be.hatch(sw, pos, ticked); else next.add(ticked);
 		}
 		if (next.size() != be.clutches.size() || sw.getTime() % 100 == 0) be.markDirty();
@@ -237,9 +252,8 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 			baby.refreshPositionAndAngles(pos.getX() + 0.5 + (world.getRandom().nextDouble() - 0.5) * 0.5, pos.getY() + 1.0,
 				pos.getZ() + 0.5 + (world.getRandom().nextDouble() - 0.5) * 0.5, world.getRandom().nextFloat() * 360f, 0f);
 			ItemStack tag = items.get(SLOT_TAGS);
-			if (tag.isOf(Items.NAME_TAG)) {   // auto-tag the hatchling on a random flipper, like the pliers would
+			if (tag.isOf(Items.NAME_TAG)) {   // auto-tag the hatchling on a random flipper; the tag stays as a pattern for the next one
 				TurtleHooks.applyTag(baby, world.getRandom().nextBoolean() ? "left" : "right", tag);
-				tag.decrement(1);
 			}
 			if (piped) waiting.add(StoredTurtle.from(baby)); else world.spawnEntity(baby);
 		}
