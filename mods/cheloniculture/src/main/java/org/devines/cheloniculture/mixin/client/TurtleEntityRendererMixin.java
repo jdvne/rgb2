@@ -43,6 +43,7 @@ public class TurtleEntityRendererMixin {
 			type.equals("mining") ? hovering(turtle) : turtle.hasNoGravity() || !turtle.isOnGround() && !turtle.isTouchingWater(), tamed,
 			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DRAWING)), Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DIGGING)),
 			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.CHESTED)), tool == null ? ItemStack.EMPTY : tool));
+		((TypeHolder) state).chelo$setLid(type.equals("storage") ? org.devines.cheloniculture.client.StorageLid.progress(turtle, tickDelta) : 0f);
 		Float heading = turtle.getAttached(ModAttachments.HEADING);
 		if (heading != null && type.equals("mining") && !turtle.isBaby()) {
 			// the client's own body smoothing would leave it turned toward wherever it last moved

@@ -236,6 +236,7 @@ def main():
     PALETTES.update(palettes)
     DETAILS.update(details)
     import turtle_textures_v3
+    globals()["top_texel"] = turtle_textures_v2.top_texel
     frames = turtle_textures_v3.build(globals(), PALETTES, DETAILS)
     vanilla = read_vanilla()
     for name, pal in PALETTES.items():

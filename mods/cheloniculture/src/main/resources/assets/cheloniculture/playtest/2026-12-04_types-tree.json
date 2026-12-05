@@ -1,0 +1,16 @@
+{
+ "title": "Turtle types round 4: storage turtle all chest-colored",
+ "items": [
+  {
+   "id": "storage_chest_r4",
+   "text": "The Storage turtle is a chest, and its head, flippers and belly are the same chest wood with dark trim (adult and baby). Opening it still works: sneak + empty hand, the lid swings up and shuts",
+   "setup": "Spawns an adult and a baby Storage turtle in front of you",
+   "auto": {
+    "signal": "cheloniculture:storage_turtle_opened"
+   },
+   "run": [
+    "cheloniculture showcase storage"
+   ]
+  }
+ ]
+}

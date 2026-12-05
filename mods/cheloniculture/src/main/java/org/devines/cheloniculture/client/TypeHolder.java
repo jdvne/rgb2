@@ -21,5 +21,10 @@ public interface TypeHolder {
 
 	Look chelo$look();
 
+	/** A storage turtle's chest lid: 0 shut .. 1 open. */
+	default float chelo$lid() { return 0f; }
+
+	default void chelo$setLid(float lid) {}
+
 	void chelo$setLook(Look look);
 }

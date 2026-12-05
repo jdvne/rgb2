@@ -127,6 +127,9 @@ public final class TurtleHooks {
 		}
 	}
 
+	/** The most the vanilla scale attribute allows; TurtleEntityMixin.clampScale makes up the rest for bigger types. */
+	public static final float ATTRIBUTE_MAX_SCALE = 16f;
+
 	/** A mining turtle is shrunk from the turtle's 1.2 block width to exactly one block. */
 	public static float scaleOf(TurtleType type) { return type == TurtleTypes.MINING ? 1 / 1.2f : type.size(); }
 
@@ -281,7 +284,8 @@ public final class TurtleHooks {
 	public static boolean isReleasable(TurtleEntity t) {
 		if (t.isBaby() || t.hasCustomName() || t.isLeashed() || t.hasPassengers()) return false;
 		// a saddled, tamed or equipped turtle is somebody's
-		return isOurs(t) && !isTagged(t) && !Saddles.isSaddled(t) && Loyalty.owner(t) == null && !Miner.equipped(t) && !Pack.has(t) && !Duel.dueling(t);
+		return isOurs(t) && !isTagged(t) && !Saddles.isSaddled(t) && Loyalty.owner(t) == null && !Miner.equipped(t) && !Pack.has(t) && !Duel.dueling(t)
+			&& !org.devines.cheloniculture.behavior.Storage.hasItems(t);
 	}
 
 	/** Bred through the mod, or any non-green type. Plain wild green turtles stay vanilla. */

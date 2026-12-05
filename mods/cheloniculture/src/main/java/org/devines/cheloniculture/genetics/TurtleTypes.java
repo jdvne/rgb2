@@ -1,5 +1,6 @@
 package org.devines.cheloniculture.genetics;
 
+import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,6 +20,11 @@ public final class TurtleTypes {
 	private static final List<Identifier> DYES = java.util.Arrays.stream(new String[] {"white", "orange", "magenta", "light_blue",
 		"yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"})
 		.map(c -> Identifier.of("minecraft", c + "_dye")).toList();
+
+	/** Multicolor block turtles drop one of these at random, like the rainbow's dyes (colored light narrows it, climate/Production). */
+	private static List<Identifier> colored(String suffix) {
+		return java.util.Arrays.stream(DyeColor.values()).map(c -> Identifier.of("minecraft", c.asString() + suffix)).toList();
+	}
 
 	/** Wooden turtles drop one random overworld log. */
 	private static final List<Identifier> LOGS = java.util.Arrays.stream(new String[] {"oak", "spruce", "birch", "jungle",
@@ -95,11 +101,23 @@ public final class TurtleTypes {
 	public static final TurtleType END_STONE = reg("end_stone", 0xDCE0A4, drop("end_stone"), EnumSet.of(Marker.PRODUCTION, Marker.END), 1.0f);
 	public static final TurtleType RESOURCEFUL = reg("resourceful", 0xC89C40, NONE, EnumSet.of(Marker.NETHER), 1.0f);
 	public static final TurtleType MISSILE = reg("missile", 0xC44434, NONE, EnumSet.of(Marker.BEHAVIOR), 1.0f);
-	public static final TurtleType EMPLOYED = reg("employed", 0x5C8CA8, NONE, EnumSet.of(Marker.SIZE), 1.35f);
+	public static final TurtleType EMPLOYED = reg("employed", 0x5C8CA8, NONE, EnumSet.of(Marker.SIZE), 0.7f);
 	public static final TurtleType ANCIENT = reg("ancient", 0xCCBC94, NONE, EnumSet.of(Marker.SIZE, Marker.END), 1.8f);
 	public static final TurtleType CHAOS = reg("chaos", 0x9C24C4, NONE, EnumSet.of(Marker.SIZE), 1.6f);
-	public static final TurtleType ORDER = reg("order", 0x54D0E8, NONE, EnumSet.of(Marker.SIZE), 1.6f);
-	public static final TurtleType WORLD = reg("world", 0x3C8C64, NONE, EnumSet.of(Marker.SIZE, Marker.BEHAVIOR), 5.0f);
+	public static final TurtleType ORDER = reg("order", 0x54D0E8, NONE, EnumSet.of(Marker.SIZE), 0.8f);
+	public static final TurtleType WORLD = reg("world", 0x3C8C64, NONE, EnumSet.of(Marker.SIZE, Marker.BEHAVIOR), 30.0f);
+	/** Has a 54-slot chest built in (behavior/Storage): sneak + empty hand opens it. */
+	public static final TurtleType STORAGE = reg("storage", 0xA87C3C, NONE, EnumSet.noneOf(Marker.class), 1.0f);
+	/** Multicolor: drops terracotta in a random color, which colored light can pick. */
+	public static final TurtleType TERRACOTTA = reg("terracotta", 0xA05A3C, colored("_terracotta"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	/** Multicolor: drops wool in a random color, which colored light can pick. */
+	public static final TurtleType WOOL = reg("wool", 0xE8E4DC, colored("_wool"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+
+	/**
+	 * PLACEHOLDER: the storage turtle's place in the tree is not decided yet (Noah picks). Wooden (a chest is wood) x Mount
+	 * (the pack animal) until then; change just this line.
+	 */
+	private static final Cross STORAGE_RECIPE = new Cross(WOODEN, MOUNT, STORAGE, 0.1);
 
 	/** Unordered parent pair -> child type, with a base chance (before the mutation multiplier). */
 	public record Cross(TurtleType a, TurtleType b, TurtleType result, double chance) {
@@ -192,9 +210,12 @@ public final class TurtleTypes {
 		new Cross(WINGED_KNIGHT, CREEPER, MISSILE, 0.01),
 		new Cross(MINING, PEGASUS, EMPLOYED, 0.01),
 		new Cross(LARGE, WITHER, ANCIENT, 0.01),
-		new Cross(RESOURCEFUL, EMPLOYED, CHAOS, 0.5),
-		new Cross(MISSILE, ANCIENT, ORDER, 0.5),
-		new Cross(CHAOS, ORDER, WORLD, 1.0)
+		new Cross(MISSILE, ANCIENT, CHAOS, 0.5),
+		new Cross(EMPLOYED, RESOURCEFUL, ORDER, 0.5),
+		new Cross(CHAOS, ORDER, WORLD, 1.0),
+		new Cross(DIRT, FIRE, TERRACOTTA, 0.15),
+		new Cross(FUR, RAINBOW, WOOL, 0.15),
+		STORAGE_RECIPE
 	);
 
 	/** None in the current tree. */

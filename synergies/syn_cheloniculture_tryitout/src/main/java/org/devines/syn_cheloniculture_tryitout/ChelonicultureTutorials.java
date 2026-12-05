@@ -263,6 +263,25 @@ public class ChelonicultureTutorials implements ModInitializer {
 			})
 			.register();
 
+		Tutorial.builder(id("specialty")).mods(Cheloniculture.MOD_ID).order(65).icon(() -> Items.CHEST)
+			.scene("meet", s -> {
+				pen(s);
+				turtle(s, TurtleTypes.STORAGE, 0, 3, false, false);
+				turtle(s, TurtleTypes.WOOL, -2.5, 6, false, false);
+				turtle(s, TurtleTypes.TERRACOTTA, 2.5, 6, false, false);
+				s.give(new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.OAK_LOG, 64), new ItemStack(ModItems.GENOME_SCANNER));
+			})
+			.expect("a storage, a wool and a terracotta turtle", s -> s.entities(TurtleEntity.class).size() == 3
+				&& s.entities(TurtleEntity.class).stream().filter(t -> TurtleHooks.genomeOf(t).turtleType() == TurtleTypes.STORAGE).count() == 1)
+			.action("grow", s -> {
+				for (int i = 0; i < 3; i++) {
+					turtle(s, TurtleTypes.WOOL, -3 + i, 1, true, false);
+					turtle(s, TurtleTypes.TERRACOTTA, 1 + i, 1, true, false);
+				}
+			})
+			.expect("six babies added", s -> s.entities(TurtleEntity.class).stream().filter(TurtleEntity::isBaby).count() == 6)
+			.register();
+
 		Tutorial.builder(id("mining")).mods(Cheloniculture.MOD_ID).order(70).icon(() -> Items.DIAMOND_PICKAXE)
 			.scene("quarry", s -> {
 				// Three layers of stone on the plot's bedrock (y -4). The miner stands on the north-east corner facing south, so

@@ -257,6 +257,39 @@ def build(g, palettes, details):
     palettes["mining"] = pal(0x8CAC5C, 0x2C4418, 0xD0B888, 0x846C44)
     details["mining"] = both(miner, details["_chest_shadow"])
     del details["_chest_shadow"]
+
+    # storage: the turtle IS a chest (the shell is drawn as a vanilla chest), so head, flippers and belly are chest wood too,
+    # with the chest's dark trim along every edge
+    chest = load("entity/chest/normal")
+    wood = [[tuple(c[:3]) for c in r[30:40]] for r in chest[2:12]]   # the lid's outside, inside its rim: plain grain
+    trim = (58, 38, 16)
+    def storage(out, cls, p):
+        for y in range(64):
+            for x in range(128):
+                if not cls[y][x]: continue
+                kind, i = cls[y][x]
+                edge = any(not (0 <= x + dx < 128 and 0 <= y + dy < 64) or out[y + dy][x + dx][3] == 0
+                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                c = trim if edge else wood[y % len(wood)][x % len(wood[0])]
+                put(out, x, y, shade(c, (1.1 - 0.05 * i) if kind == "green" else (1.2 - 0.05 * i)))
+    define("storage", (160, 116, 60), storage)
+
+    # multicolor block turtles: one look each, a patchwork of all sixteen colors (they drop any of them, like the rainbow)
+    dyes = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple",
+            "blue", "brown", "green", "red", "black"]
+    top_texel = g["top_texel"]
+    def patchwork(kind, seed, cell):
+        texes = [tile(f"block/{d}_{kind}") for d in dyes]
+        def f(out, cls, p):
+            for x, y, i in shell(cls):
+                tx, ty = top_texel(x, y) or (x, y)  # walls continue the patch above them
+                cx, cy = (tx - TOP[0]) // cell, (ty - TOP[1]) // cell
+                # every one of the 16 colors shows on the shell top, and no two neighbors match
+                k = (5 * cx + 3 * cy) % 16 if cell == 4 else (4 * cy + (cx + cy) % 4) % 16
+                put(out, x, y, shade(texes[k][y % 16][x % 16][:3], 1.08 - 0.04 * i))
+        return f
+    define("wool", (220, 200, 180), patchwork("wool", "woolp", 4))
+    define("terracotta", (160, 90, 60), patchwork("terracotta", "terp", 5))
     return frames
 
 

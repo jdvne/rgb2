@@ -112,6 +112,12 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
   when you do (never a tagged one). Warriors and Knights have armor.
 - **Missile**: tamed the same way; flies at its owner's target and explodes, dying.
 - **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage.
+- **Storage** (`behavior/Storage`): a built-in 54-slot chest; sneak + empty hand opens it, for anyone. Its items spill on
+  death or into a carrier, and a storage turtle holding items is never released. Its recipe is a placeholder.
+- **Wool / Terracotta**: multicolor producers like the Rainbow: one look each, and each grow-up drops one of the 16 colors at
+  random (colored light narrows it, `climate/Production`).
+- **Storage** is a chest: its shell is hidden (`TurtleEntityModelMixin`) and a turtle-sized vanilla chest takes its place, lid opening while anyone has it open (`client/StorageLid`).
+- **World**: 30 times a turtle. The scale attribute stops at 16, so `TurtleEntityMixin.clampScale` adds the rest.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
 - **Mining**: give it a pickaxe, a chest and kelp. Its screen has an **On/Off** switch. On (the default), it never walks or turns on
   its own; its screen moves and turns it a block at a time. Off, it is an ordinary turtle: AI and gravity back, it wanders, follows
