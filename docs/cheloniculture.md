@@ -107,6 +107,9 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
   wither), Blazing (sets alight), Crying, and Creeper (hisses, swells, explodes). Turtles never target turtles, and
   there is no group revenge. The deliberate exceptions are the Goading Rod and the Hostile gene; Passive turtles
   cannot be goaded.
+  Guardian turtles fire a vanilla-looking guardian beam (`client/GuardianBeam`, target synced via `ModAttachments.BEAM`) that
+  charges for 3 s before it hits. Undead turtles turn villagers they kill into zombie villagers like zombies do (`Combat.infect`:
+  always on Hard, half the time on Normal, never on Easy).
 - **Fighters** (Barbarian 1, Warrior 2, Knight 3, Ranger arrows 2; winged versions fly): feed kelp to tame (1 in 12 per kelp, `Loyalty.KELP_TO_TAME`; hearts when it is yours),
   empty hand to sit or follow. Like dogs they attack what you attack and what attacks you; they hit another turtle only
   when you do (never a tagged one). Warriors and Knights have armor.

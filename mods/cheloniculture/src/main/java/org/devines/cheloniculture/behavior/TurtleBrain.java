@@ -3,7 +3,6 @@ package org.devines.cheloniculture.behavior;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.passive.MerchantEntity;
-import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
@@ -237,7 +236,7 @@ public final class TurtleBrain {
 		public void stop() {
 			hurry(t, false);
 			setDraw(0);
-			beam = 0;
+			setBeam(null);
 			target = null;
 			setFuse(0);
 			t.getNavigation().stop();
@@ -295,14 +294,16 @@ public final class TurtleBrain {
 			} else if (Roles.beam(type)) {
 				// a guardian's laser: lock on, charge, then it hits wherever the target went
 				if (cooldown == 0 && distance < 14 && t.canSee(target)) {
-					if (++beam == 1) t.playSound(SoundEvents.ENTITY_GUARDIAN_ATTACK, 1f, 1.2f);
-					if (beam % 2 == 0) beamParticles(world, aim, beam / (float) BEAM_TICKS);
+					if (++beam == 1) {
+						t.playSound(SoundEvents.ENTITY_GUARDIAN_ATTACK, 1f, 1.2f);
+						setBeam(world);
+					}
 					if (beam >= BEAM_TICKS) {
-						beam = 0;
+						setBeam(null);
 						cooldown = 40;
 						if (target.damage(world, Combat.hitSource(world, t, target, true), damage) && !safe) onHit(type);
 					}
-				} else beam = 0;
+				} else setBeam(null);
 			} else if (cooldown == 0 && distance < reach) {
 				cooldown = 20;
 				if (target.damage(world, Combat.hitSource(world, t, target, false), damage) && !safe) onHit(type);
@@ -332,20 +333,16 @@ public final class TurtleBrain {
 			flyToward(t, center.add(Math.cos(orbit) * radius, 5 + target.getHeight() * 0.5, Math.sin(orbit) * radius), distance > 14 ? 1.4 : 0.9);
 		}
 
-		private void beamParticles(ServerWorld world, Vec3d to, float charge) {
-			Vec3d from = t.getPos().add(0, t.getHeight() * 0.6, 0);
-			Vec3d d = to.subtract(from);
-			int steps = (int) (d.length() / 0.35);
-			int purple = 0x6A3FA0, yellow = 0xFFE45C;
-			int color = lerp(purple >> 16 & 255, yellow >> 16 & 255, charge) << 16 | lerp(purple >> 8 & 255, yellow >> 8 & 255, charge) << 8 | lerp(purple & 255, yellow & 255, charge);
-			DustParticleEffect dust = new DustParticleEffect(color, 0.6f + charge * 0.6f);
-			for (int i = 1; i <= steps; i++) {
-				Vec3d p = from.add(d.multiply(i / (double) steps));
-				world.spawnParticles(dust, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+		/** Starts (world given) or ends (null) the vanilla-style beam the clients draw from this turtle to its target. */
+		private void setBeam(@org.jetbrains.annotations.Nullable ServerWorld world) {
+			if (world == null) {
+				beam = 0;
+				if (t.hasAttached(ModAttachments.BEAM)) t.removeAttached(ModAttachments.BEAM);
+				return;
 			}
+			t.setAttached(ModAttachments.BEAM, (long) target.getId() << 32 | (world.getTime() & 0xFFFFFFFFL));
 		}
 
-		private static int lerp(int a, int b, float f) { return Math.round(a + (b - a) * Math.min(1, f)); }
 
 		private void onHit(TurtleType type) {
 			if (type == TurtleTypes.WITHER) target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, Roles.WITHER_TICKS), t);

@@ -1,0 +1,125 @@
+{
+  "updated": "2026-12-05T04:14:34.972799Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "cheloniculture:2026-12-04_merged-combat",
+    "index": 12
+  },
+  "lists": {
+    "cheloniculture:2026-12-04_merged-3": {
+      "title": "Nursery growth marks",
+      "items": {
+        "frozen_mark": {
+          "text": "In a Nether nursery the End hatchling\u0027s card shows a light blue ✕ and \u0027Not growing\u0027; the Overworld one a red ▼ (stunted); hovering a mark says why",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:06:43.455191Z"
+        },
+        "sped_mark": {
+          "text": "In a snowy climate nursery the ice hatchling shows a green ▲ (sped up) and the gold one a red ▼",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:06:51.863647Z"
+        }
+      }
+    },
+    "cheloniculture:2026-12-04_merged-combat": {
+      "title": "Turtle combat AI (never playtested yet)",
+      "items": {
+        "missile_arrow": {
+          "text": "Shooting a mob with an arrow sends your tamed missile turtle at it, just like punching it does",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:08:05.131848Z"
+        },
+        "missile_dragon": {
+          "text": "Punching or shooting the ender dragon sends your missile turtles after it, and their blasts hurt it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:08:31.936644Z"
+        },
+        "missile_walks": {
+          "text": "A tamed missile turtle walks after you and never takes off to follow, even when you fly away (far off, it pops over to you)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:08:53.477685Z"
+        },
+        "ranged_strafe": {
+          "text": "Your rangers keep their distance from the mob they shoot and sidestep around it; the winged ranger circles above it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:09:31.529088Z"
+        },
+        "hostile_all": {
+          "text": "A Hostile turtle attacks every mob near it (pigs, cows, zombies), not only players",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:09:40.727924Z"
+        },
+        "undead": {
+          "text": "An undead turtle goes after villagers (and you in survival) like a zombie, and in daylight heads for water or shade instead of standing in the sun burning",
+          "state": "pass",
+          "auto": false,
+          "note": "the villager should get zombified",
+          "time": "2026-12-05T04:11:29.712369Z"
+        },
+        "hostile_gene": {
+          "text": "Turtles with the Hostile gene, babies included, go after you (in survival), nearby mobs and other turtles",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:11:34.912202Z"
+        },
+        "neutral": {
+          "text": "Hitting a Neutral turtle makes it, and the Neutral turtles near it, chase and bite you for about half a minute",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:11:46.410143Z"
+        },
+        "fear": {
+          "text": "A Creeper turtle runs from a cat, and a Wither turtle runs from a wolf",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:12:00.564648Z"
+        },
+        "wither_bite": {
+          "text": "A Wither turtle\u0027s bite hurts but is no longer deadly: about a heart and a half, plus a short wither",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:12:12.616Z"
+        },
+        "guardian_beam": {
+          "text": "A Guardian turtle locks on with a purple beam that turns yellow over about three seconds, then hits you; it never walks up to bite",
+          "state": "fail",
+          "auto": false,
+          "note": "is there a reason this looks different than a guardian beam",
+          "time": "2026-12-05T04:12:57.944468Z"
+        },
+        "knight_armor": {
+          "text": "A Knight turtle takes clearly more sword hits to kill than a Warrior turtle",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:13:55.388974Z"
+        },
+        "mineral_armor": {
+          "text": "Iron, diamond and obsidian turtles take a few more hits to kill than a green one (a small difference, harder material \u003d more)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:14:31.193973Z"
+        }
+      }
+    }
+  }
+}

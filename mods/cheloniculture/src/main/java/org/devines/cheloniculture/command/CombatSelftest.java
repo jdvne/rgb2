@@ -43,6 +43,7 @@ final class CombatSelftest {
 			shelter(world, arena, check);
 			knight(world, Vec3d.ofBottomCenter(arena), check);
 			beam(world, Vec3d.ofBottomCenter(arena), check);
+			infect(world, Vec3d.ofBottomCenter(arena), check);
 		} finally {
 			SPAWNED.forEach(e -> e.discard());
 			SPAWNED.clear();
@@ -171,15 +172,38 @@ final class CombatSelftest {
 		TurtleEntity guardian = turtle(world, TurtleTypes.GUARDIAN, here);
 		TurtleHooks.setGenome(guardian, genome(TurtleTypes.GUARDIAN, 5, Trait.HOSTILE)); // the Hostile gene points it at the pig
 		int ticks = 0;
+		boolean aimed = false;
 		for (; ticks < 300 && pig.getHealth() == pig.getMaxHealth(); ticks++) {
 			guardian.age++;
 			guardian.tick();
+			Long b = guardian.getAttached(org.devines.cheloniculture.ModAttachments.BEAM);
+			aimed |= b != null && (int) (b >>> 32) == pig.getId();
 		}
+		check.accept(aimed, "while charging, the clients are told the beam's target (drawn like a guardian's)");
+		check.accept(!guardian.hasAttached(org.devines.cheloniculture.ModAttachments.BEAM), "the beam is gone once it hits");
 		check.accept(pig.getHealth() < pig.getMaxHealth(), "a guardian turtle's beam hits, ending " + guardian.distanceTo(pig) + " away");
 		check.accept(ticks >= TurtleBrain.BEAM_TICKS, "only after charging (" + ticks + " ticks)");
 		check.accept(pig.getRecentDamageSource() != null && pig.getRecentDamageSource().isOf(DamageTypes.INDIRECT_MAGIC), "the beam is magic, not a bite");
 		guardian.discard();
 		pig.discard();
+	}
+
+	/** On Hard, a villager killed by an undead turtle gets up as a zombie villager; any other turtle just kills it. */
+	private static void infect(ServerWorld world, Vec3d here, BiConsumer<Boolean, String> check) {
+		world.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
+		var villager = spawn(world, EntityType.VILLAGER, here.add(2, 0, 0));
+		TurtleEntity undead = turtle(world, TurtleTypes.UNDEAD, here);
+		boolean converted = org.devines.cheloniculture.behavior.Combat.infect(world, undead, villager);
+		check.accept(converted && villager.isRemoved()
+			&& !world.getEntitiesByType(EntityType.ZOMBIE_VILLAGER, new net.minecraft.util.math.Box(here, here).expand(4), z -> true).isEmpty(),
+			"an undead turtle's kill turns a villager into a zombie villager (Hard)");
+		world.getEntitiesByType(EntityType.ZOMBIE_VILLAGER, new net.minecraft.util.math.Box(here, here).expand(4), z -> true).forEach(net.minecraft.entity.Entity::discard);
+		var other = spawn(world, EntityType.VILLAGER, here.add(2, 0, 0));
+		TurtleEntity green = turtle(world, TurtleTypes.HOSTILE, here);
+		check.accept(!org.devines.cheloniculture.behavior.Combat.infect(world, green, other), "other turtles never zombify villagers");
+		other.discard();
+		undead.discard();
+		green.discard();
 	}
 
 	private static Genome genome(TurtleType type, float level, Trait... traits) {

@@ -79,6 +79,10 @@ public final class ModAttachments {
 	public static final AttachmentType<Float> HEADING = AttachmentRegistry.create(id("heading"), b -> b
 		.syncWith(PacketCodecs.FLOAT.cast(), AttachmentSyncPredicate.all()));
 
+	/** A guardian turtle charging its beam: target entity id in the high 32 bits, the world time it locked on in the low 32 (drawn by {@code client.GuardianBeam}). */
+	public static final AttachmentType<Long> BEAM = AttachmentRegistry.create(id("beam"), b -> b
+		.syncWith(PacketCodecs.LONG.cast(), AttachmentSyncPredicate.all()));
+
 	/** A ranger with its bow raised. */
 	public static final AttachmentType<Boolean> DRAWING = AttachmentRegistry.create(id("drawing"), b -> b
 		.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));

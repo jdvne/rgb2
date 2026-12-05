@@ -1,0 +1,17 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T04:14:34.972799Z on Minecraft 1.21.4
+
+Nursery growth marks: 2 pass, 0 FAIL, 0 skip, 0 pending (2 recorded)
+Turtle combat AI (never playtested yet): 12 pass, 1 FAIL, 0 skip, 0 pending (13 recorded)
+
+TOTAL: 14 pass, 1 fail, 0 skip
+
+FAILED:
+  [Turtle combat AI (never playtested yet)] A Guardian turtle locks on with a purple beam that turns yellow over about three seconds, then hits you; it never walks up to bite
+      note: is there a reason this looks different than a guardian beam
+
+NOTES:
+  [Turtle combat AI (never playtested yet)] (pass) An undead turtle goes after villagers (and you in survival) like a zombie, and in daylight heads for water or shade instead of standing in the sun burning
+      note: the villager should get zombified
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

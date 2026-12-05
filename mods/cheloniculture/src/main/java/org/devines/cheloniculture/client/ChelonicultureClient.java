@@ -37,6 +37,7 @@ public class ChelonicultureClient implements ClientModInitializer {
 			if (wild) lines.add(at + 1, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.hint")
 				.formatted(net.minecraft.util.Formatting.DARK_GRAY, net.minecraft.util.Formatting.ITALIC));
 		});
+		GuardianBeam.register();
 		HandledScreens.register(ModScreens.INCUBATOR, IncubatorScreen::new);
 		HandledScreens.register(ModScreens.SADDLE, SaddleScreen::new);
 		HandledScreens.register(ModScreens.MINER, MinerScreen::new);

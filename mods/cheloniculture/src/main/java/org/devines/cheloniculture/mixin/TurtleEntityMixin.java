@@ -104,6 +104,13 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	@Inject(method = "canBeLeashed", at = @At("HEAD"), cancellable = true)
 	private void chelo$leashable(CallbackInfoReturnable<Boolean> cir) { cir.setReturnValue(!Miner.active((TurtleEntity) (Object) this)); }
 
+	/** Undead turtles turn the villagers they kill into zombie villagers, like zombies do. */
+	@Override
+	public boolean onKilledOther(net.minecraft.server.world.ServerWorld world, net.minecraft.entity.LivingEntity other) {
+		boolean counted = super.onKilledOther(world, other);
+		return org.devines.cheloniculture.behavior.Combat.infect(world, (TurtleEntity) (Object) this, other) ? false : counted;
+	}
+
 	/** It may have to swim through lava. */
 	@Override public boolean isFireImmune() { return Miner.isMiner((TurtleEntity) (Object) this) || super.isFireImmune(); }
 

@@ -44,6 +44,25 @@ public final class Combat {
 	private static final Map<UUID, Strike> STRIKES = new HashMap<>();
 	private static final Map<TurtleEntity, Grudge> GRUDGES = new WeakHashMap<>();
 
+	/**
+	 * An undead turtle that kills a villager turns it into a zombie villager, as a zombie does: always on Hard, half the time
+	 * on Normal, never on Easy. Returns true if it converted (so there is no death to count).
+	 */
+	public static boolean infect(ServerWorld world, TurtleEntity t, LivingEntity victim) {
+		if (Roles.of(t) != org.devines.cheloniculture.genetics.TurtleTypes.UNDEAD || !(victim instanceof net.minecraft.entity.passive.VillagerEntity villager)) return false;
+		var difficulty = world.getDifficulty();
+		if (difficulty != net.minecraft.world.Difficulty.HARD && (difficulty != net.minecraft.world.Difficulty.NORMAL || t.getRandom().nextBoolean())) return false;
+		var zombie = villager.convertTo(net.minecraft.entity.EntityType.ZOMBIE_VILLAGER, net.minecraft.entity.conversion.EntityConversionContext.create(villager, true, true), z -> {
+			z.initialize(world, world.getLocalDifficulty(z.getBlockPos()), net.minecraft.entity.SpawnReason.CONVERSION, new net.minecraft.entity.mob.ZombieEntity.ZombieData(false, true));
+			z.setVillagerData(villager.getVillagerData());
+			z.setGossipData(villager.getGossip().serialize(net.minecraft.nbt.NbtOps.INSTANCE));
+			z.setOfferData(villager.getOffers().copy());
+			z.setExperience(villager.getExperience());
+			if (!t.isSilent()) world.syncWorldEvent(null, net.minecraft.world.WorldEvents.ZOMBIE_INFECTS_VILLAGER, t.getBlockPos(), 0);
+		});
+		return zombie != null;
+	}
+
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> onDamaged(entity, source));
 	}

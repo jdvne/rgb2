@@ -1,0 +1,25 @@
+{
+ "title": "Guardian beam and zombified villagers",
+ "items": [
+  {
+   "id": "guardian_beam",
+   "text": "A Guardian turtle's attack looks like a real guardian's beam: the same twisting laser, purple turning yellow as it charges for about three seconds, then it hits",
+   "setup": "Switches you to survival and spawns a plain guardian turtle 8 blocks south",
+   "run": [
+    "gamemode survival",
+    "execute positioned ~ ~ ~8 run cheloniculture spawn guardian plain"
+   ]
+  },
+  {
+   "id": "zombie_villager",
+   "text": "On Hard, a villager killed by an undead turtle gets up as a zombie villager (Normal: half the time, Easy: never, like zombies)",
+   "setup": "Sets Hard difficulty and noon, spawns a plain undead turtle 6 blocks south and a villager 10 blocks south",
+   "run": [
+    "difficulty hard",
+    "time set noon",
+    "execute positioned ~ ~ ~6 run cheloniculture spawn undead plain",
+    "summon minecraft:villager ~ ~ ~10"
+   ]
+  }
+ ]
+}
