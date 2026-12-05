@@ -83,7 +83,8 @@ public final class ChelonicultureCommand {
 				.then(CommandManager.argument("eggs", IntegerArgumentType.integer(1, 4))
 					.executes(c -> lay(c, StringArgumentType.getString(c, "type"), IntegerArgumentType.getInteger(c, "eggs"))))))
 			.then(CommandManager.literal("incubate").then(CommandManager.argument("ticks", IntegerArgumentType.integer(1, 100000))
-				.executes(c -> incubate(c, IntegerArgumentType.getInteger(c, "ticks")))))
+				.executes(c -> incubate(c, IntegerArgumentType.getInteger(c, "ticks")))
+				.then(CommandManager.literal("all").executes(c -> incubateAll(c, IntegerArgumentType.getInteger(c, "ticks"))))))
 			.then(CommandManager.literal("carrier").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
 				.executes(c -> carrier(c, StringArgumentType.getString(c, "type"), false))
 				.then(CommandManager.literal("baby").executes(c -> carrier(c, StringArgumentType.getString(c, "type"), true)))))
@@ -129,6 +130,7 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("nursery").executes(c -> nurseryHere(c, NurseryRealm.OVERWORLD))
 				.then(CommandManager.literal("nether").executes(c -> nurseryHere(c, NurseryRealm.NETHER)))
 				.then(CommandManager.literal("end").executes(c -> nurseryHere(c, NurseryRealm.END))))
+			.then(CommandManager.literal("realmincubators").executes(ChelonicultureCommand::realmIncubators))
 			.then(MinerCommands.node())
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
@@ -416,6 +418,20 @@ public final class ChelonicultureCommand {
 		return 1;
 	}
 
+	/** Test helper: fast-forward every incubator within 32 blocks by N ticks. */
+	private static int incubateAll(CommandContext<ServerCommandSource> c, int ticks) {
+		ServerCommandSource src = c.getSource();
+		ServerWorld world = src.getWorld();
+		BlockPos here = BlockPos.ofFloored(src.getPosition());
+		List<BlockPos> found = new java.util.ArrayList<>();
+		for (BlockPos p : BlockPos.iterate(here.add(-32, -8, -32), here.add(32, 8, 32)))
+			if (world.getBlockEntity(p) instanceof IncubatorBlockEntity) found.add(p.toImmutable());
+		for (BlockPos p : found) if (world.getBlockEntity(p) instanceof IncubatorBlockEntity be)
+			for (int i = 0; i < ticks; i++) IncubatorBlockEntity.tick(world, p, world.getBlockState(p), be);
+		src.sendFeedback(() -> Text.literal("Advanced " + found.size() + " incubator(s) " + ticks + " ticks"), false);
+		return found.size();
+	}
+
 	/** Test helper: a carrier holding a bred turtle (spawn eggs only make wild ones, which are worth no pearls). */
 	private static int carrier(CommandContext<ServerCommandSource> c, String typeId, boolean baby) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerCommandSource src = c.getSource();
@@ -554,6 +570,41 @@ public final class ChelonicultureCommand {
 		}
 		src.sendFeedback(() -> Text.literal("Built " + realm.name().toLowerCase(java.util.Locale.ROOT) + " nursery 3 blocks ahead with an Overworld, a Nether and an End hatchling and 16 seagrass. "
 			+ "Pool: " + (realm == NurseryRealm.OVERWORLD ? "water" : realm == NurseryRealm.NETHER ? "lava" : "none (end stone)") + "."), false);
+		return 1;
+	}
+
+	/**
+	 * Test helper: four incubators in a row 3 blocks ahead, each with a fueled clutch: a Nether clutch in a Nether-sample
+	 * climate incubator (hatches), the same in a plain one (✕, frozen), an End clutch with a Nether sample (frozen) and an
+	 * Overworld clutch with a Nether sample (stunted, quarter speed). Six blocks apart so laid eggs don't cross over.
+	 */
+	private static int realmIncubators(CommandContext<ServerCommandSource> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerCommandSource src = c.getSource();
+		var player = src.getPlayerOrThrow();
+		ServerWorld world = src.getWorld();
+		var facing = player.getHorizontalFacing();
+		var side = facing.rotateYClockwise();
+		BlockPos start = player.getBlockPos().offset(facing, 3);
+		Genome nether = Genetics.wild(realmType(NurseryRealm.NETHER), world.getRandom()), end = Genetics.wild(realmType(NurseryRealm.END), world.getRandom()),
+			overworld = Genetics.wild(realmType(NurseryRealm.OVERWORLD), world.getRandom());
+		Object[][] rows = {{true, nether}, {false, nether}, {true, end}, {true, overworld}};
+		for (int i = 0; i < rows.length; i++) {
+			BlockPos p = start.offset(side, i * 6);
+			clearBox(world, p, p.up());
+			world.setBlockState(p, ModBlocks.INCUBATOR.getDefaultState().with(org.devines.cheloniculture.climate.Climate.CLIMATE, (Boolean) rows[i][0]));
+			if (world.getBlockEntity(p) instanceof IncubatorBlockEntity inc) {
+				if ((Boolean) rows[i][0]) {
+					var sample = new net.minecraft.item.ItemStack(ModItems.BIOME_SAMPLE);
+					sample.set(ModComponents.BIOME, net.minecraft.util.Identifier.ofVanilla("nether_wastes"));
+					inc.setStack(IncubatorBlockEntity.SLOT_BIOME, sample);
+				}
+				inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 16));
+				Genome g = (Genome) rows[i][1];
+				IncubatorBlockEntity.tryAbsorb(world, p, g, g, 2);
+			}
+		}
+		src.sendFeedback(() -> Text.literal("Four incubators to your right, each with a clutch: Nether eggs + Nether sample (hatches), Nether eggs in a plain incubator (✕), "
+			+ "End eggs + Nether sample (✕), Overworld eggs + Nether sample (stunted)."), false);
 		return 1;
 	}
 

@@ -2,9 +2,13 @@
 
 Features that can't be built until the group weighs in. Reply with the answer codes, for example `1B, 2A, 3C`.
 
-"Today" means v0.5.0. Genes, egg laying, climate machines, the pack turtle and turtle fights are being built right now,
-so check those against what lands. In particular, the current eight traits are being replaced by the 18 genes from your
-notes, including a 5% chance per hatchling that one gene slot mutates. Nothing below reopens that.
+"Today" means v0.10.0: genes (with the 5% slot mutation), egg laying, climate machines, nests and ruins, fighters, mining
+and the dimension rule are all in. Nothing below reopens those.
+
+**Decided since the last round:** Nether and End rules (old #5) went with B and extended it: nurseries, tanks and
+incubators each recreate one dimension, and Nether and End turtles only grow, live and hatch in their own (see
+"Dimensions" in [../cheloniculture.md](../cheloniculture.md)). Neutral now fights back when hit and holds a grudge, like a
+wolf (old #6, first half).
 
 | # | Decision | Recommended |
 |---|---|---|
@@ -12,15 +16,15 @@ notes, including a 5% chance per hatchling that one gene slot mutates. Nothing b
 | 2 | Type mutations | B: a few, as shortcuts |
 | 3 | Machines and mutation speed | B: a separate mutation item |
 | 4 | Harmful turtle types | A: none |
-| 5 | Nether and End rules | B: hatching needs the matching climate |
-| 6 | Neutral and World behavior | B |
+| 5 | Storage turtle placement | (open, Noah's question) |
+| 6 | World behavior | B: rideable giant |
 | 7 | Size effects | B: bigger takes more tank room |
 | 8 | What Tide Pearls buy | B: upgrades and utility |
 
 ## 1. Other ways to get turtle types
 
-**Today:** breeding is the only survival route. Spawn eggs exist but have no recipe. The roadmap lists three ideas:
-feeding items, finding turtles in strange places, and editing genetics by hand.
+**Today:** breeding is the main route. Nests and ruins give **nest eggs** with two wild parents (Overworld types only,
+capped by generation), so finding is partly in. Spawn eggs have no recipe.
 
 - **A. Breeding only.** The tree stays the whole game. Nothing to build.
 - **B. Find them.** A few early or middle types appear in fitting places (a Sand turtle at a desert temple, a Nether type
@@ -82,43 +86,30 @@ players (Hostile, Monster, Creeper and so on), and your gene notes include bad g
 
 **Question:** A, B or C?
 
-## 5. Nether (N) and End (E) rules
+## 5. Storage turtle placement
 
-**Today:** N and E are shown in the recipe browser and do nothing. The climate upgrades now being built include biome
-samples but **no** hatch restriction.
+**Today:** the Storage turtle is a walking 54-slot chest (sneak + empty hand opens it). How it should be put down,
+picked up and carried around (with its items) is undecided.
 
-- **A. Label only.**
-- **B. Hatching needs the matching climate.** N eggs hatch only in a Climate Incubator holding a Nether sample, E only
-  with an End sample. Otherwise they pause, not die. Parents can breed anywhere.
-- **C. Bonus, not a rule.** They hatch anywhere, but faster or with better yield in the matching climate.
+**Question:** how should players place and move a Storage turtle?
 
-**Recommendation:** B, for hatching only. It gives the climate tier a purpose, and parents stay unrestricted.
+## 6. Behavior (B): World
 
-The catch: this gates earlier than the names suggest. **Fire** (Magic × Red) is N and so is **Lava**, both well before
-the Nether turtle, so B means a Nether trip before your first Fire turtle. Ender and Ancient are E, so they need an End
-trip. If that's too early, apply the rule only from the Nether turtle onward.
+**Today:** every other B type has a built behavior, Neutral included (it fights back when hit). The World turtle is 30
+times a turtle and otherwise ordinary.
 
-**Question:** A, B or C? If B, should growing up in the nursery need the matching climate too?
-
-## 6. Behavior (B): Neutral and World
-
-**Today:** every other B type has a built behavior. Neutral and World act like ordinary turtles. (Ender is built:
-harmless until hit, then fights and teleports.) Neutral is also becoming a **gene**: attacks like a neutral mob for
-1 heart.
-
-- **A. Leave both passive.** They are stepping stones and a trophy.
-- **B. Neutral fights back when hit; World is a rideable giant.** Neutral matches its name and the gene; World gets a
-  payoff for finishing the tree.
-- **C. World is a passive aura or producer** (nearby crops or turtles grow faster, or it slowly drops random resources).
+- **A. Leave it passive.** A trophy.
+- **B. A rideable giant.** A payoff for finishing the tree.
+- **C. A passive aura or producer** (nearby crops or turtles grow faster, or it slowly drops random resources).
 
 **Recommendation:** B.
 
-**Question:** What should Neutral and World do?
+**Question:** What should World do?
 
 ## 7. Size (S) effects
 
 **Today:** size changes the body and hitbox only, not health, speed, damage or drops. Values were picked for you: Small
-×0.5, Employed ×1.35, Ancient ×1.8, Large ×2.0, Chaos and Order ×1.6, World ×5.0 (about 6 blocks wide). Tanks count
+×0.5, Employed ×1.35, Ancient ×1.8, Large ×2.0, Chaos and Order ×1.6, World ×30. Tanks count
 every adult the same, and machines draw big turtles at most ×1.5.
 
 - **A. Cosmetic only.** Keep as is.

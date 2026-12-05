@@ -1,0 +1,46 @@
+{
+ "title": "Dimensions: incubators and tanks",
+ "items": [
+  {
+   "id": "incubator_realms",
+   "text": "Incubators follow the dimension rule. Open each, left to right: Nether eggs + Nether sample count down normally; Nether eggs in the plain incubator and End eggs + Nether sample show a light blue ✕ instead of a time; Overworld eggs + Nether sample show a red (slow) time. Hovering the ✕ or red time explains why",
+   "setup": "Builds four fueled incubators to your right, six blocks apart, each holding a clutch",
+   "run": ["cheloniculture realmincubators"]
+  },
+  {
+   "id": "incubator_realm_hatch",
+   "text": "After the skip, only the Nether-sample incubator with Nether eggs has hatched; the two ✕ clutches have not moved",
+   "setup": "Skips 2 minutes on every incubator within 32 blocks",
+   "run": ["cheloniculture incubate 2400 all"]
+  },
+  {
+   "id": "tank_nether",
+   "text": "A Nether tank: soul sand + lava bed forms, the screen shows a soul sand icon and 'Nether' next to the title on a dark red background. The Lava turtle and the Soft turtle go in from their carriers; the Chorus (End) turtle is refused with a message naming end stone",
+   "setup": "Builds a 4x4 Nether tank to your east and gives you a Lava, a Chorus and a Soft turtle in carriers",
+   "run": ["cheloniculture tank 4 4 nether", "cheloniculture carrier lava", "cheloniculture carrier chorus", "cheloniculture carrier soft"]
+  },
+  {
+   "id": "tank_end",
+   "text": "An End tank: all end stone bed forms, the screen says 'End'. The Chorus turtle goes in and is drawn standing on the end stone; the Lava turtle is refused",
+   "setup": "Builds a 4x4 End tank to your east and gives you a Chorus and a Lava turtle in carriers",
+   "run": ["cheloniculture tank 4 4 end", "cheloniculture carrier chorus", "cheloniculture carrier lava"]
+  },
+  {
+   "id": "tank_mixed_bed",
+   "text": "Breaking one sand block of an Overworld tank's bed and putting soul sand there: right-clicking the controller says the bed must be one dimension's",
+   "setup": "Builds a 4x4 Overworld tank to your east and gives you soul sand",
+   "run": ["cheloniculture tank 4 4", "give @s minecraft:soul_sand 4"]
+  },
+  {
+   "id": "tutorial_dimensions",
+   "text": "Try It Out (H) > 'Nether and End turtles': both scenes build, Fast-forward shows each nursery growing only its own dimension's baby (Overworld ones slowly elsewhere), Hatch them hatches only the Nether-sample incubator",
+   "setup": "Nothing: press H"
+  },
+  {
+   "id": "tutorial_hostiles",
+   "text": "Try It Out (H) > 'Hostile turtles': the Undead turtle stays shaded under the roof, chases the villagers, and (on Normal or Hard) a villager it kills can rise as a zombie villager",
+   "setup": "Sets difficulty to Hard so every kill converts",
+   "run": ["difficulty hard"]
+  }
+ ]
+}

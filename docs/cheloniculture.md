@@ -99,7 +99,7 @@ old Sluggish (a speed penalty) → Slow, Frail → Sickly. Barren does **not** b
 blends and the soft / brittle / hard families → block, ore, Nether, End, fighter and mob lines → World Turtle.
 
 Each type carries the diagram's **markers** (`Marker`): **P** drops a resource on grow-up, **S** has its own body size (the
-`scale` attribute, so hitbox included). **B** (behavior), **N** (Nether) and **E** (End) are recorded and shown in REI but do nothing yet. There are no single-parent mutations. Types removed in earlier trees load as vanilla.
+`scale` attribute, so hitbox included). **B** marks a type with its own behavior (below). **N** (Nether) and **E** (End) set the type's home dimension (see Dimensions). There are no single-parent mutations. Types removed in earlier trees load as vanilla.
 
 ## Type behaviors ✅
 Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the damage value and slot genes (which can also override temper).
@@ -200,7 +200,7 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
 - **Leads** – every turtle takes a lead, all types (vanilla turtles don't). A switched-on miner refuses a lead; switch it off to lead it somewhere.
 - **Names** – an unnamed turtle is called by its type ("Creeper Turtle"), so death messages say which turtle it was. The baseline type (id `green`) is plain "Turtle", spawned by the vanilla Turtle Spawn Egg.
 - **Raw Ruby / Ruby / Raw Obsidian** – raw drops (textures recolored from the vanilla raw-ore lumps by `tools/gen_item_textures.py`); smelting or blasting turns them into the real thing. No turtle in the current tree produces the raw gems yet. Ruby is the pack name's namesake.
-- **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 at average growth (the parents' growth genes change it; half that while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tag** (every hatchling gets auto-tagged, and named if the tag was renamed; the tag is never used up), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Hoppers, like a furnace: name tags and modifiers (and a climate incubator's sample and dye, one each) in from the top, fuel from the sides; nothing is ever pulled out. Breaking it returns plain turtle eggs. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
+- **Incubator** – a machine with its own GUI. Turtles that lay within 4 blocks of it have the whole clutch absorbed (genetics kept) instead of leaving an egg block; it holds up to 3 clutches (you can see 0-3 egg clusters inside the glass dome) and hatches each after 2:00 at average growth (the parents' growth genes change it; half that while fuel burns). The GUI shows every clutch (egg count, parent types, progress bar, time left), three slots with ghost icons and hover explanations, a fuel gauge, and plain-language status lines. Slots: **name tag** (every hatchling gets auto-tagged, and named if the tag was renamed; the tag is never used up), **modifier** (a catalyst or stabilizer potion; one used per hatching clutch), **fuel** (coal / charcoal / blaze rod). Hoppers, like a furnace: name tags and modifiers (and a climate incubator's sample and dye, one each) in from the top, fuel from the sides; nothing is ever pulled out. Breaking it returns plain turtle eggs. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles. Nether and End clutches follow the dimension rule (see Dimensions).
 - **Gene Catalyst** (gene values scatter 2.5x further from the parents) and **Genetic Stabilizer** (values stay close to the parents' mean, and a parent's filled gene slot is drawn 4x as readily as an empty one) – they act on **gene inheritance only, never on mutation odds** (new types, slot mutations and big value jumps are unaffected). Potions brewed in a brewing stand: Awkward Potion + Fermented Spider Eye, and Awkward Potion + Amethyst Shard.
 - **Recipes** – tagging pliers (iron, copper, red dye), genome scanner (iron, glass pane, copper, redstone), incubator (glass, scutes, hay bale, iron, furnace), plus smelting/blasting for raw ruby and raw obsidian. All unlock on first join.
 - **Creative tab** – everything above lives in its own *Cheloniculture* tab.
@@ -213,9 +213,9 @@ Chain: **tank → incubator → nursery → tank, else tide gate**.
 
 - **Turtle Carrier** – holds one turtle, unstackable, stats in the tooltip. Use on a turtle / block / machine.
 - **Tubes** – small ones carry eggs and babies, large ones adults, one block per 20 ticks. They connect to machines and to any block of a tank. Cargo always takes the **shortest** way to a machine that will take it; for turtles an **open tube end** also counts, and the turtle comes out of it (eggs never do). At equal distance: machine over open end, tank over gate. A broken tube lets its turtle out. A turtle with nowhere to go yet waits only in a line that reaches a machine meant for it, so a hatchling never backs into the egg line.
-- **Turtle Tank** – 4 tall multiblock: **Tank Frames** on all twelve edges, **Tank Glass** for floor, walls and roof, a half sand / half water layer, a layer of air. Inside 2–16 blocks wide and deep, rectangles allowed. Holds one adult per whole 2×2 square (3×3 holds 1; 16×16 holds 64). A **Tank Controller** (a pane of tank glass with an access panel in it) replaces one wall pane; tubes connect to any part of the finished tank. Once complete, the blocks switch to a connected look and using any of them opens the tank GUI. Pairs are matched by hand in the GUI (click two turtles); only matched pairs breed, each on its own timer (5 min at average fertility; Infertile pairs never), eating 2 seagrass.
-- **Incubator** – also takes clutches from small tubes; with a small tube attached, hatchlings leave as data. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles.
-- **Nursery** – a 2×2×2 multiblock: 2 **Dry Floors** and 2 **Wet Floors** below, 3 **Nursery Frames** and a **Nursery Controller** (a frame with an access panel) on top. Its floors set its **realm** (`automation/NurseryRealm`), never the ground: Dry + Wet (sand, water) is an Overworld nursery, **Soul Sand Floors** + **Lava Floors** a Nether one (lava pool, glows), four **End Stone Floors** an End one (no pool); floors from two realms don't form. The screen shows the realm right of the title. Turtles from that dimension grow normally; Overworld turtles elsewhere grow at a quarter speed, and Nether and End turtles don't grow at all outside their own (and get no seagrass). Floor recipes: 3 sand / kelp / soul sand / magma blocks / end stone over copper-hay-copper, 2 each. Raises 8 babies at 2× vanilla speed; while stocked, one seagrass every 5 s goes to the youngest and adds a tenth of its growth. Scutes and resources go into its inventory (hoppers through any of its blocks: seagrass in from the top and sides, a climate nursery's sample and dye from the top, the drops out of the bottom); grown turtles leave at once: into a large tube if one is attached, otherwise out on top as live turtles. Breaking any block empties it. In a Nether biome (or as a climate nursery with a Nether sample) the wet floors hold **lava** instead of water (`NurseryBlock.LAVA`, set from `NurseryBlockEntity.fluid()`): it glows and pops.
+- **Turtle Tank** – 4 tall multiblock: **Tank Frames** on all twelve edges, **Tank Glass** for floor, walls and roof, a **bed** layer, a layer of air. The bed sets the tank's dimension: half sand / half water (Overworld), half soul sand / half lava (Nether) or all end stone (End); fluids must be source blocks and two dimensions' blocks don't form. Nether and End turtles only go into a tank of their own dimension (tubes skip it, a carrier is refused with a message); Overworld turtles go into any. The GUI shows the dimension right of the title. Inside 2–16 blocks wide and deep, rectangles allowed. Holds one adult per whole 2×2 square (3×3 holds 1; 16×16 holds 64). A **Tank Controller** (a pane of tank glass with an access panel in it) replaces one wall pane; tubes connect to any part of the finished tank. Once complete, the blocks switch to a connected look and using any of them opens the tank GUI. Pairs are matched by hand in the GUI (click two turtles); only matched pairs breed, each on its own timer (5 min at average fertility; Infertile pairs never), eating 2 seagrass.
+- **Incubator** – also takes clutches from small tubes; with a small tube attached, hatchlings leave as data. Turtle egg items can be put in by hand (up to 4 per clutch); they hatch as plain wild green turtles. Nether and End clutches follow the dimension rule (see Dimensions).
+- **Nursery** – a 2×2×2 multiblock: 2 **Dry Floors** and 2 **Wet Floors** below, 3 **Nursery Frames** and a **Nursery Controller** (a frame with an access panel) on top. Its floors set its **realm** (`automation/NurseryRealm`), never the ground: Dry + Wet (sand, water) is an Overworld nursery, **Soul Sand Floors** + **Lava Floors** a Nether one (lava pool, glows), four **End Stone Floors** an End one (no pool); floors from two realms don't form. The screen shows the realm right of the title. Turtles from that dimension grow normally; Overworld turtles elsewhere grow at a quarter speed, and Nether and End turtles don't grow at all outside their own (and get no seagrass). Floor recipes: 3 sand / kelp / soul sand / magma blocks / end stone over copper-hay-copper, 2 each. Raises 8 babies at 2× vanilla speed; while stocked, one seagrass every 5 s goes to the youngest and adds a tenth of its growth. Scutes and resources go into its inventory (hoppers through any of its blocks: seagrass in from the top and sides, a climate nursery's sample and dye from the top, the drops out of the bottom); grown turtles leave at once: into a large tube if one is attached, otherwise out on top as live turtles. Breaking any block empties it.
 - **Tubes** can be waterlogged (water around them, as any waterloggable block) and, separately, **water-filled** (a water bucket
   fills the inside, an empty bucket drains it; sneak to waterlog instead). Turtles cross filled tubes twice as fast.
   `/cheloniculture tuberace` shows it. Ruins under the sea have both. Nursery parts are waterloggable too.
@@ -247,7 +247,7 @@ A second tier of the incubator and the nursery where you pick the **biome** insi
 - **Lamp**: any dye in the lamp slot colors the lamp, glass and drifting motes; empty is warm white. Not used up. It also picks the color multicolor turtles drop. The machine also gives off light (level 10), which vanilla cannot color.
 - Right-clicking a climate machine with a recorded sample or a dye swaps it in and hands the old one back. Both slots are in the GUI too. Hoppers do not take them out.
 - The sample changes only the machine: substrate (incubator floor, nursery dry floor), nursery water color and ambient particles. **The world's real biome is never changed.** Biomes are grouped into looks by `climate/ClimateFamily`.
-- **Climates** (`climate/Habitat`, `Conditions`, `Production`): each type has an ideal and a disliked `ClimateFamily`. Ideal: hatching (an average of both parents), growth and grow-up drops x1.5; disliked x0.5 (fractions are rolled). Wild turtles use the real biome; a climate incubator or nursery uses its sample, a basic one (or no sample) the biome it stands in. The genome scanner shows it. No fluid needs: that was tried and dropped as too complicated for now. `Climate.allows(genome, biome)` stays the hook for hard rules (none decided).
+- **Climates** (`climate/Habitat`, `Conditions`, `Production`): each type has an ideal and a disliked `ClimateFamily`. Ideal: hatching (an average of both parents), growth and grow-up drops x1.5; disliked x0.5 (fractions are rolled). Wild turtles use the real biome; a climate incubator or nursery uses its sample, a basic one (or no sample) the biome it stands in. The genome scanner shows it. No fluid needs: that was tried and dropped as too complicated for now. `Climate.allows(genome, biome)` stays a hook for other hard rules; the dimension rule lives in `NurseryRealm`.
 - **Biome and light pick the drop**: the wooden turtle's log follows the biome (birch forest birch, jungle jungle, taiga spruce, Nether forests stems...). Colored light (the first block overhead being stained glass, or a climate machine's lamp dye) picks a multicolor type's color: any drop named `<color>_...` is matched, so wool and terracotta types work without a table.
 
 ### Choices made on the open questions (change if the group disagrees)
@@ -259,31 +259,43 @@ A second tier of the incubator and the nursery where you pick the **biome** insi
 | Fuel or Pearl upkeep? | None: Pearls are paid once, in the kit. Incubator fuel works as before |
 | Sample reusable or consumed? | Reusable, and can be wiped and recorded again |
 
-### Not decided: how N and E turtles could use this
+## Dimensions ✅
 
-Not in the diagram; to be decided by the group.
+Every Nether (**N**) and End (**E**) type has a home dimension; the rest are Overworld turtles (`NurseryRealm.home`).
+A machine recreates one dimension, from what it is built from or given, never from where it stands:
 
-- N clutches only hatch in a Climate Incubator holding a Nether sample; E clutches only with an End sample. Outside, they pause rather than die.
-- N / E babies only grow in a Climate Nursery with the matching sample.
-- This gives the climate tier a purpose and leaves the *parents* breeding anywhere, so the tree stays reachable. Nether Turtle itself
-  (obsidian × magic) is the first N type, so the player needs a Nether sample by then, which they can get on the trip for netherrack.
-- Softer variant: any machine works, but a matching biome gives a speed or yield bonus.
-- Light color stays cosmetic. Tying it to genetics (for example color turtles) would be a separate decision.
+| Machine | Overworld | Nether | End |
+|---|---|---|---|
+| Nursery floors | Dry + Wet (sand, water) | Soul Sand + Lava Floors | four End Stone Floors |
+| Tank bed | half sand, half water | half soul sand, half lava | all end stone |
+| Incubator climate | any other sample (or biome) | a Nether sample (or standing in a Nether biome) | an End sample (or biome) |
+
+- At home a turtle grows (and its clutch hatches) at full speed; Overworld turtles away from home at a quarter speed
+  (`NurseryRealm.STUNTED`); Nether and End turtles not at all, and they get no seagrass. Nothing dies: it waits.
+- A clutch belongs to the stranger of its parents' homes (End over Nether over Overworld), so a Fire × Red clutch needs a
+  Nether incubator. Parents breed anywhere, so the tree stays reachable: the first Nether types need a Nether sample, which the
+  netherrack trip provides.
+- Nether and End turtles only live in a tank of their own dimension (Overworld turtles live in any).
+- Screens: the nursery and tank show the dimension next to the title; a baby or clutch away from home shows ▼ (stunted) or a
+  light blue ✕ ("Not growing"), with a tooltip. Wild and nest eggs never hatch Nether or End types.
+- Test: `/cheloniculture nursery [nether|end]`, `/cheloniculture tank <w> <d> [nether|end]`; the Try It Out tutorial
+  "Nether and End turtles" builds all three nurseries, a Nether tank and two incubators.
 
 ## Roadmap
 
-- 🔜 More recipe/progression hooks: ruby uses, trading.
-- 🔜 Incubator v2: insert turtles/eggs by hand, more modifier types (fertility, growth), redstone output, bigger multiblock.
-- 🔜 Things to spend pearls on.
+Open questions for the group are in [cheloniculture/open-decisions.md](cheloniculture/open-decisions.md).
+
+- 🔜 Things to spend pearls on (and what the machine Tide Gate becomes next to the player-built portal).
+- 🔜 Ruby uses, trading.
+- 🔜 Storage turtle placement (how it is put down and carried).
+- 🔜 Incubator: more modifier types (fertility, growth), redstone output.
 - 🔜 Tag visuals (collar/particle).
-- 🔜 More types: rideable, giant, fighter (needs `strength` gene use + attack goals), farming/productive types for other resources.
-- 💭 Non-breeding acquisition: feed items to mutate, find strange turtles in structures, manual genome editing at a "gene splicer".
-- 💭 Better scanner UI (model preview, gene history, tooltips) and a pack-wide synergy API through `packcore`.
+- 💭 Making types directly: feed items to mutate, a "gene splicer".
 - 💭 Datapack-driven types (move `TurtleTypes` to JSON) once the shape settles.
 
 ## Tutorials ✅
 
-Eight Try It Out tutorials (genetics, breeding, incubator, tank, automated farm, fighters, mining (quarry, tunnel, breaker), climate) live in
+Fourteen Try It Out tutorials (genetics, breeding, incubator, nests, tank, automated farm, tide gate, fighters, hostile turtles, specialty turtles, mining (quarry, tunnel, breaker), climate, habitats, Nether and End turtles) live in
 `synergies/syn_cheloniculture_tryitout`; see [tryitout.md](tryitout.md).
 
 ## Testing
