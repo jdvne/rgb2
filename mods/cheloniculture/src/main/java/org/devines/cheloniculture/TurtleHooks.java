@@ -186,6 +186,7 @@ public final class TurtleHooks {
 	public static void onEggPlaced(ServerWorld world, BlockPos pos, ItemStack stack) {
 		Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
 		if (p != null) recordClutch(world, pos, p.mother(), p.father(), org.devines.cheloniculture.world.NestEggs.isWild(stack));
+		else forgetClutch(world, pos); // plain eggs: whatever was laid here before is gone
 	}
 
 	public static int clutchSize(float fertility, net.minecraft.util.math.random.Random random) {
@@ -209,6 +210,11 @@ public final class TurtleHooks {
 		for (Clutch c : clutches(world)) if (now - c.time() < CLUTCH_LIFETIME_TICKS && c.pos() != pos.asLong()) list.add(c);
 		list.add(new Clutch(pos.asLong(), mother, father, now, mystery));
 		world.setAttached(ModAttachments.CLUTCHES, list);
+	}
+
+	public static void forgetClutch(ServerWorld world, BlockPos pos) {
+		List<Clutch> list = clutches(world);
+		if (list.stream().anyMatch(c -> c.pos() == pos.asLong())) world.setAttached(ModAttachments.CLUTCHES, list.stream().filter(c -> c.pos() != pos.asLong()).toList());
 	}
 
 	/** Hatch time multiplier of the egg block at {@code pos}; 1 for eggs nobody here laid. */

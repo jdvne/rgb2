@@ -27,8 +27,13 @@ public class RuinStructure extends Structure {
 		public final int width, depth;
 		/** Sits on the sea floor (else on a beach, above sea level). */
 		public final boolean underwater;
+		/** A small mound that needs level, dry ground under all of it. */
+		public final boolean nest;
 
-		Kind(int width, int depth, boolean underwater) { this.width = width; this.depth = depth; this.underwater = underwater; }
+		Kind(int width, int depth, boolean underwater) {
+			this.width = width; this.depth = depth; this.underwater = underwater;
+			this.nest = width == 5 && depth == 5 && !underwater;
+		}
 
 		@Override public String asString() { return name().toLowerCase(java.util.Locale.ROOT); }
 	}
@@ -76,6 +81,8 @@ public class RuinStructure extends Structure {
 				int top = gen.getHeightInGround(cx, cz, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
 				if (top < sea || top > sea + 6) continue; // not a cliff top, not under water
 				if (gen.getHeightInGround(cx, cz, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig()) != top) continue;
+				// nests need level ground under the whole mound (no cliff edges, no hanging over water)
+				if (kind.nest && !flat(context, chunk.getStartX() + ox, chunk.getStartZ() + oz, sx, sz, top)) continue;
 				x = chunk.getStartX() + ox;
 				z = chunk.getStartZ() + oz;
 				y = top;
@@ -85,6 +92,17 @@ public class RuinStructure extends Structure {
 		}
 		BlockPos origin = new BlockPos(x, y, z);
 		return Optional.of(new StructurePosition(origin, collector -> collector.addPiece(new RuinPiece(kind, origin, rotation, seed))));
+	}
+
+	/** Every column of the footprint is dry land within one block of {@code y}. */
+	static boolean flat(Context context, int x0, int z0, int sx, int sz, int y) {
+		ChunkGenerator gen = context.chunkGenerator();
+		for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) {
+			int top = gen.getHeightInGround(x0 + x, z0 + z, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
+			if (Math.abs(top - y) > 1) return false;
+			if (gen.getHeightInGround(x0 + x, z0 + z, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig()) != top) return false;
+		}
+		return true;
 	}
 
 	@Override

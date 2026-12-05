@@ -770,6 +770,14 @@ public final class ChelonicultureCommand {
 		boolean anySus = false;
 		for (BlockPos p : BlockPos.iterate(gb.getMinX(), gb.getMinY(), gb.getMinZ(), gb.getMaxX(), gb.getMaxY(), gb.getMaxZ())) anySus |= world.getBlockState(p).isOf(Blocks.SUSPICIOUS_SAND);
 		check.accept(!anySus, "no nest off the sand");
+		// a gravel nest at a cliff edge (part of its footprint over air) is skipped too
+		for (BlockPos p : BlockPos.iterate(gb.getMinX(), base.getY() - 1, gb.getMinZ(), gb.getMaxX(), base.getY(), gb.getMaxZ())) world.setBlockState(p, Blocks.STONE.getDefaultState());
+		for (BlockPos p : BlockPos.iterate(gb.getMinX(), base.getY() - 1, gb.getMinZ(), gb.getMinX(), base.getY(), gb.getMaxZ())) world.setBlockState(p, Blocks.AIR.getDefaultState());
+		var edgeNest = new org.devines.cheloniculture.world.RuinPiece(org.devines.cheloniculture.world.RuinStructure.Kind.GRAVEL_NEST, base, net.minecraft.util.BlockRotation.NONE, 1);
+		edgeNest.generate(world, world.getStructureAccessor(), gen, r, new net.minecraft.util.math.BlockBox(gb.getMinX(), world.getBottomY(), gb.getMinZ(), gb.getMaxX(), world.getTopYInclusive(), gb.getMaxZ()), new net.minecraft.util.math.ChunkPos(base), base);
+		boolean anyGravel = false;
+		for (BlockPos p : BlockPos.iterate(gb.getMinX(), gb.getMinY(), gb.getMinZ(), gb.getMaxX(), gb.getMaxY(), gb.getMaxZ())) anyGravel |= world.getBlockState(p).isOf(Blocks.SUSPICIOUS_GRAVEL) || world.getBlockState(p).isOf(ModBlocks.GRAVEL_LAYER);
+		check.accept(!anyGravel, "no gravel nest hanging off a cliff edge");
 		clearBox(world, new BlockPos(gb.getMinX(), gb.getMinY(), gb.getMinZ()), new BlockPos(gb.getMaxX(), gb.getMaxY(), gb.getMaxZ()));
 
 		// loot: the nest's suspicious sand gives 1-2 eggs with parents from the nest pool; lab finds and chests roll
@@ -845,6 +853,7 @@ public final class ChelonicultureCommand {
 			BlockPos plainPos = eggPos.east(2);
 			world.setBlockState(plainPos.down(), Blocks.SAND.getDefaultState());
 			world.setBlockState(plainPos, Blocks.TURTLE_EGG.getDefaultState());
+			TurtleHooks.onEggPlaced(world, plainPos, new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_EGG)); // placed plain: no clutch, even if one was recorded here before
 			var plainDrop = net.minecraft.block.Block.getDroppedStacks(world.getBlockState(plainPos), world, plainPos, null, null, silk);
 			check.accept(plainDrop.size() == 1 && org.devines.cheloniculture.world.NestEggs.parentsOf(plainDrop.getFirst()) == null, "silk-touched plain egg block drops a plain egg");
 			TurtleHooks.onEggPlaced(world, plainPos, bredDrop.getFirst());

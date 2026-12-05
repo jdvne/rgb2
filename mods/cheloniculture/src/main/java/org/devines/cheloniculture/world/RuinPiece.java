@@ -151,6 +151,11 @@ public class RuinPiece extends StructurePiece {
 		BlockState ground = c.get(2, 0, 2), above = c.get(2, 1, 2);
 		boolean stony = ground.isIn(BlockTags.BASE_STONE_OVERWORLD) || ground.isOf(Blocks.GRAVEL) || ground.isOf(Blocks.SUSPICIOUS_GRAVEL);
 		if (!stony || !(above.isAir() || above.isOf(Blocks.GRAVEL))) return;
+		// and solid ground under the whole heap: never at a cliff edge, where the gravel would hang in the air
+		for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) {
+			BlockState g = c.get(x, 0, z), under = c.get(x, -1, z);
+			if (g.isAir() || g.isLiquid() || under.isAir() || under.isLiquid()) return;
+		}
 		Random r = Random.create(seed);
 		boolean second = r.nextBoolean();
 		int sx = r.nextBoolean() ? 1 : 3;
