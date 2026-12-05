@@ -19,8 +19,13 @@ final class TurtleDummies {
 	private static final Map<StoredTurtle, TurtleEntity> CACHE = new WeakHashMap<>();
 
 	private static final float MAX_SIZE = 1.5f;
-	/** Tubes are tighter than machines: giants (large, ancient, world) shrink to just above a normal turtle there. */
+	/** Tubes are tighter than machines: giants (large, ancient) shrink to just above a normal turtle there. */
 	static final float TUBE_MAX_SIZE = 1.1f;
+
+	/** How big a type is drawn in a tube. The World turtle carries elephants and a disc, so it goes in at half a turtle. */
+	static float tubeSize(StoredTurtle data) {
+		return data.genome().turtleType() == org.devines.cheloniculture.genetics.TurtleTypes.WORLD ? 0.5f : TUBE_MAX_SIZE;
+	}
 
 	/** A cached stand-in entity showing this turtle, or null. */
 	static TurtleEntity get(StoredTurtle data, World world) {

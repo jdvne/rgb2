@@ -1,9 +1,9 @@
 {
- "title": "Turtle types round 2: storage chest, one wool / terracotta, giant world turtle",
+ "title": "Turtle types round 3: storage turtle is a chest, world turtle in tubes, all wool colors",
  "items": [
   {
-   "id": "storage_chest_r2",
-   "text": "The Storage turtle wears a vanilla chest. Sneak + right-click it with an empty hand: a 54-slot screen opens and the chest lid swings open (chest sounds), then shuts when you close it. A plain right-click does not open it",
+   "id": "storage_chest_r3",
+   "text": "The Storage turtle IS a chest: no shell, a turtle-sized vanilla chest with its head and flippers sticking out. Sneak + right-click with an empty hand: 54 slots open, the lid swings up (chest sounds) and shuts when you close it",
    "setup": "Spawns an adult and a baby Storage turtle in front of you",
    "auto": {
     "signal": "cheloniculture:storage_turtle_opened"
@@ -13,50 +13,24 @@
    ]
   },
   {
-   "id": "wool_colors_r2",
-   "text": "One Wool turtle (patchwork shell). Each grows up dropping wool in a random color; across several turtles you get different colors. The scanner's Produces row says random color",
-   "setup": "Spawns four baby Wool turtles that grow up in about 5 seconds, and gives you a scanner",
+   "id": "wool_colors_r3",
+   "text": "The Wool turtle's patchwork shell shows all 16 wool colors (red included), and the Terracotta turtle's all 16 terracotta colors. Grown-up drops are a random color each time",
+   "setup": "Spawns a Wool turtle (adult + baby), a Terracotta turtle, and four Wool babies that grow up in about 5 seconds",
    "run": [
+    "cheloniculture showcase wool",
+    "cheloniculture spawn terracotta",
     "cheloniculture spawn wool baby",
     "cheloniculture spawn wool baby",
     "cheloniculture spawn wool baby",
-    "cheloniculture spawn wool baby",
-    "give @s cheloniculture:genome_scanner"
+    "cheloniculture spawn wool baby"
    ]
   },
   {
-   "id": "terracotta_colors_r2",
-   "text": "One Terracotta turtle (patchwork shell), likewise: a random terracotta color per grow-up",
-   "setup": "Spawns four baby Terracotta turtles that grow up in about 5 seconds",
-   "run": [
-    "cheloniculture spawn terracotta baby",
-    "cheloniculture spawn terracotta baby",
-    "cheloniculture spawn terracotta baby",
-    "cheloniculture spawn terracotta baby"
-   ]
-  },
-  {
-   "id": "world_giant_r2",
-   "text": "The World turtle is 5 times bigger than last time (30 times a turtle, about 36 blocks long), and its hitbox (F3+B) matches its body. It spawns 30 blocks ahead: look around",
-   "setup": "Spawns a World turtle (adult + baby) about 30 blocks in front of you",
-   "run": [
-    "cheloniculture showcase world"
-   ]
-  },
-  {
-   "id": "world_tube_r2",
-   "text": "Inside a large tube the World turtle is drawn only a bit bigger than a normal turtle and stays inside the glass",
+   "id": "world_tube_r3",
+   "text": "Inside a large tube the World turtle is drawn at half a normal turtle, elephants and disc included, and stays inside the glass",
    "setup": "Builds a 14-block large tube to your south with a World turtle crawling through it",
    "run": [
     "cheloniculture tubeturtle world"
-   ]
-  },
-  {
-   "id": "tutorial_r2",
-   "text": "Try It Out (H): 'Storage, wool and terracotta turtles' shows one of each, and its second step adds babies that drop random colors",
-   "setup": "Opens the Try It Out menu",
-   "run": [
-    "tryitout"
    ]
   }
  ]

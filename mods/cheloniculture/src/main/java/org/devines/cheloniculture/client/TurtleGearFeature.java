@@ -352,16 +352,15 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 	private static final ChestBlockModel CHEST = new ChestBlockModel(ChestBlockModel.getSingleTexturedModelData().createModel());
 
 	/**
-	 * The storage turtle's built-in chest: a real vanilla chest (model and texture) standing on the shell, latch toward the
-	 * head, the lid hinged at the tail end and swinging up while someone has it open.
+	 * The storage turtle's body: a vanilla chest (model and texture) the size of the shell it replaces (x -9.5..9.5, z -7..13,
+	 * bottom at the shell's underside, y 21), latch toward the head, lid hinged at the tail and swinging up while it is open.
 	 */
 	private static void storageChest(MatrixStack matrices, VertexConsumerProvider vertices, int light, float lid) {
 		matrices.push();
-		matrices.translate(0, 16f / 16f, 3.5f / 16f); // sunk a texel into the middle of the shell top (y 15, z -7..13)
+		matrices.translate(0, 21f / 16f, 3f / 16f);
 		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180)); // model space is upside down; chests are built y-up
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180)); // latch (+z on a chest) toward the head (-z)
-		float s = 1.2f;
-		matrices.scale(s, s, s);
+		matrices.scale(19f / 14f, 0.9f, 20f / 14f); // the chest's 14 x 14 footprint stretched over the shell
 		matrices.translate(-0.5f, 0, -0.5f);
 		CHEST.setLockAndLidPitch(lid);
 		CHEST.render(matrices, TexturedRenderLayers.NORMAL.getVertexConsumer(vertices, RenderLayer::getEntityCutout), light, OverlayTexture.DEFAULT_UV);

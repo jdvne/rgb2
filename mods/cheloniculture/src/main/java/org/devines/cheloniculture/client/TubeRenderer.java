@@ -44,7 +44,7 @@ public class TubeRenderer implements BlockEntityRenderer<TubeBlockEntity> {
 			matrices.multiply(orientation(be.heading(), facing).slerp(orientation(next, facing), blend));
 			matrices.translate(0, cargo.small() ? -0.06 : -0.1, 0);
 			TurtleDummies.crawl(cargo.turtle().get(), be.getWorld());
-			TurtleDummies.draw(cargo.turtle().get(), be.getWorld(), 0, scale, TurtleDummies.TUBE_MAX_SIZE, matrices, consumers, light);
+			TurtleDummies.draw(cargo.turtle().get(), be.getWorld(), 0, scale, TurtleDummies.tubeSize(cargo.turtle().get()), matrices, consumers, light);
 		} else {
 			matrices.scale(0.5f, 0.5f, 0.5f);
 			MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(Items.TURTLE_EGG), ModelTransformationMode.FIXED,

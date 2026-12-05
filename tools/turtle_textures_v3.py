@@ -284,7 +284,9 @@ def build(g, palettes, details):
         def f(out, cls, p):
             for x, y, i in shell(cls):
                 tx, ty = top_texel(x, y) or (x, y)  # walls continue the patch above them
-                k = int(h01(seed, (tx + (ty // cell) * 2) // cell, ty // cell) * len(texes))
+                cx, cy = (tx - TOP[0]) // cell, (ty - TOP[1]) // cell
+                # every one of the 16 colors shows on the shell top, and no two neighbors match
+                k = (5 * cx + 3 * cy) % 16 if cell == 4 else (4 * cy + (cx + cy) % 4) % 16
                 put(out, x, y, shade(texes[k][y % 16][x % 16][:3], 1.08 - 0.04 * i))
         return f
     define("wool", (220, 200, 180), patchwork("wool", "woolp", 4))
