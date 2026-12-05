@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-05T21:16:43.834072Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "devinemod:2026-12-05_generator-screen-2": {
+      "title": "Generator screen",
+      "items": {
+        "generator_screen": {
+          "text": "The generator screen reads fuel slot, then the three flames with an arrow under them, then the battery slot; the flames burn down with the fuel; the arrow fills toward the next SPU and resets each time one is made (every 10 seconds of burning)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T21:16:38.282314Z"
+        }
+      }
+    }
+  }
+}

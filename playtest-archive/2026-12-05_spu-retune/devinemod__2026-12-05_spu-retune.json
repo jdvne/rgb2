@@ -1,0 +1,60 @@
+{
+ "title": "SPU retune and ore doubling",
+ "items": [
+  {
+   "id": "economy",
+   "text": "Power feels plentiful: one coal makes 80 SPU (the generator's arrow fills once a second, one SPU each time), the wire carries 2 SPU a second to each machine, and one generator keeps a burr mill grinding without stalling",
+   "setup": "Builds the power rig (generator with coal, a mill with iron, a table on the wire); watch it run in real time",
+   "auto": {
+    "signal": "devinemod:screen:simple_generator"
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power"
+   ]
+  },
+  {
+   "id": "pause_full",
+   "text": "A full generator stops using fuel: the flames freeze where they are and the coal isn't wasted; once a machine draws power, the flames carry on burning down",
+   "setup": "Builds the power rig, runs it briefly, then fills every machine to 100 SPU so the generator is full",
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "devinemod ff 3",
+    "devinemod energy 100"
+   ]
+  },
+  {
+   "id": "batteries",
+   "text": "A generator charges an empty battery 5 SPU a second (full in 10 seconds), and a buffer drains a full battery 5 SPU a second onto the wire",
+   "setup": "Builds a generator charging a battery and a buffer feeding a mill",
+   "auto": {
+    "block_near": "devinemod:battery_buffer",
+    "radius": 12
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig battery"
+   ]
+  },
+  {
+   "id": "ore_doubling",
+   "text": "The burr mill grinds raw iron, raw gold and raw copper into two dust each (ingots still give one), and iron, gold and copper dust smelt or blast back into ingots",
+   "setup": "Builds the power rig (it has a burr mill) and gives raw iron, gold and copper, coal, a furnace and a blast furnace",
+   "auto": {
+    "inventory_has": "devinemod:gold_dust",
+    "count": 2
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "give @s raw_iron 8",
+    "give @s raw_gold 8",
+    "give @s raw_copper 8",
+    "give @s coal 16",
+    "give @s furnace",
+    "give @s blast_furnace"
+   ]
+  }
+ ]
+}

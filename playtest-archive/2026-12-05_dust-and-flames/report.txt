@@ -1,0 +1,16 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T21:05:48.539291Z on Minecraft 1.21.4
+
+Dust and flames: 1 pass, 1 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 1 pass, 1 fail, 0 skip
+
+FAILED:
+  [Dust and flames] The generator's fuel indicator is three flames, a big one in the middle and a smaller one either side, burning down together as the fuel runs out and leaving gray outlines when it's out
+      note: looks better but what is the point of the arrow?
+
+NOTES:
+  [Dust and flames] (pass) Copper dust looks like loose copper dust again (scattered grains with glints, a bit denser than redstone), dull when unpowered and warming to hot orange near a source; powered wire still sparks and gives off a little light, and a spark pops over each machine that receives power
+      note: the dust going multiple directions is having a texture flashing issues
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

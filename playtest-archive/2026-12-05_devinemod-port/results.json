@@ -1,0 +1,127 @@
+{
+  "updated": "2026-12-05T20:30:55.188211Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 15
+  },
+  "lists": {
+    "devinemod:2026-12-05_devinemod-port": {
+      "title": "DevineMod port",
+      "items": {
+        "ore": {
+          "text": "Lithium ore generates underground (about a few veins per chunk, more under deserts, badlands and savannas). A stone or better pickaxe mines Raw Lithium with XP, an iron pickaxe with silk touch keeps the ore block, and the textures for stone and deepslate ore look right",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T20:18:02.991740Z"
+        },
+        "smelt": {
+          "text": "Raw Lithium smelts into a Lithium Ingot in a furnace and faster in a blast furnace; copper ingots smelt into Copper Dust",
+          "state": "pass",
+          "auto": true,
+          "note": "could not shift lithium ore into furnace. raw lithium worked. what is the vanilla behavior? I want copper dust to be made from a burr mill not cooking",
+          "time": "2026-12-05T20:22:49.640223Z"
+        },
+        "food": {
+          "text": "Squid drop 1 to 3 Raw Squid and parrots drop 1 Raw Parrot; both cook in a furnace, smoker or campfire into Calamari and Cooked Parrot; raw parrot sometimes gives Hunger; all four eat and fill hunger sensibly",
+          "state": "pass",
+          "auto": false,
+          "note": "I want to move these features into a new mod called \"eat everything\"",
+          "time": "2026-12-05T20:21:29.701971Z"
+        },
+        "power": {
+          "text": "A generator with coal lights up and burns; its SPU bar fills; copper dust from it glows bright near it and dimmer further out; the burr mill grinds iron into Iron Dust and the machining table on the wire charges",
+          "state": "pass",
+          "auto": true,
+          "note": "make sure the SPU system is clear and robust and suggest fixes to the requirements if necessary",
+          "time": "2026-12-05T20:26:58.956075Z"
+        },
+        "guis": {
+          "text": "Each machine\u0027s screen looks clean and vanilla-like: SPU bar with a hover tooltip and a note, generator flame and next-SPU bar, mill progress arrow and status, table 4x2 grid and output, buffer battery slot; empty slots explain what goes in them",
+          "state": "fail",
+          "auto": false,
+          "note": "hover tooltips are ai slop text and explanations are slop too. it should use silhouettes to explain and brevity if an explanation is needed",
+          "time": "2026-12-05T20:24:39.934715Z"
+        },
+        "range": {
+          "text": "Power reaches exactly 15 dust: the glow fades along the wire and the last two dust are dark; the mill beside the 15th dust grinds, the one at the end doesn\u0027t",
+          "state": "pass",
+          "auto": false,
+          "note": "I think the copper dust in general needs some work, especially to show off when it is powered. the texture and effects could use improvement",
+          "time": "2026-12-05T20:25:34.191727Z"
+        },
+        "climb": {
+          "text": "Copper dust climbs up a block and drops down off it like redstone, and the left mill runs; on the right, a block over the first dust stops the climb, so that wire stays dark past it and the mill there doesn\u0027t run",
+          "state": "pass",
+          "auto": false,
+          "note": "really make sure the implementation is good and robust for this.",
+          "time": "2026-12-05T20:26:07.043632Z"
+        },
+        "redstone": {
+          "text": "Copper dust never connects to, powers, or is powered by redstone: the lamp at the end of the copper wire stays off, and flipping the lever lights only the redstone lamp",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T20:26:18.835429Z"
+        },
+        "dust": {
+          "text": "Placing and breaking copper dust feels like redstone: it joins up with neighbors and machines, draws dots, lines and corners, breaks and drops itself when the block under it is removed, and has a copper color that brightens with power",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T20:27:16.202828Z"
+        },
+        "table": {
+          "text": "The machining table crafts a Burr from the mirrored layout and a Lithium Plate from 4 lithium ingots anywhere on the grid; each craft uses 2 SPU; with too little SPU the output is empty and hovering it says why",
+          "state": "fail",
+          "auto": false,
+          "note": "lithium plate not working",
+          "time": "2026-12-05T20:28:41.389721Z"
+        },
+        "crafting": {
+          "text": "The generator, burr mill, machining table, lithium battery and battery buffer all craft at a crafting table and show in the recipe book",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T20:29:21.436688Z"
+        },
+        "battery": {
+          "text": "A generator charges an empty battery 1 SPU per tick (item bar and tooltip show it); a buffer drains a full battery onto the wire and powers the mill; the buffer\u0027s front gauge shows its charge in bars",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T20:29:23.188151Z"
+        },
+        "hoppers": {
+          "text": "Hoppers feed coal into the generator and iron into the mill from above; iron dust comes out the mill\u0027s bottom into the chest; hoppers can\u0027t push into output slots",
+          "state": "pass",
+          "auto": false,
+          "note": "simple generator and other UIs need some polishing",
+          "time": "2026-12-05T20:30:01.274126Z"
+        },
+        "keep_charge": {
+          "text": "Breaking a machine with SPU in survival drops it with a \u0027Stored: N SPU\u0027 tooltip, and placing it back restores the same SPU",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T20:30:27.520253Z"
+        },
+        "tab": {
+          "text": "The DevineMod creative tab lists every item and machine, and they also appear in the vanilla tabs (ingredients, food, functional, redstone)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T20:30:38.618064Z"
+        },
+        "tutorials": {
+          "text": "The four DevineMod tutorials in the H menu (Lithium and new foods, Copper power, The machining table, Batteries) build, run and read clearly",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T20:30:53.468377Z"
+        }
+      }
+    }
+  }
+}

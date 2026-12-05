@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T21:34:37.996493Z on Minecraft 1.21.4
+
+Copper ports and machine textures: 3 pass, 1 FAIL, 0 skip, 0 pending (4 recorded)
+
+TOTAL: 3 pass, 1 fail, 0 skip
+
+FAILED:
+  [Copper ports and machine textures] The machining table (steel bench: framed top with a sunk 4x2 grid, a drawer with a copper pull between legs) and the battery buffer (beveled casing, cells and gauge behind recessed windows, a raised copper terminal on top) have depth like the generator; note anything that still looks flat
+      note: remove the different colored gray borders around the grid and make sure the top edges are continuing into the bottom. the top doesn't meld with the bottom texture
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

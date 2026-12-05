@@ -1,0 +1,26 @@
+{
+ "title": "Eat Everything",
+ "items": [
+  {
+   "id": "foods",
+   "text": "Raw Squid, Calamari, Raw Parrot and Cooked Parrot now belong to Eat Everything: its own creative tab, still in the vanilla Food & Drinks tab, same textures; squid drop 1 to 3 raw squid and parrots 1 raw parrot; all cook in a furnace, smoker or campfire; raw parrot sometimes gives Hunger",
+   "setup": "Builds a squid pool, parrots on fences, a smoker and a campfire; gives a sword and coal",
+   "auto": {
+    "inventory_has": "eateverything:calamari",
+    "count": 1
+   },
+   "run": [
+    "gamemode survival",
+    "eateverything pen"
+   ]
+  },
+  {
+   "id": "tutorial",
+   "text": "The Eat Everything tutorial in the H menu (Calamari and parrot) builds its pen and reads clearly",
+   "setup": "Creative mode",
+   "run": [
+    "gamemode creative"
+   ]
+  }
+ ]
+}

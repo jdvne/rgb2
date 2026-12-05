@@ -1,0 +1,8 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T21:36:03.346007Z on Minecraft 1.21.4
+
+Machining table top: 1 pass, 0 FAIL, 0 skip, 0 pending (1 recorded)
+
+TOTAL: 1 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

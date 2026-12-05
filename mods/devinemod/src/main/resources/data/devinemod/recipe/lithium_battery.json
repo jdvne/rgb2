@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "ICI",
+    "PPP"
+  ],
+  "key": {
+    "P": "devinemod:lithium_plate",
+    "I": "devinemod:lithium_ingot",
+    "C": "devinemod:copper_dust"
+  },
+  "result": {
+    "id": "devinemod:lithium_battery",
+    "count": 1
+  }
+}

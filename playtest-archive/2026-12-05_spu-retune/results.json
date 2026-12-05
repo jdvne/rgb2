@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-05T21:22:51.698147Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 3
+  },
+  "lists": {
+    "devinemod:2026-12-05_spu-retune": {
+      "title": "SPU retune and ore doubling",
+      "items": {
+        "economy": {
+          "text": "Power feels plentiful: one coal makes 80 SPU (the generator\u0027s arrow fills once a second, one SPU each time), the wire carries 2 SPU a second to each machine, and one generator keeps a burr mill grinding without stalling",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T21:20:33.466720Z"
+        },
+        "pause_full": {
+          "text": "A full generator stops using fuel: the flames freeze where they are and the coal isn\u0027t wasted; once a machine draws power, the flames carry on burning down",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T21:20:59.636918Z"
+        },
+        "batteries": {
+          "text": "A generator charges an empty battery 5 SPU a second (full in 10 seconds), and a buffer drains a full battery 5 SPU a second onto the wire",
+          "state": "pass",
+          "auto": true,
+          "note": "I want my machine blocks to have a special side texture for when wire is connected to them that looks like a copper port on the bottom middle or something",
+          "time": "2026-12-05T21:22:29.548702Z"
+        },
+        "ore_doubling": {
+          "text": "The burr mill grinds raw iron, raw gold and raw copper into two dust each (ingots still give one), and iron, gold and copper dust smelt or blast back into ingots",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T21:22:49.844815Z"
+        }
+      }
+    }
+  }
+}

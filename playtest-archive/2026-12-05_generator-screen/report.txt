@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T21:12:52.153189Z on Minecraft 1.21.4
+
+Generator screen: 0 pass, 1 FAIL, 0 skip, 0 pending (1 recorded)
+
+TOTAL: 0 pass, 1 fail, 0 skip
+
+FAILED:
+  [Generator screen] The generator screen reads fuel slot, then the three flames sitting over an arrow, then the battery slot, all on one row; the flames burn down with the fuel (dark gray when out); the arrow behind them lights cyan while SPU flows into a battery that isn't full
+      note: arrow should be below flame and correspond to spu production
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

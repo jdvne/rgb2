@@ -1,0 +1,32 @@
+{
+ "title": "Dust and flames",
+ "items": [
+  {
+   "id": "dust_look",
+   "text": "Copper dust looks like loose copper dust again (scattered grains with glints, a bit denser than redstone), dull when unpowered and warming to hot orange near a source; powered wire still sparks and gives off a little light, and a spark pops over each machine that receives power",
+   "setup": "Builds the power rig at night and runs it 30 seconds",
+   "auto": {
+    "block_near": "devinemod:copper_dust",
+    "radius": 8
+   },
+   "run": [
+    "gamemode creative",
+    "time set midnight",
+    "devinemod rig power",
+    "devinemod ff 30"
+   ]
+  },
+  {
+   "id": "tri_flame",
+   "text": "The generator's fuel indicator is three flames, a big one in the middle and a smaller one either side, burning down together as the fuel runs out and leaving gray outlines when it's out",
+   "setup": "Builds the power rig (generator with coal) without fast-forwarding, so you can watch it burn from the start",
+   "auto": {
+    "signal": "devinemod:screen:simple_generator"
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power"
+   ]
+  }
+ ]
+}

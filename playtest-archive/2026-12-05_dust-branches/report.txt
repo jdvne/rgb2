@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T21:09:51.188250Z on Minecraft 1.21.4
+
+Dust branches and generator: 1 pass, 1 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 1 pass, 1 fail, 0 skip
+
+FAILED:
+  [Dust branches and generator] The generator screen is just the three flames over the fuel slot and the battery slot beside it on the same row, with no arrow; a battery in the slot shows its charge on its own item bar
+      note: put the fire between that and the battery and have an arrow behind it
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

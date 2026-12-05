@@ -49,22 +49,26 @@ case "${1:-help}" in
 		python3 tools/world.py creative runner/run/saves/dev ;;
 	server)  # dev server on localhost:25565 (offline mode so dev clients can join)
 		prep_server; "${G[@]}" :runner:runServer ;;
-	smoke)   # headless boot + self-test: start server, run /cheloniculture selftest (and /tryitout selftest), stop. Fails on exceptions or failed checks.
+	smoke)   # headless boot + self-tests: start server, run each enabled mod's /<mod> selftest (SELFTESTS below), stop. Fails on exceptions or failed checks.
 		python3 tools/playtest_report.py --validate || exit 1
 		prep_server; log=$RUN/smoke.log; : > "$log"
-		tryitout=$(python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1])).get("mods",{}).get("tryitout",False)))' "packs/$PACK.json")
+		# mod:MARKER:seconds -- tryitout last, since it builds every mod's tutorial scenes
+		SELFTESTS="cheloniculture:CHELO_SELFTEST:60 devinemod:DEVINE_SELFTEST:60 eateverything:EAT_SELFTEST:60 tryitout:TRYITOUT_SELFTEST:120"
+		enabled=$(python3 -c 'import json,sys; print(" ".join(k for k,v in json.load(open(sys.argv[1])).get("mods",{}).items() if v))' "packs/$PACK.json")
+		tests=""; for t in $SELFTESTS; do case " $enabled " in *" ${t%%:*} "*) tests="$tests $t";; esac; done
 		( while ! grep -q 'Done (' "$log" 2>/dev/null; do
 			grep -qE 'Crash report|FATAL|BUILD FAILED' "$log" && break; sleep 1; done
-		  echo "cheloniculture selftest"
-		  for _ in $(seq 1 60); do grep -qE 'CHELO_SELFTEST (PASS|FAIL)|Crash report|BUILD FAILED' "$log" && break; sleep 1; done
-		  if [ "$tryitout" = 1 ]; then echo "tryitout selftest"
-		    for _ in $(seq 1 120); do grep -qE 'TRYITOUT_SELFTEST (PASS|FAIL)|Crash report' "$log" && break; sleep 1; done; fi
+		  for t in $tests; do mod=${t%%:*}; rest=${t#*:}; marker=${rest%%:*}; secs=${rest#*:}
+		    echo "$mod selftest"
+		    for _ in $(seq 1 "$secs"); do grep -qE "$marker (PASS|FAIL)|Crash report" "$log" && break; sleep 1; done; done
 		  echo stop ) \
 			| "${G[@]}" :runner:runServer 2>&1 | tee "$log" >/dev/null || true
-		if grep -q 'CHELO_SELFTEST PASS' "$log" && { [ "$tryitout" = 0 ] || grep -q 'TRYITOUT_SELFTEST PASS' "$log"; } \
-			&& ! grep -qE 'Exception|Crash report|FATAL|\[ERROR\]' "$log"; then
-			echo "SMOKE OK"; grep -E 'CHELO_SELFTEST|TRYITOUT_SELFTEST|loaded|ready' "$log" | head
-		else echo "SMOKE FAILED -- see $log"; grep -E 'CHELO_SELFTEST|TRYITOUT_SELFTEST|Exception|ERROR|FATAL|Caused by|error:|BUILD FAILED' "$log" | head -20; exit 1; fi ;;
+		ok=1
+		for t in $tests; do rest=${t#*:}; marker=${rest%%:*}; grep -q "$marker PASS" "$log" || ok=0; done
+		grep -qE 'Exception|Crash report|FATAL|\[ERROR\]' "$log" && ok=0
+		if [ "$ok" = 1 ]; then
+			echo "SMOKE OK"; grep -E '_SELFTEST|loaded|ready' "$log" | grep -v '(Minecraft)' | head -20
+		else echo "SMOKE FAILED -- see $log"; grep -E '_SELFTEST|Exception|ERROR|FATAL|Caused by|error:|BUILD FAILED' "$log" | grep -v '(Minecraft)' | head -20; exit 1; fi ;;
 	results) # summary of what you marked in the in-game playtest checklist (pass/fail/notes)
 		shift; python3 tools/playtest_report.py "$@" ;;
 	playtest-archive) # ./dev playtest-archive [label]   retire the current checklists + results before writing the next session's

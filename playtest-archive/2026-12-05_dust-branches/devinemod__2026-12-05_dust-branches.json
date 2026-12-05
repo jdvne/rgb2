@@ -1,0 +1,33 @@
+{
+ "title": "Dust branches and generator",
+ "items": [
+  {
+   "id": "dust_branch",
+   "text": "Copper dust no longer flashes or flickers where it branches (corners, T-junctions, crossings), up close or from a distance, powered or not",
+   "setup": "Gives copper dust and builds the power rig so you can lay branching wire off its powered line",
+   "auto": {
+    "block_near": "devinemod:copper_dust",
+    "radius": 8
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "devinemod ff 30",
+    "give @s devinemod:copper_dust 64"
+   ]
+  },
+  {
+   "id": "generator_screen",
+   "text": "The generator screen is just the three flames over the fuel slot and the battery slot beside it on the same row, with no arrow; a battery in the slot shows its charge on its own item bar",
+   "setup": "Builds the power rig (generator with coal) and gives an empty battery",
+   "auto": {
+    "signal": "devinemod:screen:simple_generator"
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "give @s devinemod:lithium_battery"
+   ]
+  }
+ ]
+}

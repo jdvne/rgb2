@@ -1,0 +1,12 @@
+{
+ "title": "Machining table top",
+ "items": [
+  {
+   "id": "table_top",
+   "text": "The machining table's top is one plain steel slab (no gray borders around the grid) that runs straight into the lip at the top of each side, so the corners read as one piece; the grid still looks sunk in",
+   "setup": "Builds the power rig, which has a machining table beside the wire",
+   "auto": { "block_near": "devinemod:machining_table", "radius": 12 },
+   "run": ["gamemode creative", "devinemod rig power"]
+  }
+ ]
+}

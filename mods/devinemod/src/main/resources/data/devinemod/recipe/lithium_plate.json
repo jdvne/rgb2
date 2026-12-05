@@ -1,0 +1,14 @@
+{
+  "type": "devinemod:machining",
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "key": {
+    "L": "devinemod:lithium_ingot"
+  },
+  "result": {
+    "id": "devinemod:lithium_plate",
+    "count": 1
+  }
+}

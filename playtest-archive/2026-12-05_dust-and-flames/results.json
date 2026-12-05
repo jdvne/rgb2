@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-05T21:05:48.539291Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "devinemod:2026-12-05_dust-and-flames": {
+      "title": "Dust and flames",
+      "items": {
+        "dust_look": {
+          "text": "Copper dust looks like loose copper dust again (scattered grains with glints, a bit denser than redstone), dull when unpowered and warming to hot orange near a source; powered wire still sparks and gives off a little light, and a spark pops over each machine that receives power",
+          "state": "pass",
+          "auto": true,
+          "note": "the dust going multiple directions is having a texture flashing issues",
+          "time": "2026-12-05T21:04:49.639433Z"
+        },
+        "tri_flame": {
+          "text": "The generator\u0027s fuel indicator is three flames, a big one in the middle and a smaller one either side, burning down together as the fuel runs out and leaving gray outlines when it\u0027s out",
+          "state": "fail",
+          "auto": false,
+          "note": "looks better but what is the point of the arrow?",
+          "time": "2026-12-05T21:05:45.738806Z"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T21:01:54.524337Z on Minecraft 1.21.4
+
+DevineMod fixes: 6 pass, 1 FAIL, 0 skip, 0 pending (7 recorded)
+Eat Everything: 2 pass, 0 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 8 pass, 1 fail, 0 skip
+
+FAILED:
+  [DevineMod fixes] Copper dust looks like a braided copper wire, dull copper when unpowered and warming to bright hot orange near a source; powered wire throws small electric sparks and gives off a little light; every second, a spark pops over each machine that receives power
+      note: copper dust should still look like dust
+
+NOTES:
+  [DevineMod fixes] (pass) Machine screens are brief and vanilla-like: empty slots show gray silhouettes (coal for fuel, a battery, an ingot) instead of tooltips; the SPU gauge's only tooltip is 'N / max SPU'; the generator reads like a furnace (flame over fuel, arrow into the battery that fills as it charges); a red arrow with 'Needs N SPU' appears only when a mill or table is starved
+      note: make the fuel appear as a tri flame with a big flame and two smaller for the progress bar
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

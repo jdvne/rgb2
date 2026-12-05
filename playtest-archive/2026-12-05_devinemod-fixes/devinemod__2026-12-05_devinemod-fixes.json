@@ -1,0 +1,103 @@
+{
+ "title": "DevineMod fixes",
+ "items": [
+  {
+   "id": "plate",
+   "text": "The machining table makes a Lithium Plate from 4 lithium ingots in a 2x2 square (any of the three spots on the 4x2 grid), and a Burr from the mirrored layout; each craft uses 2 SPU",
+   "hint": "Last time the plate failed. If it fails again, note exactly where the ingots were and what the output slot showed",
+   "setup": "Builds a powered machining table with a burr laid out; gives lithium and iron ingots",
+   "auto": {
+    "inventory_has": "devinemod:lithium_plate",
+    "count": 1
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig table"
+   ]
+  },
+  {
+   "id": "guis",
+   "text": "Machine screens are brief and vanilla-like: empty slots show gray silhouettes (coal for fuel, a battery, an ingot) instead of tooltips; the SPU gauge's only tooltip is 'N / max SPU'; the generator reads like a furnace (flame over fuel, arrow into the battery that fills as it charges); a red arrow with 'Needs N SPU' appears only when a mill or table is starved",
+   "setup": "Builds the power rig and runs it 20 seconds; gives the machine kit so you can place a buffer and battery too",
+   "auto": {
+    "signal": "devinemod:screen:simple_generator"
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "devinemod ff 20",
+    "devinemod kit"
+   ]
+  },
+  {
+   "id": "ore_smelt",
+   "text": "Lithium ore and deepslate lithium ore can be shift-clicked into a furnace or blast furnace and smelt into a Lithium Ingot, like vanilla ores; a copper ingot no longer smelts into copper dust (only the burr mill makes it)",
+   "setup": "Gives both ores, copper ingots, coal, a furnace and a blast furnace",
+   "auto": {
+    "inventory_has": "devinemod:lithium_ingot",
+    "count": 1
+   },
+   "run": [
+    "gamemode survival",
+    "give @s devinemod:lithium_ore 4",
+    "give @s devinemod:deepslate_lithium_ore 4",
+    "give @s copper_ingot 4",
+    "give @s coal 16",
+    "give @s furnace",
+    "give @s blast_furnace"
+   ]
+  },
+  {
+   "id": "ore_find",
+   "text": "The ore finder takes you to real lithium ore even in this old dev world (it jumps to fresh terrain when the chunks around you predate DevineMod)",
+   "setup": "Night vision and a pickaxe, then finds lithium ore",
+   "auto": {
+    "block_near": "devinemod:lithium_ore",
+    "radius": 4
+   },
+   "run": [
+    "gamemode survival",
+    "effect give @s night_vision 600 0 true",
+    "give @s iron_pickaxe",
+    "devinemod ore"
+   ]
+  },
+  {
+   "id": "dust_look",
+   "text": "Copper dust looks like a braided copper wire, dull copper when unpowered and warming to bright hot orange near a source; powered wire throws small electric sparks and gives off a little light; every second, a spark pops over each machine that receives power",
+   "setup": "Builds the power rig at night and runs it 30 seconds",
+   "auto": {
+    "block_near": "devinemod:copper_dust",
+    "radius": 8
+   },
+   "run": [
+    "gamemode creative",
+    "time set midnight",
+    "devinemod rig power",
+    "devinemod ff 30"
+   ]
+  },
+  {
+   "id": "climb",
+   "text": "Climbing is solid: putting a block over the lower dust cuts the climb and taking it away mends it right away; glass doesn't cut it; dust climbs onto a hopper; mining the step drops the dust on it and the rest of the wire goes dark; drawn connections always match where power actually flows",
+   "setup": "Builds two wires over a step (the right one blocked) and runs 30 seconds; gives stone, glass, a hopper and dust",
+   "run": [
+    "gamemode creative",
+    "devinemod rig climb",
+    "devinemod ff 30",
+    "give @s stone 8",
+    "give @s glass 8",
+    "give @s hopper 2",
+    "give @s devinemod:copper_dust 32"
+   ]
+  },
+  {
+   "id": "tutorials",
+   "text": "The DevineMod tutorials (Lithium, Copper power, The machining table, Batteries) still build, run and read clearly, with no food in them",
+   "setup": "Creative mode",
+   "run": [
+    "gamemode creative"
+   ]
+  }
+ ]
+}

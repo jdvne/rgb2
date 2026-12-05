@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-05T21:09:51.188250Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "devinemod:2026-12-05_dust-branches": {
+      "title": "Dust branches and generator",
+      "items": {
+        "dust_branch": {
+          "text": "Copper dust no longer flashes or flickers where it branches (corners, T-junctions, crossings), up close or from a distance, powered or not",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T21:09:48.614507Z"
+        },
+        "generator_screen": {
+          "text": "The generator screen is just the three flames over the fuel slot and the battery slot beside it on the same row, with no arrow; a battery in the slot shows its charge on its own item bar",
+          "state": "fail",
+          "auto": false,
+          "note": "put the fire between that and the battery and have an arrow behind it",
+          "time": "2026-12-05T21:08:58.371370Z"
+        }
+      }
+    }
+  }
+}

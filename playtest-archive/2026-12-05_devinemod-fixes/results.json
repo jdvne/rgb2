@@ -1,0 +1,83 @@
+{
+  "updated": "2026-12-05T21:01:54.524337Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "eateverything:2026-12-05_eateverything",
+    "index": 1
+  },
+  "lists": {
+    "devinemod:2026-12-05_devinemod-fixes": {
+      "title": "DevineMod fixes",
+      "items": {
+        "ore_find": {
+          "text": "The ore finder takes you to real lithium ore even in this old dev world (it jumps to fresh terrain when the chunks around you predate DevineMod)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T20:42:55.401366Z"
+        },
+        "plate": {
+          "text": "The machining table makes a Lithium Plate from 4 lithium ingots in a 2x2 square (any of the three spots on the 4x2 grid), and a Burr from the mirrored layout; each craft uses 2 SPU",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T20:54:29.296349Z"
+        },
+        "ore_smelt": {
+          "text": "Lithium ore and deepslate lithium ore can be shift-clicked into a furnace or blast furnace and smelt into a Lithium Ingot, like vanilla ores; a copper ingot no longer smelts into copper dust (only the burr mill makes it)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T20:54:29.296963Z"
+        },
+        "dust_look": {
+          "text": "Copper dust looks like a braided copper wire, dull copper when unpowered and warming to bright hot orange near a source; powered wire throws small electric sparks and gives off a little light; every second, a spark pops over each machine that receives power",
+          "state": "fail",
+          "auto": false,
+          "note": "copper dust should still look like dust",
+          "time": "2026-12-05T20:55:14.594545Z"
+        },
+        "guis": {
+          "text": "Machine screens are brief and vanilla-like: empty slots show gray silhouettes (coal for fuel, a battery, an ingot) instead of tooltips; the SPU gauge\u0027s only tooltip is \u0027N / max SPU\u0027; the generator reads like a furnace (flame over fuel, arrow into the battery that fills as it charges); a red arrow with \u0027Needs N SPU\u0027 appears only when a mill or table is starved",
+          "state": "pass",
+          "auto": true,
+          "note": "make the fuel appear as a tri flame with a big flame and two smaller for the progress bar",
+          "time": "2026-12-05T20:57:46.508175Z"
+        },
+        "climb": {
+          "text": "Climbing is solid: putting a block over the lower dust cuts the climb and taking it away mends it right away; glass doesn\u0027t cut it; dust climbs onto a hopper; mining the step drops the dust on it and the rest of the wire goes dark; drawn connections always match where power actually flows",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T21:00:55.684792Z"
+        },
+        "tutorials": {
+          "text": "The DevineMod tutorials (Lithium, Copper power, The machining table, Batteries) still build, run and read clearly, with no food in them",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T21:01:16.177555Z"
+        }
+      }
+    },
+    "eateverything:2026-12-05_eateverything": {
+      "title": "Eat Everything",
+      "items": {
+        "foods": {
+          "text": "Raw Squid, Calamari, Raw Parrot and Cooked Parrot now belong to Eat Everything: its own creative tab, still in the vanilla Food \u0026 Drinks tab, same textures; squid drop 1 to 3 raw squid and parrots 1 raw parrot; all cook in a furnace, smoker or campfire; raw parrot sometimes gives Hunger",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T21:01:35.411645Z"
+        },
+        "tutorial": {
+          "text": "The Eat Everything tutorial in the H menu (Calamari and parrot) builds its pen and reads clearly",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T21:01:47.451353Z"
+        }
+      }
+    }
+  }
+}

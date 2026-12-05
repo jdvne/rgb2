@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "eateverything:raw_squid",
+  "result": {
+    "id": "eateverything:calamari"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

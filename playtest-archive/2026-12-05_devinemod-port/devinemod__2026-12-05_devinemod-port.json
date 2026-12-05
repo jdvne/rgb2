@@ -1,0 +1,197 @@
+{
+ "title": "DevineMod port",
+ "items": [
+  {
+   "id": "ore",
+   "text": "Lithium ore generates underground (about a few veins per chunk, more under deserts, badlands and savannas). A stone or better pickaxe mines Raw Lithium with XP, an iron pickaxe with silk touch keeps the ore block, and the textures for stone and deepslate ore look right",
+   "setup": "Survival, night vision, an iron pickaxe and a silk touch one, then takes you to the nearest lithium ore and reports how much is around",
+   "auto": {
+    "inventory_has": "devinemod:raw_lithium",
+    "count": 1
+   },
+   "run": [
+    "gamemode survival",
+    "effect give @s night_vision 600 0 true",
+    "give @s iron_pickaxe",
+    "give @s iron_pickaxe[enchantments={levels:{silk_touch:1}}]",
+    "devinemod ore"
+   ]
+  },
+  {
+   "id": "smelt",
+   "text": "Raw Lithium smelts into a Lithium Ingot in a furnace and faster in a blast furnace; copper ingots smelt into Copper Dust",
+   "setup": "Gives raw lithium, copper ingots, coal, a furnace and a blast furnace",
+   "auto": {
+    "inventory_has": "devinemod:lithium_ingot",
+    "count": 1
+   },
+   "run": [
+    "give @s devinemod:raw_lithium 8",
+    "give @s copper_ingot 4",
+    "give @s coal 16",
+    "give @s furnace",
+    "give @s blast_furnace"
+   ]
+  },
+  {
+   "id": "food",
+   "text": "Squid drop 1 to 3 Raw Squid and parrots drop 1 Raw Parrot; both cook in a furnace, smoker or campfire into Calamari and Cooked Parrot; raw parrot sometimes gives Hunger; all four eat and fill hunger sensibly",
+   "setup": "Builds a squid pool, parrots on fences, a smoker and a campfire ahead of you; gives a sword and coal",
+   "auto": {
+    "inventory_has": "devinemod:calamari",
+    "count": 1
+   },
+   "run": [
+    "gamemode survival",
+    "devinemod rig food"
+   ]
+  },
+  {
+   "id": "power",
+   "text": "A generator with coal lights up and burns; its SPU bar fills; copper dust from it glows bright near it and dimmer further out; the burr mill grinds iron into Iron Dust and the machining table on the wire charges",
+   "setup": "Builds generator (coal), 7 dust, a burr mill (iron) and a machining table ahead, then runs them 60 seconds",
+   "auto": {
+    "block_near": "devinemod:simple_generator",
+    "radius": 12
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "devinemod ff 60"
+   ]
+  },
+  {
+   "id": "guis",
+   "text": "Each machine's screen looks clean and vanilla-like: SPU bar with a hover tooltip and a note, generator flame and next-SPU bar, mill progress arrow and status, table 4x2 grid and output, buffer battery slot; empty slots explain what goes in them",
+   "setup": "Builds the power rig and runs it 20 seconds; gives the machine kit so you can place a battery buffer too",
+   "auto": {
+    "signal": "devinemod:screen:battery_buffer"
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "devinemod ff 20",
+    "devinemod kit"
+   ]
+  },
+  {
+   "id": "range",
+   "text": "Power reaches exactly 15 dust: the glow fades along the wire and the last two dust are dark; the mill beside the 15th dust grinds, the one at the end doesn't",
+   "setup": "Builds a charged generator, 17 dust and two mills ahead, then runs 30 seconds",
+   "run": [
+    "gamemode creative",
+    "devinemod rig range",
+    "devinemod ff 30"
+   ]
+  },
+  {
+   "id": "climb",
+   "text": "Copper dust climbs up a block and drops down off it like redstone, and the left mill runs; on the right, a block over the first dust stops the climb, so that wire stays dark past it and the mill there doesn't run",
+   "setup": "Builds two wires over a step ahead, then runs 30 seconds",
+   "run": [
+    "gamemode creative",
+    "devinemod rig climb",
+    "devinemod ff 30"
+   ]
+  },
+  {
+   "id": "redstone",
+   "text": "Copper dust never connects to, powers, or is powered by redstone: the lamp at the end of the copper wire stays off, and flipping the lever lights only the redstone lamp",
+   "setup": "Builds a copper wire to a lamp next to a redstone wire with a lever and its own lamp",
+   "run": [
+    "gamemode creative",
+    "devinemod rig redstone"
+   ]
+  },
+  {
+   "id": "dust",
+   "text": "Placing and breaking copper dust feels like redstone: it joins up with neighbors and machines, draws dots, lines and corners, breaks and drops itself when the block under it is removed, and has a copper color that brightens with power",
+   "setup": "Gives the machine kit (generator, mill, table, buffer, battery, 64 dust and ingots)",
+   "run": [
+    "gamemode creative",
+    "devinemod kit"
+   ]
+  },
+  {
+   "id": "table",
+   "text": "The machining table crafts a Burr from the mirrored layout and a Lithium Plate from 4 lithium ingots anywhere on the grid; each craft uses 2 SPU; with too little SPU the output is empty and hovering it says why",
+   "setup": "Builds a powered machining table with a burr laid out; gives lithium and iron ingots",
+   "auto": {
+    "inventory_has": "devinemod:burr",
+    "count": 1
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig table"
+   ]
+  },
+  {
+   "id": "crafting",
+   "text": "The generator, burr mill, machining table, lithium battery and battery buffer all craft at a crafting table and show in the recipe book",
+   "setup": "Gives enough materials for one of each",
+   "run": [
+    "gamemode survival",
+    "give @s crafting_table",
+    "give @s brick 8",
+    "give @s copper_ingot 4",
+    "give @s iron_ingot 16",
+    "give @s redstone 2",
+    "give @s devinemod:lithium_ingot 8",
+    "give @s devinemod:lithium_plate 12",
+    "give @s devinemod:burr 2",
+    "give @s devinemod:copper_dust 2"
+   ]
+  },
+  {
+   "id": "battery",
+   "text": "A generator charges an empty battery 1 SPU per tick (item bar and tooltip show it); a buffer drains a full battery onto the wire and powers the mill; the buffer's front gauge shows its charge in bars",
+   "setup": "Builds a generator charging a battery and a buffer feeding a mill, then runs 30 seconds; gives a full and an empty battery",
+   "auto": {
+    "block_near": "devinemod:battery_buffer",
+    "radius": 12
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig battery",
+    "devinemod ff 30"
+   ]
+  },
+  {
+   "id": "hoppers",
+   "text": "Hoppers feed coal into the generator and iron into the mill from above; iron dust comes out the mill's bottom into the chest; hoppers can't push into output slots",
+   "setup": "Builds a hopper setup ahead and runs it 60 seconds",
+   "run": [
+    "gamemode creative",
+    "devinemod rig hoppers",
+    "devinemod ff 60"
+   ]
+  },
+  {
+   "id": "keep_charge",
+   "text": "Breaking a machine with SPU in survival drops it with a 'Stored: N SPU' tooltip, and placing it back restores the same SPU",
+   "setup": "Survival, an iron pickaxe, and a generator and buffer ahead set to 42 SPU",
+   "run": [
+    "gamemode survival",
+    "give @s iron_pickaxe",
+    "devinemod rig battery",
+    "devinemod energy 42"
+   ]
+  },
+  {
+   "id": "tab",
+   "text": "The DevineMod creative tab lists every item and machine, and they also appear in the vanilla tabs (ingredients, food, functional, redstone)",
+   "setup": "Creative mode",
+   "run": [
+    "gamemode creative"
+   ]
+  },
+  {
+   "id": "tutorials",
+   "text": "The four DevineMod tutorials in the H menu (Lithium and new foods, Copper power, The machining table, Batteries) build, run and read clearly",
+   "setup": "Creative mode",
+   "run": [
+    "gamemode creative"
+   ]
+  }
+ ]
+}

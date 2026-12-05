@@ -1,0 +1,52 @@
+{
+ "title": "Copper ports and machine textures",
+ "items": [
+  {
+   "id": "ports_rig",
+   "text": "Each machine shows a small copper socket sunk into the texture (flat, no 3D bump) at the bottom middle of every side the wire touches (generator, mill and the table on the wire's side), and nowhere else; it looks like part of the machine and lines up with the dust",
+   "setup": "Builds the power rig: a generator, 7 dust to a mill, and a table beside the wire",
+   "auto": {
+    "block_near": "devinemod:burr_mill",
+    "radius": 12
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power"
+   ]
+  },
+  {
+   "id": "ports_live",
+   "text": "A port appears only where a wire runs into the machine: laying dust against a machine opens a port on that side right away, breaking it closes the port, dust lying on top of a machine shows no port, and placing a machine next to existing dust shows the port too",
+   "setup": "Gives every machine and dust on a cleared floor",
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "devinemod kit"
+   ]
+  },
+  {
+   "id": "ports_facing",
+   "text": "Ports stay on the wire's side no matter which way the machine faces (try machines placed facing each direction, and the battery buffer whose front has the gauge)",
+   "setup": "Builds the battery rig (a buffer feeding a mill over dust) and gives the kit",
+   "run": [
+    "gamemode creative",
+    "devinemod rig battery",
+    "devinemod kit"
+   ]
+  },
+  {
+   "id": "depth",
+   "text": "The machining table (steel bench: framed top with a sunk 4x2 grid, a drawer with a copper pull between legs) and the battery buffer (beveled casing, cells and gauge behind recessed windows, a raised copper terminal on top) have depth like the generator; note anything that still looks flat",
+   "setup": "Builds the power and battery rigs side by side",
+   "auto": {
+    "block_near": "devinemod:machining_table",
+    "radius": 12
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig battery",
+    "devinemod rig power"
+   ]
+  }
+ ]
+}

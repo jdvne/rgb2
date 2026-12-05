@@ -1,0 +1,9 @@
+{
+  "type": "devinemod:grinding",
+  "ingredient": "minecraft:raw_iron",
+  "result": {
+    "id": "devinemod:iron_dust",
+    "count": 2
+  },
+  "grind_time": 100
+}

@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eateverything:calamari_campfire",
+      "eateverything:calamari_smelting",
+      "eateverything:calamari_smoking",
+      "eateverything:cooked_parrot_campfire",
+      "eateverything:cooked_parrot_smelting",
+      "eateverything:cooked_parrot_smoking"
+    ]
+  }
+}

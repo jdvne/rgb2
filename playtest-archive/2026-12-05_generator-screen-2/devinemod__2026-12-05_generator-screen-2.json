@@ -1,0 +1,18 @@
+{
+ "title": "Generator screen",
+ "items": [
+  {
+   "id": "generator_screen",
+   "text": "The generator screen reads fuel slot, then the three flames with an arrow under them, then the battery slot; the flames burn down with the fuel; the arrow fills toward the next SPU and resets each time one is made (every 10 seconds of burning)",
+   "setup": "Builds the power rig (generator with coal) and gives an empty battery",
+   "auto": {
+    "signal": "devinemod:screen:simple_generator"
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "give @s devinemod:lithium_battery"
+   ]
+  }
+ ]
+}

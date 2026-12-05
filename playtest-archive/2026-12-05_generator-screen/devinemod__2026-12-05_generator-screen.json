@@ -1,0 +1,18 @@
+{
+ "title": "Generator screen",
+ "items": [
+  {
+   "id": "generator_screen",
+   "text": "The generator screen reads fuel slot, then the three flames sitting over an arrow, then the battery slot, all on one row; the flames burn down with the fuel (dark gray when out); the arrow behind them lights cyan while SPU flows into a battery that isn't full",
+   "setup": "Builds the power rig (generator with coal) and gives an empty battery",
+   "auto": {
+    "signal": "devinemod:screen:simple_generator"
+   },
+   "run": [
+    "gamemode creative",
+    "devinemod rig power",
+    "give @s devinemod:lithium_battery"
+   ]
+  }
+ ]
+}

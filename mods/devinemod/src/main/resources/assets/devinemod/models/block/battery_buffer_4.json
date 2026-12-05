@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "devinemod:block/battery_buffer_front_4",
+    "side": "devinemod:block/battery_buffer_side",
+    "top": "devinemod:block/battery_buffer_top"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-05T21:12:52.153189Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "devinemod:2026-12-05_generator-screen": {
+      "title": "Generator screen",
+      "items": {
+        "generator_screen": {
+          "text": "The generator screen reads fuel slot, then the three flames sitting over an arrow, then the battery slot, all on one row; the flames burn down with the fuel (dark gray when out); the arrow behind them lights cyan while SPU flows into a battery that isn\u0027t full",
+          "state": "fail",
+          "auto": false,
+          "note": "arrow should be below flame and correspond to spu production",
+          "time": "2026-12-05T21:12:48.536490Z"
+        }
+      }
+    }
+  }
+}

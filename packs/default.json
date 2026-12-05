@@ -6,7 +6,9 @@
   "loaderVersion": "0.19.5",
   "mods": {
     "cheloniculture": true,
-    "tryitout": true
+    "tryitout": true,
+    "devinemod": true,
+    "eateverything": true
   },
   "dev": {
     "playtest": true
