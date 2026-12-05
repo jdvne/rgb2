@@ -22,7 +22,7 @@ public final class TypeTicks {
 			Loyalty.breakIn(t, rider);
 		}
 		// like a zombie, it burns in daylight under open sky
-		if (type == TurtleTypes.UNDEAD && t.age % 20 == 0 && world.isDay() && !t.isTouchingWaterOrRain() && world.isSkyVisible(t.getBlockPos().up())) t.setOnFireFor(8);
+		if (type == TurtleTypes.UNDEAD && t.age % 20 == 0 && world.isDay() && !t.isTouchingWaterOrRain() && TurtleBrain.underSky(world, t.getBlockPos())) t.setOnFireFor(8);
 		if (type == TurtleTypes.CRYING && t.age % 6 == 0) {
 			Vec3d face = t.getPos().add(Vec3d.fromPolar(0, t.bodyYaw).multiply(0.75 * t.getScale())).add(0, 0.25 * t.getScale(), 0);
 			world.spawnParticles(ParticleTypes.FALLING_WATER, face.x, face.y, face.z, 1, 0.12, 0, 0.12, 0);

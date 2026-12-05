@@ -68,9 +68,10 @@ public final class TurtleBrain {
 	@Nullable
 	public static LivingEntity pickTarget(TurtleEntity t) {
 		TurtleType type = Roles.of(t);
-		if (t.isBaby()) return null;
 		// the Passive gene beats even a goading rod; otherwise a duel comes before the other genes and the type
 		Genome.Temper temper = temper(t);
+		// babies leave fighting to the grown-ups, except with the Hostile gene (like a baby zombie)
+		if (t.isBaby() && temper != Genome.Temper.HOSTILE) return null;
 		if (temper == Genome.Temper.PASSIVE) return null;
 		TurtleEntity rival = Duel.opponent(t);
 		if (rival != null) return rival;
@@ -481,7 +482,7 @@ public final class TurtleBrain {
 		/** Out in the sun, where it burns (see {@link TypeTicks}). */
 		static boolean exposed(TurtleEntity t) {
 			World w = t.getWorld();
-			return Roles.of(t) == TurtleTypes.UNDEAD && w.isDay() && !t.isTouchingWaterOrRain() && w.isSkyVisible(t.getBlockPos().up());
+			return Roles.of(t) == TurtleTypes.UNDEAD && w.isDay() && !t.isTouchingWaterOrRain() && underSky(w, t.getBlockPos());
 		}
 
 		@Override
@@ -502,6 +503,9 @@ public final class TurtleBrain {
 		}
 	}
 
+	/** Nothing overhead at all (leaves count as shade). The heightmap, not sky light, so it is right the moment a block is placed. */
+	public static boolean underSky(World w, BlockPos p) { return w.getTopY(Heightmap.Type.MOTION_BLOCKING, p.getX(), p.getZ()) <= p.getY() + 1; }
+
 	/** The nearest water or shaded floor within about 10 blocks, or null. */
 	@Nullable
 	public static BlockPos findShelter(TurtleEntity t) {
@@ -510,7 +514,7 @@ public final class TurtleBrain {
 		for (BlockPos p : BlockPos.iterateOutwards(at, 10, 3, 10)) {
 			boolean water = w.getFluidState(p).isIn(FluidTags.WATER);
 			boolean shade = !water && w.getBlockState(p).getCollisionShape(w, p).isEmpty() && w.getBlockState(p.up()).getCollisionShape(w, p.up()).isEmpty()
-				&& w.getBlockState(p.down()).isSolidBlock(w, p.down()) && !w.isSkyVisible(p.up());
+				&& w.getBlockState(p.down()).isSolidBlock(w, p.down()) && !underSky(w, p);
 			if (water || shade) {
 				best = p.toImmutable();
 				break; // outwards: the first is about the nearest

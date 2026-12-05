@@ -90,6 +90,15 @@ final class CombatSelftest {
 		villager.discard();
 		undead.discard();
 
+		// the Hostile gene works from birth (hatched wild babies carry it)
+		TurtleEntity baby = turtle(world, TurtleTypes.GREEN, here.add(0, 0, -1));
+		TurtleHooks.setGenome(baby, genome(TurtleTypes.GREEN, 5, Trait.HOSTILE));
+		baby.setBreedingAge(-24000);
+		check.accept(baby.isBaby() && TurtleBrain.pickTarget(baby) != null, "a baby with the Hostile gene attacks");
+		TurtleHooks.setGenome(baby, genome(TurtleTypes.GREEN, 5));
+		check.accept(TurtleBrain.pickTarget(baby) == null, "a plain baby does not");
+		baby.discard();
+
 		// a Neutral turtle holds a grudge, and its neighbors take it up
 		TurtleEntity neutral = turtle(world, TurtleTypes.NEUTRAL, here), friend = turtle(world, TurtleTypes.NEUTRAL, here.add(-2, 0, 0));
 		check.accept(TurtleBrain.pickTarget(neutral) == null, "a neutral turtle starts peaceful");
