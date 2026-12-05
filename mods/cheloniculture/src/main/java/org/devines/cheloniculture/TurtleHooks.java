@@ -50,6 +50,7 @@ public final class TurtleHooks {
 	static final Identifier HEALTH_MOD = Identifier.of(Cheloniculture.MOD_ID, "gene_vitality");
 
 	public static void register() {
+		org.devines.cheloniculture.behavior.Combat.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
 			if (entity instanceof TurtleEntity turtle) onTurtleLoad(turtle, world);
 		});

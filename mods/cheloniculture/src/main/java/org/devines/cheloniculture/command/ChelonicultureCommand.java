@@ -71,7 +71,9 @@ public final class ChelonicultureCommand {
 		d.register(CommandManager.literal("cheloniculture").requires(s -> s.hasPermissionLevel(2))
 			.then(CommandManager.literal("spawn").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
 				.executes(c -> spawn(c, StringArgumentType.getString(c, "type"), false))
-				.then(CommandManager.literal("baby").executes(c -> spawn(c, StringArgumentType.getString(c, "type"), true)))))
+				.then(CommandManager.literal("baby").executes(c -> spawn(c, StringArgumentType.getString(c, "type"), true)))
+				.then(CommandManager.literal("plain").executes(c -> CombatCommands.spawnPlain(c, StringArgumentType.getString(c, "type"), false)))
+				.then(CommandManager.literal("tamed").executes(c -> CombatCommands.spawnPlain(c, StringArgumentType.getString(c, "type"), true)))))
 			.then(CommandManager.literal("pair").then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
 				.executes(c -> pair(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "a")))
 				.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
@@ -1782,6 +1784,7 @@ public final class ChelonicultureCommand {
 		saddleTest(world, o.add(0, 12, 0), r, check);
 		behaviorTest(world, o.add(0, 12, 0), r, check);
 		MinerCommands.selftest(world, o.add(0, 12, 0), check);
+		CombatSelftest.run(world, o.add(0, 12, 0), check);
 		packTest(world, o.add(0, 12, 0), check);
 		duelTest(world, o.add(0, 12, 0), check);
 
