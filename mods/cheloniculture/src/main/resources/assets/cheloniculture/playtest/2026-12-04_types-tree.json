@@ -1,36 +1,15 @@
 {
- "title": "Turtle types round 3: storage turtle is a chest, world turtle in tubes, all wool colors",
+ "title": "Turtle types round 4: storage turtle all chest-colored",
  "items": [
   {
-   "id": "storage_chest_r3",
-   "text": "The Storage turtle IS a chest: no shell, a turtle-sized vanilla chest with its head and flippers sticking out. Sneak + right-click with an empty hand: 54 slots open, the lid swings up (chest sounds) and shuts when you close it",
+   "id": "storage_chest_r4",
+   "text": "The Storage turtle is a chest, and its head, flippers and belly are the same chest wood with dark trim (adult and baby). Opening it still works: sneak + empty hand, the lid swings up and shuts",
    "setup": "Spawns an adult and a baby Storage turtle in front of you",
    "auto": {
     "signal": "cheloniculture:storage_turtle_opened"
    },
    "run": [
     "cheloniculture showcase storage"
-   ]
-  },
-  {
-   "id": "wool_colors_r3",
-   "text": "The Wool turtle's patchwork shell shows all 16 wool colors (red included), and the Terracotta turtle's all 16 terracotta colors. Grown-up drops are a random color each time",
-   "setup": "Spawns a Wool turtle (adult + baby), a Terracotta turtle, and four Wool babies that grow up in about 5 seconds",
-   "run": [
-    "cheloniculture showcase wool",
-    "cheloniculture spawn terracotta",
-    "cheloniculture spawn wool baby",
-    "cheloniculture spawn wool baby",
-    "cheloniculture spawn wool baby",
-    "cheloniculture spawn wool baby"
-   ]
-  },
-  {
-   "id": "world_tube_r3",
-   "text": "Inside a large tube the World turtle is drawn at half a normal turtle, elephants and disc included, and stays inside the glass",
-   "setup": "Builds a 14-block large tube to your south with a World turtle crawling through it",
-   "run": [
-    "cheloniculture tubeturtle world"
    ]
   }
  ]

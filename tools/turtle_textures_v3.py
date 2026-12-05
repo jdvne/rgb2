@@ -258,21 +258,20 @@ def build(g, palettes, details):
     details["mining"] = both(miner, details["_chest_shadow"])
     del details["_chest_shadow"]
 
-    # storage: a chest for a shell. Planks with a dark lid seam and rim, and an iron latch at the head end
-    chest_planks = tile("block/oak_planks")
+    # storage: the turtle IS a chest (the shell is drawn as a vanilla chest), so head, flippers and belly are chest wood too,
+    # with the chest's dark trim along every edge
+    chest = load("entity/chest/normal")
+    wood = [[tuple(c[:3]) for c in r[30:40]] for r in chest[2:12]]   # the lid's outside, inside its rim: plain grain
+    trim = (58, 38, 16)
     def storage(out, cls, p):
-        x0, y0, x1, y1 = TOP
-        for x, y, i in shell(cls):
-            c = tuple(chest_planks[y % 16][x % 16][:3])
-            if inside(x, y, [TOP]):
-                if min(x - x0, x1 - 1 - x, y - y0, y1 - 1 - y) == 0: c = (64, 42, 18)        # rim
-                elif y == y0 + 5: c = (52, 34, 14)                                          # lid seam
-            elif not inside(x, y, HEAD) and (y == y0 + 5 or x in (7, 12, 32, 37)): c = (64, 42, 18)  # seam and corners on the walls
-            put(out, x, y, shade(c, 1.1 - 0.05 * i))
-        cx = (x0 + x1) // 2
-        for dx in (-1, 0, 1):
-            for dy in range(0, 4): put(out, cx + dx, y0 + 3 + dy, (40, 40, 44) if dx and dy == 3 or dy == 0 else (196, 200, 210))
-        put(out, cx, y0 + 5, (40, 40, 44))  # keyhole
+        for y in range(64):
+            for x in range(128):
+                if not cls[y][x]: continue
+                kind, i = cls[y][x]
+                edge = any(not (0 <= x + dx < 128 and 0 <= y + dy < 64) or out[y + dy][x + dx][3] == 0
+                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                c = trim if edge else wood[y % len(wood)][x % len(wood[0])]
+                put(out, x, y, shade(c, (1.1 - 0.05 * i) if kind == "green" else (1.2 - 0.05 * i)))
     define("storage", (160, 116, 60), storage)
 
     # multicolor block turtles: one look each, a patchwork of all sixteen colors (they drop any of them, like the rainbow)
