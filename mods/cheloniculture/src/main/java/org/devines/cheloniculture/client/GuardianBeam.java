@@ -50,7 +50,10 @@ public final class GuardianBeam {
 			Vec3d to = lerped(target, delta).add(0, target.getHeight() * 0.5, 0);
 			matrices.push();
 			matrices.translate(from.x - camera.x, from.y - camera.y, from.z - camera.z);
-			render(matrices, consumers.getBuffer(LAYER), to.subtract(from), ticks, progress, ticks * 0.5f % 1f);
+			Vec3d d = to.subtract(from);
+			// vanilla draws a block past the target; this stops at the near side of its body, so seen through the target's eyes it lands on them
+			float length = (float) Math.max(0.1, d.length() - target.getWidth() * 0.5);
+			render(matrices, consumers.getBuffer(LAYER), d, length, ticks, progress, ticks * 0.5f % 1f);
 			matrices.pop();
 		}
 	}
@@ -59,9 +62,8 @@ public final class GuardianBeam {
 		return new Vec3d(MathHelper.lerp(delta, e.lastRenderX, e.getX()), MathHelper.lerp(delta, e.lastRenderY, e.getY()), MathHelper.lerp(delta, e.lastRenderZ, e.getZ()));
 	}
 
-	/** Vanilla's {@code GuardianEntityRenderer.renderBeam}, which is private. */
-	private static void render(MatrixStack matrices, VertexConsumer vc, Vec3d vec, float beamTicks, float progress, float scroll) {
-		float h = (float) (vec.length() + 1.0);
+	/** Vanilla's {@code GuardianEntityRenderer.renderBeam} (private there), drawn {@code h} blocks long. */
+	private static void render(MatrixStack matrices, VertexConsumer vc, Vec3d vec, float h, float beamTicks, float progress, float scroll) {
 		vec = vec.normalize();
 		float i = (float) Math.acos(vec.y);
 		float j = (float) (Math.PI / 2) - (float) Math.atan2(vec.z, vec.x);

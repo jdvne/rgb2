@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-05T04:18:37.523986Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "cheloniculture:2026-12-04_merged-4": {
+      "title": "Guardian beam and zombified villagers",
+      "items": {
+        "guardian_beam": {
+          "text": "A Guardian turtle\u0027s attack looks like a real guardian\u0027s beam: the same twisting laser, purple turning yellow as it charges for about three seconds, then it hits",
+          "state": "fail",
+          "auto": false,
+          "note": "the target seems to be behind me not on me",
+          "time": "2026-12-05T04:17:35.747101Z"
+        },
+        "zombie_villager": {
+          "text": "On Hard, a villager killed by an undead turtle gets up as a zombie villager (Normal: half the time, Easy: never, like zombies)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:18:34.783014Z"
+        }
+      }
+    }
+  }
+}

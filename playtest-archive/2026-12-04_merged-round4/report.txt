@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T04:18:37.523986Z on Minecraft 1.21.4
+
+Guardian beam and zombified villagers: 1 pass, 1 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 1 pass, 1 fail, 0 skip
+
+FAILED:
+  [Guardian beam and zombified villagers] A Guardian turtle's attack looks like a real guardian's beam: the same twisting laser, purple turning yellow as it charges for about three seconds, then it hits
+      note: the target seems to be behind me not on me
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

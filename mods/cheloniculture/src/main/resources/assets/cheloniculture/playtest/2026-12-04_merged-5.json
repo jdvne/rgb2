@@ -1,0 +1,17 @@
+{
+ "title": "Guardian beam aim",
+ "items": [
+  {
+   "id": "guardian_beam_aim",
+   "text": "The Guardian turtle's beam ends on you (at your chest, not behind you), and on a pig when it targets the pig",
+   "setup": "Switches you to survival, spawns a plain guardian turtle 8 blocks south, and a pig with a hostile-gene guardian next to it farther off",
+   "run": [
+    "gamemode survival",
+    "execute positioned ~ ~ ~8 run cheloniculture spawn guardian plain",
+    "summon minecraft:pig ~10 ~ ~ {NoAI:1b}",
+    "execute positioned ~14 ~ ~ run cheloniculture spawn guardian plain",
+    "execute positioned ~14 ~ ~ run cheloniculture genes hostile"
+   ]
+  }
+ ]
+}
