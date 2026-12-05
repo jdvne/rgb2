@@ -1,0 +1,8 @@
+name = "syn_cheloniculture_tryitout"
+filename = "syn_cheloniculture_tryitout-0.10.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/jdvne/rgb2/releases/download/v0.10.1/syn_cheloniculture_tryitout-0.10.1.jar"
+hash-format = "sha512"
+hash = "41cb0feb9e175cd3339eb5026521e0dbbc695e1724b068f3dc85e2f747e0ea0781715f760cefc7772ce3efd71c1c74028ceb325e352c2930a4877d75a9924dc5"
