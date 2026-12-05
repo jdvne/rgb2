@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the incubator's empty-slot silhouettes (stdlib only), like vanilla's empty armor-slot outlines.
+"""Generate the machines' empty-slot silhouettes (incubator, nursery, tide gate, mining turtle fuel) (stdlib only), like vanilla's empty armor-slot outlines.
 
 Each silhouette is the alpha outline of a real vanilla item texture filled with one flat color, so an empty slot hints
 "put this kind of item here" without looking like an item that is already there.
@@ -28,6 +28,11 @@ TEAL = (0x2C, 0x55, 0x5E, 255)
 MACHINE = {"slot_nursery_biome": "mod:biome_sample", "slot_nursery_dye": "white_dye", "slot_seagrass": "seagrass", "slot_pearl": "mod:pearl", "slot_carrier": "mod:turtle_carrier"}
 
 
+# plain vanilla-style slots (gray, like the empty armor slots): a darker gray outline.
+GRAY = (0x6E, 0x6E, 0x6E, 255)
+PLAIN = {"slot_kelp": "kelp"}
+
+
 def machine_icons(z):
     for name, source in MACHINE.items():
         data = (OUT.parent / "item" / f"{source[4:]}.png").read_bytes() if source.startswith("mod:") else z.read(f"assets/minecraft/textures/item/{source}.png")
@@ -51,6 +56,10 @@ def main():
         write_png(OUT / f"{name}.png", 16, 16, [[COLOR if mask[y][x] else (0, 0, 0, 0) for x in range(16)] for y in range(16)])
         print("wrote", f"{name}.png")
     machine_icons(z)
+    for name, source in PLAIN.items():
+        w, h, px = read_png(z.read(f"assets/minecraft/textures/item/{source}.png"))
+        write_png(OUT / f"{name}.png", 16, 16, [[GRAY if px[y][x][3] > 0 else (0, 0, 0, 0) for x in range(16)] for y in range(16)])
+        print("wrote", f"{name}.png")
     if "--sheet" in sys.argv:
         files = [str(OUT / f"{n}.png") for n in SOURCES]
         subprocess.run(["magick", "-background", "#4A3322", "-filter", "point", *files, "+append", "-resize", "1000%", sys.argv[sys.argv.index("--sheet") + 1]], check=True)

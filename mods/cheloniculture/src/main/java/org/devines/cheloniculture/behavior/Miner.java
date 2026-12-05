@@ -596,14 +596,17 @@ public final class Miner {
 	private static void dig(TurtleEntity t, ServerWorld world, MinerState s, BlockPos to, int ticks, @Nullable Inventory into, Direction side) {
 		BlockState block = world.getBlockState(to);
 		ItemStack pick = s.items.get(0);
-		int done = PROGRESS.merge(t, ticks, Integer::sum);
-		if (done < digTicks(world, pick, block.getHardness(world, to))) {
-			if (done % 4 == 0) world.playSound(null, to, block.getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.4f, 0.8f);
+		int need = digTicks(world, pick, block.getHardness(world, to));
+		int done = PROGRESS.getOrDefault(t, 0), want = Math.max(0, Math.min(ticks, need - done));
+		int paid = burn(world, s, want); // like a furnace: fuel burns while it works, not per block
+		done += paid;
+		if (done < need) {
+			PROGRESS.put(t, done);
+			if (paid > 0 && done % 4 == 0) world.playSound(null, to, block.getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.4f, 0.8f);
 			return;
 		}
 		PROGRESS.remove(t);
-		int burned = burn(world, s);
-		if (burned == 0) return; // out of fuel (checked before it started, so only if the slot was emptied meanwhile)
+		boolean mend = repairing(world, pick);
 		for (ItemStack drop : Block.getDroppedStacks(block, world, to, world.getBlockEntity(to), t, pick)) {
 			ItemStack rest = into == null ? drop : HopperBlockEntity.transfer(null, into, drop, side);
 			rest = stow(s, rest);
@@ -611,18 +614,21 @@ public final class Miner {
 		}
 		world.breakBlock(to, false, t);
 		pick.damage(1, world, null, item -> t.playSound(SoundEvents.ENTITY_ITEM_BREAK, 1f, 1f));
-		if (burned == fuelCost(true) && !pick.isEmpty()) pick.setDamage(Math.max(0, pick.getDamage() - MEND_REPAIR));
+		if (mend && !pick.isEmpty()) pick.setDamage(Math.max(0, pick.getDamage() - MEND_REPAIR));
 	}
 
-	/** Fuel points an item gives: kelp, dried kelp, and dried kelp blocks (worth more than the nine pieces in them). */
+	/**
+	 * Ticks of digging an item fuels, like furnace burn time: kelp, dried kelp, and dried kelp blocks (the furnace's 4000,
+	 * worth more than the nine pieces in them). A diamond pickaxe digs stone in about 12 ticks.
+	 */
 	public static int fuelValue(ItemStack stack) {
-		if (stack.isOf(Items.KELP)) return 2;
-		if (stack.isOf(Items.DRIED_KELP)) return 4;
-		if (stack.isOf(Items.DRIED_KELP_BLOCK)) return 40;
+		if (stack.isOf(Items.KELP)) return 200;
+		if (stack.isOf(Items.DRIED_KELP)) return 400;
+		if (stack.isOf(Items.DRIED_KELP_BLOCK)) return 4000;
 		return 0;
 	}
 
-	/** Fuel points one block costs: double while the fuel also mends the pickaxe. */
+	/** Fuel burned per tick of digging: double while the fuel also mends the pickaxe. */
 	public static int fuelCost(boolean repairing) { return repairing ? 2 : 1; }
 
 	/** A worn pickaxe with Mending: the fuel repairs it. */
@@ -632,11 +638,12 @@ public final class Miner {
 
 	public static boolean hasFuel(MinerState s) { return s.fuel > 0 || fuelValue(s.items.get(MinerState.FUEL_SLOT)) > 0; }
 
-	/** Pay for one dug block. Returns the points burned: 2 when repairing, 1 if it can only pay that much, 0 when out. */
-	private static int burn(ServerWorld world, MinerState s) {
+	/** Burn fuel for up to {@code ticks} ticks of digging. Returns the ticks paid for (fewer when it runs out). */
+	private static int burn(ServerWorld world, MinerState s, int ticks) {
 		int cost = fuelCost(repairing(world, s.items.get(0)));
-		if (take(s, cost)) return cost;
-		return cost > 1 && take(s, 1) ? 1 : 0;
+		int paid = 0;
+		while (paid < ticks && take(s, cost)) paid++;
+		return paid;
 	}
 
 	private static boolean take(MinerState s, int points) {

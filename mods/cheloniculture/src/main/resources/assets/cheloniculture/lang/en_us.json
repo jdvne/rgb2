@@ -423,7 +423,7 @@
 	"miner.cheloniculture.coord.1": "Y",
 	"miner.cheloniculture.coord.2": "Z",
 	"miner.cheloniculture.fuel": "Fuel",
-	"miner.cheloniculture.fuel.tip": "Kelp, dried kelp or dried kelp blocks. One block dug burns 1 point (2 while it mends a Mending pickaxe). Kelp 2, dried kelp 4, block 40. Left in it: %s",
+	"miner.cheloniculture.fuel.tip": "Kelp, dried kelp or dried kelp blocks. Burns like furnace fuel while it digs, twice as fast while it mends a Mending pickaxe. Kelp 10 s, dried kelp 20 s, block 200 s. Burn time left: %s ticks",
 	"miner.cheloniculture.status.10": "Needs kelp",
 	"miner.cheloniculture.status.11": "Arrived",
 	"miner.cheloniculture.status.12": "Traveling, %s left",

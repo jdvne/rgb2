@@ -33,6 +33,8 @@ import java.util.List;
  */
 public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 	private static final Identifier SLOT = Identifier.ofVanilla("container/slot");
+	/** Flat kelp outline in the empty fuel slot (from {@code tools/gen_slot_icons.py}). */
+	private static final Identifier KELP_SLOT = Identifier.of(org.devines.cheloniculture.Cheloniculture.MOD_ID, "textures/gui/slot_kelp.png");
 	private static final String[] SIZES = {"width", "length", "depth"}, TUNNEL_SIZES = {"width", "height", "length"};
 	/** Task tabs: TAB_W wide, sticking out TAB_OUT past the left edge, one every TAB_STEP from TAB_Y down. */
 	private static final int TAB_W = 28, TAB_OUT = 25, TAB_H = 24, TAB_STEP = 26, TAB_Y = 4;
@@ -160,7 +162,12 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 		ctx.fill(x, y, x + backgroundWidth, y + backgroundHeight, BORDER);
 		ctx.fill(x + 1, y + 1, x + backgroundWidth - 1, y + backgroundHeight - 1, FACE);
 		drawTab(ctx, chosen, true); // the chosen tab joins the window
-		for (Slot s : handler.slots) if (s.isEnabled()) ctx.drawGuiTexture(RenderLayer::getGuiTextured, SLOT, x + s.x - 1, y + s.y - 1, 18, 18);
+		for (Slot s : handler.slots) {
+			if (!s.isEnabled()) continue;
+			ctx.drawGuiTexture(RenderLayer::getGuiTextured, SLOT, x + s.x - 1, y + s.y - 1, 18, 18);
+			if (s.id == org.devines.cheloniculture.behavior.MinerState.FUEL_SLOT && !s.hasStack())
+				ctx.drawTexture(RenderLayer::getGuiTextured, KELP_SLOT, x + s.x, y + s.y, 0f, 0f, 16, 16, 16, 16);
+		}
 	}
 
 	private void drawTab(DrawContext ctx, MinerTask task, boolean chosen) {

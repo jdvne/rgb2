@@ -201,7 +201,7 @@ public class TankBlockEntity extends MachineBlockEntity {
 
 	@Override public boolean isValid(int slot, ItemStack stack) { return stack.isOf(Items.SEAGRASS); }
 
-	/** Hoppers on any face of the controller feed it seagrass; nothing comes out. */
+	/** Hoppers on any face of the controller, or on any frame or glass block of the formed tank ({@link TankParts}), feed it seagrass; nothing comes out. */
 	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return false; }
 
 	@Override

@@ -132,8 +132,9 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
     collected without a container moves into one placed behind it later.
   - **Move**: type X Y Z, **Abs** (world coordinates) or **Rel** (offsets from where it stands, world axes), press Go. It plans a
     route (A* within loaded chunks, digging costs extra so it prefers open space) and digs through what is in the way. Up to 256 blocks per axis.
-  - **Fuel**: digging burns kelp from the fuel slot (kelp 2 points, dried kelp 4, dried kelp block 40; a block costs 1). With a worn
-    Mending pickaxe a block costs 2 and repairs 2 durability. Moving through open space is free.
+  - **Fuel**: works like furnace fuel. Kelp from the fuel slot burns while it digs, per tick of digging (kelp 200 ticks, dried kelp 400,
+    dried kelp block 4000, as in a furnace; a diamond pickaxe digs stone in ~12 ticks, so a dried kelp is ~33 stone). With a worn
+    Mending pickaxe it burns twice as fast and each block dug repairs 2 durability. Moving through open space is free.
   - **Resupply**: when the pickaxe breaks or the fuel runs out, a quarry/tunnel goes home and takes a pickaxe and a stack of kelp from
     the containers touching its start (waiting there until some appear); a breaker takes them from the container behind it.
   All of them leave containers, machines, unbreakable blocks and anything the pickaxe cannot harvest in place (the quarry goes around them). It is fireproof. It only works while its chunk is loaded.

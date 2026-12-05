@@ -91,7 +91,14 @@ public final class TankParts {
 		return ActionResult.SUCCESS;
 	}
 
-	public static final class Frame extends TransparentBlock { // culls the faces between frame blocks
+	/** Hoppers and tubes on any frame or glass block of a formed tank reach its controller's inventory (seagrass in, nothing out). */
+	@Nullable
+	private static net.minecraft.inventory.SidedInventory tankInventory(BlockState state, net.minecraft.world.WorldAccess world, BlockPos pos) {
+		if (!(world instanceof World w) || w.isClient || !state.get(FORMED)) return null;
+		return controllerFor(w, pos);
+	}
+
+	public static final class Frame extends TransparentBlock implements net.minecraft.block.InventoryProvider { // culls the faces between frame blocks
 		public Frame(Settings settings) {
 			super(settings);
 			BlockState state = getStateManager().getDefaultState().with(FORMED, false).with(SHAPE, 3);
@@ -100,6 +107,8 @@ public final class TankParts {
 		}
 
 		@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FORMED, SHAPE); JOINS.values().forEach(b::add); }
+
+		@Override public net.minecraft.inventory.SidedInventory getInventory(BlockState state, net.minecraft.world.WorldAccess world, BlockPos pos) { return tankInventory(state, world, pos); }
 
 		@Override
 		protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
@@ -110,13 +119,15 @@ public final class TankParts {
 		protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) { return open(state, world, pos, player); }
 	}
 
-	public static final class Glass extends TransparentBlock {
+	public static final class Glass extends TransparentBlock implements net.minecraft.block.InventoryProvider {
 		public Glass(Settings settings) {
 			super(settings);
 			setDefaultState(getStateManager().getDefaultState().with(FORMED, false));
 		}
 
 		@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FORMED); }
+
+		@Override public net.minecraft.inventory.SidedInventory getInventory(BlockState state, net.minecraft.world.WorldAccess world, BlockPos pos) { return tankInventory(state, world, pos); }
 
 		@Override protected boolean isSideInvisible(BlockState state, BlockState from, Direction d) { return isPane(from) || super.isSideInvisible(state, from, d); }
 

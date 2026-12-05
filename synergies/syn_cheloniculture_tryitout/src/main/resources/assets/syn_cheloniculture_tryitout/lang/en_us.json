@@ -79,7 +79,7 @@
   "tutorial.cheloniculture.mining.tunnel": "Dig a tunnel",
   "tutorial.cheloniculture.mining.tunnel.text": "A miner set to the Tunnel tab faces a wall of stone. Its pickaxe has two uses left; the chest behind it holds a spare.\n1. Open its screen: W 1, H 2, L 12 (width is centered on it, height goes up from its level).\n2. Press Dig. When the pickaxe breaks it goes home, takes the spare from the chest and carries on.",
   "tutorial.cheloniculture.mining.tunnel_start": "Dig it for me",
-  "tutorial.cheloniculture.mining.tunnel_start.text": "Presses Dig. It burns a point of kelp per block (two while it mends a Mending pickaxe), and restocks pickaxe and kelp from the chest it unloads into.",
+  "tutorial.cheloniculture.mining.tunnel_start.text": "Presses Dig. Kelp burns like furnace fuel while it digs (twice as fast while it mends a Mending pickaxe), and restocks pickaxe and kelp from the chest it unloads into.",
   "tutorial.cheloniculture.mining.controls": "Set up your own",
   "tutorial.cheloniculture.mining.controls.text": "1. Right-click a Mining turtle with a pickaxe, then with a chest. Put kelp, dried kelp or kelp blocks in its fuel slot.\n2. Open its screen. Move and turn it to where it should work.\n3. Pick a task tab: Quarry, Tunnel, Block breaker, or Move (type X Y Z; Abs or Rel) and press Go.\n4. Place a chest behind it, with spare pickaxes and kelp if you like.\n5. On/Off: switched off it walks, follows seagrass and breeds like any turtle; switched on it settles where it is and carries on.",
   "tutorial.cheloniculture.climate": "Climate machines",

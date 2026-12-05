@@ -468,7 +468,7 @@ public final class ChelonicultureCommand {
 	 * Test helper: four stations in a row ahead of the player, left to right, each with a hopper on top, one on the near
 	 * side and one underneath emptying into a chest: an incubator (name tags and a catalyst on top, coal at the side), a
 	 * tide gate machine by water (two full carriers on top), a nursery with two nearly grown hatchlings (seagrass on top
-	 * and at the side) and a lone tank controller (seagrass on top and at the side).
+	 * and at the side) and a formed tank (seagrass into its top glass, a side glass and a frame).
 	 */
 	private static int hopperRig(CommandContext<ServerCommandSource> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerCommandSource src = c.getSource();
@@ -512,12 +512,17 @@ public final class ChelonicultureCommand {
 		side.accept(nur, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 16)));
 		under.accept(nur);
 
-		BlockPos tank = base.offset(right, 13);
-		world.setBlockState(tank, ModAutomation.TANK.getDefaultState());
-		top.accept(tank, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
-		side.accept(tank, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
-		under.accept(tank);
-		src.sendFeedback(() -> Text.literal("Hopper rig ahead, left to right: incubator, tide gate (in water), nursery, tank controller. "
+		// a formed 4x4 tank (it is laid out along the world axes): hoppers on its glass and on a frame feed it, the one under it gets nothing
+		BlockPos min = base.offset(right, 16).up(2);
+		clearBox(world, min.add(-3, -3, -2), min.add(5, 4, 5));
+		BlockPos controller = buildTank(world, min, 4, 4);
+		if (world.getBlockEntity(controller) instanceof TankBlockEntity t) t.validate();
+		hopper(world, min.add(1, 3, 1), net.minecraft.util.math.Direction.DOWN, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
+		hopper(world, min.add(-2, 0, 2), net.minecraft.util.math.Direction.EAST, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
+		hopper(world, min.add(-2, -1, 3), net.minecraft.util.math.Direction.EAST, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
+		hopper(world, min.add(2, -2, 2), net.minecraft.util.math.Direction.DOWN, List.of());
+		world.setBlockState(min.add(2, -3, 2), Blocks.CHEST.getDefaultState());
+		src.sendFeedback(() -> Text.literal("Hopper rig ahead, left to right: incubator, tide gate (in water), nursery, and a formed tank (hoppers on its top glass, a side glass and a bottom frame). "
 			+ "Top and side hoppers should empty into them; the chests under the tide gate and nursery fill with pearls, carriers and drops, "
 			+ "the ones under the incubator and tank stay empty."), false);
 		return 1;
@@ -2823,6 +2828,23 @@ public final class ChelonicultureCommand {
 		check.accept(hopperOut(world, tank, DOWN) == 0, "tank: its seagrass stays in");
 		if (world.getBlockEntity(tank) instanceof net.minecraft.inventory.Inventory ti) ti.clear();
 		clearBox(world, tank, tank);
+
+		// a formed tank takes hoppers on any of its blocks, not just the controller
+		BlockPos tmin = at.up(8);
+		clearBox(world, tmin.add(-2, -2, -2), tmin.add(5, 3, 5));
+		BlockPos tctl = buildTank(world, tmin, 4, 4);
+		if (world.getBlockEntity(tctl) instanceof TankBlockEntity formed) {
+			formed.validate();
+			check.accept(formed.shape() != null, "tank for the hopper test is formed");
+			check.accept(hopperIn(world, tmin.add(1, 2, 1), UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 3)) == 3
+				&& hopperIn(world, tmin.add(-1, 0, 2), net.minecraft.util.math.Direction.WEST, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 3)) == 3
+				&& hopperIn(world, tmin.add(-1, -1, 3), net.minecraft.util.math.Direction.WEST, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 3)) == 3
+				&& formed.getStack(0).getCount() == 9, "tank: hoppers feed it through its top glass, side glass and frames: " + formed.getStack(0));
+			check.accept(hopperOut(world, tmin.add(1, -1, 1), DOWN) == 0 && hopperIn(world, tmin.add(1, 2, 1), UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.KELP)) == 0,
+				"tank: nothing comes out through its glass, and only seagrass goes in");
+			formed.clear();
+		} else check.accept(false, "tank built for the hopper test");
+		clearBox(world, tmin.add(-2, -2, -2), tmin.add(5, 3, 5));
 
 		buildNursery(world, at);
 		BlockPos frame = at.add(1, 1, 1); // a top block that is not the master: hoppers reach the shared inventory through it
