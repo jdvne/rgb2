@@ -8,7 +8,6 @@ import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.ModItems;
 import org.devines.cheloniculture.climate.Climate;
 import org.devines.cheloniculture.climate.Conditions;
-import org.devines.cheloniculture.climate.Habitat;
 import org.devines.cheloniculture.climate.Production;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -88,16 +87,10 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		return true;
 	}
 
-	/**
-	 * What the babies grow up in: the sample's biome (or the real one with no sample or a basic nursery), the lamp's color, and
-	 * water, or lava for the Nether ({@link Climate#fluidOf}).
-	 */
+	/** What the babies grow up in: the sample's biome (or the real one with no sample or a basic nursery) and the lamp's color. */
 	public Conditions conditions() {
-		if (world == null) return Conditions.of(null, null, Habitat.only(Habitat.Medium.WATER));
-		ItemStack lamp = isClimate() ? master().getStack(SLOT_LAMP) : ItemStack.EMPTY;
-		Conditions c = Conditions.machine(world, pos, master().biome(), lamp, Habitat.Medium.WATER);
-		Habitat.Medium fluid = Climate.fluidOf(c.family());
-		return fluid == Habitat.Medium.WATER ? c : new Conditions(c.biome(), c.family(), c.nether(), c.light(), Habitat.only(fluid));
+		if (world == null) return Conditions.of(null, null);
+		return Conditions.machine(world, pos, master().biome(), isClimate() ? master().getStack(SLOT_LAMP) : ItemStack.EMPTY);
 	}
 
 	/** Brings all eight blocks' lamp color and substrate in line with the two climate slots. */
@@ -136,7 +129,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		if (eating > 0) eating--;
 		else if (feed(world, here)) { eating = FEED_INTERVAL; changed = true; }
 		for (int i = 0; i < babies.size(); i++) {
-			if (!Climate.allowsGrowth(babies.get(i).genome(), here)) continue;
+			if (!Climate.allows(babies.get(i).genome(), master().biome())) continue;
 			int step = (int) Math.round(SPEED * here.factor(babies.get(i).genome().turtleType()));
 			StoredTurtle t = babies.get(i).withAge(Math.min(0, babies.get(i).age() + step));
 			babies.set(i, t);
@@ -156,7 +149,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		if (food.isEmpty() || babies.isEmpty()) return false;
 		int youngest = -1;
 		for (int i = 0; i < babies.size(); i++) {
-			if (Climate.allowsGrowth(babies.get(i).genome(), here) && (youngest < 0 || babies.get(i).age() < babies.get(youngest).age())) youngest = i;
+			if (Climate.allows(babies.get(i).genome(), master().biome()) && (youngest < 0 || babies.get(i).age() < babies.get(youngest).age())) youngest = i;
 		}
 		if (youngest < 0) return false;
 		StoredTurtle t = babies.get(youngest);

@@ -21,6 +21,16 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import org.devines.cheloniculture.genetics.TurtleTypes;
+import org.devines.cheloniculture.ModComponents;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.automation.Cargo;
+import org.devines.cheloniculture.automation.NurseryBlockEntity;
+import org.devines.cheloniculture.automation.StoredTurtle;
+import org.devines.cheloniculture.climate.Conditions;
+import org.devines.cheloniculture.climate.Habitat;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 import java.util.Set;
 
@@ -33,6 +43,10 @@ final class HabitatCommands {
 					c.getSource().getRegistryManager().getOrThrow(RegistryKeys.BIOME).getIds().stream().map(Identifier::getPath), b))
 				.executes(c -> biome(c, StringArgumentType.getString(c, "biome")))))
 			.then(CommandManager.literal("growup").executes(HabitatCommands::growUp))
+			.then(CommandManager.literal("nursery").then(CommandManager.argument("biome", StringArgumentType.word())
+				.suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(
+					c.getSource().getRegistryManager().getOrThrow(RegistryKeys.BIOME).getIds().stream().map(Identifier::getPath), b))
+				.executes(c -> nursery(c, StringArgumentType.getString(c, "biome")))))
 			.then(CommandManager.literal("glass").then(CommandManager.argument("color", StringArgumentType.word())
 				.suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(
 					java.util.Arrays.stream(net.minecraft.util.DyeColor.values()).map(net.minecraft.util.DyeColor::getName), b))
@@ -69,17 +83,50 @@ final class HabitatCommands {
 		return 1;
 	}
 
-	/** Every baby turtle within 8 blocks grows up now (drops come from where it stands). */
+	/**
+	 * Every baby turtle within 8 blocks grows up now, and chat says what each dropped and why: the light over it (stained glass)
+	 * and the biome's climate.
+	 */
 	private static int growUp(CommandContext<ServerCommandSource> c) {
 		ServerWorld world = c.getSource().getWorld();
 		int n = 0;
 		for (TurtleEntity t : world.getEntitiesByClass(TurtleEntity.class, new Box(BlockPos.ofFloored(c.getSource().getPosition())).expand(8), TurtleEntity::isBaby)) {
+			var g = org.devines.cheloniculture.TurtleHooks.genomeOf(t);
+			Conditions here = Conditions.at(world, t.getBlockPos());
+			Box near = t.getBoundingBox().expand(1.5);
+			Set<ItemEntity> before = new java.util.HashSet<>(world.getEntitiesByClass(ItemEntity.class, near, e -> true));
 			t.setBreedingAge(0);
+			java.util.Map<String, Integer> drops = new java.util.LinkedHashMap<>();
+			for (ItemEntity e : world.getEntitiesByClass(ItemEntity.class, near, e -> !before.contains(e)))
+				drops.merge(e.getStack().getName().getString(), e.getStack().getCount(), Integer::sum);
+			String type = g == null ? "turtle" : Text.translatable(g.turtleType().langKey()).getString();
+			String light = here.light() == null ? "plain light" : here.light().getName() + " light";
+			String climate = Text.translatable(here.family().langKey()).getString() + (g == null ? "" : " x" + Habitat.factor(g.turtleType(), here.family()));
+			String what = drops.isEmpty() ? "nothing" : String.join(", ", drops.entrySet().stream().map(e -> e.getValue() + " " + e.getKey()).toList());
+			c.getSource().sendFeedback(() -> Text.literal(type + " (" + light + ", " + climate + "): " + what), false);
 			n++;
 		}
 		int grown = n;
-		c.getSource().sendFeedback(() -> Text.literal(grown + " baby turtle(s) grew up"), false);
+		if (grown == 0) c.getSource().sendFeedback(() -> Text.literal("No baby turtles within 8 blocks"), false);
 		return grown;
+	}
+
+	/** A climate nursery 3 blocks east with that biome's sample, seagrass, and an ice and a gold baby to compare. */
+	private static int nursery(CommandContext<ServerCommandSource> c, String biome) {
+		ServerWorld world = c.getSource().getWorld();
+		BlockPos at = BlockPos.ofFloored(c.getSource().getPosition()).east(3);
+		ChelonicultureCommand.buildNursery(world, at);
+		if (!(world.getBlockEntity(at) instanceof NurseryBlockEntity n)) { c.getSource().sendError(Text.literal("Could not build a nursery here")); return 0; }
+		n.upgrade();
+		ItemStack sample = new ItemStack(ModItems.BIOME_SAMPLE);
+		sample.set(ModComponents.BIOME, Identifier.ofVanilla(biome));
+		n.setStack(NurseryBlockEntity.SLOT_BIOME, sample);
+		n.setStack(NurseryBlockEntity.SLOT_FOOD, new ItemStack(Items.SEAGRASS, 32));
+		n.syncLook();
+		for (var t : java.util.List.of(TurtleTypes.ICE, TurtleTypes.GOLD))
+			n.receive(Cargo.of(StoredTurtle.of(org.devines.cheloniculture.genetics.Genetics.wild(t, world.getRandom()).withBred(true), true)));
+		c.getSource().sendFeedback(() -> Text.literal("Climate nursery (" + biome + ") 3 blocks east with an ice and a gold baby"), false);
+		return 1;
 	}
 
 	/** A 3x3 stained glass roof 3 blocks above you, with three rainbow babies under it. */

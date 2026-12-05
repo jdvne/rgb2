@@ -31,7 +31,6 @@ import org.devines.cheloniculture.behavior.Miner;
 import org.devines.cheloniculture.behavior.Roles;
 import org.devines.cheloniculture.behavior.TurtleBrain;
 import org.devines.cheloniculture.behavior.TypeTicks;
-import org.devines.cheloniculture.climate.Habitat;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -90,17 +89,8 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		return hurt;
 	}
 
-	/** A miner may have to swim through lava; lava turtles live in it. */
-	@Override public boolean isFireImmune() {
-		Genome g = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
-		return Miner.isMiner((TurtleEntity) (Object) this) || (g != null && Habitat.lavaborne(g.turtleType())) || super.isFireImmune();
-	}
-
-	/** Turtles that need lava are hurt by water and rain, like a blaze. */
-	@Override public boolean hurtByWater() {
-		Genome g = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
-		return (g != null && Habitat.hurtByWater(g.turtleType())) || super.hurtByWater();
-	}
+	/** It may have to swim through lava. */
+	@Override public boolean isFireImmune() { return Miner.isMiner((TurtleEntity) (Object) this) || super.isFireImmune(); }
 
 	@Override public boolean isPushable() { return !Miner.isMiner((TurtleEntity) (Object) this) && super.isPushable(); }
 
@@ -135,8 +125,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	public boolean canBreedWith(AnimalEntity other) {
 		Genome mine = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
 		Genome theirs = other instanceof TurtleEntity t ? TurtleHooks.genomeOf(t) : null;
-		return (mine == null || mine.canBreed()) && (theirs == null || theirs.canBreed()) && super.canBreedWith(other)
-			&& TurtleHooks.fluidLetsBreed((TurtleEntity) (Object) this) && TurtleHooks.fluidLetsBreed((TurtleEntity) other);
+		return (mine == null || mine.canBreed()) && (theirs == null || theirs.canBreed()) && super.canBreedWith(other);
 	}
 
 	@Inject(method = "onGrowUp", at = @At("TAIL"))

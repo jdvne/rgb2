@@ -167,16 +167,15 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	/** The sampled biome, or null (basic machine or no sample). */
 	public @Nullable Identifier biome() { return isClimate() ? Climate.biomeOf(items.get(SLOT_BIOME)) : null; }
 
-	/**
-	 * What the eggs sit in: the sampled biome (or the real one), and lava with a Nether sample or lava right next to the
-	 * incubator, otherwise water. Parents that need lava or water need it here (see {@link Climate#allowsHatch}).
-	 */
+	/** The climate the eggs sit in: the sample's biome (or the real one with no sample or a basic incubator) and the lamp. */
 	public Conditions conditions() {
-		if (world == null) return Conditions.of(null, null, Habitat.only(Habitat.Medium.WATER));
-		Conditions c = Conditions.machine(world, pos, biome(), isClimate() ? items.get(SLOT_LAMP) : ItemStack.EMPTY, Habitat.Medium.WATER);
-		boolean lava = Climate.fluidOf(c.family()) == Habitat.Medium.LAVA;
-		for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.values()) lava |= world.getFluidState(pos.offset(d)).isIn(net.minecraft.registry.tag.FluidTags.LAVA);
-		return lava ? new Conditions(c.biome(), c.family(), c.nether(), c.light(), Habitat.only(Habitat.Medium.LAVA)) : c;
+		if (world == null) return Conditions.of(null, null);
+		return Conditions.machine(world, pos, biome(), isClimate() ? items.get(SLOT_LAMP) : ItemStack.EMPTY);
+	}
+
+	/** How fast a clutch hatches here: the average of both parents' climate factors (ideal x1.5, disliked x0.5). */
+	public static double hatchFactor(IncubatorClutch c, Conditions here) {
+		return (here.factor(c.mother().turtleType()) + here.factor(c.father().turtleType())) / 2;
 	}
 
 	/** Brings the block's lamp color and substrate in line with the two climate slots. */
@@ -218,8 +217,9 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		List<IncubatorClutch> next = new ArrayList<>();
 		Conditions here = be.conditions();
 		for (IncubatorClutch c : be.clutches) {
-			boolean allowed = Climate.allowsHatch(c.mother(), c.father(), here);
-			IncubatorClutch ticked = c.withProgress(c.progress() + (allowed ? speed : 0));
+			boolean allowed = Climate.allows(c.mother(), be.biome()) && Climate.allows(c.father(), be.biome());
+			int step = allowed ? Habitat.scale(speed, hatchFactor(c, here), sw.getRandom()) : 0;
+			IncubatorClutch ticked = c.withProgress(c.progress() + step);
 			if (ticked.progress() >= ticked.hatchTicks()) be.hatch(sw, pos, ticked); else next.add(ticked);
 		}
 		if (next.size() != be.clutches.size() || sw.getTime() % 100 == 0) be.markDirty();
@@ -268,20 +268,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		int ticksLeft = soonest / (isHeated() ? 2 : 1);
 		String time = String.format("%d:%02d", ticksLeft / 1200, (ticksLeft / 20) % 60);
 		return Text.translatable("message.cheloniculture.incubator_status", clutches.size(), eggCount(), time)
-			.append(isHeated() ? Text.translatable("message.cheloniculture.incubator_heated") : Text.empty())
-			.append(pausedText());
-	}
-
-	/** Why a clutch isn't hatching: a parent needs lava (or water) that this incubator doesn't have. */
-	private Text pausedText() {
-		Conditions here = conditions();
-		for (IncubatorClutch c : clutches) {
-			for (Genome parent : List.of(c.mother(), c.father())) if (!here.canHatch(parent.turtleType())) {
-				return Text.translatable("message.cheloniculture.incubator_needs_fluid", Text.translatable(parent.turtleType().langKey()),
-					Text.translatable(Habitat.fluid(parent.turtleType()).medium().langKey()));
-			}
-		}
-		return Text.empty();
+			.append(isHeated() ? Text.translatable("message.cheloniculture.incubator_heated") : Text.empty());
 	}
 
 	// ---- inventory / screen ------------------------------------------------------------------------------------------

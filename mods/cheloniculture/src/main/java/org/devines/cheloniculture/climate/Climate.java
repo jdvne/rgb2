@@ -36,21 +36,11 @@ public final class Climate {
 	public static final int WARM_WHITE = 0xFFE2B0, LUMINANCE = 10;
 
 	/**
-	 * The fluid a climate machine holds for a climate: lava for the Nether (water would boil away), water everywhere else.
-	 * Shared with the nursery's look so what you see is what the turtles get.
+	 * THE hook for hard biome rules (for example "Nether turtles only hatch with a Nether sample"). Both machines ask it every
+	 * tick: the incubator about each clutch's parents, the nursery about each baby. False pauses, never kills. None is decided;
+	 * climate preferences only change speed and yield (see {@link Habitat}).
 	 */
-	public static Habitat.Medium fluidOf(ClimateFamily family) { return family == ClimateFamily.NETHER ? Habitat.Medium.LAVA : Habitat.Medium.WATER; }
-
-	/**
-	 * THE hook for machine rules: may this baby grow here? Both its fluid needs (see {@link Habitat#canLiveWith}) and, later,
-	 * any biome rules. False pauses, never kills.
-	 */
-	public static boolean allowsGrowth(Genome genome, Conditions here) { return here.canLive(genome.turtleType()); }
-
-	/** May a clutch with these parents hatch here? A parent that needs lava or water needs it in the incubator too. */
-	public static boolean allowsHatch(Genome mother, Genome father, Conditions here) {
-		return here.canHatch(mother.turtleType()) && here.canHatch(father.turtleType());
-	}
+	public static boolean allows(Genome genome, @Nullable Identifier biome) { return true; }
 
 	public static void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(CLIMATE, LIGHT, SUBSTRATE); }
 

@@ -77,15 +77,13 @@
   "tutorial.cheloniculture.climate.dress": "Upgrade them for me",
   "tutorial.cheloniculture.climate.dress.text": "Upgrades both machines, gives each a biome and a light color, and puts two babies in the nursery.",
   "tutorial.cheloniculture.habitats": "Habitats",
-  "tutorial.cheloniculture.habitats.summary": "Where each turtle likes to live: water or lava, its ideal and disliked climates, and how biome and light change what it drops.",
-  "tutorial.cheloniculture.habitats.habitats": "Water, lava and light",
-  "tutorial.cheloniculture.habitats.habitats.text": "A lava pool with lava and fire turtles, a water pool with a water turtle, magenta glass over the middle, and a climate nursery.\n1. Scan each turtle: the Habitat lines show its fluid, ideal and disliked climates, and how it fares here.\n2. Lava turtles swim in lava unharmed; water hurts them.",
-  "tutorial.cheloniculture.habitats.fluids": "Fluids",
-  "tutorial.cheloniculture.habitats.fluids.text": "A turtle that NEEDS water or lava only mates and nests with it within 4 blocks, and its eggs only hatch in an incubator that has it.\n1. An incubator holds lava with a Nether sample or lava right beside it, otherwise water.\n2. A Nether nursery holds lava: only lava turtles grow there.",
+  "tutorial.cheloniculture.habitats.summary": "Each turtle has an ideal and a disliked climate; the biome and the light also change what it drops.",
+  "tutorial.cheloniculture.habitats.habitats": "Climate, biome and light",
+  "tutorial.cheloniculture.habitats.habitats.text": "An ice, a gold and a wooden turtle, magenta glass over the middle, and a climate nursery.\n1. Scan each turtle: the Habitat lines show its ideal and disliked climates and how it fares here.\n2. Ice loves snow, gold loves badlands and dislikes snow.",
   "tutorial.cheloniculture.habitats.light": "Grow rainbows under glass",
   "tutorial.cheloniculture.habitats.light.text": "Three rainbow babies grow up under the magenta glass and drop magenta dye.\n1. Stained glass overhead (blocks or panes) colors the light; the nearest one wins.\n2. In a climate machine the lamp dye does the same.",
   "tutorial.cheloniculture.habitats.wood": "Grow wood from a birch forest",
   "tutorial.cheloniculture.habitats.wood.text": "Puts a birch forest sample in the nursery and grows three wooden turtles: they give birch logs.\nThe biome picks the log: jungle gives jungle, taiga spruce, Nether forests their stems.",
   "tutorial.cheloniculture.habitats.climates": "Climates",
-  "tutorial.cheloniculture.habitats.climates.text": "Each type has an ideal climate (grows and yields x1.5) and one it dislikes (x0.5). Near its preferred fluid adds x1.25.\n1. In the wild the real biome counts.\n2. In a climate machine the sample counts; with no sample, the biome it stands in."
+  "tutorial.cheloniculture.habitats.climates.text": "Ideal climate: hatches, grows and yields x1.5. Disliked: x0.5.\n1. In the wild the real biome counts.\n2. In a climate incubator or nursery the biome sample counts; with no sample, the biome it stands in."
 }

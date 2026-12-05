@@ -22,7 +22,7 @@ import java.util.List;
 
 /** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. */
 public class GenomeScreen extends Screen {
-	private static final int W = 230, H = 300;
+	private static final int W = 230, H = 289;
 	private final TurtleEntity turtle;
 
 	public GenomeScreen(TurtleEntity turtle) {
@@ -105,10 +105,6 @@ public class GenomeScreen extends Screen {
 		ry += 4;
 		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.habitat"), cx, ry, 0xFFFFFFFF, true);
 		ry += 13;
-		Habitat.Fluid fluid = Habitat.fluid(type);
-		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.lives_in", Text.translatable(fluid.medium().langKey()),
-			Text.translatable(fluid.needs() ? "screen.cheloniculture.needs" : "screen.cheloniculture.prefers")), cx, ry, 0xFFD0D8D2, false);
-		ry += 11;
 		Habitat.Prefs prefs = Habitat.climate(type);
 		Text climates = Text.translatable("screen.cheloniculture.ideal", families(prefs.ideal())).formatted(Formatting.GREEN)
 			.append(Text.literal(" · ").formatted(Formatting.GRAY))
@@ -116,7 +112,7 @@ public class GenomeScreen extends Screen {
 		drawTrimmed(ctx, climates, cx, ry);
 		ry += 11;
 		Conditions here = Conditions.at(turtle.getWorld(), turtle.getBlockPos());
-		double climate = Habitat.climateFactor(type, here.family()), factor = here.factor(type);
+		double climate = Habitat.climateFactor(type, here.family()), factor = climate;
 		Text verdict = Text.translatable(climate > 1 ? "screen.cheloniculture.here_ideal" : climate < 1 ? "screen.cheloniculture.here_disliked" : "screen.cheloniculture.here_neutral",
 			Text.translatable(here.family().langKey()), String.format("%.2f", factor).replaceAll("0+$", "").replaceAll("\\.$", ""));
 		drawTrimmed(ctx, verdict.copy().formatted(climate > 1 ? Formatting.GREEN : climate < 1 ? Formatting.RED : Formatting.GRAY), cx, ry);

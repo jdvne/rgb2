@@ -162,23 +162,6 @@ public final class TurtleHooks {
 
 	// ---- breeding / laying -------------------------------------------------------------------------------------
 
-	/** A turtle that needs water or lava only mates with it within reach (see {@link org.devines.cheloniculture.climate.Habitat}). */
-	public static boolean fluidLetsBreed(TurtleEntity t) {
-		Genome g = genomeOf(t);
-		if (g == null || !org.devines.cheloniculture.climate.Habitat.fluid(g.turtleType()).needs()) return true;
-		return org.devines.cheloniculture.climate.Conditions.fluidsNear(t.getWorld(), t.getBlockPos(), org.devines.cheloniculture.climate.Conditions.FLUID_REACH)
-			.contains(org.devines.cheloniculture.climate.Habitat.fluid(g.turtleType()).medium());
-	}
-
-	/** A nest site for this mother: one that needs lava or water lays only with it within reach of the nest. */
-	public static boolean fluidLetsLay(TurtleEntity mother, net.minecraft.world.WorldView world, BlockPos nest) {
-		Genome g = genomeOf(mother);
-		if (g == null || !(world instanceof net.minecraft.world.World w)) return true;
-		var f = org.devines.cheloniculture.climate.Habitat.fluid(g.turtleType());
-		if (!f.needs() || f.medium() == org.devines.cheloniculture.climate.Habitat.Medium.DRY) return true;
-		return org.devines.cheloniculture.climate.Conditions.fluidsNear(w, nest, org.devines.cheloniculture.climate.Conditions.FLUID_REACH).contains(f.medium());
-	}
-
 	public static void recordParents(TurtleEntity mother, TurtleEntity father) {
 		mother.setAttached(ModAttachments.PENDING_PARENTS, new Clutch.Parents(ensureGenome(mother), ensureGenome(father)));
 	}

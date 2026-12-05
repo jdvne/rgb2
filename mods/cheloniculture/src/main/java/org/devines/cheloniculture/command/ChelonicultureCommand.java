@@ -947,10 +947,12 @@ public final class ChelonicultureCommand {
 			for (var old : world.getEntitiesByClass(TurtleEntity.class, box, e -> true)) old.discard();
 			int ticks = 0, need = new org.devines.cheloniculture.block.IncubatorClutch(rm, rd, 3, 0).hatchTicks();
 			check.accept(pd.get(IncubatorBlockEntity.DATA_HATCH_TICKS) == need, "GUI data exposes the first clutch's hatch time");
+			// the climate here (parents' ideal / disliked) scales hatching too: the slowest clutch decides
+			double slowest = inc.clutches().stream().mapToDouble(k -> k.hatchTicks() / (2 * IncubatorBlockEntity.hatchFactor(k, inc.conditions()))).max().orElse(need / 2.0);
 			while (inc.clutchCount() > 0 && ticks < need + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
 			check.accept(inc.clutchCount() == 0, "all clutches hatched");
 			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "egg clusters disappear after hatching");
-			check.accept(ticks >= need / 2 - 2 && ticks <= need / 2 + 2, "fuel doubles hatch speed (took " + ticks + " ticks)");
+			check.accept(Math.abs(ticks - slowest) <= slowest * 0.1 + 2, "fuel doubles hatch speed (took " + ticks + " ticks, expected about " + Math.round(slowest) + ")");
 			var babies = world.getEntitiesByClass(TurtleEntity.class, box, e -> true);
 			check.accept(babies.size() == 5, "5 hatchlings (3+1+1 eggs), got " + babies.size());
 			check.accept(babies.stream().allMatch(b -> { Genome bg2 = TurtleHooks.genomeOf(b); return bg2 != null && bg2.bred() && b.isBaby(); }), "hatchlings are bred babies with genomes");
@@ -1670,11 +1672,7 @@ public final class ChelonicultureCommand {
 				&& !nursery.canExtract(NurseryBlockEntity.SLOT_LAMP, nether, net.minecraft.util.math.Direction.DOWN), "hoppers cannot take the sample or dye");
 			int age = nursery.occupants().get(0).age();
 			nursery.serverTick(world);
-			check.accept(nursery.occupants().get(0).age() == age, "a sea turtle waits in a Nether nursery (it holds lava)");
-			nursery.receive(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.NETHER, r), true)));
-			int netherAge = nursery.occupants().get(1).age();
-			nursery.serverTick(world);
-			check.accept(nursery.occupants().get(1).age() > netherAge, "a Nether turtle grows in a Nether nursery");
+			check.accept(nursery.occupants().get(0).age() > age, "babies still grow in a climate nursery");
 			var saved = net.minecraft.util.collection.DefaultedList.ofSize(NurseryBlockEntity.SIZE, net.minecraft.item.ItemStack.EMPTY);
 			net.minecraft.inventory.Inventories.readNbt(nursery.createNbt(world.getRegistryManager()), saved, world.getRegistryManager());
 			check.accept(net.minecraft.util.Identifier.ofVanilla("nether_wastes").equals(Climate.biomeOf(saved.get(NurseryBlockEntity.SLOT_BIOME))),
