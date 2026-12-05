@@ -36,16 +36,14 @@ public class TurtleEntityRendererMixin {
 	private void chelo$readType(TurtleEntity turtle, TurtleEntityRenderState state, float tickDelta, CallbackInfo ci) {
 		Genome g = TurtleHooks.genomeOf(turtle);
 		String type = g == null || g.turtleType() == TurtleTypes.GREEN ? "" : g.type();
-		// wool and terracotta turtles wear their own color (textures <type>_<color>.png)
-		String texture = g != null && TurtleTypes.multicolor(g.turtleType()) && g.turtleType() != TurtleTypes.RAINBOW
-			? type + "_" + TurtleHooks.ownColor(g).asString() : type;
-		((TypeHolder) state).chelo$setType(texture);
+		((TypeHolder) state).chelo$setType(type);
 		ItemStack tool = turtle.getAttached(ModAttachments.TOOL);
 		boolean tamed = Loyalty.owner(turtle) != null;
 		((TypeHolder) state).chelo$setLook(new TypeHolder.Look(Saddles.isSaddled(turtle),
 			type.equals("mining") ? hovering(turtle) : turtle.hasNoGravity() || !turtle.isOnGround() && !turtle.isTouchingWater(), tamed,
 			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DRAWING)), Boolean.TRUE.equals(turtle.getAttached(ModAttachments.DIGGING)),
 			Boolean.TRUE.equals(turtle.getAttached(ModAttachments.CHESTED)), tool == null ? ItemStack.EMPTY : tool));
+		((TypeHolder) state).chelo$setLid(type.equals("storage") ? org.devines.cheloniculture.client.StorageLid.progress(turtle, tickDelta) : 0f);
 		Float heading = turtle.getAttached(ModAttachments.HEADING);
 		if (heading != null && type.equals("mining") && !turtle.isBaby()) {
 			// the client's own body smoothing would leave it turned toward wherever it last moved

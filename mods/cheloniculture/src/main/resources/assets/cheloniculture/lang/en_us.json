@@ -330,6 +330,7 @@
 	"marker.cheloniculture.nether": "Nether Turtle",
 	"marker.cheloniculture.end": "End Turtle",
 	"screen.cheloniculture.random_dye": "random dye",
+	"screen.cheloniculture.random_color": "random color",
 	"marker.cheloniculture.production.short": "Produces",
 	"marker.cheloniculture.size.short": "Size",
 	"marker.cheloniculture.behavior.short": "Behavior",

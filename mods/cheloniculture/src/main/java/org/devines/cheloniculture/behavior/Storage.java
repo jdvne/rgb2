@@ -16,6 +16,8 @@ import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * The storage turtle's built-in chest: a double chest's worth of slots (54), opened with sneak + empty hand by anyone. It is
@@ -24,6 +26,8 @@ import java.util.List;
  */
 public final class Storage {
 	public static final int SIZE = 54;
+	/** How many players have each storage turtle open, so the lid stays up until the last one closes it. */
+	private static final Map<TurtleEntity, Integer> VIEWERS = new WeakHashMap<>();
 
 	public static boolean is(TurtleEntity t) { return Roles.of(t) == TurtleTypes.STORAGE; }
 
@@ -71,6 +75,21 @@ public final class Storage {
 			@Override public ItemStack removeStack(int i) { return items.set(i, ItemStack.EMPTY); }
 			@Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
 			@Override public void markDirty() { t.setPersistent(); }
+			@Override public void onOpen(PlayerEntity p) {
+				if (p.isSpectator() || t.getWorld().isClient) return;
+				if (VIEWERS.merge(t, 1, Integer::sum) == 1) {
+					t.setAttached(ModAttachments.STORAGE_OPEN, true);
+					t.playSound(SoundEvents.BLOCK_CHEST_OPEN, 0.6f, 1.1f);
+				}
+			}
+			@Override public void onClose(PlayerEntity p) {
+				if (p.isSpectator() || t.getWorld().isClient) return;
+				Integer left = VIEWERS.computeIfPresent(t, (k, n) -> n > 1 ? n - 1 : null);
+				if (left == null) {
+					t.removeAttached(ModAttachments.STORAGE_OPEN);
+					t.playSound(SoundEvents.BLOCK_CHEST_CLOSE, 0.6f, 1.1f);
+				}
+			}
 			@Override public boolean canPlayerUse(PlayerEntity p) {
 				return t.isAlive() && t.getAttached(ModAttachments.STORAGE) == items && p.squaredDistanceTo(t) < 64;
 			}
@@ -78,7 +97,6 @@ public final class Storage {
 	}
 
 	private static void open(TurtleEntity t, PlayerEntity player) {
-		t.playSound(SoundEvents.BLOCK_CHEST_OPEN, 0.6f, 1.1f);
 		player.openHandledScreen(new SimpleNamedScreenHandlerFactory(
 			(id, inventory, p) -> GenericContainerScreenHandler.createGeneric9x6(id, inventory, view(t)), t.getDisplayName()));
 	}

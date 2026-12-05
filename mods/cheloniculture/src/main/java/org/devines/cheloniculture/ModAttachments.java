@@ -68,6 +68,10 @@ public final class ModAttachments {
 			return items;
 		}, List::copyOf));
 
+	/** Someone has the storage turtle's chest open (the lid animates). Not saved. */
+	public static final AttachmentType<Boolean> STORAGE_OPEN = AttachmentRegistry.create(id("storage_open"), b -> b
+		.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
+
 	/** A fight started with the goading rod. Deliberately not saved. */
 	public static final AttachmentType<Duel.State> DUEL = AttachmentRegistry.create(id("duel"));
 

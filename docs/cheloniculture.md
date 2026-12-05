@@ -114,8 +114,10 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage.
 - **Storage** (`behavior/Storage`): a built-in 54-slot chest; sneak + empty hand opens it, for anyone. Its items spill on
   death or into a carrier, and a storage turtle holding items is never released. Its recipe is a placeholder.
-- **Wool / Terracotta**: multicolor producers. Each turtle has its own color (`TurtleHooks.ownColor`, fixed per genome, shown
-  on the shell); `TurtleHooks.dropColor` picks the drop's color and is the hook for colored light.
+- **Wool / Terracotta**: multicolor producers like the Rainbow: one look each, and each grow-up drops one of the 16 colors at
+  random (colored light narrows it, `climate/Production`).
+- **Storage** wears a vanilla chest whose lid opens while anyone has it open (`client/StorageLid`).
+- **World**: 30 times a turtle. The scale attribute stops at 16, so `TurtleEntityMixin.clampScale` adds the rest.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
 - **Mining**: give it a pickaxe. It never walks or turns on its own; its screen moves and turns it a block at a time. Tabs down the left
   of the screen pick its task (switchable only while it is stopped; `MinerTask`, saved in `MinerState`, old saves default to Quarry):

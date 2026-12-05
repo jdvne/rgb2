@@ -92,6 +92,17 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	/** It may have to swim through lava. */
 	@Override public boolean isFireImmune() { return Miner.isMiner((TurtleEntity) (Object) this) || super.isFireImmune(); }
 
+	/**
+	 * Vanilla's scale attribute stops at 16; types bigger than that (the World turtle) get the rest here, so hitbox and model
+	 * both reach {@link TurtleHooks#scaleOf}.
+	 */
+	@Override
+	protected float clampScale(float scale) {
+		Genome g = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
+		float wanted = g == null ? 1f : TurtleHooks.scaleOf(g.turtleType());
+		return super.clampScale(scale) * (wanted > TurtleHooks.ATTRIBUTE_MAX_SCALE ? wanted / TurtleHooks.ATTRIBUTE_MAX_SCALE : 1f);
+	}
+
 	@Override public boolean isPushable() { return !Miner.isMiner((TurtleEntity) (Object) this) && super.isPushable(); }
 
 	@Override

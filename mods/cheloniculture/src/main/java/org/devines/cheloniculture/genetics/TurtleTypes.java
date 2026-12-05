@@ -21,7 +21,7 @@ public final class TurtleTypes {
 		"yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"})
 		.map(c -> Identifier.of("minecraft", c + "_dye")).toList();
 
-	/** Multicolor block turtles drop one of these, indexed by {@link DyeColor#getId()} (see {@link #multicolor}). */
+	/** Multicolor block turtles drop one of these at random, like the rainbow's dyes (colored light narrows it, climate/Production). */
 	private static List<Identifier> colored(String suffix) {
 		return java.util.Arrays.stream(DyeColor.values()).map(c -> Identifier.of("minecraft", c.asString() + suffix)).toList();
 	}
@@ -105,12 +105,12 @@ public final class TurtleTypes {
 	public static final TurtleType ANCIENT = reg("ancient", 0xCCBC94, NONE, EnumSet.of(Marker.SIZE, Marker.END), 1.8f);
 	public static final TurtleType CHAOS = reg("chaos", 0x9C24C4, NONE, EnumSet.of(Marker.SIZE), 1.6f);
 	public static final TurtleType ORDER = reg("order", 0x54D0E8, NONE, EnumSet.of(Marker.SIZE), 0.8f);
-	public static final TurtleType WORLD = reg("world", 0x3C8C64, NONE, EnumSet.of(Marker.SIZE, Marker.BEHAVIOR), 6.0f);
+	public static final TurtleType WORLD = reg("world", 0x3C8C64, NONE, EnumSet.of(Marker.SIZE, Marker.BEHAVIOR), 30.0f);
 	/** Has a 54-slot chest built in (behavior/Storage): sneak + empty hand opens it. */
 	public static final TurtleType STORAGE = reg("storage", 0xA87C3C, NONE, EnumSet.noneOf(Marker.class), 1.0f);
-	/** Multicolor: drops terracotta in one dye color (TurtleHooks.dropColor). */
+	/** Multicolor: drops terracotta in a random color, which colored light can pick. */
 	public static final TurtleType TERRACOTTA = reg("terracotta", 0xA05A3C, colored("_terracotta"), EnumSet.of(Marker.PRODUCTION), 1.0f);
-	/** Multicolor: drops wool in one dye color (TurtleHooks.dropColor). */
+	/** Multicolor: drops wool in a random color, which colored light can pick. */
 	public static final TurtleType WOOL = reg("wool", 0xE8E4DC, colored("_wool"), EnumSet.of(Marker.PRODUCTION), 1.0f);
 
 	/**
@@ -217,9 +217,6 @@ public final class TurtleTypes {
 		new Cross(FUR, RAINBOW, WOOL, 0.15),
 		STORAGE_RECIPE
 	);
-
-	/** Types whose drop is one of 16 colored items (in {@link DyeColor} order); which one is up to TurtleHooks.dropColor. */
-	public static boolean multicolor(TurtleType t) { return t == RAINBOW || t == TERRACOTTA || t == WOOL; }
 
 	/** None in the current tree. */
 	public static final List<Mutation> MUTATIONS = List.of();

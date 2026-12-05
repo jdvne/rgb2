@@ -1851,21 +1851,16 @@ public final class ChelonicultureCommand {
 			e.discard();
 		}
 
-		// multicolor drops: wool and terracotta give their own color; rainbow still any dye
-		for (TurtleType t : List.of(TurtleTypes.WOOL, TurtleTypes.TERRACOTTA)) {
-			check.accept(TurtleTypes.multicolor(t) && TurtleHooks.dropItems(t).size() == 16, t.id() + " has 16 colored drops");
-			for (net.minecraft.util.DyeColor color : List.of(net.minecraft.util.DyeColor.RED, net.minecraft.util.DyeColor.LIGHT_BLUE)) {
-				Genome g = TurtleHooks.withOwnColor(Genetics.wild(t, r), color);
-				var item = TurtleHooks.dropItem(g, r, world, BlockPos.ORIGIN);
-				String want = color.asString() + "_" + t.id();
-				check.accept(TurtleHooks.ownColor(g) == color && item != null && net.minecraft.registry.Registries.ITEM.getId(item).getPath().equals(want),
-					t.id() + " in " + color + " should drop " + want + ", got " + item);
-			}
+		// multicolor drops: like the rainbow's dyes, one turtle that drops any of the 16 colors (colored light narrows it on the climate side)
+		for (TurtleType t : List.of(TurtleTypes.WOOL, TurtleTypes.TERRACOTTA, TurtleTypes.RAINBOW)) {
+			java.util.Set<net.minecraft.item.Item> seen = new java.util.HashSet<>();
+			for (int i = 0; i < 400; i++) seen.add(TurtleHooks.dropItem(t, r));
+			check.accept(TurtleHooks.dropItems(t).size() == 16 && seen.size() == 16, t.id() + " drops all 16 colors at random: " + seen.size());
+			String suffix = t == TurtleTypes.RAINBOW ? "_dye" : "_" + t.id();
+			for (net.minecraft.util.DyeColor color : net.minecraft.util.DyeColor.values())
+				check.accept(t.drops().contains(net.minecraft.util.Identifier.ofVanilla(color.asString() + suffix)), t.id() + " can drop " + color.asString() + suffix);
 		}
-		java.util.Set<net.minecraft.item.Item> dyes = new java.util.HashSet<>();
-		Genome rainbow = Genetics.wild(TurtleTypes.RAINBOW, r);
-		for (int i = 0; i < 200; i++) dyes.add(TurtleHooks.dropItem(rainbow, r, world, BlockPos.ORIGIN));
-		check.accept(dyes.size() > 8, "a rainbow turtle still drops many dyes: " + dyes.size());
+		check.accept(TurtleTypes.WORLD.size() >= 30 && TurtleHooks.scaleOf(TurtleTypes.WORLD) == TurtleTypes.WORLD.size(), "the world turtle is 30 times a turtle");
 	}
 
 	/** The storage turtle's 54-slot chest: sneak + empty hand, kept while full, spills on death and into a carrier. */

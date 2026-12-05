@@ -14,6 +14,8 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.block.entity.model.ChestBlockModel;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
@@ -269,6 +271,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		if (type.equals("mining")) minerHoldings(matrices, vertices, light, state, look, model.getRootPart().getChild("right_front_leg"));
 		if (type.equals("fire")) flames(matrices, vertices, state.age);
 		if (look.chested()) packChest(matrices, vertices, light);
+		if (type.equals("storage")) storageChest(matrices, vertices, light, holder.chelo$lid());
 		if (look.saddled()) {
 			matrices.push();
 			matrices.translate(0, 17.2f / 16f, 3f / 16f);
@@ -343,6 +346,25 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		matrices.scale(0.9f, 0.9f, 0.9f);
 		MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(Items.CHEST), ModelTransformationMode.FIXED, light,
 			OverlayTexture.DEFAULT_UV, matrices, vertices, MinecraftClient.getInstance().world, 0);
+		matrices.pop();
+	}
+
+	private static final ChestBlockModel CHEST = new ChestBlockModel(ChestBlockModel.getSingleTexturedModelData().createModel());
+
+	/**
+	 * The storage turtle's built-in chest: a real vanilla chest (model and texture) standing on the shell, latch toward the
+	 * head, the lid hinged at the tail end and swinging up while someone has it open.
+	 */
+	private static void storageChest(MatrixStack matrices, VertexConsumerProvider vertices, int light, float lid) {
+		matrices.push();
+		matrices.translate(0, 16f / 16f, 3.5f / 16f); // sunk a texel into the middle of the shell top (y 15, z -7..13)
+		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180)); // model space is upside down; chests are built y-up
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180)); // latch (+z on a chest) toward the head (-z)
+		float s = 1.2f;
+		matrices.scale(s, s, s);
+		matrices.translate(-0.5f, 0, -0.5f);
+		CHEST.setLockAndLidPitch(lid);
+		CHEST.render(matrices, TexturedRenderLayers.NORMAL.getVertexConsumer(vertices, RenderLayer::getEntityCutout), light, OverlayTexture.DEFAULT_UV);
 		matrices.pop();
 	}
 

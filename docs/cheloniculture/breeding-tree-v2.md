@@ -83,10 +83,10 @@ Key: **P** production, **S** size difference, **B** behavior difference, **N** N
 | Ancient | `ancient` | S E | Large × Wither 1% |  | ×1.8 |
 | Chaos | `chaos` | S | Missile × Ancient 50% |  | ×1.6 |
 | Order | `order` | S | Employed × Resourceful 50% |  | ×0.8 |
-| World | `world` | S B | Chaos × Order 100% |  | ×6.0 |
+| World | `world` | S B | Chaos × Order 100% |  | ×30.0 |
 | Storage | `storage` |  | Wooden × Mount 10% (**placeholder**, Noah picks) |  | 54-slot chest, sneak + empty hand |
-| Terracotta | `terracotta` | P | Dirt × Fire 15% | terracotta in the turtle's own color |  |
-| Wool | `wool` | P | Hide × Rainbow 15% | wool in the turtle's own color |  |
+| Terracotta | `terracotta` | P | Dirt × Fire 15% | terracotta in a random color (colored light picks) |  |
+| Wool | `wool` | P | Hide × Rainbow 15% | wool in a random color (colored light picks) |  |
 
 Crosses that share a parent pair are exclusive slices of one roll; whatever is left over gives one of the parents (50/50).
 
@@ -124,7 +124,7 @@ flesh, Guardian → prismarine shard, Crying → ghast tear, Creeper → gunpowd
 
 ## Sizes chosen here (the diagram only says "S")
 
-Small ×0.5, Large ×2.0, Employed ×0.7, Ancient ×1.8, Chaos ×1.6, Order ×0.8, World ×6.0 (playtest 2026-12: employed and order are smaller than a regular turtle; Chaos from Missile × Ancient and Order from Employed × Resourceful, per Blu).
+Small ×0.5, Large ×2.0, Employed ×0.7, Ancient ×1.8, Chaos ×1.6, Order ×0.8, World ×30.0 (playtest 2026-12: employed and order are smaller than a regular turtle; Chaos from Missile × Ancient and Order from Employed × Resourceful, per Blu).
 
 ## B, N and E
 Many B behaviors are now built (see `docs/cheloniculture.md`, Type behaviors). Still undefined: Neutral, Ender, World,

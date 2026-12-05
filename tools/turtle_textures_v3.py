@@ -275,17 +275,20 @@ def build(g, palettes, details):
         put(out, cx, y0 + 5, (40, 40, 44))  # keyhole
     define("storage", (160, 116, 60), storage)
 
-    # multicolor block turtles: a texture per dye color (the renderer picks <type>_<color>); the base file is the uncolored look
+    # multicolor block turtles: one look each, a patchwork of all sixteen colors (they drop any of them, like the rainbow)
     dyes = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple",
             "blue", "brown", "green", "red", "black"]
-    def block_look(name, path, eye=0xFFFFFF):
-        tex = tile(path)
-        define(name, average([[c[:3] for c in r] for r in tex]), tiled([[(*c[:3], 255) for c in r] for r in tex]), eye=eye)
-    block_look("terracotta", "block/terracotta")
-    block_look("wool", "block/white_wool")
-    for d in dyes:
-        block_look(f"terracotta_{d}", f"block/{d}_terracotta")
-        block_look(f"wool_{d}", f"block/{d}_wool", eye=0x202020 if d == "white" else 0xFFFFFF)
+    top_texel = g["top_texel"]
+    def patchwork(kind, seed, cell):
+        texes = [tile(f"block/{d}_{kind}") for d in dyes]
+        def f(out, cls, p):
+            for x, y, i in shell(cls):
+                tx, ty = top_texel(x, y) or (x, y)  # walls continue the patch above them
+                k = int(h01(seed, (tx + (ty // cell) * 2) // cell, ty // cell) * len(texes))
+                put(out, x, y, shade(texes[k][y % 16][x % 16][:3], 1.08 - 0.04 * i))
+        return f
+    define("wool", (220, 200, 180), patchwork("wool", "woolp", 4))
+    define("terracotta", (160, 90, 60), patchwork("terracotta", "terp", 5))
     return frames
 
 
