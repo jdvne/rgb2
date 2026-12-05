@@ -1,10 +1,14 @@
 package org.devines.cheloniculture.client;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
@@ -13,26 +17,31 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import org.devines.cheloniculture.behavior.Miner;
 import org.devines.cheloniculture.behavior.MinerTask;
 import org.devines.cheloniculture.screen.MinerScreenHandler;
 import org.devines.packcore.PackCore;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Movement buttons on the left, the chosen task's settings on the right, and one tab per {@link MinerTask} down the
- * left edge of the window (click to switch while it is idle, hover for what the task does).
+ * Movement buttons, Start and the on/off switch on the left, the chosen task's settings on the right, and one tab per
+ * {@link MinerTask} down the left edge of the window (click to switch while it is idle, hover for what the task does).
  */
 public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 	private static final Identifier SLOT = Identifier.ofVanilla("container/slot");
-	private static final String[] SIZES = {"width", "length", "depth"};
+	private static final String[] SIZES = {"width", "length", "depth"}, TUNNEL_SIZES = {"width", "height", "length"};
 	/** Task tabs: TAB_W wide, sticking out TAB_OUT past the left edge, one every TAB_STEP from TAB_Y down. */
 	private static final int TAB_W = 28, TAB_OUT = 25, TAB_H = 24, TAB_STEP = 26, TAB_Y = 4;
 	private static final int BORDER = 0xFF000000, FACE = 0xFFC6C6C6, DIM = 0xFF9A9A9A;
-	private ButtonWidget start;
-	private final List<ButtonWidget> sizeButtons = new ArrayList<>();
+	private ButtonWidget start, toggle, relative;
+	private final List<ButtonWidget> sizeButtons = new ArrayList<>(), moveButtons = new ArrayList<>();
+	private final TextFieldWidget[] coords = new TextFieldWidget[3];
+	/** The relative flag the coordinate fields were last filled for; -1 before the first fill. */
+	private int filledFor = -1;
 
 	public MinerScreen(MinerScreenHandler handler, PlayerInventory inventory, Text title) {
 		super(handler, inventory, title);
@@ -45,17 +54,28 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 	protected void init() {
 		super.init();
 		sizeButtons.clear();
-		button("turn_left", Miner.LEFT, 8, 18, 24);
-		button("forward", Miner.FORWARD, 34, 18, 24);
-		button("turn_right", Miner.RIGHT, 60, 18, 24);
-		button("back", Miner.BACK, 34, 38, 24);
-		button("up", Miner.UP, 8, 38, 24);
-		button("down", Miner.DOWN, 60, 38, 24);
+		moveButtons.clear();
+		moveButtons.add(button("turn_left", Miner.LEFT, 8, 18, 24));
+		moveButtons.add(button("forward", Miner.FORWARD, 34, 18, 24));
+		moveButtons.add(button("turn_right", Miner.RIGHT, 60, 18, 24));
+		moveButtons.add(button("back", Miner.BACK, 34, 38, 24));
+		moveButtons.add(button("up", Miner.UP, 8, 38, 24));
+		moveButtons.add(button("down", Miner.DOWN, 60, 38, 24));
 		for (int i = 0; i < 3; i++) {
 			sizeButtons.add(button("less", Miner.WIDTH_DOWN + i * 2, 92, 26 + i * 15, 15));
 			sizeButtons.add(button("more", Miner.WIDTH_DOWN + i * 2 + 1, 153, 26 + i * 15, 15));
 		}
-		start = button("start", Miner.START, 8, 62, 76);
+		start = addDrawableChild(ButtonWidget.builder(Text.translatable("miner.cheloniculture.start"), b -> pressStart()).dimensions(x + 8, y + 62, 50, 18).build());
+		toggle = button("on", Miner.TOGGLE, 60, 62, 24);
+		relative = button("relative", Miner.RELATIVE, 148, 26, 15);
+		relative.setWidth(22);
+		for (int i = 0; i < 3; i++) {
+			TextFieldWidget field = new TextFieldWidget(textRenderer, x + 101, y + 26 + i * 15, 44, 13, Text.translatable("miner.cheloniculture.coord." + i));
+			field.setMaxLength(9);
+			field.setTextPredicate(s -> s.matches("-?\\d{0,8}"));
+			coords[i] = addDrawableChild(field);
+		}
+		filledFor = -1;
 	}
 
 	private ButtonWidget button(String label, int id, int dx, int dy, int w) {
@@ -63,9 +83,35 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 			.dimensions(x + dx, y + dy, w, w < 20 ? 14 : 18).build());
 	}
 
-	private MinerTask task() { return MinerTask.of(handler.number(6)); }
+	/** Start (or Stop) the chosen task; for a move, send where to. */
+	private void pressStart() {
+		if (task() == MinerTask.MOVE && !running()) {
+			int[] v = new int[3];
+			for (int i = 0; i < 3; i++) {
+				try { v[i] = coords[i].getText().isEmpty() || coords[i].getText().equals("-") ? 0 : Integer.parseInt(coords[i].getText()); }
+				catch (NumberFormatException e) { v[i] = 0; }
+			}
+			ClientPlayNetworking.send(new MinerScreenHandler.Go(handler.syncId, v[0], v[1], v[2], isRelative()));
+		} else {
+			client.interactionManager.clickButton(handler.syncId, Miner.START);
+		}
+	}
 
-	private boolean running() { return handler.number(3) == 1; }
+	/** Fill the coordinate fields: offsets 0 0 0, or where the turtle stands. */
+	private void fill() {
+		Entity turtle = client.world == null ? null : client.world.getEntityById(handler.turtleId);
+		BlockPos at = turtle == null ? BlockPos.ORIGIN : turtle.getBlockPos();
+		int[] v = isRelative() ? new int[3] : new int[] {at.getX(), at.getY(), at.getZ()};
+		for (int i = 0; i < 3; i++) coords[i].setText(Integer.toString(v[i]));
+	}
+
+	private MinerTask task() { return MinerTask.of(handler.number(MinerScreenHandler.TASK)); }
+
+	private boolean running() { return handler.number(MinerScreenHandler.RUNNING) == 1; }
+
+	private boolean on() { return handler.number(MinerScreenHandler.ON) == 1; }
+
+	private boolean isRelative() { return handler.number(MinerScreenHandler.RELATIVE) == 1; }
 
 	private static String key(MinerTask task, String part) { return "miner.cheloniculture.task." + task.key + part; }
 
@@ -89,6 +135,17 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 			return true;
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		// typing in a coordinate field must not close the screen (E) or drop items (Q)
+		if (getFocused() instanceof TextFieldWidget field && field.isVisible() && keyCode != GLFW.GLFW_KEY_ESCAPE) {
+			if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) { pressStart(); return true; }
+			field.keyPressed(keyCode, scanCode, modifiers);
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
@@ -119,27 +176,55 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 		super.drawForeground(ctx, mouseX, mouseY);
 		MinerTask task = task();
 		ctx.drawText(textRenderer, Text.translatable(key(task, "")), 92, 16, 0x1C4C9C, false);
-		if (task == MinerTask.QUARRY) {
+		if (task == MinerTask.QUARRY || task == MinerTask.TUNNEL) {
+			String[] names = task == MinerTask.TUNNEL ? TUNNEL_SIZES : SIZES;
 			for (int i = 0; i < 3; i++) {
-				Text size = i == 2 && handler.number(i) == 0 ? Text.translatable("miner.cheloniculture.depth", "~")
-					: Text.translatable("miner.cheloniculture." + SIZES[i], handler.number(i));
+				Text size = task == MinerTask.QUARRY && i == 2 && handler.number(i) == 0 ? Text.translatable("miner.cheloniculture.depth", "~")
+					: Text.translatable("miner.cheloniculture." + names[i], handler.number(i));
 				ctx.drawText(textRenderer, size, 130 - textRenderer.getWidth(size) / 2, 29 + i * 15, 0x404040, false);
 			}
+		} else if (task == MinerTask.MOVE) {
+			for (int i = 0; i < 3; i++) ctx.drawText(textRenderer, Text.translatable("miner.cheloniculture.coord." + i), 93, 29 + i * 15, 0x404040, false);
 		} else {
 			List<OrderedText> lines = textRenderer.wrapLines(Text.translatable(key(task, ".short")), 78);
 			for (int i = 0; i < Math.min(4, lines.size()); i++) ctx.drawText(textRenderer, lines.get(i), 92, 27 + i * 9, 0x404040, false);
 		}
-		ctx.drawText(textRenderer, Text.translatable("miner.cheloniculture.slots"), 52, MinerScreenHandler.TOOL_Y + 5, 0x606060, false);
-		Text facing = Text.translatable("miner.cheloniculture.facing." + Math.floorMod(handler.number(5), 4));
+		ctx.drawText(textRenderer, Text.translatable("miner.cheloniculture.slots"), 74, MinerScreenHandler.TOOL_Y + 5, 0x606060, false);
+		Text facing = Text.translatable("miner.cheloniculture.facing." + Math.floorMod(handler.number(MinerScreenHandler.HEADING), 4));
 		ctx.drawText(textRenderer, facing, backgroundWidth - 8 - textRenderer.getWidth(facing), titleY, 0x1C4C9C, false);
-		ctx.drawText(textRenderer, Text.translatable("miner.cheloniculture.status." + handler.number(4)), 92, 72, 0x404040, false);
+		int status = handler.number(MinerScreenHandler.STATUS);
+		Text line = !on() ? Text.translatable("miner.cheloniculture.switched_off")
+			: status == Miner.TRAVELING ? Text.translatable("miner.cheloniculture.status.12", handler.number(MinerScreenHandler.LEFT))
+			: Text.translatable("miner.cheloniculture.status." + status);
+		ctx.drawText(textRenderer, line, 92, 72, 0x404040, false);
 	}
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		MinerTask task = task();
+		boolean on = on(), idle = !running();
 		start.setMessage(running() ? Text.translatable("miner.cheloniculture.stop") : Text.translatable(key(task, ".start")));
-		for (ButtonWidget b : sizeButtons) b.visible = task == MinerTask.QUARRY;
+		start.active = on;
+		toggle.setMessage(Text.translatable(on ? "miner.cheloniculture.on" : "miner.cheloniculture.off").formatted(on ? Formatting.DARK_GREEN : Formatting.DARK_RED));
+		toggle.setTooltip(Tooltip.of(Text.translatable(on ? "miner.cheloniculture.on.tip" : "miner.cheloniculture.off.tip")));
+		for (ButtonWidget b : moveButtons) b.active = on && idle;
+		for (ButtonWidget b : sizeButtons) {
+			b.visible = task == MinerTask.QUARRY || task == MinerTask.TUNNEL;
+			b.active = on && idle;
+		}
+		boolean move = task == MinerTask.MOVE;
+		relative.visible = move;
+		relative.setMessage(Text.translatable(isRelative() ? "miner.cheloniculture.relative" : "miner.cheloniculture.absolute"));
+		relative.setTooltip(Tooltip.of(Text.translatable(isRelative() ? "miner.cheloniculture.relative.tip" : "miner.cheloniculture.absolute.tip")));
+		for (TextFieldWidget field : coords) {
+			field.setVisible(move);
+			field.setEditable(idle);
+		}
+		int rel = isRelative() ? 1 : 0;
+		if (rel != filledFor) {
+			filledFor = rel;
+			fill();
+		}
 		super.render(ctx, mouseX, mouseY, delta);
 		int tab = tabAt(mouseX, mouseY);
 		if (tab >= 0) {
@@ -147,6 +232,9 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 			List<Text> tip = new ArrayList<>(List.of(Text.translatable(key(hovered, "")), Text.translatable(key(hovered, ".info")).formatted(Formatting.GRAY)));
 			if (running() && hovered != task) tip.add(Text.translatable("miner.cheloniculture.task.busy").formatted(Formatting.RED));
 			ctx.drawOrderedTooltip(textRenderer, tip.stream().flatMap(t -> textRenderer.wrapLines(t, 180).stream()).toList(), mouseX, mouseY);
+		} else if (focusedSlot != null && focusedSlot.id == org.devines.cheloniculture.behavior.MinerState.FUEL_SLOT && !focusedSlot.hasStack()) {
+			ctx.drawTooltip(textRenderer, List.of(Text.translatable("miner.cheloniculture.fuel"),
+				Text.translatable("miner.cheloniculture.fuel.tip", handler.number(MinerScreenHandler.FUEL)).formatted(Formatting.GRAY)), mouseX, mouseY);
 		} else {
 			drawMouseoverTooltip(ctx, mouseX, mouseY);
 		}

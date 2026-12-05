@@ -11,7 +11,11 @@ public enum MinerTask {
 	/** Dig out a box in front of it and bring the loot home. */
 	QUARRY("quarry", Items.IRON_PICKAXE),
 	/** Sit still and break whatever block turns up in front of it. */
-	BREAKER("breaker", Items.COBBLESTONE);
+	BREAKER("breaker", Items.COBBLESTONE),
+	/** Dig a tunnel straight ahead (width x height x length, centered on it, floor at its level) and bring the loot home. */
+	TUNNEL("tunnel", Items.RAIL),
+	/** Travel to a block, digging through what is in the way. */
+	MOVE("move", Items.COMPASS);
 
 	public final String key;
 	public final Item icon;

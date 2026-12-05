@@ -80,4 +80,5 @@ When you add or change a mechanic, put items for it in the current session's lis
 - `/cheloniculture hoppers`: a row of incubator, tide gate, nursery and tank controller ahead, each with hoppers on top, at the side and underneath (into a chest)
 - `/cheloniculture nursery [nether]`: a nursery 3 blocks ahead with three hatchlings; `nether` turns the ground there into a Nether biome first, so its pool is lava
 - `/cheloniculture demo`: builds a stocked tank → incubator → nursery → tank / tide gate chain south-east of you (clears that area); `machines <ticks>` fast-forwards it
+- `/cheloniculture miner [worn|mending|nofuel]`: a fueled mining turtle 3 blocks ahead facing a stone wall, chest with a spare pickaxe and kelp behind it (worn: 2 uses left; mending: worn Mending pickaxe; nofuel: no kelp); `miner pair`: two switched-off miners on sand plus seagrass; `miner ff <ticks>`: run the nearest miner's job now
 - `/cheloniculture spawn <type> [baby]`, `info`, `simulate <a> <b> <n>`, `selftest`

@@ -269,6 +269,7 @@ public class ChelonicultureTutorials implements ModInitializer {
 				MinerState state = Miner.state(miner);
 				state.items.set(0, new ItemStack(Items.DIAMOND_PICKAXE));
 				state.items.set(MinerState.CHEST_SLOT, new ItemStack(Items.CHEST));
+				state.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.DRIED_KELP_BLOCK, 4));
 				state.heading = Direction.SOUTH.getHorizontalQuarterTurns();
 				state.width = 5;
 				state.length = 5;
@@ -277,7 +278,7 @@ public class ChelonicultureTutorials implements ModInitializer {
 				miner.setPersistent();
 				s.set(0, 0, 1, Blocks.CHEST);
 				s.view(5, 2, -3, -2, -1, 4);
-				s.give(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.CHEST, 2));
+				s.give(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.CHEST, 2), new ItemStack(Items.KELP, 64), new ItemStack(Items.SEAGRASS, 8));
 			})
 			.expect("the miner has its pickaxe and chest", s -> s.entities(TurtleEntity.class).stream().anyMatch(t -> Miner.isMiner(t) && Miner.equipped(t)))
 			.expect("the plot keeps its bedrock under the stone", s -> s.get(-2, -4, 4).isOf(Blocks.BEDROCK))
@@ -310,6 +311,7 @@ public class ChelonicultureTutorials implements ModInitializer {
 				MinerState state = Miner.state(miner);
 				state.items.set(0, new ItemStack(Items.DIAMOND_PICKAXE));
 				state.items.set(MinerState.CHEST_SLOT, new ItemStack(Items.CHEST));
+				state.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.DRIED_KELP, 16));
 				state.heading = Direction.SOUTH.getHorizontalQuarterTurns();
 				miner.setYaw(Direction.SOUTH.getPositiveHorizontalDegrees());
 				miner.setPersistent();
@@ -335,6 +337,43 @@ public class ChelonicultureTutorials implements ModInitializer {
 				boolean stored = false;
 				for (int i = 0; chest != null && i < chest.size(); i++) stored |= chest.getStack(i).isOf(Items.COBBLESTONE);
 				return !s.get(0, 0, 3).isOf(Blocks.COBBLESTONE) && stored && t.getBlockPos().equals(s.pos(0, 0, 2));
+			})
+			.scene("tunnel", s -> {
+				// A wall of stone ahead of a miner set to Tunnel (1 wide, 2 high, 12 long). Its pickaxe has two uses left; the
+				// chest behind it holds a spare iron pickaxe, so it fetches that when the first one breaks.
+				s.fill(-4, -1, 0, 4, -1, 16, Blocks.STONE);
+				s.fill(-3, 0, 3, 3, 3, 16, Blocks.STONE);
+				TurtleEntity miner = turtle(s, TurtleTypes.MINING, 0, 2, false, false);
+				MinerState state = Miner.state(miner);
+				ItemStack worn = new ItemStack(Items.DIAMOND_PICKAXE);
+				worn.setDamage(worn.getMaxDamage() - 2);
+				state.items.set(0, worn);
+				state.items.set(MinerState.CHEST_SLOT, new ItemStack(Items.CHEST));
+				state.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.KELP, 32));
+				state.heading = Direction.SOUTH.getHorizontalQuarterTurns();
+				state.task = MinerTask.TUNNEL.ordinal();
+				state.tunnelLength = 12;
+				miner.setYaw(Direction.SOUTH.getPositiveHorizontalDegrees());
+				miner.setPersistent();
+				s.set(0, 0, 1, Blocks.CHEST);
+				s.blockEntity(0, 0, 1, net.minecraft.block.entity.ChestBlockEntity.class).setStack(0, new ItemStack(Items.IRON_PICKAXE));
+				s.view(3, 2, -3, 0, 1, 6);
+				s.give(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.KELP, 64), new ItemStack(Items.DRIED_KELP_BLOCK, 4));
+			})
+			.expect("a miner set to Tunnel faces the stone, a spare pickaxe in the chest behind it", s -> s.get(0, 0, 3).isOf(Blocks.STONE)
+				&& s.entities(TurtleEntity.class).stream().anyMatch(t -> Miner.isMiner(t) && Miner.state(t).task() == MinerTask.TUNNEL))
+			.action("tunnel_start", s -> {
+				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (Miner.isMiner(t)) Miner.press(t, Miner.START);
+			})
+			.expect("it digs a 1x2 tunnel 12 long, swapping in the spare pickaxe, and unloads", s -> {
+				TurtleEntity t = s.entities(TurtleEntity.class).stream().filter(Miner::isMiner).findFirst().orElse(null);
+				if (t == null) return false;
+				MinerState st = Miner.state(t);
+				for (int i = 0; i < 60000 && st.phase != MinerState.IDLE; i++) Miner.work(t, s.world(), st, 1);
+				var chest = s.blockEntity(0, 0, 1, net.minecraft.block.entity.ChestBlockEntity.class);
+				return st.status == Miner.DONE && s.get(0, 0, 13).isAir() && s.get(0, 1, 13).isAir() && s.get(0, 0, 14).isOf(Blocks.STONE)
+					&& s.get(1, 0, 8).isOf(Blocks.STONE) && st.items.get(0).isOf(Items.IRON_PICKAXE) && chest != null && chest.count(Items.COBBLESTONE) == 22
+					&& t.getBlockPos().equals(s.pos(0, 0, 2));
 			})
 			.text("controls")
 			.register();
