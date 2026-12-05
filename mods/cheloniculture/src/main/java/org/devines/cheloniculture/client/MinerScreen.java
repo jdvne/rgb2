@@ -196,7 +196,13 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 			List<OrderedText> lines = textRenderer.wrapLines(Text.translatable(key(task, ".short")), 78);
 			for (int i = 0; i < Math.min(4, lines.size()); i++) ctx.drawText(textRenderer, lines.get(i), 92, 27 + i * 9, 0x404040, false);
 		}
-		ctx.drawText(textRenderer, Text.translatable("miner.cheloniculture.slots"), 74, MinerScreenHandler.TOOL_Y + 5, 0x606060, false);
+		// burn bar right of the fuel slot, like a furnace's flame: how much of the current kelp is left
+		int bx = MinerScreenHandler.FUEL_X + 20, by = MinerScreenHandler.TOOL_Y + 5, bw = 36;
+		int fuel = handler.number(MinerScreenHandler.FUEL), max = Math.max(1, handler.number(MinerScreenHandler.FUEL_MAX));
+		ctx.fill(bx, by, bx + bw, by + 6, 0xFF373737);
+		ctx.fill(bx + 1, by + 1, bx + bw - 1, by + 5, 0xFF8B8B8B);
+		int filled = fuel <= 0 ? 0 : Math.max(1, (bw - 2) * Math.min(fuel, max) / max);
+		ctx.fill(bx + 1, by + 1, bx + 1 + filled, by + 5, 0xFFF0A020);
 		Text facing = Text.translatable("miner.cheloniculture.facing." + Math.floorMod(handler.number(MinerScreenHandler.HEADING), 4));
 		ctx.drawText(textRenderer, facing, backgroundWidth - 8 - textRenderer.getWidth(facing), titleY, 0x1C4C9C, false);
 		int status = handler.number(MinerScreenHandler.STATUS);

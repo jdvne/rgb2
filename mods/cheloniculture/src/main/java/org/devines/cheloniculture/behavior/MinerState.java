@@ -31,6 +31,8 @@ public final class MinerState {
 	public boolean on = true;
 	/** Fuel points already burned into it; a block costs one (two while Mending repairs the pickaxe). */
 	public int fuel;
+	/** Burn time the current fuel started from, for the screen's burn bar (not saved: after a reload the bar starts from what is left). */
+	public int burnMax;
 	/** The move task's coordinates are offsets from where it stands, not world coordinates. */
 	public boolean relative = true;
 	/** Where a {@link #TRAVEL} goes, and the phase it takes up on arrival. */

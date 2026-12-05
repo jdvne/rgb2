@@ -2323,6 +2323,10 @@ public final class ChelonicultureCommand {
 		for (TurtleType type : TurtleTypes.all()) {
 			TurtleEntity t = spawnTurtle(world, here, type, false, false);
 			if (t == null) { check.accept(false, "spawn " + type.id()); continue; }
+			if (org.devines.cheloniculture.behavior.Miner.isMiner(t)) { // a switched-on miner refuses a lead; switched off it takes one
+				check.accept(!t.canLeashAttachTo(), "a switched-on mining turtle takes no lead");
+				org.devines.cheloniculture.behavior.Miner.state(t).on = false;
+			}
 			boolean could = t.canLeashAttachTo();
 			t.attachLeash(player, true);
 			check.accept(could && t.isLeashed() && t.getLeashHolder() == player, "a lead goes on a " + type.id() + " turtle");

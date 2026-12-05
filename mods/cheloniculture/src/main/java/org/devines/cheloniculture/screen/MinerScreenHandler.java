@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 public class MinerScreenHandler extends ScreenHandler {
 	public static final int TOOL_Y = 84, CARGO_Y = 104, CHEST_ROWS_Y = 122, PLAYER_Y = 188, FUEL_X = 52;
 	/** Numbers synced to the screen. */
-	public static final int SIZE_0 = 0, RUNNING = 3, STATUS = 4, HEADING = 5, TASK = 6, ON = 7, RELATIVE = 8, FUEL = 9, LEFT = 10, COUNT = 11;
+	public static final int SIZE_0 = 0, RUNNING = 3, STATUS = 4, HEADING = 5, TASK = 6, ON = 7, RELATIVE = 8, FUEL = 9, LEFT = 10, FUEL_MAX = 11, COUNT = 12;
 
 	@Nullable private final TurtleEntity turtle;
 	/** The turtle's entity id (client side: to read where it stands). */
@@ -107,6 +107,7 @@ public class MinerScreenHandler extends ScreenHandler {
 					case ON -> s.on ? 1 : 0;
 					case RELATIVE -> s.relative ? 1 : 0;
 					case FUEL -> Math.min(Short.MAX_VALUE, s.fuel);
+					case FUEL_MAX -> Math.min(Short.MAX_VALUE, Math.max(s.burnMax, s.fuel));
 					default -> Miner.distanceLeft(t, s);
 				};
 			}

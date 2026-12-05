@@ -100,9 +100,9 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		return g != null ? net.minecraft.text.Text.translatable(g.turtleType().langKey()) : super.getDefaultName();
 	}
 
-	/** Vanilla turtles refuse leads; every Cheloniculture turtle (any type) takes one. */
+	/** Vanilla turtles refuse leads; every Cheloniculture turtle (any type) takes one, except a mining turtle while it is switched on. */
 	@Inject(method = "canBeLeashed", at = @At("HEAD"), cancellable = true)
-	private void chelo$leashable(CallbackInfoReturnable<Boolean> cir) { cir.setReturnValue(true); }
+	private void chelo$leashable(CallbackInfoReturnable<Boolean> cir) { cir.setReturnValue(!Miner.active((TurtleEntity) (Object) this)); }
 
 	/** It may have to swim through lava. */
 	@Override public boolean isFireImmune() { return Miner.isMiner((TurtleEntity) (Object) this) || super.isFireImmune(); }

@@ -1,0 +1,31 @@
+{
+ "title": "Merged build round 2: miner screen, leads, nursery title",
+ "items": [
+  {
+   "id": "burn_bar",
+   "text": "The miner screen has no 'Pick, chest, kelp' text; right of the kelp slot an orange burn bar fills when kelp goes in and shrinks as it digs, refilling from the next kelp",
+   "setup": "A miner with no kelp facing a stone wall, and dried kelp to feed it (press Start once it has kelp)",
+   "run": [
+    "cheloniculture miner nofuel",
+    "give @s minecraft:dried_kelp 4"
+   ]
+  },
+  {
+   "id": "miner_no_lead",
+   "text": "A switched-on miner won't take a lead; switch it off in its screen and the lead goes on, and it walks like any turtle",
+   "setup": "Builds a miner and gives you leads",
+   "run": [
+    "cheloniculture miner",
+    "give @s minecraft:lead 2"
+   ]
+  },
+  {
+   "id": "realm_title",
+   "text": "The nursery's realm (small icon + 'Nether') sits on the title line, right of 'Nursery', and overlaps nothing; hovering it explains realms",
+   "setup": "Builds a Nether nursery with a hatchling from each dimension",
+   "run": [
+    "cheloniculture nursery nether"
+   ]
+  }
+ ]
+}

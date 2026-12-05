@@ -147,8 +147,8 @@ public final class Miner {
 
 	public static void tick(TurtleEntity t, ServerWorld world) {
 		if (!isMiner(t)) return;
-		if (t.isLeashed()) { t.setNoGravity(false); return; } // being led somewhere: it settles into its new block once let go
 		MinerState s = state(t);
+		if (s.on && t.isLeashed()) t.detachLeash(); // switched on while on a lead: it lets go (and drops the lead)
 		if (!s.on) {
 			release(t);
 			sync(t, s);
@@ -653,6 +653,7 @@ public final class Miner {
 			if (value == 0) return false;
 			slot.decrement(1);
 			s.fuel += value;
+			s.burnMax = s.fuel; // the burn bar starts full again
 		}
 		s.fuel -= points;
 		return true;

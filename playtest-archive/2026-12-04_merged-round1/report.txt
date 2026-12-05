@@ -1,0 +1,16 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T04:00:23.560533Z on Minecraft 1.21.4
+
+Merged build: leftover fixes and cross-feature checks: 8 pass, 3 FAIL, 0 skip, 0 pending (11 recorded)
+
+TOTAL: 8 pass, 3 fail, 0 skip
+
+FAILED:
+  [Merged build: leftover fixes and cross-feature checks] The miner's empty fuel slot shows a gray kelp outline, so it's clear what goes there
+      note: outline is fine but no need for the text explaining the three boxes. I also want a burn progress bar
+  [Merged build: leftover fixes and cross-feature checks] A switched-on miner can be led away on a lead and settles into its new block when let go; switched off, it walks and breeds like any turtle
+      note: switched on miners should not be leadable
+  [Merged build: leftover fixes and cross-feature checks] A nursery of soul sand and lava floors is a Nether nursery wherever it stands: lava pool (glowing), 'Nether' under the screen title. The Nether hatchling grows normally, the Overworld one slowly (red mark: stunted), the End one not at all (frozen)
+      note: move the nether title to the right of the screen title. sitting under it overlaps with the rest of the gui
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

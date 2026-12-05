@@ -1,0 +1,92 @@
+{
+  "updated": "2026-12-05T04:00:23.560533Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 10
+  },
+  "lists": {
+    "cheloniculture:2026-12-04_merged": {
+      "title": "Merged build: leftover fixes and cross-feature checks",
+      "items": {
+        "miner_fuel": {
+          "text": "A miner\u0027s kelp burns like furnace fuel: one dried kelp keeps it digging for dozens of stone blocks (about 33 with a diamond pickaxe), not one block per kelp. The fuel tooltip shows the burn time left",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T03:55:10.564758Z"
+        },
+        "miner_mending": {
+          "text": "With a worn Mending pickaxe the kelp burns twice as fast and the pickaxe visibly repairs as it digs",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T03:54:57.735911Z"
+        },
+        "kelp_slot": {
+          "text": "The miner\u0027s empty fuel slot shows a gray kelp outline, so it\u0027s clear what goes there",
+          "state": "fail",
+          "auto": false,
+          "note": "outline is fine but no need for the text explaining the three boxes. I also want a burn progress bar",
+          "time": "2026-12-05T03:55:46.929647Z"
+        },
+        "miner_leash": {
+          "text": "A switched-on miner can be led away on a lead and settles into its new block when let go; switched off, it walks and breeds like any turtle",
+          "state": "fail",
+          "auto": false,
+          "note": "switched on miners should not be leadable",
+          "time": "2026-12-05T03:56:34.028154Z"
+        },
+        "tank_hoppers": {
+          "text": "Hopper rig, rightmost station: a formed tank takes seagrass from the hoppers on its top glass, a side glass and a bottom frame (the tank\u0027s screen counts it), and the chest under it stays empty",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T03:57:05.219300Z"
+        },
+        "realm_nether": {
+          "text": "A nursery of soul sand and lava floors is a Nether nursery wherever it stands: lava pool (glowing), \u0027Nether\u0027 under the screen title. The Nether hatchling grows normally, the Overworld one slowly (red mark: stunted), the End one not at all (frozen)",
+          "state": "fail",
+          "auto": false,
+          "note": "move the nether title to the right of the screen title. sitting under it overlaps with the rest of the gui",
+          "time": "2026-12-05T03:57:39.762532Z"
+        },
+        "realm_end": {
+          "text": "Four end stone floors make an End nursery with no pool and \u0027End\u0027 in the screen; only the End hatchling grows",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T03:57:48.311132Z"
+        },
+        "realm_overworld": {
+          "text": "A sand and water nursery is an Overworld nursery (water pool, \u0027Overworld\u0027 in the screen): the Overworld hatchling grows, the Nether and End ones are frozen. Floors from two realms (soul sand with water) don\u0027t form",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T03:57:56.961645Z"
+        },
+        "wool_light": {
+          "text": "Wool and terracotta babies grown up under red stained glass drop red wool / red terracotta (colored light picks the color for every multicolor turtle)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T03:58:17.123546Z"
+        },
+        "net_and_editor": {
+          "text": "The egg net is called just \u0027Net\u0027; the Gene Editor looks like a handheld device with clear handles on the gene bars, and its sheet (with the new Habitat lines) fits on screen",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T03:58:55.860349Z"
+        },
+        "net_nest": {
+          "text": "Brush a wild nest\u0027s eggs out, place them on sand, and pick them back up with the Net: they come back unbroken and still show Parents ???",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:00:21.556252Z"
+        }
+      }
+    }
+  }
+}
