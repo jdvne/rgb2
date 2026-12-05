@@ -97,7 +97,9 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		text(ctx, Text.translatable("gui.cheloniculture.incubator.clutches", nClutches, IncubatorBlockEntity.MAX_CLUTCHES).getString(),
 			x + PAD + 84, y + 7, 0xFFE0C9A8, CONTENT - 84, Align.RIGHT, false);
 
-		for (int i = 0; i < IncubatorBlockEntity.MAX_CLUTCHES; i++) drawClutch(ctx, x + PAD, y + CLUTCH_TOP + i * CLUTCH_STEP, i, heated);
+		here = ClimateBadge.machine(null, handler.inventory.getStack(IncubatorBlockEntity.SLOT_BIOME), handler.climate);
+		badgeTip = null;
+		for (int i = 0; i < IncubatorBlockEntity.MAX_CLUTCHES; i++) drawClutch(ctx, x + PAD, y + CLUTCH_TOP + i * CLUTCH_STEP, i, heated, mouseX, mouseY);
 
 		// fuel gauge: a framed bar just above the fuel slot (clear of the clutch cells)
 		int burn = handler.data.get(0), total = Math.max(1, handler.data.get(1));
@@ -146,7 +148,10 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		text(ctx, lamp.getString(), x + IncubatorScreenHandler.CLIMATE_X[1] + 20, ty, color, 62, Align.LEFT, false);
 	}
 
-	private void drawClutch(DrawContext ctx, int cx, int cy, int i, boolean heated) {
+	private org.devines.cheloniculture.climate.Conditions here;
+	private List<Text> badgeTip;
+
+	private void drawClutch(DrawContext ctx, int cx, int cy, int i, boolean heated, int mouseX, int mouseY) {
 		int eggs = handler.data.get(2 + i * 4), progress = handler.data.get(3 + i * 4);
 		ctx.fill(cx, cy, cx + CONTENT, cy + CLUTCH_H, EDGE);
 		ctx.fill(cx + 1, cy + 1, cx + CONTENT - 1, cy + CLUTCH_H - 1, CELL);
@@ -159,23 +164,35 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 
 		// parents: [swatch] Name x [swatch] Name, kept inside x+34 .. x+120 (the time sits to the right)
 		int left = cx + 34, right = cx + 122;
-		int px = parent(ctx, left, cy + 2, handler.data.get(4 + i * 4), (right - left) / 2 - 5);
+		int px = parent(ctx, left, cy + 2, handler.data.get(4 + i * 4), (right - left) / 2 - 5, mouseX, mouseY);
 		text(ctx, "×", px + 2, cy + 2, 0xFF9A8672, 8, Align.LEFT, false);
-		parent(ctx, px + 12, cy + 2, handler.data.get(5 + i * 4), right - (px + 12));
+		parent(ctx, px + 12, cy + 2, handler.data.get(5 + i * 4), right - (px + 12), mouseX, mouseY);
+		double factor = clutchFactor(i);
 
 		int base = Math.max(1, handler.data.get(IncubatorBlockEntity.DATA_HATCH_TICKS + i));
 		int bx = cx + 34, bw = 88, by = cy + 12;
 		ctx.fill(bx, by, bx + bw, by + 5, EDGE);
 		ctx.fill(bx + 1, by + 1, bx + 1 + Math.max(0, Math.min(bw - 2, (bw - 2) * progress / base)), by + 4, heated ? 0xFFFFA64A : 0xFF7FD66B);
-		int leftTicks = (base - progress) / (heated ? 2 : 1);
+		int leftTicks = (int) ((base - progress) / ((heated ? 2 : 1) * factor));
 		text(ctx, String.format("%d:%02d", leftTicks / 1200, (leftTicks / 20) % 60), cx + 124, cy + 6, 0xFFE0C9A8, CONTENT - 128, Align.RIGHT, false);
 	}
 
-	/** A parent type: color swatch + short name, fitted to maxW. Returns the x after it. */
-	private int parent(DrawContext ctx, int px, int py, int typeIndex, int maxW) {
+	/** The clutch's hatch speed here: both parents' climate factors averaged (as the incubator does). */
+	private double clutchFactor(int i) {
+		List<TurtleType> all = TurtleTypes.all();
+		int a = handler.data.get(4 + i * 4), b = handler.data.get(5 + i * 4);
+		if (a < 0 || a >= all.size() || b < 0 || b >= all.size()) return 1;
+		return (here.factor(all.get(a)) + here.factor(all.get(b))) / 2;
+	}
+
+	/** A parent type: its climate mark, color swatch + short name, fitted to maxW. Returns the x after it. */
+	private int parent(DrawContext ctx, int px, int py, int typeIndex, int maxW, int mouseX, int mouseY) {
 		List<TurtleType> all = TurtleTypes.all();
 		if (typeIndex < 0 || typeIndex >= all.size()) return px;
 		TurtleType t = all.get(typeIndex);
+		if (ClimateBadge.draw(ctx, textRenderer, here.factor(t), px, py, mouseX, mouseY)) badgeTip = ClimateBadge.tooltip(t, here);
+		px += 8;
+		maxW -= 8;
 		ctx.fill(px, py + 1, px + 5, py + 6, 0xFF000000 | t.tint());
 		String name = Text.translatable(t.langKey()).getString().replace(" Turtle", "");
 		int used = text(ctx, name, px + 7, py, 0xFFEADBC6, Math.max(8, maxW - 7), Align.LEFT, false);
@@ -187,6 +204,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 
 	@Override
 	protected void drawMouseoverTooltip(DrawContext ctx, int mouseX, int mouseY) {
+		if (badgeTip != null) { ctx.drawTooltip(textRenderer, badgeTip, Optional.empty(), mouseX, mouseY); return; }
 		int idx = focusedSlot == null ? -1 : handler.slots.indexOf(focusedSlot);
 		if (idx >= 0 && idx < handler.machineSlots() && !focusedSlot.hasStack() && handler.getCursorStack().isEmpty()) {
 			String[] keys = {"tags", "modifier", "fuel", "biome", "lamp"};

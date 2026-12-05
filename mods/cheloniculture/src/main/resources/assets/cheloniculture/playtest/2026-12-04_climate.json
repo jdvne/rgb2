@@ -1,21 +1,8 @@
-{ "title": "Climates, biome logs, light colors, name tags (round 2)", "items": [
-  { "id": "scanner_climate2", "text": "Scanning a turtle shows Habitat: its ideal and disliked climates and how it fares here (hatches, grows and yields x1.5 / x1 / x0.5); nothing about water or lava",
-    "setup": "Gives you a genome scanner and puts an ice, a gold and a green turtle in front of you",
-    "auto": { "signal": "cheloniculture:scanner_opened" },
-    "run": [ "give @s cheloniculture:genome_scanner", "cheloniculture spawn ice", "cheloniculture spawn gold", "cheloniculture spawn green" ] },
-  { "id": "nursery_climate2", "text": "In a climate nursery with a snowy sample the ice baby's growth bar fills about three times as fast as the gold baby's (ice loves snow, gold dislikes it)",
-    "setup": "Builds a climate nursery 3 blocks east with a snowy plains sample, seagrass, and an ice and a gold baby; open it to watch the bars",
+{ "title": "Climate marks in the machine screens (round 3)", "items": [
+  { "id": "nursery_marks", "text": "Each turtle in the nursery screen has a mark in its top-right corner: green ▲ ideal climate, red ▼ disliked, grey ● neutral; hovering the mark explains it (climate and multiplier)",
+    "setup": "Builds a climate nursery 3 blocks east with a snowy plains sample and an ice and a gold baby; open it",
     "run": [ "cheloniculture habitat nursery snowy_plains" ] },
-  { "id": "incubator_climate2", "text": "In a climate incubator with a snowy sample the ice clutch hatches about three times as fast as the gold clutch",
-    "setup": "Places a climate incubator 2 blocks east with a snowy plains sample and lays an ice and a gold clutch into it; open it to compare the times",
-    "run": [ "setblock ~2 ~ ~ cheloniculture:incubator[climate=true]", "item replace block ~2 ~ ~ container.3 with cheloniculture:biome_sample[cheloniculture:biome=\"minecraft:snowy_plains\"]", "cheloniculture lay ice 2", "cheloniculture lay gold 2" ] },
-  { "id": "light_color2", "text": "Rainbow turtles growing up under stained glass drop only dye of the glass color: chat lists each one's light and drops",
-    "setup": "Puts a red glass roof over you with three rainbow babies under it and grows them up at once",
-    "run": [ "cheloniculture habitat glass red", "cheloniculture habitat growup" ] },
-  { "id": "light_none2", "text": "Without glass overhead, rainbow turtles drop random dyes (chat says plain light)",
-    "setup": "Spawns three rainbow babies where you stand and grows them up; stand in the open",
-    "run": [ "cheloniculture spawn rainbow baby", "cheloniculture spawn rainbow baby", "cheloniculture spawn rainbow baby", "cheloniculture habitat growup" ] },
-  { "id": "tutorial2", "text": "The Habitats tutorial (H) builds, and both of its Do it steps work (magenta dye, birch logs)",
-    "setup": "Opens the Try It Out menu",
-    "run": [ "tryitout" ] }
+  { "id": "incubator_marks", "text": "Each parent on an incubator clutch has the same mark, and the time left already counts the climate (the ice clutch shows about a third of the gold clutch's time)",
+    "setup": "Places a climate incubator 2 blocks east with a snowy plains sample and lays an ice and a gold clutch into it; open it",
+    "run": [ "setblock ~2 ~ ~ cheloniculture:incubator[climate=true]", "item replace block ~2 ~ ~ container.3 with cheloniculture:biome_sample[cheloniculture:biome=\"minecraft:snowy_plains\"]", "cheloniculture lay ice 2", "cheloniculture lay gold 2" ] }
 ] }
