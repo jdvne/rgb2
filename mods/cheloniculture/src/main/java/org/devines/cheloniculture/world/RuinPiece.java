@@ -305,7 +305,7 @@ public class RuinPiece extends StructurePiece {
 	private void tideGate(Canvas c, boolean buried) {
 		Random r = Random.create(seed);
 		int w = kind.width, d = kind.depth;
-		int sink = buried ? 4 : 0; // the beach version's floor sits this far under the sand
+		int sink = buried ? 5 : 0; // the beach version's floor sits this far under the sand, the whole ring below the surface
 		int ground = 0; // local y of the beach surface: the buried version is filled with sand up to here
 		Block dig = buried ? Blocks.SUSPICIOUS_SAND : Blocks.SUSPICIOUS_GRAVEL;
 		int fy = -sink, gy = fy + 1; // floor, and the opening's bottom row
@@ -335,7 +335,8 @@ public class RuinPiece extends StructurePiece {
 			}
 		}
 
-		// the ring: opening x 3..4, rows gy..gy+1, along local x; frames below, above and either side
+		// the ring: standing on the floor, opening x 3..4, rows gy+1..gy+2, along local x; frames below, above and either
+		// side, dark prismarine in the corners
 		int[][] ring = gateRing(fy);
 		boolean[] kept = new boolean[ring.length];
 		int keptCount = 0;
@@ -347,11 +348,14 @@ public class RuinPiece extends StructurePiece {
 		for (int i = 0; i < ring.length; i++) {
 			int x = ring[i][0], y = ring[i][1];
 			if (kept[i]) c.set(x, y, 2, frame.with(org.devines.cheloniculture.automation.TideFrameBlock.PEARLED, c.noise(x, y, 2, 24) < 0.3f));
-			else if (y == fy) c.set(x, y, 2, Blocks.CRACKED_STONE_BRICKS.getDefaultState());
+			else if (!buried || y > ground) c.clear(x, y, 2);
+		}
+		for (int x : new int[] {2, 5}) for (int y : new int[] {gy, gy + 3}) {
+			if (c.noise(x, y, 2, 25) < 0.75f) c.set(x, y, 2, Blocks.DARK_PRISMARINE.getDefaultState());
 			else if (!buried || y > ground) c.clear(x, y, 2);
 		}
 		// the opening: water under the sea, silted sand on the beach (the column fill already put it there)
-		for (int x = 3; x <= 4; x++) for (int y = gy; y <= gy + 1; y++) if (!buried) c.clear(x, y, 2);
+		for (int x = 3; x <= 4; x++) for (int y = gy + 1; y <= gy + 2; y++) if (!buried) c.clear(x, y, 2);
 
 		// the large tube that fed it, from behind
 		for (int z = 3; z <= 4; z++) if (c.noise(3, gy, z, 19) < 0.7f) c.set(3, gy, z, ModAutomation.LARGE_TUBE.getDefaultState());
@@ -377,10 +381,10 @@ public class RuinPiece extends StructurePiece {
 		};
 	}
 
-	/** The tide gate ring's eight frame positions (local x, y; all at z = 2), for a floor at {@code fy}. */
+	/** The tide gate ring's eight frame positions (local x, y; all at z = 2), standing on a floor at {@code fy}. */
 	public static int[][] gateRing(int fy) {
-		int gy = fy + 1;
-		return new int[][] {{3, fy}, {4, fy}, {3, gy + 2}, {4, gy + 2}, {2, gy}, {2, gy + 1}, {5, gy}, {5, gy + 1}};
+		int gy = fy + 1; // the bottom row; the opening is the two rows above it
+		return new int[][] {{3, gy}, {4, gy}, {3, gy + 3}, {4, gy + 3}, {2, gy + 1}, {2, gy + 2}, {5, gy + 1}, {5, gy + 2}};
 	}
 
 		/** Pseudo-random 0..1 for a local position, the same in every chunk that sees it. */

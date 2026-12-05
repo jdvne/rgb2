@@ -26,8 +26,8 @@ import java.util.List;
 
 /**
  * Releases one queued adult every {@link #RELEASE_TICKS}, while it touches water. Pearls pile up inside; XP is stored and
- * paid out when a player takes something from the GUI, like a furnace. Hoppers can feed filled carriers in and pull
- * pearls and emptied carriers out.
+ * paid out when a player takes something from the GUI, like a furnace. Hoppers feed filled carriers in from the top and
+ * sides and pull pearls and emptied carriers out of the bottom.
  */
 public class TideGateBlockEntity extends MachineBlockEntity {
 	public static final int RELEASE_TICKS = 200, QUEUE = 8;
@@ -141,6 +141,11 @@ public class TideGateBlockEntity extends MachineBlockEntity {
 		StoredTurtle t = TurtleCarrierItem.turtle(stack);
 		return t != null && gateAccepts(t);
 	}
+
+	private static final int[] IN = {SLOT_INPUT}, OUT = {SLOT_PEARLS, SLOT_SPENT};
+
+	/** Hoppers: full carriers in from the top and sides, pearls and emptied carriers out of the bottom. */
+	@Override public int[] getAvailableSlots(Direction side) { return side == Direction.DOWN ? OUT : IN; }
 
 	@Override
 	public boolean canExtract(int slot, ItemStack stack, Direction dir) { return slot != SLOT_INPUT; }

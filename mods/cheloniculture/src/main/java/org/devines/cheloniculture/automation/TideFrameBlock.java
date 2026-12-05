@@ -59,12 +59,53 @@ public class TideFrameBlock extends Block implements net.minecraft.block.Waterlo
 		if (state.get(PEARLED)) TidePortal.tryOpen(world, pos);
 	}
 
+	/** Buckets and dispensers never waterlog a frame: a bucket fills the gate's opening instead (placing in water still does). */
+	@Override
+	public boolean canFillWithFluid(@Nullable PlayerEntity player, net.minecraft.world.BlockView world, BlockPos pos, BlockState state, net.minecraft.fluid.Fluid fluid) {
+		return false;
+	}
+
 	@Override
 	protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+		if (stack.isOf(net.minecraft.item.Items.WATER_BUCKET)) {
+			if (pourWater(world, pos, hit.getSide()) == 0) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+			if (!world.isClient) {
+				player.setStackInHand(hand, net.minecraft.item.BucketItem.getEmptiedStack(stack, player));
+				player.incrementStat(net.minecraft.stat.Stats.USED.getOrCreateStat(stack.getItem()));
+			}
+			return ActionResult.SUCCESS;
+		}
 		if (!stack.isOf(ModItems.PEARL)) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
 		if (state.get(PEARLED) && TidePortal.find(world, pos, true, false) == null) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
 		if (!world.isClient) insertPearl(world, pos, stack, player);
 		return ActionResult.SUCCESS;
+	}
+
+	/**
+	 * A water bucket emptied onto a frame: fills every empty block of the opening of the ring it belongs to (one bucket
+	 * fills the whole gate, which then opens if all eight pearls are in), or, for a frame that is not part of a ring, the
+	 * block in front of the clicked face. How many blocks got water; 0 = nothing to fill (the bucket then acts as usual).
+	 */
+	public static int pourWater(World world, BlockPos pos, net.minecraft.util.math.Direction side) {
+		if (world.getDimension().ultrawarm()) return 0; // let the bucket's own use make it hiss away
+		java.util.List<BlockPos> targets = new java.util.ArrayList<>();
+		TidePortal.Gate ring = TidePortal.find(world, pos, false, false);
+		if (ring != null) {
+			for (BlockPos p : ring.inside()) if (fillable(world.getBlockState(p))) targets.add(p);
+		} else if (fillable(world.getBlockState(pos.offset(side)))) {
+			targets.add(pos.offset(side));
+		}
+		if (targets.isEmpty()) return 0;
+		if (!world.isClient) {
+			for (BlockPos p : targets) world.setBlockState(p, net.minecraft.block.Blocks.WATER.getDefaultState(), Block.NOTIFY_ALL);
+			world.playSound(null, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1f, 1f);
+			world.emitGameEvent(null, net.minecraft.world.event.GameEvent.FLUID_PLACE, targets.get(0));
+		}
+		return targets.size();
+	}
+
+	private static boolean fillable(BlockState s) {
+		return s.isAir() || s.isOf(net.minecraft.block.Blocks.WATER) && !s.getFluidState().isStill();
 	}
 
 	/** Sets a pearl into the frame (if it has none) and opens the gate once all eight are in. True if the gate opened. */

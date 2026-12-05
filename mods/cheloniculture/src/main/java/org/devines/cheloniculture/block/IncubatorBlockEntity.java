@@ -52,7 +52,7 @@ import java.util.List;
  * 1 mutation modifier (catalyst / stabilizer potion; one is used per hatching clutch), 2 fuel;
  * climate tier only: 3 biome sample, 4 lamp dye.
  */
-public class IncubatorBlockEntity extends LockableContainerBlockEntity implements TubePort, ExtendedScreenHandlerFactory<Boolean> {
+public class IncubatorBlockEntity extends LockableContainerBlockEntity implements TubePort, ExtendedScreenHandlerFactory<Boolean>, net.minecraft.inventory.SidedInventory {
 	public static final int SLOT_TAGS = 0, SLOT_MODIFIER = 1, SLOT_FUEL = 2, BASIC_SIZE = 3;
 	public static final int SLOT_BIOME = 3, SLOT_LAMP = 4, SIZE = 5;
 	public static final int MAX_CLUTCHES = 3, ABSORB_RADIUS = 4;
@@ -278,8 +278,29 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 
 	@Override public Boolean getScreenOpeningData(ServerPlayerEntity player) { return isClimate(); }
 
-	/** Hoppers leave the sample and dye where the player put them. */
-	@Override public boolean canTransferTo(Inventory hopper, int slot, ItemStack stack) { return slot < BASIC_SIZE; }
+	private static final int[] TOP = {SLOT_TAGS, SLOT_MODIFIER}, TOP_CLIMATE = {SLOT_TAGS, SLOT_MODIFIER, SLOT_BIOME, SLOT_LAMP},
+		SIDES = {SLOT_FUEL}, NONE = {};
+
+	/**
+	 * Hoppers, like a furnace: name tags and modifier potions (and a climate incubator's sample and dye) in from the top,
+	 * fuel in from the sides. Everything in it gets used up, so nothing comes out.
+	 */
+	@Override
+	public int[] getAvailableSlots(net.minecraft.util.math.Direction side) {
+		return switch (side) {
+			case UP -> isClimate() ? TOP_CLIMATE : TOP;
+			case DOWN -> NONE;
+			default -> SIDES;
+		};
+	}
+
+	/** The sample and the dye are one of each, like a hand puts them in. */
+	@Override
+	public boolean canInsert(int slot, ItemStack stack, @Nullable net.minecraft.util.math.Direction dir) {
+		return isValid(slot, stack) && (slot < BASIC_SIZE || items.get(slot).isEmpty());
+	}
+
+	@Override public boolean canExtract(int slot, ItemStack stack, net.minecraft.util.math.Direction dir) { return false; }
 
 	@Override public int size() { return SIZE; }
 
