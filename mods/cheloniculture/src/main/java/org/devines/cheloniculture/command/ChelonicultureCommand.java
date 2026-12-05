@@ -124,8 +124,9 @@ public final class ChelonicultureCommand {
 				.then(CommandManager.literal("open").executes(c -> tideGate(c, 2)))
 				.then(CommandManager.literal("turtles").executes(c -> tideTurtles(c.getSource(), c.getSource().getPlayerOrThrow().getBlockPos(), 3))))
 			.then(CommandManager.literal("hoppers").executes(ChelonicultureCommand::hopperRig))
-			.then(CommandManager.literal("nursery").executes(c -> nurseryHere(c, false))
-				.then(CommandManager.literal("nether").executes(c -> nurseryHere(c, true))))
+			.then(CommandManager.literal("nursery").executes(c -> nurseryHere(c, NurseryRealm.OVERWORLD))
+				.then(CommandManager.literal("nether").executes(c -> nurseryHere(c, NurseryRealm.NETHER)))
+				.then(CommandManager.literal("end").executes(c -> nurseryHere(c, NurseryRealm.END))))
 			.then(MinerCommands.node())
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
@@ -533,25 +534,31 @@ public final class ChelonicultureCommand {
 		if (world.getBlockEntity(pos) instanceof net.minecraft.block.entity.HopperBlockEntity h) for (int i = 0; i < items.size(); i++) h.setStack(i, items.get(i).copy());
 	}
 
-	/** Test helper: a nursery 3 blocks ahead with three hatchlings. {@code nether}: the ground around it becomes a Nether biome first, so its pool is lava. */
-	private static int nurseryHere(CommandContext<ServerCommandSource> c, boolean nether) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+	/**
+	 * Test helper: a nursery 3 blocks ahead of the given realm (its floors decide it), with an Overworld, a Nether and an End
+	 * hatchling, so each realm shows one growing normally and the others stunted or frozen.
+	 */
+	private static int nurseryHere(CommandContext<ServerCommandSource> c, NurseryRealm realm) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerCommandSource src = c.getSource();
 		var player = src.getPlayerOrThrow();
 		ServerWorld world = src.getWorld();
 		BlockPos at = player.getBlockPos().offset(player.getHorizontalFacing(), 3);
 		clearBox(world, at.add(-1, 0, -1), at.add(2, 3, 2));
-		if (nether) {
-			String box = (at.getX() - 4) + " " + (at.getY() - 2) + " " + (at.getZ() - 4) + " " + (at.getX() + 5) + " " + (at.getY() + 4) + " " + (at.getZ() + 5);
-			src.getServer().getCommandManager().executeWithPrefix(src.withSilent().withLevel(4), "fillbiome " + box + " minecraft:nether_wastes");
-		}
-		buildNursery(world, at);
+		buildNursery(world, at, realm);
 		if (world.getBlockEntity(at) instanceof NurseryBlockEntity n) {
-			for (int i = 0; i < 3; i++) n.receive(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.SOFT, world.getRandom()).withBred(true), true)));
-			n.syncFluid();
+			for (NurseryRealm home : NurseryRealm.values())
+				n.receive(Cargo.of(StoredTurtle.of(Genetics.wild(realmType(home), world.getRandom()).withBred(true), true)));
+			n.setStack(NurseryBlockEntity.SLOT_FOOD, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 16));
 		}
-		src.sendFeedback(() -> Text.literal(nether ? "Built a nursery 3 blocks ahead on Nether ground (nether_wastes biome): its pool should be lava."
-			: "Built a nursery 3 blocks ahead: its pool is water (lava if this is a Nether biome)."), false);
+		src.sendFeedback(() -> Text.literal("Built " + realm.name().toLowerCase(java.util.Locale.ROOT) + " nursery 3 blocks ahead with an Overworld, a Nether and an End hatchling and 16 seagrass. "
+			+ "Pool: " + (realm == NurseryRealm.OVERWORLD ? "water" : realm == NurseryRealm.NETHER ? "lava" : "none (end stone)") + "."), false);
 		return 1;
+	}
+
+	/** A type from that dimension (Overworld: soft). */
+	public static TurtleType realmType(NurseryRealm realm) {
+		if (realm == NurseryRealm.OVERWORLD) return TurtleTypes.SOFT;
+		return TurtleTypes.all().stream().filter(t -> NurseryRealm.home(t) == realm).findFirst().orElse(TurtleTypes.SOFT);
 	}
 
 	/** Releasable turtles (bred, worth a pearl each) at {@code at}. */
@@ -1247,7 +1254,7 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleHooks.sideFor(180, 1, 0).equals("right"), "yaw 180: viewer to the east is on the turtle's right");
 
 		// 8. recipes all parsed and registered
-		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate", "tide_gate_frame",
+		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_soul_floor", "nursery_lava_floor", "nursery_end_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate", "tide_gate_frame",
 			"ruby_from_smelting_raw_ruby", "ruby_from_blasting_raw_ruby", "obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
 			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, rid));
 			check.accept(c.getSource().getServer().getRecipeManager().get(key).isPresent(), "recipe " + rid + " loaded");
@@ -1601,11 +1608,14 @@ public final class ChelonicultureCommand {
 		check.accept(Genome.CODEC.parse(JsonOps.INSTANCE, Genome.CODEC.encodeStart(JsonOps.INSTANCE, slow).getOrThrow()).getOrThrow().equals(slow), "new sluggish is not migrated to slow");
 	}
 
-	public static void buildNursery(ServerWorld world, BlockPos origin) {
+	public static void buildNursery(ServerWorld world, BlockPos origin) { buildNursery(world, origin, NurseryRealm.OVERWORLD); }
+
+	/** A nursery cube whose floors make it an Overworld, Nether or End nursery. */
+	public static void buildNursery(ServerWorld world, BlockPos origin, NurseryRealm realm) {
 		List<BlockPos> cube = NurseryBlock.cube(origin);
 		for (int n = 7; n >= 0; n--) { // the master (corner 0) goes in last
 			int i = n;
-			var block = i == 2 ? ModAutomation.NURSERY_CONTROLLER : (i & 2) != 0 ? ModAutomation.NURSERY_FRAME : i == 0 || i == 1 ? ModAutomation.NURSERY_DRY : ModAutomation.NURSERY_WET;
+			var block = i == 2 ? ModAutomation.NURSERY_CONTROLLER : (i & 2) != 0 ? ModAutomation.NURSERY_FRAME : i == 0 || i == 1 ? realm.dry() : realm.wet();
 			world.setBlockState(cube.get(i), block.getDefaultState());
 		}
 	}
@@ -2858,10 +2868,21 @@ public final class ChelonicultureCommand {
 				&& nur.getStack(NurseryBlockEntity.SLOT_FOOD).getCount() == 12, "nursery: drops come out of the bottom, the seagrass stays");
 			nur.clear();
 		} else check.accept(false, "nursery formed for hopper test");
-		check.accept(world.getBlockEntity(at) instanceof NurseryBlockEntity n && n.fluid() == net.minecraft.fluid.Fluids.WATER
-			&& !world.getBlockState(at.add(0, 0, 1)).get(NurseryBlock.LAVA), "an overworld nursery holds water");
+		check.accept(world.getBlockEntity(at) instanceof NurseryBlockEntity n && n.fluid() == net.minecraft.fluid.Fluids.WATER && n.realm() == NurseryRealm.OVERWORLD,
+			"sand and water floors make an Overworld nursery that holds water");
+		// a climate nursery with a Nether sample still holds water: only the floors decide
+		if (world.getBlockEntity(at) instanceof NurseryBlockEntity cn && cn.upgrade()) {
+			var sample = new net.minecraft.item.ItemStack(ModItems.BIOME_SAMPLE);
+			sample.set(org.devines.cheloniculture.ModComponents.BIOME, net.minecraft.util.Identifier.ofVanilla("nether_wastes"));
+			check.accept(hopperIn(world, at.add(1, 1, 0), UP, sample) == 1 && hopperIn(world, at.add(1, 1, 0), UP, sample.copy()) == 0,
+				"climate nursery: one sample goes in from the top, not two");
+			for (int i = 0; i < 22; i++) cn.serverTick(world);
+			check.accept(cn.fluid() == net.minecraft.fluid.Fluids.WATER && cn.realm() == NurseryRealm.OVERWORLD, "a Nether sample does not turn the pool to lava");
+			cn.clear();
+		} else check.accept(false, "climate nursery for the sample test");
+		clearBox(world, at.add(-1, -1, -1), at.add(2, 2, 2));
 
-		// the Nether nursery: lava in logic and in the wet floors' state (which draws it)
+		// the ground does not matter: sand and water floors in the Nether still make an Overworld nursery
 		ServerWorld nether = world.getServer().getWorld(net.minecraft.world.World.NETHER);
 		if (nether != null) {
 			BlockPos np = new BlockPos(at.getX(), 100, at.getZ());
@@ -2870,32 +2891,51 @@ public final class ChelonicultureCommand {
 			buildNursery(nether, np);
 			if (nether.getBlockEntity(np) instanceof NurseryBlockEntity nn) {
 				nn.serverTick(nether);
-				check.accept(nn.fluid() == net.minecraft.fluid.Fluids.LAVA, "a nursery in a Nether biome holds lava: " + nether.getBiome(np).getIdAsString());
-				check.accept(NurseryBlock.cube(np).stream().filter(p -> nether.getBlockState(p).isOf(ModAutomation.NURSERY_WET)).allMatch(p -> nether.getBlockState(p).get(NurseryBlock.LAVA))
-					&& NurseryBlock.cube(np).stream().filter(p -> !nether.getBlockState(p).isOf(ModAutomation.NURSERY_WET)).noneMatch(p -> nether.getBlockState(p).get(NurseryBlock.LAVA)),
-					"its two wet floors show lava, the rest nothing");
-				check.accept(nether.getBlockState(np.add(0, 0, 1)).getLuminance() > 0, "the lava pool glows");
+				check.accept(nn.fluid() == net.minecraft.fluid.Fluids.WATER && nn.realm() == NurseryRealm.OVERWORLD, "water floors hold water even in the Nether");
 			} else check.accept(false, "nursery formed in the Nether");
-			nether.setBlockState(np.add(1, 1, 1), Blocks.AIR.getDefaultState()); // breaking it: the loose wet floors keep their lava
-			check.accept(nether.getBlockState(np.add(0, 0, 1)).isOf(ModAutomation.NURSERY_WET) && nether.getBlockState(np.add(0, 0, 1)).get(NurseryBlock.LAVA),
-				"a loose wet floor in the Nether still holds lava");
 			clearBox(nether, np.add(-1, -1, -1), np.add(2, 2, 2));
 		} else check.accept(false, "the Nether is loaded for the nursery test");
-		// a climate nursery with a Nether sample, in the overworld
-		if (world.getBlockEntity(at) instanceof NurseryBlockEntity cn && cn.upgrade()) {
-			var sample = new net.minecraft.item.ItemStack(ModItems.BIOME_SAMPLE);
-			sample.set(org.devines.cheloniculture.ModComponents.BIOME, net.minecraft.util.Identifier.ofVanilla("nether_wastes"));
-			check.accept(hopperIn(world, at.add(1, 1, 0), UP, sample) == 1 && hopperIn(world, at.add(1, 1, 0), UP, sample.copy()) == 0,
-				"climate nursery: one sample goes in from the top, not two");
-			cn.serverTick(world);
-			cn.serverTick(world); // age moves on: the fluid is looked at every second
-			for (int i = 0; i < 20; i++) cn.serverTick(world);
-			check.accept(cn.fluid() == net.minecraft.fluid.Fluids.LAVA && world.getBlockState(at.add(0, 0, 1)).get(NurseryBlock.LAVA), "a Nether sample turns a climate nursery's pool to lava");
-			cn.setStack(NurseryBlockEntity.SLOT_BIOME, net.minecraft.item.ItemStack.EMPTY);
-			for (int i = 0; i < 21; i++) cn.serverTick(world);
-			check.accept(!world.getBlockState(at.add(0, 0, 1)).get(NurseryBlock.LAVA), "and taking it out turns it back to water");
-			cn.clear();
-		} else check.accept(false, "climate nursery for the lava test");
+
+		// soul sand and lava floors make a Nether nursery anywhere; four end stone floors an End one
+		buildNursery(world, at, NurseryRealm.NETHER);
+		check.accept(world.getBlockEntity(at) instanceof NurseryBlockEntity n && n.formed() && n.realm() == NurseryRealm.NETHER && n.fluid() == net.minecraft.fluid.Fluids.LAVA
+			&& world.getBlockState(at.add(0, 0, 1)).isOf(ModAutomation.NURSERY_LAVA) && world.getBlockState(at.add(0, 0, 1)).getLuminance() > 0,
+			"soul sand and lava floors make a Nether nursery: lava pool, glowing");
+		TurtleType netherType = realmType(NurseryRealm.NETHER), endType = realmType(NurseryRealm.END);
+		check.accept(NurseryRealm.home(netherType) == NurseryRealm.NETHER && NurseryRealm.home(endType) == NurseryRealm.END, "there are Nether and End types: " + netherType.id() + " " + endType.id());
+		if (world.getBlockEntity(at) instanceof NurseryBlockEntity n) {
+			n.receive(Cargo.of(StoredTurtle.of(Genetics.wild(TurtleTypes.SOFT, world.getRandom()).withBred(true), true)));
+			n.receive(Cargo.of(StoredTurtle.of(Genetics.wild(netherType, world.getRandom()).withBred(true), true)));
+			List<StoredTurtle> before = n.occupants();
+			for (int i = 0; i < 40; i++) n.serverTick(world);
+			List<StoredTurtle> after = n.occupants();
+			int soft = after.get(0).age() - before.get(0).age(), home = after.get(1).age() - before.get(1).age();
+			check.accept(home > 0 && soft > 0 && soft < home, "in a Nether nursery a Nether turtle grows normally and an Overworld one is stunted: " + home + " vs " + soft);
+			n.clear();
+		}
+		clearBox(world, at.add(-1, -1, -1), at.add(2, 2, 2));
+		buildNursery(world, at, NurseryRealm.END);
+		check.accept(world.getBlockEntity(at) instanceof NurseryBlockEntity n && n.formed() && n.realm() == NurseryRealm.END && n.fluid() == net.minecraft.fluid.Fluids.EMPTY,
+			"four end stone floors make an End nursery with no pool");
+		clearBox(world, at.add(-1, -1, -1), at.add(2, 2, 2));
+		buildNursery(world, at);
+		if (world.getBlockEntity(at) instanceof NurseryBlockEntity n) {
+			n.receive(Cargo.of(StoredTurtle.of(Genetics.wild(endType, world.getRandom()).withBred(true), true)));
+			int age = n.occupants().get(0).age();
+			n.setStack(NurseryBlockEntity.SLOT_FOOD, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 4));
+			for (int i = 0; i < 40; i++) n.serverTick(world);
+			check.accept(n.occupants().get(0).age() == age && n.getStack(NurseryBlockEntity.SLOT_FOOD).getCount() == 4,
+				"an End turtle does not grow in an Overworld nursery, and is not fed");
+			check.accept(NurseryRealm.OVERWORLD.growth(TurtleTypes.SOFT) == 1 && NurseryRealm.NETHER.growth(TurtleTypes.SOFT) == NurseryRealm.STUNTED
+				&& NurseryRealm.END.growth(netherType) == 0, "realm growth: home 1, Overworld turtles away stunted, Nether and End turtles away frozen");
+			n.clear();
+		}
+		clearBox(world, at.add(-1, -1, -1), at.add(2, 2, 2));
+		// floors from two realms do not form
+		List<BlockPos> mixed = NurseryBlock.cube(at);
+		for (int i = 7; i >= 0; i--) world.setBlockState(mixed.get(i), (i == 2 ? ModAutomation.NURSERY_CONTROLLER : (i & 2) != 0 ? ModAutomation.NURSERY_FRAME
+			: i < 2 ? ModAutomation.NURSERY_SOUL : ModAutomation.NURSERY_WET).getDefaultState());
+		check.accept(!world.getBlockState(at).get(NurseryBlock.FORMED), "soul sand with water floors does not form a nursery");
 		clearBox(world, at.add(-1, -1, -1), at.add(2, 2, 2));
 		for (var e : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(at).expand(6), e -> true)) e.discard();
 	}

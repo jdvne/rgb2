@@ -28,6 +28,18 @@ public class NurseryScreen extends MachineScreen {
 		Text count = Text.translatable("gui.cheloniculture.tank.count", turtles.size(), NurseryBlockEntity.CAPACITY);
 		ctx.drawText(textRenderer, count, x + backgroundWidth - 8 - textRenderer.getWidth(count), y + 5, MUTED, false);
 
+		// which dimension the floors recreate, top left under the title
+		org.devines.cheloniculture.automation.NurseryRealm realm = nursery.master().realm();
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(x + 8, y + 14, 0);
+		ctx.getMatrices().scale(0.5f, 0.5f, 1f);
+		ctx.drawItem(new net.minecraft.item.ItemStack(realm.icon), 0, 0);
+		ctx.getMatrices().pop();
+		Text realmName = Text.translatable(realm.langKey());
+		ctx.drawText(textRenderer, realmName, x + 18, y + 14, MUTED, false);
+		if (mouseX >= x + 6 && mouseX < x + 20 + textRenderer.getWidth(realmName) && mouseY >= y + 13 && mouseY < y + 23)
+			hover = List.of(Text.translatable("gui.cheloniculture.nursery.realm", realmName), Text.translatable("gui.cheloniculture.nursery.realm.tip").formatted(net.minecraft.util.Formatting.GRAY));
+
 		var sample = handler.slots.get(NurseryBlockEntity.SLOT_BIOME).getStack();
 		var here = ClimateBadge.machine(handler.pos, sample, handler.layout == MachineScreenHandler.CLIMATE_NURSERY);
 		badgeTip = null;
@@ -38,8 +50,12 @@ public class NurseryScreen extends MachineScreen {
 			card(ctx, cx + 1, cy, CW - 2, CH - 7, t, mouseX, mouseY);
 			int grown = handler.data.get(i);
 			bar(ctx, cx + 1, cy + CH - 6, CW - 2, 6, t == null ? 0 : grown, grown >= 1000 ? WARN : GOOD);
-			if (t != null && ClimateBadge.draw(ctx, textRenderer, here.factor(t.genome().turtleType()), cx + CW - 10, cy + 2, mouseX, mouseY))
-				badgeTip = ClimateBadge.tooltip(t.genome().turtleType(), here);
+			double away = t == null ? 1 : realm.growth(t.genome().turtleType());
+			if (t != null && ClimateBadge.draw(ctx, textRenderer, here.factor(t.genome().turtleType()) * away, cx + CW - 10, cy + 2, mouseX, mouseY)) {
+				badgeTip = new java.util.ArrayList<>(ClimateBadge.tooltip(t.genome().turtleType(), here));
+				if (away < 1) badgeTip.add(Text.translatable(away == 0 ? "gui.cheloniculture.nursery.realm.frozen" : "gui.cheloniculture.nursery.realm.stunted",
+					Text.translatable(org.devines.cheloniculture.automation.NurseryRealm.home(t.genome().turtleType()).langKey())).formatted(net.minecraft.util.Formatting.RED));
+			}
 			if (t == null) centered(ctx, Text.translatable("gui.cheloniculture.nursery.empty"), cx + CW / 2, cy + 13, MUTED, CW - 8);
 			else if (grown >= 1000) centered(ctx, Text.translatable("gui.cheloniculture.nursery.grown"), cx + CW / 2, cy + 23, WARN, CW - 6);
 		}

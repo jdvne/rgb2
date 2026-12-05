@@ -105,25 +105,25 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		}
 	}
 
-	/**
-	 * What the pool holds: lava in a Nether biome, or in a climate nursery whose sample is from the Nether; water
-	 * otherwise. Read by the wet floors' {@link NurseryBlock#LAVA} state, which draws it.
-	 */
-	public net.minecraft.fluid.Fluid fluid() {
-		if (world == null) return net.minecraft.fluid.Fluids.WATER;
-		NurseryBlockEntity m = master();
-		boolean lava = NurseryBlock.inNether(world, m.pos)
-			|| m.isClimate() && Climate.family(world, m.biome()) == org.devines.cheloniculture.climate.ClimateFamily.NETHER;
-		return lava ? net.minecraft.fluid.Fluids.LAVA : net.minecraft.fluid.Fluids.WATER;
+	/** The dimension its floors recreate (never the ground under it): Overworld for a loose block. */
+	public NurseryRealm realm() {
+		if (world == null || !formed()) return NurseryRealm.OVERWORLD;
+		NurseryRealm r = NurseryRealm.of(world.getBlockState(NurseryBlock.origin(pos, state())).getBlock()); // corner 0 is a floor
+		return r == null ? NurseryRealm.OVERWORLD : r;
 	}
 
-	/** Brings the two wet floors' pool in line with {@link #fluid()}. */
+	/** What the pool holds, from the floors: water, lava (Nether), or none (End). */
+	public net.minecraft.fluid.Fluid fluid() { return realm().fluid; }
+
+	/** Growth speed of a hatchling here: the climate's factor, times how well it does in this realm. */
+	public double growth(org.devines.cheloniculture.genetics.TurtleType type, Conditions here) { return here.factor(type) * realm().growth(type); }
+
+	/** Clears the retired lava state that older versions set on water floors in Nether biomes. */
 	public void syncFluid() {
 		if (world == null || world.isClient || !formed()) return;
-		boolean lava = fluid() == net.minecraft.fluid.Fluids.LAVA;
 		for (BlockPos p : NurseryBlock.cube(NurseryBlock.origin(pos, state()))) {
 			BlockState now = world.getBlockState(p);
-			if (now.isOf(ModAutomation.NURSERY_WET) && now.get(NurseryBlock.LAVA) != lava) world.setBlockState(p, now.with(NurseryBlock.LAVA, lava), Block.NOTIFY_ALL);
+			if (now.getBlock() instanceof NurseryBlock && now.get(NurseryBlock.LAVA)) world.setBlockState(p, now.with(NurseryBlock.LAVA, false), Block.NOTIFY_ALL);
 		}
 	}
 
@@ -153,7 +153,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		else if (feed(world, here)) { eating = FEED_INTERVAL; changed = true; }
 		for (int i = 0; i < babies.size(); i++) {
 			if (!Climate.allows(babies.get(i).genome(), master().biome())) continue;
-			int step = (int) Math.round(SPEED * here.factor(babies.get(i).genome().turtleType()));
+			int step = (int) Math.round(SPEED * growth(babies.get(i).genome().turtleType(), here));
 			StoredTurtle t = babies.get(i).withAge(Math.min(0, babies.get(i).age() + step));
 			babies.set(i, t);
 			if (!t.baby() && collect(t, here)) { babies.remove(i--); grown.add(t); changed = true; }
@@ -172,12 +172,13 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		if (food.isEmpty() || babies.isEmpty()) return false;
 		int youngest = -1;
 		for (int i = 0; i < babies.size(); i++) {
-			if (Climate.allows(babies.get(i).genome(), master().biome()) && (youngest < 0 || babies.get(i).age() < babies.get(youngest).age())) youngest = i;
+			if (Climate.allows(babies.get(i).genome(), master().biome()) && growth(babies.get(i).genome().turtleType(), here) > 0
+				&& (youngest < 0 || babies.get(i).age() < babies.get(youngest).age())) youngest = i; // seagrass never goes to one that cannot grow here
 		}
 		if (youngest < 0) return false;
 		StoredTurtle t = babies.get(youngest);
 		// stop just short of grown so the normal tick collects the drops
-		int push = (int) Math.round(StoredTurtle.growTicks(t.genome()) / (double) FEEDS_TO_GROW * here.factor(t.genome().turtleType()));
+		int push = (int) Math.round(StoredTurtle.growTicks(t.genome()) / (double) FEEDS_TO_GROW * growth(t.genome().turtleType(), here));
 		babies.set(youngest, t.withAge(Math.min(-1, t.age() + push)));
 		food.decrement(1);
 		world.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0, 8, 0.5, 0.3, 0.5, 0.02);

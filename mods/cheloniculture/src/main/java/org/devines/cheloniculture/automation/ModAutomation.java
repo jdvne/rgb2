@@ -34,6 +34,11 @@ public final class ModAutomation {
 	public static final Block TANK_GLASS = register("tank_glass", TankParts.Glass::new, clear());
 	public static final Block NURSERY_DRY = nursery("nursery_dry_floor");
 	public static final Block NURSERY_WET = nursery("nursery_wet_floor");
+	/** Nether nursery floors: soul sand, and a pool of lava ({@link NurseryRealm}). */
+	public static final Block NURSERY_SOUL = nursery("nursery_soul_floor");
+	public static final Block NURSERY_LAVA = nursery("nursery_lava_floor", true);
+	/** End nursery floor: end stone, in all four floor places. */
+	public static final Block NURSERY_END = nursery("nursery_end_floor");
 	public static final Block NURSERY_FRAME = nursery("nursery_frame");
 	/** Takes the place of one of the four frames: a nursery needs exactly one. */
 	public static final Block NURSERY_CONTROLLER = nursery("nursery_controller");
@@ -49,14 +54,16 @@ public final class ModAutomation {
 
 	public static final BlockEntityType<TubeBlockEntity> TUBE_BE = blockEntity("tube", TubeBlockEntity::new, SMALL_TUBE, LARGE_TUBE);
 	public static final BlockEntityType<TankBlockEntity> TANK_BE = blockEntity("tank_controller", TankBlockEntity::new, TANK);
-	public static final BlockEntityType<NurseryBlockEntity> NURSERY_BE = blockEntity("nursery", NurseryBlockEntity::new, NURSERY_DRY, NURSERY_WET, NURSERY_FRAME, NURSERY_CONTROLLER);
+	public static final BlockEntityType<NurseryBlockEntity> NURSERY_BE = blockEntity("nursery", NurseryBlockEntity::new, NURSERY_DRY, NURSERY_WET, NURSERY_SOUL, NURSERY_LAVA, NURSERY_END, NURSERY_FRAME, NURSERY_CONTROLLER);
 	public static final BlockEntityType<TideGateBlockEntity> TIDE_GATE_BE = blockEntity("tide_gate", TideGateBlockEntity::new, TIDE_GATE);
 
 	static { TidePortal.registerPoi(TIDE_PORTAL); }
 
-	private static Block nursery(String name) {
+	private static Block nursery(String name) { return nursery(name, false); }
+
+	private static Block nursery(String name, boolean lava) {
 		return register(name, s -> new NurseryBlock(s, NurseryBlockEntity::new, () -> ModAutomation.NURSERY_BE),
-			metal().nonOpaque().luminance(s -> s.get(NurseryBlock.LAVA) ? 12 : s.get(Climate.CLIMATE) ? Climate.LUMINANCE : 0));
+			metal().nonOpaque().luminance(s -> lava ? 12 : s.get(Climate.CLIMATE) ? Climate.LUMINANCE : 0));
 	}
 
 	private static AbstractBlock.Settings glass() {

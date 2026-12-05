@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SSS",
+		"CHC"
+	],
+	"key": {
+		"S": "minecraft:soul_sand",
+		"H": "minecraft:hay_block",
+		"C": "minecraft:copper_ingot"
+	},
+	"result": {
+		"id": "cheloniculture:nursery_soul_floor",
+		"count": 2
+	}
+}

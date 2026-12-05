@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SSS",
+		"CHC"
+	],
+	"key": {
+		"S": "minecraft:magma_block",
+		"H": "minecraft:hay_block",
+		"C": "minecraft:copper_ingot"
+	},
+	"result": {
+		"id": "cheloniculture:nursery_lava_floor",
+		"count": 2
+	}
+}

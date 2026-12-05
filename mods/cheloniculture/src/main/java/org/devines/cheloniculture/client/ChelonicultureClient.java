@@ -44,7 +44,7 @@ public class ChelonicultureClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.LARGE_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.TANK_GLASS, ModAutomation.TANK);
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_FRAME, ModAutomation.NURSERY_CONTROLLER);
-		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.NURSERY_WET, RenderLayer.getTranslucent());
+		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.NURSERY_WET, ModAutomation.NURSERY_SOUL, ModAutomation.NURSERY_LAVA, ModAutomation.NURSERY_END);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.TIDE_PORTAL, RenderLayer.getTranslucent()); // a sheet of water
 		// tint 0 is nursery water, tint 1 the climate tier's lamp and glass
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> {
@@ -54,7 +54,8 @@ public class ChelonicultureClient implements ClientModInitializer {
 			return world == null || pos == null ? 0x3F76E4 : BiomeColors.getWaterColor(world, pos);
 		}, ModAutomation.NURSERY_WET);
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> tint == 1 ? Climate.color(state.get(Climate.LIGHT)) : -1,
-			ModBlocks.INCUBATOR, ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_FRAME, ModAutomation.NURSERY_CONTROLLER);
+			ModBlocks.INCUBATOR, ModAutomation.NURSERY_DRY, ModAutomation.NURSERY_SOUL, ModAutomation.NURSERY_LAVA, ModAutomation.NURSERY_END,
+			ModAutomation.NURSERY_FRAME, ModAutomation.NURSERY_CONTROLLER); // lava keeps its own color
 		HandledScreens.register(ModScreens.TANK, TankScreen::new);
 		HandledScreens.register(ModScreens.NURSERY, NurseryScreen::new);
 		HandledScreens.register(ModScreens.TIDE_GATE, TideGateScreen::new);

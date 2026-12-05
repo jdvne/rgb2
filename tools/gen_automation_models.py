@@ -174,14 +174,18 @@ def tinted(element):
 
 def lamp(a, b): return {**tinted(box(a, b, "l")), "light_emission": 15}
 
-def climate_models(name, formed):
+# the Nether and End nurseries' floors keep their own material in every look (soul sand / lava / end stone)
+REALM_FLOORS = {"nursery_soul_floor": ("s", {"s": "minecraft:block/soul_sand"}), "nursery_lava_floor": ("w", {"w": "minecraft:block/lava_still"}),
+                "nursery_end_floor": ("s", {"s": "minecraft:block/end_stone"})}
+
+def climate_models(name, formed, vanilla=VANILLA):
     lamp_top = name in ("nursery_frame", "nursery_controller")
     elements = json.loads(json.dumps(formed))
     for e in elements:
         if any(f["texture"] == "#g" for f in e["faces"].values()): tinted(e)
     if lamp_top: elements.append(lamp((8, 13, 8), (16, 14, 16)))
     textures = {"c": "climate_panel", "g": "climate_pane", "l": "climate_lamp", **(PANEL_CLIMATE if name == "nursery_controller" else {})}
-    model(f"{name}_climate", textures, elements, vanilla=VANILLA)
+    model(f"{name}_climate", textures, elements, vanilla=vanilla)
     if name == "nursery_dry_floor":
         for family, tex in FAMILIES.items():
             if tex: write(f"models/block/{name}_climate_{family}.json", {"parent": NS + f"{name}_climate", "textures": {"s": f"minecraft:block/{tex}"}})
@@ -224,13 +228,14 @@ write("items/biome_sample.json", {"model": {"type": "minecraft:condition", "prop
       "on_true": {"type": "minecraft:model", "model": "cheloniculture:item/biome_sample_full"},
       "on_false": {"type": "minecraft:model", "model": "cheloniculture:item/biome_sample"}}})
 
-for name, loose, formed in (("nursery_dry_floor", loose_floor("s"), floor("s")), ("nursery_wet_floor", loose_floor("w"), floor("w")),
-                            ("nursery_frame", loose_frame, upper),
-                            ("nursery_controller", loose_frame + [access_panel(0, 1)], upper + [access_panel(0, 0.45)])):
+FLOORS = [("nursery_dry_floor", loose_floor("s"), floor("s"), VANILLA), ("nursery_wet_floor", loose_floor("w"), floor("w"), VANILLA)]
+FLOORS += [(name, loose_floor(kind), floor(kind), {**VANILLA, **tex}) for name, (kind, tex) in REALM_FLOORS.items()]
+for name, loose, formed, vanilla in FLOORS + [("nursery_frame", loose_frame, upper, VANILLA),
+                            ("nursery_controller", loose_frame + [access_panel(0, 1)], upper + [access_panel(0, 0.45)], VANILLA)]:
     textures = {**NT, **PANEL} if name == "nursery_controller" else NT
-    model(name, textures, loose, vanilla=VANILLA)
-    model(f"{name}_formed", textures, formed, vanilla=VANILLA)
-    climate_models(name, formed)
+    model(name, textures, loose, vanilla=vanilla)
+    model(f"{name}_formed", textures, formed, vanilla=vanilla)
+    climate_models(name, formed, vanilla)
     wet = name == "nursery_wet_floor"
     if wet:  # lava versions: the same models with lava for the water (the color provider leaves lava untinted)
         for m in (name, f"{name}_formed", f"{name}_climate"):

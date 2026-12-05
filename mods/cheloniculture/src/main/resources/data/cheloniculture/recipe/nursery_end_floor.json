@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SSS",
+		"CHC"
+	],
+	"key": {
+		"S": "minecraft:end_stone",
+		"H": "minecraft:hay_block",
+		"C": "minecraft:copper_ingot"
+	},
+	"result": {
+		"id": "cheloniculture:nursery_end_floor",
+		"count": 2
+	}
+}
