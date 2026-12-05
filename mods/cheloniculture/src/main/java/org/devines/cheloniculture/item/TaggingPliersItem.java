@@ -48,8 +48,7 @@ public class TaggingPliersItem extends Item {
 			}
 			String side = TurtleHooks.sideFor(turtle.getYaw(), user.getX() - turtle.getX(), user.getZ() - turtle.getZ());
 			TurtleHooks.applyTag(turtle, side, nameTag); // a renamed name tag also names the turtle
-			nameTag.decrementUnlessCreative(1, user);
-			user.sendMessage(Text.translatable("message.cheloniculture.tagged." + side), true);
+			nameTag.decrementUnlessCreative(1, user); // the tag shows on its flipper, so no popup
 		}
 		turtle.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 0.8f, 1.7f);
 		user.getItemCooldownManager().set(stack, 10);

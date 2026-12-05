@@ -93,6 +93,19 @@ public class ChelonicultureTutorials implements ModInitializer {
 				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (!t.isBaby()) { t.setBreedingAge(0); t.setLoveTicks(600); }
 			})
 			.expect("every adult is in love", s -> s.entities(TurtleEntity.class).stream().allMatch(t -> t.isBaby() || t.isInLove()))
+			.action("net", s -> {
+				// a laid red x yellow clutch and a soft x hard one, ready to scoop up and move
+				int[][] at = {{-5, 5}, {5, 5}};
+				TurtleType[][] parents = {{TurtleTypes.RED, TurtleTypes.YELLOW}, {TurtleTypes.SOFT, TurtleTypes.HARD}};
+				for (int i = 0; i < 2; i++) {
+					s.set(at[i][0], 0, at[i][1], Blocks.TURTLE_EGG.getDefaultState().with(net.minecraft.block.TurtleEggBlock.EGGS, 3));
+					TurtleHooks.recordClutch(s.world(), s.pos(at[i][0], 0, at[i][1]),
+						org.devines.cheloniculture.genetics.Genetics.wild(parents[i][0], s.random()), org.devines.cheloniculture.genetics.Genetics.wild(parents[i][1], s.random()));
+				}
+				s.give(new ItemStack(ModItems.EGG_NET));
+			})
+			.expect("two clutches of three eggs wait on the sand", s -> s.get(-5, 0, 5).isOf(Blocks.TURTLE_EGG) && s.get(5, 0, 5).isOf(Blocks.TURTLE_EGG)
+				&& TurtleHooks.findClutch(s.world(), s.pos(5, 0, 5)) != null)
 			.text("odds")
 			.register();
 
@@ -238,7 +251,7 @@ public class ChelonicultureTutorials implements ModInitializer {
 				for (TurtleEntity m : List.of(mount, pegasus)) { Loyalty.tame(m, s.player().getUuid()); Saddles.set(m, true); }
 				turtle(s, TurtleTypes.BARBARIAN, 0, 9, false, false);
 				turtle(s, TurtleTypes.MOUNT, 5, 10, false, false);
-				s.give(new ItemStack(Items.KELP, 32), new ItemStack(Items.SADDLE, 2), new ItemStack(Items.CHEST, 2), new ItemStack(Items.SHEARS));
+				s.give(new ItemStack(Items.KELP, 32), new ItemStack(Items.LEAD, 2), new ItemStack(Items.SADDLE, 2), new ItemStack(Items.CHEST, 2), new ItemStack(Items.SHEARS));
 			})
 			.expect("three tamed fighters and two saddled mounts", s -> s.entities(TurtleEntity.class).stream().filter(t -> Loyalty.owner(t) != null).count() == 5
 				&& s.entities(TurtleEntity.class).stream().filter(Saddles::isSaddled).count() == 2)

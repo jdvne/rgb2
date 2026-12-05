@@ -102,7 +102,8 @@ No pair is over 100%. Every type is reachable from vanilla turtles (checked by t
 ## Things in the diagram to confirm
 
 1. **Two "green" turtles.** The diagram's Green Turtle (Blue × Yellow) is new, id `dark_green`. The id `green` stays the vanilla
-   turtle so existing worlds keep working; it is now displayed as "Vanilla Turtle".
+   turtle so existing worlds keep working. It is displayed as plain "Turtle" and its spawn egg is the vanilla Turtle Spawn
+   Egg (old `green_turtle_spawn_egg` stacks turn into it when they sit in an inventory).
 2. **A line from Monster Turtle ends in empty space** at the right edge (behind the Guardian box). Is a turtle missing there?
 3. **Large and Small have identical boxes** (Neutral + Magic, 10% each). Implemented as 20% in total, split evenly. Intended?
 4. **Resourceful's first parent icon** is a small brown cube. It was read as Ancient Debris (the line agrees); it could be mistaken for Soul Sand.

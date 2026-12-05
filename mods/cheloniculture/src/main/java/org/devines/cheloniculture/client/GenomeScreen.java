@@ -15,16 +15,37 @@ import org.devines.cheloniculture.genetics.TurtleType;
 
 import java.util.List;
 
-/** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. */
+/** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. {@link GeneEditorScreen} edits it. */
 public class GenomeScreen extends Screen {
-	private static final int W = 230, H = 252;
-	private final TurtleEntity turtle;
+	/** Panel size, and where the gene bars sit inside it (the editor clicks on them). */
+	protected static final int W = 230, H = 252, BAR_X = 72, BAR_W = 110, GENES_Y = 54, ROW = 11, SLOT_ROW = 13;
+	protected final TurtleEntity turtle;
 
 	public GenomeScreen(TurtleEntity turtle) {
-		super(Text.translatable("screen.cheloniculture.genome"));
-		this.turtle = turtle;
+		this(turtle, Text.translatable("screen.cheloniculture.genome"));
 		org.devines.packcore.PackCore.signal("cheloniculture:scanner_opened");
 	}
+
+	protected GenomeScreen(TurtleEntity turtle, Text title) {
+		super(title);
+		this.turtle = turtle;
+	}
+
+	/** The sheet's background; the editor wraps it in a device casing. */
+	protected void drawPanel(DrawContext ctx, int x, int y) {
+		ctx.fill(x - 2, y - 2, x + W + 2, y + H + 2, 0xFF000000);
+		ctx.fill(x, y, x + W, y + H, 0xFF1E2A22);
+	}
+
+	/** The genome on show. */
+	protected Genome genome() { return TurtleHooks.genomeOf(turtle); }
+
+	protected int left() { return (width - W) / 2; }
+
+	protected int top() { return (height - H) / 2; }
+
+	/** Top of the first gene slot row. */
+	protected int slotsY() { return top() + GENES_Y + Gene.values().length * ROW + 6 + 14; }
 
 	@Override
 	public boolean shouldPause() { return false; }
@@ -40,11 +61,10 @@ public class GenomeScreen extends Screen {
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		if (!turtle.isAlive()) { close(); return; }
 		super.render(ctx, mouseX, mouseY, delta);
-		int x = (width - W) / 2, y = (height - H) / 2;
-		ctx.fill(x - 2, y - 2, x + W + 2, y + H + 2, 0xFF000000);
-		ctx.fill(x, y, x + W, y + H, 0xFF1E2A22);
+		int x = left(), y = top();
+		drawPanel(ctx, x, y);
 
-		Genome g = TurtleHooks.genomeOf(turtle);
+		Genome g = genome();
 		if (g == null) { ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.cheloniculture.scanning"), width / 2, y + H / 2, 0xFFAAAAAA); return; }
 		TurtleType type = g.turtleType();
 
@@ -58,10 +78,10 @@ public class GenomeScreen extends Screen {
 			.append(" · ").append(Text.translatable(turtle.isBaby() ? "screen.cheloniculture.baby" : "screen.cheloniculture.adult"));
 		ctx.drawText(textRenderer, status, cx, y + 21, 0xFF9AA79F, false);
 
-		int ry = y + 40;
+		int ry = y + GENES_Y - 14;
 		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.genes"), cx, ry, 0xFFFFFFFF, true);
 		ry += 14;
-		int barX = cx + 62, barW = 110;
+		int barX = x + BAR_X, barW = BAR_W;
 		for (Gene gene : Gene.values()) {
 			float level = g.level(gene), cap = type.cap(gene);
 			ctx.drawText(textRenderer, Text.translatable(gene.langKey()), cx, ry, 0xFFD0D8D2, false);
@@ -72,7 +92,7 @@ public class GenomeScreen extends Screen {
 			float floor = type.floor(gene);
 			if (floor > 0) ctx.fill(barX + Math.round(barW * floor / Gene.MAX_LEVEL), ry - 1, barX + Math.round(barW * floor / Gene.MAX_LEVEL) + 1, ry + 10, 0xFFFFD75E);
 			ctx.drawText(textRenderer, String.format("%.1f", level), barX + barW + 6, ry + 1, 0xFFFFFFFF, false);
-			ry += 11;
+			ry += ROW;
 		}
 
 		ry += 6;
@@ -93,7 +113,7 @@ public class GenomeScreen extends Screen {
 			} else {
 				ctx.drawText(textRenderer, "—", cx + 4, ry + 2, 0xFF55605A, false);
 			}
-			ry += 13;
+			ry += SLOT_ROW;
 		}
 
 		ry += 4;

@@ -16,6 +16,12 @@ import java.util.UUID;
 
 /** Dog-like ownership: feed kelp until it trusts you, then right-click with an empty hand to sit or follow. */
 public final class Loyalty {
+	/**
+	 * Each kelp has a 1 in KELP_TO_TAME chance to win a turtle over, so it takes this many on average (often more or fewer).
+	 * Kelp is cheap, so the odds are deliberately low.
+	 */
+	public static final int KELP_TO_TAME = 12;
+
 	@Nullable
 	public static UUID owner(TurtleEntity t) {
 		String id = t.getAttached(ModAttachments.OWNER);
@@ -33,6 +39,13 @@ public final class Loyalty {
 	public static void tame(TurtleEntity t, UUID owner) {
 		t.setAttached(ModAttachments.OWNER, owner.toString());
 		t.setPersistent();
+	}
+
+	/** One kelp for an untamed turtle; true when it was the one that won it over. */
+	public static boolean feedKelp(TurtleEntity t, UUID player) {
+		if (t.getRandom().nextInt(KELP_TO_TAME) != 0) return false;
+		tame(t, player);
+		return true;
 	}
 
 	/** One round of an untamed mount deciding about its rider: each failure makes the next try likelier. */
@@ -58,11 +71,8 @@ public final class Loyalty {
 		if (owner == null && stack.isOf(Items.KELP)) {
 			if (t.getWorld() instanceof ServerWorld world) {
 				if (!player.getAbilities().creativeMode) stack.decrement(1);
-				boolean won = world.getRandom().nextInt(3) == 0;
-				if (won) {
-					tame(t, player.getUuid());
-					player.sendMessage(Text.translatable("message.cheloniculture.tamed"), true);
-				}
+				boolean won = feedKelp(t, player.getUuid());
+				// hearts say it trusts you now, so no popup
 				world.spawnParticles(won ? ParticleTypes.HEART : ParticleTypes.SMOKE, t.getX(), t.getBodyY(1) + 0.3, t.getZ(), 7, 0.4, 0.3, 0.4, 0);
 			}
 			return ActionResult.SUCCESS;

@@ -51,7 +51,7 @@ public class GoadingRodItem extends Item {
 			angry(world, other);
 			angry(world, t);
 			t.playSound(SoundEvents.ENTITY_TURTLE_HURT, 1f, 0.6f);
-			say(user, "started");
+			// no "Fight!" popup: the fight itself shows it
 		} else {
 			PICKED.put(user.getUuid(), t.getUuid());
 			angry(world, t);
