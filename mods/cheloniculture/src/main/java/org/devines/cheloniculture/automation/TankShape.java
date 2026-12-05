@@ -12,14 +12,17 @@ import org.jetbrains.annotations.Nullable;
 
 
 /**
- * The tank multiblock, 4 blocks tall: tank frames on all twelve edges, tank glass for floor, walls and roof, a layer that
- * is half sand and half water, a layer of air. The controller replaces one wall pane; tubes connect to any part.
+ * The tank multiblock, 4 blocks tall: tank frames on all twelve edges, tank glass for floor, walls and roof, a bed layer
+ * and a layer of air. The controller replaces one wall pane; tubes connect to any part. The bed picks the dimension the
+ * tank recreates ({@link NurseryRealm}), as a nursery's floors do: half sand and half water for the Overworld, half soul
+ * sand and half lava for the Nether, all end stone for the End. Nether and End turtles only live in a tank of their own.
  *
- * @param min   inside corner with the lowest x/z, on the sand/water layer
+ * @param min   inside corner with the lowest x/z, on the bed layer
  * @param width inside size along x
  * @param depth inside size along z
+ * @param realm the dimension its bed recreates
  */
-public record TankShape(BlockPos min, int width, int depth) {
+public record TankShape(BlockPos min, int width, int depth, NurseryRealm realm) {
 	public static final int MIN_INSIDE = 2, MAX_INSIDE = 16;
 
 	/** One turtle per 2x2 square that fits inside (3x3 still fits only one). */
@@ -51,6 +54,7 @@ public record TankShape(BlockPos min, int width, int depth) {
 		if (w < MIN_INSIDE || dp < MIN_INSIDE || w > MAX_INSIDE || dp > MAX_INSIDE) return bad("tank.cheloniculture.size");
 		BlockPos min = start.add(-west, 0, -north);
 		int sand = 0, water = 0;
+		NurseryRealm realm = null;
 		BlockPos.Mutable p = new BlockPos.Mutable();
 		for (int x = -1; x <= w; x++) {
 			for (int z = -1; z <= dp; z++) {
@@ -64,17 +68,18 @@ public record TankShape(BlockPos min, int width, int depth) {
 							if (!s.isOf(ModAutomation.TANK_FRAME)) return bad("tank.cheloniculture.frame");
 						} else if (!p.equals(controller) && !s.isOf(ModAutomation.TANK_GLASS)) return bad("tank.cheloniculture.glass");
 					} else if (y == 0) {
-						if (s.isOf(Blocks.SAND) || s.isOf(Blocks.RED_SAND)) sand++;
-						else if (s.isOf(Blocks.WATER)) water++;
-						else return bad("tank.cheloniculture.bed");
+						NurseryRealm here = bedRealm(s);
+						if (here == null || (realm != null && here != realm)) return bad("tank.cheloniculture.bed");
+						realm = here;
+						if (isWet(s)) water++; else sand++;
 					} else if (!s.isAir()) {
 						return bad("tank.cheloniculture.air");
 					}
 				}
 			}
 		}
-		if (Math.abs(sand - water) > 1) return bad("tank.cheloniculture.half");
-		return new Result(new TankShape(min, w, dp), "");
+		if (realm != NurseryRealm.END && Math.abs(sand - water) > 1) return bad("tank.cheloniculture.half");
+		return new Result(new TankShape(min, w, dp, realm), "");
 	}
 
 	/** Is this position part of the floor, walls or roof? */
@@ -111,7 +116,25 @@ public record TankShape(BlockPos min, int width, int depth) {
 
 	private static Result bad(String key) { return new Result(null, key); }
 
-	private static boolean isBed(BlockState s) { return s.isOf(Blocks.SAND) || s.isOf(Blocks.RED_SAND) || s.isOf(Blocks.WATER); }
+	private static boolean isBed(BlockState s) { return bedRealm(s) != null; }
+
+	/** Which dimension a bed block belongs to, or null if it can't be part of a bed. Fluids count only as source blocks. */
+	private static @Nullable NurseryRealm bedRealm(BlockState s) {
+		if (s.isOf(Blocks.SAND) || s.isOf(Blocks.RED_SAND) || isSource(s, Blocks.WATER)) return NurseryRealm.OVERWORLD;
+		if (s.isOf(Blocks.SOUL_SAND) || isSource(s, Blocks.LAVA)) return NurseryRealm.NETHER;
+		if (s.isOf(Blocks.END_STONE)) return NurseryRealm.END;
+		return null;
+	}
+
+	private static boolean isWet(BlockState s) { return s.isOf(Blocks.WATER) || s.isOf(Blocks.LAVA); }
+
+	private static boolean isSource(BlockState s, Block fluid) { return s.isOf(fluid) && s.getFluidState().isStill(); }
+
+	/** Can a turtle of this type live here? Nether and End turtles need a tank of their own dimension. */
+	public boolean fits(org.devines.cheloniculture.genetics.TurtleType type) {
+		NurseryRealm home = NurseryRealm.home(type);
+		return home == NurseryRealm.OVERWORLD || home == realm;
+	}
 
 	private static int reach(BlockView world, BlockPos from, Direction d) {
 		int n = 0;

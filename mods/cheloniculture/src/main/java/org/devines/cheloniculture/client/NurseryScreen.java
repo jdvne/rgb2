@@ -30,16 +30,7 @@ public class NurseryScreen extends MachineScreen {
 
 		// which dimension the floors recreate, on the title line right after the title
 		org.devines.cheloniculture.automation.NurseryRealm realm = nursery.master().realm();
-		int rx = x + 8 + textRenderer.getWidth(title) + 8;
-		ctx.getMatrices().push();
-		ctx.getMatrices().translate(rx, y + 5, 0);
-		ctx.getMatrices().scale(0.5f, 0.5f, 1f);
-		ctx.drawItem(new net.minecraft.item.ItemStack(realm.icon), 0, 0);
-		ctx.getMatrices().pop();
-		Text realmName = Text.translatable(realm.langKey());
-		ctx.drawText(textRenderer, realmName, rx + 10, y + 5, MUTED, false);
-		if (mouseX >= rx - 2 && mouseX < rx + 12 + textRenderer.getWidth(realmName) && mouseY >= y + 3 && mouseY < y + 14)
-			hover = List.of(Text.translatable("gui.cheloniculture.nursery.realm", realmName), Text.translatable("gui.cheloniculture.nursery.realm.tip").formatted(net.minecraft.util.Formatting.GRAY));
+		drawRealm(ctx, realm, mouseX, mouseY, "gui.cheloniculture.nursery.realm", "gui.cheloniculture.nursery.realm.tip");
 
 		var sample = handler.slots.get(NurseryBlockEntity.SLOT_BIOME).getStack();
 		var here = ClimateBadge.machine(handler.pos, sample, handler.layout == MachineScreenHandler.CLIMATE_NURSERY);

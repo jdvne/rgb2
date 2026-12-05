@@ -59,7 +59,10 @@ public class TankScreen extends MachineScreen {
 		Text count = Text.translatable("gui.cheloniculture.tank.count", turtles.size(), capacity);
 		ctx.drawText(textRenderer, count, x + backgroundWidth - 8 - textRenderer.getWidth(count), y + 5, MUTED, false);
 
-		box(ctx, left - 3, y + 23, COLS * CW + 6, ROWS * CH + 6, 0xFF0B4A63); // the water behind the turtle slots
+		var realm = tank.shape() != null ? tank.shape().realm() : org.devines.cheloniculture.automation.NurseryRealm.OVERWORLD;
+		drawRealm(ctx, realm, mouseX, mouseY, "gui.cheloniculture.tank.realm", "gui.cheloniculture.tank.realm.tip");
+		// the water (lava, end stone) behind the turtle slots
+		box(ctx, left - 3, y + 23, COLS * CW + 6, ROWS * CH + 6, switch (realm) { case OVERWORLD -> 0xFF0B4A63; case NETHER -> 0xFF5A2410; case END -> 0xFF3A3450; });
 		for (int i = 0; i < ROWS * COLS; i++) {
 			int slot = scroll * COLS + i, cx = left + (i % COLS) * CW, cy = y + 26 + (i / COLS) * CH;
 			if (slot >= Math.max(capacity, turtles.size())) continue;

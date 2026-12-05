@@ -32,7 +32,7 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity> {
 			double x = shape.min().getX() + (i % cols) * 2 + 1 + Math.cos(angle) * 0.4;
 			double z = shape.min().getZ() + (i / cols) * 2 + 1 + Math.sin(angle) * 0.4;
 			BlockPos cell = BlockPos.ofFloored(x, shape.min().getY(), z);
-			double y = shape.min().getY() + (world.getBlockState(cell).isOf(Blocks.WATER) ? 0.55 + Math.sin(angle * 2) * 0.08 : 1.0);
+			double y = shape.min().getY() + ((world.getBlockState(cell).isOf(Blocks.WATER) || world.getBlockState(cell).isOf(Blocks.LAVA)) ? 0.55 + Math.sin(angle * 2) * 0.08 : 1.0);
 			float yaw = (float) Math.toDegrees(-angle) + (i % 2 == 0 ? 0 : 180);
 			matrices.push();
 			matrices.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());

@@ -146,6 +146,25 @@ final class HabitatChecks {
 			int icy = be.clutches().get(0).progress(), golden = be.clutches().get(1).progress();
 			check.accept(icy > 250 && icy < 350 && golden > 60 && golden < 140, "snowy incubator: ice clutch x1.5 (" + icy + "/200), gold clutch x0.5 (" + golden + "/200)");
 			check.accept(IncubatorBlockEntity.hatchFactor(be.clutches().get(0), be.conditions()) == Habitat.IDEAL, "hatch factor follows the sample");
+			// dimensions, as in the nursery: Nether/End eggs only hatch in their own realm's climate, Overworld eggs are stunted elsewhere
+			be.clear();
+			Genome hot = Genetics.wild(ChelonicultureCommand.realmType(org.devines.cheloniculture.automation.NurseryRealm.NETHER), r);
+			Genome far = Genetics.wild(ChelonicultureCommand.realmType(org.devines.cheloniculture.automation.NurseryRealm.END), r);
+			var netherClutch = new org.devines.cheloniculture.block.IncubatorClutch(hot, ice, 1, 0);
+			var endClutch = new org.devines.cheloniculture.block.IncubatorClutch(far, hot, 1, 0);
+			var iceClutch = new org.devines.cheloniculture.block.IncubatorClutch(ice, ice, 1, 0);
+			check.accept(IncubatorBlockEntity.realmFactor(netherClutch, be.conditions()) == 0 && IncubatorBlockEntity.realmFactor(endClutch, be.conditions()) == 0
+				&& IncubatorBlockEntity.realmFactor(iceClutch, be.conditions()) == 1, "Overworld incubator: Nether and End clutches (either parent) never hatch");
+			be.setStack(IncubatorBlockEntity.SLOT_BIOME, sample("nether_wastes"));
+			check.accept(IncubatorBlockEntity.realmFactor(netherClutch, be.conditions()) == 1 && IncubatorBlockEntity.realmFactor(endClutch, be.conditions()) == 0
+				&& IncubatorBlockEntity.realmFactor(iceClutch, be.conditions()) == org.devines.cheloniculture.automation.NurseryRealm.STUNTED, "Nether sample: Nether clutch hatches, End clutch frozen, Overworld clutch stunted");
+			be.setStack(IncubatorBlockEntity.SLOT_BIOME, sample("the_end"));
+			check.accept(IncubatorBlockEntity.realmFactor(endClutch, be.conditions()) == 1 && IncubatorBlockEntity.realmFactor(netherClutch, be.conditions()) == 0, "End sample: End clutch hatches");
+			IncubatorBlockEntity.tryAbsorb(world, inc, hot, hot, 1);
+			be.setStack(IncubatorBlockEntity.SLOT_BIOME, sample("snowy_plains"));
+			for (int i = 0; i < 50; i++) IncubatorBlockEntity.tick(world, inc, world.getBlockState(inc), be);
+			var last = be.clutches().get(be.clutches().size() - 1);
+			check.accept(last.mother().turtleType() == hot.turtleType() && last.progress() == 0, "a Nether clutch in a snowy incubator makes no progress");
 			be.clear();
 		} else check.accept(false, "habitat incubator placed");
 		ChelonicultureCommand.clearBox(world, inc.add(-1, -1, -1), inc.add(1, 1, 1));

@@ -1,5 +1,7 @@
 package org.devines.cheloniculture.block;
 
+import org.devines.cheloniculture.automation.NurseryRealm;
+
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.BlockState;
 import net.minecraft.inventory.Inventory;
@@ -180,9 +182,18 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		return Conditions.machine(world, pos, biome(), isClimate() ? items.get(SLOT_LAMP) : ItemStack.EMPTY);
 	}
 
-	/** How fast a clutch hatches here: the average of both parents' climate factors (ideal x1.5, disliked x0.5). */
+	/**
+	 * How fast a clutch hatches here: the average of both parents' climate factors (ideal x1.5, disliked x0.5), times the
+	 * dimension rule the nursery uses ({@link NurseryRealm}): the incubator's realm comes from its climate (Nether or End
+	 * sample, or biome where it stands), and a clutch from the Nether or End never hatches outside its own.
+	 */
 	public static double hatchFactor(IncubatorClutch c, Conditions here) {
-		return (here.factor(c.mother().turtleType()) + here.factor(c.father().turtleType())) / 2;
+		return (here.factor(c.mother().turtleType()) + here.factor(c.father().turtleType())) / 2 * realmFactor(c, here);
+	}
+
+	/** The dimension part of {@link #hatchFactor}: 1 at home, stunted for Overworld eggs away, 0 for Nether/End eggs away. */
+	public static double realmFactor(IncubatorClutch c, Conditions here) {
+		return NurseryRealm.of(here.family()).growth(NurseryRealm.home(c.mother().turtleType(), c.father().turtleType()));
 	}
 
 	/** Brings the block's lamp color and substrate in line with the two climate slots. */

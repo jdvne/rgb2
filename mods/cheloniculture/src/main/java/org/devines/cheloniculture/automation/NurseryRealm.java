@@ -5,6 +5,7 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import org.devines.cheloniculture.climate.ClimateFamily;
 import org.devines.cheloniculture.genetics.Marker;
 import org.devines.cheloniculture.genetics.TurtleType;
 
@@ -36,9 +37,18 @@ public enum NurseryRealm {
 	}
 
 	/** Growth speed of {@code type} here: 1 at home, {@link #STUNTED} for an Overworld turtle away, 0 for a Nether or End turtle away. */
-	public double growth(TurtleType type) {
-		NurseryRealm home = home(type);
-		return home == this ? 1 : home == OVERWORLD ? STUNTED : 0;
+	public double growth(TurtleType type) { return growth(home(type)); }
+
+	/** Growth speed here of something from {@code home}. */
+	public double growth(NurseryRealm home) { return home == this ? 1 : home == OVERWORLD ? STUNTED : 0; }
+
+	/** The realm of a climate: Nether and End biomes are their own, everything else is the Overworld. */
+	public static NurseryRealm of(ClimateFamily family) { return family == ClimateFamily.NETHER ? NETHER : family == ClimateFamily.END ? END : OVERWORLD; }
+
+	/** A clutch belongs to the stranger of its parents' homes (End over Nether over Overworld). */
+	public static NurseryRealm home(TurtleType mother, TurtleType father) {
+		NurseryRealm a = home(mother), b = home(father);
+		return a.ordinal() >= b.ordinal() ? a : b;
 	}
 
 	/** Dry and wet floor blocks of this realm's nursery (the End uses end stone floors for both). */

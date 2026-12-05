@@ -89,7 +89,9 @@ public final class ChelonicultureCommand {
 				.then(CommandManager.literal("baby").executes(c -> carrier(c, StringArgumentType.getString(c, "type"), true)))))
 			.then(CommandManager.literal("tank").then(CommandManager.argument("width", IntegerArgumentType.integer(2, 16))
 				.then(CommandManager.argument("depth", IntegerArgumentType.integer(2, 16))
-					.executes(c -> tank(c, IntegerArgumentType.getInteger(c, "width"), IntegerArgumentType.getInteger(c, "depth"))))))
+					.executes(c -> tank(c, IntegerArgumentType.getInteger(c, "width"), IntegerArgumentType.getInteger(c, "depth"), NurseryRealm.OVERWORLD))
+					.then(CommandManager.literal("nether").executes(c -> tank(c, IntegerArgumentType.getInteger(c, "width"), IntegerArgumentType.getInteger(c, "depth"), NurseryRealm.NETHER)))
+					.then(CommandManager.literal("end").executes(c -> tank(c, IntegerArgumentType.getInteger(c, "width"), IntegerArgumentType.getInteger(c, "depth"), NurseryRealm.END))))))
 			.then(CommandManager.literal("machines").then(CommandManager.argument("ticks", IntegerArgumentType.integer(1, 24000))
 				.executes(c -> machines(c, IntegerArgumentType.getInteger(c, "ticks")))))
 			.then(CommandManager.literal("showcase").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
@@ -599,15 +601,55 @@ public final class ChelonicultureCommand {
 		}
 	}
 
+	/** Tanks recreate a dimension from their bed, and Nether and End turtles only live in their own. */
+	private static void tankRealms(ServerWorld world, BlockPos o, java.util.function.BiConsumer<Boolean, String> check) {
+		Random r = world.getRandom();
+		StoredTurtle overworld = StoredTurtle.of(Genetics.wild(realmType(NurseryRealm.OVERWORLD), r), false);
+		StoredTurtle nether = StoredTurtle.of(Genetics.wild(realmType(NurseryRealm.NETHER), r), false);
+		StoredTurtle end = StoredTurtle.of(Genetics.wild(realmType(NurseryRealm.END), r), false);
+		for (NurseryRealm realm : NurseryRealm.values()) {
+			BlockPos c = buildTank(world, o, 4, 4, realm);
+			TankShape shape = TankShape.find(world, c).shape();
+			check.accept(shape != null && shape.realm() == realm, realm + " tank forms from its bed");
+			if (world.getBlockEntity(c) instanceof TankBlockEntity t) {
+				t.validate();
+				boolean ow = t.priority(Cargo.of(overworld)) > 0, ne = t.priority(Cargo.of(nether)) > 0, en = t.priority(Cargo.of(end)) > 0;
+				check.accept(ow && ne == (realm == NurseryRealm.NETHER) && en == (realm == NurseryRealm.END),
+					realm + " tank takes Overworld turtles and only its own dimension's others (ow " + ow + ", nether " + ne + ", end " + en + ")");
+				var keeper = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+				var carrier = new net.minecraft.item.ItemStack(ModItems.TURTLE_CARRIER);
+				TurtleCarrierItem.set(carrier, realm == NurseryRealm.OVERWORLD ? nether : overworld);
+				t.useItem(keeper, carrier);
+				check.accept((TurtleCarrierItem.turtle(carrier) != null) == (realm == NurseryRealm.OVERWORLD), realm + " tank: a carrier only empties into it if the turtle fits");
+				t.turtles().clear();
+				t.clear();
+			} else check.accept(false, realm + " tank controller");
+			clearBox(world, o.add(-1, -1, -1), o.add(4, 2, 4));
+		}
+		// mixing two dimensions' beds is no bed at all
+		BlockPos c = buildTank(world, o, 4, 4);
+		world.setBlockState(o, Blocks.SOUL_SAND.getDefaultState());
+		check.accept(TankShape.find(world, c).shape() == null, "a bed of sand, water and soul sand is invalid");
+		world.setBlockState(o.add(3, 0, 3), Blocks.WATER.getDefaultState().with(net.minecraft.block.FluidBlock.LEVEL, 3));
+		world.setBlockState(o, Blocks.SAND.getDefaultState());
+		check.accept(TankShape.find(world, c).shape() == null, "flowing water is not a bed");
+		clearBox(world, o.add(-1, -1, -1), o.add(4, 2, 4));
+	}
+
 	/** Build a valid tank with the given inside size: floor at {@code min.down()}, controller in the middle of nowhere on the west wall. */
-	public static BlockPos buildTank(ServerWorld world, BlockPos min, int width, int depth) {
+	public static BlockPos buildTank(ServerWorld world, BlockPos min, int width, int depth) { return buildTank(world, min, width, depth, NurseryRealm.OVERWORLD); }
+
+	/** The same, with the bed of {@code realm}: sand + water, soul sand + lava, or end stone. */
+	public static BlockPos buildTank(ServerWorld world, BlockPos min, int width, int depth, NurseryRealm realm) {
+		var dry = realm == NurseryRealm.NETHER ? Blocks.SOUL_SAND : realm == NurseryRealm.END ? Blocks.END_STONE : Blocks.SAND;
+		var wet = realm == NurseryRealm.NETHER ? Blocks.LAVA : realm == NurseryRealm.END ? Blocks.END_STONE : Blocks.WATER;
 		for (int x = -1; x <= width; x++) for (int z = -1; z <= depth; z++) for (int y = -1; y <= 2; y++) {
 			boolean shell = x == -1 || x == width || z == -1 || z == depth || y == -1 || y == 2;
 			int edges = (x == -1 || x == width ? 1 : 0) + (z == -1 || z == depth ? 1 : 0) + (y == -1 || y == 2 ? 1 : 0);
 			var state = edges >= 2 ? ModAutomation.TANK_FRAME.getDefaultState()
 				: shell ? ModAutomation.TANK_GLASS.getDefaultState()
 				: y == 1 ? Blocks.AIR.getDefaultState()
-				: (z * width + x < width * depth / 2 ? Blocks.SAND : Blocks.WATER).getDefaultState();
+				: (z * width + x < width * depth / 2 ? dry : wet).getDefaultState();
 			world.setBlockState(min.add(x, y, z), state);
 		}
 		BlockPos controller = min.add(-1, 1, 0);
@@ -615,11 +657,11 @@ public final class ChelonicultureCommand {
 		return controller;
 	}
 
-	private static int tank(CommandContext<ServerCommandSource> c, int width, int depth) {
+	private static int tank(CommandContext<ServerCommandSource> c, int width, int depth, NurseryRealm realm) {
 		ServerCommandSource src = c.getSource();
 		BlockPos min = BlockPos.ofFloored(src.getPosition()).add(3, 1, 0);
-		buildTank(src.getWorld(), min, width, depth);
-		src.sendFeedback(() -> Text.literal("Built a " + width + "x" + depth + " tank (holds " + TankShape.capacity(width, depth) + ") to your east; controller on its west wall"), false);
+		buildTank(src.getWorld(), min, width, depth, realm);
+		src.sendFeedback(() -> Text.literal("Built a " + realm.name().toLowerCase(java.util.Locale.ROOT) + " " + width + "x" + depth + " tank (holds " + TankShape.capacity(width, depth) + ") to your east; controller on its west wall"), false);
 		return 1;
 	}
 
@@ -1695,6 +1737,7 @@ public final class ChelonicultureCommand {
 			check.accept(!world.getBlockState(edge).get(TankParts.FORMED), "a broken tank loosens its blocks");
 		}
 		clearBox(world, o.add(-1, -1, -1), o.add(10, 2, 4));
+		tankRealms(world, o, check);
 
 		// creative players get a throwaway item copy on entity use: the carrier must still keep the turtle
 		var keeper = net.fabricmc.fabric.api.entity.FakePlayer.get(world);

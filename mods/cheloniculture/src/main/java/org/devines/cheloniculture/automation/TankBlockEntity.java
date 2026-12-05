@@ -109,6 +109,7 @@ public class TankBlockEntity extends MachineBlockEntity {
 
 	private boolean canBreed(TankPair p) {
 		return shape != null && fertile(p) && Math.max(p.a(), p.b()) < Math.min(turtles.size(), shape.capacity())
+			&& fits(turtles.get(p.a())) && fits(turtles.get(p.b()))
 			&& items.get(0).getCount() >= FOOD_PER_BREED && pending.size() < MAX_PENDING;
 	}
 
@@ -131,13 +132,16 @@ public class TankBlockEntity extends MachineBlockEntity {
 		return true;
 	}
 
-	@Override public boolean suits(Cargo cargo) { return !cargo.small() && cargo.turtle().isPresent(); }
+	/** Nether and End turtles only live in a tank whose bed recreates their dimension (see {@link TankShape}). */
+	private boolean fits(StoredTurtle t) { return shape != null && shape.fits(t.genome().turtleType()); }
+
+	@Override public boolean suits(Cargo cargo) { return !cargo.small() && cargo.turtle().isPresent() && (shape == null || fits(cargo.turtle().get())); }
 
 	@Override
 	public int priority(Cargo cargo) {
 		if (cargo.small() || cargo.turtle().isEmpty()) return 0;
 		validate();
-		return shape != null && turtles.size() < shape.capacity() ? 2 : 0;
+		return shape != null && turtles.size() < shape.capacity() && fits(cargo.turtle().get()) ? 2 : 0;
 	}
 
 	@Override
@@ -161,6 +165,12 @@ public class TankBlockEntity extends MachineBlockEntity {
 	@Override
 	public void useItem(PlayerEntity player, ItemStack stack) {
 		validate();
+		StoredTurtle held = org.devines.cheloniculture.item.TurtleCarrierItem.turtle(stack);
+		if (held != null && shape != null && !fits(held)) {
+			NurseryRealm home = NurseryRealm.home(held.genome().turtleType());
+			player.sendMessage(Text.translatable("tank.cheloniculture.wrong_realm", Text.translatable(home.langKey()), Text.translatable(home.langKey() + ".bed")), true);
+			return;
+		}
 		if (!stack.isOf(Items.SEAGRASS)) { super.useItem(player, stack); return; }
 		ItemStack food = items.get(0);
 		int n = Math.min(stack.getCount(), food.getMaxCount() - food.getCount());
@@ -174,7 +184,7 @@ public class TankBlockEntity extends MachineBlockEntity {
 	@Override
 	public Text status() {
 		if (shape == null) return Text.translatable(problem);
-		return Text.translatable("tank.cheloniculture.status", shape.width(), shape.depth(), turtles.size(), shape.capacity(), items.get(0).getCount(), pending.size());
+		return Text.translatable("tank.cheloniculture.status", Text.translatable(shape.realm().langKey()), shape.width(), shape.depth(), turtles.size(), shape.capacity(), items.get(0).getCount(), pending.size());
 	}
 
 	@Override
@@ -220,7 +230,7 @@ public class TankBlockEntity extends MachineBlockEntity {
 		putList(nbt, "Turtles", StoredTurtle.CODEC, turtles, registries);
 		putList(nbt, "Pending", IncubatorClutch.CODEC, pending, registries);
 		putList(nbt, "Pairs", TankPair.CODEC, pairs, registries);
-		if (shape != null) nbt.putIntArray("Shape", new int[] {shape.min().getX(), shape.min().getY(), shape.min().getZ(), shape.width(), shape.depth()});
+		if (shape != null) nbt.putIntArray("Shape", new int[] {shape.min().getX(), shape.min().getY(), shape.min().getZ(), shape.width(), shape.depth(), shape.realm().ordinal()});
 	}
 
 	@Override
@@ -230,6 +240,7 @@ public class TankBlockEntity extends MachineBlockEntity {
 		pending = getList(nbt, "Pending", IncubatorClutch.CODEC, registries);
 		pairs = getList(nbt, "Pairs", TankPair.CODEC, registries);
 		int[] s = nbt.getIntArray("Shape");
-		shape = s.length == 5 ? new TankShape(new BlockPos(s[0], s[1], s[2]), s[3], s[4]) : null;
+		// a 6th number is the realm; older tanks were all Overworld
+		shape = s.length >= 5 ? new TankShape(new BlockPos(s[0], s[1], s[2]), s[3], s[4], s.length > 5 ? NurseryRealm.values()[Math.min(s[5], 2)] : NurseryRealm.OVERWORLD) : null;
 	}
 }

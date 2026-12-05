@@ -1,5 +1,7 @@
 package org.devines.cheloniculture.client;
 
+import org.devines.cheloniculture.automation.NurseryRealm;
+
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.render.RenderLayer;
@@ -173,8 +175,25 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		int bx = cx + 34, bw = 88, by = cy + 12;
 		ctx.fill(bx, by, bx + bw, by + 5, EDGE);
 		ctx.fill(bx + 1, by + 1, bx + 1 + Math.max(0, Math.min(bw - 2, (bw - 2) * progress / base)), by + 4, heated ? 0xFFFFA64A : 0xFF7FD66B);
-		int leftTicks = (int) ((base - progress) / ((heated ? 2 : 1) * factor));
-		text(ctx, String.format("%d:%02d", leftTicks / 1200, (leftTicks / 20) % 60), cx + 124, cy + 6, 0xFFE0C9A8, CONTENT - 128, Align.RIGHT, false);
+		NurseryRealm home = clutchHome(i), realm = NurseryRealm.of(here.family());
+		double away = home == null ? 1 : realm.growth(home);
+		int tx = cx + 124, tw = CONTENT - 128;
+		if (away <= 0) text(ctx, "✕", tx, cy + 6, ClimateBadge.FROZEN, tw, Align.RIGHT, true);
+		else {
+			int leftTicks = (int) ((base - progress) / ((heated ? 2 : 1) * factor));
+			text(ctx, String.format("%d:%02d", leftTicks / 1200, (leftTicks / 20) % 60), tx, cy + 6, away < 1 ? ClimateBadge.DISLIKED : 0xFFE0C9A8, tw, Align.RIGHT, false);
+		}
+		if (away < 1 && mouseX >= tx && mouseX < tx + tw && mouseY >= cy + 4 && mouseY < cy + 16)
+			badgeTip = List.of(Text.translatable(away <= 0 ? "gui.cheloniculture.incubator.realm.frozen" : "gui.cheloniculture.incubator.realm.stunted",
+				Text.translatable(home.langKey()), Text.translatable(realm.langKey())));
+	}
+
+	/** The dimension the clutch's eggs come from (the stranger parent's), or null if unknown (nest eggs). */
+	private NurseryRealm clutchHome(int i) {
+		List<TurtleType> all = TurtleTypes.all();
+		int a = handler.data.get(4 + i * 4), b = handler.data.get(5 + i * 4);
+		if (a < 0 || a >= all.size() || b < 0 || b >= all.size()) return null;
+		return NurseryRealm.home(all.get(a), all.get(b));
 	}
 
 	/** The clutch's hatch speed here: both parents' climate factors averaged (as the incubator does). */
@@ -182,7 +201,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		List<TurtleType> all = TurtleTypes.all();
 		int a = handler.data.get(4 + i * 4), b = handler.data.get(5 + i * 4);
 		if (a < 0 || a >= all.size() || b < 0 || b >= all.size()) return 1;
-		return (here.factor(all.get(a)) + here.factor(all.get(b))) / 2;
+		return (here.factor(all.get(a)) + here.factor(all.get(b))) / 2 * NurseryRealm.of(here.family()).growth(NurseryRealm.home(all.get(a), all.get(b)));
 	}
 
 	/** A parent type: its climate mark, color swatch + short name, fitted to maxW. Returns the x after it. */

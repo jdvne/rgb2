@@ -20,6 +20,7 @@ import org.devines.cheloniculture.automation.Cargo;
 import org.devines.cheloniculture.automation.MachineBlockEntity;
 import org.devines.cheloniculture.automation.ModAutomation;
 import org.devines.cheloniculture.automation.NurseryBlockEntity;
+import org.devines.cheloniculture.automation.NurseryRealm;
 import org.devines.cheloniculture.automation.StoredTurtle;
 import org.devines.cheloniculture.automation.TankBlockEntity;
 import org.devines.cheloniculture.automation.TubeBlockEntity;
@@ -263,6 +264,29 @@ public class ChelonicultureTutorials implements ModInitializer {
 			})
 			.register();
 
+		Tutorial.builder(id("hostiles")).mods(Cheloniculture.MOD_ID).order(62).icon(() -> Items.ROTTEN_FLESH)
+			.scene("undead", s -> {
+				// a shaded pen: Undead turtles burn in daylight like zombies, and the sandbox is always noon
+				s.fill(-4, -1, 2, 4, -1, 10, Blocks.SMOOTH_STONE);
+				s.fill(-4, 0, 2, 4, 2, 10, Blocks.GLASS);
+				s.fill(-3, 0, 3, 3, 1, 9, Blocks.AIR);
+				s.fill(-4, 3, 2, 4, 3, 10, Blocks.DARK_OAK_PLANKS);
+				for (int i = 0; i < 2; i++) {
+					var villager = net.minecraft.entity.EntityType.VILLAGER.create(s.world(), net.minecraft.entity.SpawnReason.COMMAND);
+					if (villager == null) continue;
+					var at = s.vec(i * 4 - 2, 0, 8);
+					villager.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
+					villager.setPersistent();
+					s.world().spawnEntity(villager);
+					s.adopt(villager);
+				}
+				turtle(s, TurtleTypes.UNDEAD, 0, 4, false, false);
+			})
+			.expect("an Undead turtle shut in a shaded pen with two villagers", s -> s.entities(TurtleEntity.class).size() == 1
+				&& s.entities(net.minecraft.entity.passive.VillagerEntity.class).size() == 2 && s.get(0, 3, 6).isOf(Blocks.DARK_OAK_PLANKS))
+			.text("others")
+			.register();
+
 		Tutorial.builder(id("specialty")).mods(Cheloniculture.MOD_ID).order(65).icon(() -> Items.CHEST)
 			.scene("meet", s -> {
 				pen(s);
@@ -482,6 +506,88 @@ public class ChelonicultureTutorials implements ModInitializer {
 			})
 			.text("climates")
 			.register();
+
+		Tutorial.builder(id("dimensions")).mods(Cheloniculture.MOD_ID).order(87).icon(() -> Items.SOUL_SAND)
+			.scene("realms", s -> {
+				s.fill(-8, -1, 2, 7, -1, 8, Blocks.SMOOTH_STONE);
+				for (NurseryRealm realm : NurseryRealm.values()) {
+					int x = realmX(realm);
+					ChelonicultureCommand.buildNursery(s.world(), s.pos(x, 0, 4), realm);
+					NurseryBlockEntity n = nursery(s, x, 4);
+					if (n == null) continue;
+					n.setStack(NurseryBlockEntity.SLOT_FOOD, new ItemStack(Items.SEAGRASS, 64));
+					for (NurseryRealm home : NurseryRealm.values())
+						n.receive(Cargo.of(StoredTurtle.of(wild(s, ChelonicultureCommand.realmType(home)).withBred(true), true)));
+				}
+				s.give(new ItemStack(ModAutomation.NURSERY_SOUL, 4), new ItemStack(ModAutomation.NURSERY_LAVA, 4), new ItemStack(ModAutomation.NURSERY_END, 8));
+			})
+			.expect("an Overworld, a Nether and an End nursery, each with one baby from every dimension", s -> {
+				for (NurseryRealm realm : NurseryRealm.values()) {
+					NurseryBlockEntity n = nursery(s, realmX(realm), 4);
+					if (n == null || n.realm() != realm || n.occupants().size() != 3) return false;
+				}
+				return true;
+			})
+			.action("grow", s -> {
+				for (int i = 0; i < 600; i++) for (NurseryRealm realm : NurseryRealm.values()) {
+					NurseryBlockEntity n = nursery(s, realmX(realm), 4);
+					if (n != null) n.serverTick(s.world());
+				}
+			})
+			.expect("each nursery grew its own dimension's baby; Nether and End babies away from home did not grow", s -> {
+				for (NurseryRealm realm : NurseryRealm.values()) {
+					NurseryBlockEntity n = nursery(s, realmX(realm), 4);
+					if (n == null) return false;
+					for (StoredTurtle t : n.occupants()) {
+						int grown = StoredTurtle.growTicks(t.genome()) + t.age();
+						NurseryRealm home = NurseryRealm.home(t.genome().turtleType());
+						if (realm.growth(home) == 0 ? grown != 0 : grown <= 0) return false;
+					}
+				}
+				return true;
+			})
+			.text("rules")
+			.scene("machines", s -> {
+				s.fill(-8, -1, 1, 7, -1, 8, Blocks.SMOOTH_STONE);
+				BlockPos controller = ChelonicultureCommand.buildTank(s.world(), s.pos(-6, 0, 3), 4, 4, NurseryRealm.NETHER); // shell x -7..-2, z 2..7
+				if (s.world().getBlockEntity(controller) instanceof TankBlockEntity tank) {
+					tank.validate();
+					for (int i = 0; i < 2; i++) tank.receive(Cargo.of(StoredTurtle.of(wild(s, ChelonicultureCommand.realmType(NurseryRealm.NETHER)).withBred(true), false)));
+					tank.match(0, 1);
+					tank.setStack(0, new ItemStack(Items.SEAGRASS, 64));
+				}
+				Genome hot = wild(s, ChelonicultureCommand.realmType(NurseryRealm.NETHER));
+				s.set(0, 0, 4, ModBlocks.INCUBATOR.getDefaultState().with(Climate.CLIMATE, true));
+				s.set(6, 0, 4, ModBlocks.INCUBATOR); // more than ABSORB_RADIUS apart, so each takes its own clutch
+				IncubatorBlockEntity climate = s.blockEntity(0, 0, 4, IncubatorBlockEntity.class), basic = s.blockEntity(6, 0, 4, IncubatorBlockEntity.class);
+				if (climate != null) { climate.setStack(IncubatorBlockEntity.SLOT_BIOME, sample("nether_wastes")); climate.syncLook(); }
+				for (IncubatorBlockEntity inc : java.util.Arrays.asList(climate, basic)) {
+					if (inc == null) continue;
+					inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL, 16));
+					IncubatorBlockEntity.tryAbsorb(s.world(), inc.getPos(), hot, hot, 2);
+				}
+				s.give(carrier(s, ChelonicultureCommand.realmType(NurseryRealm.END), false), carrier(s, ChelonicultureCommand.realmType(NurseryRealm.OVERWORLD), false),
+					new ItemStack(Items.END_STONE, 16), new ItemStack(ModItems.TURTLE_CARRIER, 2));
+			})
+			.expect("a Nether tank with a pair, and two incubators each holding a Nether clutch", s -> {
+				TankBlockEntity tank = s.blockEntity(-7, 1, 3, TankBlockEntity.class);
+				IncubatorBlockEntity climate = s.blockEntity(0, 0, 4, IncubatorBlockEntity.class), basic = s.blockEntity(6, 0, 4, IncubatorBlockEntity.class);
+				return tank != null && tank.shape() != null && tank.shape().realm() == NurseryRealm.NETHER && tank.turtles().size() == 2
+					&& climate != null && climate.clutchCount() == 1 && basic != null && basic.clutchCount() == 1;
+			})
+			.action("hatch", s -> {
+				IncubatorBlockEntity climate = s.blockEntity(0, 0, 4, IncubatorBlockEntity.class), basic = s.blockEntity(6, 0, 4, IncubatorBlockEntity.class);
+				if (climate == null || basic == null) return;
+				for (int i = 0; i < 12000 && climate.clutchCount() > 0; i++) {
+					IncubatorBlockEntity.tick(s.world(), climate.getPos(), climate.getCachedState(), climate);
+					IncubatorBlockEntity.tick(s.world(), basic.getPos(), basic.getCachedState(), basic);
+				}
+			})
+			.expect("the Nether-sample incubator hatched its clutch; the plain one's has not moved", s -> {
+				IncubatorBlockEntity climate = s.blockEntity(0, 0, 4, IncubatorBlockEntity.class), basic = s.blockEntity(6, 0, 4, IncubatorBlockEntity.class);
+				return climate.clutchCount() == 0 && basic.clutchCount() == 1 && basic.clutches().get(0).progress() == 0;
+			})
+			.register();
 	}
 
 	// ---- helpers -----------------------------------------------------------------------------------------------------
@@ -513,6 +619,9 @@ public class ChelonicultureTutorials implements ModInitializer {
 		stack.set(ModComponents.BIOME, Identifier.ofVanilla(biome));
 		return stack;
 	}
+
+	/** Where the dimensions tutorial puts each realm's nursery: Overworld on the left, Nether in the middle, End on the right. */
+	private static int realmX(NurseryRealm realm) { return switch (realm) { case OVERWORLD -> 4; case NETHER -> -1; case END -> -6; }; }
 
 	private static NurseryBlockEntity nursery(Scene s, int x, int z) {
 		return s.blockEntity(x, 0, z, NurseryBlockEntity.class);
