@@ -1,0 +1,64 @@
+{
+  "updated": "2026-12-05T04:39:48.062044Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 6
+  },
+  "lists": {
+    "cheloniculture:2026-12-04_dimensions": {
+      "title": "Dimensions: incubators and tanks",
+      "items": {
+        "incubator_realms": {
+          "text": "Incubators follow the dimension rule. Open each, left to right: Nether eggs + Nether sample count down normally; Nether eggs in the plain incubator and End eggs + Nether sample show a light blue ✕ instead of a time; Overworld eggs + Nether sample show a red (slow) time. Hovering the ✕ or red time explains why",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:37:54.326170Z"
+        },
+        "incubator_realm_hatch": {
+          "text": "After the skip, only the Nether-sample incubator with Nether eggs has hatched; the two ✕ clutches have not moved",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:38:09.485120Z"
+        },
+        "tank_nether": {
+          "text": "A Nether tank: soul sand + lava bed forms, the screen shows a soul sand icon and \u0027Nether\u0027 next to the title on a dark red background. The Lava turtle and the Soft turtle go in from their carriers; the Chorus (End) turtle is refused with a message naming end stone",
+          "state": "pass",
+          "auto": false,
+          "note": "works but the dimension text crowds with the rest of the text in that top row",
+          "time": "2026-12-05T04:39:03.644745Z"
+        },
+        "tank_end": {
+          "text": "An End tank: all end stone bed forms, the screen says \u0027End\u0027. The Chorus turtle goes in and is drawn standing on the end stone; the Lava turtle is refused",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:39:18.869504Z"
+        },
+        "tank_mixed_bed": {
+          "text": "Breaking one sand block of an Overworld tank\u0027s bed and putting soul sand there: right-clicking the controller says the bed must be one dimension\u0027s",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:39:42.120589Z"
+        },
+        "tutorial_dimensions": {
+          "text": "Try It Out (H) \u003e \u0027Nether and End turtles\u0027: both scenes build, Fast-forward shows each nursery growing only its own dimension\u0027s baby (Overworld ones slowly elsewhere), Hatch them hatches only the Nether-sample incubator",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:39:46.225807Z"
+        },
+        "tutorial_hostiles": {
+          "text": "Try It Out (H) \u003e \u0027Hostile turtles\u0027: the Undead turtle stays shaded under the roof, chases the villagers, and (on Normal or Hard) a villager it kills can rise as a zombie villager",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-05T04:39:46.426414Z"
+        }
+      }
+    }
+  }
+}

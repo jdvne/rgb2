@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T04:39:48.062044Z on Minecraft 1.21.4
+
+Dimensions: incubators and tanks: 7 pass, 0 FAIL, 0 skip, 0 pending (7 recorded)
+
+TOTAL: 7 pass, 0 fail, 0 skip
+
+NOTES:
+  [Dimensions: incubators and tanks] (pass) A Nether tank: soul sand + lava bed forms, the screen shows a soul sand icon and 'Nether' next to the title on a dark red background. The Lava turtle and the Soft turtle go in from their carriers; the Chorus (End) turtle is refused with a message naming end stone
+      note: works but the dimension text crowds with the rest of the text in that top row
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

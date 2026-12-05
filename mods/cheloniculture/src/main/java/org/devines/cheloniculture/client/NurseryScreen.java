@@ -30,7 +30,7 @@ public class NurseryScreen extends MachineScreen {
 
 		// which dimension the floors recreate, on the title line right after the title
 		org.devines.cheloniculture.automation.NurseryRealm realm = nursery.master().realm();
-		drawRealm(ctx, realm, mouseX, mouseY, "gui.cheloniculture.nursery.realm", "gui.cheloniculture.nursery.realm.tip");
+		drawRealm(ctx, realm, mouseX, mouseY, "gui.cheloniculture.nursery.realm", "gui.cheloniculture.nursery.realm.tip", x + backgroundWidth - 8 - textRenderer.getWidth(count));
 
 		var sample = handler.slots.get(NurseryBlockEntity.SLOT_BIOME).getStack();
 		var here = ClimateBadge.machine(handler.pos, sample, handler.layout == MachineScreenHandler.CLIMATE_NURSERY);

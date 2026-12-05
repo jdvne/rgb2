@@ -1,0 +1,17 @@
+{
+ "title": "Tank and nursery title row",
+ "items": [
+  {
+   "id": "tank_header",
+   "text": "The Nether tank's title row no longer crowds: if the name doesn't fit before the turtle count, only the soul sand icon shows, and hovering it says 'Nether tank' with the explanation",
+   "setup": "Builds a 4x4 Nether tank to your east",
+   "run": ["cheloniculture tank 4 4 nether"]
+  },
+  {
+   "id": "nursery_header",
+   "text": "The nursery's title row still shows the icon and the dimension name (or just the icon if it would touch the count), with the same tooltip",
+   "setup": "Builds a Nether nursery 3 blocks ahead",
+   "run": ["cheloniculture nursery nether"]
+  }
+ ]
+}
