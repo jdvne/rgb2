@@ -153,7 +153,8 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 		else if (feed(world, here)) { eating = FEED_INTERVAL; changed = true; }
 		for (int i = 0; i < babies.size(); i++) {
 			if (!Climate.allows(babies.get(i).genome(), master().biome())) continue;
-			int step = (int) Math.round(SPEED * growth(babies.get(i).genome().turtleType(), here));
+			// fractions are rolled (like the incubator), so a stunted baby in a climate it dislikes still grows, just slowly
+			int step = org.devines.cheloniculture.climate.Habitat.scale(SPEED, growth(babies.get(i).genome().turtleType(), here), world.getRandom());
 			StoredTurtle t = babies.get(i).withAge(Math.min(0, babies.get(i).age() + step));
 			babies.set(i, t);
 			if (!t.baby() && collect(t, here)) { babies.remove(i--); grown.add(t); changed = true; }
