@@ -18,7 +18,7 @@
   { "id": "egg_net_recipe", "text": "The Net shows in the recipe book (5 string around a stick) without having to unlock it",
     "setup": "Gives you 5 string and a stick",
     "run": [ "give @s minecraft:string 5", "give @s minecraft:stick" ] },
-  { "id": "gene_editor", "text": "The Gene Editor (creative tab only) opens on a turtle: dragging a bar changes the value, clicking a slot clears it, clicking a gene on the right adds it, and the Genome Scanner shows the same afterwards",
+  { "id": "gene_editor", "text": "The Gene Editor (creative tab only) looks like a handheld device (steel casing, label plate, status light) and each gene bar has a grip handle you can drag; dragging a bar changes the value, clicking a slot clears it, clicking a gene on the right adds it, and the Genome Scanner shows the same afterwards",
     "setup": "Creative; a Red turtle in front of you, the Gene Editor and a scanner",
     "auto": { "signal": "cheloniculture:gene_editor_opened" },
     "run": [ "gamemode creative", "cheloniculture spawn red", "give @s cheloniculture:gene_editor", "give @s cheloniculture:genome_scanner" ] },

@@ -31,6 +31,12 @@ public class GenomeScreen extends Screen {
 		this.turtle = turtle;
 	}
 
+	/** The sheet's background; the editor wraps it in a device casing. */
+	protected void drawPanel(DrawContext ctx, int x, int y) {
+		ctx.fill(x - 2, y - 2, x + W + 2, y + H + 2, 0xFF000000);
+		ctx.fill(x, y, x + W, y + H, 0xFF1E2A22);
+	}
+
 	/** The genome on show. */
 	protected Genome genome() { return TurtleHooks.genomeOf(turtle); }
 
@@ -56,8 +62,7 @@ public class GenomeScreen extends Screen {
 		if (!turtle.isAlive()) { close(); return; }
 		super.render(ctx, mouseX, mouseY, delta);
 		int x = left(), y = top();
-		ctx.fill(x - 2, y - 2, x + W + 2, y + H + 2, 0xFF000000);
-		ctx.fill(x, y, x + W, y + H, 0xFF1E2A22);
+		drawPanel(ctx, x, y);
 
 		Genome g = genome();
 		if (g == null) { ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.cheloniculture.scanning"), width / 2, y + H / 2, 0xFFAAAAAA); return; }
