@@ -50,7 +50,10 @@ final class HabitatCommands {
 			.then(CommandManager.literal("glass").then(CommandManager.argument("color", StringArgumentType.word())
 				.suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(
 					java.util.Arrays.stream(net.minecraft.util.DyeColor.values()).map(net.minecraft.util.DyeColor::getName), b))
-				.executes(c -> glass(c, StringArgumentType.getString(c, "color")))));
+				.executes(c -> glass(c, StringArgumentType.getString(c, "color"), "rainbow"))
+				.then(CommandManager.argument("type", StringArgumentType.word())
+					.suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(TurtleTypes.all().stream().map(t -> t.id()), b))
+					.executes(c -> glass(c, StringArgumentType.getString(c, "color"), StringArgumentType.getString(c, "type"))))));
 	}
 
 	/** Teleport to the nearest such biome (in the Nether for Nether biomes), standing on the ground, with night vision. */
@@ -129,17 +132,18 @@ final class HabitatCommands {
 		return 1;
 	}
 
-	/** A 3x3 stained glass roof 3 blocks above you, with three rainbow babies under it. */
-	private static int glass(CommandContext<ServerCommandSource> c, String color) {
+	/** A 3x3 stained glass roof 3 blocks above you, with three babies of the type (rainbow, wool, terracotta...) under it. */
+	private static int glass(CommandContext<ServerCommandSource> c, String color, String typeId) {
+		if (!TurtleTypes.exists(typeId)) { c.getSource().sendError(Text.literal("Unknown type: " + typeId)); return 0; }
 		ServerWorld world = c.getSource().getWorld();
 		BlockPos at = BlockPos.ofFloored(c.getSource().getPosition());
 		Block glass = Registries.BLOCK.get(Identifier.ofVanilla(color + "_stained_glass"));
 		for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) world.setBlockState(at.add(x, 3, z), glass.getDefaultState());
 		for (int i = 0; i < 3; i++) {
-			TurtleEntity t = ChelonicultureCommand.spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(i - 1, 0, 1)), TurtleTypes.RAINBOW, true, false);
+			TurtleEntity t = ChelonicultureCommand.spawnTurtle(world, net.minecraft.util.math.Vec3d.ofBottomCenter(at.add(i - 1, 0, 1)), TurtleTypes.byId(typeId), true, false);
 			if (t != null) { t.setPersistent(); t.setAiDisabled(true); }
 		}
-		c.getSource().sendFeedback(() -> Text.literal("Three rainbow babies under " + color + " glass"), false);
+		c.getSource().sendFeedback(() -> Text.literal("Three " + typeId + " babies under " + color + " glass"), false);
 		return 1;
 	}
 

@@ -1,0 +1,9 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-05T03:12:21.546399Z on Minecraft 1.21.4
+
+Tide gate ruins: waterlogged frames: 2 pass, 0 FAIL, 0 skip, 0 pending (2 recorded)
+Wild nests: egg items and gravel layers: 1 pass, 0 FAIL, 0 skip, 0 pending (1 recorded)
+
+TOTAL: 3 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

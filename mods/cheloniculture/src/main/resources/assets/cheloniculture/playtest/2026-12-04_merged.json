@@ -1,0 +1,111 @@
+{
+ "title": "Merged build: leftover fixes and cross-feature checks",
+ "items": [
+  {
+   "id": "miner_fuel",
+   "text": "A miner's kelp burns like furnace fuel: one dried kelp keeps it digging for dozens of stone blocks (about 33 with a diamond pickaxe), not one block per kelp. The fuel tooltip shows the burn time left",
+   "setup": "Builds a mining turtle with no kelp facing a stone wall, gives you dried kelp to put in its fuel slot",
+   "run": [
+    "cheloniculture miner nofuel",
+    "give @s minecraft:dried_kelp 4"
+   ]
+  },
+  {
+   "id": "miner_mending",
+   "text": "With a worn Mending pickaxe the kelp burns twice as fast and the pickaxe visibly repairs as it digs",
+   "setup": "A miner with a worn Mending diamond pickaxe and 4 dried kelp, facing a stone wall",
+   "run": [
+    "cheloniculture miner mending"
+   ]
+  },
+  {
+   "id": "kelp_slot",
+   "text": "The miner's empty fuel slot shows a gray kelp outline, so it's clear what goes there",
+   "setup": "A miner with no kelp (right-click it)",
+   "run": [
+    "cheloniculture miner nofuel"
+   ]
+  },
+  {
+   "id": "miner_leash",
+   "text": "A switched-on miner can be led away on a lead and settles into its new block when let go; switched off, it walks and breeds like any turtle",
+   "setup": "Builds a miner and gives you a lead and seagrass",
+   "run": [
+    "cheloniculture miner",
+    "give @s minecraft:lead 2",
+    "give @s minecraft:seagrass 4"
+   ]
+  },
+  {
+   "id": "tank_hoppers",
+   "text": "Hopper rig, rightmost station: a formed tank takes seagrass from the hoppers on its top glass, a side glass and a bottom frame (the tank's screen counts it), and the chest under it stays empty",
+   "setup": "Builds the hopper rig ahead of you",
+   "run": [
+    "cheloniculture hoppers"
+   ]
+  },
+  {
+   "id": "realm_nether",
+   "text": "A nursery of soul sand and lava floors is a Nether nursery wherever it stands: lava pool (glowing), 'Nether' under the screen title. The Nether hatchling grows normally, the Overworld one slowly (red mark: stunted), the End one not at all (frozen)",
+   "setup": "Builds a Nether nursery in the Overworld with an Overworld, a Nether and an End hatchling and seagrass",
+   "run": [
+    "cheloniculture nursery nether",
+    "give @s cheloniculture:nursery_soul_floor 2",
+    "give @s cheloniculture:nursery_lava_floor 2"
+   ]
+  },
+  {
+   "id": "realm_end",
+   "text": "Four end stone floors make an End nursery with no pool and 'End' in the screen; only the End hatchling grows",
+   "setup": "Builds an End nursery with one hatchling from each dimension",
+   "run": [
+    "cheloniculture nursery end",
+    "give @s cheloniculture:nursery_end_floor 4"
+   ]
+  },
+  {
+   "id": "realm_overworld",
+   "text": "A sand and water nursery is an Overworld nursery (water pool, 'Overworld' in the screen): the Overworld hatchling grows, the Nether and End ones are frozen. Floors from two realms (soul sand with water) don't form",
+   "setup": "Builds an Overworld nursery with one hatchling from each dimension, and gives you mixed floors to try",
+   "run": [
+    "cheloniculture nursery",
+    "give @s cheloniculture:nursery_soul_floor 2",
+    "give @s cheloniculture:nursery_wet_floor 2",
+    "give @s cheloniculture:nursery_frame 3",
+    "give @s cheloniculture:nursery_controller"
+   ]
+  },
+  {
+   "id": "wool_light",
+   "text": "Wool and terracotta babies grown up under red stained glass drop red wool / red terracotta (colored light picks the color for every multicolor turtle)",
+   "setup": "Puts red glass over three wool babies, then over three terracotta babies, and grows them up",
+   "run": [
+    "cheloniculture habitat glass red wool",
+    "execute positioned ~4 ~ ~ run cheloniculture habitat glass red terracotta",
+    "cheloniculture habitat growup"
+   ]
+  },
+  {
+   "id": "net_and_editor",
+   "text": "The egg net is called just 'Net'; the Gene Editor looks like a handheld device with clear handles on the gene bars, and its sheet (with the new Habitat lines) fits on screen",
+   "setup": "Gives you a net, the gene editor and a scanner, and spawns a red turtle",
+   "run": [
+    "gamemode creative",
+    "give @s cheloniculture:egg_net",
+    "give @s cheloniculture:gene_editor",
+    "give @s cheloniculture:genome_scanner",
+    "cheloniculture spawn red"
+   ]
+  },
+  {
+   "id": "net_nest",
+   "text": "Brush a wild nest's eggs out, place them on sand, and pick them back up with the Net: they come back unbroken and still show Parents ???",
+   "setup": "Teleports you to a gravel nest and gives a brush and a net",
+   "run": [
+    "give @s minecraft:brush",
+    "give @s cheloniculture:egg_net",
+    "cheloniculture visit gravel_nest"
+   ]
+  }
+ ]
+}

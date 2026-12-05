@@ -1,0 +1,116 @@
+{
+  "updated": "2026-12-05T03:12:21.546399Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "cheloniculture:2026-12-04_nests-2",
+    "index": 0
+  },
+  "lists": {
+    "cheloniculture:2026-12-03_portal-ruins-3": {
+      "title": "Tide gate ruins: waterlogged frames",
+      "items": {
+        "ocean_ring_wet": {
+          "text": "In fresh ocean tide gate ruins the ring\u0027s frames sit in water (waterlogged, no air pockets around them), and the ring is broken and not open",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T02:50:39.922059Z"
+        },
+        "place_wet": {
+          "text": "A tide gate frame placed in water is waterlogged; a ring built under water still opens once every frame has a pearl",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T02:51:17.519179Z"
+        }
+      }
+    },
+    "cheloniculture:2026-12-04_nests": {
+      "title": "Wild nests and ocean structures",
+      "items": {
+        "egg_tooltip": {
+          "text": "A nest egg\u0027s tooltip reads \"Parents: ???\" with a short hint to hatch it, and never says \"Turtle Turtle\"",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-04T18:26:46.636210Z"
+        },
+        "scan_eggs": {
+          "text": "Scanning egg blocks: the wild nest clutch says \"Parents: ???\", the bred one names both parents once (\"Red Turtle × Yellow Turtle\")",
+          "state": "fail",
+          "auto": false,
+          "note": "I don\u0027t have a bred one. maybe they stacked when the script gave them to me. it is important that eggs with different parent data do not stack",
+          "time": "2026-12-04T18:27:58.747147Z"
+        },
+        "gravel_nest": {
+          "text": "Gravel nests on stony shores: a gravel heap ringed with loose stones, with suspicious gravel in the middle (eggs of stone-line turtles) and in the rim (flint, nuggets, coal and the like)",
+          "state": "fail",
+          "auto": false,
+          "note": "add gravel layers like sand. nests and eggs seem fine",
+          "time": "2026-12-04T18:30:52.064652Z"
+        },
+        "incubator_mystery": {
+          "text": "An incubator holding a wild clutch shows its parents as ??? (clutches laid by your own turtles still show their types)",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-04T18:28:13.033941Z"
+        },
+        "wild_genes": {
+          "text": "Babies hatched from wild clutches have gene slots filled in and noticeably varied values (scan a few)",
+          "state": "pass",
+          "auto": false,
+          "note": "hostile trait is not working though",
+          "time": "2026-12-04T18:29:02.505527Z"
+        },
+        "cool_types": {
+          "text": "Wild lab and gravel clutches sometimes hatch interesting types (shells, blends, the stone line, a mount or mob now and then), never nether, end or top-tier turtles. Feels right?",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T18:29:24.994265Z"
+        },
+        "lab_rarity": {
+          "text": "Ruined labs are rarer than shipwrecks but more common than ocean monuments (spacing 28 chunks, between 24 and 32)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T18:31:00.444191Z"
+        }
+      }
+    },
+    "cheloniculture:2026-12-04_nests-2": {
+      "title": "Wild nests: egg items and gravel layers",
+      "items": {
+        "egg_items": {
+          "text": "Wild nest eggs and bred eggs are separate stacks: the nest eggs read \"Parents: ???\" with a hint, the bred ones \"Parents: Red Turtle × Yellow Turtle\"; placed on sand and scanned, each egg block says the same",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-04T18:47:57.496399Z"
+        },
+        "silk_touch": {
+          "text": "Breaking a placed egg block with Silk Touch gives back an egg with the same parents (wild stays ???, bred stays named), and eggs of different parents never stack",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-04T18:48:25.412051Z"
+        },
+        "gravel_nest_layers": {
+          "text": "Gravel nests slope off in gravel layers (like the sand nests\u0027 sand layers), with a few loose stones in the rim; Gravel Layers are craftable (3 gravel -\u003e 6) and stack by right-clicking",
+          "state": "fail",
+          "auto": false,
+          "note": "it works but these should spawn on flatter parts of these shores so they don\u0027t look like floating gravel off the side",
+          "time": "2026-12-04T18:49:14.939684Z"
+        },
+        "gravel_nest_flat": {
+          "text": "Gravel nests sit on level, solid parts of stony shores (the whole heap on ground, never hanging off a cliff edge over air or water); they slope off in gravel layers with a few loose stones in the rim",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-05T03:12:12.608494Z"
+        }
+      }
+    }
+  }
+}
