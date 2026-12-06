@@ -1,0 +1,8 @@
+name = "packcore"
+filename = "packcore-0.15.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/jdvne/rgb2/releases/download/v0.15.0/packcore-0.15.0.jar"
+hash-format = "sha512"
+hash = "b269535578c15323314e4cdb6d0a061a32d74140f25d39fb6a1c81a920fdea150749f8ec42546628bc958781b37c3bc65bd163b87c4ea590b098453670bc6d74"

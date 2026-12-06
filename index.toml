@@ -1,0 +1,111 @@
+hash-format = "sha256"
+
+[[files]]
+file = "mods/architectury-api.pw.toml"
+hash = "dd5aaa76c761a7ddcb407afe8ade7f0efd0c5d6a5c9d6a32734d9f1e15e99e94"
+metafile = true
+
+[[files]]
+file = "mods/cheloniculture.pw.toml"
+hash = "76f6422a7448964b6d92503600f82de6d91847b5d3aacf3d950987b8a0b7d7a6"
+metafile = true
+
+[[files]]
+file = "mods/cloth-config.pw.toml"
+hash = "856ffb7c275fcafa39fbf0ca99728279148a80386955462f04e568e0601458cf"
+metafile = true
+
+[[files]]
+file = "mods/eateverything.pw.toml"
+hash = "8e58087b3e7b519c1318f2aa213877f5bf28819bf44a815e1ad773827d802984"
+metafile = true
+
+[[files]]
+file = "mods/essential.pw.toml"
+hash = "956b2dd799e6997d0ec45be43d8e0df0d53316f420318515ebb6821768e790ce"
+metafile = true
+
+[[files]]
+file = "mods/fabric-api.pw.toml"
+hash = "c4735d853b286d332fa493a03f5aabec83ed05c1c45803f3d410e0eb6d6807f4"
+metafile = true
+
+[[files]]
+file = "mods/fabric-language-kotlin.pw.toml"
+hash = "530f83796f81335a55fd62a45875a339a1693d8858e9b49ae79f78bb0aa61db7"
+metafile = true
+
+[[files]]
+file = "mods/ferrite-core.pw.toml"
+hash = "20c4f94e44f2bd0a4361cc40a1e962eb801c3c8c8e87a5f426057dcd67036773"
+metafile = true
+
+[[files]]
+file = "mods/immediatelyfast.pw.toml"
+hash = "15255ca158938e0ca80a368b19652f55a41de8da9fc32d9b8b2246982f0d9fdc"
+metafile = true
+
+[[files]]
+file = "mods/iris.pw.toml"
+hash = "c392005715559dc48a081523e47bed94553767ef683eb699db9d0872012c83d8"
+metafile = true
+
+[[files]]
+file = "mods/lithium.pw.toml"
+hash = "1b7ec48a309e999c9dd2646e85b318100b0bbf1db865d1bc3d6680535f4b09c8"
+metafile = true
+
+[[files]]
+file = "mods/packcore.pw.toml"
+hash = "d0f91ec6fce6c52f3cf658fcefe3a37c518a41bf99b63fd06e87f0d62eac84a5"
+metafile = true
+
+[[files]]
+file = "mods/rei.pw.toml"
+hash = "c14cb37c544f5302a9573e9d4dff2c316852bfc91815d6142419aad1f519b597"
+metafile = true
+
+[[files]]
+file = "mods/rubies.pw.toml"
+hash = "4c790fe3139e79e1770b1122e0ace550d83cd092e4797776c8ae1240293e5da7"
+metafile = true
+
+[[files]]
+file = "mods/sodium-extra.pw.toml"
+hash = "726e7972e14aff553b5d1f3357afc65e403559c19cc278e55ad57a79a181c3b8"
+metafile = true
+
+[[files]]
+file = "mods/sodium.pw.toml"
+hash = "667343f01eb1ffa7ff58a873374fa090237eafe2fc8f7ba71f272f98ef44d028"
+metafile = true
+
+[[files]]
+file = "mods/syn_cheloniculture_rei.pw.toml"
+hash = "27585453cf57db1b40ee41638ddc0ef24986ce51bb1ae21bcdd820027c8c8297"
+metafile = true
+
+[[files]]
+file = "mods/syn_cheloniculture_rubies.pw.toml"
+hash = "d7394e68c08a2954092ad7742d4c907832facfc1d71703bed065bbb1f29c6d72"
+metafile = true
+
+[[files]]
+file = "mods/syn_eateverything_rubies.pw.toml"
+hash = "96d6f9695c4d58422691eab98a7b4f7b902913cefd07ac49a78fe8a7c7333cd3"
+metafile = true
+
+[[files]]
+file = "mods/tryitout.pw.toml"
+hash = "9ebebfd6f779abfececc6c820daa411764b8e0457d2f325cbd413104c99b7c61"
+metafile = true
+
+[[files]]
+file = "mods/yacl.pw.toml"
+hash = "27ef29c98b0cd6bc288d47aec871ad2e724c81b72587826310eb2be1b32115ba"
+metafile = true
+
+[[files]]
+file = "mods/zoomify.pw.toml"
+hash = "37a1397b63536de38490cb252a26b7a7d45d06f8607dd92205311c7aa957f400"
+metafile = true

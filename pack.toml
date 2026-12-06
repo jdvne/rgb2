@@ -1,0 +1,12 @@
+name = "Rubies, Guns, Briars, and Bamboos"
+version = "0.15.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "1cc6919dff03d865119ed464116220ce0785a29888f5509a9852bf62d910ec30"
+
+[versions]
+minecraft = "1.21.4"
+fabric = "0.19.5"
