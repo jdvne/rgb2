@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "eateverything:raw_camel_hump",
+  "result": {
+    "id": "eateverything:roast_camel_hump"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

@@ -78,7 +78,7 @@ When you add or change a mechanic, put items for it in the current session's lis
 - `/cheloniculture lineup`: one tagged adult of every type in a fenced pen south of you
 - `/cheloniculture clutch <a> <b>`: a clutch of 3 eggs from an `a` and a `b` turtle on sand 2 blocks ahead (for the Net)
 - `/rubies rig <power|range|climb|redstone|battery|hoppers|table>`: a Rubies test setup in front of you; `/rubies ff <seconds>`: run nearby machines forward; `/rubies energy <spu>`: set nearby machines' SPU; `/rubies ore [lithium|ruby]`: teleport to the nearest lithium or ruby ore; `/rubies kit`: every machine plus materials
-- `/eateverything pen`: squid, parrots, a smoker and a campfire in front of you
+- `/eateverything pen|garden|kit|grow|find vines|find wild`: every animal in a glass box, the coleslaw garden, its ingredients, ripen crops, jump to fresh chunks
 - **Gene Editor** (creative tab, creative + op only): edit a turtle's gene values and slot genes on the spot
 - `/cheloniculture showcase <type>`: an adult and a baby of one type in front of you (replaces the last pair)
 - `/cheloniculture tidegate`: a water-filled tide gate frame 5 blocks ahead (bottom row on the ground, dark prismarine corners, slabs in front) with 7 of 8 pearls (you get the 8th); `tidegate dry` has all 8 pearls but no water (you get a bucket: empty it onto any frame); `tidegate open` opens it and sends in three bred turtles plus a tagged one; `tidegate turtles` spawns three releasable turtles where you stand

@@ -1,16 +1,72 @@
 # Eat Everything
 
-Meat from mobs that never fed anyone. Started with the foods split out of Rubies (then called DevineMod).
+Every animal drops something to eat. Where it makes sense the drop is raw and cooks (furnace, smoker, campfire) into
+something better; a mob killed while burning, or with Fire Aspect, drops it already cooked. On top of that: **coleslaw**,
+the best food in the game and the most work to make.
 
-| Food | Hunger | From |
-|---|---|---|
-| Raw Squid | 1 | Squid drop 1 to 3 |
-| Calamari | 5 | Cook raw squid (furnace, smoker, campfire) |
-| Raw Parrot | 3, 30% chance of Hunger | Parrots drop 1 |
-| Cooked Parrot | 6 | Cook raw parrot |
+## Animal foods
 
-- Items: `ModFoods` (its own creative tab, plus the vanilla Food & Drinks tab). Mob drops are added to the vanilla loot
-  tables in `ModFoods.register`.
-- `/eateverything pen`: squid, parrots, a smoker and a campfire in front of you. `/eateverything selftest` runs in
-  `./dev smoke` (`EAT_SELFTEST`).
-- Tutorial: `synergies/syn_eateverything_tryitout`.
+| Animal | Raw (hunger) | Cooked (hunger) | Notes |
+|---|---|---|---|
+| Squid | Raw Squid 1 | Calamari 5 | drops 1-3 |
+| Glow squid | Raw Glow Squid 1 | Glow Calamari 5 | raw: Glowing; cooked: Night Vision |
+| Dolphin | Raw Dolphin Fin 3 | Dolphin Fin 7 | cooked: Dolphin's Grace |
+| Turtle | Raw Turtle in Shell 2 | Turtle Shell Soup 6 | cooks in its shell; Water Breathing |
+| Axolotl | Raw Axolotl 1 | Cooked Axolotl 4 | cooked: Regeneration |
+| Frog | Frog Legs 2 | Cooked Frog Legs 5 | cooked: Jump Boost |
+| Parrot | Raw Parrot 3 | Cooked Parrot 6 | raw: 30% Hunger |
+| Bat | Raw Bat 1 | Bat Soup 6 | soup is crafted: raw bat + brown mushroom + bowl; raw: 50% Hunger, 20% Poison |
+| Bee | Raw Bee 1 | Roasted Bee 2 | raw: 40% Poison |
+| Silverfish | Raw Silverfish 1 | Fried Silverfish 3 | raw: 50% Hunger |
+| Endermite | Endermite 2 | (none) | eaten raw, teleports you like chorus fruit |
+| Spider, cave spider | Spider Leg 2 | Cooked Spider Leg 5 | raw: 40% Poison |
+| Fox | Raw Fox Ribs 2 | Fox Ribs 6 | raw: 30% Hunger |
+| Cat, ocelot | Raw Cat Drumstick 2 | Cat Drumstick 5 | raw: 30% Hunger |
+| Wolf | Raw Wolf Chop 2 | Wolf Chop 6 | raw: 30% Hunger |
+| Goat | Raw Goat Shank 2 | Roast Goat Shank 6 | |
+| Llama, trader llama | Raw Rack of Llama 2 | Rack of Llama 6 | |
+| Horse, donkey, mule | Raw Horse Steak 3 | Horse Steak 8 | |
+| Camel | Raw Camel Hump 3 | Roast Camel Hump 9 | |
+| Armadillo | Raw Armadillo 2 | Armadillo on the Half Shell 6 | cooked: Resistance |
+| Panda | Raw Panda Belly 3 | Panda Belly 8 | |
+| Polar bear | Raw Bear Steak 3 | Bear Steak 8 | raw: 30% Hunger |
+| Sniffer | Raw Sniffer Roast 3 | Sniffer Roast 10 | drops 2-4 |
+| Ravager | Raw Ravager Rib 4 | Ravager Prime Rib 12 | drops 2-4 |
+| Strider | (none) | Seared Strider Legs 6 | lives in lava, so it drops cooked; Fire Resistance |
+
+Effects from raw food last 3 seconds and from cooked food 10 (`ModFoods.RAW`/`COOKED`). Vanilla already feeds you from cows, mooshrooms, pigs, sheep, chickens, rabbits, hoglins and fish. Babies drop nothing,
+as in vanilla. Undead, golems, villagers and illagers, and magical things (allays, vexes, blazes, the Warden) are left out.
+
+## Coleslaw
+
+Shapeless: **cabbage, carrot, mayonnaise, vinegar, sugar, mustard, peppercorns, bowl** → Coleslaw (14 hunger, 1.2
+saturation, Regeneration 30 s, Absorption 3 min, Haste 3 min; stacks to 16; the mayonnaise, vinegar and mustard bottles come back).
+
+| Ingredient | How |
+|---|---|
+| Cabbage | Cabbage crop (from Cabbage Seeds, on farmland; grows slowly, like beetroot). Seeds come from **wild cabbage** on grass (a patch every ~12 chunks) and from harvests. A cabbage also crafts into 2 seeds. |
+| Mustard | 3 Mustard Seeds + glass bottle. Seeds come from the mustard crop and from **wild mustard** on grass (rarer: a patch every ~24 chunks). |
+| Peppercorns | Use a ripe (red) **peppercorn vine** to pick 1-2 (or break it for 1-3). Vines generate on trees in jungles and swamps, spread exactly like vanilla vines, ripen on random ticks (bone meal ripens them), and are climbable. Shears collect the vine. |
+| Bottle of Oil | Shapeless: any 3 pumpkin or melon seeds + glass bottle (stacks to 16). |
+| Mayonnaise | Shapeless: oil + egg. |
+| Yeast | Shapeless: sugar + brown or red mushroom → 2 yeast. |
+| Mead | Brewing stand: honey bottles in the bottle slots, yeast on top. A drink like a honey bottle (stacks to 16): Strength, Speed and Weakness for 30 s. |
+| Vinegar | Brewing stand: mead in the bottle slots, yeast on top. Stacks to 16; drinking it stings (1 Thorns damage). |
+
+## Code
+
+- Items in `ModFoods` (its own creative tab plus vanilla's). `ModFoods.DROPS` is the one table of who drops what
+  (added to vanilla loot tables, with vanilla's fire-cooking and Looting functions); `ModFoods.COOKS` pairs raw with
+  cooked. Cooking recipes are JSON (`data/eateverything/recipe/`), unlocked by `advancement/unlock_recipes.json`.
+- `ModBlocks`: `FourStageCropBlock` (mustard, cabbage), `WildPlantBlock`, `PeppercornVineBlock` (a `VineBlock` with a
+  `ripe` property). `ModWorld` + `world/PeppercornVineFeature`; patch sizes and rarities are in
+  `data/eateverything/worldgen/`.
+- Mead and vinegar are items, not potions, so the brewing registry can't make them: the mixins in `mixin/`
+  (brewing registry, bottle slot, brewing stand hopper check) ask `ModBrewing` first.
+- Textures: `tools/gen_eateverything_textures.py` (pixel maps for the meats and plants, vanilla recolors for bottles,
+  seeds, coleslaw and the vine). Edit and re-run; don't hand-edit those PNGs. Raw Squid, Calamari and the parrot meats
+  are the original hand-drawn sprites.
+- `/eateverything pen` (glass box with one of every animal; hostile ones need Easy or harder), `garden` (crops, wild
+  plants, vines, brewing stand), `kit` (coleslaw's non-grown ingredients), `grow` (ripen everything nearby),
+  `find vines|wild` (teleport above a fresh jungle/swamp or plains), `selftest` (runs in `./dev smoke`, `EAT_SELFTEST`).
+- Tutorials: `synergies/syn_eateverything_tryitout` ("Eat every animal" and "Coleslaw").

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "eateverything:raw_dolphin",
+  "result": {
+    "id": "eateverything:cooked_dolphin"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

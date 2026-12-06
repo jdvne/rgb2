@@ -1,0 +1,53 @@
+{
+ "title": "Eat Everything: round 2 fixes",
+ "items": [
+  {
+   "id": "textures2",
+   "text": "The redrawn textures read well: brighter glow calamari, dolphin fin, turtle in its shell and Turtle Shell Soup, axolotl legs, frog legs apart, bat and Bat Soup, small blocky bee, silverfish and legless endermite, fox ribs, wolf chop, mossy sniffer roast, ravager prime rib, strider legs, heaped colorful coleslaw, mead and vinegar bottles",
+   "setup": "Gives you creative mode (open the Eat Everything tab)",
+   "run": ["gamemode creative"]
+  },
+  {
+   "id": "brew2",
+   "text": "Water bottles with a honey bottle on top brew Mead; water bottles with a mead on top brew Vinegar. Both are bottles that stack to 16, not potions",
+   "setup": "Builds the garden (it has a brewing stand) and gives you honey, water bottles and blaze powder",
+   "run": ["gamemode survival", "eateverything garden", "eateverything kit"]
+  },
+  {
+   "id": "drink2",
+   "text": "Drinking Mead gives Strength I, Speed I and Weakness I and leaves a glass bottle; drinking Vinegar stings for a quick Thorns tick of damage",
+   "setup": "Survival with 2 mead and 2 vinegar",
+   "run": ["gamemode survival", "give @s eateverything:mead 2", "give @s eateverything:vinegar 2"]
+  },
+  {
+   "id": "craft2",
+   "text": "The recipe book and crafting grid show Vinegar (not an uncraftable potion) in coleslaw, and the eight ingredients craft Coleslaw, giving the mayonnaise, vinegar and mustard bottles back",
+   "setup": "Gives you a crafting table and everything for coleslaw",
+   "run": ["gamemode survival", "give @s crafting_table", "give @s eateverything:cabbage", "give @s carrot", "give @s eateverything:mayonnaise", "give @s eateverything:vinegar", "give @s sugar", "give @s eateverything:mustard", "give @s eateverything:peppercorns", "give @s bowl"]
+  },
+  {
+   "id": "soups",
+   "text": "Raw turtle cooks into Turtle Shell Soup (Water Breathing); raw bat + brown mushroom + bowl crafts Bat Soup, which leaves the bowl",
+   "setup": "Survival and hungry, with raw turtle, raw bat, a brown mushroom, a bowl, a smoker and coal",
+   "run": ["gamemode survival", "effect give @s minecraft:hunger 4 255", "give @s eateverything:raw_turtle", "give @s eateverything:raw_bat", "give @s brown_mushroom", "give @s bowl", "give @s crafting_table", "give @s smoker", "give @s coal 2"]
+  },
+  {
+   "id": "effect_lengths",
+   "text": "Bad effects from raw food (raw parrot's Hunger, raw bee's Poison, raw glow squid's Glowing) last 3 seconds; good ones from cooked food (Cooked Frog Legs, Glow Calamari, Seared Strider) last 10",
+   "setup": "Survival and hungry, with raw parrot, raw bee, raw glow squid, cooked frog legs, glow calamari and seared strider",
+   "run": ["gamemode survival", "effect give @s minecraft:hunger 4 255", "give @s eateverything:raw_parrot 3", "give @s eateverything:raw_bee 3", "give @s eateverything:raw_glow_squid", "give @s eateverything:cooked_frog_legs", "give @s eateverything:glow_calamari", "give @s eateverything:seared_strider"]
+  },
+  {
+   "id": "worldgen_wild2",
+   "text": "In new grassy chunks wild cabbage turns up now and then and wild mustard more rarely, in small patches that don't stand out much",
+   "setup": "Teleports you high above plains or meadow in new chunks (fly down)",
+   "run": ["gamemode creative", "eateverything find wild"]
+  },
+  {
+   "id": "worldgen_vines",
+   "text": "Jungle or swamp trees in new chunks have some peppercorn vines on them",
+   "setup": "Teleports you high above a jungle or swamp in new chunks (fly down)",
+   "run": ["gamemode creative", "eateverything find vines"]
+  }
+ ]
+}

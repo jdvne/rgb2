@@ -1,0 +1,71 @@
+{
+ "title": "Eat Everything: every animal, coleslaw",
+ "items": [
+  {
+   "id": "tab_textures",
+   "text": "The Eat Everything creative tab shows every food, seed, plant and bottle with its own texture (no purple-black squares) and a sensible name; mead and vinegar bottles are golden and pale",
+   "setup": "Gives you creative mode",
+   "run": ["gamemode creative"]
+  },
+  {
+   "id": "pen_drops",
+   "text": "Every animal in the pen drops its food when killed (bat, bee, parrot, fox, cat, ocelot, wolf, goat, llamas, horse, donkey, mule, camel, armadillo, panda, polar bear, sniffer, strider, frog, turtle, silverfish, endermite, spiders, ravager, squid, glow squid, dolphin, axolotl)",
+   "setup": "Sets Easy (so the hostile ones stay) and builds a glass pen with one of each around you, plus a sword",
+   "run": ["gamemode creative", "difficulty easy", "eateverything pen"]
+  },
+  {
+   "id": "fire_drops",
+   "text": "An animal killed with the Fire Aspect sword drops its cooked food instead of the raw one",
+   "setup": "Builds the pen and gives you a Fire Aspect sword",
+   "run": ["gamemode creative", "difficulty easy", "eateverything pen", "give @s netherite_sword[enchantments={levels:{\"minecraft:fire_aspect\":2}}]"]
+  },
+  {
+   "id": "cook_and_eat",
+   "text": "Raw meats cook in the smoker; Cooked Frog Legs give Jump Boost, Glow Calamari Night Vision, Seared Strider Fire Resistance, and an Endermite teleports you",
+   "setup": "Survival, a bit hungry, with raw frog legs, raw glow squid, seared strider, endermite, a smoker and coal",
+   "run": ["gamemode survival", "effect give @s minecraft:hunger 4 255", "give @s eateverything:frog_legs 2", "give @s eateverything:raw_glow_squid 2", "give @s eateverything:seared_strider", "give @s eateverything:endermite 2", "give @s smoker", "give @s coal 4"]
+  },
+  {
+   "id": "garden_look",
+   "text": "In the garden, mustard and cabbage show four growth stages, wild mustard and wild cabbage look like plants (not boxes), and the peppercorn vines look like vines with green or red peppercorns",
+   "setup": "Builds the coleslaw garden in front of you",
+   "run": ["gamemode creative", "eateverything garden"]
+  },
+  {
+   "id": "garden_drops",
+   "text": "Ripe mustard drops mustard seeds; ripe cabbage drops a cabbage and seeds; wild plants drop their seeds (themselves with shears); using a red vine gives peppercorns and turns it green; bone meal makes it red again",
+   "setup": "Builds the garden, switches to survival and gives you shears and bone meal",
+   "run": ["eateverything garden", "gamemode survival", "give @s shears", "give @s bone_meal 8"]
+  },
+  {
+   "id": "brew",
+   "text": "In the brewing stand, water bottles + a honey bottle make Bottle of Mead, and mead + a fermented spider eye makes Bottle of Vinegar",
+   "setup": "Builds the garden (it has a brewing stand) and gives you the brewing kit",
+   "run": ["gamemode survival", "eateverything garden", "eateverything kit"]
+  },
+  {
+   "id": "craft",
+   "text": "Crafting works: 3 pumpkin/melon seeds + bottle = Bottle of Oil (stacks to 16), oil + egg = Mayonnaise, 3 mustard seeds + bottle = Mustard, and the eight ingredients make Coleslaw, giving the mayonnaise and mustard bottles back",
+   "setup": "Gives you a crafting table and everything for coleslaw (vinegar included)",
+   "run": ["gamemode survival", "give @s crafting_table", "eateverything kit", "give @s eateverything:cabbage", "give @s eateverything:mustard_seeds 3", "give @s eateverything:peppercorns", "give @s potion[potion_contents={potion:\"eateverything:vinegar\"}]"]
+  },
+  {
+   "id": "eat_coleslaw",
+   "text": "Eating Coleslaw fills a lot of hunger and gives Regeneration, Absorption and Haste, and leaves a bowl",
+   "setup": "Survival, very hungry, with two coleslaw",
+   "run": ["gamemode survival", "effect give @s minecraft:hunger 6 255", "give @s eateverything:coleslaw 2"]
+  },
+  {
+   "id": "worldgen_vines",
+   "text": "Jungle or swamp trees in new chunks have some peppercorn vines on them",
+   "setup": "Teleports you high above a jungle or swamp in new chunks (fly down)",
+   "run": ["gamemode creative", "eateverything find vines"]
+  },
+  {
+   "id": "worldgen_wild",
+   "text": "Grassy land in new chunks has wild mustard patches here and there (wild cabbage too, more rarely)",
+   "setup": "Teleports you high above plains or meadow in new chunks (fly down)",
+   "run": ["gamemode creative", "eateverything find wild"]
+  }
+ ]
+}

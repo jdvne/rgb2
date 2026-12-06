@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/vine",
+  "textures": {
+    "particle": "eateverything:block/peppercorn_vine_ripe",
+    "vine": "eateverything:block/peppercorn_vine_ripe"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "updated": "2026-12-06T05:28:29.284079Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "eateverything:2026-12-06_every-animal-coleslaw": {
+      "title": "Eat Everything: every animal, coleslaw",
+      "items": {
+        "tab_textures": {
+          "text": "The Eat Everything creative tab shows every food, seed, plant and bottle with its own texture (no purple-black squares) and a sensible name; mead and vinegar bottles are golden and pale",
+          "state": "pass",
+          "auto": false,
+          "note": "it works, but the textures need work. glow calamari should glow more, dolphin fin, turtle shell + turtle shell soup, axolotl legs. separate the frog legs more and lay them out differently, raw bat more accurate and bat soup, bee should be blockier and smaller, sliverfish blockier and smaller, endermite too (no legs), fox ribs, cat drumstick, wolf chop, improve sniffer, ravager more like a prime rib roast, strider legs, and make coleslaw more colorful stringy and heaping",
+          "time": "2026-12-06T05:28:27.811741Z"
+        },
+        "pen_drops": {
+          "text": "Every animal in the pen drops its food when killed (bat, bee, parrot, fox, cat, ocelot, wolf, goat, llamas, horse, donkey, mule, camel, armadillo, panda, polar bear, sniffer, strider, frog, turtle, silverfish, endermite, spiders, ravager, squid, glow squid, dolphin, axolotl)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:10:32.419679Z"
+        },
+        "fire_drops": {
+          "text": "An animal killed with the Fire Aspect sword drops its cooked food instead of the raw one",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:10:34.912865Z"
+        },
+        "cook_and_eat": {
+          "text": "Raw meats cook in the smoker; Cooked Frog Legs give Jump Boost, Glow Calamari Night Vision, Seared Strider Fire Resistance, and an Endermite teleports you",
+          "state": "pass",
+          "auto": false,
+          "note": "3 second effect raw, 10 second cooked",
+          "time": "2026-12-06T05:11:24.952278Z"
+        },
+        "garden_look": {
+          "text": "In the garden, mustard and cabbage show four growth stages, wild mustard and wild cabbage look like plants (not boxes), and the peppercorn vines look like vines with green or red peppercorns",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:12:26.005011Z"
+        },
+        "garden_drops": {
+          "text": "Ripe mustard drops mustard seeds; ripe cabbage drops a cabbage and seeds; wild plants drop their seeds (themselves with shears); using a red vine gives peppercorns and turns it green; bone meal makes it red again",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:13:29.855376Z"
+        },
+        "brew": {
+          "text": "In the brewing stand, water bottles + a honey bottle make Bottle of Mead, and mead + a fermented spider eye makes Bottle of Vinegar",
+          "state": "fail",
+          "auto": false,
+          "note": "mead into water should make vinegar. mead should give strength 1, speed 1, and weakness 1. vinegar should give a quick thorns tick. vinegar and mead should not be potions, they should be like honey bottles",
+          "time": "2026-12-06T05:17:50.665697Z"
+        },
+        "craft": {
+          "text": "Crafting works: 3 pumpkin/melon seeds + bottle \u003d Bottle of Oil (stacks to 16), oil + egg \u003d Mayonnaise, 3 mustard seeds + bottle \u003d Mustard, and the eight ingredients make Coleslaw, giving the mayonnaise and mustard bottles back",
+          "state": "fail",
+          "auto": false,
+          "note": "recipe uses uncraftable potion for some reason",
+          "time": "2026-12-06T05:17:23.671225Z"
+        },
+        "eat_coleslaw": {
+          "text": "Eating Coleslaw fills a lot of hunger and gives Regeneration, Absorption and Haste, and leaves a bowl",
+          "state": "skip",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:17:56.245409Z"
+        },
+        "worldgen_vines": {
+          "text": "Jungle or swamp trees in new chunks have some peppercorn vines on them",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:18:32.958121Z"
+        },
+        "worldgen_wild": {
+          "text": "Grassy land in new chunks has wild mustard patches here and there (wild cabbage too, more rarely)",
+          "state": "fail",
+          "auto": false,
+          "note": "make mustard rarer than cabbage. make the plants a bit more low-key too",
+          "time": "2026-12-06T05:19:27.452184Z"
+        }
+      }
+    }
+  }
+}

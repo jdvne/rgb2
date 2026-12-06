@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "eateverything:block/mustard_stage0"
+    },
+    "age=1": {
+      "model": "eateverything:block/mustard_stage1"
+    },
+    "age=2": {
+      "model": "eateverything:block/mustard_stage2"
+    },
+    "age=3": {
+      "model": "eateverything:block/mustard_stage3"
+    }
+  }
+}

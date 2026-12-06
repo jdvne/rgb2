@@ -1,0 +1,71 @@
+{
+  "updated": "2026-12-06T05:41:50.442363Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 7
+  },
+  "lists": {
+    "eateverything:2026-12-06_eateverything-round2": {
+      "title": "Eat Everything: round 2 fixes",
+      "items": {
+        "textures2": {
+          "text": "The redrawn textures read well: brighter glow calamari, dolphin fin, turtle in its shell and Turtle Shell Soup, axolotl legs, frog legs apart, bat and Bat Soup, small blocky bee, silverfish and legless endermite, fox ribs, wolf chop, mossy sniffer roast, ravager prime rib, strider legs, heaped colorful coleslaw, mead and vinegar bottles",
+          "state": "fail",
+          "auto": false,
+          "note": "I was expecting renames for some of these",
+          "time": "2026-12-06T05:36:36.238786Z"
+        },
+        "brew2": {
+          "text": "Water bottles with a honey bottle on top brew Mead; water bottles with a mead on top brew Vinegar. Both are bottles that stack to 16, not potions",
+          "state": "fail",
+          "auto": false,
+          "note": "looks good but actually I want to brew these more traditionally by filling with honey or mead bottles and brewing yeast into them. make yeast obtained some good way",
+          "time": "2026-12-06T05:39:20.291762Z"
+        },
+        "drink2": {
+          "text": "Drinking Mead gives Strength I, Speed I and Weakness I and leaves a glass bottle; drinking Vinegar stings for a quick Thorns tick of damage",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:39:24.285310Z"
+        },
+        "craft2": {
+          "text": "The recipe book and crafting grid show Vinegar (not an uncraftable potion) in coleslaw, and the eight ingredients craft Coleslaw, giving the mayonnaise, vinegar and mustard bottles back",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:39:58.684252Z"
+        },
+        "soups": {
+          "text": "Raw turtle cooks into Turtle Shell Soup (Water Breathing); raw bat + brown mushroom + bowl crafts Bat Soup, which leaves the bowl",
+          "state": "pass",
+          "auto": false,
+          "note": "coleslaw texture needs more work",
+          "time": "2026-12-06T05:40:14.954212Z"
+        },
+        "effect_lengths": {
+          "text": "Bad effects from raw food (raw parrot\u0027s Hunger, raw bee\u0027s Poison, raw glow squid\u0027s Glowing) last 3 seconds; good ones from cooked food (Cooked Frog Legs, Glow Calamari, Seared Strider) last 10",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:40:32.702085Z"
+        },
+        "worldgen_wild2": {
+          "text": "In new grassy chunks wild cabbage turns up now and then and wild mustard more rarely, in small patches that don\u0027t stand out much",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:41:43.952262Z"
+        },
+        "worldgen_vines": {
+          "text": "Jungle or swamp trees in new chunks have some peppercorn vines on them",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:41:46.751096Z"
+        }
+      }
+    }
+  }
+}

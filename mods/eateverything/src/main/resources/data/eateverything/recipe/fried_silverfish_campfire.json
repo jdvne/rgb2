@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "eateverything:raw_silverfish",
+  "result": {
+    "id": "eateverything:fried_silverfish"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

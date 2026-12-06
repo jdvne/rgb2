@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "eateverything:raw_turtle",
+  "result": {
+    "id": "eateverything:turtle_soup"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

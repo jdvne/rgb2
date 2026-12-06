@@ -39,4 +39,4 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 - Debug: `/rubies rig|ff|energy|ore [lithium|ruby]|kit|selftest`. Add invariants to `command/Selftest` (smoke requires `RUBIES_SELFTEST PASS`). Tutorials: `synergies/syn_rubies_tryitout`.
 
 ## Eat Everything notes
-- `docs/eateverything.md`. Foods in `ModFoods`, `/eateverything pen|selftest`. Smoke runs every enabled mod's selftest from the `SELFTESTS` list in `./dev`; add a mod there when it gets a selftest.
+- `docs/eateverything.md`. Foods and the who-drops-what table (`DROPS`) in `ModFoods`; crops, wild plants and peppercorn vines in `ModBlocks`/`ModWorld`; mead and vinegar are items brewed through `ModBrewing` + a `BrewingRecipeRegistry` mixin. Textures from `tools/gen_eateverything_textures.py`. `/eateverything pen|garden|kit|grow|find|selftest`. Smoke runs every enabled mod's selftest from the `SELFTESTS` list in `./dev`; add a mod there when it gets a selftest.

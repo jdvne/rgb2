@@ -3,7 +3,7 @@
 	"id": "eateverything",
 	"version": "${version}",
 	"name": "Eat Everything",
-	"description": "New foods from mobs that never fed anyone: squid and parrots so far.",
+	"description": "Every animal drops something to eat (cook it first, mostly), and coleslaw: the best food in the game, and the most work.",
 	"authors": [
 		"Josh"
 	],
@@ -12,6 +12,9 @@
 	"entrypoints": {
 		"main": [
 			"org.devines.eateverything.EatEverything"
+		],
+		"client": [
+			"org.devines.eateverything.client.EatEverythingClient"
 		]
 	},
 	"depends": {
@@ -20,5 +23,8 @@
 		"java": ">=21",
 		"fabric-api": "*",
 		"packcore": "*"
-	}
+	},
+	"mixins": [
+		"eateverything.mixins.json"
+	]
 }

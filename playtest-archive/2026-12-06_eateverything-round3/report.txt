@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T05:47:07.956209Z on Minecraft 1.21.4
+
+Eat Everything: round 3: 2 pass, 2 FAIL, 0 skip, 0 pending (4 recorded)
+
+TOTAL: 2 pass, 2 fail, 0 skip
+
+FAILED:
+  [Eat Everything: round 3] Names match the drawings: Fox Ribs, Cat Drumstick, Wolf Chop, Rack of Llama, Roast Goat Shank, Horse/Bear Steak, Ravager Prime Rib, Mossy Sniffer Roast, Seared Strider Legs, Dolphin Fillet, Raw Turtle in Shell, Panda Belly, Armadillo on the Half Shell
+      note: mostly good. I want dolphin fin and why is it mossy sniffer roast
+  [Eat Everything: round 3] Coleslaw looks like a heaped bowl of creamy shredded slaw
+      note: a bit too tall and the orange and purple bits are not looking enough like strands
+
+NOTES:
+  [Eat Everything: round 3] (pass) Honey bottles go in the brewing stand's bottle slots (by hand, shift-click and hopper) and brewing Yeast into them makes Mead; brewing Yeast into Mead makes Vinegar
+      note: make yeast look more like a bunch of grains of yeast
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

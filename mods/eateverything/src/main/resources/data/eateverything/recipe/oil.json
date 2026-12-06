@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      "minecraft:pumpkin_seeds",
+      "minecraft:melon_seeds"
+    ],
+    [
+      "minecraft:pumpkin_seeds",
+      "minecraft:melon_seeds"
+    ],
+    [
+      "minecraft:pumpkin_seeds",
+      "minecraft:melon_seeds"
+    ],
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "eateverything:oil",
+    "count": 1
+  }
+}

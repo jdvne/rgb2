@@ -1,0 +1,256 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine"
+      },
+      "when": {
+        "north": "true",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "west": "true",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "x": 270
+      },
+      "when": {
+        "up": "true",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine",
+        "uvlock": true,
+        "x": 270
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe"
+      },
+      "when": {
+        "north": "true",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "west": "true",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "x": 270
+      },
+      "when": {
+        "up": "true",
+        "ripe": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "eateverything:block/peppercorn_vine_ripe",
+        "uvlock": true,
+        "x": 270
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "west": "false",
+        "ripe": "true"
+      }
+    }
+  ]
+}

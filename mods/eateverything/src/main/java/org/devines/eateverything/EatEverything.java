@@ -6,7 +6,7 @@ import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Eat Everything: meat from mobs that never fed anyone (squid and parrots so far). */
+/** Eat Everything: every animal drops something to eat, and coleslaw, the best (and hardest) food in the game. */
 public class EatEverything implements ModInitializer {
 	public static final String MOD_ID = "eateverything";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -14,7 +14,10 @@ public class EatEverything implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		if (!PackCore.isEnabled(MOD_ID)) return;
+		ModBlocks.register();
 		ModFoods.register();
+		ModBrewing.register();
+		ModWorld.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> EatCommand.register(dispatcher));
 		LOGGER.info("Eat Everything loaded");
 	}

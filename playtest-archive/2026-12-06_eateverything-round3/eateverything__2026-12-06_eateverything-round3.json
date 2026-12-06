@@ -1,0 +1,29 @@
+{
+ "title": "Eat Everything: round 3",
+ "items": [
+  {
+   "id": "names",
+   "text": "Names match the drawings: Fox Ribs, Cat Drumstick, Wolf Chop, Rack of Llama, Roast Goat Shank, Horse/Bear Steak, Ravager Prime Rib, Mossy Sniffer Roast, Seared Strider Legs, Dolphin Fillet, Raw Turtle in Shell, Panda Belly, Armadillo on the Half Shell",
+   "setup": "Gives you creative mode (open the Eat Everything tab)",
+   "run": ["gamemode creative"]
+  },
+  {
+   "id": "yeast",
+   "text": "Sugar and a brown or red mushroom craft 2 Yeast",
+   "setup": "Gives you a crafting table, sugar and mushrooms",
+   "run": ["gamemode survival", "give @s crafting_table", "give @s sugar 2", "give @s brown_mushroom", "give @s red_mushroom"]
+  },
+  {
+   "id": "brew3",
+   "text": "Honey bottles go in the brewing stand's bottle slots (by hand, shift-click and hopper) and brewing Yeast into them makes Mead; brewing Yeast into Mead makes Vinegar",
+   "setup": "Builds the garden (it has a brewing stand) and gives you honey, yeast makings and blaze powder",
+   "run": ["gamemode survival", "eateverything garden", "eateverything kit", "give @s eateverything:yeast 2", "give @s hopper"]
+  },
+  {
+   "id": "coleslaw_look",
+   "text": "Coleslaw looks like a heaped bowl of creamy shredded slaw",
+   "setup": "Gives you coleslaw",
+   "run": ["give @s eateverything:coleslaw"]
+  }
+ ]
+}

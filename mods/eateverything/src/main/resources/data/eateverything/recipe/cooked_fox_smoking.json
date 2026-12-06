@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": "eateverything:raw_fox",
+  "result": {
+    "id": "eateverything:cooked_fox"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

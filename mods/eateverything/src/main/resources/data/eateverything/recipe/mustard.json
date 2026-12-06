@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "eateverything:mustard_seeds",
+    "eateverything:mustard_seeds",
+    "eateverything:mustard_seeds",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "eateverything:mustard",
+    "count": 1
+  }
+}

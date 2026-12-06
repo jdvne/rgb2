@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-06T05:47:07.956209Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 3
+  },
+  "lists": {
+    "eateverything:2026-12-06_eateverything-round3": {
+      "title": "Eat Everything: round 3",
+      "items": {
+        "names": {
+          "text": "Names match the drawings: Fox Ribs, Cat Drumstick, Wolf Chop, Rack of Llama, Roast Goat Shank, Horse/Bear Steak, Ravager Prime Rib, Mossy Sniffer Roast, Seared Strider Legs, Dolphin Fillet, Raw Turtle in Shell, Panda Belly, Armadillo on the Half Shell",
+          "state": "fail",
+          "auto": false,
+          "note": "mostly good. I want dolphin fin and why is it mossy sniffer roast",
+          "time": "2026-12-06T05:45:53.503976Z"
+        },
+        "yeast": {
+          "text": "Sugar and a brown or red mushroom craft 2 Yeast",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:46:00.506550Z"
+        },
+        "brew3": {
+          "text": "Honey bottles go in the brewing stand\u0027s bottle slots (by hand, shift-click and hopper) and brewing Yeast into them makes Mead; brewing Yeast into Mead makes Vinegar",
+          "state": "pass",
+          "auto": false,
+          "note": "make yeast look more like a bunch of grains of yeast",
+          "time": "2026-12-06T05:46:27.338497Z"
+        },
+        "coleslaw_look": {
+          "text": "Coleslaw looks like a heaped bowl of creamy shredded slaw",
+          "state": "fail",
+          "auto": false,
+          "note": "a bit too tall and the orange and purple bits are not looking enough like strands",
+          "time": "2026-12-06T05:47:05.722415Z"
+        }
+      }
+    }
+  }
+}

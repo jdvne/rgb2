@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "eateverything:raw_armadillo",
+  "result": {
+    "id": "eateverything:cooked_armadillo"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

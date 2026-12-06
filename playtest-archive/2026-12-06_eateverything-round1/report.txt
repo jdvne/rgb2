@@ -1,0 +1,22 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T05:28:29.284079Z on Minecraft 1.21.4
+
+Eat Everything: every animal, coleslaw: 7 pass, 3 FAIL, 1 skip, 0 pending (11 recorded)
+
+TOTAL: 7 pass, 3 fail, 1 skip
+
+FAILED:
+  [Eat Everything: every animal, coleslaw] In the brewing stand, water bottles + a honey bottle make Bottle of Mead, and mead + a fermented spider eye makes Bottle of Vinegar
+      note: mead into water should make vinegar. mead should give strength 1, speed 1, and weakness 1. vinegar should give a quick thorns tick. vinegar and mead should not be potions, they should be like honey bottles
+  [Eat Everything: every animal, coleslaw] Crafting works: 3 pumpkin/melon seeds + bottle = Bottle of Oil (stacks to 16), oil + egg = Mayonnaise, 3 mustard seeds + bottle = Mustard, and the eight ingredients make Coleslaw, giving the mayonnaise and mustard bottles back
+      note: recipe uses uncraftable potion for some reason
+  [Eat Everything: every animal, coleslaw] Grassy land in new chunks has wild mustard patches here and there (wild cabbage too, more rarely)
+      note: make mustard rarer than cabbage. make the plants a bit more low-key too
+
+NOTES:
+  [Eat Everything: every animal, coleslaw] (pass) The Eat Everything creative tab shows every food, seed, plant and bottle with its own texture (no purple-black squares) and a sensible name; mead and vinegar bottles are golden and pale
+      note: it works, but the textures need work. glow calamari should glow more, dolphin fin, turtle shell + turtle shell soup, axolotl legs. separate the frog legs more and lay them out differently, raw bat more accurate and bat soup, bee should be blockier and smaller, sliverfish blockier and smaller, endermite too (no legs), fox ribs, cat drumstick, wolf chop, improve sniffer, ravager more like a prime rib roast, strider legs, and make coleslaw more colorful stringy and heaping
+  [Eat Everything: every animal, coleslaw] (pass) Raw meats cook in the smoker; Cooked Frog Legs give Jump Boost, Glow Calamari Night Vision, Seared Strider Fire Resistance, and an Endermite teleports you
+      note: 3 second effect raw, 10 second cooked
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

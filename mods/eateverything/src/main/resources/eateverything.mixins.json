@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "org.devines.eateverything.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["BrewingRecipeRegistryMixin", "BrewingStandBlockEntityMixin", "PotionSlotMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

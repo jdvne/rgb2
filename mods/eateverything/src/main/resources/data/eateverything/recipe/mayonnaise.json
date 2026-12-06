@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:egg",
+    "eateverything:oil"
+  ],
+  "result": {
+    "id": "eateverything:mayonnaise",
+    "count": 1
+  }
+}

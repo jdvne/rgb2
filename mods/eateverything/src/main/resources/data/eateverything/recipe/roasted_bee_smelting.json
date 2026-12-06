@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "eateverything:raw_bee",
+  "result": {
+    "id": "eateverything:roasted_bee"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

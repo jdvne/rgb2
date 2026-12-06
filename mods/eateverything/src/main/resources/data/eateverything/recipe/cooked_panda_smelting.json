@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "eateverything:raw_panda",
+  "result": {
+    "id": "eateverything:cooked_panda"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

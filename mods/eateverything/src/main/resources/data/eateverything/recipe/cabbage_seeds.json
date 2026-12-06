@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "eateverything:cabbage"
+  ],
+  "result": {
+    "id": "eateverything:cabbage_seeds",
+    "count": 2
+  }
+}

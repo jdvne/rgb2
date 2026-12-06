@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "eateverything:raw_goat",
+  "result": {
+    "id": "eateverything:roast_goat"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

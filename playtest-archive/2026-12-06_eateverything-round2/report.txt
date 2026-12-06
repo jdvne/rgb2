@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T05:41:50.442363Z on Minecraft 1.21.4
+
+Eat Everything: round 2 fixes: 6 pass, 2 FAIL, 0 skip, 0 pending (8 recorded)
+
+TOTAL: 6 pass, 2 fail, 0 skip
+
+FAILED:
+  [Eat Everything: round 2 fixes] The redrawn textures read well: brighter glow calamari, dolphin fin, turtle in its shell and Turtle Shell Soup, axolotl legs, frog legs apart, bat and Bat Soup, small blocky bee, silverfish and legless endermite, fox ribs, wolf chop, mossy sniffer roast, ravager prime rib, strider legs, heaped colorful coleslaw, mead and vinegar bottles
+      note: I was expecting renames for some of these
+  [Eat Everything: round 2 fixes] Water bottles with a honey bottle on top brew Mead; water bottles with a mead on top brew Vinegar. Both are bottles that stack to 16, not potions
+      note: looks good but actually I want to brew these more traditionally by filling with honey or mead bottles and brewing yeast into them. make yeast obtained some good way
+
+NOTES:
+  [Eat Everything: round 2 fixes] (pass) Raw turtle cooks into Turtle Shell Soup (Water Breathing); raw bat + brown mushroom + bowl crafts Bat Soup, which leaves the bowl
+      note: coleslaw texture needs more work
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

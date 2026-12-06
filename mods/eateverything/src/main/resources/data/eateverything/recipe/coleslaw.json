@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "eateverything:cabbage",
+    "minecraft:carrot",
+    "eateverything:mayonnaise",
+    "eateverything:vinegar",
+    "minecraft:sugar",
+    "eateverything:mustard",
+    "eateverything:peppercorns",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "eateverything:coleslaw",
+    "count": 1
+  }
+}

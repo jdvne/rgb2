@@ -2,7 +2,7 @@
 
 <h1 align="center">Rubies, Guns, Briars, and Bamboos</h1>
 
-Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, lithium and copper-wire power), **Eat Everything** (foods from mobs that never fed anyone) and **Try It Out** (in-game tutorials for all of them).
+Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, lithium and copper-wire power), **Eat Everything** (every animal drops food, plus coleslaw) and **Try It Out** (in-game tutorials for all of them).
 
 New to the pack? Press **H** in game: Try It Out builds a working example of each mechanic in a sandbox for you to play with, then puts you back where you were.
 
@@ -13,7 +13,7 @@ Turtles now have genomes: a **type**, five **gene values** and up to five **gene
 Formerly DevineMod. **Ruby ore** generates in dense patches deep underground (mostly below y 32, about one patch every eight chunks): mine it with an iron pickaxe for **Raw Ruby**, smelt that into **Rubies**, or grind either into **Ruby Dust**. **Lithium ore** is everywhere underground (more under deserts, badlands and savannas) and smelts into lithium ingots. A **Simple Generator** burns fuel into SPU (power) and sends it down **copper dust** laid like redstone to a **Burr Mill** (grinds ingots and raw ore into dust, doubling ore), a **Machining Table** (a powered 4×2 crafting grid) and a **Battery Buffer** that drains **Lithium Batteries** onto the wire. A machine without enough power pulses its arrow red and says how much it needs. Details: [docs/rubies.md](docs/rubies.md). Op-only: `/rubies rig <name>`, `ff`, `energy`, `ore [lithium|ruby]`, `kit`, `selftest`.
 
 ### Eat Everything
-Squid drop Raw Squid (cook it into Calamari) and parrots drop Raw Parrot (cook it, or risk Hunger). Details: [docs/eateverything.md](docs/eateverything.md).
+Every animal drops something to eat (cook it first), from Calamari to Horse Steak to Seared Strider. Plus coleslaw, the best food in the game: grow mustard and cabbage, pick peppercorns off jungle vines, brew honey into mead into vinegar, and press seeds into oil for mayonnaise. Details: [docs/eateverything.md](docs/eateverything.md).
 
 ### Try It Out
 Press **H** (or `/tryitout`) for tutorials grouped by mod. Each step either explains, builds a working scene in your own plot of a creative sandbox dimension, or acts on it (fast-forward, add turtles). Leaving the sandbox restores your position, inventory, XP and health, so nothing made there comes out. **J** moves to the next step. Details: [docs/tryitout.md](docs/tryitout.md).

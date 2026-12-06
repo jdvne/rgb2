@@ -1,0 +1,23 @@
+{
+ "title": "Eat Everything: round 4",
+ "items": [
+  {
+   "id": "fin_names",
+   "text": "Raw Dolphin Fin and Dolphin Fin look like a dorsal fin, and the sniffer's cooked food is just Sniffer Roast",
+   "setup": "Gives you the dolphin fins and sniffer roasts",
+   "run": ["give @s eateverything:raw_dolphin", "give @s eateverything:cooked_dolphin", "give @s eateverything:raw_sniffer", "give @s eateverything:sniffer_roast"]
+  },
+  {
+   "id": "coleslaw_look2",
+   "text": "Coleslaw is a lower heap of creamy slaw with thin diagonal strands of carrot and red cabbage",
+   "setup": "Gives you coleslaw",
+   "run": ["give @s eateverything:coleslaw"]
+  },
+  {
+   "id": "yeast_look",
+   "text": "Yeast looks like a little pile of grains",
+   "setup": "Gives you yeast",
+   "run": ["give @s eateverything:yeast 4"]
+  }
+ ]
+}

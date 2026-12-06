@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "eateverything:raw_ravager",
+  "result": {
+    "id": "eateverything:ravager_roast"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}
