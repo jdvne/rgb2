@@ -1,0 +1,17 @@
+{
+ "title": "Eat Everything + Rubies: milled ingredients only",
+ "items": [
+  {
+   "id": "milled_only",
+   "text": "With Rubies, the recipe viewer shows Mustard only from 2 Mustard Powder + bottle, Bottle of Oil only from 2 Oil Drops + bottle, and Coleslaw only with Black Pepper; 3 mustard seeds, 3 pumpkin seeds or 3 melon seeds + a bottle craft nothing",
+   "setup": "Gives you a crafting table, the raw seeds and bottles, and the milled items",
+   "run": ["gamemode survival", "give @s crafting_table", "give @s eateverything:mustard_seeds 3", "give @s pumpkin_seeds 3", "give @s melon_seeds 3", "give @s glass_bottle 4", "give @s syn_eateverything_rubies:mustard_powder 2", "give @s syn_eateverything_rubies:oil_drops 2"]
+  },
+  {
+   "id": "milled_tutorials",
+   "text": "The \"Milling for coleslaw\" tutorial's last step says the milled recipes replace the hand ones, and the Coleslaw tutorial's bottles step points to it",
+   "setup": "Nothing to set up: press H and read both tutorials",
+   "run": ["gamemode creative"]
+  }
+ ]
+}

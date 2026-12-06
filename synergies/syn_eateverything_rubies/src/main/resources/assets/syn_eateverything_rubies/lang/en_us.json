@@ -1,0 +1,13 @@
+{
+  "item.syn_eateverything_rubies.mustard_powder": "Mustard Powder",
+  "item.syn_eateverything_rubies.black_pepper": "Black Pepper",
+  "item.syn_eateverything_rubies.oil_drops": "Oil Drops",
+  "tutorial.syn_eateverything_rubies.mill": "Milling for coleslaw",
+  "tutorial.syn_eateverything_rubies.mill.summary": "With Rubies, coleslaw's mustard, oil and pepper come from the burr mill.",
+  "tutorial.syn_eateverything_rubies.mill.mill": "Grind seeds and peppercorns",
+  "tutorial.syn_eateverything_rubies.mill.mill.text": "Three charged burr mills: mustard seeds, peppercorns and pumpkin seeds.\n1. Each mustard seed grinds into 2 Mustard Powder, each peppercorn into 2 Black Pepper.\n2. Pumpkin, melon and cabbage seeds grind into Oil Drops; a sunflower gives 3.",
+  "tutorial.syn_eateverything_rubies.mill.grind": "Grind for 20 seconds",
+  "tutorial.syn_eateverything_rubies.mill.grind.text": "Runs the mills for 20 seconds. Take the powder, pepper and oil drops out of their right-hand slots.",
+  "tutorial.syn_eateverything_rubies.mill.use": "Use them",
+  "tutorial.syn_eateverything_rubies.mill.use.text": "1. 2 Mustard Powder and a glass bottle: Mustard.\n2. 2 Oil Drops and a glass bottle: Bottle of Oil.\n3. Coleslaw takes Black Pepper instead of peppercorns.\nWith the burr mill around, these replace the hand recipes: seeds and peppercorns must be ground first."
+}

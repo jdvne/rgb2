@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "eateverything:peppercorns",
+  "result": {
+    "id": "syn_eateverything_rubies:black_pepper",
+    "count": 2
+  },
+  "grind_time": 80
+}

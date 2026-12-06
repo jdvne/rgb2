@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:sunflower",
+  "result": {
+    "id": "syn_eateverything_rubies:oil_drops",
+    "count": 3
+  },
+  "grind_time": 120
+}

@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_eateverything_rubies",
+	"version": "${version}",
+	"name": "Synergy: Eat Everything + Rubies",
+	"description": "The burr mill grinds mustard seeds, peppercorns and oily seeds into mustard powder, black pepper and oil drops for coleslaw.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.syn_eateverything_rubies.SynEateverythingRubies"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"eateverything": "*",
+		"rubies": "*"
+	},
+	"suggests": {
+		"tryitout": "*"
+	}
+}

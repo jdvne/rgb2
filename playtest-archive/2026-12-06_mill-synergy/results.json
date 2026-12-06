@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-06T05:59:26.560453Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "eateverything:2026-12-06_mill-synergy": {
+      "title": "Eat Everything + Rubies: burr mill",
+      "items": {
+        "mill_accepts": {
+          "text": "A charged burr mill takes mustard seeds, peppercorns, pumpkin/melon/cabbage seeds and sunflowers, and grinds them into 2 Mustard Powder, 2 Black Pepper, 1 Oil Drops and 3 Oil Drops; the three new items have their own textures",
+          "state": "pass",
+          "auto": false,
+          "note": "better texture for oil drops",
+          "time": "2026-12-06T05:57:43.052046Z"
+        },
+        "mill_recipes": {
+          "text": "2 Mustard Powder + bottle crafts Mustard, 2 Oil Drops + bottle crafts a Bottle of Oil, and coleslaw crafts with Black Pepper instead of peppercorns",
+          "state": "fail",
+          "auto": false,
+          "note": "recipes are showing as either or in NEI",
+          "time": "2026-12-06T05:59:17.750302Z"
+        },
+        "mill_tutorial": {
+          "text": "The Try It Out tutorial \"Milling for coleslaw\" builds three charged mills, its Grind action fills their outputs, and its text reads well",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:59:24.896188Z"
+        }
+      }
+    }
+  }
+}

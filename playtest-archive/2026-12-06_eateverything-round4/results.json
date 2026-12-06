@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-06T05:49:10.954617Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "eateverything:2026-12-06_eateverything-round4": {
+      "title": "Eat Everything: round 4",
+      "items": {
+        "fin_names": {
+          "text": "Raw Dolphin Fin and Dolphin Fin look like a dorsal fin, and the sniffer\u0027s cooked food is just Sniffer Roast",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:49:02.357932Z"
+        },
+        "coleslaw_look2": {
+          "text": "Coleslaw is a lower heap of creamy slaw with thin diagonal strands of carrot and red cabbage",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:49:05.302855Z"
+        },
+        "yeast_look": {
+          "text": "Yeast looks like a little pile of grains",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T05:49:08.902032Z"
+        }
+      }
+    }
+  }
+}

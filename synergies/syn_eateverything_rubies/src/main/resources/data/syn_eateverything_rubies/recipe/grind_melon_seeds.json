@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:melon_seeds",
+  "result": {
+    "id": "syn_eateverything_rubies:oil_drops",
+    "count": 1
+  },
+  "grind_time": 60
+}

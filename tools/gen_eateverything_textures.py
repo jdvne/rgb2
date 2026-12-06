@@ -17,6 +17,8 @@ from gen_item_textures import read_png, write_png  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "mods/eateverything/src/main/resources/assets/eateverything/textures"
 ITEM, BLOCK = RES / "item", RES / "block"
+# the Eat Everything + Rubies synergy's burr mill products
+SYN = ROOT / "synergies/syn_eateverything_rubies/src/main/resources/assets/syn_eateverything_rubies/textures/item"
 
 # ---- palettes: O outline, d shade, m main, h highlight, H bright, f fat, F fat shade, b/B bone ------------------------
 BONE = {"b": 0xF2EAD6, "B": 0xCFC2A2}
@@ -555,6 +557,29 @@ YEAST = [
 ]
 draw("yeast", YEAST, {"y": 0xE2CC96, "d": 0xB89A62, "h": 0xF6EAC6})
 
+# burr mill products (synergy with Rubies): ground piles like yeast, and oil drops
+draw("syn/mustard_powder", YEAST, {"y": 0xE8C22E, "d": 0xB8901A, "h": 0xFAE27A})
+draw("syn/black_pepper", YEAST, {"y": 0x3E3230, "d": 0x241C1A, "h": 0x6E5E58})
+OIL_DROPS = [  # a glossy amber drop and a smaller one beside it
+    "................",
+    "...........o....",
+    ".....o.....o....",
+    ".....o....omo...",
+    "....omo...omo...",
+    "....omo..oymdo..",
+    "...oymdo.ohmdo..",
+    "..ohymmdo.oddo..",
+    "..ohymmdo..oo...",
+    ".ohwymmmdo......",
+    ".ohyymmmdo......",
+    ".oyymmmddo......",
+    "..odmmddo.......",
+    "...odddo........",
+    "....ooo.........",
+    "................",
+]
+draw("syn/oil_drops", OIL_DROPS, {"o": 0x6B4A12, "d": 0xB07A18, "m": 0xD9A42A, "y": 0xF0C850, "h": 0xFFF0B8, "w": 0xFFFFFF})
+
 # ---- crops and wild plants (block textures) ---------------------------------------------------------------------------
 GREEN = {"g": 0x5E9E34, "G": 0x3C7422, "l": 0x86C24E, "y": 0xF2D23A, "Y": 0xC8A01E, "p": 0x9AB44A, "P": 0x6E8A2E}
 MUSTARD = [
@@ -771,7 +796,7 @@ def main():
     SPRITES["block/peppercorn_vine_ripe"] = vine(z, True)
     files = []
     for name, px in SPRITES.items():
-        dest = BLOCK / f"{name[6:]}.png" if name.startswith("block/") else ITEM / f"{name}.png"
+        dest = BLOCK / f"{name[6:]}.png" if name.startswith("block/") else SYN / f"{name[4:]}.png" if name.startswith("syn/") else ITEM / f"{name}.png"
         write_png(dest, 16, 16, [[tuple(p) for p in r] for r in px])
         files.append(str(dest))
     print(f"wrote {len(files)} textures")

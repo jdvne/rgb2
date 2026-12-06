@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syn_eateverything_rubies:mustard_powder",
+    "syn_eateverything_rubies:mustard_powder",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "eateverything:mustard"
+  }
+}

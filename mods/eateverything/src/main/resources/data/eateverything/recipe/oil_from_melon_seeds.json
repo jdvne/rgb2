@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "packcore:mods_enabled",
+        "values": [
+          "syn_eateverything_rubies"
+        ]
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:melon_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "eateverything:oil",
+    "count": 1
+  }
+}

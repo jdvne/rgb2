@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syn_eateverything_rubies:oil_drops",
+    "syn_eateverything_rubies:oil_drops",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "eateverything:oil"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-06T06:07:16.715396Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "eateverything:2026-12-06_black-pepper-only": {
+      "title": "Eat Everything: black pepper coleslaw",
+      "items": {
+        "slaw_black_pepper_only": {
+          "text": "With the burr mill synergy, the recipe viewer shows exactly one Coleslaw recipe, with Black Pepper (no peppercorn version), and it crafts; peppercorns in its place craft nothing",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T06:06:28.611167Z"
+        },
+        "plain_recipes_rest": {
+          "text": "Nothing else cycles in the recipe viewer: Bottle of Oil shows 3 pumpkin seeds, 3 melon seeds and 2 Oil Drops as separate recipes; Oil Drops shows one grinding recipe per seed plus sunflower",
+          "state": "fail",
+          "auto": false,
+          "note": "mustard should only have mustard powder as recipe. for all of these, we are making the recipe harder and replacing the old recipes.",
+          "time": "2026-12-06T06:07:06.378825Z"
+        },
+        "oil_drops_texture": {
+          "text": "Oil Drops shows a medium glossy amber drop with a slightly smaller one beside it, and the two read as a matched pair",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T06:07:13.265056Z"
+        }
+      }
+    }
+  }
+}

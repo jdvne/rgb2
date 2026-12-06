@@ -1,0 +1,17 @@
+{
+ "title": "Eat Everything: plain recipes",
+ "items": [
+  {
+   "id": "plain_recipes",
+   "text": "In the recipe viewer no oil, coleslaw or grinding recipe cycles between items: Bottle of Oil shows three recipes (3 pumpkin seeds, 3 melon seeds, 2 Oil Drops), Coleslaw shows two (peppercorns, Black Pepper), and Oil Drops shows one grinding recipe per seed plus sunflower",
+   "setup": "Gives you a crafting table and everything both coleslaw recipes need",
+   "run": ["gamemode survival", "give @s crafting_table", "give @s eateverything:peppercorns", "give @s syn_eateverything_rubies:black_pepper", "give @s eateverything:cabbage 2", "give @s carrot 2", "give @s eateverything:mayonnaise 2", "give @s eateverything:vinegar 2", "give @s sugar 2", "give @s eateverything:mustard 2", "give @s bowl 2", "give @s pumpkin_seeds 3", "give @s melon_seeds 3", "give @s glass_bottle 2"]
+  },
+  {
+   "id": "oil_drops_texture",
+   "text": "Oil Drops looks like one big glossy amber drop with a small drop beside it",
+   "setup": "Gives you Oil Drops",
+   "run": ["give @s syn_eateverything_rubies:oil_drops 4"]
+  }
+ ]
+}

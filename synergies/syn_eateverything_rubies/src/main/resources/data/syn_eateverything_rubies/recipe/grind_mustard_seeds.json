@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "eateverything:mustard_seeds",
+  "result": {
+    "id": "syn_eateverything_rubies:mustard_powder",
+    "count": 2
+  },
+  "grind_time": 80
+}

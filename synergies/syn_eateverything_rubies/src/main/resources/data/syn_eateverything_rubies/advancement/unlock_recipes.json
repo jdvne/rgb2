@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "syn_eateverything_rubies:mustard_from_powder",
+      "syn_eateverything_rubies:oil_from_drops",
+      "syn_eateverything_rubies:coleslaw_black_pepper"
+    ]
+  }
+}

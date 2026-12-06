@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T06:04:10.749674Z on Minecraft 1.21.4
+
+Eat Everything: plain recipes: 0 pass, 2 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 0 pass, 2 fail, 0 skip
+
+FAILED:
+  [Eat Everything: plain recipes] In the recipe viewer no oil, coleslaw or grinding recipe cycles between items: Bottle of Oil shows three recipes (3 pumpkin seeds, 3 melon seeds, 2 Oil Drops), Coleslaw shows two (peppercorns, Black Pepper), and Oil Drops shows one grinding recipe per seed plus sunflower
+      note: coleslaw shows peppercorn or black pepper when it should just be black pepper
+  [Eat Everything: plain recipes] Oil Drops looks like one big glossy amber drop with a small drop beside it
+      note: make the big drop smaller and small drop bigger
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

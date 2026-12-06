@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T06:07:16.715396Z on Minecraft 1.21.4
+
+Eat Everything: black pepper coleslaw: 2 pass, 1 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 2 pass, 1 fail, 0 skip
+
+FAILED:
+  [Eat Everything: black pepper coleslaw] Nothing else cycles in the recipe viewer: Bottle of Oil shows 3 pumpkin seeds, 3 melon seeds and 2 Oil Drops as separate recipes; Oil Drops shows one grinding recipe per seed plus sunflower
+      note: mustard should only have mustard powder as recipe. for all of these, we are making the recipe harder and replacing the old recipes.
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

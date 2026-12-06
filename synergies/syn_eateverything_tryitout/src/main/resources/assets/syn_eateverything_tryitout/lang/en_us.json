@@ -12,7 +12,7 @@
   "tutorial.eateverything.coleslaw.brew": "Brew mead, then vinegar",
   "tutorial.eateverything.coleslaw.brew.text": "1. Craft sugar and a mushroom into Yeast.\n2. Fuel the brewing stand with blaze powder, fill the bottle slots with honey bottles and brew yeast into them: Mead (Strength, Speed and Weakness if you drink it).\n3. Put mead in the bottle slots and brew yeast into it again: Vinegar (drinking it stings).",
   "tutorial.eateverything.coleslaw.bottles": "Oil, mayonnaise, mustard",
-  "tutorial.eateverything.coleslaw.bottles.text": "1. Any 3 pumpkin or melon seeds and a glass bottle: Bottle of Oil.\n2. Oil and an egg: Mayonnaise.\n3. 3 mustard seeds and a glass bottle: Mustard.",
+  "tutorial.eateverything.coleslaw.bottles.text": "1. 3 pumpkin seeds (or 3 melon seeds) and a glass bottle: Bottle of Oil.\n2. Oil and an egg: Mayonnaise.\n3. 3 mustard seeds and a glass bottle: Mustard.\nWith Rubies installed, mustard, oil and pepper are milled instead: see \"Milling for coleslaw\".",
   "tutorial.eateverything.coleslaw.mix": "Make coleslaw",
   "tutorial.eateverything.coleslaw.mix.text": "Craft cabbage, carrot, mayonnaise, vinegar, sugar, mustard, peppercorns and a bowl. You get the mayonnaise, vinegar and mustard bottles back.\nColeslaw fills 14 hunger, with lots of saturation, and gives Regeneration, Absorption and Haste."
 }

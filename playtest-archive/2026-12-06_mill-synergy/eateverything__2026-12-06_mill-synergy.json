@@ -1,0 +1,23 @@
+{
+ "title": "Eat Everything + Rubies: burr mill",
+ "items": [
+  {
+   "id": "mill_accepts",
+   "text": "A charged burr mill takes mustard seeds, peppercorns, pumpkin/melon/cabbage seeds and sunflowers, and grinds them into 2 Mustard Powder, 2 Black Pepper, 1 Oil Drops and 3 Oil Drops; the three new items have their own textures",
+   "setup": "Builds the Rubies power rig and gives you the seeds, peppercorns and a sunflower",
+   "run": ["gamemode creative", "rubies rig power", "give @s eateverything:mustard_seeds 8", "give @s eateverything:peppercorns 8", "give @s pumpkin_seeds 8", "give @s eateverything:cabbage_seeds 4", "give @s sunflower 2"]
+  },
+  {
+   "id": "mill_recipes",
+   "text": "2 Mustard Powder + bottle crafts Mustard, 2 Oil Drops + bottle crafts a Bottle of Oil, and coleslaw crafts with Black Pepper instead of peppercorns",
+   "setup": "Gives you a crafting table, the milled items and the rest of coleslaw",
+   "run": ["gamemode survival", "give @s crafting_table", "give @s syn_eateverything_rubies:mustard_powder 2", "give @s syn_eateverything_rubies:oil_drops 2", "give @s glass_bottle 2", "give @s syn_eateverything_rubies:black_pepper", "give @s eateverything:cabbage", "give @s carrot", "give @s eateverything:mayonnaise", "give @s eateverything:vinegar", "give @s sugar", "give @s bowl"]
+  },
+  {
+   "id": "mill_tutorial",
+   "text": "The Try It Out tutorial \"Milling for coleslaw\" builds three charged mills, its Grind action fills their outputs, and its text reads well",
+   "setup": "Opens nothing: press H and find it under Eat Everything + Rubies",
+   "run": ["gamemode creative"]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T05:59:26.560453Z on Minecraft 1.21.4
+
+Eat Everything + Rubies: burr mill: 2 pass, 1 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 2 pass, 1 fail, 0 skip
+
+FAILED:
+  [Eat Everything + Rubies: burr mill] 2 Mustard Powder + bottle crafts Mustard, 2 Oil Drops + bottle crafts a Bottle of Oil, and coleslaw crafts with Black Pepper instead of peppercorns
+      note: recipes are showing as either or in NEI
+
+NOTES:
+  [Eat Everything + Rubies: burr mill] (pass) A charged burr mill takes mustard seeds, peppercorns, pumpkin/melon/cabbage seeds and sunflowers, and grinds them into 2 Mustard Powder, 2 Black Pepper, 1 Oil Drops and 3 Oil Drops; the three new items have their own textures
+      note: better texture for oil drops
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

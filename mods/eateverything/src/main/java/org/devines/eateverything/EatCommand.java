@@ -1,5 +1,7 @@
 package org.devines.eateverything;
 
+import org.devines.packcore.PackCore;
+
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -93,6 +95,12 @@ public final class EatCommand {
 		src.sendFeedback(() -> Text.translatable("command.eateverything.find", found.getSecond().getIdAsString()), false);
 		return 1;
 	}
+
+	/** Extra self-test checks added by synergies: each gets the world, a scratch spot and {@code check(ok, message)}. */
+	public static final List<TriConsumer> EXTRA_CHECKS = new ArrayList<>();
+
+	@FunctionalInterface
+	public interface TriConsumer { void run(ServerWorld world, BlockPos at, BiConsumer<Boolean, String> check); }
 
 	/** Places blocks relative to an origin: {@code f} blocks forward, {@code r} right, {@code u} up. */
 	private record At(ServerWorld world, BlockPos origin, Direction forward, Direction right) {
@@ -240,13 +248,19 @@ public final class EatCommand {
 			check.accept(effectTicks(ModFoods.RAW_PARROT) == ModFoods.RAW && effectTicks(ModFoods.COOKED_FROG_LEGS) == ModFoods.COOKED, "raw effects last 3 s, cooked 10 s");
 
 			// crafting: oil, mayonnaise, mustard, coleslaw (and the bottles come back)
-			check.accept(craft(world, Items.PUMPKIN_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.OIL), "3 pumpkin/melon seeds + bottle = oil");
-			check.accept(craft(world, Items.MELON_SEEDS, Items.MELON_SEEDS, Items.MELON_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.OIL), "3 melon seeds + bottle = oil");
+			// the burr mill synergy replaces the hand oil, mustard and peppercorn-coleslaw recipes with milled ones (and checks that)
+			boolean milled = PackCore.isEnabled("syn_eateverything_rubies");
+			if (!milled) {
+				check.accept(craft(world, Items.PUMPKIN_SEEDS, Items.PUMPKIN_SEEDS, Items.PUMPKIN_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.OIL), "3 pumpkin seeds + bottle = oil");
+				check.accept(craft(world, Items.MELON_SEEDS, Items.MELON_SEEDS, Items.MELON_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.OIL), "3 melon seeds + bottle = oil");
+				check.accept(craft(world, ModBlocks.MUSTARD_SEEDS, ModBlocks.MUSTARD_SEEDS, ModBlocks.MUSTARD_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.MUSTARD), "3 mustard seeds + bottle = mustard");
+			}
 			check.accept(craft(world, ModFoods.RAW_BAT, Items.BROWN_MUSHROOM, Items.BOWL).isOf(ModFoods.BAT_SOUP), "raw bat + brown mushroom + bowl = bat soup");
 			check.accept(craft(world, Items.EGG, ModFoods.OIL).isOf(ModFoods.MAYONNAISE), "egg + oil = mayonnaise");
-			check.accept(craft(world, ModBlocks.MUSTARD_SEEDS, ModBlocks.MUSTARD_SEEDS, ModBlocks.MUSTARD_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.MUSTARD), "3 mustard seeds + bottle = mustard");
+			net.minecraft.item.Item pepper = milled
+				? net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of("syn_eateverything_rubies", "black_pepper")) : ModFoods.PEPPERCORNS;
 			List<ItemStack> slaw = List.of(new ItemStack(ModFoods.CABBAGE), new ItemStack(Items.CARROT), new ItemStack(ModFoods.MAYONNAISE),
-				new ItemStack(ModFoods.VINEGAR), new ItemStack(Items.SUGAR), new ItemStack(ModFoods.MUSTARD), new ItemStack(ModFoods.PEPPERCORNS),
+				new ItemStack(ModFoods.VINEGAR), new ItemStack(Items.SUGAR), new ItemStack(ModFoods.MUSTARD), new ItemStack(pepper),
 				new ItemStack(Items.BOWL), ItemStack.EMPTY);
 			CraftingRecipeInput slawIn = CraftingRecipeInput.create(3, 3, slaw);
 			var slawRecipe = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, slawIn, world);
@@ -289,6 +303,7 @@ public final class EatCommand {
 			check.accept(feature(world, "peppercorn_vines", origin.up(6)) && countBlocks(world, origin, ModBlocks.PEPPERCORN_VINE) > 0, "peppercorn vines hang off trees");
 			var placed = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE);
 			check.accept(placed.contains(ModWorld.WILD_MUSTARD) && placed.contains(ModWorld.WILD_CABBAGE) && placed.contains(ModWorld.PEPPERCORN_VINE), "placed features are registered");
+			for (TriConsumer extra : EXTRA_CHECKS) extra.run(world, origin, check);
 		} catch (RuntimeException ex) {
 			EatEverything.LOGGER.error("selftest threw", ex);
 			failures.add("threw " + ex);

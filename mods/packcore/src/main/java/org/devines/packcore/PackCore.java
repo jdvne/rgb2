@@ -79,6 +79,7 @@ public final class PackCore implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions.register(ModsEnabledCondition.TYPE);
 		LOGGER.info("Pack Core ready; soft-disabled mods: {}", disabled());
 	}
 }
