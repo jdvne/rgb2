@@ -2,13 +2,25 @@
 
 <h1 align="center">Rubies, Guns, Briars, and Bamboos</h1>
 
-Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. First mod: **Cheloniculture** (turtle farming).
+Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, lithium and copper-wire power), **Eat Everything** (foods from mobs that never fed anyone) and **Try It Out** (in-game tutorials for all of them).
+
+New to the pack? Press **H** in game: Try It Out builds a working example of each mechanic in a sandbox for you to play with, then puts you back where you were.
 
 ### Cheloniculture (turtle farming)
 Turtles now have genomes: a **type**, five **gene values** and up to five **gene slots**. Breed them (vanilla turtle breeding) to unlock red, yellow and blue turtles and work up the tree to block-producing ones (dirt → moss, gravel → sand, stone), each with its own texture. Use the **Genome Scanner** on a turtle to see its genetics and the reusable **Tagging Pliers** to keep a turtle: they clip a name tag from your inventory onto the flipper nearest you (and name the turtle if the tag was renamed). Untagged bred adults swim away; sneak + use the pliers to cut a tag off. Build an **Incubator** (and feed it name tags, fuel and brewed Gene Catalyst / Genetic Stabilizer potions) near your turtles' beach: it absorbs laid clutches, hatches them faster, and tags the hatchlings. Full design and roadmap: [docs/cheloniculture.md](docs/cheloniculture.md). Op-only debug commands: `/cheloniculture spawn <type>`, `info`, `simulate <a> <b> <n>`, `selftest`.
 
+### Rubies (gems, lithium, copper power)
+Formerly DevineMod. **Ruby ore** generates in dense patches deep underground (mostly below y 32, about one patch every eight chunks): mine it with an iron pickaxe for **Raw Ruby**, smelt that into **Rubies**, or grind either into **Ruby Dust**. **Lithium ore** is everywhere underground (more under deserts, badlands and savannas) and smelts into lithium ingots. A **Simple Generator** burns fuel into SPU (power) and sends it down **copper dust** laid like redstone to a **Burr Mill** (grinds ingots and raw ore into dust, doubling ore), a **Machining Table** (a powered 4×2 crafting grid) and a **Battery Buffer** that drains **Lithium Batteries** onto the wire. A machine without enough power pulses its arrow red and says how much it needs. Details: [docs/rubies.md](docs/rubies.md). Op-only: `/rubies rig <name>`, `ff`, `energy`, `ore [lithium|ruby]`, `kit`, `selftest`.
+
+### Eat Everything
+Squid drop Raw Squid (cook it into Calamari) and parrots drop Raw Parrot (cook it, or risk Hunger). Details: [docs/eateverything.md](docs/eateverything.md).
+
+### Try It Out
+Press **H** (or `/tryitout`) for tutorials grouped by mod. Each step either explains, builds a working scene in your own plot of a creative sandbox dimension, or acts on it (fast-forward, add turtles). Leaving the sandbox restores your position, inventory, XP and health, so nothing made there comes out. **J** moves to the next step. Details: [docs/tryitout.md](docs/tryitout.md).
+
 ### What's in the pack
-- **Ours:** Cheloniculture, Pack Core
+- **Ours:** Cheloniculture, Rubies, Eat Everything, Try It Out, Pack Core (shared library), plus the synergies that join them
+- **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages
 - **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
 - **OptiFine-style extras:** Iris (shader support), Sodium Extra (video settings, FPS/coords overlays), Zoomify (zoom key)
 - **Multiplayer:** Essential (invite friends, no server needed)
@@ -50,7 +62,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 | `./dev client [name]` | Dev client with all enabled mods (offline account `Dev`, so your inventory persists). Auto-joins the persistent creative `dev` world. Pass a different `name` for a 2nd player. |
 | `./dev make-world` / `./dev creative` | Create the `dev` world once / switch it to creative + cheats + peaceful in place (never regenerates). |
 | `./dev server` | Dev server on `localhost:25565`; join from dev clients via Multiplayer → `localhost`. |
-| `./dev smoke` | **Headless boot + self-test.** Starts the server, runs `/cheloniculture selftest` (genetics invariants, egg→hatchling path), fails on any exception or failed check. Fast loop for agents/CI. |
+| `./dev smoke` | **Headless boot + self-tests.** Starts the server, runs every enabled mod's `/<mod> selftest` (Cheloniculture, Rubies, Eat Everything, then Try It Out building every tutorial scene), fails on any exception or failed check. Also validates the playtest checklists. Fast loop for agents/CI. |
 | `./dev play` | Builds, installs into the Prism instance *Rubies, Guns, Briars, and Bamboos (dev)*, and launches it. Use this to test with real accounts + Essential. |
 | `./dev install` | Same as `play` without launching. |
 | `./dev pack` | Builds `dist/Rubies-Guns-Briars-and-Bamboos.mrpack` (what friends import). |
@@ -58,6 +70,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 | `./dev new-synergy <modA> <modB>` | Scaffolds a glue module that only exists when both mods are in the pack. |
 | `./dev lock [--update]` | Pins third-party mods (Modrinth) in `packs/<pack>.lock.json`. |
 | `./dev playtest-archive [label]` | Retire the current checklists and results before the next playtest session. |
+| `./dev playtest-check` | Validates the checklists (also part of `smoke`). |
 | `./dev results` | Summary of your in-game **playtest checklist** (pass/fail + notes). See [docs/playtesting.md](docs/playtesting.md). |
 | `./dev logs` | Tail the latest dev log. |
 
@@ -71,7 +84,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 
 ### Releasing
 
-Bump `mod_version` in `gradle.properties`, commit, then `git tag v0.4.0 && git push --tags`. GitHub Actions builds the Release
+Bump `mod_version` in `gradle.properties`, commit, then `git tag vX.Y.Z && git push --tags`. GitHub Actions builds the Release
 (the `.mrpack`, the auto-update instance zip and our jars) and pushes that tag's [packwiz](https://packwiz.infra.link) pack to
 the `pack` branch. Friends' auto-update instances read `pack.toml` from that branch on every launch, so **only tags reach
 them**, never work on `main`. To roll everyone back, run **Actions → Release → Run workflow** with an older tag.

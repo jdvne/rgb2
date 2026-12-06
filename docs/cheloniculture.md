@@ -286,7 +286,7 @@ A machine recreates one dimension, from what it is built from or given, never fr
 Open questions for the group are in [cheloniculture/open-decisions.md](cheloniculture/open-decisions.md).
 
 - 🔜 Things to spend pearls on (and what the machine Tide Gate becomes next to the player-built portal).
-- 🔜 Ruby uses, trading.
+- 🔜 Trading. (Rubies themselves now belong to the Rubies mod.)
 - 🔜 Storage turtle placement (how it is put down and carried).
 - 🔜 Incubator: more modifier types (fertility, growth), redstone output.
 - 🔜 Tag visuals (collar/particle).
