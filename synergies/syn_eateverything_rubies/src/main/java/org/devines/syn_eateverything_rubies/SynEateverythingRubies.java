@@ -2,7 +2,6 @@ package org.devines.syn_eateverything_rubies;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
@@ -45,7 +44,6 @@ public class SynEateverythingRubies implements ModInitializer {
 		ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of("eateverything", "eateverything")))
 			.register(e -> e.addAfter(ModFoods.PEPPERCORNS, SynItems.BLACK_PEPPER, SynItems.MUSTARD_POWDER, SynItems.OIL_DROPS));
 		EatCommand.EXTRA_CHECKS.add((world, at, check) -> selftest(world, check));
-		if (FabricLoader.getInstance().isModLoaded("tryitout") && PackCore.isEnabled("tryitout")) MillTutorial.register();
 		LOGGER.info("Synergy: eateverything + rubies loaded");
 	}
 

@@ -24,24 +24,37 @@ In-game tutorials for the pack, for any player, no cheats needed. Press **H** fo
 
 ## Adding tutorials for a mod
 
-Put them in a synergy, `./dev new-synergy <mod> tryitout`, so the mod itself never depends on Try It Out. In its initializer:
+Each mod carries its own tutorials in a `tutorial/` package and hands them to Try It Out through a Fabric custom
+entrypoint, so the mod still runs without Try It Out:
+
+1. `build.gradle`: `dependencies { compileOnly project(path: ':tryitout', configuration: 'namedElements') }`.
+2. `fabric.mod.json`: `"entrypoints": { "tryitout": ["org.devines.mymod.tutorial.MyModTutorials"] }` and
+   `"suggests": { "tryitout": "*" }` (not `depends`).
+3. `MyModTutorials implements TutorialProvider`. Try It Out calls every `"tryitout"` entrypoint once, on both sides, after
+   all mods have initialized, and only if Try It Out and the declaring mod are both enabled. Nothing outside `tutorial/`
+   may reference a Try It Out class.
 
 ```java
-Tutorial.builder(Identifier.of("mymod", "widgets"))
-	.icon(() -> MyItems.WIDGET)
-	.scene("build", s -> { s.set(0, 0, 3, MyBlocks.WIDGET); s.give(MyItems.WRENCH, 1); })
-	.expect("the widget is there", s -> s.blockEntity(0, 0, 3, WidgetBlockEntity.class) != null)
-	.action("finish", s -> s.blockEntity(0, 0, 3, WidgetBlockEntity.class).finish())
-	.text("why")
-	.register();
+@Override
+public void registerTutorials() {
+	Tutorial.builder(Identifier.of("mymod", "widgets"))
+		.icon(() -> MyItems.WIDGET)
+		.scene("build", s -> { s.set(0, 0, 3, MyBlocks.WIDGET); s.give(MyItems.WRENCH, 1); })
+		.expect("the widget is there", s -> s.blockEntity(0, 0, 3, WidgetBlockEntity.class) != null)
+		.action("finish", s -> s.blockEntity(0, 0, 3, WidgetBlockEntity.class).finish())
+		.text("why")
+		.register();
+}
 ```
 
 - `Scene` coordinates are relative to the plot's middle at ground level; the player stands at (0, 0, -8) looking south (+z),
   so +x is on their left. Stay within 24 blocks sideways and 28 up. Helpers: `set`, `fill`, `blockEntity`, `spawn` / `adopt`,
   `entities`, `give`, `view` (where the player stands and looks), `say`.
-- A synergy tutorial lists every mod it needs with `.mods("a", "b")`; it is hidden unless all are enabled.
-- Text goes in the lang file: `tutorial.<ns>.<path>` (title), `.summary`, `.<step>` and `.<step>.text`.
+- A tutorial that needs two mods (a synergy's, declared by the synergy module the same way) lists them with
+  `.mods("a", "b")`; it is hidden unless all are enabled.
+- Text goes in the declaring mod's own lang file: `tutorial.<ns>.<path>` (title), `.summary`, `.<step>` and `.<step>.text`.
 - `./dev smoke` runs `/tryitout selftest`: every scene and action runs with a fake player (on a scratch plot above
   overworld spawn), each `expect` is checked, and missing text fails it.
 
-Cheloniculture's tutorials: `synergies/syn_cheloniculture_tryitout`. When you add or change a mechanic, add or update its tutorial.
+Tutorials live in `mods/<mod>/src/main/java/org/devines/<mod>/tutorial/` (Cheloniculture, Rubies, Eat Everything). When you
+add or change a mechanic, add or update its tutorial.

@@ -1,6 +1,5 @@
-package org.devines.syn_eateverything_tryitout;
+package org.devines.eateverything.tutorial;
 
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.SmokerBlock;
@@ -20,17 +19,14 @@ import org.devines.eateverything.ModBlocks;
 import org.devines.eateverything.ModFoods;
 import org.devines.eateverything.block.FourStageCropBlock;
 import org.devines.eateverything.block.PeppercornVineBlock;
-import org.devines.packcore.PackCore;
 import org.devines.tryitout.Tutorial;
+import org.devines.tryitout.TutorialProvider;
 
 /** Eat Everything's tutorials. The player stands at (0, 0, -8) looking south (+z); +x is on their left. */
-public class EatEverythingTutorials implements ModInitializer {
-	public static final String MOD_ID = "syn_eateverything_tryitout";
+public class EatEverythingTutorials implements TutorialProvider {
 
 	@Override
-	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
-
+	public void registerTutorials() {
 		Tutorial.builder(Identifier.of(EatEverything.MOD_ID, "food")).mods(EatEverything.MOD_ID).order(10).icon(() -> ModFoods.CALAMARI)
 			.scene("hunt", s -> {
 				s.fill(-4, -2, 3, 0, -2, 7, Blocks.STONE);

@@ -88,4 +88,4 @@ coleslaw") registers only when Try It Out is loaded.
 - `/eateverything pen` (glass box with one of every animal; hostile ones need Easy or harder), `garden` (crops, wild
   plants, vines, brewing stand), `kit` (coleslaw's non-grown ingredients), `grow` (ripen everything nearby),
   `find vines|wild` (teleport above a fresh jungle/swamp or plains), `selftest` (runs in `./dev smoke`, `EAT_SELFTEST`).
-- Tutorials: `synergies/syn_eateverything_tryitout` ("Eat every animal" and "Coleslaw").
+- Tutorials: `tutorial/EatEverythingTutorials` ("Eat every animal" and "Coleslaw"); the burr mill one is `syn_eateverything_rubies`'s `tutorial/MillTutorial`.

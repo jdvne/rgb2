@@ -79,7 +79,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 - **Mod** = `mods/<id>/` (folder name = mod id). Depends on `packcore`.
 - **Enable/disable (hard):** `packs/default.json` → `"mods": { "cheloniculture": true }`. Disabled mods aren't compiled into the dev runner or shipped in the `.mrpack`. Use `PACK=other ./dev client` with another `packs/other.json` for alternate packs.
 - **Enable/disable (soft, in-game config):** add the id to `config/packcore.json` → `"disabled": [...]`; mods check `PackCore.isEnabled(id)` at startup.
-- **Synergies:** `synergies/syn_<a>_<b>/` is a normal Fabric mod that `depends` on both mods. It's auto-included exactly when both are enabled, so cross-mod code (shared recipes, mixed mechanics) never loads without its partners. For a one-liner inside a single mod use `PackCore.ifEnabled("other_mod", () -> ...)`.
+- **Synergies:** `synergies/syn_<a>_<b>/` is a normal Fabric mod that `depends` on both mods. It's auto-included exactly when both are enabled, so cross-mod code (shared recipes, mixed mechanics) never loads without its partners. For a one-liner inside a single mod use `PackCore.ifEnabled("other_mod", () -> ...)`. Try It Out tutorials are not synergies: each mod declares its own through the `tryitout` entrypoint ([docs/tryitout.md](docs/tryitout.md)).
 - **Third-party mods:** `packs/default.json` → `"external": { "modrinth-slug": true }`. Versions get pinned in the lock file so everyone gets identical builds.
 
 ### Releasing

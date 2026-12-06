@@ -1,9 +1,12 @@
 package org.devines.tryitout;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -31,7 +34,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Try It Out: creative-only, interactive tutorials that other mods register.
+ * Try It Out: creative-only, interactive tutorials that other mods provide through the {@code "tryitout"} entrypoint
+ * ({@link TutorialProvider}).
  *
  * <pre>
  * Tutorial.builder(Identifier.of("mymod", "widgets"))
@@ -41,8 +45,8 @@ import java.util.Set;
  *     .text("why")
  *     .register();
  * </pre>
- * Register from a common initializer (it runs on both sides: the client lists tutorials, the server runs them). Text lives
- * in your lang file; see {@link Tutorial}. Players open the menu with H (rebindable) or {@code /tryitout}; J runs the next step.
+ * That goes in your {@link TutorialProvider#registerTutorials()}, which runs on both sides (the client lists tutorials,
+ * the server runs them). Text lives in your lang file; see {@link Tutorial}. Players open the menu with H (rebindable) or {@code /tryitout}; J runs the next step.
  */
 public class TryItOut implements ModInitializer {
 	public static final String MOD_ID = "tryitout";
@@ -64,13 +68,32 @@ public class TryItOut implements ModInitializer {
 		return t;
 	}
 
+	private static boolean providersLoaded;
+
+	/**
+	 * Calls every enabled mod's {@code "tryitout"} entrypoint, once. Done on first use rather than in {@link #onInitialize}
+	 * so the providers run after every mod's own initializer, whatever order Fabric runs those in.
+	 */
+	private static synchronized void loadProviders() {
+		if (providersLoaded || !PackCore.isEnabled(MOD_ID)) return;
+		providersLoaded = true;
+		for (EntrypointContainer<TutorialProvider> c : FabricLoader.getInstance().getEntrypointContainers(MOD_ID, TutorialProvider.class)) {
+			String mod = c.getProvider().getMetadata().getId();
+			if (!PackCore.isEnabled(mod)) continue;
+			c.getEntrypoint().registerTutorials();
+		}
+		LOGGER.info("Try It Out: {} tutorials", TUTORIALS.size());
+	}
+
 	public static synchronized Tutorial get(Identifier id) {
+		loadProviders();
 		Tutorial t = TUTORIALS.get(id);
 		return t != null && t.available() ? t : null;
 	}
 
 	/** Every available tutorial, grouped by the mods it covers, then by order and id. */
 	public static synchronized List<Tutorial> all() {
+		loadProviders();
 		List<Tutorial> list = new ArrayList<>(TUTORIALS.values().stream().filter(Tutorial::available).toList());
 		list.sort(Comparator.<Tutorial, String>comparing(t -> String.join("+", t.mods())).thenComparingInt(Tutorial::order).thenComparing(t -> t.id().toString()));
 		return list;
@@ -189,6 +212,7 @@ public class TryItOut implements ModInitializer {
 			if (!Sandbox.isIn(now)) Sandbox.restore(now);
 		});
 		CommandRegistrationCallback.EVENT.register((d, access, env) -> TryItOutCommand.register(d));
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> loadProviders());
 		LOGGER.info("Try It Out loaded");
 	}
 }

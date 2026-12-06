@@ -1,6 +1,0 @@
-apply from: "${rootProject.projectDir}/gradle/mod.gradle"
-
-dependencies {
-	implementation project(path: ':rubies', configuration: 'namedElements')
-	implementation project(path: ':tryitout', configuration: 'namedElements')
-}

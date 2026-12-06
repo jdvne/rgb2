@@ -1,6 +1,5 @@
-package org.devines.syn_rubies_tryitout;
+package org.devines.rubies.tutorial;
 
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -19,26 +18,23 @@ import org.devines.rubies.machine.BurrMillBlockEntity;
 import org.devines.rubies.machine.MachineBlockEntity;
 import org.devines.rubies.machine.MachiningTableBlockEntity;
 import org.devines.rubies.machine.SimpleGeneratorBlockEntity;
-import org.devines.packcore.PackCore;
 import org.devines.tryitout.Scene;
 import org.devines.tryitout.Tutorial;
+import org.devines.tryitout.TutorialProvider;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Rubies's tutorials for the Try It Out menu. Text is in this module's lang file under {@code tutorial.rubies.<name>}.
+ * Rubies's tutorials for the Try It Out menu. Text is in this mod's lang file under {@code tutorial.rubies.<name>}.
  * The player stands at (0, 0, -8) looking south (+z); +x is on their left. Machines are turned to face the player.
  */
-public class RubiesTutorials implements ModInitializer {
-	public static final String MOD_ID = "syn_rubies_tryitout";
+public class RubiesTutorials implements TutorialProvider {
 
 	private static Identifier id(String path) { return Identifier.of(Rubies.MOD_ID, path); }
 
 	@Override
-	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
-
+	public void registerTutorials() {
 		Tutorial.builder(id("rubies")).mods(Rubies.MOD_ID).order(5).icon(() -> ModItems.RUBY)
 			.scene("patch", s -> {
 				s.fill(-4, 0, 3, 4, 4, 6, Blocks.STONE);

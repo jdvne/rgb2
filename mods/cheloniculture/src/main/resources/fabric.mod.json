@@ -11,7 +11,8 @@
 	"mixins": ["cheloniculture.mixins.json"],
 	"entrypoints": {
 		"main": ["org.devines.cheloniculture.Cheloniculture"],
-		"client": ["org.devines.cheloniculture.client.ChelonicultureClient"]
+		"client": ["org.devines.cheloniculture.client.ChelonicultureClient"],
+		"tryitout": ["org.devines.cheloniculture.tutorial.ChelonicultureTutorials"]
 	},
 	"depends": {
 		"fabricloader": ">=0.16.0",
@@ -19,5 +20,8 @@
 		"java": ">=21",
 		"fabric-api": "*",
 		"packcore": "*"
+	},
+	"suggests": {
+		"tryitout": "*"
 	}
 }

@@ -296,7 +296,7 @@ Open questions for the group are in [cheloniculture/open-decisions.md](chelonicu
 ## Tutorials ✅
 
 Fourteen Try It Out tutorials (genetics, breeding, incubator, nests, tank, automated farm, tide gate, fighters, hostile turtles, specialty turtles, mining (quarry, tunnel, breaker), climate, habitats, Nether and End turtles) live in
-`synergies/syn_cheloniculture_tryitout`; see [tryitout.md](tryitout.md).
+`tutorial/ChelonicultureTutorials` (the `tryitout` entrypoint); see [tryitout.md](tryitout.md).
 
 ## Testing
 

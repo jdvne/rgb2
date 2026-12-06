@@ -1,1 +1,6 @@
 apply from: "${rootProject.projectDir}/gradle/mod.gradle"
+
+// Try It Out is optional: only the tryitout entrypoint (tutorial/) touches it, and it runs only when Try It Out is loaded.
+dependencies {
+	compileOnly project(path: ':tryitout', configuration: 'namedElements')
+}

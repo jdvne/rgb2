@@ -1,4 +1,4 @@
-package org.devines.syn_eateverything_rubies;
+package org.devines.syn_eateverything_rubies.tutorial;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.item.ItemStack;
@@ -11,16 +11,20 @@ import org.devines.eateverything.ModFoods;
 import org.devines.rubies.Spu;
 import org.devines.rubies.machine.BurrMillBlockEntity;
 import org.devines.tryitout.Scene;
+import org.devines.syn_eateverything_rubies.SynEateverythingRubies;
+import org.devines.syn_eateverything_rubies.SynItems;
 import org.devines.tryitout.Tutorial;
+import org.devines.tryitout.TutorialProvider;
 
 /**
- * The burr mill tutorial for coleslaw's ingredients. Only loaded when Try It Out is on (it is an optional dependency, so
- * the mill recipes work without it). The player stands at (0, 0, -8) looking south (+z); +x is on their left.
+ * The burr mill tutorial for coleslaw's ingredients, handed to Try It Out through the {@code tryitout} entrypoint. Only
+ * loaded when Try It Out is on (it is an optional dependency, so the mill recipes work without it). The player stands at (0, 0, -8) looking south (+z); +x is on their left.
  */
-final class MillTutorial {
+public final class MillTutorial implements TutorialProvider {
 	private static final int[] MILLS = {3, 0, -3};
 
-	static void register() {
+	@Override
+	public void registerTutorials() {
 		Tutorial.builder(Identifier.of(SynEateverythingRubies.MOD_ID, "mill")).mods("eateverything", "rubies").order(12).icon(() -> SynItems.BLACK_PEPPER)
 			.scene("mill", s -> {
 				ItemStack[] inputs = {new ItemStack(ModBlocks.MUSTARD_SEEDS, 8), new ItemStack(ModFoods.PEPPERCORNS, 8), new ItemStack(Items.PUMPKIN_SEEDS, 8)};
@@ -44,6 +48,4 @@ final class MillTutorial {
 	}
 
 	private static BurrMillBlockEntity mill(Scene s, int i) { return s.blockEntity(MILLS[i], 0, 4, BurrMillBlockEntity.class); }
-
-	private MillTutorial() {}
 }

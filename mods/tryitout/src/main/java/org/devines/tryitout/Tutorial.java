@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * One interactive tutorial: a few steps, each explained in text and optionally backed by server code that builds a scene
  * in the sandbox or changes the one already there. Make one with {@link #builder(Identifier)} and register it from your
- * (synergy) mod's initializer, on both sides.
+ * mod's {@link TutorialProvider} (the {@code "tryitout"} entrypoint).
  *
  * <p>Text comes from the lang file, keyed by the id {@code ns:path}:
  * <pre>

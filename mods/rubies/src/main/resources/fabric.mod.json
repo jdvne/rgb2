@@ -10,7 +10,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["org.devines.rubies.Rubies"],
-		"client": ["org.devines.rubies.client.RubiesClient"]
+		"client": ["org.devines.rubies.client.RubiesClient"],
+		"tryitout": ["org.devines.rubies.tutorial.RubiesTutorials"]
 	},
 	"mixins": ["rubies.mixins.json"],
 	"depends": {
@@ -19,5 +20,8 @@
 		"java": ">=21",
 		"fabric-api": "*",
 		"packcore": "*"
+	},
+	"suggests": {
+		"tryitout": "*"
 	}
 }

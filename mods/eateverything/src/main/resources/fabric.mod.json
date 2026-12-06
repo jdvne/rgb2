@@ -15,7 +15,8 @@
 		],
 		"client": [
 			"org.devines.eateverything.client.EatEverythingClient"
-		]
+		],
+		"tryitout": ["org.devines.eateverything.tutorial.EatEverythingTutorials"]
 	},
 	"depends": {
 		"fabricloader": ">=0.16.0",
@@ -23,6 +24,9 @@
 		"java": ">=21",
 		"fabric-api": "*",
 		"packcore": "*"
+	},
+	"suggests": {
+		"tryitout": "*"
 	},
 	"mixins": [
 		"eateverything.mixins.json"

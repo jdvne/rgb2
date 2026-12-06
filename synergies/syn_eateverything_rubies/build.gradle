@@ -5,7 +5,7 @@ dependencies {
 	implementation project(path: ':rubies', configuration: 'namedElements')
 }
 
-// Try It Out is optional: the mill tutorial registers only when it's loaded (see MillTutorial), so it's not a "depends".
+// Try It Out is optional: only the tryitout entrypoint (tutorial/MillTutorial) touches it, so it is not a "depends".
 dependencies {
 	compileOnly project(path: ':tryitout', configuration: 'namedElements')
 }

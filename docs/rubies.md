@@ -93,4 +93,4 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
   (chunks made before the ore existed), it tries fresh terrain 2048, 4096 and 6144 blocks ahead.
 - `/rubies kit`: every machine, a battery, dust and ingots.
 - `/rubies selftest`: what `./dev smoke` runs (`RUBIES_SELFTEST PASS/FAIL`).
-- Tutorials: `synergies/syn_rubies_tryitout`. Textures for the battery, buffer, table, ports, ruby ore and ruby dust: `tools/gen_rubies_textures.py`.
+- Tutorials: `tutorial/RubiesTutorials` (the `tryitout` entrypoint). Textures for the battery, buffer, table, ports, ruby ore and ruby dust: `tools/gen_rubies_textures.py`.

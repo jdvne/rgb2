@@ -69,5 +69,21 @@
   "item.eateverything.bat_soup": "Bat Soup",
   "item.eateverything.mead": "Mead",
   "item.eateverything.vinegar": "Vinegar",
-  "item.eateverything.yeast": "Yeast"
+  "item.eateverything.yeast": "Yeast",
+  "tutorial.eateverything.food": "Eat every animal",
+  "tutorial.eateverything.food.summary": "Every animal drops something to eat. Cook it first: most raw meat is weak, and some can make you sick.",
+  "tutorial.eateverything.food.hunt": "Hunt and cook",
+  "tutorial.eateverything.food.hunt.text": "Squid in the pool, parrots on the fences, a goat, an armadillo, a frog and a llama in the yard, and a smoker and a campfire.\n1. Kill a squid for 1 to 3 Raw Squid. Cook it into Calamari.\n2. Kill a parrot for Raw Parrot. Cook it, since raw parrot can give you Hunger.\n3. Cook Frog Legs for a Jump Boost, and Raw Armadillo for a little Resistance.\n4. Kill something while it burns (or with Fire Aspect) and it drops its meat already cooked.",
+  "tutorial.eateverything.food.every": "What drops what",
+  "tutorial.eateverything.food.every.text": "Horses, donkeys and mules: Raw Horse. Llamas: Raw Llama. Camels: Raw Camel Hump. Goats, foxes, wolves, pandas, polar bears (Raw Bear), armadillos, sniffers, ravagers, bats, bees, silverfish, dolphins, turtles, axolotls, frogs (Frog Legs), glow squid, spiders and cave spiders (Spider Leg): their own raw meat. Cats and ocelots: Raw Cat.\nSome are special: striders drop Seared Strider, already cooked (Fire Resistance). Endermites are eaten raw and teleport you like chorus fruit. Glow Calamari gives Night Vision. Turtles cook in their shell into Turtle Shell Soup; raw bat, a brown mushroom and a bowl make Bat Soup.",
+  "tutorial.eateverything.coleslaw": "Coleslaw",
+  "tutorial.eateverything.coleslaw.summary": "The best food in the game, and the most work: cabbage, carrot, mayonnaise, vinegar, sugar, mustard, peppercorns and a bowl.",
+  "tutorial.eateverything.coleslaw.garden": "Grow and pick",
+  "tutorial.eateverything.coleslaw.garden.text": "Mustard and cabbage crops at every stage, wild mustard and wild cabbage, peppercorn vines on a log, a brewing stand and a crafting table.\n1. Break the ripe mustard (it drops mustard seeds) and the ripe cabbage (a cabbage and seeds).\n2. Break wild mustard and wild cabbage for their seeds; in the world they grow on grass, cabbage more rarely.\n3. Use a ripe (red) peppercorn vine to pick peppercorns. Wild ones grow on jungle and swamp trees and spread like vines.",
+  "tutorial.eateverything.coleslaw.brew": "Brew mead, then vinegar",
+  "tutorial.eateverything.coleslaw.brew.text": "1. Craft sugar and a mushroom into Yeast.\n2. Fuel the brewing stand with blaze powder, fill the bottle slots with honey bottles and brew yeast into them: Mead (Strength, Speed and Weakness if you drink it).\n3. Put mead in the bottle slots and brew yeast into it again: Vinegar (drinking it stings).",
+  "tutorial.eateverything.coleslaw.bottles": "Oil, mayonnaise, mustard",
+  "tutorial.eateverything.coleslaw.bottles.text": "1. 3 pumpkin seeds (or 3 melon seeds) and a glass bottle: Bottle of Oil.\n2. Oil and an egg: Mayonnaise.\n3. 3 mustard seeds and a glass bottle: Mustard.\nWith Rubies installed, mustard, oil and pepper are milled instead: see \"Milling for coleslaw\".",
+  "tutorial.eateverything.coleslaw.mix": "Make coleslaw",
+  "tutorial.eateverything.coleslaw.mix.text": "Craft cabbage, carrot, mayonnaise, vinegar, sugar, mustard, peppercorns and a bowl. You get the mayonnaise, vinegar and mustard bottles back.\nColeslaw fills 14 hunger, with lots of saturation, and gives Regeneration, Absorption and Haste."
 }

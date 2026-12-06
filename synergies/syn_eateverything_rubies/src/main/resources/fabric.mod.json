@@ -12,6 +12,9 @@
 	"entrypoints": {
 		"main": [
 			"org.devines.syn_eateverything_rubies.SynEateverythingRubies"
+		],
+		"tryitout": [
+			"org.devines.syn_eateverything_rubies.tutorial.MillTutorial"
 		]
 	},
 	"depends": {

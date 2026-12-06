@@ -1,6 +1,5 @@
-package org.devines.syn_cheloniculture_tryitout;
+package org.devines.cheloniculture.tutorial;
 
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.passive.TurtleEntity;
@@ -38,27 +37,24 @@ import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.genetics.Trait;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
-import org.devines.packcore.PackCore;
 import org.devines.tryitout.Scene;
 import org.devines.tryitout.Tutorial;
+import org.devines.tryitout.TutorialProvider;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Cheloniculture's tutorials for the Try It Out menu. Text is in this module's lang file under
+ * Cheloniculture's tutorials for the Try It Out menu. Text is in this mod's lang file under
  * {@code tutorial.cheloniculture.<name>}. Each scene starts from flat grass with the player at (0, 0, -8) looking south
  * (+z); +x is on their left.
  */
-public class ChelonicultureTutorials implements ModInitializer {
-	public static final String MOD_ID = "syn_cheloniculture_tryitout";
+public class ChelonicultureTutorials implements TutorialProvider {
 
 	private static Identifier id(String path) { return Identifier.of(Cheloniculture.MOD_ID, path); }
 
 	@Override
-	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
-
+	public void registerTutorials() {
 		Tutorial.builder(id("genetics")).mods(Cheloniculture.MOD_ID).order(10).icon(() -> ModItems.GENOME_SCANNER)
 			.scene("meet", s -> {
 				pen(s);
