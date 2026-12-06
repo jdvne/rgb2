@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate raw_ruby / ruby / raw_obsidian item textures by recoloring vanilla raw-ore lumps (stdlib only).
+"""Generate raw_ruby / ruby (Rubies) and raw_obsidian (Cheloniculture) item textures by recoloring vanilla raw-ore lumps (stdlib only).
 
 Each vanilla pixel keeps its light->dark rank (so the shading/highlights match the vanilla raw ores) and is mapped onto
 a new color ramp. raw_ruby is based on raw_gold's lump, raw_obsidian on raw_iron's.
@@ -10,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "mods/cheloniculture/src/main/resources/assets/cheloniculture/textures/item"
+RUBIES_OUT = ROOT / "mods/rubies/src/main/resources/assets/rubies/textures/item"
+DEST = {"raw_ruby": RUBIES_OUT, "ruby": RUBIES_OUT}
 VANILLA = "assets/minecraft/textures/item/{}.png"
 
 # ramps are dark -> light
@@ -35,9 +37,9 @@ def read_png(data):
         elif tag == b"tRNS": trns = body
         elif tag == b"IDAT": idat += body
     w, h, depth, ctype = hdr[:4]
-    assert (ctype == 3 and depth in (1, 2, 4, 8)) or (ctype == 6 and depth == 8), f"unsupported png {hdr}"
-    bpp = 4 if ctype == 6 else 1
-    raw, stride = zlib.decompress(idat), (w * depth + 7) // 8 if ctype == 3 else w * 4
+    assert (ctype == 3 and depth in (1, 2, 4, 8)) or (ctype in (0, 2, 4, 6) and depth == 8), f"unsupported png {hdr}"
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
+    raw, stride = zlib.decompress(idat), (w * depth + 7) // 8 if ctype == 3 else w * bpp
     rows, prev = [], bytearray(stride)
     for y in range(h):
         f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
@@ -57,9 +59,11 @@ def read_png(data):
             for x in range(w):
                 per = 8 // depth; shift = 8 - depth * (x % per + 1)
                 i = (rows[y][x // per] >> shift) & ((1 << depth) - 1); px[y][x] = (*pal[i], alpha[i])
-    else:
+    else:  # gray, gray+alpha, RGB, RGBA
         for y in range(h):
-            for x in range(w): px[y][x] = tuple(rows[y][x * 4:x * 4 + 4])
+            for x in range(w):
+                v = rows[y][x * bpp:(x + 1) * bpp]
+                px[y][x] = {0: lambda: (v[0], v[0], v[0], 255), 2: lambda: (*v, 255), 4: lambda: (v[0], v[0], v[0], v[1]), 6: lambda: tuple(v)}[ctype]()
     return w, h, px
 
 
@@ -101,13 +105,13 @@ def main():
                 p = px[y][x]
                 if p[3] > 0:
                     c = cmap[p[:3]]; out[y][x] = ((c >> 16) & 255, (c >> 8) & 255, c & 255, 255)
-        write_png(OUT / f"{name}.png", w, h, out)
+        write_png(DEST.get(name, OUT) / f"{name}.png", w, h, out)
         print("wrote", f"{name}.png", f"(from {base}, {len(colors)} shades)")
-    write_png(OUT / "ruby.png", 16, 16, cushion_ruby())
+    write_png(RUBIES_OUT / "ruby.png", 16, 16, cushion_ruby())
     print("wrote ruby.png (cushion cut)")
     if "--sheet" in sys.argv:
         dest = sys.argv[sys.argv.index("--sheet") + 1]
-        files = [str(OUT / "raw_ruby.png"), str(OUT / "ruby.png"), str(OUT / "raw_obsidian.png")]
+        files = [str(RUBIES_OUT / "raw_ruby.png"), str(RUBIES_OUT / "ruby.png"), str(OUT / "raw_obsidian.png")]
         subprocess.run(["magick", "-background", "#555", "-filter", "point", *files, "+append", "-resize", "1000%", dest], check=True)
 
 

@@ -93,11 +93,6 @@
           "type": "minecraft:item",
           "name": "minecraft:emerald",
           "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "cheloniculture:raw_ruby",
-          "weight": 1
         }
       ]
     }

@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_rubies_tryitout",
+	"version": "${version}",
+	"name": "Synergy: rubies + tryitout",
+	"description": "Glue between rubies and tryitout. Only active when both are in the pack.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.syn_rubies_tryitout.RubiesTutorials"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"rubies": "*",
+		"tryitout": "*"
+	}
+}

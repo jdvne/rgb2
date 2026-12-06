@@ -1,8 +1,0 @@
-{
-  "type": "devinemod:grinding",
-  "ingredient": "minecraft:copper_ingot",
-  "result": {
-    "id": "devinemod:copper_dust"
-  },
-  "grind_time": 100
-}

@@ -1,0 +1,14 @@
+{
+  "type": "rubies:machining",
+  "pattern": [
+    "I I ",
+    "IIII"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "rubies:burr",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "title": "Not enough power sign",
+ "items": [
+  {
+   "id": "mill_no_power",
+   "text": "A burr mill with an ingot and too little SPU shows it at a glance: the arrow pulses red, and a red lightning bolt with \"Needs 3 SPU\" sits under it without covering the slots or the inventory label",
+   "setup": "Builds the power rig, drains the machines near you to 0 SPU and gives you iron",
+   "run": ["gamemode creative", "rubies rig power", "rubies energy 0", "give @s iron_ingot 4"]
+  },
+  {
+   "id": "table_no_power",
+   "text": "An unpowered machining table shows the same sign (pulsing red arrow, red bolt, \"Needs 2 SPU\") under its output slot, clear of the grid; with power the sign is gone",
+   "setup": "Builds the table rig and drains it to 0 SPU",
+   "run": ["gamemode creative", "rubies rig table", "rubies energy 0"]
+  }
+ ]
+}

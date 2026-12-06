@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-06T04:20:28.986634Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 4
+  },
+  "lists": {
+    "rubies:2026-12-05_rubies": {
+      "title": "Rubies",
+      "items": {
+        "mine_ruby": {
+          "text": "Ruby ore needs an iron pickaxe (a stone one drops nothing), drops Raw Ruby and some XP; raw ruby smelts into a Ruby",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-06T04:17:21.014127Z"
+        },
+        "renamed": {
+          "text": "The mod shows as Rubies everywhere: the creative tab is named Rubies with a ruby icon, and /rubies is the debug command (no devinemod left)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T04:17:48.658842Z"
+        },
+        "ruby_patch": {
+          "text": "Ruby ore sits in a dense patch (a dozen or more ore blocks within a few blocks of each other), stone ruby ore above about y 0 and deepslate ruby ore below; both textures look like red gems set into the rock",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-06T04:17:59.507855Z"
+        },
+        "ruby_dust": {
+          "text": "The burr mill grinds a ruby into one Ruby Dust and raw ruby into two; the dust is red like the ruby",
+          "state": "pass",
+          "auto": false,
+          "note": "burr mill arrow should give a better not enough power indicator",
+          "time": "2026-12-06T04:20:19.833644Z"
+        },
+        "old_world": {
+          "text": "In a world from 0.11.0, the DevineMod machines, wire and items (and any Cheloniculture rubies) are still there as Rubies blocks and items",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T04:20:26.740574Z"
+        }
+      }
+    }
+  }
+}

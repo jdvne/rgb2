@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "rubies:battery_buffer",
+      "rubies:burr_mill",
+      "rubies:copper_ingot_from_blasting_dust",
+      "rubies:copper_ingot_from_smelting_dust",
+      "rubies:gold_ingot_from_blasting_dust",
+      "rubies:gold_ingot_from_smelting_dust",
+      "rubies:iron_ingot_from_blasting_dust",
+      "rubies:iron_ingot_from_smelting_dust",
+      "rubies:lithium_battery",
+      "rubies:lithium_ingot_blasting",
+      "rubies:lithium_ingot_from_blasting_ore",
+      "rubies:lithium_ingot_from_smelting_ore",
+      "rubies:lithium_ingot_smelting",
+      "rubies:machining_table",
+      "rubies:ruby_from_blasting_raw_ruby",
+      "rubies:ruby_from_smelting_raw_ruby",
+      "rubies:simple_generator"
+    ]
+  }
+}

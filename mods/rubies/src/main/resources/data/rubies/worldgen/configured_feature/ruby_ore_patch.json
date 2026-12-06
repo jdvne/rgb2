@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 10,
+    "xz_spread": 4,
+    "y_spread": 2,
+    "feature": {
+      "feature": {
+        "type": "minecraft:ore",
+        "config": {
+          "size": 6,
+          "discard_chance_on_air_exposure": 0.5,
+          "targets": [
+            {
+              "target": {
+                "predicate_type": "minecraft:tag_match",
+                "tag": "minecraft:stone_ore_replaceables"
+              },
+              "state": {
+                "Name": "rubies:ruby_ore"
+              }
+            },
+            {
+              "target": {
+                "predicate_type": "minecraft:tag_match",
+                "tag": "minecraft:deepslate_ore_replaceables"
+              },
+              "state": {
+                "Name": "rubies:deepslate_ruby_ore"
+              }
+            }
+          ]
+        }
+      },
+      "placement": []
+    }
+  }
+}

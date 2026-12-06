@@ -1348,7 +1348,7 @@ public final class ChelonicultureCommand {
 
 		// 8. recipes all parsed and registered
 		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_soul_floor", "nursery_lava_floor", "nursery_end_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate", "tide_gate_frame",
-			"ruby_from_smelting_raw_ruby", "ruby_from_blasting_raw_ruby", "obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
+			"obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
 			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, rid));
 			check.accept(c.getSource().getServer().getRecipeManager().get(key).isPresent(), "recipe " + rid + " loaded");
 		}

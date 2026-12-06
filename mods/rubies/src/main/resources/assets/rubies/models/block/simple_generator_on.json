@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "rubies:block/simple_generator_front_on",
+    "side":  "rubies:block/simple_generator_side",
+    "top":   "rubies:block/simple_generator_top_bottom"
+  }
+}

@@ -1,6 +1,6 @@
 # Eat Everything
 
-Meat from mobs that never fed anyone. Started with the foods split out of DevineMod.
+Meat from mobs that never fed anyone. Started with the foods split out of Rubies (then called DevineMod).
 
 | Food | Hunger | From |
 |---|---|---|

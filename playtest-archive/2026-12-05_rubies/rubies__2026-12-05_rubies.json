@@ -1,0 +1,37 @@
+{
+ "title": "Rubies",
+ "items": [
+  {
+   "id": "renamed",
+   "text": "The mod shows as Rubies everywhere: the creative tab is named Rubies with a ruby icon, and /rubies is the debug command (no devinemod left)",
+   "setup": "Puts you in creative and gives you the kit",
+   "run": ["gamemode creative", "rubies kit"]
+  },
+  {
+   "id": "ruby_patch",
+   "text": "Ruby ore sits in a dense patch (a dozen or more ore blocks within a few blocks of each other), stone ruby ore above about y 0 and deepslate ruby ore below; both textures look like red gems set into the rock",
+   "setup": "Takes you to the nearest ruby ore, generating fresh terrain ahead if needed, with night vision",
+   "auto": { "block_near": "rubies:deepslate_ruby_ore", "radius": 8 },
+   "run": ["gamemode survival", "effect give @s night_vision 600", "give @s iron_pickaxe", "rubies ore ruby"]
+  },
+  {
+   "id": "mine_ruby",
+   "text": "Ruby ore needs an iron pickaxe (a stone one drops nothing), drops Raw Ruby and some XP; raw ruby smelts into a Ruby",
+   "setup": "Gives you a stone and an iron pickaxe, a furnace and coal next to ruby ore",
+   "auto": { "inventory_has": "rubies:ruby", "count": 1 },
+   "run": ["gamemode survival", "rubies ore ruby", "give @s stone_pickaxe", "give @s iron_pickaxe", "give @s furnace", "give @s coal 8"]
+  },
+  {
+   "id": "ruby_dust",
+   "text": "The burr mill grinds a ruby into one Ruby Dust and raw ruby into two; the dust is red like the ruby",
+   "setup": "Builds the power rig and gives you rubies and raw rubies",
+   "auto": { "inventory_has": "rubies:ruby_dust", "count": 1 },
+   "run": ["gamemode creative", "rubies rig power", "give @s rubies:ruby 4", "give @s rubies:raw_ruby 4"]
+  },
+  {
+   "id": "old_world",
+   "text": "In a world from 0.11.0, the DevineMod machines, wire and items (and any Cheloniculture rubies) are still there as Rubies blocks and items",
+   "setup": "Nothing to set up: open an old world that had DevineMod blocks"
+  }
+ ]
+}

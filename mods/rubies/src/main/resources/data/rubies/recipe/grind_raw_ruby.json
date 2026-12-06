@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "rubies:raw_ruby",
+  "result": {
+    "id": "rubies:ruby_dust",
+    "count": 2
+  },
+  "grind_time": 100
+}

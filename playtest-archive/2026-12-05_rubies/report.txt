@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T04:20:28.986634Z on Minecraft 1.21.4
+
+Rubies: 5 pass, 0 FAIL, 0 skip, 0 pending (5 recorded)
+
+TOTAL: 5 pass, 0 fail, 0 skip
+
+NOTES:
+  [Rubies] (pass) The burr mill grinds a ruby into one Ruby Dust and raw ruby into two; the dust is red like the ruby
+      note: burr mill arrow should give a better not enough power indicator
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

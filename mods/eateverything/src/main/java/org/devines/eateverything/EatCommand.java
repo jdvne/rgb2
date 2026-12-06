@@ -75,7 +75,7 @@ public final class EatCommand {
 		int[] checks = {0};
 		BiConsumer<Boolean, String> check = (ok, msg) -> { checks[0]++; if (!ok) failures.add(msg); };
 		ServerWorld world = src.getServer().getOverworld();
-		// right over spawn, so the mobs are in entity-ticking chunks; a little west of where devinemod's self test builds
+		// right over spawn, so the mobs are in entity-ticking chunks; a little west of where rubies's self test builds
 		BlockPos origin = new BlockPos(world.getSpawnPos().getX() - 20, 280, world.getSpawnPos().getZ());
 		Box box = new Box(origin).expand(14, 8, 14);
 		try {

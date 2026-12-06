@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "ICI",
+    "PPP"
+  ],
+  "key": {
+    "P": "rubies:lithium_plate",
+    "I": "rubies:lithium_ingot",
+    "C": "rubies:copper_dust"
+  },
+  "result": {
+    "id": "rubies:lithium_battery",
+    "count": 1
+  }
+}

@@ -1,8 +1,0 @@
-{
-  "type": "devinemod:grinding",
-  "ingredient": "minecraft:iron_ingot",
-  "result": {
-    "id": "devinemod:iron_dust"
-  },
-  "grind_time": 100
-}

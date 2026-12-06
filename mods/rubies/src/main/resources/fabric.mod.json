@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "rubies",
+	"version": "${version}",
+	"name": "Rubies",
+	"description": "Rubies, lithium, and a copper-dust power network: generators, a machining table, a burr mill and batteries. Formerly DevineMod.",
+	"authors": ["Josh"],
+	"license": "MIT",
+	"icon": "assets/rubies/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["org.devines.rubies.Rubies"],
+		"client": ["org.devines.rubies.client.RubiesClient"]
+	},
+	"mixins": ["rubies.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*"
+	}
+}

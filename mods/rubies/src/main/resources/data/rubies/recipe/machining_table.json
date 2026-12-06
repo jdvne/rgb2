@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "LLL",
+    "IRI",
+    "III"
+  ],
+  "key": {
+    "L": "rubies:lithium_ingot",
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "rubies:machining_table",
+    "count": 1
+  }
+}

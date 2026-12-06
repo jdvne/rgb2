@@ -77,7 +77,7 @@ When you add or change a mechanic, put items for it in the current session's lis
 - **Turtle spawn eggs** (Cheloniculture creative tab, one per type; the plain turtle uses vanilla's Turtle Spawn Egg): right-click the ground for an adult, sneak for a baby
 - `/cheloniculture lineup`: one tagged adult of every type in a fenced pen south of you
 - `/cheloniculture clutch <a> <b>`: a clutch of 3 eggs from an `a` and a `b` turtle on sand 2 blocks ahead (for the Net)
-- `/devinemod rig <power|range|climb|redstone|battery|hoppers|table>`: a DevineMod test setup in front of you; `/devinemod ff <seconds>`: run nearby machines forward; `/devinemod energy <spu>`: set nearby machines' SPU; `/devinemod ore`: teleport to the nearest lithium ore; `/devinemod kit`: every machine plus materials
+- `/rubies rig <power|range|climb|redstone|battery|hoppers|table>`: a Rubies test setup in front of you; `/rubies ff <seconds>`: run nearby machines forward; `/rubies energy <spu>`: set nearby machines' SPU; `/rubies ore [lithium|ruby]`: teleport to the nearest lithium or ruby ore; `/rubies kit`: every machine plus materials
 - `/eateverything pen`: squid, parrots, a smoker and a campfire in front of you
 - **Gene Editor** (creative tab, creative + op only): edit a turtle's gene values and slot genes on the spot
 - `/cheloniculture showcase <type>`: an adult and a baby of one type in front of you (replaces the last pair)

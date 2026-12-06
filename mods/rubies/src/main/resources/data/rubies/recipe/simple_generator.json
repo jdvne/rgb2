@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "BCB",
+    "C C",
+    "BCB"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "rubies:simple_generator",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top":    "rubies:block/burr_mill_top",
+    "bottom": "rubies:block/burr_mill_bottom",
+    "side":   "rubies:block/burr_mill_side"
+  }
+}

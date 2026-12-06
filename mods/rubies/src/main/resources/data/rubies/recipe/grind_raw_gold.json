@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:raw_gold",
+  "result": {
+    "id": "rubies:gold_dust",
+    "count": 2
+  },
+  "grind_time": 100
+}

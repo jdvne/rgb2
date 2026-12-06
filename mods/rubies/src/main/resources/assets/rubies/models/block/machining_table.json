@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "rubies:block/machining_table_top",
+    "bottom": "rubies:block/machining_table_bottom",
+    "side": "rubies:block/machining_table_side"
+  }
+}

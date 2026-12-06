@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:gold_ingot",
+  "result": {
+    "id": "rubies:gold_dust"
+  },
+  "grind_time": 100
+}

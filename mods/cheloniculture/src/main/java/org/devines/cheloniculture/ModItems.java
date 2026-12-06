@@ -25,8 +25,6 @@ import java.util.Map;
 import java.util.function.Function;
 
 public final class ModItems {
-	public static final Item RAW_RUBY = register("raw_ruby", Item::new, new Item.Settings());
-	public static final Item RUBY = register("ruby", Item::new, new Item.Settings());
 	public static final Item RAW_OBSIDIAN = register("raw_obsidian", Item::new, new Item.Settings());
 	public static final Item RAW_LAVA = register("raw_lava", Item::new, new Item.Settings());
 	public static final Item RAW_WATER = register("raw_water", Item::new, new Item.Settings());
@@ -89,8 +87,6 @@ public final class ModItems {
 				entries.add(PEARL);
 				entries.add(ModPotions.stack(ModPotions.GENE_CATALYST));
 				entries.add(ModPotions.stack(ModPotions.GENETIC_STABILIZER));
-				entries.add(RAW_RUBY);
-				entries.add(RUBY);
 				entries.add(RAW_OBSIDIAN);
 				entries.add(ENDER_FRAGMENT);
 				entries.add(RAW_LAVA);

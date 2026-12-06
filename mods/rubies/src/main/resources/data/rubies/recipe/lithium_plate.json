@@ -1,0 +1,14 @@
+{
+  "type": "rubies:machining",
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "key": {
+    "L": "rubies:lithium_ingot"
+  },
+  "result": {
+    "id": "rubies:lithium_plate",
+    "count": 1
+  }
+}

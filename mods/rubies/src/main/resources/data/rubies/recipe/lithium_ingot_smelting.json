@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "rubies:raw_lithium",
+  "result": {
+    "id": "rubies:lithium_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200,
+  "group": "lithium_ingot"
+}

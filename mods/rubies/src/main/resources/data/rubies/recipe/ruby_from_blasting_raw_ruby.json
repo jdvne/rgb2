@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "rubies:raw_ruby",
+  "result": { "id": "rubies:ruby" },
+  "experience": 1.0,
+  "cookingtime": 100
+}

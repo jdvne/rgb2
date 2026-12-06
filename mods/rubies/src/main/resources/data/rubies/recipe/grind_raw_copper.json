@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:raw_copper",
+  "result": {
+    "id": "rubies:copper_dust",
+    "count": 2
+  },
+  "grind_time": 100
+}
