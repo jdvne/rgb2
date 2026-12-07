@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-07T18:58:04.409697Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 5
+  },
+  "lists": {
+    "briars:2026-12-07_thistles-jam-matted-kudzu": {
+      "title": "Briars: thistles, jam, thicker kudzu, matted grass",
+      "items": {
+        "thistle": {
+          "text": "The thistles (the front row, nearest you) look like spiny green plants with purple flower heads; in survival walking through one slows and scratches you, breaking it by hand pricks you and drops nothing, and shears get the thistle",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T18:51:18.425349Z"
+        },
+        "thistle_common": {
+          "text": "In new chunks thistles are the commonest briar: small patches on the grass of most biomes, more often than any berry briar",
+          "state": "fail",
+          "auto": false,
+          "note": "briars are all looking like the same stage and have black background",
+          "time": "2026-12-07T18:52:01.808865Z"
+        },
+        "prepared_foods": {
+          "text": "3 brambleberries (or gooseberries) + sugar + a bottle craft Bramble (Gooseberry) Jam, which fills 4 without hurting and gives the bottle back; a prickly pear on the campfire becomes a Singed Prickly Pear (fills 3, no prick). The recipe book knows all three",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T18:52:53.018484Z"
+        },
+        "kudzu_thick": {
+          "text": "Kudzu looks thick now: a second leafy layer over the flat cover, with leaves on stalks sticking up from the ground and out from walls and trunks",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T18:52:55.069833Z"
+        },
+        "matted_grass": {
+          "text": "Grass that kudzu has lain on turns into Matted Grass (dead straw and rotting leaves on top, dirt with a ragged fringe on the sides); break the kudzu off and the matted grass slowly rots to dirt, then grass comes back",
+          "state": "fail",
+          "auto": false,
+          "note": "give it more variation. also add kudzu mat and dense kudzu mat where it sticks out even thicker and gets a collision box. the idea is that it builds up over time. make the kudzu move just a bit faster than vines (slower than current). I don\u0027t see the matted grass",
+          "time": "2026-12-07T18:57:55.094854Z"
+        },
+        "tutorials": {
+          "text": "Press H: the Briars tutorial shows the thistle row and has a Make them edible step (crafting table, campfire, berries); the Kudzu text mentions matted grass",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T18:58:02.323547Z"
+        }
+      }
+    }
+  }
+}

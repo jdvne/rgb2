@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "briars:bramble_jam",
+      "briars:gooseberry_jam",
+      "briars:singed_prickly_pear_campfire",
+      "briars:singed_prickly_pear_smelting",
+      "briars:singed_prickly_pear_smoking"
+    ]
+  }
+}

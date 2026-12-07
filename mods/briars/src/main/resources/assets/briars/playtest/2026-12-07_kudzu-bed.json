@@ -1,0 +1,61 @@
+{
+ "title": "Briars: the kudzu bed (easter egg)",
+ "items": [
+  {
+   "id": "consumed",
+   "text": "Sleep in the bed: as your eyes close, the same kudzu you see in the world (its vines and leaves, in the biome's green) grows in from every edge in pieces big enough to be right on your face, with rustling and a quickening heartbeat, the view and the kudzu darkening as it closes in; no straight edges or frame; then it lunges over the last of your view with leaves bigger than the screen, goes dark, and you die, 'consumed by kudzu in their sleep'; it is still night. You respawn by the bed, and the bed is covered in kudzu",
+   "setup": "Survival, peaceful, night: builds a bed with kudzu growing beside it in front of you",
+   "auto": {
+    "signal": "briars:consumed"
+   },
+   "run": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "gamerule doKudzuSpread true",
+    "gamerule playersSleepingPercentage 100",
+    "time set 13000",
+    "briars bed"
+   ]
+  },
+  {
+   "id": "escape",
+   "text": "Sleep in the covered bed again and press Leave Bed as soon as the vines appear: they vanish at once and you live",
+   "setup": "Makes it night again (survival)",
+   "run": [
+    "gamemode survival",
+    "time set 13000"
+   ]
+  },
+  {
+   "id": "clear_shroud",
+   "text": "With shears, break the kudzu on the covered bed: it drops kudzu and the bed under it looks like a plain bed again (break the bed instead and the kudzu on it goes too)",
+   "setup": "Gives shears",
+   "run": [
+    "give @s shears"
+   ]
+  },
+  {
+   "id": "clean_bed",
+   "text": "Sleep in the clean bed: the night is skipped as usual, nothing creeps in",
+   "setup": "Night, survival: builds a bed with nothing growing near it",
+   "run": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "time set 13000",
+    "briars bed clean"
+   ]
+  },
+  {
+   "id": "never_on_beds",
+   "text": "After the spread, kudzu and mats surround the bed but none grows onto the bed itself",
+   "setup": "Creative: builds the kudzu bed and fast-forwards 60 random ticks of spreading",
+   "run": [
+    "gamemode creative",
+    "gamerule doKudzuSpread true",
+    "gamerule randomTickSpeed 3",
+    "briars bed",
+    "briars spread 60"
+   ]
+  }
+ ]
+}

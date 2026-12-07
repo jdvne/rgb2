@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-07T19:33:59.649905Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "briars:2026-12-07_kudzu-walls-lighting": {
+      "title": "Briars: mats lit like the ground, kudzu on builds, mats climbing walls",
+      "items": {
+        "kudzu_climbs_builds": {
+          "text": "On the kudzu plot, after the spread the kudzu has climbed the planks hut\u0027s outside walls and roof and the stone pillar, but the inside of the hut is still clear",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T19:29:41.924129Z"
+        },
+        "mat_lighting": {
+          "text": "On the terraces, mats and dense mats that step down a block, and the ones in the pit with walls all around, are shaded like the grass beside them (a little darker against walls), with no bright or black patches; the leaves on them look normal",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:33:23.768768Z"
+        },
+        "mats_climb_walls": {
+          "text": "At the foot of each step the mats cover their side of the step\u0027s wall up to the mats above it, with no bare strip; after the spread, kudzu has climbed the bare stone wall at the far end from the dense mats under it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:33:40.970066Z"
+        }
+      }
+    }
+  }
+}

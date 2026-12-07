@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-07T19:24:15.002766Z on Minecraft 1.21.4
+
+Briars: dense mats you sink into, rooted dirt, quieter leaves: 3 pass, 0 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 3 pass, 0 fail, 0 skip
+
+NOTES:
+  [Briars: dense mats you sink into, rooted dirt, quieter leaves] (pass) Break some old kudzu or mats: the grass under them has died into plain vanilla rooted dirt, and it stays rooted dirt
+      note: lighting seems to be bugged when layers go down a block and are surrounded. kudzu should also climb man-made structures which it isn't right now
+  [Briars: dense mats you sink into, rooted dirt, quieter leaves] (pass) Press H, Kudzu: the Fast-forward step grows mats around the hut, and its text describes sinking into dense mats and the rooted dirt left under old kudzu
+      note: make sure dense kudzu mats also climb adjacent block walls when they are covered with either kudzu or mats
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

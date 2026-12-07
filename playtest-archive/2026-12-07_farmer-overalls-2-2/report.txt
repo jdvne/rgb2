@@ -1,0 +1,8 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-07T17:44:28.780041Z on Minecraft 1.21.4
+
+Farmer turtle: overalls on its hind end, centered status, hoe only tills: 3 pass, 0 FAIL, 0 skip, 0 pending (3 recorded)
+
+TOTAL: 3 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-07T19:24:15.002766Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "briars:2026-12-07_kudzu-rooted-dirt": {
+      "title": "Briars: dense mats you sink into, rooted dirt, quieter leaves",
+      "items": {
+        "kudzu_mats": {
+          "text": "After an hour of growth the plot has thin Kudzu Mats you wade through and Dense Kudzu Mats that look half a block thick but you sink into, standing a quarter block up and wading slowly; on the cover and both mats the leaves lean out only a little (not loud); the hut is still clear",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T19:18:06.051809Z"
+        },
+        "rooted_dirt": {
+          "text": "Break some old kudzu or mats: the grass under them has died into plain vanilla rooted dirt, and it stays rooted dirt",
+          "state": "pass",
+          "auto": true,
+          "note": "lighting seems to be bugged when layers go down a block and are surrounded. kudzu should also climb man-made structures which it isn\u0027t right now",
+          "time": "2026-12-07T19:19:35.602610Z"
+        },
+        "kudzu_tutorial": {
+          "text": "Press H, Kudzu: the Fast-forward step grows mats around the hut, and its text describes sinking into dense mats and the rooted dirt left under old kudzu",
+          "state": "pass",
+          "auto": false,
+          "note": "make sure dense kudzu mats also climb adjacent block walls when they are covered with either kudzu or mats",
+          "time": "2026-12-07T19:24:13.572637Z"
+        }
+      }
+    }
+  }
+}

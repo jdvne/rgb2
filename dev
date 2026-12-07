@@ -53,7 +53,7 @@ case "${1:-help}" in
 		python3 tools/playtest_report.py --validate || exit 1
 		prep_server; log=$RUN/smoke.log; : > "$log"
 		# mod:MARKER:seconds -- tryitout last, since it builds every mod's tutorial scenes
-		SELFTESTS="cheloniculture:CHELO_SELFTEST:60 rubies:RUBIES_SELFTEST:60 eateverything:EAT_SELFTEST:60 tryitout:TRYITOUT_SELFTEST:120"
+		SELFTESTS="cheloniculture:CHELO_SELFTEST:60 rubies:RUBIES_SELFTEST:60 eateverything:EAT_SELFTEST:60 briars:BRIARS_SELFTEST:60 tryitout:TRYITOUT_SELFTEST:120"
 		enabled=$(python3 -c 'import json,sys; print(" ".join(k for k,v in json.load(open(sys.argv[1])).get("mods",{}).items() if v))' "packs/$PACK.json")
 		tests=""; for t in $SELFTESTS; do case " $enabled " in *" ${t%%:*} "*) tests="$tests $t";; esac; done
 		( while ! grep -q 'Done (' "$log" 2>/dev/null; do

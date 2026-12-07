@@ -1,0 +1,44 @@
+package org.devines.briars;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
+import net.minecraft.entity.damage.DamageType;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.GameRules;
+import org.devines.packcore.PackCore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Briars: annoyances with no upside, that stay out of what you build. Briar patches (a thorny bush per climate whose
+ * berries only hurt) and kudzu (covers ground, trees and walls under open sky). {@code /gamerule doKudzuSpread false} stops kudzu.
+ */
+public class Briars implements ModInitializer {
+	public static final String MOD_ID = "briars";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	/** Walking through or handling a briar. */
+	public static final RegistryKey<DamageType> BRIAR = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "briar"));
+	/** Eating a briar berry. */
+	public static final RegistryKey<DamageType> BRIAR_BERRY = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "briar_berry"));
+
+	/** Being consumed by kudzu in your sleep (the {@link KudzuBed} easter egg). */
+	public static final RegistryKey<DamageType> KUDZU = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "kudzu"));
+
+	public static GameRules.Key<GameRules.BooleanRule> KUDZU_SPREADS;
+
+	@Override
+	public void onInitialize() {
+		if (!PackCore.isEnabled(MOD_ID)) return;
+		KUDZU_SPREADS = GameRuleRegistry.register("doKudzuSpread", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
+		ModBlocks.register();
+		ModWorld.register();
+		KudzuBed.register();
+		CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> BriarsCommand.register(dispatcher));
+		LOGGER.info("Briars loaded");
+	}
+}

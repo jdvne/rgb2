@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "briars:kudzu",
+    "briars:kudzu_mat",
+    "briars:dense_kudzu_mat",
+    "briars:kudzu_shroud"
+  ]
+}

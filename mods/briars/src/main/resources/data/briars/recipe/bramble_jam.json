@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "briars:brambleberries",
+    "briars:brambleberries",
+    "briars:brambleberries",
+    "minecraft:sugar",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "briars:bramble_jam",
+    "count": 1
+  }
+}

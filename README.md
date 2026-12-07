@@ -2,7 +2,7 @@
 
 <h1 align="center">Rubies, Guns, Briars, and Bamboos</h1>
 
-Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, lithium and copper-wire power), **Eat Everything** (every animal drops food, plus coleslaw) and **Try It Out** (in-game tutorials for all of them).
+Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, lithium and copper-wire power), **Eat Everything** (every animal drops food, plus coleslaw), **Briars** (thorny annoyances with no upside) and **Try It Out** (in-game tutorials for all of them).
 
 New to the pack? Press **H** in game: Try It Out builds a working example of each mechanic in a sandbox for you to play with, then puts you back where you were.
 
@@ -15,11 +15,14 @@ Formerly DevineMod. **Ruby ore** generates in dense patches deep underground (mo
 ### Eat Everything
 Every animal drops something to eat (cook it first), from Calamari to Horse Steak to Seared Strider. Plus coleslaw, the best food in the game: grow mustard and cabbage, pick peppercorns off jungle vines, brew honey into mead into vinegar, and press seeds into oil for mayonnaise. With Rubies, coleslaw goes industrial: the burr mill grinds mustard powder, black pepper and oil drops, which replace the hand recipes. Details: [docs/eateverything.md](docs/eateverything.md).
 
+### Briars
+Annoyances with no upside. **Thistles** grow everywhere and **briar patches** in every climate (brambles, greenbrier, prickly pear cactus, gooseberry thorns): they slow you and hurt worse than sweet berry bushes, prick you when you pick or break them bare-handed, and raw berries fill nothing and hurt to eat (jam or singe some of them first). **Kudzu** carpets the ground and climbs the trees (and your walls) of jungles, swamps and dark forests, building up into thick mats and killing the grass under it. It only spreads under open sky, so roofs keep it out; `/gamerule doKudzuSpread false` stops it. Details and the list of future annoyances: [docs/briars.md](docs/briars.md).
+
 ### Try It Out
 Press **H** (or `/tryitout`) for tutorials grouped by mod. Each step either explains, builds a working scene in your own plot of a creative sandbox dimension, or acts on it (fast-forward, add turtles). Leaving the sandbox restores your position, inventory, XP and health, so nothing made there comes out. **J** moves to the next step. Details: [docs/tryitout.md](docs/tryitout.md).
 
 ### What's in the pack
-- **Ours:** Cheloniculture, Rubies, Eat Everything, Try It Out, Pack Core (shared library), plus the synergies that join them
+- **Ours:** Cheloniculture, Rubies, Eat Everything, Briars, Try It Out, Pack Core (shared library), plus the synergies that join them
 - **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages
 - **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
 - **OptiFine-style extras:** Iris (shader support), Sodium Extra (video settings, FPS/coords overlays), Zoomify (zoom key)

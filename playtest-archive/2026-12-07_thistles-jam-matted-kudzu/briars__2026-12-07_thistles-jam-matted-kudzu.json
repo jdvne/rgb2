@@ -1,0 +1,45 @@
+{
+ "title": "Briars: thistles, jam, thicker kudzu, matted grass",
+ "items": [
+  {
+   "id": "thistle",
+   "text": "The thistles (the front row, nearest you) look like spiny green plants with purple flower heads; in survival walking through one slows and scratches you, breaking it by hand pricks you and drops nothing, and shears get the thistle",
+   "setup": "Builds the briar rows with a thistle row in front (survival) and gives shears",
+   "auto": { "block_near": "briars:thistle", "radius": 8 },
+   "run": ["briars patch", "gamemode survival", "give @s shears"]
+  },
+  {
+   "id": "thistle_common",
+   "text": "In new chunks thistles are the commonest briar: small patches on the grass of most biomes, more often than any berry briar",
+   "setup": "Teleports you above a fresh plains or forest",
+   "run": ["gamemode creative", "briars find bramble"]
+  },
+  {
+   "id": "prepared_foods",
+   "text": "3 brambleberries (or gooseberries) + sugar + a bottle craft Bramble (Gooseberry) Jam, which fills 4 without hurting and gives the bottle back; a prickly pear on the campfire becomes a Singed Prickly Pear (fills 3, no prick). The recipe book knows all three",
+   "setup": "Gives berries, sugar, bottles, a crafting table and a campfire (survival)",
+   "auto": { "inventory_has": "briars:bramble_jam", "count": 1 },
+   "run": ["gamemode survival", "give @s briars:brambleberries 3", "give @s briars:gooseberries 3", "give @s briars:prickly_pear 2", "give @s sugar 2", "give @s glass_bottle 2", "give @s crafting_table", "give @s campfire"]
+  },
+  {
+   "id": "kudzu_thick",
+   "text": "Kudzu looks thick now: a second leafy layer over the flat cover, with leaves on stalks sticking up from the ground and out from walls and trunks",
+   "setup": "Builds the kudzu plot and grows it 15 rounds",
+   "auto": { "block_near": "briars:kudzu", "radius": 12 },
+   "run": ["gamemode creative", "briars kudzu", "briars spread 15"]
+  },
+  {
+   "id": "matted_grass",
+   "text": "Grass that kudzu has lain on turns into Matted Grass (dead straw and rotting leaves on top, dirt with a ragged fringe on the sides); break the kudzu off and the matted grass slowly rots to dirt, then grass comes back",
+   "setup": "Builds the plot and speeds random ticks up; watch for a minute, then set randomTickSpeed back to 3",
+   "auto": { "block_near": "briars:matted_grass", "radius": 12 },
+   "run": ["gamemode creative", "briars kudzu", "briars spread 10", "gamerule randomTickSpeed 100"]
+  },
+  {
+   "id": "tutorials",
+   "text": "Press H: the Briars tutorial shows the thistle row and has a Make them edible step (crafting table, campfire, berries); the Kudzu text mentions matted grass",
+   "setup": "Nothing to set up: press H",
+   "run": ["gamemode creative", "gamerule randomTickSpeed 3"]
+  }
+ ]
+}

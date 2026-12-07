@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "briars:block/gooseberry_thorn_stage3"
+  }
+}

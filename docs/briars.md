@@ -1,0 +1,125 @@
+# Briars
+
+Annoyances with no upside: things that sting, slow you down and get in the way, but never change how you play or
+the inside of what you build. A briar is a thorny bush that snags you as you go by, and that's the whole mod.
+
+**Ground rules** (from the group chat: ragebait is fine, but opt-in, and the game itself shouldn't change):
+
+- **Avoidable.** World features stay in their own biomes and you can walk around them. Nothing is forced on you.
+- **Roofs keep it out.** Kudzu climbs walls, builds included, but only spreads under open sky, so the inside of anything
+  roofed stays clear. Briars only grow where planted or generated.
+- **No upside.** If something rewards you, it's not a briar. No hunger, no loot worth having, no shortcuts.
+- **Small stakes.** Half hearts, a few seconds of slowness, a lost minute. Nothing that kills a hardcore run by itself.
+- **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`), and the whole mod can be
+  soft-disabled in `config/packcore.json` like any other.
+
+Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|selftest`.
+
+## Thistles
+
+The commonest briar: patches on grass, coarse dirt and podzol in every overworld biome (about one patch every 3 chunks).
+No berries. It grows through four looks (a spiny rosette, bolting with green buds, flowering purple, gone to seed in
+white fluff; patches generate mixed) but hurts the same at each. Walking through slows you (× 0.75) and scratches (1 damage per tick you move); breaking one
+without shears, an axe or a sword pricks you; only shears get it as an item (plant it somewhere annoying).
+
+## Briars
+
+Four thorny bushes, one per climate. Each grows like a sweet berry bush (stages 0-3, berries from stage 2, bone meal
+works) and generates in thick patches (a `random_patch` of mixed stages, about one patch every 10-12 chunks of its biomes).
+
+| Briar | Biomes | Ground | Berry | Eating it |
+|---|---|---|---|---|
+| Bramble | plains, meadows, forests (oak, birch, dark, flower, windswept), cherry groves | dirt, grass | Brambleberries | prick + Hunger 15 s |
+| Greenbrier | swamps, mangroves, jungles | dirt, grass, mud | Greenbrier Berries | prick + Poison 4 s |
+| Prickly Pear Cactus | deserts, badlands, savannas | dirt, grass, sand, red sand, terracotta | Prickly Pear | 3 damage (a heart and a half), no curse |
+| Gooseberry Thorn | taigas, groves, snowy plains, windswept hills | dirt, grass, podzol | Gooseberries | prick + Nausea 8 s |
+
+- **Walking through** a grown briar (stage 1+): speed × 0.6 (a sweet berry bush is 0.8), 1.5 damage each tick you move.
+  Every animal too (sweet berry bushes spare foxes and bees; briars don't). Mobs path around them.
+- **Picking** (use at stage 2-3): 1-2 berries (+1 at stage 3), back to stage 1, and it **pricks** you (1 damage).
+- **Breaking** with anything but shears, an axe or a sword pricks you. Grown bushes drop 2-3 berries (stage 3) or 1-2 (stage 2).
+- **Berries** are 0 hunger, 0 saturation, always edible, and hurt (`briars:briar_berry` damage: "ate something thorny").
+  They plant their bush, so you *can* hedge a friend's front door with brambles. That's on you.
+- **Prepared, some are fine** (the ones people really do eat): 3 brambleberries or 3 gooseberries + sugar + a glass bottle
+  craft **Bramble Jam** / **Gooseberry Jam** (4 hunger, bottle back when eaten); a prickly pear cooked in a furnace, smoker
+  or campfire singes its spines off into a **Singed Prickly Pear** (3 hunger). Greenbrier berries are seedy and bland: no recipe.
+- Damage is its own type, `briars:briar` ("was torn apart by briars"), no knockback.
+
+## Kudzu
+
+A leafy cover from warm, wet forests (jungles, swamps, mangroves, dark forests: a patch every ~5 chunks) that grows on
+any side of a block, like glow lichen, tinted with the biome's foliage color.
+
+- **Spreads, a bit faster than vines:** a kudzu block tries to grow on 1 in 4 random ticks, as often as a vine, but its
+  tries mostly succeed (vines mostly fail, and stop at 5 per area). A block gets a random tick about every 68 s at the
+  default `randomTickSpeed`. The self-test logs the pace from one block (`kudzu pace` in the smoke log); a typical run:
+  ~15 kudzu blocks and mats after 30 ticks each (~35 min of play), ~100 after 60 (~70 min), ~250 after 80 (~90 min).
+- **Builds up:** kudzu lying only on the ground thickens into a **Kudzu Mat** (1 in 8 per random tick: a 3-pixel tangle
+  with leaves sticking up, no collision, slows you to × 0.75), then a **Dense Kudzu Mat** (1 in 12 more: looks half a
+  block thick, but you sink into it and stand a quarter block up, wading at × 0.6). Mats send a fresh runner of kudzu to a neighboring spot (1 in 8,
+  under open sky only) and go with their ground. Kudzu that also climbs a wall stays a cover. A mat against a wall that
+  kudzu has climbed (kudzu on it above the mat, or kudzu or a mat on top) covers its side of the wall too, so the green runs
+  on unbroken; a dense mat beside a bare wall sends kudzu up it (in place of a runner, 1 in 8). Mats are lit like snow
+  layers (smooth lighting, sides culled by their neighbors), the leaves on them like plants.
+- **Climbs anything** with a solid face: ground, stone, trees, and your walls, roofs and floors too (not ice, magma
+  and the like: `#briars:kudzu_never_grows_on`). Only a roof keeps it out, since it only spreads under open sky.
+- **Smothers** short grass, ferns and other plants you could place a block over.
+- **Only under open sky** (nothing above but air, plants and leaves: `MOTION_BLOCKING_NO_LEAVES` heightmap). Caves,
+  overhangs and roofed areas stay clear.
+- **Kills grass:** each random tick, kudzu or a mat lying on a grass block roots it into vanilla **rooted dirt** with 1 in 6.
+  You see it when you clear the kudzu; grass doesn't spread back onto rooted dirt on its own.
+- **Model:** the flat cover, a second layer a little out from it, and a few small leaves leaning out of it.
+- **Walking** over ground kudzu slows you a little (velocity × 0.85 per tick). It does *not* cancel fall damage the way
+  cobwebs and berry bushes do.
+- **Clearing:** kudzu breaks instantly, mats fast (hoes and swords are quicker); none of it drops anything without shears (a mat
+  gives 2 kudzu, a dense mat 4), and any piece you miss grows back. Burns fast.
+- `/gamerule doKudzuSpread false` stops it everywhere.
+
+### Easter egg: the kudzu bed (keep it out of tutorials and the README)
+
+Fall asleep in a bed with kudzu (or a mat) growing in any block touching it, diagonals included, and, once enough
+players are asleep for the night to be skipped, the kudzu takes you while your eyes close: vines creep in from the
+edges of the screen (the kudzu cover and leaf textures, foliage-tinted and a third of the screen or more each, springing open as
+the growth reaches them), with rustling
+and a quickening heartbeat (the view and the kudzu darkening as it closes), lunge over the last of your view in leaves bigger than your face, go dark, and you die ("was
+consumed by kudzu in their sleep"). It starts 5 sleep ticks in and kills you 70 ticks later, before vanilla's 100-tick
+skip, so the night isn't skipped. Getting out of bed while it creeps saves you. Survival and adventure only;
+`doKudzuSpread false` turns it off. The bed is left under a **kudzu shroud** (`KudzuBed.shroud`; the only way kudzu ever
+covers a bed: beds are in `#briars:kudzu_never_grows_on`), which counts as kudzu beside the bed, so that bed keeps
+killing you until you shear it clean (2 kudzu). Server: `KudzuBed` (timings in `Thorns`); client: `client/ConsumeOverlay`
+(draws the block textures `kudzu` and `kudzu_leaf`). `/briars bed [clean]` builds a test bed.
+
+## Ideas (not built yet)
+
+Grouped by how they stay opt-in. A personal **curses** toggle (`/briars curses`, a per-player list you switch on for
+bragging rights) would be the opt-in for the "it happens to you" ideas, and the same list could include
+**prankable**: prank items only work on players who switched it on.
+
+**In the world, avoidable (like briars and kudzu):**
+- **Burdock patches:** brushing past sticks **burrs** in a random empty inventory slot. Worthless, unstackable past 4, and you have to throw them out.
+- **Stinging nettle** along rivers: walking through gives a few seconds of **Itchy** (a faint red vignette and the occasional camera twitch).
+- **Poison ivy** ground cover in forests: Itchy for a minute; milk cures it.
+- **Ticks** in tall grass: a small chance one latches on and slowly drains hunger until you shear it off or stand by a fire.
+- **Mosquitoes** in swamps at night: a tiny mob that buzzes in your ear and nips for half a heart. Easy to swat, hard to see.
+- **Seagulls** on beaches that snatch the food you're holding if you stand still too long, then fly off with it (drop it later, somewhere).
+- **Crows** that pick up shiny things (nuggets, rubies) left on the ground and fly a few blocks away with them.
+- **Loose gravel:** a rare "pebble in your boot" after walking on gravel; slightly slower until you sneak for two seconds to shake it out.
+- **Thistle down:** breaking a thistle bursts into fluff particles that blind you for a second.
+
+**Prank items (only on players who opted in to prankable):**
+- **Squeaky Planks:** look like ordinary planks, creak loudly when walked on.
+- **Whoopee Cushion:** place it on stairs or slabs; whoever sits or steps on it makes the noise, with chat attribution.
+- **Caltrop Pebble:** nearly invisible on the floor; stepping on it without boots stings and makes you yelp.
+- **Fake ore** (synergy with Rubies): **Fool's Ruby** ore looks like ruby ore and drops gravel.
+- **Glued item:** a crafted "glue" that makes one item stick to a friend's hotbar slot for a minute (can't drop or move it).
+
+**Personal curses (self-imposed challenges):**
+- **Wet socks:** after stepping in water, squelch sounds on every step for 30 seconds.
+- **Stubbed toe:** sprinting into a block corner has a small chance of a yelp and a second of slowness.
+- **Butterfingers:** a tiny chance to fumble the item you're switching to onto the ground (pick it right back up).
+- **Hiccups:** every so often you hop for no reason.
+
+**Synergies:**
+- **Eat Everything:** kudzu salad (real kudzu is edible: 1 hunger, but you have to shear it first).
+- **Cheloniculture:** turtles eat kudzu, so a turtle pen keeps it trimmed.
+- **Rubies:** the burr mill grinds briar canes into "thorn dust", for a prank caltrop recipe.

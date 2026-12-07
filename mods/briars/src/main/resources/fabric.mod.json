@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "briars",
+	"version": "${version}",
+	"name": "Briars",
+	"description": "Annoyances, no upside: briar patches that only hurt, and kudzu that covers everything natural. Nothing touches what you build.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.briars.Briars"
+		],
+		"client": [
+			"org.devines.briars.client.BriarsClient"
+		],
+		"tryitout": ["org.devines.briars.tutorial.BriarsTutorials"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*"
+	},
+	"suggests": {
+		"tryitout": "*"
+	}
+}

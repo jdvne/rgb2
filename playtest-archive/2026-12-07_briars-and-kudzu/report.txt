@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-07T18:46:06.650823Z on Minecraft 1.21.4
+
+Briars: briar patches and kudzu: 11 pass, 0 FAIL, 0 skip, 0 pending (11 recorded)
+
+TOTAL: 11 pass, 0 fail, 0 skip
+
+NOTES:
+  [Briars: briar patches and kudzu] (pass) All four briars look right at every stage, youngest on the left: brambles (purple canes, red then black berries), greenbrier (green, blue-black berries), prickly pear cactus on sand (pads, yellow buds, then pink fruit) and gooseberry thorns (pale canes, gold berries); each berry item has its own icon
+      note: I want the most prevalent one to be another that has no berry or anything, just a thistle (or some actual kind of plant)
+  [Briars: briar patches and kudzu] (pass) Every berry can be eaten even when full, fills nothing, and pricks you: brambleberries add Hunger, greenbrier berries Poison, gooseberries Nausea, and a prickly pear just hurts more (a heart and a half). Dying to one says "ate something thorny"
+      note: can any of these be prepared and eaten safely by humans? if so, add recipes to do so
+  [Briars: briar patches and kudzu] (pass) Kudzu (tinted the biome's foliage green) spreads over the grass, smothers short grass, climbs the stone pillar, the oak's trunk and leaves, and never touches the planks hut or its glass window
+      note: make it a little thicker of a model. right now it is like vines but I think it should be even thicker and clear that leaves are sticking out. it should also take over grass if it has been on it for some time (random tick) to become "matted grass" which is dead and has leaf matter.
+  [Briars: briar patches and kudzu] (pass) Press H: the Briars and Kudzu tutorials build their scenes, the Kudzu Fast-forward step grows it around the hut, and the text reads right
+      note: where does the kudzu naturally spawn? how fast does it move?
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

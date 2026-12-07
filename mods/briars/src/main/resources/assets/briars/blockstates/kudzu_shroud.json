@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "briars:block/kudzu_shroud"
+      },
+      {
+        "model": "briars:block/kudzu_shroud",
+        "y": 90
+      },
+      {
+        "model": "briars:block/kudzu_shroud",
+        "y": 180
+      },
+      {
+        "model": "briars:block/kudzu_shroud",
+        "y": 270
+      }
+    ]
+  }
+}

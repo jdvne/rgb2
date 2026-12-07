@@ -1,0 +1,64 @@
+{
+  "updated": "2026-12-07T19:16:53.792235Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 2
+  },
+  "lists": {
+    "briars:2026-12-07_kudzu-mats-thistle-stages": {
+      "title": "Briars: thistle stages, kudzu mats, matted grass, slower kudzu",
+      "items": {
+        "thistle_stages": {
+          "text": "The thistle row (nearest you) shows four looks with no black background: a flat spiny rosette, a bolting plant with green buds, purple flowers, and white fluffy seed heads",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T19:05:21.267275Z"
+        },
+        "thistle_common": {
+          "text": "In new chunks thistles are the commonest briar, small patches of mixed stages on the grass of most biomes",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:05:38.064215Z"
+        },
+        "kudzu_mats": {
+          "text": "After an hour of growth the plot\u0027s kudzu has built up: thin Kudzu Mats with leaves sticking up (you wade through and slow down) and Dense Kudzu Mats half a block thick that you walk on top of, slowly; the hut is still clear",
+          "state": "fail",
+          "auto": false,
+          "note": "make the hitbox for the dense kudzu mat only a quarter of a block but the texture a half so you wade through them. get rid of the matted leaves and actually make it just turn grass into rooted dirt over time. make the leaves stick out a bit less, it is too loud",
+          "time": "2026-12-07T19:14:12.773611Z"
+        },
+        "matted_grass": {
+          "text": "Break some old kudzu or mats: the grass under them is Matted Grass, dead straw and rotting leaves that look different from block to block (three tops, turned every way); left bare it rots back to dirt and grass returns",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T19:13:04.818087Z"
+        },
+        "kudzu_pace": {
+          "text": "At normal speed kudzu feels a bit faster than vines but no longer races: one kudzu block left alone makes a small patch over about half an hour of play",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:14:16.409731Z"
+        },
+        "tutorials": {
+          "text": "Press H: the Kudzu tutorial\u0027s Fast-forward step grows mats and the text explains mats and matted grass; the Briars tutorial\u0027s thistles show their stages",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:14:17.260658Z"
+        },
+        "rooted_dirt": {
+          "text": "Break some old kudzu or mats: the grass under them has died into plain vanilla rooted dirt (no special matted block), and it stays rooted dirt",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T19:16:31.287657Z"
+        }
+      }
+    }
+  }
+}

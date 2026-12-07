@@ -1,0 +1,12 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-07T19:16:53.792235Z on Minecraft 1.21.4
+
+Briars: thistle stages, kudzu mats, matted grass, slower kudzu: 5 pass, 1 FAIL, 0 skip, 0 pending (6 recorded)
+
+TOTAL: 5 pass, 1 fail, 0 skip
+
+FAILED:
+  [Briars: thistle stages, kudzu mats, matted grass, slower kudzu] After an hour of growth the plot's kudzu has built up: thin Kudzu Mats with leaves sticking up (you wade through and slow down) and Dense Kudzu Mats half a block thick that you walk on top of, slowly; the hut is still clear
+      note: make the hitbox for the dense kudzu mat only a quarter of a block but the texture a half so you wade through them. get rid of the matted leaves and actually make it just turn grass into rooted dirt over time. make the leaves stick out a bit less, it is too loud
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

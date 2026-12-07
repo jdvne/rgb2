@@ -1,0 +1,44 @@
+{
+ "title": "Briars: mats lit like the ground, kudzu on builds, mats climbing walls",
+ "items": [
+  {
+   "id": "mat_lighting",
+   "text": "On the terraces, mats and dense mats that step down a block, and the ones in the pit with walls all around, are shaded like the grass beside them (a little darker against walls), with no bright or black patches; the leaves on them look normal",
+   "setup": "Builds the stepped kudzu terraces with a pit in front of you (spreading off, so it holds still)",
+   "run": [
+    "gamemode creative",
+    "gamerule doKudzuSpread false",
+    "time set noon",
+    "briars terraces"
+   ]
+  },
+  {
+   "id": "mats_climb_walls",
+   "text": "At the foot of each step the mats cover their side of the step's wall up to the mats above it, with no bare strip; after the spread, kudzu has climbed the bare stone wall at the far end from the dense mats under it",
+   "setup": "Turns spreading on, builds the terraces and fast-forwards 30 random ticks",
+   "run": [
+    "gamemode creative",
+    "gamerule doKudzuSpread true",
+    "gamerule randomTickSpeed 3",
+    "briars terraces",
+    "briars spread 30"
+   ]
+  },
+  {
+   "id": "kudzu_climbs_builds",
+   "text": "On the kudzu plot, after the spread the kudzu has climbed the planks hut's outside walls and roof and the stone pillar, but the inside of the hut is still clear",
+   "setup": "Turns spreading on, builds the kudzu plot and fast-forwards 60 random ticks",
+   "auto": {
+    "block_near": "briars:dense_kudzu_mat",
+    "radius": 12
+   },
+   "run": [
+    "gamemode creative",
+    "gamerule doKudzuSpread true",
+    "gamerule randomTickSpeed 3",
+    "briars kudzu",
+    "briars spread 60"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "title": "Briars: briar patches and kudzu",
+ "items": [
+  {
+   "id": "briar_looks",
+   "text": "All four briars look right at every stage, youngest on the left: brambles (purple canes, red then black berries), greenbrier (green, blue-black berries), prickly pear cactus on sand (pads, yellow buds, then pink fruit) and gooseberry thorns (pale canes, gold berries); each berry item has its own icon",
+   "setup": "Builds a row of each briar at stages 0 to 3, three blocks ahead",
+   "auto": { "block_near": "briars:prickly_pear_cactus", "radius": 8 },
+   "run": ["gamemode creative", "briars patch", "give @s briars:brambleberries", "give @s briars:greenbrier_berries", "give @s briars:prickly_pear", "give @s briars:gooseberries"]
+  },
+  {
+   "id": "walk_through",
+   "text": "In survival, walking through a grown briar slows you a lot (more than a sweet berry bush) and hurts on every step; standing still doesn't hurt, and a stage 0 sprout only slows you",
+   "setup": "Rebuilds the briar rows and puts you in survival",
+   "auto": { "signal": "briars:walked_through" },
+   "run": ["briars patch", "gamemode survival", "effect clear @s"]
+  },
+  {
+   "id": "pick_prick",
+   "text": "Using a bush with berries (stage 2 or 3) drops 1-3 berries, cuts it back to stage 1 and pricks you for half a heart",
+   "setup": "Rebuilds the rows (survival)",
+   "auto": { "signal": "briars:picked" },
+   "run": ["briars patch", "gamemode survival"]
+  },
+  {
+   "id": "break_tools",
+   "text": "Breaking a briar by hand (or with a pickaxe) pricks you; with shears, an axe or a sword it doesn't. A grown bush drops its berries; a young one drops nothing",
+   "setup": "Rebuilds the rows and gives shears, an axe and a pickaxe (survival)",
+   "auto": { "signal": "briars:bare_handed" },
+   "run": ["briars patch", "gamemode survival", "give @s shears", "give @s iron_axe", "give @s iron_pickaxe"]
+  },
+  {
+   "id": "eat_berries",
+   "text": "Every berry can be eaten even when full, fills nothing, and pricks you: brambleberries add Hunger, greenbrier berries Poison, gooseberries Nausea, and a prickly pear just hurts more (a heart and a half). Dying to one says \"ate something thorny\"",
+   "setup": "Gives you two of each berry (survival)",
+   "auto": { "signal": "briars:ate_gooseberries" },
+   "run": ["gamemode survival", "give @s briars:brambleberries 2", "give @s briars:greenbrier_berries 2", "give @s briars:prickly_pear 2", "give @s briars:gooseberries 2"]
+  },
+  {
+   "id": "plant_berries",
+   "text": "Berries plant their own bush: brambles, greenbrier and gooseberry on grass or dirt, prickly pear also on sand and terracotta; mobs walk around grown briars",
+   "setup": "Gives you berries, sand and a few cows in a pen",
+   "run": ["gamemode creative", "give @s briars:brambleberries 8", "give @s briars:prickly_pear 8", "give @s sand 8", "summon cow ~3 ~ ~3", "summon cow ~4 ~ ~3"]
+  },
+  {
+   "id": "kudzu_spread",
+   "text": "Kudzu (tinted the biome's foliage green) spreads over the grass, smothers short grass, climbs the stone pillar, the oak's trunk and leaves, and never touches the planks hut or its glass window",
+   "setup": "Builds the kudzu plot ahead of you and fast-forwards 30 rounds of growth (run /briars spread again for more)",
+   "auto": { "block_near": "briars:kudzu", "radius": 12 },
+   "run": ["gamemode creative", "briars kudzu", "briars spread 30"]
+  },
+  {
+   "id": "kudzu_slow_clear",
+   "text": "Walking over kudzu on the ground slows you a little (no fall-damage protection); it breaks instantly, drops nothing by hand and itself with shears, and burns fast",
+   "setup": "Gives shears and flint and steel (survival)",
+   "run": ["gamemode survival", "give @s shears", "give @s flint_and_steel"]
+  },
+  {
+   "id": "kudzu_gamerule",
+   "text": "With /gamerule doKudzuSpread false the plot's kudzu stops growing even at a high tick speed; set it back to true and it races. Kudzu under a roof or in a cave never spreads. Set randomTickSpeed back to 3 when done",
+   "setup": "Rebuilds the plot, turns spreading off and speeds up random ticks",
+   "run": ["gamemode creative", "briars kudzu", "gamerule doKudzuSpread false", "gamerule randomTickSpeed 200"]
+  },
+  {
+   "id": "worldgen",
+   "text": "New chunks grow briar patches in their biomes (try each: bramble in plains and forests, greenbrier in swamps and jungles, prickly pear in deserts, badlands and savannas, gooseberry in taigas) and kudzu patches in jungles, swamps and dark forests",
+   "setup": "Teleports you above a fresh jungle or swamp; /briars find bramble|greenbrier|prickly_pear_cactus|gooseberry_thorn for the briars",
+   "run": ["gamemode creative", "gamerule randomTickSpeed 3", "briars find kudzu"]
+  },
+  {
+   "id": "tutorials",
+   "text": "Press H: the Briars and Kudzu tutorials build their scenes, the Kudzu Fast-forward step grows it around the hut, and the text reads right",
+   "setup": "Nothing to set up: press H",
+   "run": ["gamemode creative"]
+  }
+ ]
+}

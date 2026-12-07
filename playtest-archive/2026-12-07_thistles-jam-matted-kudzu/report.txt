@@ -1,0 +1,14 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-07T18:58:04.409697Z on Minecraft 1.21.4
+
+Briars: thistles, jam, thicker kudzu, matted grass: 4 pass, 2 FAIL, 0 skip, 0 pending (6 recorded)
+
+TOTAL: 4 pass, 2 fail, 0 skip
+
+FAILED:
+  [Briars: thistles, jam, thicker kudzu, matted grass] In new chunks thistles are the commonest briar: small patches on the grass of most biomes, more often than any berry briar
+      note: briars are all looking like the same stage and have black background
+  [Briars: thistles, jam, thicker kudzu, matted grass] Grass that kudzu has lain on turns into Matted Grass (dead straw and rotting leaves on top, dirt with a ragged fringe on the sides); break the kudzu off and the matted grass slowly rots to dirt, then grass comes back
+      note: give it more variation. also add kudzu mat and dense kudzu mat where it sticks out even thicker and gets a collision box. the idea is that it builds up over time. make the kudzu move just a bit faster than vines (slower than current). I don't see the matted grass
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

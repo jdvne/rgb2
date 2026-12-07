@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "briars:block/dense_kudzu_mat",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -12012264
+          }
+        ]
+      },
+      {
+        "type": "minecraft:model",
+        "model": "briars:block/dense_kudzu_mat_leaves",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -12012264
+          }
+        ]
+      }
+    ]
+  }
+}

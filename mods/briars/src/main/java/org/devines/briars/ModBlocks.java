@@ -1,0 +1,127 @@
+package org.devines.briars;
+
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.component.type.ConsumableComponent;
+import net.minecraft.component.type.ConsumableComponents;
+import net.minecraft.component.type.FoodComponent;
+import net.minecraft.entity.ai.pathing.PathNodeType;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.item.Items;
+import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.Identifier;
+import org.devines.briars.block.BriarBushBlock;
+import org.devines.briars.block.KudzuBlock;
+import org.devines.briars.block.KudzuMatBlock;
+import org.devines.briars.block.ThistleBlock;
+import org.devines.briars.item.BriarBerryItem;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Function;
+
+/** A bush and a berry per {@link Briar}, thistles, kudzu and its mats, and the few berry foods worth making. */
+public final class ModBlocks {
+	public static final Map<Briar, Block> BUSHES = new EnumMap<>(Briar.class);
+	public static final Map<Briar, Item> BERRIES = new EnumMap<>(Briar.class);
+
+	/** Blocks kudzu won't grow on (ice, magma...). It climbs anything else with a solid face, builds included. */
+	public static final TagKey<Block> KUDZU_NEVER_GROWS_ON = TagKey.of(RegistryKeys.BLOCK, Identifier.of(Briars.MOD_ID, "kudzu_never_grows_on"));
+
+	static {
+		for (Briar b : Briar.values()) {
+			Block bush = block(b.bush, s -> new BriarBushBlock(b, s), AbstractBlock.Settings.create().mapColor(b.desert ? MapColor.DARK_GREEN : MapColor.GREEN)
+				.noCollision().ticksRandomly().strength(0.3f).sounds(BlockSoundGroup.SWEET_BERRY_BUSH).burnable().pistonBehavior(PistonBehavior.DESTROY));
+			BUSHES.put(b, bush);
+			FoodComponent food = new FoodComponent.Builder().nutrition(0).saturationModifier(0f).alwaysEdible().build();
+			ConsumableComponent.Builder consumable = ConsumableComponents.food();
+			if (b.curse != null) consumable.consumeEffect(new ApplyEffectsConsumeEffect(b.curse.get()));
+			RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Briars.MOD_ID, b.berry));
+			BERRIES.put(b, Registry.register(Registries.ITEM, key, new BriarBerryItem(b, bush,
+				new Item.Settings().registryKey(key).useItemPrefixedTranslationKey().food(food, consumable.build()))));
+		}
+	}
+
+	public static final Block KUDZU = block("kudzu", KudzuBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
+		.replaceable().noCollision().ticksRandomly().strength(0.2f).sounds(BlockSoundGroup.VINE).burnable().pistonBehavior(PistonBehavior.DESTROY));
+	public static final Item KUDZU_ITEM = blockItem(KUDZU);
+	public static final Block KUDZU_MAT = block("kudzu_mat", st -> new KudzuMatBlock(false, st), AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
+		.noCollision().nonOpaque().strength(0.3f).sounds(BlockSoundGroup.VINE).burnable().pistonBehavior(PistonBehavior.DESTROY).ticksRandomly());
+	public static final Item KUDZU_MAT_ITEM = blockItem(KUDZU_MAT);
+	public static final Block DENSE_KUDZU_MAT = block("dense_kudzu_mat", st -> new KudzuMatBlock(true, st), AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
+		.nonOpaque().strength(0.6f).velocityMultiplier(Thorns.DENSE_MAT_SPEED).sounds(BlockSoundGroup.VINE).burnable().pistonBehavior(PistonBehavior.DESTROY).ticksRandomly());
+	public static final Item DENSE_KUDZU_MAT_ITEM = blockItem(DENSE_KUDZU_MAT);
+	/** Kudzu over a bed: only ever left by {@link org.devines.briars.KudzuBed}. No item. */
+	public static final Block KUDZU_SHROUD = block("kudzu_shroud", org.devines.briars.block.KudzuShroudBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
+		.noCollision().nonOpaque().strength(0.2f).sounds(BlockSoundGroup.VINE).burnable().pistonBehavior(PistonBehavior.DESTROY));
+	public static final Block THISTLE = block("thistle", ThistleBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.PURPLE)
+		.replaceable().noCollision().strength(0.2f).sounds(BlockSoundGroup.GRASS).offset(AbstractBlock.OffsetType.XZ).burnable()
+		.pistonBehavior(PistonBehavior.DESTROY));
+	public static final Item THISTLE_ITEM = blockItem(THISTLE);
+
+	// Berries that people really do prepare: blackberry and gooseberry jam, and prickly pears with the spines singed off.
+	// (Greenbrier berries are seedy and bland; nobody bothers.)
+	public static final Item BRAMBLE_JAM = jam("bramble_jam");
+	public static final Item GOOSEBERRY_JAM = jam("gooseberry_jam");
+	public static final Item SINGED_PRICKLY_PEAR = item("singed_prickly_pear", new Item.Settings()
+		.food(new FoodComponent.Builder().nutrition(3).saturationModifier(0.4f).build()));
+
+	private static Item jam(String name) {
+		return item(name, new Item.Settings().maxCount(16).useRemainder(Items.GLASS_BOTTLE)
+			.food(new FoodComponent.Builder().nutrition(4).saturationModifier(0.4f).build()));
+	}
+
+	private static Item item(String name, Item.Settings settings) {
+		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Briars.MOD_ID, name));
+		return Registry.register(Registries.ITEM, key, new Item(settings.registryKey(key)));
+	}
+
+	public static Block bush(Briar b) { return BUSHES.get(b); }
+	public static Item berry(Briar b) { return BERRIES.get(b); }
+
+	private static Block block(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
+		RegistryKey<Block> key = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Briars.MOD_ID, name));
+		return Registry.register(Registries.BLOCK, key, factory.apply(settings.registryKey(key)));
+	}
+
+	private static Item blockItem(Block block) {
+		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Registries.BLOCK.getId(block));
+		return Registry.register(Registries.ITEM, key, new BlockItem(block, new Item.Settings().registryKey(key).useBlockPrefixedTranslationKey()));
+	}
+
+	static void register() {
+		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
+		for (Block bush : BUSHES.values()) {
+			fire.add(bush, 60, 100);
+			// mobs walk around briars, as around sweet berry bushes and cactus
+			LandPathNodeTypesRegistry.register(bush, PathNodeType.DAMAGE_OTHER, PathNodeType.DANGER_OTHER);
+		}
+		fire.add(KUDZU, 15, 100);
+		fire.add(KUDZU_MAT, 15, 100);
+		fire.add(DENSE_KUDZU_MAT, 15, 100);
+		fire.add(KUDZU_SHROUD, 15, 100);
+		fire.add(THISTLE, 60, 100);
+		LandPathNodeTypesRegistry.register(THISTLE, PathNodeType.DAMAGE_OTHER, PathNodeType.DANGER_OTHER);
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> {
+			e.addAfter(Items.SWEET_BERRIES, BERRIES.values().toArray(Item[]::new));
+			e.addAfter(Items.VINE, KUDZU_ITEM, KUDZU_MAT_ITEM, DENSE_KUDZU_MAT_ITEM);
+			e.addAfter(Items.FERN, THISTLE_ITEM);
+		});
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(e -> e.addAfter(Items.SWEET_BERRIES, BRAMBLE_JAM, GOOSEBERRY_JAM, SINGED_PRICKLY_PEAR));
+	}
+
+	private ModBlocks() {}
+}

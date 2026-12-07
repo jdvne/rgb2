@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:ice",
+    "minecraft:magma_block",
+    "#minecraft:fire",
+    "minecraft:barrier",
+    "minecraft:bedrock",
+    "#minecraft:beds"
+  ]
+}
