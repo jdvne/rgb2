@@ -21,41 +21,50 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.Cheloniculture;
 import org.devines.cheloniculture.ModScreens;
+import org.devines.cheloniculture.behavior.Farmer;
 import org.devines.cheloniculture.behavior.Miner;
 import org.devines.cheloniculture.behavior.MinerState;
 import org.devines.cheloniculture.behavior.MinerTask;
 import org.jetbrains.annotations.Nullable;
 
-/** The mining turtle's controls: pickaxe, chest and fuel slots, cargo, and buttons (sent as screen button clicks). */
+/**
+ * The mining or farmer turtle's controls: tool (pickaxe or hoe), chest and fuel slots, cargo, and buttons (sent as screen
+ * button clicks). The two are separate screen handler types ({@link ModScreens#MINER}, {@link ModScreens#FARMER}) so each side
+ * knows which it is from the start.
+ */
 public class MinerScreenHandler extends ScreenHandler {
 	public static final int TOOL_Y = 84, CARGO_Y = 104, CHEST_ROWS_Y = 122, PLAYER_Y = 188, FUEL_X = 52;
 	/** Numbers synced to the screen. */
-	public static final int SIZE_0 = 0, RUNNING = 3, STATUS = 4, HEADING = 5, TASK = 6, ON = 7, RELATIVE = 8, FUEL = 9, LEFT = 10, FUEL_MAX = 11, COUNT = 12;
+	public static final int SIZE_0 = 0, RUNNING = 3, STATUS = 4, HEADING = 5, TASK = 6, ON = 7, RELATIVE = 8, FUEL = 9, LEFT = 10, FUEL_MAX = 11,
+		DELAY = 12, COUNT = 13;
 
 	@Nullable private final TurtleEntity turtle;
 	/** The turtle's entity id (client side: to read where it stands). */
 	public final int turtleId;
+	/** A farmer turtle's screen (hoe, farmer tasks), not a miner's. */
+	public final boolean farmer;
 	private final PropertyDelegate numbers;
 
 	/** Client side: contents and numbers arrive by sync. */
-	public MinerScreenHandler(int syncId, PlayerInventory player, int turtleId) {
-		this(syncId, player, null, turtleId, new SimpleInventory(MinerState.SLOTS), new ArrayPropertyDelegate(COUNT));
+	public MinerScreenHandler(int syncId, PlayerInventory player, int turtleId, boolean farmer) {
+		this(syncId, player, null, turtleId, farmer, new SimpleInventory(MinerState.SLOTS), new ArrayPropertyDelegate(COUNT));
 	}
 
 	public MinerScreenHandler(int syncId, PlayerInventory player, TurtleEntity turtle) {
-		this(syncId, player, turtle, turtle.getId(), live(Miner.state(turtle)), numbers(turtle, Miner.state(turtle)));
+		this(syncId, player, turtle, turtle.getId(), Farmer.isFarmer(turtle), live(Miner.state(turtle)), numbers(turtle, Miner.state(turtle), Farmer.isFarmer(turtle)));
 	}
 
-	private MinerScreenHandler(int syncId, PlayerInventory player, @Nullable TurtleEntity turtle, int turtleId, Inventory cargo, PropertyDelegate numbers) {
-		super(ModScreens.MINER, syncId);
+	private MinerScreenHandler(int syncId, PlayerInventory player, @Nullable TurtleEntity turtle, int turtleId, boolean farmer, Inventory cargo, PropertyDelegate numbers) {
+		super(farmer ? ModScreens.FARMER : ModScreens.MINER, syncId);
 		this.turtle = turtle;
 		this.turtleId = turtleId;
+		this.farmer = farmer;
 		this.numbers = numbers;
 		// slots are added in inventory order so a slot's index matches its inventory index
 		addSlot(new Slot(cargo, 0, 8, TOOL_Y) {
-			@Override public boolean canInsert(ItemStack stack) { return stack.isIn(ItemTags.PICKAXES); }
+			@Override public boolean canInsert(ItemStack stack) { return stack.isIn(farmer ? ItemTags.HOES : ItemTags.PICKAXES); }
 			@Override public int getMaxItemCount() { return 1; }
-			@Override public Identifier getBackgroundSprite() { return Identifier.ofVanilla("container/slot/pickaxe"); }
+			@Override public Identifier getBackgroundSprite() { return Identifier.ofVanilla(farmer ? "container/slot/hoe" : "container/slot/pickaxe"); }
 		});
 		for (int i = 1; i < MinerState.CHEST_SLOT; i++) addSlot(new Slot(cargo, i, 8 + (i - 1) * 18, CARGO_Y));
 		addSlot(new Slot(cargo, MinerState.CHEST_SLOT, 30, TOOL_Y) {
@@ -92,14 +101,15 @@ public class MinerScreenHandler extends ScreenHandler {
 		};
 	}
 
-	private static PropertyDelegate numbers(TurtleEntity t, MinerState s) {
+	private static PropertyDelegate numbers(TurtleEntity t, MinerState s, boolean farmer) {
 		return new PropertyDelegate() {
 			@Override public int get(int i) {
-				boolean tunnel = s.task() == MinerTask.TUNNEL;
+				boolean tunnel = !farmer && s.task() == MinerTask.TUNNEL;
 				return switch (i) {
-					case 0 -> tunnel ? s.tunnelWidth : s.width;
-					case 1 -> tunnel ? s.tunnelHeight : s.length;
-					case 2 -> tunnel ? s.tunnelLength : s.depth;
+					case 0 -> farmer ? s.fieldWidth : tunnel ? s.tunnelWidth : s.width;
+					case 1 -> farmer ? s.fieldLength : tunnel ? s.tunnelHeight : s.length;
+					case 2 -> farmer ? s.fieldHeight : tunnel ? s.tunnelLength : s.depth;
+					case DELAY -> s.delay;
 					case RUNNING -> s.phase != MinerState.IDLE ? 1 : 0;
 					case STATUS -> s.status;
 					case HEADING -> s.heading;
@@ -108,7 +118,7 @@ public class MinerScreenHandler extends ScreenHandler {
 					case RELATIVE -> s.relative ? 1 : 0;
 					case FUEL -> Math.min(Short.MAX_VALUE, s.fuel);
 					case FUEL_MAX -> Math.min(Short.MAX_VALUE, Math.max(s.burnMax, s.fuel));
-					default -> Miner.distanceLeft(t, s);
+					default -> farmer ? Farmer.secondsLeft(s) : Miner.distanceLeft(t, s); // LEFT: blocks to go, or seconds to the next pass
 				};
 			}
 			@Override public void set(int i, int value) {}
@@ -122,7 +132,8 @@ public class MinerScreenHandler extends ScreenHandler {
 
 	@Override
 	public boolean onButtonClick(PlayerEntity player, int id) {
-		if (turtle != null) Miner.press(turtle, id);
+		if (turtle != null && farmer) Farmer.press(turtle, id);
+		else if (turtle != null) Miner.press(turtle, id);
 		return true;
 	}
 

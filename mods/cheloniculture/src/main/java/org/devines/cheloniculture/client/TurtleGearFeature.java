@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The 3D things turtles wear: saddle, hair, helmets, weapons, wings, collar and tie.
+ * The 3D things turtles wear: saddle, hair, helmets, weapons, wings, collar and tie, a farmer's straw hat and overall straps.
  *
  * <p>Model space (y points down, -z is forward): the top of the shell is at y=15, spanning x -9.5..9.5 and z -7..13; the
  * head is a 6x5x6 box around its pivot (x -3..3, y -1..4, z -3..3 in head space).
@@ -101,6 +101,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 				case "slung_bow" -> bow(out);
 				case "employed" -> collarAndTie(out);
 				case "hard_hat" -> hardHat(out);
+				case "farmer" -> { strawHat(out); overalls(out); }
 				case "drawn_bow" -> drawnBow(out);
 				case "world" -> world(out);
 				default -> {}
@@ -139,7 +140,29 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		out.add(b().box(-0.9f, -2.7f, -3.4f, 1.8f, 1.6f, 0.8f).done(Bone.HEAD, "white"));
 	}
 
-	/** The bow raised upright in front of the head, string pulled back with an arrow on it. */
+	/** A wide-brimmed straw hat with a red band, and a stalk of wheat in the corner of its mouth. */
+	private static void strawHat(List<Piece> out) {
+		out.add(b().box(-5.6f, -1.5f, -5.2f, 11.2f, 0.5f, 10.4f)   // brim
+			.box(-3.2f, -3.9f, -2.8f, 6.4f, 2.4f, 5.6f)                  // crown
+			.box(-2.6f, -4.4f, -2.2f, 5.2f, 0.5f, 4.4f)
+			.done(Bone.HEAD, "straw"));
+		out.add(b().box(-3.3f, -2.1f, -2.9f, 6.6f, 0.6f, 5.8f).done(Bone.HEAD, "red"));
+		out.add(b().box(1.8f, 3f, -6.6f, 0.4f, 0.4f, 4f).done(Bone.HEAD, "straw"));
+		out.add(b().box(1.7f, 2.9f, -7.4f, 0.6f, 0.6f, 0.9f).done(Bone.HEAD, "gold"));
+	}
+
+	/**
+	 * Overalls on the hind end: the denim over the back half of the shell and the hind legs is its texture. Two straps run from
+	 * the waistband (halfway along the shell) forward over the top and down over the front "shoulders" above the front flippers,
+	 * fastened with brass buttons at the waistband.
+	 */
+	private static void overalls(List<Piece> out) {
+		out.add(b().box(-5.6f, 14.55f, -7.5f, 1.6f, 0.55f, 11f).box(4f, 14.55f, -7.5f, 1.6f, 0.55f, 11f) // over the top
+			.box(-5.6f, 15f, -7.5f, 1.6f, 3.5f, 0.5f).box(4f, 15f, -7.5f, 1.6f, 3.5f, 0.5f)                // down the front
+			.done(Bone.ROOT, "denim"));
+		out.add(b().box(-5.4f, 14.2f, 2.2f, 1.2f, 0.5f, 1.2f).box(4.2f, 14.2f, 2.2f, 1.2f, 0.5f, 1.2f).done(Bone.ROOT, "gold"));
+	}
+
 	private static void drawnBow(List<Piece> out) {
 		out.add(b().box(-0.7f, 10f, -17f, 1.4f, 6f, 1.4f).box(-0.7f, 6f, -16f, 1.4f, 4f, 1.4f).box(-0.7f, 16f, -16f, 1.4f, 4f, 1.4f)
 			.box(-0.7f, 4f, -14.6f, 1.4f, 2.4f, 1.4f).box(-0.7f, 19.6f, -14.6f, 1.4f, 2.4f, 1.4f).done(Bone.ROOT, "wood"));
@@ -268,7 +291,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 
 		matrices.push();
 		fit(matrices, state);
-		if (type.equals("mining")) minerHoldings(matrices, vertices, light, state, look, model.getRootPart().getChild("right_front_leg"));
+		if (type.equals("mining") || type.equals("farmer")) minerHoldings(matrices, vertices, light, state, look, model.getRootPart().getChild("right_front_leg"));
 		if (type.equals("fire")) flames(matrices, vertices, state.age);
 		if (look.chested()) packChest(matrices, vertices, light);
 		if (type.equals("storage")) storageChest(matrices, vertices, light, holder.chelo$lid());
@@ -279,7 +302,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 			draw(matrices, vertices, light, SADDLE, SADDLE_TEXTURE);
 			matrices.pop();
 		}
-		if (type.equals("mining") && look.flying()) {
+		if ((type.equals("mining") || type.equals("farmer")) && look.flying()) {
 			// mini wings, buzzing fast, to hold it up where there is nothing to stand on
 			float flap = MathHelper.sin(state.age * 1.6f) * 0.45f;
 			for (int side = 1; side >= -1; side -= 2) {
@@ -315,7 +338,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		}
 	}
 
-	/** The actual pickaxe in its flipper (swinging while it digs). */
+	/** The actual pickaxe (or a farmer's hoe) in its flipper (swinging while it works). */
 	private static void minerHoldings(MatrixStack matrices, VertexConsumerProvider vertices, int light, TurtleEntityRenderState state, TypeHolder.Look look, ModelPart flipper) {
 		ItemRenderer items = MinecraftClient.getInstance().getItemRenderer();
 		if (!look.tool().isEmpty()) {

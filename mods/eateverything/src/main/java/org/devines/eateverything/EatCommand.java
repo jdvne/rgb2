@@ -297,6 +297,7 @@ public final class EatCommand {
 			for (BlockPos p : BlockPos.iterate(origin.add(-8, -2, -8), origin.add(8, 6, 8))) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
 			for (BlockPos p : BlockPos.iterate(origin.add(-8, -1, -8), origin.add(8, -1, 8))) world.setBlockState(p, Blocks.GRASS_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
 			check.accept(feature(world, "wild_mustard", origin) && countBlocks(world, origin, ModBlocks.WILD_MUSTARD) > 0, "the wild mustard patch grows on grass");
+			for (BlockPos p : BlockPos.iterate(origin.add(-8, 0, -8), origin.add(8, 6, 8))) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS); // fresh ground: the mustard can fill every spot the cabbage tries
 			check.accept(feature(world, "wild_cabbage", origin) && countBlocks(world, origin, ModBlocks.WILD_CABBAGE) > 0, "the wild cabbage patch grows on grass");
 			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if ((dx + dz) % 2 == 0)
 				for (int y = 0; y < 6; y++) world.setBlockState(origin.add(dx, y, dz), Blocks.JUNGLE_LOG.getDefaultState(), Block.NOTIFY_LISTENERS);

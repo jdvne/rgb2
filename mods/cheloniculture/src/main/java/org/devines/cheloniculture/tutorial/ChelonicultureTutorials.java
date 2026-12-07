@@ -25,6 +25,9 @@ import org.devines.cheloniculture.automation.TankBlockEntity;
 import org.devines.cheloniculture.automation.TubeBlockEntity;
 import org.devines.cheloniculture.automation.TideFrameBlock;
 import org.devines.cheloniculture.automation.TideGateBlockEntity;
+import org.devines.cheloniculture.behavior.Farmer;
+import org.devines.cheloniculture.behavior.FarmerTask;
+import org.devines.cheloniculture.behavior.Harvest;
 import org.devines.cheloniculture.behavior.Loyalty;
 import org.devines.cheloniculture.behavior.Miner;
 import org.devines.cheloniculture.behavior.MinerState;
@@ -32,6 +35,7 @@ import org.devines.cheloniculture.behavior.MinerTask;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.climate.Climate;
 import org.devines.cheloniculture.command.ChelonicultureCommand;
+import org.devines.cheloniculture.command.FarmerCommands;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.genetics.Trait;
@@ -426,6 +430,70 @@ public class ChelonicultureTutorials implements TutorialProvider {
 				return st.status == Miner.DONE && s.get(0, 0, 13).isAir() && s.get(0, 1, 13).isAir() && s.get(0, 0, 14).isOf(Blocks.STONE)
 					&& s.get(1, 0, 8).isOf(Blocks.STONE) && st.items.get(0).isOf(Items.IRON_PICKAXE) && chest != null && chest.count(Items.COBBLESTONE) == 22
 					&& t.getBlockPos().equals(s.pos(0, 0, 2));
+			})
+			.text("controls")
+			.register();
+
+		Tutorial.builder(id("farming")).mods(Cheloniculture.MOD_ID).order(71).icon(() -> Items.WHEAT)
+			.scene("field", s -> {
+				// A 7x7 field of farmland south of the farmer (its right is west, so the field runs x 0..-6, z 2..8), water in
+				// the middle, about half the crops fully grown. The farmer stands on the near left corner, a chest behind it.
+				FarmerCommands.buildField(s.world(), s.pos(0, 0, 2), Direction.SOUTH, 7, 7, 0.5f, s.random());
+				s.set(0, 0, 1, Blocks.CHEST);
+				TurtleEntity farmer = s.adopt(FarmerCommands.farmer(s.world(), s.pos(0, 0, 2), Direction.SOUTH));
+				MinerState state = Miner.state(farmer);
+				state.task = FarmerTask.FIELD.ordinal();
+				state.fieldWidth = 7;
+				state.fieldLength = 7;
+				state.delay = 1;
+				state.items.set(MinerState.CHEST_SLOT, new ItemStack(Items.CHEST));
+				state.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.DRIED_KELP, 8));
+				s.view(3, 3, -2, -3, 0, 5);
+				s.give(new ItemStack(Items.IRON_HOE), new ItemStack(Items.KELP, 32), new ItemStack(Items.BONE_MEAL, 64), new ItemStack(Items.WHEAT_SEEDS, 16));
+			})
+			.expect("a farmer set to a 7x7 field stands on its corner, ripe and unripe crops ahead", s -> s.entities(TurtleEntity.class).stream()
+				.anyMatch(t -> Farmer.isFarmer(t) && Miner.state(t).farmerTask() == FarmerTask.FIELD) && s.get(0, -1, 2).isOf(Blocks.FARMLAND))
+			.action("field_start", s -> {
+				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (Farmer.isFarmer(t)) Farmer.press(t, Miner.START);
+			})
+			.expect("it harvests and replants every ripe crop, unloads into the chest and waits", s -> {
+				TurtleEntity t = s.entities(TurtleEntity.class).stream().filter(Farmer::isFarmer).findFirst().orElse(null);
+				if (t == null) return false;
+				MinerState st = Miner.state(t);
+				for (int i = 0; i < 4000 && st.phase != MinerState.WAIT && st.phase != MinerState.IDLE; i++) Farmer.work(t, s.world(), st);
+				var chest = s.blockEntity(0, 0, 1, net.minecraft.block.entity.ChestBlockEntity.class);
+				boolean ripeLeft = false;
+				for (int x = 0; x >= -6; x--) for (int z = 2; z <= 8; z++) ripeLeft |= Harvest.ripe(s.get(x, 0, z));
+				return st.phase == MinerState.WAIT && !ripeLeft && chest != null && !chest.isEmpty() && t.getBlockPos().equals(s.pos(0, 0, 2));
+			})
+			.scene("vines", s -> {
+				// A wall of jungle logs east of the farmer's column hung with ripe peppercorn vines (Eat Everything), ripe sweet
+				// berry bushes in the column west of it; the farmer's field is 2 wide, 6 long and 3 high, so it climbs the vines.
+				boolean pepper = FarmerCommands.buildVineWall(s.world(), s.pos(0, 0, 2), Direction.SOUTH, 6, 3);
+				s.set(0, 0, 1, Blocks.CHEST);
+				TurtleEntity farmer = s.adopt(FarmerCommands.farmer(s.world(), s.pos(0, 0, 2), Direction.SOUTH));
+				MinerState state = Miner.state(farmer);
+				state.task = FarmerTask.FIELD.ordinal();
+				state.fieldWidth = 2;
+				state.fieldLength = 6;
+				state.fieldHeight = pepper ? 3 : 1;
+				state.delay = 1;
+				s.view(-4, 3, 0, 0, 1, 5);
+				s.give(new ItemStack(Items.BONE_MEAL, 64));
+			})
+			.expect("ripe berry bushes stand beside the farmer's column", s -> s.get(-1, 0, 2).isOf(Blocks.SWEET_BERRY_BUSH))
+			.action("vines_start", s -> {
+				for (TurtleEntity t : s.entities(TurtleEntity.class)) if (Farmer.isFarmer(t)) Farmer.press(t, Miner.START);
+			})
+			.expect("it picks every bush and vine, keeping the plants, and stores the berries", s -> {
+				TurtleEntity t = s.entities(TurtleEntity.class).stream().filter(Farmer::isFarmer).findFirst().orElse(null);
+				if (t == null) return false;
+				MinerState st = Miner.state(t);
+				for (int i = 0; i < 4000 && st.phase != MinerState.WAIT && st.phase != MinerState.IDLE; i++) Farmer.work(t, s.world(), st);
+				var chest = s.blockEntity(0, 0, 1, net.minecraft.block.entity.ChestBlockEntity.class);
+				boolean ripeLeft = false;
+				for (int x = -1; x <= 0; x++) for (int y = 0; y < 3; y++) for (int z = 2; z <= 7; z++) ripeLeft |= Harvest.ripe(s.get(x, y, z));
+				return st.phase == MinerState.WAIT && !ripeLeft && s.get(-1, 0, 2).isOf(Blocks.SWEET_BERRY_BUSH) && chest != null && chest.count(Items.SWEET_BERRIES) >= 12;
 			})
 			.text("controls")
 			.register();

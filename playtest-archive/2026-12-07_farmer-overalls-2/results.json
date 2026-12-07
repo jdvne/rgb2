@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-07T17:38:57.556794Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 3
+  },
+  "lists": {
+    "cheloniculture:2026-12-07_farmer-sowing": {
+      "title": "Farmer turtle: overalls, clicking through crops, sowing bare ground",
+      "items": {
+        "farmer_look": {
+          "text": "The Farmer turtle has an ordinary green shell on top, worn with denim overalls: denim around the shell\u0027s sides, a bib on the front with two brass buttons, straps running over the top and down the back, a back pocket, plus the straw hat",
+          "state": "fail",
+          "auto": false,
+          "note": "the overalls should be worn on the back legs, going halfway over the shell, and with the straps going over the front \"shoulders\"",
+          "time": "2026-12-07T17:34:54.020427Z"
+        },
+        "farmer_click_through": {
+          "text": "Right-clicking the farmer while it stands in a tall ripe crop opens its screen (the crop block under your crosshair no longer gets in the way); sneak-right-click still uses the crop block",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-07T17:35:12.609660Z"
+        },
+        "farmer_status_fits": {
+          "text": "After a field pass the status line reads \"Next in 0:59\" counting down and stays inside the screen; no status line runs off the right edge",
+          "state": "fail",
+          "auto": false,
+          "note": "looks good but make sure it is centered with respect to the button areas above it",
+          "time": "2026-12-07T17:36:48.531701Z"
+        },
+        "farmer_sow": {
+          "text": "On bare ground (columns of empty farmland, dirt and grass) a Field pass sows every block: farmland gets a seed, dirt and grass are tilled with its hoe first (hoe sound, the hoe wears); the seeds come from the chest behind it, mixed at random (wheat, carrots, potatoes)",
+          "state": "pass",
+          "auto": false,
+          "note": "make sure the hoe only affects tilling, not anything to do with breaking crops",
+          "time": "2026-12-07T17:38:52.037541Z"
+        },
+        "farmer_sow_stationary": {
+          "text": "Stationary on empty farmland: break the crop it stands in and it plants a new seed from the chest behind it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:38:11.827312Z"
+        }
+      }
+    }
+  }
+}

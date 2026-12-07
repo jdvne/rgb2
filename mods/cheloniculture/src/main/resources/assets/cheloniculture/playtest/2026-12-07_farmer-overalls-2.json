@@ -1,0 +1,24 @@
+{
+ "title": "Farmer turtle: overalls on its hind end, centered status, hoe only tills",
+ "items": [
+  {
+   "id": "farmer_look",
+   "text": "The farmer wears overalls on its hind end: denim over the back half of the shell (top, sides, rear) with a stitched waistband and a back pocket, both hind legs in denim with cuffs, and two straps running from brass buttons at the waistband forward over the shell and down over the front shoulders; the front half of the shell is ordinary green, plus the straw hat",
+   "setup": "Builds a 9x9 field 3 blocks ahead with a farmer on its corner",
+   "auto": { "signal": "cheloniculture:farmer_screen" },
+   "run": ["gamemode creative", "cheloniculture farmer"]
+  },
+  {
+   "id": "farmer_status_centered",
+   "text": "On the Field tab the status line (\"Next in 0:59\" counting down) is centered under the W/L/H/Wait rows, lined up with their numbers",
+   "setup": "Builds the field scene with a 1 minute wait and runs one pass at once; open the farmer",
+   "run": ["cheloniculture farmer pass"]
+  },
+  {
+   "id": "farmer_hoe_tills_only",
+   "text": "The hoe only tills: a field pass over ripe crops leaves its durability untouched, while a pass over bare dirt and grass wears it a point per block tilled",
+   "setup": "Builds bare ground with a farmer holding an iron hoe and seeds in the chest; press Farm, check the hoe, then /cheloniculture farmer ripen and fast-forward the next pass (farmer ff 1500) and check it again",
+   "run": ["cheloniculture farmer sow"]
+  }
+ ]
+}

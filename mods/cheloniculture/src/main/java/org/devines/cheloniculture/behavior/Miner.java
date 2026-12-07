@@ -12,9 +12,11 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -41,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 /**
  * The mining turtle: a pared-down ComputerCraft turtle. Switched on, it never walks; it sits centered in a block, moves one
@@ -48,13 +51,18 @@ import java.util.WeakHashMap;
  * (bringing the loot back to a chest next to where it started), standing still as a block breaker, or travelling to a block.
  * Switched off, it is an ordinary turtle (it wanders, follows seagrass and breeds) and its job waits.
  *
- * <p>Digging burns kelp from its fuel slot. A Mending pickaxe is repaired by the fuel, which then burns twice as fast. When
- * the pickaxe breaks or the fuel runs out, it restocks from the chest it unloads into (the one behind it, for a breaker).
+ * <p>It digs without fuel, a bit slowly; kelp in its fuel slot burns while it digs and makes it dig faster
+ * ({@link #FUELED_RATE} against {@link #UNFUELED_RATE}). Only while it burns fuel does a Mending pickaxe get repaired (and the
+ * fuel then burns twice as fast). When the pickaxe breaks it restocks from the chest it unloads into (the one behind it, for a
+ * breaker), and it tops up an empty fuel slot from there too.
+ *
+ * <p>The farmer turtle ({@link Farmer}) shares the state, the screen, the on/off switch and the helpers here.
  *
  * <p>Dig cells are local (right, forward, down) offsets from the start position. A quarry box begins in the turtle's own
  * column, with it in the near left corner; a tunnel is centered on it, its floor at the turtle's level.
  */
 public final class Miner {
+	/** Statuses (saved and shown by number). NO_FUEL is no longer set (kelp is optional) but keeps its number. */
 	public static final int READY = 0, DIGGING = 1, UNLOADING = 2, NO_PICKAXE = 3, BLOCKED = 4, NO_CHEST = 5, DONE = 6, SKIPPED = 7, WATCHING = 8, BREAKING = 9,
 		NO_FUEL = 10, ARRIVED = 11, TRAVELING = 12, TOO_FAR = 13;
 	/** Screen button ids. */
@@ -66,6 +74,8 @@ public final class Miner {
 	public static final int MAX_TRAVEL = 256;
 	/** Durability a Mending pickaxe gets back per block dug, while it burns double fuel. */
 	public static final int MEND_REPAIR = 2;
+	/** Dig progress per tick with fuel burning, and without: unfueled it takes 1.5 times as long. */
+	public static final int FUELED_RATE = 3, UNFUELED_RATE = 2;
 
 	private static final int MOVE_TICKS = 4;
 	/** How often a breaker with nothing in front looks again: quick enough for a cobblestone generator or a piston. */
@@ -84,9 +94,12 @@ public final class Miner {
 
 	public static boolean isMiner(TurtleEntity t) { return !t.isBaby() && Roles.of(t) == TurtleTypes.MINING; }
 
-	/** A miner that is switched on: held in place, no AI. (The client only sees the AI flag.) */
+	/** A grown mining or farmer turtle: one with a job, a screen and an on/off switch. */
+	public static boolean isWorker(TurtleEntity t) { return isMiner(t) || Farmer.isFarmer(t); }
+
+	/** A worker that is switched on: held in place, no AI. (The client only sees the AI flag.) */
 	public static boolean active(TurtleEntity t) {
-		if (!isMiner(t)) return false;
+		if (!isWorker(t)) return false;
 		return t.getWorld().isClient ? t.isAiDisabled() : state(t).on;
 	}
 
@@ -99,14 +112,14 @@ public final class Miner {
 
 	@Nullable
 	public static ActionResult interact(TurtleEntity t, PlayerEntity player, Hand hand) {
-		if (!isMiner(t) || hand != Hand.MAIN_HAND) return null;
+		if (!isWorker(t) || hand != Hand.MAIN_HAND) return null;
 		ItemStack stack = player.getStackInHand(hand);
 		if (t.isBreedingItem(stack)) {
 			if (!active(t)) return null; // switched off: fed like any turtle
 			if (!t.getWorld().isClient) player.sendMessage(Text.translatable("miner.cheloniculture.breed_off"), true);
 			return ActionResult.SUCCESS;
 		}
-		boolean pick = stack.isIn(ItemTags.PICKAXES);
+		boolean pick = stack.isIn(tool(t));
 		boolean chest = stack.isOf(Items.CHEST);
 		if (!pick && !chest && !stack.isEmpty()) return null;
 		if (!t.getWorld().isClient) {
@@ -125,6 +138,9 @@ public final class Miner {
 		}
 		return ActionResult.SUCCESS;
 	}
+
+	/** What goes in slot 0: a pickaxe for a miner, a hoe for a farmer. */
+	public static TagKey<Item> tool(TurtleEntity t) { return Farmer.isFarmer(t) ? ItemTags.HOES : ItemTags.PICKAXES; }
 
 	private static void open(TurtleEntity t, ServerPlayerEntity player) {
 		player.openHandledScreen(new ExtendedScreenHandlerFactory<Integer>() {
@@ -151,11 +167,11 @@ public final class Miner {
 		if (s.on && t.isLeashed()) t.detachLeash(); // switched on while on a lead: it lets go (and drops the lead)
 		if (!s.on) {
 			release(t);
-			sync(t, s);
+			sync(t, s, false);
 			return;
 		}
 		hold(t);
-		sync(t, s);
+		sync(t, s, s.on && (s.phase == MinerState.DIG || s.phase == MinerState.BREAK && s.status == BREAKING || s.phase == MinerState.TRAVEL && PROGRESS.containsKey(t)));
 		if (s.phase == MinerState.IDLE || REST.merge(t, -1, Integer::sum) > 0) return;
 		if (s.phase == MinerState.BREAK) {
 			REST.put(t, breaker(t, world, s, 1) ? 0 : WATCH_TICKS);
@@ -166,17 +182,16 @@ public final class Miner {
 		REST.put(t, Math.max(wait, t.getBlockPos().equals(before) ? 0 : MOVE_TICKS));
 	}
 
-	/** Mirror what shows on the model. */
-	private static void sync(TurtleEntity t, MinerState s) {
+	/** Mirror what shows on the model: the tool in its flipper (swinging while {@code digging}) and a chest on its back. */
+	static void sync(TurtleEntity t, MinerState s, boolean digging) {
 		ItemStack pick = s.items.get(0), shown = t.getAttached(ModAttachments.TOOL);
 		if (shown == null ? !pick.isEmpty() : !ItemStack.areItemsEqual(shown, pick)) t.setAttached(ModAttachments.TOOL, pick.copy());
 		if (s.chested() != Boolean.TRUE.equals(t.getAttached(ModAttachments.CHESTED))) t.setAttached(ModAttachments.CHESTED, s.chested());
-		boolean digging = s.on && (s.phase == MinerState.DIG || s.phase == MinerState.BREAK && s.status == BREAKING || s.phase == MinerState.TRAVEL && PROGRESS.containsKey(t));
 		if (digging != Boolean.TRUE.equals(t.getAttached(ModAttachments.DIGGING))) t.setAttached(ModAttachments.DIGGING, digging);
 	}
 
 	/** Centered in its block, facing the way it was left, weightless. Nothing but its own screen turns it. */
-	private static void hold(TurtleEntity t) {
+	static void hold(TurtleEntity t) {
 		MinerState s = state(t);
 		if (s.heading < 0) s.heading = Direction.fromHorizontalDegrees(t.getYaw()).getHorizontalQuarterTurns();
 		t.setAiDisabled(true); // no wandering or looking around
@@ -191,7 +206,7 @@ public final class Miner {
 	}
 
 	/** Switched off: an ordinary turtle again. */
-	private static void release(TurtleEntity t) {
+	static void release(TurtleEntity t) {
 		if (t.isAiDisabled()) t.setAiDisabled(false);
 		if (t.hasNoGravity()) t.setNoGravity(false);
 		if (t.getAttached(ModAttachments.HEADING) != null) t.removeAttached(ModAttachments.HEADING);
@@ -199,7 +214,7 @@ public final class Miner {
 
 	public static Direction heading(MinerState s) { return Direction.fromHorizontalQuarterTurns(Math.max(0, s.heading)); }
 
-	private static void place(TurtleEntity t, BlockPos p, float yaw) {
+	static void place(TurtleEntity t, BlockPos p, float yaw) {
 		t.refreshPositionAndAngles(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, yaw, 0);
 		t.setVelocity(0, 0, 0);
 		t.velocityDirty = true;
@@ -268,6 +283,14 @@ public final class Miner {
 			return;
 		}
 		if (s.phase != MinerState.IDLE) return;
+		nudge(t, s, button, p -> passable(world, p), READY, BLOCKED);
+	}
+
+	/**
+	 * The screen's movement buttons: turn, or move a block into a space {@code open} allows. Sets {@code ok} or
+	 * {@code blocked} as the status after a move.
+	 */
+	static void nudge(TurtleEntity t, MinerState s, int button, Predicate<BlockPos> open, int ok, int blocked) {
 		hold(t);
 		Direction facing = heading(s);
 		if (button == LEFT || button == RIGHT) {
@@ -278,11 +301,11 @@ public final class Miner {
 		Direction move = switch (button) { case FORWARD -> facing; case BACK -> facing.getOpposite(); case UP -> Direction.UP; case DOWN -> Direction.DOWN; default -> null; };
 		if (move == null) return;
 		BlockPos to = t.getBlockPos().offset(move);
-		if (passable(world, to)) {
+		if (open.test(to)) {
 			place(t, to, t.getYaw());
-			s.status = READY;
+			s.status = ok;
 		} else {
-			s.status = BLOCKED;
+			s.status = blocked;
 		}
 	}
 
@@ -300,7 +323,7 @@ public final class Miner {
 		MinerTask task = s.task();
 		if (task == MinerTask.BREAKER) {
 			Inventory behind = HopperBlockEntity.getInventoryAt(world, here.offset(heading(s).getOpposite()));
-			if (behind != null) resupply(s, behind);
+			if (behind != null) resupply(s, behind, ItemTags.PICKAXES);
 		} else {
 			resupplyAround(world, here, s);
 		}
@@ -313,7 +336,6 @@ public final class Miner {
 			return;
 		}
 		if (s.items.get(0).isEmpty()) { s.status = NO_PICKAXE; return; }
-		if (!hasFuel(s)) { s.status = NO_FUEL; return; }
 		REST.remove(t);
 		if (task == MinerTask.BREAKER) {
 			s.phase = MinerState.BREAK;
@@ -416,9 +438,8 @@ public final class Miner {
 		if (s.phase == MinerState.DIG) {
 			if (s.index >= cells(s)) { s.phase = MinerState.FINISH; s.status = UNLOADING; return 0; }
 			if (!s.hasRoom()) { s.phase = MinerState.UNLOAD; s.status = UNLOADING; return 0; }
-			// a broken pickaxe or an empty fuel slot: home to restock from the chest
+			// a broken pickaxe: home to restock from the chest (kelp only speeds it up, so running out is no reason to go)
 			if (s.items.get(0).isEmpty()) { s.phase = MinerState.UNLOAD; s.status = NO_PICKAXE; return 0; }
-			if (!hasFuel(s)) { s.phase = MinerState.UNLOAD; s.status = NO_FUEL; return 0; }
 			Vec3i goal = cellAt(s, s.index);
 			if (!tunnel(s) && world(s, goal).getY() < world.getBottomY()) { s.phase = MinerState.FINISH; s.status = UNLOADING; return 0; }
 			if (at.equals(goal)) { s.index++; return 0; }
@@ -445,12 +466,11 @@ public final class Miner {
 		if (s.phase == MinerState.FINISH) {
 			s.phase = MinerState.IDLE;
 			if (!emptied) s.status = NO_CHEST;
-			else if (s.status != NO_PICKAXE && s.status != NO_FUEL) s.status = s.skipped ? SKIPPED : DONE;
+			else if (s.status != NO_PICKAXE) s.status = s.skipped ? SKIPPED : DONE;
 			return 0;
 		}
-		// waits here until the chest gives it what it lacks
+		// waits here until the chest gives it a pickaxe
 		if (s.items.get(0).isEmpty()) { s.status = NO_PICKAXE; return WAIT_TICKS; }
-		if (!hasFuel(s)) { s.status = NO_FUEL; return WAIT_TICKS; }
 		if (emptied || s.hasRoom()) {
 			s.phase = MinerState.DIG;
 			s.status = DIGGING;
@@ -465,7 +485,7 @@ public final class Miner {
 	}
 
 	/** Turn toward the block it is about to enter or mine (up and down keep the facing). */
-	private static void face(TurtleEntity t, MinerState s, BlockPos to) {
+	static void face(TurtleEntity t, MinerState s, BlockPos to) {
 		BlockPos d = to.subtract(t.getBlockPos());
 		if (d.getX() != 0 || d.getZ() != 0) {
 			s.heading = Direction.getFacing(d.getX(), 0, d.getZ()).getHorizontalQuarterTurns();
@@ -481,7 +501,7 @@ public final class Miner {
 			return;
 		}
 		ItemStack pick = s.items.get(0);
-		if (pick.isEmpty() || !workable(world, s, to)) { giveUp(s, pick.isEmpty() ? NO_PICKAXE : hasFuel(s) ? BLOCKED : NO_FUEL); return; }
+		if (pick.isEmpty() || !workable(world, s, to)) { giveUp(s, pick.isEmpty() ? NO_PICKAXE : BLOCKED); return; }
 		dig(t, world, s, to, ticks, null, Direction.UP);
 	}
 
@@ -505,7 +525,7 @@ public final class Miner {
 			if (next == null) {
 				PATH.remove(t);
 				s.phase = MinerState.IDLE;
-				s.status = !s.items.get(0).isEmpty() && !hasFuel(s) ? NO_FUEL : BLOCKED;
+				s.status = BLOCKED;
 				s.then = MinerState.IDLE;
 				return;
 			}
@@ -561,7 +581,7 @@ public final class Miner {
 
 	/**
 	 * Block breaker duty, one step: the turtle stays put and breaks whatever it may mine in front of it. Drops go into a
-	 * container right behind it, else its cargo, else the ground; that container also restocks its pickaxe and fuel. True
+	 * container right behind it, else its cargo, else the ground; that container also restocks its pickaxe and kelp. True
 	 * while it is working on a block.
 	 */
 	private static boolean breaker(TurtleEntity t, ServerWorld world, MinerState s, int ticks) {
@@ -575,12 +595,12 @@ public final class Miner {
 					if (MinerState.loot(i) && !s.items.get(i).isEmpty()) s.items.set(i, HopperBlockEntity.transfer(null, behind, s.items.get(i), facing));
 				}
 			}
-			resupply(s, behind);
+			resupply(s, behind, ItemTags.PICKAXES);
 		}
 		boolean empty = passable(world, front);
-		if (s.items.get(0).isEmpty() || empty || !hasFuel(s) || !workable(world, s, front)) {
+		if (s.items.get(0).isEmpty() || empty || !workable(world, s, front)) {
 			PROGRESS.remove(t);
-			s.status = s.items.get(0).isEmpty() ? NO_PICKAXE : empty ? WATCHING : !hasFuel(s) ? NO_FUEL : BLOCKED;
+			s.status = s.items.get(0).isEmpty() ? NO_PICKAXE : empty ? WATCHING : BLOCKED;
 			return false;
 		}
 		s.status = BREAKING;
@@ -589,24 +609,28 @@ public final class Miner {
 	}
 
 	/**
-	 * Work {@code ticks} on the block at {@code to}, which it may mine. Once it breaks, it burns fuel, the drops go into
-	 * {@code into} (through its {@code side} face) if given, then the cargo, then the ground, and the pickaxe takes a point
-	 * of wear (and, burning double fuel, gets some back if it has Mending).
+	 * Work {@code ticks} on the block at {@code to}, which it may mine: {@link #FUELED_RATE} progress a tick while fuel burns
+	 * (like a furnace, per tick of work), {@link #UNFUELED_RATE} without. Once it breaks, the drops go into {@code into}
+	 * (through its {@code side} face) if given, then the cargo, then the ground, and the pickaxe takes a point of wear (and,
+	 * if it has Mending and fuel was burning, gets some back).
 	 */
 	private static void dig(TurtleEntity t, ServerWorld world, MinerState s, BlockPos to, int ticks, @Nullable Inventory into, Direction side) {
 		BlockState block = world.getBlockState(to);
 		ItemStack pick = s.items.get(0);
-		int need = digTicks(world, pick, block.getHardness(world, to));
-		int done = PROGRESS.getOrDefault(t, 0), want = Math.max(0, Math.min(ticks, need - done));
-		int paid = burn(world, s, want); // like a furnace: fuel burns while it works, not per block
-		done += paid;
+		int need = digTicks(world, pick, block.getHardness(world, to)) * FUELED_RATE;
+		int done = PROGRESS.getOrDefault(t, 0), cost = fuelCost(repairing(world, pick));
+		boolean fueled = false;
+		for (int i = 0; i < ticks && done < need; i++) {
+			fueled = take(s, cost);
+			done += fueled ? FUELED_RATE : UNFUELED_RATE;
+			if (done < need && done / FUELED_RATE % 4 == 0) world.playSound(null, to, block.getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.4f, 0.8f);
+		}
 		if (done < need) {
 			PROGRESS.put(t, done);
-			if (paid > 0 && done % 4 == 0) world.playSound(null, to, block.getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.4f, 0.8f);
 			return;
 		}
 		PROGRESS.remove(t);
-		boolean mend = repairing(world, pick);
+		boolean mend = fueled && repairing(world, pick);
 		for (ItemStack drop : Block.getDroppedStacks(block, world, to, world.getBlockEntity(to), t, pick)) {
 			ItemStack rest = into == null ? drop : HopperBlockEntity.transfer(null, into, drop, side);
 			rest = stow(s, rest);
@@ -628,7 +652,7 @@ public final class Miner {
 		return 0;
 	}
 
-	/** Fuel burned per tick of digging: double while the fuel also mends the pickaxe. */
+	/** Fuel burned per fueled tick of digging: double while the fuel also mends the pickaxe. */
 	public static int fuelCost(boolean repairing) { return repairing ? 2 : 1; }
 
 	/** A worn pickaxe with Mending: the fuel repairs it. */
@@ -638,15 +662,8 @@ public final class Miner {
 
 	public static boolean hasFuel(MinerState s) { return s.fuel > 0 || fuelValue(s.items.get(MinerState.FUEL_SLOT)) > 0; }
 
-	/** Burn fuel for up to {@code ticks} ticks of digging. Returns the ticks paid for (fewer when it runs out). */
-	private static int burn(ServerWorld world, MinerState s, int ticks) {
-		int cost = fuelCost(repairing(world, s.items.get(0)));
-		int paid = 0;
-		while (paid < ticks && take(s, cost)) paid++;
-		return paid;
-	}
-
-	private static boolean take(MinerState s, int points) {
+	/** Burn {@code points} of fuel, lighting the next item from the fuel slot if needed. False (nothing burned) when there is not enough. */
+	static boolean take(MinerState s, int points) {
 		ItemStack slot = s.items.get(MinerState.FUEL_SLOT);
 		while (s.fuel < points) {
 			int value = fuelValue(slot);
@@ -659,12 +676,12 @@ public final class Miner {
 		return true;
 	}
 
-	/** Take a pickaxe if it has none, and a stack of fuel if its fuel slot is empty, from a container. */
-	public static void resupply(MinerState s, Inventory from) {
+	/** Take a tool ({@code tool}: pickaxes or hoes) if it has none, and a stack of fuel if its fuel slot is empty, from a container. */
+	public static void resupply(MinerState s, Inventory from, TagKey<Item> tool) {
 		boolean took = false;
 		for (int i = 0; i < from.size(); i++) {
 			ItemStack stack = from.getStack(i);
-			if (s.items.get(0).isEmpty() && stack.isIn(ItemTags.PICKAXES)) {
+			if (s.items.get(0).isEmpty() && stack.isIn(tool)) {
 				s.items.set(0, from.removeStack(i, 1));
 				took = true;
 			} else if (s.items.get(MinerState.FUEL_SLOT).isEmpty() && fuelValue(stack) > 0) {
@@ -679,7 +696,7 @@ public final class Miner {
 		for (Direction d : Direction.values()) {
 			if (!s.items.get(0).isEmpty() && !s.items.get(MinerState.FUEL_SLOT).isEmpty()) return;
 			Inventory chest = HopperBlockEntity.getInventoryAt(world, pos.offset(d));
-			if (chest != null) resupply(s, chest);
+			if (chest != null) resupply(s, chest, ItemTags.PICKAXES);
 		}
 	}
 
@@ -690,20 +707,26 @@ public final class Miner {
 	}
 
 	/**
-	 * Can the turtle get into this block? It only digs with a pickaxe and fuel, and never destroys containers or machines,
+	 * Can the turtle get into this block? It only digs with a pickaxe, and never destroys containers or machines,
 	 * unbreakable blocks, or anything its pickaxe could not harvest; it goes around those.
 	 */
 	private static boolean workable(ServerWorld world, MinerState s, BlockPos pos) {
 		if (passable(world, pos)) return true;
 		BlockState block = world.getBlockState(pos);
 		ItemStack pick = s.items.get(0);
-		return !pick.isEmpty() && hasFuel(s) && world.isInBuildLimit(pos) && world.getBlockEntity(pos) == null && block.getHardness(world, pos) >= 0
+		return !pick.isEmpty() && world.isInBuildLimit(pos) && world.getBlockEntity(pos) == null && block.getHardness(world, pos) >= 0
 			&& (!block.isToolRequired() || pick.isSuitableFor(block));
 	}
 
 	/** The first move of a shortest way from {@code from} to {@code to} inside the job's box (which holds the start block), or null. */
 	@Nullable
 	private static Vec3i step(ServerWorld world, MinerState s, Vec3i from, Vec3i to) {
+		return step(from, to, n -> inside(s, n, from, to) && workable(world, s, world(s, n)));
+	}
+
+	/** The first move of a shortest way from {@code from} to {@code to} through cells {@code open} allows (A*), or null. */
+	@Nullable
+	static Vec3i step(Vec3i from, Vec3i to, Predicate<Vec3i> open) {
 		// A* from the target back to us (so the cell that reaches us is the next move); deep quarries stay cheap
 		PriorityQueue<long[]> order = new PriorityQueue<>(Comparator.<long[]>comparingLong(e -> e[0]).thenComparingLong(e -> -e[1]));
 		List<Vec3i> cells = new ArrayList<>(List.of(to));
@@ -715,7 +738,7 @@ public final class Miner {
 			for (Direction d : Direction.values()) {
 				Vec3i n = here.add(d.getOffsetX(), d.getOffsetY(), d.getOffsetZ());
 				if (n.equals(from)) return here;
-				if (inside(s, n, from, to) && seen.add(n) && workable(world, s, world(s, n))) {
+				if (seen.add(n) && open.test(n)) {
 					order.add(new long[] {e[1] + 1 + n.getManhattanDistance(from), e[1] + 1, cells.size()});
 					cells.add(n);
 				}
@@ -735,7 +758,8 @@ public final class Miner {
 		return Math.max(1, (int) Math.ceil(hardness * 60 / speed));
 	}
 
-	private static ItemStack stow(MinerState s, ItemStack stack) {
+	/** Put a stack in the cargo slots; returns what does not fit. */
+	static ItemStack stow(MinerState s, ItemStack stack) {
 		for (int i = 1; i < MinerState.SLOTS && !stack.isEmpty(); i++) {
 			if (!s.cargo(i)) continue;
 			ItemStack have = s.items.get(i);

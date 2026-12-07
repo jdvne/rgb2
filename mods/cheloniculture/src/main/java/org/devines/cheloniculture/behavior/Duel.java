@@ -40,6 +40,7 @@ public final class Duel {
 		if (type == TurtleTypes.CREEPER || type == TurtleTypes.MISSILE) return "explosive";
 		// a mining turtle never moves
 		if (type == TurtleTypes.MINING) return "miner";
+		if (type == TurtleTypes.FARMER) return "farmer";
 		return null;
 	}
 

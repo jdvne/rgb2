@@ -1,0 +1,18 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-07T17:38:57.556794Z on Minecraft 1.21.4
+
+Farmer turtle: overalls, clicking through crops, sowing bare ground: 3 pass, 2 FAIL, 0 skip, 0 pending (5 recorded)
+
+TOTAL: 3 pass, 2 fail, 0 skip
+
+FAILED:
+  [Farmer turtle: overalls, clicking through crops, sowing bare ground] The Farmer turtle has an ordinary green shell on top, worn with denim overalls: denim around the shell's sides, a bib on the front with two brass buttons, straps running over the top and down the back, a back pocket, plus the straw hat
+      note: the overalls should be worn on the back legs, going halfway over the shell, and with the straps going over the front "shoulders"
+  [Farmer turtle: overalls, clicking through crops, sowing bare ground] After a field pass the status line reads "Next in 0:59" counting down and stays inside the screen; no status line runs off the right edge
+      note: looks good but make sure it is centered with respect to the button areas above it
+
+NOTES:
+  [Farmer turtle: overalls, clicking through crops, sowing bare ground] (pass) On bare ground (columns of empty farmland, dirt and grass) a Field pass sows every block: farmland gets a seed, dirt and grass are tilled with its hoe first (hoe sound, the hoe wears); the seeds come from the chest behind it, mixed at random (wheat, carrots, potatoes)
+      note: make sure the hoe only affects tilling, not anything to do with breaking crops
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

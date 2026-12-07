@@ -61,7 +61,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		TurtleBrain.addGoals((TurtleEntity) (Object) this, goalSelector);
 	}
 
-	/** A mining turtle that is switched on stays exactly where it was put (unless someone leads it away on a lead). */
+	/** A mining or farmer turtle that is switched on stays exactly where it was put (unless someone leads it away on a lead). */
 	@Inject(method = "travel", at = @At("HEAD"), cancellable = true)
 	private void chelo$holdStill(Vec3d input, CallbackInfo ci) {
 		if (Miner.active((TurtleEntity) (Object) this) && !isLeashed()) {
@@ -75,6 +75,8 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
 		// a dueling turtle's stray arrows hurt nobody else's turtle
 		if (source.getAttacker() instanceof TurtleEntity attacker && Duel.dueling(attacker) && Duel.opponent(attacker) != (Object) this) return false;
+		// a farmer's overalls keep out the thorns of the berry bushes it picks
+		if (source.isOf(net.minecraft.entity.damage.DamageTypes.SWEET_BERRY_BUSH) && Roles.of((TurtleEntity) (Object) this) == TurtleTypes.FARMER) return false;
 		// a knight's built-in armor, beyond its armor points
 		boolean hurt = super.damage(world, source, amount * Roles.damageTaken(Roles.of((TurtleEntity) (Object) this)));
 		if (hurt) TurtleHooks.thorns(world, (TurtleEntity) (Object) this, source);
@@ -100,7 +102,7 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		return g != null ? net.minecraft.text.Text.translatable(g.turtleType().langKey()) : super.getDefaultName();
 	}
 
-	/** Vanilla turtles refuse leads; every Cheloniculture turtle (any type) takes one, except a mining turtle while it is switched on. */
+	/** Vanilla turtles refuse leads; every Cheloniculture turtle (any type) takes one, except a mining or farmer turtle while it is switched on. */
 	@Inject(method = "canBeLeashed", at = @At("HEAD"), cancellable = true)
 	private void chelo$leashable(CallbackInfoReturnable<Boolean> cir) { cir.setReturnValue(!Miner.active((TurtleEntity) (Object) this)); }
 

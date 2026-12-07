@@ -112,6 +112,8 @@ public final class TurtleTypes {
 	public static final TurtleType TERRACOTTA = reg("terracotta", 0xA05A3C, colored("_terracotta"), EnumSet.of(Marker.PRODUCTION), 1.0f);
 	/** Multicolor: drops wool in a random color, which colored light can pick. */
 	public static final TurtleType WOOL = reg("wool", 0xE8E4DC, colored("_wool"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	/** Harvests and replants fully grown crops (behavior/Farmer): a straw hat and overalls. */
+	public static final TurtleType FARMER = reg("farmer", 0xD6B45C, NONE, EnumSet.noneOf(Marker.class), 1.0f);
 
 	/**
 	 * PLACEHOLDER: the storage turtle's place in the tree is not decided yet (Noah picks). Wooden (a chest is wood) x Mount
@@ -215,6 +217,7 @@ public final class TurtleTypes {
 		new Cross(CHAOS, ORDER, WORLD, 1.0),
 		new Cross(DIRT, FIRE, TERRACOTTA, 0.15),
 		new Cross(FUR, RAINBOW, WOOL, 0.15),
+		new Cross(SMALL, NATURE, FARMER, 0.05),
 		STORAGE_RECIPE
 	);
 

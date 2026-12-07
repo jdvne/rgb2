@@ -132,6 +132,7 @@ public final class ChelonicultureCommand {
 				.then(CommandManager.literal("end").executes(c -> nurseryHere(c, NurseryRealm.END))))
 			.then(CommandManager.literal("realmincubators").executes(ChelonicultureCommand::realmIncubators))
 			.then(MinerCommands.node())
+			.then(FarmerCommands.node())
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
 					.then(CommandManager.argument("genes", StringArgumentType.greedyString())
@@ -1256,7 +1257,7 @@ public final class ChelonicultureCommand {
 		for (TurtleType t : all) check.accept(t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0, t.id() + " is reachable in the breeding tree");
 
 		// 3c. tree v2: the diagram's counts, shared pairs never exceed one roll, markers match what is implemented
-		check.accept(all.size() == 78 && TurtleTypes.CROSSES.size() == 83, "tree v2 (+storage, terracotta, wool) has 78 types and 83 crosses, got " + all.size() + " / " + TurtleTypes.CROSSES.size());
+		check.accept(all.size() == 79 && TurtleTypes.CROSSES.size() == 84, "tree v2 (+storage, terracotta, wool, farmer) has 79 types and 84 crosses, got " + all.size() + " / " + TurtleTypes.CROSSES.size());
 		for (TurtleType a : all) for (TurtleType b : all) {
 			double total = TurtleTypes.CROSSES.stream().filter(x -> (x.a() == a && x.b() == b) || (x.a() == b && x.b() == a)).mapToDouble(TurtleTypes.Cross::chance).sum();
 			check.accept(total <= 1 + 1e-9, a.id() + " x " + b.id() + " crosses total " + total);
@@ -1964,6 +1965,7 @@ public final class ChelonicultureCommand {
 		saddleTest(world, o.add(0, 12, 0), r, check);
 		behaviorTest(world, o.add(0, 12, 0), r, check);
 		MinerCommands.selftest(world, o.add(0, 12, 0), check);
+		FarmerCommands.selftest(world, o.add(0, 12, 0), check);
 		CombatSelftest.run(world, o.add(0, 12, 0), check);
 		packTest(world, o.add(0, 12, 0), check);
 		storageTest(world, o.add(0, 12, 0), check);
@@ -2272,6 +2274,7 @@ public final class ChelonicultureCommand {
 		expect(check, TurtleTypes.EMPLOYED, TurtleTypes.RESOURCEFUL, Map.of(TurtleTypes.ORDER, 0.5));
 		expect(check, TurtleTypes.DIRT, TurtleTypes.FIRE, Map.of(TurtleTypes.TERRACOTTA, 0.15));
 		expect(check, TurtleTypes.FUR, TurtleTypes.RAINBOW, Map.of(TurtleTypes.WOOL, 0.15));
+		expect(check, TurtleTypes.SMALL, TurtleTypes.NATURE, Map.of(TurtleTypes.FARMER, 0.05));
 		check.accept(TurtleTypes.routes().stream().anyMatch(x -> x.result() == TurtleTypes.STORAGE), "the storage turtle has a (placeholder) recipe");
 		for (TurtleType t : List.of(TurtleTypes.CHAOS, TurtleTypes.ORDER))
 			check.accept(TurtleTypes.routes().stream().filter(x -> x.result() == t).count() == 1, t.id() + " has exactly one recipe");
@@ -2417,8 +2420,8 @@ public final class ChelonicultureCommand {
 		for (TurtleType type : TurtleTypes.all()) {
 			TurtleEntity t = spawnTurtle(world, here, type, false, false);
 			if (t == null) { check.accept(false, "spawn " + type.id()); continue; }
-			if (org.devines.cheloniculture.behavior.Miner.isMiner(t)) { // a switched-on miner refuses a lead; switched off it takes one
-				check.accept(!t.canLeashAttachTo(), "a switched-on mining turtle takes no lead");
+			if (org.devines.cheloniculture.behavior.Miner.isWorker(t)) { // a switched-on miner or farmer refuses a lead; switched off it takes one
+				check.accept(!t.canLeashAttachTo(), "a switched-on " + type.id() + " turtle takes no lead");
 				org.devines.cheloniculture.behavior.Miner.state(t).on = false;
 			}
 			boolean could = t.canLeashAttachTo();

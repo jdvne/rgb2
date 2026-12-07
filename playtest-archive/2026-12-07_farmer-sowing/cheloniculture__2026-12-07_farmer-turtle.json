@@ -1,0 +1,61 @@
+{
+ "title": "Farmer turtle, and kelp-optional miners",
+ "items": [
+  {
+   "id": "farmer_look",
+   "text": "The Farmer turtle wears a straw hat with a red band and a wheat stalk in its mouth, a denim shell with orange stitching and a pocket, and two straps with brass buttons; an equipped hoe shows in its flipper",
+   "setup": "Builds a 9x9 field 3 blocks ahead with a farmer on its corner, and gives you an iron hoe to click it with",
+   "auto": { "signal": "cheloniculture:farmer_screen" },
+   "run": ["gamemode creative", "cheloniculture farmer", "give @s iron_hoe"]
+  },
+  {
+   "id": "farmer_screen",
+   "text": "Its screen has a hoe slot, Stationary and Field tabs, and on the Field tab readable W, L, H and Wait rows with -/+ buttons, the status line below them not overlapping anything",
+   "setup": "Builds the field scene again; right-click the farmer with an empty hand",
+   "run": ["cheloniculture farmer"]
+  },
+  {
+   "id": "farmer_field",
+   "text": "Pressing Farm: it snakes through the field, harvests and replants only the fully grown crops (unripe ones stay as they were), puts the harvest in the chest behind its start, then shows \"Next pass in 4:59\" counting down",
+   "setup": "Builds the field scene (about half ripe, 8 dried kelp in it)",
+   "run": ["cheloniculture farmer"]
+  },
+  {
+   "id": "farmer_next_pass",
+   "text": "After ripening everything and fast-forwarding past the wait, it does a second pass and the field is all freshly replanted",
+   "setup": "Ripens every plant within 16 blocks and runs the nearest farmer 6000 ticks (its 5 minute wait) plus a pass",
+   "run": ["cheloniculture farmer ripen", "cheloniculture farmer ff 6600"]
+  },
+  {
+   "id": "farmer_kelp",
+   "text": "Without kelp it still farms, visibly slower than with kelp (about half speed)",
+   "setup": "Builds the field scene with no kelp; press Farm and compare with the last item",
+   "run": ["cheloniculture farmer nofuel"]
+  },
+  {
+   "id": "farmer_vines",
+   "text": "On a 2x6x3 field it climbs the peppercorn vine wall and picks every ripe vine (they stay, now unripe) and every sweet berry bush, taking no thorn damage; peppercorns and berries end up in the chest",
+   "setup": "Builds a wall of ripe peppercorn vines beside ripe berry bushes, with a farmer set to that field; press Farm",
+   "run": ["cheloniculture farmer vines"]
+  },
+  {
+   "id": "farmer_stationary",
+   "text": "Stationary: it stays in its wheat, harvests it into the chest behind as soon as you bone meal it to full, and leaves it alone while it grows",
+   "setup": "A farmer in a ripe wheat plant with a chest behind it, and 32 bone meal; press Start",
+   "run": ["cheloniculture farmer stationary"]
+  },
+  {
+   "id": "farmer_tutorial",
+   "text": "The Farmer turtle tutorial's Field and Berries and vines scenes both run start to finish and read clearly",
+   "setup": "Nothing to set up: press H and open Farmer turtle",
+   "auto": { "signal": "tryitout:scene" },
+   "run": ["gamemode creative"]
+  },
+  {
+   "id": "miner_no_kelp",
+   "text": "A mining turtle with no kelp still digs its tunnel, about 1.5 times slower than with kelp; its kelp tooltip says kelp is optional",
+   "setup": "A miner facing a stone wall with no kelp anywhere; set the Tunnel tab and press Dig",
+   "run": ["cheloniculture miner nofuel"]
+  }
+ ]
+}

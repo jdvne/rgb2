@@ -256,6 +256,38 @@ def build(g, palettes, details):
             put(out, x, y, shade(c, 1.08 - 0.05 * i))
     palettes["mining"] = pal(0x8CAC5C, 0x2C4418, 0xD0B888, 0x846C44)
     details["mining"] = both(miner, details["_chest_shadow"])
+
+    # farmer: an ordinary turtle shell wearing denim overalls on its hind end: the overalls cover the back half of the shell
+    # (top, sides and rear face) and both hind legs, with a stitched waistband, a back pocket and turned-up cuffs; the straps
+    # over the front "shoulders", the brass buttons and the straw hat are 3D parts. UVs are the vanilla turtle model's.
+    def overalls(out, cls, p):
+        def denim(x, y, k=1.0):
+            c = (60, 92, 150) if (x + y) % 3 else (48, 76, 128)      # twill
+            if h01("den", x, y) > 0.86: c = (84, 116, 172)            # faded threads
+            put(out, x, y, shade(c, k))
+        stitch = (226, 150, 52)
+        top0, half = 43, 53                       # shell rows run head (43) to tail (63); the overalls start halfway
+        for y in range(half, 63):
+            for x in range(38, 57): denim(x, y, 1.08)                  # top of the shell
+            for x in list(range(7, 13)) + list(range(32, 38)): denim(x, y, 0.95)  # its sides
+        for x in list(range(7, 13)) + list(range(32, 38)) + list(range(38, 57)):
+            put(out, x, half, (40, 62, 104))                           # waistband
+            if x % 2 == 0: put(out, x, half + 1, stitch)
+        for y in range(37, 43):
+            for x in range(32, 51): denim(x, y, 0.95)                  # the shell's rear face
+        for x in range(43, 52):                                        # back pocket, stitched round
+            for y in range(56, 62):
+                edge = x in (43, 51) or y in (56, 61)
+                if edge and (x + y) % 2 == 0: put(out, x, y, stitch)
+        for v in (12, 23):                                             # hind legs (4x1x10 boxes at u=1)
+            for y in range(v, v + 10):
+                for x in range(11, 19): denim(x, y, 1.0 if x < 15 else 0.85)
+                for x in range(11, 19):
+                    if y >= v + 8: put(out, x, y, (96, 128, 184) if y == v + 8 else (84, 116, 172))  # cuffs
+            for x in range(1, 29):
+                denim(x, v + 10, 0.9)
+    palettes["farmer"] = pal(0x8CAC5C, 0x2C4418, 0xD0B888, 0x846C44)
+    details["farmer"] = both(details["_chest_shadow"], overalls)
     del details["_chest_shadow"]
 
     # storage: the turtle IS a chest (the shell is drawn as a vanilla chest), so head, flippers and belly are chest wood too,
@@ -354,7 +386,8 @@ def extras(g, assets):
         [[(85, 85, 85, 255) if y < len(art) and x < len(art[y]) and art[y][x] == "#" else clear for x in range(16)] for y in range(16)])
 
     colors = dict(skin=(92, 150, 72), elephant=(132, 132, 142), hazard=(240, 184, 24), gold=(246, 204, 64), leather=(122, 74, 38), steel=(190, 196, 208), iron=(110, 116, 128), wood=(120, 84, 44),
-                  white=(240, 240, 244), red=(176, 30, 44), green=(54, 92, 36), black=(26, 26, 30), feather=(236, 238, 250))
+                  white=(240, 240, 244), red=(176, 30, 44), green=(54, 92, 36), black=(26, 26, 30), feather=(236, 238, 250),
+                  straw=(226, 192, 104), denim=(60, 92, 150))
     for name, c in colors.items():
         tex = []
         for y in range(64):
@@ -365,6 +398,8 @@ def extras(g, assets):
                 if name == "hazard" and (x + y) // 2 % 2 == 0: c_ = (30, 30, 32)
                 else: c_ = c
                 if name == "feather" and (x + y) % 4 == 0: f *= 0.85
+                if name == "straw" and (x // 2 + y // 2) % 2 == 0: f *= 0.84  # plaited
+                if name == "denim" and (x + y) % 3 == 0: f *= 0.82  # twill
                 row.append((*(max(0, min(255, int(v * f))) for v in c_), 255))
             tex.append(row)
         png(assets / f"textures/entity/gear/{name}.png", tex)

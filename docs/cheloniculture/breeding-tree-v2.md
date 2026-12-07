@@ -87,6 +87,7 @@ Key: **P** production, **S** size difference, **B** behavior difference, **N** N
 | Storage | `storage` |  | Wooden × Mount 10% (**placeholder**, Noah picks) |  | 54-slot chest, sneak + empty hand |
 | Terracotta | `terracotta` | P | Dirt × Fire 15% | terracotta in a random color (colored light picks) |  |
 | Wool | `wool` | P | Hide × Rainbow 15% | wool in a random color (colored light picks) |  |
+| Farmer | `farmer` |  | Small × Nature 5% |  | harvests and replants ripe crops |
 
 Crosses that share a parent pair are exclusive slices of one roll; whatever is left over gives one of the parents (50/50).
 

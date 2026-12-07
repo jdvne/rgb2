@@ -1,0 +1,16 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-07T17:25:06.821480Z on Minecraft 1.21.4
+
+Farmer turtle, and kelp-optional miners: 8 pass, 1 FAIL, 0 skip, 0 pending (9 recorded)
+
+TOTAL: 8 pass, 1 fail, 0 skip
+
+FAILED:
+  [Farmer turtle, and kelp-optional miners] The Farmer turtle wears a straw hat with a red band and a wheat stalk in its mouth, a denim shell with orange stitching and a pocket, and two straps with brass buttons; an equipped hoe shows in its flipper
+      note: make it look more like a regular shell but wearing overalls. I am having trouble selecting him through the crop
+
+NOTES:
+  [Farmer turtle, and kelp-optional miners] (pass) Pressing Farm: it snakes through the field, harvests and replants only the fully grown crops (unripe ones stay as they were), puts the harvest in the chest behind its start, then shows "Next pass in 4:59" counting down
+      note: timer goes off the side of the gui. also make sure if it hits an empty field, it sows seed in it (random from inventory) and if it goes over a dirt block, it hoes it and plants in it
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

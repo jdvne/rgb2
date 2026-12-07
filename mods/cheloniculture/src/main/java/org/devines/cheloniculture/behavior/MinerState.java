@@ -8,11 +8,15 @@ import net.minecraft.util.collection.DefaultedList;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A mining turtle's saved state. Mutable: the screen and the tick both work on the same instance. */
+/**
+ * A mining or farmer turtle's saved state. Mutable: the screen and the tick both work on the same instance. A farmer uses
+ * slot 0 for an optional hoe, {@link #task} for a {@link FarmerTask}, and the field settings below.
+ */
 public final class MinerState {
 	/** Slot 0 is the pickaxe, 1-9 cargo, 10 holds a chest, the chest opens up slots 11-37, and 38 is fuel (kelp). */
 	public static final int CHEST_SLOT = 10, BASE_SLOTS = 11, FUEL_SLOT = 38, SLOTS = 39;
-	public static final int IDLE = 0, DIG = 1, UNLOAD = 2, FINISH = 3, BREAK = 4, TRAVEL = 5;
+	/** Phases. A farmer's field pass is {@link #DIG}, its stationary watch {@link #BREAK}, and the pause between passes {@link #WAIT}. */
+	public static final int IDLE = 0, DIG = 1, UNLOAD = 2, FINISH = 3, BREAK = 4, TRAVEL = 5, WAIT = 6;
 
 	public final DefaultedList<ItemStack> items = DefaultedList.ofSize(SLOTS, ItemStack.EMPTY);
 	/** Quarry box; depth 0 means no limit: down until the world ends. */
@@ -38,6 +42,12 @@ public final class MinerState {
 	/** Where a {@link #TRAVEL} goes, and the phase it takes up on arrival. */
 	public long target;
 	public int then = IDLE;
+	/** A farmer's field: width (to its right), length (ahead) and height (layers up, for vine walls and stacked beds). */
+	public int fieldWidth = 9, fieldLength = 9, fieldHeight = 1;
+	/** Minutes a farmer waits at home between field passes, and the ticks left of the current wait. */
+	public int delay = Farmer.DEFAULT_DELAY, wait;
+
+	public FarmerTask farmerTask() { return FarmerTask.of(task); }
 
 	public MinerTask task() { return MinerTask.of(task); }
 
@@ -76,6 +86,9 @@ public final class MinerState {
 			s.tunnelWidth = n.get(12); s.tunnelHeight = n.get(13); s.tunnelLength = n.get(14);
 			s.relative = n.get(15) == 1; s.then = n.get(16);
 		}
+		if (n.size() > 23) { // older saves: no farmer settings
+			s.fieldWidth = n.get(19); s.fieldLength = n.get(20); s.fieldHeight = n.get(21); s.delay = n.get(22); s.wait = n.get(23);
+		}
 		s.home = home;
 		s.target = target;
 		return s;
@@ -84,6 +97,7 @@ public final class MinerState {
 	private List<Integer> numbers() {
 		List<Integer> n = new ArrayList<>(List.of(width, length, depth, facing, index, phase, status, skipped ? 1 : 0, heading, task));
 		n.addAll(List.of(on ? 1 : 0, fuel, tunnelWidth, tunnelHeight, tunnelLength, relative ? 1 : 0, then, 0, 0)); // two spare
+		n.addAll(List.of(fieldWidth, fieldLength, fieldHeight, delay, wait));
 		return n;
 	}
 }

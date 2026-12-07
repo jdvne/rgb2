@@ -122,7 +122,7 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - **Storage** is a chest: its shell is hidden (`TurtleEntityModelMixin`) and a turtle-sized vanilla chest takes its place, lid opening while anyone has it open (`client/StorageLid`).
 - **World**: 30 times a turtle. The scale attribute stops at 16, so `TurtleEntityMixin.clampScale` adds the rest.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
-- **Mining**: give it a pickaxe, a chest and kelp. Its screen has an **On/Off** switch. On (the default), it never walks or turns on
+- **Mining**: give it a pickaxe and a chest (kelp is optional and makes it faster). Its screen has an **On/Off** switch. On (the default), it never walks or turns on
   its own; its screen moves and turns it a block at a time. Off, it is an ordinary turtle: AI and gravity back, it wanders, follows
   seagrass and **breeds** (feeding a switched-on miner only tells you to switch it off); its job waits. Switched on again it settles
   into the block it is in and carries on; a quarry or tunnel it was walked away from is found again (it travels back to the start,
@@ -135,14 +135,37 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
     collected without a container moves into one placed behind it later.
   - **Move**: type X Y Z, **Abs** (world coordinates) or **Rel** (offsets from where it stands, world axes), press Go. It plans a
     route (A* within loaded chunks, digging costs extra so it prefers open space) and digs through what is in the way. Up to 256 blocks per axis.
-  - **Fuel**: works like furnace fuel. Kelp from the fuel slot burns while it digs, per tick of digging (kelp 200 ticks, dried kelp 400,
-    dried kelp block 4000, as in a furnace; a diamond pickaxe digs stone in ~12 ticks, so a dried kelp is ~33 stone). With a worn
-    Mending pickaxe it burns twice as fast and each block dug repairs 2 durability. Moving through open space is free.
-  - **Resupply**: when the pickaxe breaks or the fuel runs out, a quarry/tunnel goes home and takes a pickaxe and a stack of kelp from
-    the containers touching its start (waiting there until some appear); a breaker takes them from the container behind it.
+  - **Fuel** (optional): without kelp it digs 1.5 times slower (`Miner.FUELED_RATE`/`UNFUELED_RATE`). Kelp from the fuel slot burns
+    like furnace fuel while it digs, per tick of digging (kelp 200 ticks, dried kelp 400, dried kelp block 4000, as in a furnace; a
+    diamond pickaxe digs stone in ~12 ticks, so a dried kelp is ~33 stone) and makes it dig at full speed. Only while kelp burns does a
+    worn Mending pickaxe get repaired (2 durability per block, burning fuel twice as fast). Moving through open space is free.
+  - **Resupply**: when the pickaxe breaks, a quarry/tunnel goes home and takes a pickaxe from the containers touching its start
+    (waiting there until one appears), topping up an empty fuel slot with kelp at the same time; a breaker takes both from the
+    container behind it. Running out of kelp is no reason to go home.
   All of them leave containers, machines, unbreakable blocks and anything the pickaxe cannot harvest in place (the quarry goes around them). It is fireproof. It only works while its chunk is loaded.
   Test helpers: `/cheloniculture miner [worn|mending|nofuel]` (a fueled miner facing a stone wall, chest with a spare pickaxe behind it),
   `miner pair` (two switched-off miners and seagrass), `miner ff <ticks>` (runs the nearest miner's job now).
+- **Farmer** (Small × Nature 5%; straw hat; overalls on its hind end: denim over the back half of the shell and the hind legs, straps over the front shoulders): the miner's cousin (`behavior/Farmer`, sharing
+  `MinerState`, the screen, On/Off, chest and fuel slots). It never digs. It stands *in* the crop's block and harvests it if and only
+  if it is fully grown (`behavior/Harvest`): crops (any `CropBlock`, so Eat Everything's mustard and cabbage too; torchflower crops are
+  left alone) and nether wart are broken, one seed is kept out of the drops (else its cargo) and planted straight back; blocks in the
+  `cheloniculture:farmer_picks` tag (sweet berry bushes, glow berry vines, Eat Everything's peppercorn vines as an optional entry) are
+  picked the way a player does with an empty hand, so the plant stays. Ripe = a `ripe`/`berries` property, else `age` at its top.
+  Berry thorns don't hurt it. A hoe in its tool slot is optional and only tills (harvests never use or wear it). It needs no fuel:
+  kelp burns 4 points a step and halves its step time (8 ticks to 4). Empty ground it stands on gets sown (`Harvest.sow`): air or
+  short grass over farmland gets a seed picked at random from the kinds it carries (any item that plants a crop it replants); bare
+  dirt, grass or path is tilled to farmland first if it holds a hoe (a point of wear). A field farmer takes a stack each of up to 3
+  kinds of seed from the chest behind its start when it carries none; a stationary one sows from its cargo, then that chest.
+  A right-click on the block a farmer stands in goes to the farmer (`UseBlockCallback` in `TurtleHooks`; sneak to use the block),
+  since the crop's outline catches the crosshair first. Tasks (`FarmerTask`):
+  - **Stationary**: stays in its crop; whenever it is ripe, harvests into the container right behind it (else its cargo).
+  - **Field**: W x L x H (default 9x9x1, up to 32x32x8; H stacks layers upward, for vine walls), ahead and to its right from its own
+    block, snaking like the quarry. It walks anything without a collision box (crops, vines, water; not lava), climbs one layer to get
+    over anything else, and skips solid cells. After a pass (or when full) it unloads into the container behind its start, then waits
+    **Wait** minutes (default 5, 0-60; changeable while it runs) and goes again. Stop sends it home to unload first.
+  Test helpers: `/cheloniculture farmer [nofuel]` (a 9x9 field, half ripe, farmer and chest), `farmer stationary`, `farmer vines`
+  (peppercorn vine wall and berry bushes), `farmer sow` (bare farmland/dirt/grass, seeds in the chest, a hoe), `farmer pass`
+  (the field after one pass, waiting a minute), `farmer ripen` (ripens everything within 16), `farmer ff <ticks>`.
 - Explosions follow `mobGriefing`. Tamed, saddled and equipped turtles never swim off. A turtle carrier forgets loyalty.
 
 ## Turtle chests ✅
@@ -295,7 +318,7 @@ Open questions for the group are in [cheloniculture/open-decisions.md](chelonicu
 
 ## Tutorials ✅
 
-Fourteen Try It Out tutorials (genetics, breeding, incubator, nests, tank, automated farm, tide gate, fighters, hostile turtles, specialty turtles, mining (quarry, tunnel, breaker), climate, habitats, Nether and End turtles) live in
+Fifteen Try It Out tutorials (genetics, breeding, incubator, nests, tank, automated farm, tide gate, fighters, hostile turtles, specialty turtles, mining (quarry, tunnel, breaker), farmer (field, berries and vines), climate, habitats, Nether and End turtles) live in
 `tutorial/ChelonicultureTutorials` (the `tryitout` entrypoint); see [tryitout.md](tryitout.md).
 
 ## Testing

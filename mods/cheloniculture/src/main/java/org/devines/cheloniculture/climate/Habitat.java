@@ -47,6 +47,7 @@ public final class Habitat {
 		climate("creeper", Set.of(GRASS), Set.of(MYCELIUM));
 		for (String id : List.of("pegasus", "winged_knight", "winged_ranger", "missile")) climate(id, Set.of(STONE), Set.of(MUD));
 		for (String id : List.of("neutral", "mount", "large", "small", "mining", "employed")) climate(id, Set.of(GRASS), Set.of(RED_SAND));
+		climate("farmer", Set.of(GRASS), Set.of(SAND)); // where crops grow; nothing does in a desert
 	}
 
 	private static void climate(String id, Set<ClimateFamily> ideal, Set<ClimateFamily> disliked) { CLIMATES.put(id, new Prefs(ideal, disliked)); }

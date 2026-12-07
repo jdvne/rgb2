@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-06T06:09:44.164877Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 1
+  },
+  "lists": {
+    "eateverything:2026-12-06_milled-only": {
+      "title": "Eat Everything + Rubies: milled ingredients only",
+      "items": {
+        "milled_only": {
+          "text": "With Rubies, the recipe viewer shows Mustard only from 2 Mustard Powder + bottle, Bottle of Oil only from 2 Oil Drops + bottle, and Coleslaw only with Black Pepper; 3 mustard seeds, 3 pumpkin seeds or 3 melon seeds + a bottle craft nothing",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T06:09:40.452574Z"
+        },
+        "milled_tutorials": {
+          "text": "The \"Milling for coleslaw\" tutorial\u0027s last step says the milled recipes replace the hand ones, and the Coleslaw tutorial\u0027s bottles step points to it",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-06T06:09:41.954635Z"
+        }
+      }
+    }
+  }
+}

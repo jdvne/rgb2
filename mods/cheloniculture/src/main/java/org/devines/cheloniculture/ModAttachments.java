@@ -41,7 +41,7 @@ public final class ModAttachments {
 		.persistent(Codec.BOOL)
 		.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
 
-	/** A mining turtle's pickaxe, cargo and current job. */
+	/** A mining or farmer turtle's tool, cargo and current job (behavior/MinerState). */
 	public static final AttachmentType<MinerState> MINER = AttachmentRegistry.createPersistent(id("miner"), MinerState.CODEC);
 
 	/** What a turtle holds, synced so it can be drawn: a miner's pickaxe, any turtle's chest, whether a miner is digging. */

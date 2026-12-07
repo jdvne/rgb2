@@ -41,6 +41,7 @@ public class ChelonicultureClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.INCUBATOR, IncubatorScreen::new);
 		HandledScreens.register(ModScreens.SADDLE, SaddleScreen::new);
 		HandledScreens.register(ModScreens.MINER, MinerScreen::new);
+		HandledScreens.register(ModScreens.FARMER, MinerScreen::new);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.SMALL_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlock(ModAutomation.LARGE_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModAutomation.TANK_GLASS, ModAutomation.TANK);

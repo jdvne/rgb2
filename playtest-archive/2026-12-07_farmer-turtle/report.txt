@@ -1,0 +1,8 @@
+Playtest results (~/git/rgb2/runner/run/config/playtest/results.json)
+updated 2026-12-06T06:09:44.164877Z on Minecraft 1.21.4
+
+Eat Everything + Rubies: milled ingredients only: 2 pass, 0 FAIL, 0 skip, 0 pending (2 recorded)
+
+TOTAL: 2 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

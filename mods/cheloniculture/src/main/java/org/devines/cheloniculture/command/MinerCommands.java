@@ -226,7 +226,7 @@ public final class MinerCommands {
 		b.discard();
 		player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 
-		// fuel burns like furnace fuel, per tick of digging; twice as fast with a worn Mending pickaxe, which it mends
+		// kelp is optional: without it, it digs 1.5 times slower; burning kelp it digs at full speed, and only then does Mending repair
 		wipe(world, home);
 		t = miner(world, home, Direction.SOUTH);
 		s = Miner.state(t);
@@ -234,32 +234,35 @@ public final class MinerCommands {
 		s.items.set(0, new ItemStack(Items.DIAMOND_PICKAXE));
 		Miner.press(t, Miner.TASK + MinerTask.BREAKER.ordinal());
 		Miner.press(t, Miner.START);
-		check.accept(s.phase == MinerState.IDLE && s.status == Miner.NO_FUEL, "no digging without kelp: " + s.status);
-		s.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.DRIED_KELP, 1)); // 400 ticks of digging
-		Miner.press(t, Miner.START);
-		int broken = 0;
-		for (int k = 0; k < 64; k++) {
+		check.accept(s.phase == MinerState.BREAK, "a breaker starts without kelp: " + s.status);
+		int perStone = Miner.digTicks(world, s.items.get(0), 1.5f);
+		TurtleEntity breaker = t;
+		MinerState bs = s;
+		java.util.function.IntSupplier breakStone = () -> {
 			world.setBlockState(front, Blocks.STONE.getDefaultState());
-			for (int i = 0; i < 8 && world.getBlockState(front).isOf(Blocks.STONE); i++) Miner.work(t, world, s, 20);
-			if (world.getBlockState(front).isAir()) broken++;
-		}
-		int perStone = Miner.digTicks(world, s.items.get(0), 1.5f), perKelp = Miner.fuelValue(new ItemStack(Items.DRIED_KELP));
-		check.accept(broken == perKelp / perStone && s.fuel < perStone && s.items.get(MinerState.FUEL_SLOT).isEmpty() && s.status == Miner.NO_FUEL,
-			"one dried kelp digs " + perKelp / perStone + " stone with a diamond pickaxe: " + broken + " " + s.status);
+			int ticks = 0;
+			while (world.getBlockState(front).isOf(Blocks.STONE) && ticks < 1000) { Miner.work(breaker, world, bs, 1); ticks++; }
+			return ticks;
+		};
+		int slow = breakStone.getAsInt();
+		check.accept(slow == (perStone * Miner.FUELED_RATE + Miner.UNFUELED_RATE - 1) / Miner.UNFUELED_RATE && s.fuel == 0,
+			"without kelp, stone takes 1.5 times as long: " + slow + " ticks against " + perStone);
+		s.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.DRIED_KELP, 1));
+		int fast = breakStone.getAsInt();
+		int perKelp = Miner.fuelValue(new ItemStack(Items.DRIED_KELP));
+		check.accept(fast == perStone && s.fuel == perKelp - perStone && s.items.get(MinerState.FUEL_SLOT).isEmpty(),
+			"with kelp it digs at full speed, burning a point a tick: " + fast + " ticks, " + s.fuel + " fuel left");
 		ItemStack mender = new ItemStack(Items.DIAMOND_PICKAXE);
 		mender.addEnchantment(mending, 1);
 		mender.setDamage(100);
 		s.items.set(0, mender);
-		s.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.DRIED_KELP, 1));
 		s.fuel = 0;
-		broken = 0;
-		for (int k = 0; k < 64; k++) {
-			world.setBlockState(front, Blocks.STONE.getDefaultState());
-			for (int i = 0; i < 8 && world.getBlockState(front).isOf(Blocks.STONE); i++) Miner.work(t, world, s, 20);
-			if (world.getBlockState(front).isAir()) broken++;
-		}
-		check.accept(broken == perKelp / 2 / perStone && mender.getDamage() == 100 + broken - broken * Miner.MEND_REPAIR,
-			"a worn Mending pickaxe burns fuel twice as fast and is repaired: " + broken + " blocks, damage " + mender.getDamage());
+		breakStone.getAsInt();
+		check.accept(mender.getDamage() == 101, "without kelp a Mending pickaxe is not repaired: " + mender.getDamage());
+		s.items.set(MinerState.FUEL_SLOT, new ItemStack(Items.DRIED_KELP, 1));
+		breakStone.getAsInt();
+		check.accept(mender.getDamage() == 101 + 1 - Miner.MEND_REPAIR && s.fuel == perKelp - 2 * perStone,
+			"burning kelp, a worn Mending pickaxe is repaired, at twice the fuel: damage " + mender.getDamage() + ", " + s.fuel + " fuel left");
 
 		// resupply: a breaker with no pickaxe takes one (and kelp) from the chest behind it, and another when it breaks
 		world.setBlockState(behind, Blocks.CHEST.getDefaultState());

@@ -1,6 +1,7 @@
 package org.devines.cheloniculture;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TurtleEggBlock;
@@ -19,7 +20,9 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
 import org.devines.cheloniculture.behavior.Duel;
@@ -53,6 +56,16 @@ public final class TurtleHooks {
 		org.devines.cheloniculture.behavior.Combat.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
 			if (entity instanceof TurtleEntity turtle) onTurtleLoad(turtle, world);
+		});
+		// a farmer stands inside its crop, whose outline catches the crosshair first: a click on that block reaches the farmer
+		// (sneak to use the block itself)
+		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+			if (player.isSneaking() || player.isSpectator()) return ActionResult.PASS;
+			for (TurtleEntity t : world.getEntitiesByClass(TurtleEntity.class, new Box(hit.getBlockPos()), org.devines.cheloniculture.behavior.Farmer::isFarmer)) {
+				ActionResult r = Miner.interact(t, player, hand);
+				if (r != null) return r;
+			}
+			return ActionResult.PASS;
 		});
 	}
 
@@ -131,8 +144,8 @@ public final class TurtleHooks {
 	/** The most the vanilla scale attribute allows; TurtleEntityMixin.clampScale makes up the rest for bigger types. */
 	public static final float ATTRIBUTE_MAX_SCALE = 16f;
 
-	/** A mining turtle is shrunk from the turtle's 1.2 block width to exactly one block. */
-	public static float scaleOf(TurtleType type) { return type == TurtleTypes.MINING ? 1 / 1.2f : type.size(); }
+	/** Mining and farmer turtles are shrunk from the turtle's 1.2 block width to exactly one block. */
+	public static float scaleOf(TurtleType type) { return type == TurtleTypes.MINING || type == TurtleTypes.FARMER ? 1 / 1.2f : type.size(); }
 
 	private static void modifier(TurtleEntity t, net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attr, Identifier id, double amount) {
 		EntityAttributeInstance inst = t.getAttributeInstance(attr);

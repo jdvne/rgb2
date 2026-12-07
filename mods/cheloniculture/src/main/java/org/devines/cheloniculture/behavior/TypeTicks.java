@@ -30,6 +30,7 @@ public final class TypeTicks {
 		// gravity comes back once nothing is flying it (after a rider gets off, or a reload mid-flight)
 		if (t.hasNoGravity() && Roles.flies(type) && !t.hasPassengers() && !((Flyer) t).chelo$goalFlying()) t.setNoGravity(false);
 		if (type == TurtleTypes.MINING) Miner.tick(t, world);
+		if (type == TurtleTypes.FARMER) Farmer.tick(t, world);
 	}
 
 	private TypeTicks() {}

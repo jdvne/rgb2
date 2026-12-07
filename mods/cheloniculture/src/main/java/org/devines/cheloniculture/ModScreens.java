@@ -24,7 +24,11 @@ public final class ModScreens {
 			PacketCodecs.VAR_INT.cast()));
 
 	public static final ExtendedScreenHandlerType<MinerScreenHandler, Integer> MINER = Registry.register(Registries.SCREEN_HANDLER,
-		Identifier.of(Cheloniculture.MOD_ID, "miner"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv, (int) entity), PacketCodecs.VAR_INT.cast()));
+		Identifier.of(Cheloniculture.MOD_ID, "miner"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv, (int) entity, false), PacketCodecs.VAR_INT.cast()));
+
+	/** The farmer turtle's screen: the miner's, with a hoe slot and the farmer's tasks. */
+	public static final ExtendedScreenHandlerType<MinerScreenHandler, Integer> FARMER = Registry.register(Registries.SCREEN_HANDLER,
+		Identifier.of(Cheloniculture.MOD_ID, "farmer"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv, (int) entity, true), PacketCodecs.VAR_INT.cast()));
 
 	public static final ExtendedScreenHandlerType<MachineScreenHandler, BlockPos> TANK = machine("tank", () -> ModScreens.TANK, MachineScreenHandler.TANK);
 	public static final ExtendedScreenHandlerType<MachineScreenHandler, BlockPos> NURSERY = machine("nursery", () -> ModScreens.NURSERY, MachineScreenHandler.NURSERY);

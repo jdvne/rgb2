@@ -1,0 +1,78 @@
+{
+  "updated": "2026-12-07T17:25:06.821480Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 8
+  },
+  "lists": {
+    "cheloniculture:2026-12-07_farmer-turtle": {
+      "title": "Farmer turtle, and kelp-optional miners",
+      "items": {
+        "farmer_look": {
+          "text": "The Farmer turtle wears a straw hat with a red band and a wheat stalk in its mouth, a denim shell with orange stitching and a pocket, and two straps with brass buttons; an equipped hoe shows in its flipper",
+          "state": "fail",
+          "auto": false,
+          "note": "make it look more like a regular shell but wearing overalls. I am having trouble selecting him through the crop",
+          "time": "2026-12-07T17:20:27.625878Z"
+        },
+        "farmer_screen": {
+          "text": "Its screen has a hoe slot, Stationary and Field tabs, and on the Field tab readable W, L, H and Wait rows with -/+ buttons, the status line below them not overlapping anything",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:22:44.295967Z"
+        },
+        "farmer_field": {
+          "text": "Pressing Farm: it snakes through the field, harvests and replants only the fully grown crops (unripe ones stay as they were), puts the harvest in the chest behind its start, then shows \"Next pass in 4:59\" counting down",
+          "state": "pass",
+          "auto": false,
+          "note": "timer goes off the side of the gui. also make sure if it hits an empty field, it sows seed in it (random from inventory) and if it goes over a dirt block, it hoes it and plants in it",
+          "time": "2026-12-07T17:21:31.859329Z"
+        },
+        "farmer_next_pass": {
+          "text": "After ripening everything and fast-forwarding past the wait, it does a second pass and the field is all freshly replanted",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:21:47.151442Z"
+        },
+        "farmer_kelp": {
+          "text": "Without kelp it still farms, visibly slower than with kelp (about half speed)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:22:25.301240Z"
+        },
+        "farmer_vines": {
+          "text": "On a 2x6x3 field it climbs the peppercorn vine wall and picks every ripe vine (they stay, now unripe) and every sweet berry bush, taking no thorn damage; peppercorns and berries end up in the chest",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:24:21.049723Z"
+        },
+        "farmer_stationary": {
+          "text": "Stationary: it stays in its wheat, harvests it into the chest behind as soon as you bone meal it to full, and leaves it alone while it grows",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:24:48.382303Z"
+        },
+        "farmer_tutorial": {
+          "text": "The Farmer turtle tutorial\u0027s Field and Berries and vines scenes both run start to finish and read clearly",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:24:52.631832Z"
+        },
+        "miner_no_kelp": {
+          "text": "A mining turtle with no kelp still digs its tunnel, about 1.5 times slower than with kelp; its kelp tooltip says kelp is optional",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T17:24:59.685921Z"
+        }
+      }
+    }
+  }
+}
