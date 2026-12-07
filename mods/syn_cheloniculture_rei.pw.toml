@@ -1,0 +1,8 @@
+name = "syn_cheloniculture_rei"
+filename = "syn_cheloniculture_rei-0.17.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/jdvne/rgb2/releases/download/v0.17.0/syn_cheloniculture_rei-0.17.0.jar"
+hash-format = "sha512"
+hash = "bc51ec215afb94d0a25a7318c150b0ae1045048ec63e96a51621d02fb74d285c3439bdebd0a23e1e68046294fc59bdf38c4887008ec6736f296aa5182a6890e2"

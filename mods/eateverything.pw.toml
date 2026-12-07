@@ -1,0 +1,8 @@
+name = "eateverything"
+filename = "eateverything-0.17.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/jdvne/rgb2/releases/download/v0.17.0/eateverything-0.17.0.jar"
+hash-format = "sha512"
+hash = "8f95a4a5b8829a4959a091685c98c3fe61216f4252e2e984b94599bb58c0f5ae58188f4af08bb78d5b220fe7b279ef233bfb7ec48a019e2ad69cfd4dfe36b32b"

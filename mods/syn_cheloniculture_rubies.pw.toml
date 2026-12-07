@@ -1,0 +1,8 @@
+name = "syn_cheloniculture_rubies"
+filename = "syn_cheloniculture_rubies-0.17.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/jdvne/rgb2/releases/download/v0.17.0/syn_cheloniculture_rubies-0.17.0.jar"
+hash-format = "sha512"
+hash = "9ee7b7eacf50f194a004f8da82b45f710244c55cb484e9a1d79f17e1152bf5155aff0d74bcb4f60d1e7c54769c5a2eba81586c6251dd6155192206581c193222"
