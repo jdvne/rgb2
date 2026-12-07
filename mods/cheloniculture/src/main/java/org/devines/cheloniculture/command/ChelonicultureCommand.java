@@ -2103,6 +2103,7 @@ public final class ChelonicultureCommand {
 
 		// nursery: one upgrade, sample and lamp for the whole cube, babies kept
 		BlockPos n = o.add(4, 0, 0), corner = n.add(1, 1, 1);
+		var nurseryBiome = world.getBiome(n).getKey(); // its own spot: o may sit across a biome border
 		world.setBlockState(n, ModAutomation.NURSERY_DRY.getDefaultState());
 		player.getInventory().clear();
 		useOn.accept(n, new net.minecraft.item.ItemStack(ModItems.NURSERY_CLIMATE_KIT));
@@ -2132,7 +2133,7 @@ public final class ChelonicultureCommand {
 			net.minecraft.inventory.Inventories.readNbt(nursery.createNbt(world.getRegistryManager()), saved, world.getRegistryManager());
 			check.accept(net.minecraft.util.Identifier.ofVanilla("nether_wastes").equals(Climate.biomeOf(saved.get(NurseryBlockEntity.SLOT_BIOME))),
 				"the sample saves with the nursery");
-			check.accept(world.getBiome(n).getKey().equals(realBiome), "the nursery leaves the world's biome alone");
+			check.accept(world.getBiome(n).getKey().equals(nurseryBiome), "the nursery leaves the world's biome alone");
 			sweep.run();
 			world.setBlockState(corner, Blocks.AIR.getDefaultState());
 			check.accept(dropped.apply(ModItems.NURSERY_CLIMATE_KIT) == 1 && dropped.apply(ModItems.BIOME_SAMPLE) == 1
