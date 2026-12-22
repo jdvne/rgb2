@@ -27,7 +27,7 @@ Gives one of each main material.
 /give @s paratech:electronum_wire 16
 ```
 
-**Note:**
+**Note:Good**
 
 ## 2. Drones
 
@@ -47,7 +47,7 @@ Survival: builds a large and a small drone ahead and gives a diamond pickaxe.
 /gamemode survival
 ```
 
-**Note:**
+**Note:Good**
 
 ## 3. Alloy Furnace
 
@@ -66,7 +66,7 @@ Builds a running alloy furnace with ingredients; gives a furnace to look up.
 /give @s paratech:alloy_furnace
 ```
 
-**Note:**
+**Note:Good**
 
 ## 4. Data tiers
 
@@ -83,7 +83,7 @@ Builds flowing water, a spawner, an invisible anomaly and a generator; gives two
 /paratech rig data
 ```
 
-**Note:**
+**Note:Good**
 
 ## 5. Monster and Thaumaturgy data
 
@@ -100,7 +100,7 @@ Builds three monsters that can't move, an enchanting table and a brewing stand.
 /paratech rig monsters
 ```
 
-**Note:**
+**Note: The range at which anomalous data can be captured from mobs should only be 5 blocks. Mobs such as ghasts and wardens are meant to be difficult to capture.**
 
 ## 6. Perpetual Motion Generator
 
@@ -117,7 +117,7 @@ Builds a generator beside a battery bank.
 /paratech rig power
 ```
 
-**Note:**
+**Note:Good**
 
 ## 7. Electronum Wire
 
@@ -134,7 +134,7 @@ Builds a full bank wired to two machines.
 /paratech rig wire
 ```
 
-**Note:**
+**Note: The recipe should instead make 8.**
 
 ## 8. Spawner Generator
 
@@ -151,7 +151,7 @@ Builds a row of five beside a pig spawner.
 /paratech rig spawner
 ```
 
-**Note:**
+**Note:Good**
 
 ## 9. Crafting Machine
 
@@ -168,7 +168,7 @@ Builds a running crafting machine.
 /paratech rig crafting
 ```
 
-**Note:**
+**Note:Good**
 
 ## 10. Reconstitution Machine
 
@@ -185,7 +185,7 @@ Builds a running reconstitution machine.
 /paratech rig machine
 ```
 
-**Note:**
+**Note:Good**
 
 ## 11. Containers
 
@@ -202,7 +202,7 @@ Builds one of each container, with items in them.
 /paratech rig storage
 ```
 
-**Note:**
+**Note:Good**
 
 ## 12. Item tubes
 
@@ -220,7 +220,7 @@ Builds a sorting line and gives opaque tubes.
 /give @s paratech:opaque_item_tube 16
 ```
 
-**Note:**
+**Note:Good**
 
 ## 13. Gateway Experiment
 
@@ -238,7 +238,7 @@ Builds a charged gateway beside a bank; gives one to read. Creative, so you surv
 /give @s paratech:gateway_experiment
 ```
 
-**Note:**
+**Note: The invisible output entity is supposed to give T2 Spatial data when the Anomalous Data Tool is used on it.**
 
 ## 14. Paraspatial Staircase
 
@@ -255,7 +255,7 @@ Builds a staircase with its door facing you.
 /paratech rig staircase
 ```
 
-**Note:**
+**Note: Remove the hazard concrete and replace the copper blocks with a more gray and neutral material.**
 
 ## 15. Staircase with two players
 
@@ -281,7 +281,7 @@ Builds an obelisk ahead. Needs a 25 by 25 area.
 /paratech rig obelisk
 ```
 
-**Note:**
+**Note: The structure has a problem where you can stare at it for 3 seconds while it's out of range causing it to appear and then disappear immediately. The 3 second staring mechanic should be disabled when outside the range of the structure. Additionally, the message produced when leaving the range of the structure needs to have a period at the end.**
 
 ## 17. A large drone in the wild
 
@@ -294,7 +294,7 @@ Takes you to the nearest one (it can take a few seconds).
 /paratech find large_drone
 ```
 
-**Note:**
+**Note:Good**
 
 ## 18. Drone scrap in the wild
 
@@ -310,7 +310,7 @@ Takes you to the nearest scrap, at the bottom of the world.
 /paratech find scrap
 ```
 
-**Note:**
+**Note:Good**
 
 ## 19. An obelisk in the wild
 
@@ -323,7 +323,7 @@ Takes you about 40 blocks from the nearest one, where you haven't noticed it.
 /paratech find obelisk
 ```
 
-**Note:**
+**Note: The basalt obelisk should be an extremely rare structure and should only spawn within forest variants.**
 
 ## 20. End Gateway data
 
@@ -341,7 +341,7 @@ Puts an End Gateway ahead of you; don't walk into it.
 /execute rotated ~ 0 run setblock ^ ^1 ^3 minecraft:end_gateway
 ```
 
-**Note:**
+**Note:Good**
 
 ## 21. Null data
 
@@ -360,13 +360,13 @@ Takes you to a block at the edge of the void in the End, looking down, with a da
 /execute in minecraft:the_end run tp @s 301.2 80 0.5 0 90
 ```
 
-**Note:**
+**Note:Good**
 
 ## Tutorials
 
 Press **H** in game. New or changed for Paratech: Scrantonum, Anomalous data (monsters), Power (wire), Containers and tubes, The Gateway Experiment, The endless staircase, Something in the woods. Are they clear?
 
-**Note:**
+**Note: The tutorial for Scrantonum should put the player in survival so that they can actually mine the pieces. I've noticed this issue is also present in Rubies' lithium tutorial. Otherwise, the tutorials are fine.**
 
 ## Questions for you
 
@@ -375,4 +375,4 @@ Press **H** in game. New or changed for Paratech: Scrantonum, Anomalous data (mo
 3. Is the obelisk what you had in mind? It has no loot and no data yet.
 4. Monster data can be recorded from up to 32 blocks away, so ghasts and wardens are practical. Too far?
 
-**Answers:**
+**Answers: #1 was addressed in an earlier note. #2 was addressed in an earlier note. #3: Yes. Loot/data will be implemented later when it will have a use. For now, it's just a mysterious structure. #4 was addressed in an earlier note.**
