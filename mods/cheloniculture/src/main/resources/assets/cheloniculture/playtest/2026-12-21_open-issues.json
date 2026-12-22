@@ -1,0 +1,297 @@
+{
+ "title": "Open issues, then the rest of Paratech",
+ "items": [
+  {
+   "id": "build_name",
+   "text": "The top of this panel and the window title name the build"
+  },
+  {
+   "id": "scanner",
+   "text": "The genome scanner's sheet fits the window at every GUI scale, stays readable, and its tooltips line up with the mouse",
+   "setup": "Spawns a turtle and gives a Genome Scanner",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture showcase fur",
+    "give @s cheloniculture:genome_scanner",
+    "give @s cheloniculture:gene_editor"
+   ],
+   "hint": "Try Options > Video > GUI Scale at its highest. The Gene Editor uses the same sheet"
+  },
+  {
+   "id": "pick_block",
+   "text": "Pick block (middle click) on a turtle gives that type's spawn egg",
+   "setup": "Creative: an adult and a baby Ender turtle",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture showcase ender"
+   ]
+  },
+  {
+   "id": "ender_dodge",
+   "text": "Arrows never hit an Ender turtle: it teleports out of the way",
+   "setup": "An Ender turtle, a bow and arrows",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture showcase ender",
+    "give @s bow",
+    "give @s arrow 64"
+   ]
+  },
+  {
+   "id": "goad",
+   "text": "The Goading Rod starts a fight between any two turtles: a Missile explodes on its target, and the World turtle takes a lot of killing",
+   "setup": "A Missile, a Knight and a World turtle, plus the rod",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn missile",
+    "cheloniculture spawn knight",
+    "cheloniculture spawn world",
+    "give @s cheloniculture:goading_rod"
+   ],
+   "hint": "Click one turtle, then the other"
+  },
+  {
+   "id": "hostile",
+   "text": "A Hostile turtle leaves the other turtles alone but still attacks other animals",
+   "setup": "A Hostile turtle, two Red turtles and a cow",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn hostile",
+    "cheloniculture spawn red",
+    "cheloniculture spawn red",
+    "summon cow ~3 ~ ~"
+   ]
+  },
+  {
+   "id": "meat_turtle",
+   "text": "Meat turtles drop all sorts of raw meat as they grow up, Eat Everything's included",
+   "setup": "Eight baby Meat turtles that grow up in 5 seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn meat baby",
+    "cheloniculture spawn meat baby",
+    "cheloniculture spawn meat baby",
+    "cheloniculture spawn meat baby",
+    "cheloniculture spawn meat baby",
+    "cheloniculture spawn meat baby",
+    "cheloniculture spawn meat baby",
+    "cheloniculture spawn meat baby"
+   ]
+  },
+  {
+   "id": "fur_turtle",
+   "text": "The Hide Turtle is now the Fur Turtle, and drops leather, white wool, rabbit hide, string or phantom membrane",
+   "setup": "Eight baby Fur turtles that grow up in 5 seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn fur baby",
+    "cheloniculture spawn fur baby",
+    "cheloniculture spawn fur baby",
+    "cheloniculture spawn fur baby",
+    "cheloniculture spawn fur baby",
+    "cheloniculture spawn fur baby",
+    "cheloniculture spawn fur baby",
+    "cheloniculture spawn fur baby"
+   ]
+  },
+  {
+   "id": "turtle_meat",
+   "text": "Any killed turtle drops raw turtle",
+   "setup": "Four kinds of turtle and a sword",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn blue",
+    "cheloniculture spawn iron",
+    "cheloniculture spawn knight",
+    "cheloniculture spawn meat",
+    "give @s netherite_sword"
+   ]
+  },
+  {
+   "id": "player_meat",
+   "text": "A dead player leaves player chops, and the raw and cooked chops look right",
+   "setup": "Gives both chops, then kills you: respawn and look where you stood",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s eateverything:raw_player",
+    "give @s eateverything:cooked_player",
+    "kill @s"
+   ]
+  },
+  {
+   "id": "oil_recipe",
+   "text": "REI shows how to make Oil Drops: a Burr Mill page with the seeds, the result and the time",
+   "setup": "Gives oil drops and a burr mill",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s syn_eateverything_rubies:oil_drops",
+    "give @s rubies:burr_mill"
+   ],
+   "hint": "Inventory, point at the oil drops, R. U on the burr mill lists everything it grinds"
+  },
+  {
+   "id": "materials",
+   "text": "Every item and block in the Paratech tab has fitting art: scrantonum gray-yellow with a red tinge, electronum bright yellow, blurite a blue upright ingot, balance a white cube",
+   "setup": "Gives one of each main machine and material",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech kit"
+   ]
+  },
+  {
+   "id": "drones",
+   "text": "The large drone reads as a dead jellyfish robot on four claw legs, the small one as a little three-armed version; shell mines slowly, components faster, both only with diamond",
+   "setup": "Survival: builds a large and a small drone ahead and gives a diamond pickaxe",
+   "run": [
+    "clear @s",
+    "paratech rig drones",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "alloy",
+   "text": "The alloy furnace takes only lava as fuel, glows while working and makes electronum; its screen shows progress and heat",
+   "setup": "Builds a running alloy furnace with ingredients for every alloy",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig alloy"
+   ],
+   "auto": {
+    "signal": "paratech:screen:alloy_furnace"
+   }
+  },
+  {
+   "id": "capture",
+   "text": "Holding the data tool outlines the four anomalies in green; capturing one turns its outline gray and names it in the tooltip; the second tool can copy the first",
+   "setup": "Builds flowing water, a spawner, an invisible anomaly and a generator; gives two data tools",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig data"
+   ],
+   "hint": "Sneak and use to capture. Tool to copy from goes in the off hand"
+  },
+  {
+   "id": "table",
+   "text": "The table's 5x5-looking layout (3x3 grid, four outer corners, data slot on the left) is clear; taking the generator uses the ingredients, returns empty buckets and keeps the data tool",
+   "setup": "Builds a table with a generator laid out",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig table"
+   ],
+   "auto": {
+    "signal": "paratech:reconstituted"
+   }
+  },
+  {
+   "id": "motion",
+   "text": "The generator fills the bank at 10 RF a tick; the bank drains one battery and charges the other; breaking the bank keeps its charge",
+   "setup": "Builds a generator beside a bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig power"
+   ],
+   "auto": {
+    "signal": "paratech:screen:electronum_battery_bank"
+   }
+  },
+  {
+   "id": "spawner_gen",
+   "text": "Four of the five spawner generator blocks light up and fill the bank fast; the fifth stays dark and says it isn't in a spawner's space",
+   "setup": "Builds a spawner, five generator blocks and a bank, and runs them 10 seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig spawner",
+    "paratech ff 10"
+   ]
+  },
+  {
+   "id": "storage",
+   "text": "The containers show right counts; catalog slots are set by hand, stay set when empty (faded) and can be cleared; left, right and shift clicks feel natural",
+   "setup": "Builds all three containers with items in them",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig storage"
+   ],
+   "auto": {
+    "signal": "paratech:screen:catalog"
+   }
+  },
+  {
+   "id": "tubes",
+   "text": "Tubes connect by themselves, the clicked end switches between putting in and taking out and looks different, and only iron goes down the filtered branch",
+   "setup": "Builds a sorting line with spare tubes and filters",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig tubes"
+   ]
+  },
+  {
+   "id": "staircase",
+   "text": "Walking down the staircase never ends and the jump back up can't be seen or felt",
+   "setup": "Survival, peaceful: builds a staircase ahead, in open ground below you. Stand on flat ground first",
+   "run": [
+    "clear @s",
+    "paratech rig staircase",
+    "difficulty peaceful",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:looped"
+   }
+  },
+  {
+   "id": "staircase_end",
+   "text": "Breaking a wall beside the anomaly (outlined while you hold the data tool) makes it vanish, and the stairs end at an empty landing",
+   "setup": "Gives an iron pickaxe and a data tool; stay in the staircase",
+   "run": [
+    "give @s iron_pickaxe",
+    "give @s paratech:anomalous_data_tool"
+   ]
+  },
+  {
+   "id": "find_large",
+   "text": "A naturally generated large drone sits well on its ground",
+   "setup": "Creative: takes you to the nearest one (new chunks)",
+   "run": [
+    "gamemode creative",
+    "paratech find large_drone"
+   ]
+  },
+  {
+   "id": "find_small",
+   "text": "A small drone is found underground, buried or on a cave floor",
+   "setup": "Spectator: takes you to the nearest one",
+   "run": [
+    "gamemode spectator",
+    "paratech find small_drone"
+   ]
+  },
+  {
+   "id": "find_staircase",
+   "text": "A naturally generated staircase hut looks right in its surroundings, its door can be reached, and the inside is completely dark",
+   "setup": "Creative: takes you to the nearest one (new chunks)",
+   "run": [
+    "gamemode creative",
+    "paratech find staircase"
+   ]
+  }
+ ]
+}

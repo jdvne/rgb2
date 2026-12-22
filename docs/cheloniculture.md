@@ -39,7 +39,7 @@ Tuning lives in `genetics/TurtleTypes.java` (types, `CROSSES`, `MUTATIONS`) and 
 | Productive | double grow-up drops (scute and resource) | Unproductive | no grow-up drops, not even the scute |
 | Fertile | −50% breeding cooldown | Infertile | cannot breed |
 | Boosted | −50% hatching and growth time | Sluggish | +100% hatching and growth time |
-| Hostile | attacks everything | Neutral | only fights back |
+| Hostile | attacks everything but turtles | Neutral | only fights back |
 | Passive | cannot attack | Lethal | +100% attack damage |
 | Safe | hits for half a heart | Thorny | pricks (1 heart) whoever strikes it |
 
@@ -51,7 +51,7 @@ read that as the two parents' five slots each.
 **How overlaps resolve** (our calls, the notes do not say):
 - Opposites can sit together and multiply out (Fast + Slow = normal speed). Unproductive beats Productive; Safe beats Lethal.
 - Hostile, Neutral and Passive override the type's temper; with several, the calmest wins (Passive, then Neutral).
-- Hostile means everything: players (not creative, not on Peaceful), mobs, other turtles, even its owner. A sitting tamed turtle stays put.
+- Hostile means players (not creative, not on Peaceful), mobs, even its owner, but never other turtles. A sitting tamed turtle stays put.
 - The type still decides *how* a turtle attacks (bite, arrows, explosion). Basic turtles bite for 1 heart. A Safe creeper or missile
   turtle never explodes; it bites. Explosions ignore Lethal and the damage value.
 - Egg blocks and incubator clutches have no genome yet, so they hatch at the parents' average pace. Plain eggs put in by hand take the base time.
@@ -105,8 +105,7 @@ Each type carries the diagram's **markers** (`Marker`): **P** drops a resource o
 Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the damage value and slot genes (which can also override temper).
 - **Hostile** (attack survival players within 12 blocks, not on Peaceful): Hostile, Monster, Undead, Guardian, Wither (adds
   wither), Blazing (sets alight), Crying, and Creeper (hisses, swells, explodes). Turtles never target turtles, and
-  there is no group revenge. The deliberate exceptions are the Goading Rod and the Hostile gene; Passive turtles
-  cannot be goaded.
+  there is no group revenge. The one deliberate exception is the Goading Rod.
   Guardian turtles fire a vanilla-looking guardian beam (`client/GuardianBeam`, target synced via `ModAttachments.BEAM`) that
   charges for 3 s before it hits. Undead turtles turn villagers they kill into zombie villagers like zombies do (`Combat.infect`:
   always on Hard, half the time on Normal, never on Easy).
@@ -114,7 +113,9 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
   empty hand to sit or follow. Like dogs they attack what you attack and what attacks you; they hit another turtle only
   when you do (never a tagged one). Warriors and Knights have armor.
 - **Missile**: tamed the same way; flies at its owner's target and explodes, dying.
-- **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage.
+- **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage, and out of the way of
+  every projectile, like an enderman.
+- **World**: 10× the health its genes would give (`Roles.health`).
 - **Storage** (`behavior/Storage`): a built-in 54-slot chest; sneak + empty hand opens it, for anyone. Its items spill on
   death or into a carrier, and a storage turtle holding items is never released. Its recipe is a placeholder.
 - **Wool / Terracotta**: multicolor producers like the Rainbow: one look each, and each grow-up drops one of the 16 colors at
@@ -181,9 +182,13 @@ it (owner only); sneak + shears takes it off. Code: `behavior/Pack`.
 The **Goading Rod** (two sticks and red dye): right-click one turtle, then a second within 12 blocks, and they fight to the death
 with their type's damage and armor and their `vitality` health, so culling keeps the sturdier line. Code: `behavior/Duel`.
 - Refused: tagged or named turtles, babies, someone else's, saddled, chested, equipped, leashed, ridden or sitting turtles,
-  mining turtles, and Creeper and Missile turtles (they explode).
-- Ends when one dies, on sneak + rod, when either is tagged, when they get 24 blocks apart, after 90 s, or on reload.
-- Fighting turtles cannot hurt other turtles, so stray arrows are harmless. The loser drops no loot or XP.
+  and turtles with a miner's or farmer's gear.
+- Every type can fight. Creeper and Missile turtles explode on their opponent (the blast spares every other turtle). A
+  Passive turtle can be the target but never hits back; two Passive turtles are refused.
+- Distances run from shell to shell, so giants can be goaded too.
+- Ends when one dies, on sneak + rod, when either is tagged, when they get 24 blocks apart, after 90 s (longer for
+  turtles with over 90 max health), or on reload.
+- Fighting turtles cannot hurt other turtles, so stray arrows are harmless. The loser drops no loot or XP (only raw turtle, with Eat Everything).
 - An owner's attack no longer sends their fighters after a **tagged** turtle.
 
 ## Structures ✅
@@ -246,7 +251,7 @@ Chain: **tank → incubator → nursery → tank, else tide gate**.
 
 - **Tide gate portal** (player-built, `automation/TidePortal`) – a standing 4×4 ring of **Tide Gate Frames** (4 per craft from a turtle scute, prismarine bricks and shards) around a 2×2 opening. The corners are not part of the ring (anything goes; gates built by the mod's commands, tutorial and ruins use dark prismarine there, which breaks like any block). Each frame has a socket cut into the faces toward the placer; right-click it with a Pearl to set a bead in it (like eyes in an end portal frame). Once all eight hold a pearl **and** the opening is full of water, the water turns into **Tide Gate Portal** blocks: a blue nether-portal-style swirl of still water that never flows and never feeds water outside it (its no-entity collision shape is a full cube). **Emptying a water bucket onto any frame of a ring fills the whole opening** (frames are never waterlogged by buckets or dispensers, only when placed in water; a bucket on a lone frame puts the water in front of the clicked face). Turtles and players can step in; players only get nausea. Releasable turtles within 16 blocks (found through a POI) walk or swim in and are released for the normal reward, the Pearl and XP dropping out on the side they came from; such turtles also stop swimming off for nothing while a gate is in reach. Breaking a frame drains the opening; that frame's pearl is lost. The bottom row stands **on** the ground: turtles step up a full block (vanilla turtle step height is 1), and `/cheloniculture tidegate` and the tutorial put prismarine brick slabs in front and behind as a gentler step. The machine Tide Gate above is unchanged for now; what to do with it is open.
 
-**Rewards** (`automation/Release`, same for gate and hand release): a bred adult of generation 2+ gives 1 **Pearl** and 2×generation XP; other bred turtles give 1 XP; unbred nothing. Hand release is sneak + pliers on an untagged adult, anywhere; the pearl goes to the inventory. Turtles that swim off on their own give nothing. Killing a bred or non-green turtle drops nothing (no XP either). What pearls buy beyond the gate is not designed yet.
+**Rewards** (`automation/Release`, same for gate and hand release): a bred adult of generation 2+ gives 1 **Pearl** and 2×generation XP; other bred turtles give 1 XP; unbred nothing. Hand release is sneak + pliers on an untagged adult, anywhere; the pearl goes to the inventory. Turtles that swim off on their own give nothing. Killing a bred or non-green turtle drops nothing (no XP either), except raw turtle with Eat Everything (`TurtleHooks.DEATH_DROPS`). What pearls buy beyond the gate is not designed yet.
 
 ## Recipe browser (REI) ✅
 

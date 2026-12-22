@@ -23,6 +23,22 @@ share_options() {
 	ln -s "$shared" "$here"
 }
 
+# Name this build for whoever playtests it: --name, else $BUILD_NAME, else the git branch (a worktree adds its folder).
+# The playtest mod shows it on the checklist panel and in the window title.
+write_build() { python3 tools/build_name.py "$1" "${BUILD_NAME:-}"; }
+
+# Takes "--name <text>" out of the arguments: sets BUILD_NAME, leaves the rest in ARGS.
+take_name() {
+	ARGS=()
+	while [ $# -gt 0 ]; do
+		case "$1" in
+			--name) [ $# -ge 2 ] || { echo "--name needs a value"; exit 1; }; BUILD_NAME=$2; shift 2 ;;
+			--name=*) BUILD_NAME=${1#--name=}; shift ;;
+			*) ARGS+=("$1"); shift ;;
+		esac
+	done
+}
+
 prep_server() {
 	mkdir -p "$RUN"
 	echo "eula=true" > "$RUN/eula.txt"
@@ -30,12 +46,14 @@ prep_server() {
 }
 
 case "${1:-help}" in
-	client)  # ./dev client [username]   dev client (offline). Run twice with different names to test multiplayer locally.
+	client)  # ./dev client [username] [--name "what this build is for"]   dev client (offline). Run twice with different usernames to test multiplayer locally.
 		# Auto-joins the "dev" world if runner/run/saves/dev exists (create it once with ./dev make-world).
 		w=(); [ -d runner/run/saves/dev ] && w=(-Pworld=dev)
+		shift; take_name "$@"; user=${ARGS[0]:-}
 		share_options
+		write_build runner/run/config/playtest
 		marker=runner/run/config/playtest/submitted; rm -f "$marker"
-		rc=0; "${G[@]}" :runner:runClient ${w[@]+"${w[@]}"} ${2:+-Pusername="$2"} || rc=$?
+		rc=0; "${G[@]}" :runner:runClient ${w[@]+"${w[@]}"} ${user:+-Pusername="$user"} || rc=$?
 		# "Submit results to Claude & quit" (U menu): print the report where whoever launched the client will see it.
 		if [ -f "$marker" ]; then echo "=== PLAYTEST SUBMITTED ==="; python3 tools/playtest_report.py; fi
 		exit $rc ;;
@@ -78,8 +96,9 @@ case "${1:-help}" in
 	instance) python3 tools/pack.py instance ;;
 	install) # build + copy into the dedicated Prism dev instance (real launcher, Essential available)
 		stage; python3 tools/pack.py install ;;
-	play)    # install, then launch that Prism instance
-		stage; python3 tools/pack.py install
+	play)    # ./dev play [--name "what this build is for"]   install, then launch that Prism instance
+		shift; take_name "$@"
+		stage; python3 tools/pack.py install; write_build "$(python3 tools/pack.py config-dir)/playtest"
 		open -a "Prism Launcher" --args --launch "$(python3 tools/pack.py name)" ;;
 	pack)    # build dist/<Name>.mrpack for friends
 		stage; python3 tools/pack.py mrpack ;;

@@ -66,8 +66,8 @@ Key: **P** production, **S** size difference, **B** behavior difference, **N** N
 | Winged Ranger | `winged_ranger` | B | Ranger × Pegasus 1% |  |  |
 | Mob | `mob` |  | Hostile × Neutral 20% |  |  |
 | Monster | `monster` | B | Mob × Magic 10% |  |  |
-| Fur | `fur` | P | Mob × Soft 10% | leather |  |
-| Meat | `meat` | P | Mob × Red 10% | beef |  |
+| Fur | `fur` | P | Mob × Soft 10% | a random one of leather, white wool, rabbit hide, string, phantom membrane |  |
+| Meat | `meat` | P | Mob × Red 10% | a random raw meat (vanilla's seven; Eat Everything's too) |  |
 | Undead | `undead` | B P | Monster × Brittle 5% | rotten_flesh |  |
 | Guardian | `guardian` | B P | Monster × Water 5% | prismarine_shard |  |
 | Wither | `wither` | B P N | Undead × Nether 0.5% | wither_bone_fragment |  |
@@ -86,7 +86,7 @@ Key: **P** production, **S** size difference, **B** behavior difference, **N** N
 | World | `world` | S B | Chaos × Order 100% |  | ×30.0 |
 | Storage | `storage` |  | Wooden × Mount 10% (**placeholder**, Noah picks) |  | 54-slot chest, sneak + empty hand |
 | Terracotta | `terracotta` | P | Dirt × Fire 15% | terracotta in a random color (colored light picks) |  |
-| Wool | `wool` | P | Hide × Rainbow 15% | wool in a random color (colored light picks) |  |
+| Wool | `wool` | P | Fur × Rainbow 15% | wool in a random color (colored light picks) |  |
 | Farmer | `farmer` |  | Small × Nature 5% |  | harvests and replants ripe crops |
 
 Crosses that share a parent pair are exclusive slices of one roll; whatever is left over gives one of the parents (50/50).
@@ -121,7 +121,7 @@ No pair is over 100%. Every type is reachable from vanilla turtles (checked by t
 Revised after the first playtest: Lava → raw lava and Water → raw water (8 + a bucket craft a full bucket), Wooden → a
 random overworld log, Nether Stem (id `nether_wood`) → warped or crimson stem, Ice → ice, Wither → wither bone fragment
 (9 make a skull), Blazing → blaze splinter (3 on a diagonal make a rod; vanilla also accepts the mirrored diagonal),
-World → nothing. Unchanged guesses: Rainbow → a random dye, Hide (id `fur`) → leather, Meat → raw beef, Undead → rotten
+World → nothing. Unchanged guesses: Rainbow → a random dye, Fur → a random hide or fiber, Meat → a random raw meat, Undead → rotten
 flesh, Guardian → prismarine shard, Crying → ghast tear, Creeper → gunpowder.
 
 ## Sizes chosen here (the diagram only says "S")

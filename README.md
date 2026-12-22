@@ -26,7 +26,7 @@ Press **H** (or `/tryitout`) for tutorials grouped by mod. Each step either expl
 
 ### What's in the pack
 - **Ours:** Cheloniculture, Rubies, Eat Everything, Briars, Paratech, Try It Out, Pack Core (shared library), plus the synergies that join them
-- **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages
+- **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages and Rubies' burr mill recipes
 - **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
 - **OptiFine-style extras:** Iris (shader support), Sodium Extra (video settings, FPS/coords overlays), Zoomify (zoom key)
 - **Multiplayer:** Essential (invite friends, no server needed)
@@ -65,7 +65,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 
 | Command | What it does |
 |---|---|
-| `./dev client [name]` | Dev client with all enabled mods (offline account `Dev`, so your inventory persists). Auto-joins the persistent creative `dev` world. Pass a different `name` for a 2nd player. |
+| `./dev client [name] [--name "…"]` | Dev client with all enabled mods (offline account `Dev`, so your inventory persists). Auto-joins the persistent creative `dev` world. Pass a different `name` for a 2nd player; `--name` labels the build on screen (default: the git branch). |
 | `./dev make-world` / `./dev creative` | Create the `dev` world once / switch it to creative + cheats + peaceful in place (never regenerates). |
 | `./dev server` | Dev server on `localhost:25565`; join from dev clients via Multiplayer → `localhost`. |
 | `./dev smoke` | **Headless boot + self-tests.** Starts the server, runs every enabled mod's `/<mod> selftest` (Cheloniculture, Rubies, Eat Everything, Briars, Paratech, then Try It Out building every tutorial scene), fails on any exception or failed check. Also validates the playtest checklists. Fast loop for agents/CI. |

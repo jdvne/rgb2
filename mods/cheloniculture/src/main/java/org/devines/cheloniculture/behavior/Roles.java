@@ -76,6 +76,9 @@ public final class Roles {
 		return 0;
 	}
 
+	/** Max health is multiplied by this, on top of the health gene: the World turtle is a mountain. */
+	public static float health(TurtleType type) { return type == TurtleTypes.WORLD ? 10 : 1; }
+
 	/** Damage taken is multiplied by this: knights shrug off a fifth of every hit, like Resistance I, on top of their armor. */
 	public static float damageTaken(TurtleType type) { return type == TurtleTypes.KNIGHT || type == TurtleTypes.WINGED_KNIGHT ? 0.8f : 1f; }
 

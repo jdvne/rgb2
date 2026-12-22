@@ -106,7 +106,7 @@ public final class TurtleHooks {
 		modifier(t, EntityAttributes.SCALE, SIZE_MOD, scaleOf(g.turtleType()) - 1);
 		EntityAttributeInstance armor = t.getAttributeInstance(EntityAttributes.ARMOR);
 		if (armor != null) armor.setBaseValue(g.armorPoints(Roles.armor(g.turtleType())));
-		modifier(t, EntityAttributes.MAX_HEALTH, HEALTH_MOD, g.healthFactor() - 1);
+		modifier(t, EntityAttributes.MAX_HEALTH, HEALTH_MOD, g.healthFactor() * Roles.health(g.turtleType()) - 1);
 		if (wasFull || t.getHealth() > t.getMaxHealth()) t.setHealth(t.getMaxHealth());
 		regeneration(t, g);
 	}
@@ -251,6 +251,18 @@ public final class TurtleHooks {
 	private static List<Clutch> clutches(ServerWorld world) {
 		List<Clutch> l = world.getAttached(ModAttachments.CLUTCHES);
 		return l == null ? List.of() : l;
+	}
+
+	/** What a killed turtle of ours leaves behind. Killing one gives nothing by itself; synergies add to this. */
+	@FunctionalInterface
+	public interface DeathDrops { void drop(ServerWorld world, TurtleEntity turtle, DamageSource source); }
+
+	public static final List<DeathDrops> DEATH_DROPS = new ArrayList<>();
+
+	/** As with vanilla loot: grown turtles only, and only with doMobLoot on. */
+	public static void deathDrops(ServerWorld world, TurtleEntity t, DamageSource source) {
+		if (t.isBaby() || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) return;
+		for (DeathDrops d : DEATH_DROPS) d.drop(world, t, source);
 	}
 
 	// ---- growth & the sea ----------------------------------------------------------------------------------------

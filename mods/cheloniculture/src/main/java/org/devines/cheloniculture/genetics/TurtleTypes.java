@@ -30,6 +30,19 @@ public final class TurtleTypes {
 	private static final List<Identifier> LOGS = java.util.Arrays.stream(new String[] {"oak", "spruce", "birch", "jungle",
 		"acacia", "dark_oak", "mangrove", "cherry", "pale_oak"}).map(w -> Identifier.of("minecraft", w + "_log")).toList();
 
+	/** Fur turtles drop one random thing that comes off an animal. */
+	private static final List<Identifier> HIDES = mc("leather", "white_wool", "rabbit_hide", "string", "phantom_membrane");
+
+	/** Meat turtles drop one random raw meat; other mods add theirs with {@link #addDrops}. */
+	private static final List<Identifier> MEATS = mc("beef", "porkchop", "mutton", "chicken", "rabbit", "cod", "salmon");
+
+	private static List<Identifier> mc(String... paths) {
+		return java.util.Arrays.stream(paths).map(p -> Identifier.of("minecraft", p)).toList();
+	}
+
+	/** Drops other mods gave a type ({@link #addDrops}), by type id. */
+	private static final Map<String, List<Identifier>> EXTRA_DROPS = new java.util.concurrent.ConcurrentHashMap<>();
+
 	/** {@code green} is the vanilla turtle (the id predates the diagram's "Green Turtle", which is {@code dark_green}). */
 	public static final TurtleType GREEN = reg("green", 0xFFFFFF, NONE, EnumSet.noneOf(Marker.class), 1.0f);
 	public static final TurtleType RED = reg("red", 0xE23B3B, NONE, EnumSet.noneOf(Marker.class), 1.0f);
@@ -88,8 +101,8 @@ public final class TurtleTypes {
 	public static final TurtleType WINGED_RANGER = reg("winged_ranger", 0x9CC47C, NONE, EnumSet.of(Marker.BEHAVIOR), 1.0f);
 	public static final TurtleType MOB = reg("mob", 0x5C5460, NONE, EnumSet.noneOf(Marker.class), 1.0f);
 	public static final TurtleType MONSTER = reg("monster", 0x7C2C6C, NONE, EnumSet.of(Marker.BEHAVIOR), 1.0f);
-	public static final TurtleType FUR = reg("fur", 0xB07C4C, drop("leather"), EnumSet.of(Marker.PRODUCTION), 1.0f);
-	public static final TurtleType MEAT = reg("meat", 0xD86C70, drop("beef"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	public static final TurtleType FUR = reg("fur", 0xB07C4C, HIDES, EnumSet.of(Marker.PRODUCTION), 1.0f);
+	public static final TurtleType MEAT = reg("meat", 0xD86C70, MEATS, EnumSet.of(Marker.PRODUCTION), 1.0f);
 	public static final TurtleType UNDEAD = reg("undead", 0x5C8C54, drop("rotten_flesh"), EnumSet.of(Marker.PRODUCTION, Marker.BEHAVIOR), 1.0f);
 	public static final TurtleType GUARDIAN = reg("guardian", 0x5C9C8C, drop("prismarine_shard"), EnumSet.of(Marker.PRODUCTION, Marker.BEHAVIOR), 1.0f);
 	public static final TurtleType WITHER = reg("wither", 0x28282C, own("wither_bone_fragment"), EnumSet.of(Marker.PRODUCTION, Marker.BEHAVIOR, Marker.NETHER), 1.0f);
@@ -251,6 +264,16 @@ public final class TurtleTypes {
 			}
 		}
 		return gen.getOrDefault(type, 0);
+	}
+
+	/** Lets a synergy add to what a type can drop when it grows up. Call it while mods load. */
+	public static void addDrops(TurtleType type, List<Identifier> items) {
+		EXTRA_DROPS.merge(type.id(), List.copyOf(items), (a, b) -> java.util.stream.Stream.concat(a.stream(), b.stream()).distinct().toList());
+	}
+
+	static List<Identifier> withExtras(String type, List<Identifier> own) {
+		List<Identifier> extra = EXTRA_DROPS.get(type);
+		return extra == null ? own : java.util.stream.Stream.concat(own.stream(), extra.stream()).distinct().toList();
 	}
 
 	private static List<Identifier> drop(String path) { return List.of(Identifier.of("minecraft", path)); }

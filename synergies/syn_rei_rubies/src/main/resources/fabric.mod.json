@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_rei_rubies",
+	"version": "${version}",
+	"name": "Synergy: Rubies + REI",
+	"description": "Burr mill recipes in Roughly Enough Items.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"rei_common": [
+			"org.devines.syn_rei_rubies.ReiCommonPlugin"
+		],
+		"rei_client": [
+			"org.devines.syn_rei_rubies.ReiClientPlugin"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"roughlyenoughitems": "*",
+		"rubies": "*"
+	},
+	"custom": {
+		"rgb2:external": [
+			"rei"
+		]
+	}
+}

@@ -13,6 +13,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import org.devines.cheloniculture.behavior.Combat;
 import org.devines.cheloniculture.behavior.Duel;
 
 import java.util.List;
@@ -45,7 +46,12 @@ public class GoadingRodItem extends Item {
 		UUID first = PICKED.get(user.getUuid());
 		// the first pick has to still be eligible: it may have been tagged or saddled since
 		if (first != null && !first.equals(t.getUuid()) && world.getEntity(first) instanceof TurtleEntity other && other.isAlive()
-				&& other.squaredDistanceTo(t) <= Duel.RANGE * Duel.RANGE && Duel.refusal(other, user) == null) {
+				&& Combat.gap(other, t) <= Duel.RANGE && Duel.refusal(other, user) == null) {
+			String mismatch = Duel.mismatch(other, t);
+			if (mismatch != null) { // keep the first pick: goad another one
+				say(user, mismatch);
+				return ActionResult.SUCCESS;
+			}
 			PICKED.remove(user.getUuid());
 			Duel.start(other, t);
 			angry(world, other);

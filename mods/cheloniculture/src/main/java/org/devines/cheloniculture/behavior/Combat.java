@@ -134,6 +134,9 @@ public final class Combat {
 		return t.distanceTo(target);
 	}
 
+	/** Distance between two bodies' sides rather than their middles: a World turtle's middle is 18 blocks inside it. */
+	public static double gap(LivingEntity a, LivingEntity b) { return Math.max(0, a.distanceTo(b) - (a.getWidth() + b.getWidth()) * 0.5); }
+
 	/** How far away a target can be and still be chased. The dragon circles wide. */
 	public static double range(LivingEntity target) { return target instanceof EnderDragonEntity ? 128 : 24; }
 

@@ -70,25 +70,42 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		}
 	}
 
-	/** An ender turtle jumps away when hurt; knights take less. */
+	/** Pick block gives this type's own spawn egg, not vanilla's. */
+	@Override
+	public ItemStack getPickBlockStack() {
+		Genome g = TurtleHooks.genomeOf((TurtleEntity) (Object) this);
+		return g == null ? super.getPickBlockStack() : new ItemStack(org.devines.cheloniculture.ModItems.SPAWN_EGGS.get(g.turtleType()));
+	}
+
+	/** An ender turtle's jump, up to 6 blocks away. False if there was nowhere to go. */
+	@Unique
+	private boolean chelo$blink(ServerWorld world, int tries) {
+		for (int i = 0; i < tries; i++) {
+			double x = getX() + (getRandom().nextDouble() - 0.5) * 12, z = getZ() + (getRandom().nextDouble() - 0.5) * 12;
+			if (teleport(x, getY() + getRandom().nextInt(7) - 3, z, true)) {
+				world.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.NEUTRAL, 1f, 1f);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** An ender turtle jumps away when hurt, and out of the way of anything shot at it; knights take less. */
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
 		// a dueling turtle's stray arrows hurt nobody else's turtle
-		if (source.getAttacker() instanceof TurtleEntity attacker && Duel.dueling(attacker) && Duel.opponent(attacker) != (Object) this) return false;
+		if (source.getAttacker() instanceof TurtleEntity attacker && Duel.spares(attacker, (TurtleEntity) (Object) this)) return false;
 		// a farmer's overalls keep out the thorns of the berry bushes it picks
 		if (source.isOf(net.minecraft.entity.damage.DamageTypes.SWEET_BERRY_BUSH) && Roles.of((TurtleEntity) (Object) this) == TurtleTypes.FARMER) return false;
+		// like an enderman: a projectile never lands, even with nowhere to jump to
+		if (Roles.of((TurtleEntity) (Object) this) == TurtleTypes.ENDER && source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_PROJECTILE)) {
+			if (isAlive() && !isInvulnerableTo(world, source)) chelo$blink(world, 64);
+			return false;
+		}
 		// a knight's built-in armor, beyond its armor points
 		boolean hurt = super.damage(world, source, amount * Roles.damageTaken(Roles.of((TurtleEntity) (Object) this)));
 		if (hurt) TurtleHooks.thorns(world, (TurtleEntity) (Object) this, source);
-		if (hurt && isAlive() && Roles.of((TurtleEntity) (Object) this) == TurtleTypes.ENDER) {
-			for (int i = 0; i < 16; i++) {
-				double x = getX() + (getRandom().nextDouble() - 0.5) * 12, z = getZ() + (getRandom().nextDouble() - 0.5) * 12;
-				if (teleport(x, getY() + getRandom().nextInt(7) - 3, z, true)) {
-					world.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.NEUTRAL, 1f, 1f);
-					break;
-				}
-			}
-		}
+		if (hurt && isAlive() && Roles.of((TurtleEntity) (Object) this) == TurtleTypes.ENDER) chelo$blink(world, 16);
 		return hurt;
 	}
 

@@ -144,9 +144,13 @@ public final class ChelonicultureCommand {
 						.then(CommandManager.argument("n", IntegerArgumentType.integer(1, 200000))
 							.executes(c -> simulate(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"), IntegerArgumentType.getInteger(c, "n")))))))
 			.then(CommandManager.literal("selftest").executes(c -> {
+				// these checks are about this mod alone: what synergies drop from dead turtles is theirs to check
+				List<TurtleHooks.DeathDrops> synergies = List.copyOf(TurtleHooks.DEATH_DROPS);
+				TurtleHooks.DEATH_DROPS.clear();
 				// brigadier hides exceptions behind "an unexpected error"; log them so smoke shows the cause
 				try { return selftest(c); }
 				catch (Throwable e) { Cheloniculture.LOGGER.error("CHELO_SELFTEST FAIL: threw", e); throw e; }
+				finally { TurtleHooks.DEATH_DROPS.addAll(synergies); }
 			})));
 	}
 
@@ -1276,6 +1280,8 @@ public final class ChelonicultureCommand {
 			}
 			TurtleEntity sized = EntityType.TURTLE.create(world, SpawnReason.COMMAND);
 			TurtleHooks.setGenome(sized, Genetics.wild(t, r));
+			var picked = sized.getPickBlockStack();
+			check.accept(picked != null && picked.isOf(ModItems.SPAWN_EGGS.get(t)), t.id() + ": pick block gives " + picked);
 			check.accept(Math.abs(sized.getScale() - TurtleHooks.scaleOf(t)) < 1e-4, t.id() + " scale should be " + t.size() + ", is " + sized.getScale());
 		}
 
@@ -1676,7 +1682,12 @@ public final class ChelonicultureCommand {
 		world.spawnEntity(hostile);
 		prey.refreshPositionAndAngles(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, 0, 0);
 		world.spawnEntity(prey);
-		check.accept(TurtleBrain.pickTarget(hostile) == prey, "hostile gene attacks other turtles");
+		check.accept(TurtleBrain.pickTarget(hostile) == null, "the hostile gene leaves other turtles alone");
+		var pig = EntityType.PIG.create(world, SpawnReason.COMMAND);
+		pig.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 0, 0);
+		world.spawnEntity(pig);
+		check.accept(TurtleBrain.pickTarget(hostile) == pig, "...but attacks anything else");
+		pig.discard();
 		TurtleHooks.setGenome(hostile, plainGenome(Trait.NEUTRAL));
 		check.accept(TurtleBrain.pickTarget(hostile) == null, "neutral leaves others alone until hit");
 		hostile.setAttacker(prey);
@@ -2300,6 +2311,13 @@ public final class ChelonicultureCommand {
 			for (net.minecraft.util.DyeColor color : net.minecraft.util.DyeColor.values())
 				check.accept(t.drops().contains(net.minecraft.util.Identifier.ofVanilla(color.asString() + suffix)), t.id() + " can drop " + color.asString() + suffix);
 		}
+		// several things from one animal: any of them, whatever the light
+		var white = org.devines.cheloniculture.climate.Conditions.of(null, net.minecraft.util.DyeColor.WHITE);
+		for (var e : Map.of(TurtleTypes.FUR, List.of("leather", "white_wool", "rabbit_hide", "string", "phantom_membrane"),
+				TurtleTypes.MEAT, List.of("beef", "porkchop", "mutton", "chicken", "rabbit", "cod", "salmon")).entrySet()) {
+			for (String item : e.getValue()) check.accept(org.devines.cheloniculture.climate.Production.options(e.getKey(), white)
+				.contains(net.minecraft.util.Identifier.ofVanilla(item)), e.getKey().id() + " can drop " + item);
+		}
 		check.accept(TurtleTypes.WORLD.size() >= 30 && TurtleHooks.scaleOf(TurtleTypes.WORLD) == TurtleTypes.WORLD.size(), "the world turtle is 30 times a turtle");
 	}
 
@@ -2406,6 +2424,73 @@ public final class ChelonicultureCommand {
 		strong.discard();
 		weak.discard();
 		tagged.discard();
+
+		// every type can be goaded
+		for (TurtleType type : TurtleTypes.all()) {
+			TurtleEntity any = spawnTurtle(world, here, type, false, false);
+			String refusal = Duel.refusal(any, player);
+			check.accept(refusal == null, "a " + type.id() + " turtle can be goaded, not refused as " + refusal);
+			any.discard();
+		}
+		// a passive turtle is a target that never hits back
+		TurtleEntity calm = spawnTurtle(world, here.add(1.5, 0, 0), TurtleTypes.DIRT, false, false), calm2 = spawnTurtle(world, here.add(0, 0, -2), TurtleTypes.DIRT, false, false);
+		TurtleEntity brute = spawnTurtle(world, here.add(-1.5, 0, 0), TurtleTypes.KNIGHT, false, false);
+		TurtleHooks.setGenome(calm, plainGenome(Trait.PASSIVE));
+		TurtleHooks.setGenome(calm2, plainGenome(Trait.PASSIVE));
+		TurtleHooks.setGenome(brute, Genetics.wild(TurtleTypes.KNIGHT, world.getRandom()));
+		player.interact(brute, hand);
+		player.interact(calm, hand);
+		check.accept(TurtleBrain.pickTarget(brute) == calm && TurtleBrain.pickTarget(calm) == null, "a goaded passive turtle is attacked but does not attack");
+		Duel.stop(brute);
+		player.interact(calm, hand);
+		player.interact(calm2, hand);
+		check.accept(!Duel.dueling(calm) && !Duel.dueling(calm2), "two passive turtles make no fight");
+		player.setSneaking(true);
+		player.interact(calm, hand); // forget the pick
+		player.setSneaking(false);
+		// a missile blows up its rival, not the turtle next to it
+		TurtleEntity missile = spawnTurtle(world, here.add(-3, 0, 0), TurtleTypes.MISSILE, false, false);
+		player.interact(missile, hand);
+		player.interact(calm, hand);
+		check.accept(TurtleBrain.pickTarget(missile) == calm, "a goaded missile turtle goes for its rival");
+		boolean griefing = world.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_MOB_GRIEFING);
+		world.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_GRIEFING).set(false, world.getServer());
+		calm2.refreshPositionAndAngles(calm.getX(), calm.getY(), calm.getZ() - 1.5, 0, 0);
+		brute.discard();
+		for (int i = 0; i < 200 && missile.isAlive(); i++) {
+			missile.age++;
+			missile.tick();
+		}
+		check.accept(!missile.isAlive() && calm.getHealth() < calm.getMaxHealth(), "it explodes and hurts its rival: " + calm.getHealth());
+		check.accept(calm2.getHealth() == calm2.getMaxHealth(), "a duel's blast spares other turtles");
+		calm.discard();
+		calm2.discard();
+		missile.discard();
+		// the World turtle's middle is 18 blocks from its edge
+		TurtleEntity giant = spawnTurtle(world, here, TurtleTypes.WORLD, false, false);
+		giant.setNoGravity(true);
+		giant.calculateDimensions();
+		TurtleEntity david = spawnTurtle(world, here.add(22, 0, 0), TurtleTypes.KNIGHT, false, false);
+		david.setNoGravity(true);
+		player.interact(giant, hand);
+		player.interact(david, hand);
+		check.accept(TurtleBrain.pickTarget(giant) == david && TurtleBrain.pickTarget(david) == giant, "the World turtle can be goaded from beside it: gap " + org.devines.cheloniculture.behavior.Combat.gap(giant, david));
+		giant.discard();
+		david.refreshPositionAndAngles(here.x, here.y, here.z, 0, 0);
+		TurtleEntity bomb = spawnTurtle(world, here.add(-20, 0, 0), TurtleTypes.MISSILE, false, false);
+		giant = spawnTurtle(world, here, TurtleTypes.WORLD, false, false);
+		giant.calculateDimensions();
+		Duel.start(bomb, giant);
+		for (int i = 0; i < 300 && bomb.isAlive(); i++) {
+			bomb.age++;
+			bomb.tick();
+		}
+		check.accept(!bomb.isAlive() && giant.getHealth() < giant.getMaxHealth(), "a missile turtle's blast reaches a World turtle: " + giant.getHealth() + "/" + giant.getMaxHealth());
+		check.accept(giant.getMaxHealth() >= 300, "the World turtle is very hard to kill: " + giant.getMaxHealth());
+		world.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_GRIEFING).set(griefing, world.getServer());
+		giant.discard();
+		bomb.discard();
+		david.discard();
 		clearBox(world, arena.add(-6, -1, -6), arena.add(6, 3, 6));
 		player.getInventory().clear();
 	}
@@ -2573,6 +2658,13 @@ public final class ChelonicultureCommand {
 			ender.tick();
 		}
 		check.accept(pig.getHealth() < pig.getMaxHealth(), "it reaches its attacker and bites back, ending " + ender.distanceTo(pig) + " away");
+		// shot at, it is gone before the arrow lands
+		ender.setHealth(ender.getMaxHealth());
+		ender.timeUntilRegen = 0;
+		was = ender.getPos();
+		var arrow = new net.minecraft.entity.projectile.ArrowEntity(EntityType.ARROW, world);
+		check.accept(!ender.damage(world, world.getDamageSources().arrow(arrow, pig), 5) && ender.getHealth() == ender.getMaxHealth(), "arrows never hurt an ender turtle");
+		check.accept(ender.getPos().squaredDistanceTo(was) > 0.01, "it teleports away from an arrow");
 		clearBox(world, arena.add(-9, -5, -9), arena.add(9, 3, 9));
 		ender.discard();
 		pig.discard();

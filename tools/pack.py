@@ -213,7 +213,8 @@ def cmd_autoupdate(args):
 
 
 if __name__ == "__main__":
-    cmds = {"name": lambda _: print(INSTANCE), "instance": cmd_instance, "install": cmd_install, "mrpack": cmd_mrpack, "lock": cmd_lock,
+    cmds = {"name": lambda _: print(INSTANCE), "config-dir": lambda _: print(PRISM / "instances" / INSTANCE / "minecraft" / "config"),
+            "instance": cmd_instance, "install": cmd_install, "mrpack": cmd_mrpack, "lock": cmd_lock,
             "packwiz": cmd_packwiz, "autoupdate": cmd_autoupdate}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)

@@ -43,13 +43,15 @@ import java.util.function.Predicate;
 /**
  * The goals behind the behavior types. Every turtle gets them; each checks the turtle's type when it runs. There is
  * deliberately no group revenge (except among Neutral-type turtles, like bees), and nothing picks another
- * turtle as a target except an owner's own attack, a player's goading rod ({@link Duel}) or the Hostile gene.
+ * turtle as a target except an owner's own attack or a player's goading rod ({@link Duel}).
  */
 public final class TurtleBrain {
 	private static final Identifier HURRY = Identifier.of("cheloniculture", "hurry");
 	private static final Identifier FUSE_SWELL = Identifier.of("cheloniculture", "fuse_swell");
 	/** A guardian turtle's beam charges this long (ticks) before it hits; a guardian takes 80. */
 	public static final int BEAM_TICKS = 60;
+	/** The furthest from its target's middle a turtle blows itself up, however big the target. */
+	private static final double BLAST_REACH = 3;
 
 	public static void addGoals(TurtleEntity t, GoalSelector goals) {
 		// below zero: a provoked turtle fights instead of running off in vanilla's panic goal (priority 0)
@@ -67,7 +69,7 @@ public final class TurtleBrain {
 	@Nullable
 	public static LivingEntity pickTarget(TurtleEntity t) {
 		TurtleType type = Roles.of(t);
-		// the Passive gene beats even a goading rod; otherwise a duel comes before the other genes and the type
+		// a Passive turtle never fights, not even back when goaded into being a target; otherwise a duel comes before the other genes and the type
 		Genome.Temper temper = temper(t);
 		// babies leave fighting to the grown-ups, except with the Hostile gene (like a baby zombie)
 		if (t.isBaby() && temper != Genome.Temper.HOSTILE) return null;
@@ -127,11 +129,11 @@ public final class TurtleBrain {
 		return g == null ? Genome.Temper.TYPE : g.temper();
 	}
 
-	/** The Hostile gene: the nearest living thing it can see, owner and other turtles included. */
+	/** The Hostile gene: the nearest living thing it can see, its owner included, but never another turtle. */
 	@Nullable
 	private static LivingEntity anything(TurtleEntity t, boolean peaceful) {
 		LivingEntity best = null;
-		for (LivingEntity e : t.getWorld().getEntitiesByClass(LivingEntity.class, t.getBoundingBox().expand(12), e -> e != t && e.isAlive()
+		for (LivingEntity e : t.getWorld().getEntitiesByClass(LivingEntity.class, t.getBoundingBox().expand(12), e -> !(e instanceof TurtleEntity) && e.isAlive()
 				&& !(e instanceof ArmorStandEntity) && !(e instanceof PlayerEntity p && (peaceful || p.isCreative() || p.isSpectator())))) {
 			if ((best == null || t.squaredDistanceTo(e) < t.squaredDistanceTo(best)) && t.canSee(e)) best = e;
 		}
@@ -139,7 +141,7 @@ public final class TurtleBrain {
 	}
 
 	private static boolean valid(TurtleEntity t, @Nullable LivingEntity e, boolean commanded) {
-		if (e == null || e == t || !e.isAlive() || e.distanceTo(t) > Combat.range(e)) return false;
+		if (e == null || e == t || !e.isAlive() || Combat.gap(t, e) > Combat.range(e)) return false;
 		if (e.getUuid().equals(Loyalty.owner(t))) return false;
 		if (e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) return false;
 		if (e instanceof TurtleEntity other) {
@@ -212,12 +214,11 @@ public final class TurtleBrain {
 
 		@Override
 		public boolean shouldContinue() {
-			if (target == null || !target.isAlive() || Loyalty.sitting(t) || temper(t) == Genome.Temper.PASSIVE || t.distanceTo(target) > Combat.range(target)) return false;
+			if (target == null || !target.isAlive() || Loyalty.sitting(t) || temper(t) == Genome.Temper.PASSIVE || Combat.gap(t, target) > Combat.range(target)) return false;
 			// a duel starting or ending (broken up, tagged, timed out) changes who to go for
 			TurtleEntity rival = Duel.opponent(t);
 			if (rival != null ? rival != target : dueling) return false;
-			// the Hostile gene goes for tagged turtles too
-			if (rival == null && temper(t) != Genome.Temper.HOSTILE && target instanceof TurtleEntity other && TurtleHooks.isTagged(other)) return false;
+			if (rival == null && target instanceof TurtleEntity other && TurtleHooks.isTagged(other)) return false;
 			// a Neutral turtle calms down when its grudge runs out
 			if (rival == null && temper(t) == Genome.Temper.TYPE && Roles.of(t) == TurtleTypes.NEUTRAL && Combat.grudge(t) != target) return false;
 			return !(target instanceof PlayerEntity p && (p.isCreative() || p.isSpectator()));
@@ -256,20 +257,25 @@ public final class TurtleBrain {
 			t.getLookControl().lookAt(aim.x, aim.y, aim.z, 30, 30);
 			double reach = t.getWidth() * 0.5 + (dragon ? 2.5 : target.getWidth() * 0.5) + 0.8;
 			double distance = Combat.distance(t, target);
+			// a blast is measured from the middle of its victim, so with a huge one (the World turtle) go right in
+			boolean blast = !safe && (type == TurtleTypes.CREEPER || type == TurtleTypes.MISSILE);
+			if (blast && !dragon) reach = Math.min(reach, BLAST_REACH);
+			// how far a huge target sticks out: archers and beams keep their distance from its edge
+			double girth = dragon ? 0 : Math.max(0, target.getWidth() * 0.5 - 1);
 			if (cooldown > 0) cooldown--;
 
 			if (type == TurtleTypes.MISSILE) {
-				flyToward(t, aim, 1.8); // homes straight in
+				flyToward(t, dragon ? aim : target.getPos().add(0, Math.min(1, target.getHeight() * 0.5), 0), 1.8); // homes straight in
 			} else if (Roles.ranged(type) && Roles.flies(type)) {
-				circleAbove(distance);
+				circleAbove(distance - girth);
 			} else if (Roles.flies(type)) {
 				if (distance > reach * 0.7) flyToward(t, dragon ? aim : target.getPos().add(0, target.getHeight() * 0.6, 0), 1.0);
 				else t.setVelocity(t.getVelocity().multiply(0.6));
 			} else if (Roles.ranged(type)) {
-				keepAway(distance, 6, 12);
+				keepAway(distance, 6 + girth, 12 + girth);
 			} else if (Roles.beam(type)) {
 				if (beam > 0) t.getNavigation().stop(); // holds still while the beam charges
-				else keepAway(distance, 5, 11);
+				else keepAway(distance, 5 + girth, 11 + girth);
 			} else if (distance > reach * 0.7) {
 				if (t.age % 5 == 0) t.getNavigation().startMovingTo(target, 2.0);
 			} else {
@@ -284,7 +290,7 @@ public final class TurtleBrain {
 				if (distance < reach) explode(world, 3.0f);
 			} else if (Roles.ranged(type)) {
 				// raise the bow, hold it a moment, loose
-				if (cooldown == 0 && distance < 16 && t.canSee(target)) {
+				if (cooldown == 0 && distance < 16 + girth && t.canSee(target)) {
 					setDraw(draw + 1);
 					if (draw >= 15) {
 						shoot(world, damage, aim);
@@ -293,7 +299,7 @@ public final class TurtleBrain {
 				} else setDraw(0);
 			} else if (Roles.beam(type)) {
 				// a guardian's laser: lock on, charge, then it hits wherever the target went
-				if (cooldown == 0 && distance < 14 && t.canSee(target)) {
+				if (cooldown == 0 && distance < 14 + girth && t.canSee(target)) {
 					if (++beam == 1) {
 						t.playSound(SoundEvents.ENTITY_GUARDIAN_ATTACK, 1f, 1.2f);
 						setBeam(world);
@@ -386,8 +392,9 @@ public final class TurtleBrain {
 		/** Kills the turtle. Block damage follows the mobGriefing game rule. */
 		private void explode(ServerWorld world, float power) {
 			Vec3d at = t.getPos();
+			TurtleEntity rival = Duel.opponent(t);
 			t.discard();
-			world.createExplosion(t, at.x, at.y + 0.2, at.z, power, World.ExplosionSourceType.MOB);
+			Duel.blast(t, rival, () -> world.createExplosion(t, at.x, at.y + 0.2, at.z, power, World.ExplosionSourceType.MOB));
 		}
 	}
 

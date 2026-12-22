@@ -45,9 +45,32 @@ public class GenomeScreen extends Screen {
 	/** The genome on show. */
 	protected Genome genome() { return TurtleHooks.genomeOf(turtle); }
 
-	protected int left() { return (width - W) / 2; }
+	/** Room the panel needs around the W x H sheet: each side, above, below. */
+	protected int marginX() { return 6; }
 
-	protected int top() { return (height - H) / 2; }
+	protected int marginTop() { return 4; }
+
+	protected int marginBottom() { return 4; }
+
+	/**
+	 * How much the sheet is shrunk to fit the window: 1 when it fits. At large GUI scales the screen is only 240-270 units
+	 * tall, less than the sheet. Prefers a whole number of real pixels per unit (a smaller GUI scale), so the text stays crisp.
+	 */
+	protected final float fit() {
+		double fits = Math.min(1, Math.min(width / (double) (W + 2 * marginX()), height / (double) (H + marginTop() + marginBottom())));
+		if (fits >= 1 || client == null) return 1;
+		double gui = client.getWindow().getScaleFactor(), crisp = Math.floor(gui * fits) / gui;
+		return (float) (crisp >= fits * 0.7 ? crisp : fits);
+	}
+
+	/** The window's size in the sheet's own (possibly shrunk) units; everything below is laid out in these. */
+	protected final int viewWidth() { return (int) (width / fit()); }
+
+	protected final int viewHeight() { return (int) (height / fit()); }
+
+	protected int left() { return (viewWidth() - W) / 2; }
+
+	protected int top() { return (viewHeight() - H - marginTop() - marginBottom()) / 2 + marginTop(); }
 
 	/** Top of the first gene slot row. */
 	protected int slotsY() { return top() + GENES_Y + Gene.values().length * ROW + 6 + 14; }
@@ -66,11 +89,20 @@ public class GenomeScreen extends Screen {
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		if (!turtle.isAlive()) { close(); return; }
 		super.render(ctx, mouseX, mouseY, delta);
+		float fit = fit();
+		ctx.getMatrices().push();
+		ctx.getMatrices().scale(fit, fit, 1);
+		drawSheet(ctx, (int) (mouseX / fit), (int) (mouseY / fit));
+		ctx.getMatrices().pop();
+	}
+
+	/** Draws everything, in sheet units (see {@link #fit}); the mouse is in them too. */
+	protected void drawSheet(DrawContext ctx, int mouseX, int mouseY) {
 		int x = left(), y = top();
 		drawPanel(ctx, x, y);
 
 		Genome g = genome();
-		if (g == null) { ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.cheloniculture.scanning"), width / 2, y + H / 2, 0xFFAAAAAA); return; }
+		if (g == null) { ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.cheloniculture.scanning"), viewWidth() / 2, y + H / 2, 0xFFAAAAAA); return; }
 		TurtleType type = g.turtleType();
 
 		int cx = x + 10;
@@ -129,26 +161,27 @@ public class GenomeScreen extends Screen {
 		Text climates = Text.translatable("screen.cheloniculture.ideal", families(prefs.ideal())).formatted(Formatting.GREEN)
 			.append(Text.literal(" · ").formatted(Formatting.GRAY))
 			.append(Text.translatable("screen.cheloniculture.disliked", families(prefs.disliked())).formatted(Formatting.RED));
-		drawTrimmed(ctx, climates, cx, ry);
+		drawLine(ctx, climates, cx, ry);
 		ry += 11;
 		Conditions here = Conditions.at(turtle.getWorld(), turtle.getBlockPos());
 		double climate = Habitat.climateFactor(type, here.family()), factor = climate;
 		Text verdict = Text.translatable(climate > 1 ? "screen.cheloniculture.here_ideal" : climate < 1 ? "screen.cheloniculture.here_disliked" : "screen.cheloniculture.here_neutral",
 			Text.translatable(here.family().langKey()), String.format("%.2f", factor).replaceAll("0+$", "").replaceAll("\\.$", ""));
-		drawTrimmed(ctx, verdict.copy().formatted(climate > 1 ? Formatting.GREEN : climate < 1 ? Formatting.RED : Formatting.GRAY), cx, ry);
+		drawLine(ctx, verdict.copy().formatted(climate > 1 ? Formatting.GREEN : climate < 1 ? Formatting.RED : Formatting.GRAY), cx, ry);
 		ry += 13;
 
 		ry += 2;
 		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.produces"), cx, ry, 0xFFFFFFFF, true);
 		ry += 13;
 		ItemStack scute = new ItemStack(Items.TURTLE_SCUTE, 1);
-		Item dropItem = TurtleHooks.dropItem(type);
+		Item dropItem = null;
 		Conditions at = Conditions.at(turtle.getWorld(), turtle.getBlockPos());
 		// what it would drop right here: the log for this biome, the color of the light overhead
 		boolean byColor = Production.multicolor(type) && at.light() == null;
 		if (!byColor) {
-			Item local = Production.pick(type, at, net.minecraft.util.math.random.Random.create(0));
-			if (local != null) dropItem = local;
+			// a type that drops one of several things (meat, fur) shows them in turn, a second each
+			List<net.minecraft.util.Identifier> options = Production.options(type, at);
+			if (!options.isEmpty()) dropItem = net.minecraft.registry.Registries.ITEM.get(options.get((int) (net.minecraft.util.Util.getMeasuringTimeMs() / 1000 % options.size())));
 		}
 		if (g.dropMultiplier() == 0) {
 			ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.nothing"), cx, ry + 5, 0xFF8A948E, false);
@@ -156,7 +189,7 @@ public class GenomeScreen extends Screen {
 		}
 		scute.setCount(g.dropMultiplier());
 		drawProduct(ctx, scute, cx, ry);
-		if (dropItem != null) {
+		if (byColor || dropItem != null) {
 			if (byColor) ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.random_color").append(" x" + TurtleHooks.dropCount(g)), cx + 112, ry + 5, 0xFFD0D8D2, false);
 			else drawProduct(ctx, new ItemStack(dropItem, TurtleHooks.dropCount(g)), cx + 112, ry);
 		}
@@ -172,14 +205,24 @@ public class GenomeScreen extends Screen {
 		return out;
 	}
 
-	private void drawTrimmed(DrawContext ctx, Text text, int px, int py) {
-		ctx.drawText(textRenderer, textRenderer.wrapLines(text, W - 20).get(0), px, py, 0xFFD0D8D2, false);
+	private void drawLine(DrawContext ctx, Text text, int px, int py) {
+		drawFitted(ctx, text, px, py, W - 20);
 	}
 
 	/** An item icon with its count and name, for the "Produces" row. */
 	private void drawProduct(DrawContext ctx, ItemStack stack, int px, int py) {
 		ctx.drawItem(stack, px, py);
 		ctx.drawStackOverlay(textRenderer, stack, px, py);
-		ctx.drawText(textRenderer, textRenderer.trimToWidth(stack.getName().getString(), 88), px + 20, py + 5, 0xFFD0D8D2, false);
+		drawFitted(ctx, stack.getName(), px + 20, py + 5, 78);
+	}
+
+	/** One line of text, drawn smaller when it is wider than {@code room}. */
+	private void drawFitted(DrawContext ctx, Text text, int px, int py, int room) {
+		float scale = Math.min(1f, room / (float) textRenderer.getWidth(text));
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(px, py + (1 - scale) * 4, 0);
+		ctx.getMatrices().scale(scale, scale, 1);
+		ctx.drawText(textRenderer, text, 0, 0, 0xFFD0D8D2, false);
+		ctx.getMatrices().pop();
 	}
 }

@@ -71,6 +71,7 @@ public final class Results {
 		JsonObject root = new JsonObject();
 		root.addProperty("updated", Instant.now().toString());
 		root.addProperty("game", net.minecraft.SharedConstants.getGameVersion().getName());
+		if (Build.CURRENT.named()) root.addProperty("build", Build.CURRENT.name() + " (" + Build.CURRENT.detail() + ")");
 		JsonObject cur = new JsonObject(); cur.addProperty("list", currentList); cur.addProperty("index", currentIndex); root.add("current", cur);
 		JsonObject lists = new JsonObject();
 		for (var en : entries.entrySet()) {

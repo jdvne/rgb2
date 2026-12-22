@@ -23,7 +23,10 @@ public record TurtleType(String id, int tint, boolean harmful, List<Identifier> 
 	/** Lowest level this type can have in a gene. */
 	public float floor(Gene gene) { return Limits.of(id, gene).min(); }
 
-	public boolean productive() { return !drops.isEmpty(); }
+	/** The type's own drops plus any a synergy added ({@link TurtleTypes#addDrops}). */
+	@Override public List<Identifier> drops() { return TurtleTypes.withExtras(id, drops); }
+
+	public boolean productive() { return !drops().isEmpty(); }
 
 	public boolean has(Marker marker) { return markers.contains(marker); }
 

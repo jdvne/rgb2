@@ -2,6 +2,13 @@
 
 The dev-only **playtest** mod puts a checklist on your screen while you play, so you never tab out to check what to test next. It lives in `mods/playtest`, is listed under `"dev"` in `packs/default.json`, loads in `./dev client` / `./dev play`, and is **never** in the `.mrpack` friends download.
 
+## Which build is this?
+
+The panel's header and the window title name the build, so several agents' work can't be mixed up. Agents name it after
+their session: `./dev client --name "Open issues"` (also `./dev play --name …`, or `BUILD_NAME`). Without a name it is the
+git branch, plus the folder in a worktree. The line under it gives the commit and when it was launched; `./dev results`
+repeats both.
+
 ## Keys (rebind under Controls → Playtest)
 
 | Key | Does |

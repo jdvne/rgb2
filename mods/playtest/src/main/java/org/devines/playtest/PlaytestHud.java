@@ -11,10 +11,11 @@ import java.util.List;
 
 /**
  * The always-on checklist panel (top-left). Toggle with the \ key.
+ * The build's name ({@link Build}) heads it in double-size letters, so it's clear whose work is being tested.
  * Only the current item is shown in full (wrapped, with its hint); other rows are shortened to one line.
  */
 public final class PlaytestHud {
-	private static final int W = 340, ROW = 11, WINDOW = 8, MAX_WRAP = 6;
+	private static final int W = 340, ROW = 11, WINDOW = 8, MAX_WRAP = 6, HEADER = 34;
 
 	private record Line(OrderedText text, int color, boolean shadow, boolean highlight) {}
 
@@ -62,8 +63,18 @@ public final class PlaytestHud {
 		wrap(tr, lines, "Y pass   N fail   , skip   [ ] move   ' run commands   ; note   U lists   \\ hide", textW, 0xFF8A8A8A, false, false, "", 3);
 
 		int x = 6, y = 6;
-		ctx.fill(x, y, x + W, y + 8 + lines.size() * ROW, 0xB0000000);
-		int ry = y + 4;
+		int header = Build.CURRENT.named() ? HEADER : 0;
+		ctx.fill(x, y, x + W, y + header + 8 + lines.size() * ROW, 0xB0000000);
+		if (header > 0) {
+			ctx.fill(x, y, x + W, y + header, 0xD0204A6B);
+			ctx.getMatrices().push();
+			ctx.getMatrices().translate(x + 5, y + 4, 0);
+			ctx.getMatrices().scale(2, 2, 1);
+			ctx.drawText(tr, shorten(tr, Build.CURRENT.name(), textW / 2), 0, 0, 0xFFFFE27A, true);
+			ctx.getMatrices().pop();
+			ctx.drawText(tr, shorten(tr, Build.CURRENT.detail(), textW), x + 5, y + 23, 0xFFC8D8E4, false);
+		}
+		int ry = y + header + 4;
 		for (Line l : lines) {
 			if (l.highlight()) ctx.fill(x + 1, ry - 1, x + W - 1, ry + ROW - 2, 0x40FFFFFF);
 			ctx.drawText(tr, l.text(), x + 5, ry, l.color(), l.shadow());

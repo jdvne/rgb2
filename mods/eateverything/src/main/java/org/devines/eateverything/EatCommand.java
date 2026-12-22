@@ -215,12 +215,12 @@ public final class EatCommand {
 			}
 			// every listed animal's loot table gives its food; dying on fire gives the cooked one
 			for (ModFoods.Drop d : ModFoods.DROPS) {
-				Entity e = d.type().create(world, SpawnReason.COMMAND);
+				Entity e = d.type() == EntityType.PLAYER ? net.fabricmc.fabric.api.entity.FakePlayer.get(world) : d.type().create(world, SpawnReason.COMMAND);
 				if (e == null) { check.accept(false, "could not create " + d.type()); continue; }
 				e.refreshPositionAndAngles(origin, 0, 0);
 				int n = loot(world, e, d.item());
 				check.accept(n >= d.min() && n <= d.max(), d.type().getUntranslatedName() + " drops " + d.min() + "-" + d.max() + " " + d.item() + ", got " + n);
-				e.discard();
+				if (d.type() != EntityType.PLAYER) e.discard(); // the fake player is shared
 			}
 			Entity horse = EntityType.HORSE.create(world, SpawnReason.COMMAND);
 			if (horse != null) {

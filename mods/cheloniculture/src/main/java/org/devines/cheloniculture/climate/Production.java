@@ -31,19 +31,25 @@ public final class Production {
 
 	/** Which of the type's drops: by biome for wood, by light color for multicolor types, otherwise random. */
 	public static @Nullable Item pick(TurtleType type, Conditions c, Random random) {
+		List<Identifier> options = options(type, c);
+		if (options.isEmpty()) return null;
+		Item item = Registries.ITEM.get(options.get(random.nextInt(options.size())));
+		return item == net.minecraft.item.Items.AIR ? TurtleHooks.dropItem(type, random) : item;
+	}
+
+	/** Everything {@link #pick} chooses from under these conditions. */
+	public static List<Identifier> options(TurtleType type, Conditions c) {
 		List<Identifier> ids = type.drops();
-		if (ids.isEmpty()) return null;
 		List<Identifier> narrowed = ids;
 		if (type == TurtleTypes.WOODEN || type == TurtleTypes.NETHER_WOOD) {
 			List<Identifier> logs = logsFor(c.biome(), c.nether());
 			if (type == TurtleTypes.NETHER_WOOD) logs = logs.stream().filter(ids::contains).toList(); // only ever stems
 			if (!logs.isEmpty()) narrowed = logs;
-		} else if (c.light() != null) {
+		} else if (c.light() != null && multicolor(type)) { // the fur turtle's white wool is not a color choice
 			List<Identifier> colored = colored(ids, c.light());
 			if (!colored.isEmpty()) narrowed = colored;
 		}
-		Item item = Registries.ITEM.get(narrowed.get(random.nextInt(narrowed.size())));
-		return item == net.minecraft.item.Items.AIR ? TurtleHooks.dropItem(type, random) : item;
+		return narrowed;
 	}
 
 	/**

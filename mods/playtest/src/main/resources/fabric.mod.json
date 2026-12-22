@@ -7,6 +7,7 @@
 	"authors": ["Josh"],
 	"license": "MIT",
 	"environment": "client",
+	"mixins": ["playtest.mixins.json"],
 	"entrypoints": { "client": ["org.devines.playtest.PlaytestClient"] },
 	"depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*", "packcore": "*" }
 }

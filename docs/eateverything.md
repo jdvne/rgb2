@@ -32,6 +32,7 @@ the best food in the game and the most work to make.
 | Polar bear | Raw Bear Steak 3 | Bear Steak 8 | raw: 30% Hunger |
 | Sniffer | Raw Sniffer Roast 3 | Sniffer Roast 10 | drops 2-4 |
 | Ravager | Raw Ravager Rib 4 | Ravager Prime Rib 12 | drops 2-4 |
+| Player | Raw Player Chop 3 | Player Chop 8 | drops 1-2, on top of the inventory; raw: 30% Hunger |
 | Strider | (none) | Seared Strider Legs 6 | lives in lava, so it drops cooked; Fire Resistance |
 
 Effects from raw food last 3 seconds and from cooked food 10 (`ModFoods.RAW`/`COOKED`). Vanilla already feeds you from cows, mooshrooms, pigs, sheep, chickens, rabbits, hoglins and fish. Babies drop nothing,
@@ -53,11 +54,17 @@ saturation, Regeneration 30 s, Absorption 3 min, Haste 3 min; stacks to 16; the 
 | Mead | Brewing stand: honey bottles in the bottle slots, yeast on top. A drink like a honey bottle (stacks to 16): Strength, Speed and Weakness for 30 s. |
 | Vinegar | Brewing stand: mead in the bottle slots, yeast on top. Stacks to 16; drinking it stings (1 Thorns damage). |
 
+## With Cheloniculture (`synergies/syn_cheloniculture_eateverything`)
+
+- Every grown turtle drops raw turtle when killed (soup if it was burning), bred or wild, whatever its type. The synergy
+  rolls the vanilla turtle loot table and keeps only the meat, so Looting counts.
+- Meat turtles can produce every raw meat here (`ModFoods.rawMeats()`) besides vanilla's seven.
+
 ## With Rubies (`synergies/syn_eateverything_rubies`)
 
 With the burr mill around, coleslaw's makings must be milled: the mill recipes replace the hand recipes for mustard, oil
 and peppercorn coleslaw. Those eateverything recipes carry a `packcore:mods_enabled` load condition, so they exist only
-while this synergy is off. Mayonnaise (egg + oil) is unchanged.
+while this synergy is off. Mayonnaise (egg + oil) is unchanged. Every burr mill recipe is in REI (`synergies/syn_rei_rubies`).
 
 | Burr mill | Gives | Then |
 |---|---|---|

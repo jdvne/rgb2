@@ -98,6 +98,27 @@ BEAR = [
 ]
 pair("raw_bear", "bear_steak", BEAR, RAW_RED, COOKED)
 
+# a drumstick-like forearm, hand and all, with a scrap of the default skin's teal sleeve at the cut end
+PLAYER = [
+    "................",
+    "..........O.O...",
+    ".........OhOhO..",
+    ".........OhmhmO.",
+    "........OhmmmmO.",
+    "........OmmmmO..",
+    ".......OhmmdO...",
+    "......OhmmdO....",
+    ".....OhmmdO.....",
+    "...ttOmmdO......",
+    "..tTttTdO.......",
+    "..ttTttTO.......",
+    ".bBttTttT.......",
+    ".BbBTttT........",
+    "..Bb.TT.........",
+]
+pair("raw_player", "cooked_player", PLAYER, pal(RAW_ROSE, m=0xD8A07C, h=0xEBBE9C, d=0xB87C5C, O=0x8A5238, t=0x2FA8A8, T=0x1C7C80),
+     pal(ROAST, t=0x2C5E58, T=0x1C403C))
+
 CHOP = [
     "................",
     "............bb..",

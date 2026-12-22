@@ -80,7 +80,7 @@ def report(path):
     for lid in list(data.get("lists", {})):
         if lid not in known: del data["lists"][lid]; continue
         data["lists"][lid]["items"] = {k: v for k, v in data["lists"][lid]["items"].items() if k in known[lid]}
-    print(f"Playtest results ({path})\nupdated {data.get('updated')} on Minecraft {data.get('game')}\n")
+    print(f"Playtest results ({path})\nupdated {data.get('updated')} on Minecraft {data.get('game')}" + (f"\nbuild {data['build']}" if data.get("build") else "") + "\n")
     total = {"pass": 0, "fail": 0, "skip": 0, "pending": 0}
     fails, notes = [], []
     for lid, l in data.get("lists", {}).items():

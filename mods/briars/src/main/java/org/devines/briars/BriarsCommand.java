@@ -434,7 +434,8 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 			}
 			clear(world, origin, 10);
 			floor(world, origin, 10, Blocks.GRASS_BLOCK);
-			check.accept(feature(world, "thistle_patch", origin) && countBlocks(world, origin, ModBlocks.THISTLE) >= 3, "the thistle patch generates");
+			// about one thistle patch in a hundred comes out nearly empty, so grow two
+			check.accept(feature(world, "thistle_patch", origin) | feature(world, "thistle_patch", origin) && countBlocks(world, origin, ModBlocks.THISTLE) >= 3, "the thistle patch generates");
 			clear(world, origin, 10);
 			floor(world, origin, 10, Blocks.GRASS_BLOCK);
 			check.accept(feature(world, "kudzu_patch", origin) && countBlocks(world, origin, ModBlocks.KUDZU) >= 10, "the kudzu patch generates");

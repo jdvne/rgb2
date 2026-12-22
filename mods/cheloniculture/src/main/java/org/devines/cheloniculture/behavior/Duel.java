@@ -7,8 +7,6 @@ import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.Saddles;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.genetics.Genome;
-import org.devines.cheloniculture.genetics.TurtleType;
-import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -18,37 +16,38 @@ import java.util.UUID;
  * reloading the world, tagging either turtle, separating them or waiting it out ends the fight.
  */
 public final class Duel {
-	/** How close the two must be to start, in blocks, and how long a fight may last. */
+	/** How close the two must be to start (side to side, in blocks), and how long a fight may last (longer for the very healthy). */
 	public static final int RANGE = 12, TIMEOUT = 20 * 90;
 	private static final int BREAK_RANGE = 24;
 
 	public record State(UUID opponent, long until) {}
 
-	/** Why this turtle may not be made to fight (a message key suffix), or null if it may. */
+	/** Why these two, each fine to goad, make no fight (a message key suffix), or null. Two Passive turtles would just sit there. */
+	@Nullable
+	public static String mismatch(TurtleEntity a, TurtleEntity b) { return passive(a) && passive(b) ? "passive" : null; }
+
+	private static boolean passive(TurtleEntity t) {
+		Genome g = TurtleHooks.genomeOf(t);
+		return g != null && g.temper() == Genome.Temper.PASSIVE;
+	}
+
+	/** Every type may be goaded. A Passive one can be the target but never hits back. Why this turtle may not be made to fight (a message key suffix), or null if it may. */
 	@Nullable
 	public static String refusal(TurtleEntity t, PlayerEntity player) {
-		TurtleType type = Roles.of(t);
 		if (t.isBaby()) return "baby";
-		Genome g = TurtleHooks.genomeOf(t);
-		if (g != null && g.temper() == Genome.Temper.PASSIVE) return "passive";
 		if (TurtleHooks.isTagged(t)) return "tagged";
 		UUID owner = Loyalty.owner(t);
 		if (owner != null && !owner.equals(player.getUuid())) return "not_yours";
 		if (Saddles.isSaddled(t) || Pack.has(t) || Miner.equipped(t) || t.isLeashed() || t.hasPassengers()) return "kept";
 		if (Loyalty.sitting(t)) return "sitting";
-		// these die blowing up, taking the ground and any bystanders with them
-		if (type == TurtleTypes.CREEPER || type == TurtleTypes.MISSILE) return "explosive";
-		// a mining turtle never moves
-		if (type == TurtleTypes.MINING) return "miner";
-		if (type == TurtleTypes.FARMER) return "farmer";
 		return null;
 	}
 
-	/** Callers check {@link #refusal} for both first. */
+	/** Callers check {@link #refusal} for both and {@link #mismatch} first. */
 	public static void start(TurtleEntity a, TurtleEntity b) {
 		stop(a);
 		stop(b);
-		long until = a.getWorld().getTime() + TIMEOUT;
+		long until = a.getWorld().getTime() + Math.max(TIMEOUT, (long) (20 * Math.max(a.getMaxHealth(), b.getMaxHealth())));
 		a.setAttached(ModAttachments.DUEL, new State(b.getUuid(), until));
 		b.setAttached(ModAttachments.DUEL, new State(a.getUuid(), until));
 	}
@@ -71,12 +70,28 @@ public final class Duel {
 		State s = t.getAttached(ModAttachments.DUEL);
 		if (s == null || !(t.getWorld() instanceof ServerWorld world)) return null;
 		if (world.getEntity(s.opponent()) instanceof TurtleEntity other && other.isAlive() && t.isAlive() && world.getTime() < s.until()
-				&& !TurtleHooks.isTagged(t) && !TurtleHooks.isTagged(other) && t.squaredDistanceTo(other) < BREAK_RANGE * BREAK_RANGE) {
+				&& !TurtleHooks.isTagged(t) && !TurtleHooks.isTagged(other) && Combat.gap(t, other) < BREAK_RANGE) {
 			State back = other.getAttached(ModAttachments.DUEL);
 			if (back != null && back.opponent().equals(t.getUuid())) return other;
 		}
 		stop(t);
 		return null;
+	}
+
+	/** The turtle blowing up right now, and its duel rival (null outside a duel). It is already gone, so its state no longer says. */
+	@Nullable private static TurtleEntity bomber, bombed;
+
+	/** Run an exploding turtle's blast: in a duel it hurts no turtle but the rival. */
+	public static void blast(TurtleEntity t, @Nullable TurtleEntity rival, Runnable explosion) {
+		bomber = t;
+		bombed = rival;
+		try { explosion.run(); } finally { bomber = bombed = null; }
+	}
+
+	/** A dueling turtle hurts no turtle but its rival (stray arrows, blasts). */
+	public static boolean spares(TurtleEntity attacker, TurtleEntity victim) {
+		if (attacker == bomber) return bombed != null && bombed != victim;
+		return dueling(attacker) && opponent(attacker) != victim;
 	}
 
 	private Duel() {}

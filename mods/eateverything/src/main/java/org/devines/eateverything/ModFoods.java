@@ -121,6 +121,9 @@ public final class ModFoods {
 	public static final Item SNIFFER_ROAST = food("sniffer_roast", 10, 0.8f);
 	public static final Item RAW_RAVAGER = food("raw_ravager", 4, 0.3f);
 	public static final Item RAVAGER_ROAST = food("ravager_roast", 12, 0.8f);
+	/** Off another player, or your own corpse. */
+	public static final Item RAW_PLAYER = food("raw_player", 3, 0.3f, effect(StatusEffects.HUNGER, RAW, 0.3f));
+	public static final Item COOKED_PLAYER = food("cooked_player", 8, 0.8f);
 	/** Striders live in lava: their meat comes off already cooked. */
 	public static final Item SEARED_STRIDER = food("seared_strider", 6, 0.6f, effect(StatusEffects.FIRE_RESISTANCE, COOKED, 1f));
 
@@ -162,7 +165,12 @@ public final class ModFoods {
 		new Item[]{RAW_CAT, COOKED_CAT}, new Item[]{RAW_WOLF, COOKED_WOLF}, new Item[]{RAW_GOAT, ROAST_GOAT},
 		new Item[]{RAW_LLAMA, COOKED_LLAMA}, new Item[]{RAW_HORSE, HORSE_STEAK}, new Item[]{RAW_CAMEL_HUMP, ROAST_CAMEL_HUMP},
 		new Item[]{RAW_ARMADILLO, COOKED_ARMADILLO}, new Item[]{RAW_PANDA, COOKED_PANDA}, new Item[]{RAW_BEAR, BEAR_STEAK},
-		new Item[]{RAW_SNIFFER, SNIFFER_ROAST}, new Item[]{RAW_RAVAGER, RAVAGER_ROAST});
+		new Item[]{RAW_SNIFFER, SNIFFER_ROAST}, new Item[]{RAW_RAVAGER, RAVAGER_ROAST}, new Item[]{RAW_PLAYER, COOKED_PLAYER});
+
+	/** Every raw meat: what cooks, plus raw bat (made into soup) and endermite (eaten raw). */
+	public static List<Item> rawMeats() {
+		return java.util.stream.Stream.concat(COOKS.stream().map(pair -> pair[0]), java.util.stream.Stream.of(RAW_BAT, ENDERMITE)).toList();
+	}
 
 	/** One animal's extra drop: {@code min} to {@code max} of {@code item} (plus Looting), cooked if it died burning. */
 	public record Drop(EntityType<?> type, Item item, int min, int max) {}
@@ -197,7 +205,8 @@ public final class ModFoods {
 		new Drop(EntityType.POLAR_BEAR, RAW_BEAR, 1, 3),
 		new Drop(EntityType.SNIFFER, RAW_SNIFFER, 2, 4),
 		new Drop(EntityType.RAVAGER, RAW_RAVAGER, 2, 4),
-		new Drop(EntityType.STRIDER, SEARED_STRIDER, 1, 2));
+		new Drop(EntityType.STRIDER, SEARED_STRIDER, 1, 2),
+		new Drop(EntityType.PLAYER, RAW_PLAYER, 1, 2));
 
 	private record Chance(RegistryEntry<StatusEffect> effect, int ticks, float chance) {}
 
