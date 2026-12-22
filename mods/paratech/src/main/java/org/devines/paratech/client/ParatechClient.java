@@ -1,0 +1,37 @@
+package org.devines.paratech.client;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import org.devines.packcore.PackCore;
+import org.devines.paratech.ModBlocks;
+import org.devines.paratech.ModComponents;
+import org.devines.paratech.ModScreens;
+import org.devines.paratech.Paratech;
+import org.devines.paratech.power.BatteryItem;
+
+public class ParatechClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		if (!PackCore.isEnabled(Paratech.MOD_ID)) return;
+		HandledScreens.register(ModScreens.ALLOY_FURNACE, Screens.AlloyFurnace::new);
+		HandledScreens.register(ModScreens.RECONSTITUTION_TABLE, Screens.ReconstitutionTable::new);
+		HandledScreens.register(ModScreens.CRAFTING_MACHINE, Screens.Crafter::new);
+		HandledScreens.register(ModScreens.RECONSTITUTION_MACHINE, Screens.Crafter::new);
+		HandledScreens.register(ModScreens.BATTERY_BANK, Screens.Energy::new);
+		HandledScreens.register(ModScreens.GENERATOR, Screens.Energy::new);
+		HandledScreens.register(ModScreens.CONTAINER, Screens.Storage::new);
+		HandledScreens.register(ModScreens.CATALOG, Screens.Storage::new);
+		HandledScreens.register(ModScreens.FILTER, Screens.Filter::new);
+		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ITEM_TUBE, RenderLayer.getTranslucent());
+		DataHighlights.register();
+		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+			Integer energy = stack.get(ModComponents.ENERGY);
+			if (energy != null && !(stack.getItem() instanceof BatteryItem)) lines.add(1, Text.translatable("tooltip.paratech.stored", energy).formatted(Formatting.AQUA));
+		});
+	}
+}

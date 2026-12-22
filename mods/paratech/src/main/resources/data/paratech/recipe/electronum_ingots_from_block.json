@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:electronum_block"
+  ],
+  "result": {
+    "id": "paratech:electronum_ingot",
+    "count": 9
+  }
+}

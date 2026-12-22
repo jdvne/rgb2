@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TGT"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "T": "paratech:carbon_steel_ingot"
+  },
+  "result": {
+    "id": "paratech:item_tube",
+    "count": 8
+  }
+}

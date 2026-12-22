@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "# #",
+    " / ",
+    "# #"
+  ],
+  "key": {
+    "#": "paratech:electronum_ingot",
+    "/": "minecraft:stick"
+  },
+  "result": {
+    "id": "paratech:electronum_coil",
+    "count": 1
+  }
+}

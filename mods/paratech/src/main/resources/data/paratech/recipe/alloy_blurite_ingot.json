@@ -1,0 +1,12 @@
+{
+  "type": "paratech:alloying",
+  "ingredients": [
+    "minecraft:obsidian",
+    "minecraft:lapis_lazuli",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "paratech:blurite_ingot"
+  },
+  "time": 200
+}

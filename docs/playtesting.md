@@ -78,6 +78,7 @@ When you add or change a mechanic, put items for it in the current session's lis
 - `/cheloniculture lineup`: one tagged adult of every type in a fenced pen south of you
 - `/cheloniculture clutch <a> <b>`: a clutch of 3 eggs from an `a` and a `b` turtle on sand 2 blocks ahead (for the Net)
 - `/rubies rig <power|range|climb|redstone|battery|hoppers|table>`: a Rubies test setup in front of you; `/rubies ff <seconds>`: run nearby machines forward; `/rubies energy <spu>`: set nearby machines' SPU; `/rubies ore [lithium|ruby]`: teleport to the nearest lithium or ruby ore; `/rubies kit`: every machine plus materials
+- `/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase>`: a Paratech setup in front of you; `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`, `find <large_drone|small_drone|scrap|staircase>`
 - `/eateverything pen|garden|kit|grow|find vines|find wild`: every animal in a glass box, the coleslaw garden, its ingredients, ripen crops, jump to fresh chunks
 - **Gene Editor** (creative tab, creative + op only): edit a turtle's gene values and slot genes on the spot
 - `/cheloniculture showcase <type>`: an adult and a baby of one type in front of you (replaces the last pair)

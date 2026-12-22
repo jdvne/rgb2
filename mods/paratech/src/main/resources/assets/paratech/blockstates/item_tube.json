@@ -1,0 +1,176 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "paratech:block/item_tube_core"
+      }
+    },
+    {
+      "when": {
+        "filtered": "true"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_filter"
+      }
+    },
+    {
+      "when": {
+        "north": "tube|insert|extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_arm"
+      }
+    },
+    {
+      "when": {
+        "north": "insert"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_end"
+      }
+    },
+    {
+      "when": {
+        "north": "extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_extract"
+      }
+    },
+    {
+      "when": {
+        "east": "tube|insert|extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "insert"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_extract",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "tube|insert|extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "insert"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_end",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_extract",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "tube|insert|extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "insert"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_end",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_extract",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "tube|insert|extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "insert"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_end",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_extract",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "tube|insert|extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "insert"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_end",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "extract"
+      },
+      "apply": {
+        "model": "paratech:block/item_tube_extract",
+        "x": 90
+      }
+    }
+  ]
+}

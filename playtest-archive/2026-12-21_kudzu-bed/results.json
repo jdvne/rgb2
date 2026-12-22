@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-07T20:04:23.153283Z",
+  "game": "1.21.4",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "briars:2026-12-07_kudzu-bed": {
+      "title": "Briars: the kudzu bed (easter egg)",
+      "items": {
+        "consumed": {
+          "text": "Sleep in the bed: as your eyes close, the same kudzu you see in the world (its vines and leaves, in the biome\u0027s green) grows in from every edge in pieces big enough to be right on your face, with rustling and a quickening heartbeat, the view and the kudzu darkening as it closes in; no straight edges or frame; then it lunges over the last of your view with leaves bigger than the screen, goes dark, and you die, \u0027consumed by kudzu in their sleep\u0027; it is still night. You respawn by the bed, and the bed is covered in kudzu",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T20:03:12.341697Z"
+        },
+        "escape": {
+          "text": "Sleep in the covered bed again and press Leave Bed as soon as the vines appear: they vanish at once and you live",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:47:43.574557Z"
+        },
+        "clear_shroud": {
+          "text": "With shears, break the kudzu on the covered bed: it drops kudzu and the bed under it looks like a plain bed again (break the bed instead and the kudzu on it goes too)",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:48:10.373827Z"
+        },
+        "clean_bed": {
+          "text": "Sleep in the clean bed: the night is skipped as usual, nothing creeps in",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:48:31.128637Z"
+        },
+        "never_on_beds": {
+          "text": "After the spread, kudzu and mats surround the bed but none grows onto the bed itself",
+          "state": "pass",
+          "auto": false,
+          "note": "",
+          "time": "2026-12-07T19:48:39.970607Z"
+        }
+      }
+    }
+  }
+}

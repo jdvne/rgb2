@@ -1,0 +1,12 @@
+{
+  "type": "paratech:alloying",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "paratech:electronum_ingot"
+  },
+  "time": 200
+}

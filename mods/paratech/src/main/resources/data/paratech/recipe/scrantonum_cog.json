@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "# #",
+    " # "
+  ],
+  "key": {
+    "#": "paratech:scrantonum_ingot"
+  },
+  "result": {
+    "id": "paratech:scrantonum_cog",
+    "count": 1
+  }
+}

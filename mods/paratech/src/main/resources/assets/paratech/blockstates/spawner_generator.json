@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "paratech:block/spawner_generator"
+    },
+    "active=true": {
+      "model": "paratech:block/spawner_generator_on"
+    }
+  }
+}

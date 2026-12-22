@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "paratech:block/slot_container",
+    "top": "paratech:block/container_top",
+    "bottom": "paratech:block/container_top"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "paratech:built",
+  "kind": "dead_large_drone",
+  "biomes": "#paratech:has_structure/dead_large_drone",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

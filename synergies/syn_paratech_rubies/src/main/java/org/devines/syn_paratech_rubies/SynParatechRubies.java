@@ -1,0 +1,76 @@
+package org.devines.syn_paratech_rubies;
+
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import org.devines.packcore.PackCore;
+import org.devines.paratech.command.Rig;
+import org.devines.paratech.command.Selftest;
+import org.devines.paratech.machine.MachineBlockEntity;
+import org.devines.paratech.power.Power;
+import org.devines.rubies.ModBlocks;
+import org.devines.rubies.Spu;
+import org.devines.rubies.power.CopperDustBlock;
+import org.devines.rubies.power.CopperEnergySink;
+import org.devines.rubies.power.CopperWire;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.function.BiConsumer;
+
+/**
+ * One power grid for both mods, 1 RF = 1 SPU: Paratech's generators and banks push down copper dust to machines of either mod,
+ * and (through the mixins) Rubies' generators and buffers feed Paratech's machines.
+ */
+public class SynParatechRubies implements ModInitializer {
+	public static final String MOD_ID = "syn_paratech_rubies";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	@Override
+	public void onInitialize() {
+		if (!PackCore.isEnabled(MOD_ID)) return;
+		Power.CARRIERS.add(new Power.Carrier() {
+			@Override
+			public int carry(ServerWorld world, BlockPos from, int budget, boolean fromBuffer) {
+				int given = 0;
+				for (BlockPos p : CopperWire.reach(world, from).machines()) {
+					if (given >= budget) break;
+					BlockEntity be = world.getBlockEntity(p);
+					if (be instanceof MachineBlockEntity m) { // takes as much as fits
+						if (m.accepts(fromBuffer)) given += m.receive(budget - given);
+					} else if (be instanceof CopperEnergySink sink && !(fromBuffer && sink.isBuffer()) && sink.canReceiveCopperEnergy() && budget - given >= Spu.WIRE_PER_SECOND) {
+						sink.receiveCopperEnergy(Spu.WIRE_PER_SECOND);
+						given += Spu.WIRE_PER_SECOND;
+					}
+				}
+				return given;
+			}
+
+			@Override public void changed(World world, BlockPos pos) { CopperWire.sourceChanged(world, pos); }
+		});
+		Selftest.EXTRA_CHECKS.add(SynParatechRubies::selftest);
+		LOGGER.info("Synergy: paratech + rubies loaded");
+	}
+
+	/** A perpetual motion generator on six blocks of dust, with a Rubies mill and a battery bank at the far end. */
+	private static void selftest(ServerWorld world, BiConsumer<Boolean, String> check) {
+		Rig rig = new Rig(world, world.getSpawnPos().withY(250).add(0, 0, -40), Direction.SOUTH);
+		try {
+			rig.fill(0, 10, -2, 2, -1, -1, net.minecraft.block.Blocks.SMOOTH_STONE);
+			rig.set(1, 0, 0, org.devines.paratech.ModBlocks.PERPETUAL_MOTION_GENERATOR_1);
+			for (int f = 2; f <= 7; f++) rig.set(f, 0, 0, ModBlocks.COPPER_DUST);
+			rig.set(7, 1, 0, ModBlocks.BURR_MILL);
+			rig.set(8, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK);
+			CopperWire.flush(world);
+			check.accept(rig.get(2, 0, 0).get(CopperDustBlock.POWER) > 0, "dust glows beside a perpetual motion generator");
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 200);
+			check.accept(rig.be(8, 0, 0, MachineBlockEntity.class).getEnergy() > 0, "dust carries RF to a bank");
+			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() > 0, "dust carries RF to a burr mill");
+		} finally {
+			rig.fill(0, 10, -2, 2, -1, 1, net.minecraft.block.Blocks.AIR);
+		}
+	}
+}

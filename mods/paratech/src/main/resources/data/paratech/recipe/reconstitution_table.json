@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "CSC",
+    "ICI"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "S": "paratech:scrantonum_ingot"
+  },
+  "result": {
+    "id": "paratech:reconstitution_table",
+    "count": 1
+  }
+}

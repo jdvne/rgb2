@@ -1,0 +1,28 @@
+package org.devines.paratech;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.component.ComponentType;
+import net.minecraft.item.Item;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import org.devines.paratech.data.AnomalyData;
+
+import java.util.List;
+
+public final class ModComponents {
+	/** RF held by a battery, or by a machine picked up as an item. */
+	public static final ComponentType<Integer> ENERGY = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("energy"),
+		ComponentType.<Integer>builder().codec(Codec.intRange(0, Integer.MAX_VALUE)).packetCodec(PacketCodecs.VAR_INT).build());
+	/** What an anomalous data tool has recorded. */
+	public static final ComponentType<List<AnomalyData>> DATA = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("data"),
+		ComponentType.<List<AnomalyData>>builder().codec(AnomalyData.CODEC.listOf()).packetCodec(AnomalyData.PACKET_CODEC.collect(PacketCodecs.toList())).build());
+	/** The items a tube filter lets through. */
+	public static final ComponentType<List<Item>> FILTER = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("filter"),
+		ComponentType.<List<Item>>builder().codec(Registries.ITEM.getCodec().listOf()).packetCodec(PacketCodecs.registryValue(RegistryKeys.ITEM).collect(PacketCodecs.toList())).build());
+
+	public static void register() {}
+
+	private ModComponents() {}
+}

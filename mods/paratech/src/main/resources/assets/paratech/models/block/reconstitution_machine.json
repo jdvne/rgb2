@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "paratech:block/reconstitution_machine_front",
+    "side": "paratech:block/machine_side",
+    "top": "paratech:block/reconstitution_machine_top",
+    "bottom": "paratech:block/machine_bottom"
+  }
+}

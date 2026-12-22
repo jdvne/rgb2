@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "paratech:dead_large_drone",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 15,
+    "salt": 915523081
+  }
+}

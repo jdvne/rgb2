@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TbT",
+    "beb",
+    "TbT"
+  ],
+  "key": {
+    "T": "paratech:carbon_steel_ingot",
+    "b": "paratech:electronum_battery",
+    "e": "paratech:electronum_block"
+  },
+  "result": {
+    "id": "paratech:electronum_battery_bank",
+    "count": 1
+  }
+}

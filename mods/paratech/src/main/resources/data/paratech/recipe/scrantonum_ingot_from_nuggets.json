@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget",
+    "paratech:scrantonum_nugget"
+  ],
+  "result": {
+    "id": "paratech:scrantonum_ingot",
+    "count": 1
+  }
+}

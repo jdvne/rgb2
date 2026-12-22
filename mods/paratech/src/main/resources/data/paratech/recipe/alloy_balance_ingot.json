@@ -1,0 +1,11 @@
+{
+  "type": "paratech:alloying",
+  "ingredients": [
+    "paratech:scrantonum_ingot",
+    "minecraft:netherite_ingot"
+  ],
+  "result": {
+    "id": "paratech:balance_ingot"
+  },
+  "time": 200
+}

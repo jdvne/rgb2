@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "paratech:block/electronum_battery_bank"
+    }
+  }
+}

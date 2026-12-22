@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "paratech:block/alloy_furnace_front",
+    "side": "paratech:block/alloy_furnace_side",
+    "top": "paratech:block/alloy_furnace_top"
+  }
+}

@@ -1,0 +1,33 @@
+package org.devines.paratech;
+
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.resource.featuretoggle.FeatureFlags;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.ScreenHandlerType;
+import org.devines.paratech.screen.AlloyFurnaceScreenHandler;
+import org.devines.paratech.screen.CrafterScreenHandler;
+import org.devines.paratech.screen.EnergyScreenHandler;
+import org.devines.paratech.screen.FilterScreenHandler;
+import org.devines.paratech.screen.ReconstitutionTableScreenHandler;
+import org.devines.paratech.screen.StorageScreenHandler;
+
+public final class ModScreens {
+	public static final ScreenHandlerType<AlloyFurnaceScreenHandler> ALLOY_FURNACE = register("alloy_furnace", AlloyFurnaceScreenHandler::new);
+	public static final ScreenHandlerType<ReconstitutionTableScreenHandler> RECONSTITUTION_TABLE = register("reconstitution_table", ReconstitutionTableScreenHandler::new);
+	public static final ScreenHandlerType<CrafterScreenHandler> CRAFTING_MACHINE = register("crafting_machine", (id, inv) -> new CrafterScreenHandler(id, inv, false));
+	public static final ScreenHandlerType<CrafterScreenHandler> RECONSTITUTION_MACHINE = register("reconstitution_machine", (id, inv) -> new CrafterScreenHandler(id, inv, true));
+	public static final ScreenHandlerType<EnergyScreenHandler> BATTERY_BANK = register("electronum_battery_bank", (id, inv) -> new EnergyScreenHandler(id, inv, true));
+	public static final ScreenHandlerType<EnergyScreenHandler> GENERATOR = register("generator", (id, inv) -> new EnergyScreenHandler(id, inv, false));
+	public static final ScreenHandlerType<StorageScreenHandler> CONTAINER = register("container", (id, inv) -> new StorageScreenHandler(id, inv, 1));
+	public static final ScreenHandlerType<StorageScreenHandler> CATALOG = register("catalog", (id, inv) -> new StorageScreenHandler(id, inv, 64));
+	public static final ScreenHandlerType<FilterScreenHandler> FILTER = register("tube_filter", FilterScreenHandler::new);
+
+	private static <T extends ScreenHandler> ScreenHandlerType<T> register(String name, ScreenHandlerType.Factory<T> factory) {
+		return Registry.register(Registries.SCREEN_HANDLER, Paratech.id(name), new ScreenHandlerType<>(factory, FeatureFlags.VANILLA_FEATURES));
+	}
+
+	public static void register() {}
+
+	private ModScreens() {}
+}

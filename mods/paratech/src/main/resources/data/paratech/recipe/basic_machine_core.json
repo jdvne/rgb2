@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "kuk",
+    "nGn",
+    "kuk"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "k": "minecraft:cobblestone",
+    "n": "paratech:iron_cog",
+    "u": "paratech:copper_coil"
+  },
+  "result": {
+    "id": "paratech:basic_machine_core",
+    "count": 1
+  }
+}

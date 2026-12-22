@@ -1,0 +1,18 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "kEk",
+    "E E",
+    "kEk"
+  ],
+  "corners": "W  W",
+  "key": {
+    "k": "minecraft:cobblestone",
+    "E": "paratech:electronum_ingot",
+    "W": "minecraft:water_bucket"
+  },
+  "data": "perpetual_motion_1",
+  "result": {
+    "id": "paratech:perpetual_motion_generator_1"
+  }
+}

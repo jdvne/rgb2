@@ -1,0 +1,32 @@
+package org.devines.paratech;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.util.Identifier;
+import org.devines.packcore.PackCore;
+import org.devines.paratech.command.ParatechCommand;
+import org.devines.paratech.recipe.ModRecipes;
+import org.devines.paratech.world.ModWorld;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Paratech, designed by Noah (Blu90): anomalous materials, machines and power. Design: docs/paratech.md; numbers: {@link Rf}. */
+public class Paratech implements ModInitializer {
+	public static final String MOD_ID = "paratech";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	public static Identifier id(String path) { return Identifier.of(MOD_ID, path); }
+
+	@Override
+	public void onInitialize() {
+		if (!PackCore.isEnabled(MOD_ID)) return;
+		ModComponents.register();
+		ModBlocks.register();
+		ModItems.register();
+		ModScreens.register();
+		ModRecipes.register();
+		ModWorld.register();
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> ParatechCommand.register(dispatcher));
+		LOGGER.info("Paratech loaded");
+	}
+}

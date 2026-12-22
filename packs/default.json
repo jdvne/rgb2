@@ -9,7 +9,8 @@
     "tryitout": true,
     "rubies": true,
     "eateverything": true,
-    "briars": true
+    "briars": true,
+    "paratech": true
   },
   "dev": {
     "playtest": true

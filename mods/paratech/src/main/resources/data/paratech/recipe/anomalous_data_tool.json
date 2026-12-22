@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GGG",
+    "ESE",
+    "ITI"
+  ],
+  "key": {
+    "E": "paratech:electronum_ingot",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "S": "paratech:scrantonum_ingot",
+    "T": "paratech:carbon_steel_ingot"
+  },
+  "result": {
+    "id": "paratech:anomalous_data_tool",
+    "count": 1
+  }
+}

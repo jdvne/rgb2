@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TwT",
+    "vmv",
+    "TwT"
+  ],
+  "key": {
+    "T": "paratech:carbon_steel_ingot",
+    "m": "paratech:basic_machine_core",
+    "v": "paratech:electronum_coil",
+    "w": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "paratech:crafting_machine",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IgI",
+    "g g",
+    "IgI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "g": "paratech:carbon_steel_cog"
+  },
+  "result": {
+    "id": "paratech:steel_gearbox",
+    "count": 1
+  }
+}

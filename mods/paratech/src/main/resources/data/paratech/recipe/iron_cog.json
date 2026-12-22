@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "# #",
+    " # "
+  ],
+  "key": {
+    "#": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "paratech:iron_cog",
+    "count": 1
+  }
+}

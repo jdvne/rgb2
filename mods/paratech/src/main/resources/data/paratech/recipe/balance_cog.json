@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "# #",
+    " # "
+  ],
+  "key": {
+    "#": "paratech:balance_ingot"
+  },
+  "result": {
+    "id": "paratech:balance_cog",
+    "count": 1
+  }
+}

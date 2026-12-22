@@ -1,0 +1,147 @@
+package org.devines.paratech.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.command.CommandSource;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.chunk.WorldChunk;
+import org.devines.paratech.ModBlocks;
+import org.devines.paratech.ModItems;
+import org.devines.paratech.Paratech;
+import org.devines.paratech.data.AnomalyData;
+import org.devines.paratech.machine.MachineBlockEntity;
+import org.devines.paratech.world.DroneScrapFeature;
+
+import java.util.List;
+
+/** /paratech (op only): test setups, fast-forward, finders, a kit, and the self test that {@code ./dev smoke} runs. */
+public final class ParatechCommand {
+	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase");
+
+	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+		dispatcher.register(CommandManager.literal(Paratech.MOD_ID).requires(s -> s.hasPermissionLevel(2))
+			.then(CommandManager.literal("rig").then(CommandManager.argument("name", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Rigs.NAMES, b))
+				.executes(c -> rig(c, StringArgumentType.getString(c, "name")))))
+			.then(CommandManager.literal("ff").then(CommandManager.argument("seconds", IntegerArgumentType.integer(1, 3600))
+				.executes(c -> {
+					int seconds = IntegerArgumentType.getInteger(c, "seconds");
+					int n = Rig.fastForward(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()), 24, seconds * 20);
+					say(c.getSource(), "command.paratech.ff", n, seconds);
+					return n;
+				})))
+			.then(CommandManager.literal("energy").then(CommandManager.argument("rf", IntegerArgumentType.integer(0, 100_000))
+				.executes(c -> energy(c.getSource(), IntegerArgumentType.getInteger(c, "rf")))))
+			.then(CommandManager.literal("data").executes(c -> { give(c.getSource().getPlayerOrThrow(), List.of(ModItems.tool(AnomalyData.values()))); return 1; }))
+			.then(CommandManager.literal("kit").executes(ParatechCommand::kit))
+			.then(CommandManager.literal("find").then(CommandManager.argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(FINDS, b))
+				.executes(c -> find(c, StringArgumentType.getString(c, "what")))))
+			.then(CommandManager.literal("selftest").executes(c -> {
+				try { return Selftest.run(c.getSource()); }
+				catch (Throwable e) { Paratech.LOGGER.error("PARATECH_SELFTEST FAIL: threw", e); throw e; }
+			})));
+	}
+
+	private static void say(ServerCommandSource src, String key, Object... args) { src.sendFeedback(() -> Text.translatable(key, args), false); }
+	private static void give(ServerPlayerEntity player, List<ItemStack> stacks) { for (ItemStack s : stacks) player.getInventory().offerOrDrop(s.copy()); }
+
+	private static int rig(CommandContext<ServerCommandSource> c, String name) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		if (!Rigs.NAMES.contains(name)) { c.getSource().sendError(Text.literal("Rigs: " + String.join(", ", Rigs.NAMES))); return 0; }
+		give(player, Rigs.build(new Rig(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing()), name));
+		say(c.getSource(), "command.paratech.rig." + name);
+		return 1;
+	}
+
+	private static int energy(ServerCommandSource src, int rf) {
+		int n = 0;
+		BlockPos at = BlockPos.ofFloored(src.getPosition());
+		for (BlockPos p : BlockPos.iterate(at.add(-8, -4, -8), at.add(8, 4, 8)))
+			if (src.getWorld().getBlockEntity(p) instanceof MachineBlockEntity m && m.role() != MachineBlockEntity.Role.NONE) { m.setEnergy(rf); n++; }
+		say(src, "command.paratech.energy", n, rf);
+		return n;
+	}
+
+	private static int kit(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		give(c.getSource().getPlayerOrThrow(), List.of(Rigs.stack(ModBlocks.ALLOY_FURNACE, 1), Rigs.stack(ModBlocks.RECONSTITUTION_TABLE, 1), Rigs.stack(ModItems.ANOMALOUS_DATA_TOOL, 1),
+			Rigs.stack(ModBlocks.CRAFTING_MACHINE, 1), Rigs.stack(ModBlocks.RECONSTITUTION_MACHINE, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), Rigs.stack(ModBlocks.SPAWNER_GENERATOR, 16),
+			Rigs.stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2), Rigs.stack(ModBlocks.SLOT_CONTAINER, 4), Rigs.stack(ModBlocks.CATALOG_CONTAINER, 1), Rigs.stack(ModBlocks.BARREL_CONTAINER, 2),
+			Rigs.stack(ModBlocks.ITEM_TUBE, 64), Rigs.stack(ModItems.TUBE_FILTER, 8), Rigs.stack(Items.LAVA_BUCKET, 1), Rigs.stack(ModItems.SCRANTONUM_INGOT, 16)));
+		return 1;
+	}
+
+	// ---- finders --------------------------------------------------------------------------------------------------
+
+	private static int find(CommandContext<ServerCommandSource> c, String what) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		ServerWorld world = c.getSource().getWorld();
+		BlockPos stand = switch (what) {
+			case "large_drone" -> structure(world, player.getBlockPos(), "dead_large_drone", 14);
+			case "staircase" -> structure(world, player.getBlockPos(), "paraspatial_staircase", 14);
+			case "small_drone", "scrap" -> buried(world, player, what.equals("scrap"));
+			default -> null;
+		};
+		if (stand == null) { say(c.getSource(), "command.paratech.find.none"); return 0; }
+		player.requestTeleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+		say(c.getSource(), "command.paratech.find", stand.getX(), stand.getY(), stand.getZ());
+		return 1;
+	}
+
+	/** Beside the nearest structure, on the surface. */
+	private static BlockPos structure(ServerWorld world, BlockPos from, String name, int away) {
+		var entry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOptional(RegistryKey.of(RegistryKeys.STRUCTURE, Paratech.id(name)));
+		if (entry.isEmpty()) return null;
+		var hit = world.getChunkManager().getChunkGenerator().locateStructure(world, RegistryEntryList.of(entry.get()), from, 100, false);
+		if (hit == null) return null;
+		BlockPos at = hit.getFirst().add(8 + away, 0, 8);
+		world.getChunk(at);
+		return world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at);
+	}
+
+	/** The nearest buried drone block, with a little air pocket to stand in; tries fresh terrain further on when there is none here. */
+	private static BlockPos buried(ServerWorld world, ServerPlayerEntity player, boolean scrap) {
+		Direction facing = player.getHorizontalFacing();
+		for (int hop = 0; hop <= 3; hop++) {
+			ChunkPos home = new ChunkPos(player.getChunkPos().x + facing.getOffsetX() * 128 * hop, player.getChunkPos().z + facing.getOffsetZ() * 128 * hop);
+			for (int ring = 0; ring <= 4; ring++) for (int x = -ring; x <= ring; x++) for (int z = -ring; z <= ring; z++) {
+				if (Math.max(Math.abs(x), Math.abs(z)) != ring) continue;
+				BlockPos found = droneIn(world.getChunk(home.x + x, home.z + z), scrap);
+				if (found == null) continue;
+				BlockPos stand = found.offset(facing.getOpposite(), scrap ? 1 : 3);
+				for (BlockPos p : new BlockPos[]{stand, stand.up()}) if (!isDrone(world.getBlockState(p))) world.setBlockState(p, Blocks.AIR.getDefaultState());
+				return stand;
+			}
+		}
+		return null;
+	}
+
+	static BlockPos droneIn(WorldChunk chunk, boolean scrap) {
+		int bottom = chunk.getBottomY(), y0 = scrap ? bottom : bottom + DroneScrapFeature.LAYERS + 1, y1 = scrap ? bottom + DroneScrapFeature.LAYERS : 60;
+		for (int y = y0; y <= y1; y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+			BlockPos p = chunk.getPos().getBlockPos(x, y, z);
+			if (isDrone(chunk.getBlockState(p))) return p;
+		}
+		return null;
+	}
+
+	static boolean isDrone(BlockState s) { return s.isOf(ModBlocks.DRONE_SHELL) || s.isOf(ModBlocks.DRONE_COMPONENT); }
+
+	private ParatechCommand() {}
+}

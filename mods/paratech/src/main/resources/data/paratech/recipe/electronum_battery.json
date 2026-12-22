@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ERE",
+    "TRT"
+  ],
+  "key": {
+    "E": "paratech:electronum_ingot",
+    "R": "minecraft:redstone",
+    "T": "paratech:carbon_steel_ingot"
+  },
+  "result": {
+    "id": "paratech:electronum_battery",
+    "count": 1
+  }
+}

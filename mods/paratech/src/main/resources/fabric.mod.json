@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "paratech",
+	"version": "${version}",
+	"name": "Paratech",
+	"description": "Anomalous technology: salvage Scrantonum from dead drones, smelt strange alloys, record anomalies and rebuild them into generators, storage, item tubes and automatic crafting.",
+	"authors": [
+		"Noah (Blu90)",
+		"Josh (SpiceMeatbol)"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.paratech.Paratech"
+		],
+		"client": [
+			"org.devines.paratech.client.ParatechClient"
+		],
+		"tryitout": [
+			"org.devines.paratech.tutorial.ParatechTutorials"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*"
+	},
+	"mixins": [
+		"paratech.mixins.json"
+	],
+	"suggests": {
+		"tryitout": "*"
+	}
+}

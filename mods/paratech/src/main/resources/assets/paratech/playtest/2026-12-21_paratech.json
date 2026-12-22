@@ -1,0 +1,185 @@
+{
+ "title": "Paratech",
+ "items": [
+  {
+   "id": "materials",
+   "text": "Every item and block in the Paratech tab has fitting art: scrantonum gray-yellow with a red tinge, electronum bright yellow, blurite a blue upright ingot, balance a white cube",
+   "setup": "Gives one of each main machine and material",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech kit"
+   ]
+  },
+  {
+   "id": "drones",
+   "text": "The large drone reads as a dead jellyfish robot on four claw legs, the small one as a little three-armed version; shell mines slowly, components faster, both only with diamond",
+   "setup": "Survival: builds a large and a small drone ahead and gives a diamond pickaxe",
+   "run": [
+    "clear @s",
+    "paratech rig drones",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "alloy",
+   "text": "The alloy furnace takes only lava as fuel, glows while working and makes electronum; its screen shows progress and heat",
+   "setup": "Builds a running alloy furnace with ingredients for every alloy",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig alloy"
+   ],
+   "auto": {
+    "signal": "paratech:screen:alloy_furnace"
+   }
+  },
+  {
+   "id": "capture",
+   "text": "Holding the data tool outlines the four anomalies in green; capturing one turns its outline gray and names it in the tooltip; the second tool can copy the first",
+   "setup": "Builds flowing water, a spawner, an invisible anomaly and a generator; gives two data tools",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig data"
+   ],
+   "hint": "Sneak and use to capture. Tool to copy from goes in the off hand"
+  },
+  {
+   "id": "table",
+   "text": "The table's 5x5-looking layout (3x3 grid, four outer corners, data slot on the left) is clear; taking the generator uses the ingredients, returns empty buckets and keeps the data tool",
+   "setup": "Builds a table with a generator laid out",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig table"
+   ],
+   "auto": {
+    "signal": "paratech:reconstituted"
+   }
+  },
+  {
+   "id": "motion",
+   "text": "The generator fills the bank at 10 RF a tick; the bank drains one battery and charges the other; breaking the bank keeps its charge",
+   "setup": "Builds a generator beside a bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig power"
+   ],
+   "auto": {
+    "signal": "paratech:screen:electronum_battery_bank"
+   }
+  },
+  {
+   "id": "spawner_gen",
+   "text": "Four of the five spawner generator blocks light up and fill the bank fast; the fifth stays dark and says it isn't in a spawner's space",
+   "setup": "Builds a spawner, five generator blocks and a bank, and runs them 10 seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig spawner",
+    "paratech ff 10"
+   ]
+  },
+  {
+   "id": "crafting",
+   "text": "The crafting machine turns planks into sticks by tube; setting a different recipe in its screen is easy to work out and works",
+   "setup": "Builds the machine between two chests with a charged bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig crafting"
+   ],
+   "auto": {
+    "signal": "paratech:screen:crafting_machine"
+   }
+  },
+  {
+   "id": "recon_machine",
+   "text": "The reconstitution machine makes spawner generators while its data tool is in place and stops without it",
+   "setup": "Builds a stocked, powered machine",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig machine"
+   ],
+   "auto": {
+    "signal": "paratech:screen:reconstitution_machine"
+   }
+  },
+  {
+   "id": "storage",
+   "text": "The containers show right counts; catalog slots are set by hand, stay set when empty (faded) and can be cleared; left, right and shift clicks feel natural",
+   "setup": "Builds all three containers with items in them",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig storage"
+   ],
+   "auto": {
+    "signal": "paratech:screen:catalog"
+   }
+  },
+  {
+   "id": "tubes",
+   "text": "Tubes connect by themselves, the clicked end switches between putting in and taking out and looks different, and only iron goes down the filtered branch",
+   "setup": "Builds a sorting line with spare tubes and filters",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig tubes"
+   ]
+  },
+  {
+   "id": "staircase",
+   "text": "Walking down the staircase never ends and the jump back up can't be seen or felt",
+   "setup": "Survival, peaceful: builds a staircase ahead, in open ground below you. Stand on flat ground first",
+   "run": [
+    "clear @s",
+    "paratech rig staircase",
+    "difficulty peaceful",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:looped"
+   }
+  },
+  {
+   "id": "staircase_end",
+   "text": "Breaking a wall beside the anomaly (outlined while you hold the data tool) makes it vanish, and the stairs end at an empty landing",
+   "setup": "Gives an iron pickaxe and a data tool; stay in the staircase",
+   "run": [
+    "give @s iron_pickaxe",
+    "give @s paratech:anomalous_data_tool"
+   ]
+  },
+  {
+   "id": "find_large",
+   "text": "A naturally generated large drone sits well on its ground",
+   "setup": "Creative: takes you to the nearest one (new chunks)",
+   "run": [
+    "gamemode creative",
+    "paratech find large_drone"
+   ]
+  },
+  {
+   "id": "find_small",
+   "text": "A small drone is found underground, buried or on a cave floor",
+   "setup": "Spectator: takes you to the nearest one",
+   "run": [
+    "gamemode spectator",
+    "paratech find small_drone"
+   ]
+  },
+  {
+   "id": "find_staircase",
+   "text": "A naturally generated staircase hut looks right in its surroundings, its door can be reached, and the inside is completely dark",
+   "setup": "Creative: takes you to the nearest one (new chunks)",
+   "run": [
+    "gamemode creative",
+    "paratech find staircase"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "#T#",
+    "TST",
+    "#T#"
+  ],
+  "corners": "EEEE",
+  "key": {
+    "#": "minecraft:iron_bars",
+    "T": "paratech:carbon_steel_ingot",
+    "S": "paratech:scrantonum_ingot",
+    "E": "paratech:electronum_ingot"
+  },
+  "data": "formation_1",
+  "result": {
+    "id": "paratech:spawner_generator"
+  }
+}

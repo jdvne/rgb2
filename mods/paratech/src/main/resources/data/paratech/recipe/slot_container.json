@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "oco",
+    "c c",
+    "oco"
+  ],
+  "key": {
+    "c": "minecraft:copper_block",
+    "o": "minecraft:oak_log"
+  },
+  "result": {
+    "id": "paratech:slot_container",
+    "count": 1
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "paratech:alloy_furnace",
+      "paratech:anomalous_data_tool",
+      "paratech:balance_cog",
+      "paratech:barrel_container",
+      "paratech:basic_machine_core",
+      "paratech:carbon_steel_cog",
+      "paratech:catalog_container",
+      "paratech:copper_coil",
+      "paratech:crafting_machine",
+      "paratech:electronum_battery",
+      "paratech:electronum_battery_bank",
+      "paratech:electronum_block",
+      "paratech:electronum_coil",
+      "paratech:electronum_ingots_from_block",
+      "paratech:gold_coil",
+      "paratech:iron_cog",
+      "paratech:iron_gearbox",
+      "paratech:item_tube",
+      "paratech:netherite_cog",
+      "paratech:reconstitution_machine",
+      "paratech:reconstitution_table",
+      "paratech:scrantonum_cog",
+      "paratech:scrantonum_ingot_from_blasting_component",
+      "paratech:scrantonum_ingot_from_nuggets",
+      "paratech:scrantonum_ingot_from_smelting_component",
+      "paratech:scrantonum_nuggets_from_blasting_shell",
+      "paratech:scrantonum_nuggets_from_ingot",
+      "paratech:scrantonum_nuggets_from_smelting_shell",
+      "paratech:slot_container",
+      "paratech:steel_gearbox",
+      "paratech:tube_filter"
+    ]
+  }
+}

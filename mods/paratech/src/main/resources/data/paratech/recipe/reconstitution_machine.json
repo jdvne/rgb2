@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TrT",
+    "GxG",
+    "TqT"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "T": "paratech:carbon_steel_ingot",
+    "q": "paratech:iron_gearbox",
+    "r": "paratech:reconstitution_table",
+    "x": "paratech:crafting_machine"
+  },
+  "result": {
+    "id": "paratech:reconstitution_machine",
+    "count": 1
+  }
+}

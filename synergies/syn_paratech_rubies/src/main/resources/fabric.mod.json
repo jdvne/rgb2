@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_paratech_rubies",
+	"version": "${version}",
+	"name": "Synergy: Paratech + Rubies",
+	"description": "Copper dust carries Paratech power: generators and battery banks feed the wire, and Rubies' generators and buffers can run Paratech machines.",
+	"authors": [
+		"Noah (Blu90)",
+		"Josh (SpiceMeatbol)"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.syn_paratech_rubies.SynParatechRubies"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"paratech": "*",
+		"rubies": "*"
+	},
+	"mixins": [
+		"syn_paratech_rubies.mixins.json"
+	]
+}

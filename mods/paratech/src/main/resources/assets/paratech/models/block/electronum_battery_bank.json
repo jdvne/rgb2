@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "paratech:block/electronum_battery_bank",
+    "top": "paratech:block/electronum_battery_bank_top",
+    "bottom": "paratech:block/electronum_battery_bank_top"
+  }
+}

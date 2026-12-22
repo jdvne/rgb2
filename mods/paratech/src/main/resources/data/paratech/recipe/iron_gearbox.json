@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "kIk",
+    "I I",
+    "kIk"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "k": "minecraft:cobblestone"
+  },
+  "result": {
+    "id": "paratech:iron_gearbox",
+    "count": 1
+  }
+}
