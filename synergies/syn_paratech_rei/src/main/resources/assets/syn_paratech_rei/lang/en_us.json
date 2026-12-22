@@ -1,0 +1,6 @@
+{
+  "rei.syn_paratech_rei.category.alloying": "Alloy Furnace",
+  "rei.syn_paratech_rei.category.reconstitution": "Reconstitution",
+  "rei.syn_paratech_rei.time": "%s s",
+  "rei.syn_paratech_rei.needs": "Needs %s data"
+}

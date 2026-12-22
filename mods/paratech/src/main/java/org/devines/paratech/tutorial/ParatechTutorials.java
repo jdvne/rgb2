@@ -4,6 +4,8 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
+import org.devines.paratech.Rf;
+import org.devines.paratech.world.Drones;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Paratech;
@@ -25,7 +27,7 @@ public class ParatechTutorials implements TutorialProvider {
 	public void registerTutorials() {
 		start("scrantonum", 10, () -> ModItems.SCRANTONUM_INGOT)
 			.scene("drones", s -> build(s, "drones"))
-			.expect("a drone stands there", s -> rig(s).get(12, 0, 7).isOf(ModBlocks.DRONE_SHELL) || rig(s).get(12, 1, 7).isOf(ModBlocks.DRONE_SHELL) || rig(s).get(13, 0, 7).isOf(ModBlocks.DRONE_SHELL))
+			.expect("a drone stands there", s -> Drones.isDrone(rig(s).get(12, 0, 4)))
 			.text("where")
 			.register();
 
@@ -39,6 +41,8 @@ public class ParatechTutorials implements TutorialProvider {
 		start("data", 30, () -> ModItems.ANOMALOUS_DATA_TOOL)
 			.scene("sources", s -> build(s, "data"))
 			.expect("a loop block to record", s -> AnomalyData.of(rig(s).get(6, 2, 0)) == AnomalyData.SPATIAL_1)
+			.scene("monsters", s -> build(s, "monsters"))
+			.expect("a table to record", s -> AnomalyData.of(rig(s).get(5, -5, 0)) == AnomalyData.THAUMATURGY_1)
 			.scene("table", s -> build(s, "table"))
 			.expect("the table offers a generator", s -> rig(s).be(4, 0, 0, ReconstitutionTableBlockEntity.class).preview().isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_1.asItem()))
 			.text("recipes")
@@ -51,6 +55,9 @@ public class ParatechTutorials implements TutorialProvider {
 			.scene("spawner", s -> build(s, "spawner"))
 			.action("run_spawner", s -> run(s, 20))
 			.expect("the spawner generator filled its bank", s -> rig(s).be(6, 6, 0, MachineBlockEntity.class).getEnergy() > 0)
+			.scene("wire", s -> build(s, "wire"))
+			.action("run_wire", s -> run(s, 2))
+			.expect("the wire filled the far machine", s -> rig(s).be(4, 4, 0, MachineBlockEntity.class).getEnergy() > 0)
 			.register();
 
 		start("machines", 50, () -> ModBlocks.CRAFTING_MACHINE.asItem())
@@ -73,7 +80,14 @@ public class ParatechTutorials implements TutorialProvider {
 			.expect("iron went down the filtered branch", s -> rig(s).be(6, 0, 0, StorageBlockEntity.class).entries.getFirst().variant.isOf(Items.IRON_INGOT))
 			.register();
 
+		start("gateway", 65, () -> ModBlocks.GATEWAY_EXPERIMENT.asItem())
+			.scene("use", s -> build(s, "gateway"))
+			.expect("the gateway is charged", s -> rig(s).be(3, 0, 0, MachineBlockEntity.class).getEnergy() == Rf.GATEWAY_COST)
+			.text("recipe")
+			.register();
+
 		start("staircase", 70, () -> Items.IRON_DOOR).text("find").text("escape").register();
+		start("obelisk", 80, () -> Items.SMOOTH_BASALT).text("find").register();
 	}
 
 	private static Tutorial.Builder start(String name, int order, java.util.function.Supplier<net.minecraft.item.ItemConvertible> icon) {

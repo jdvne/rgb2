@@ -14,42 +14,72 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import net.minecraft.entity.projectile.ProjectileUtil;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModComponents;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Records anomalies: sneak + use on a source. With a second tool in the off hand, use copies its data into this one. */
+/** Records anomalies: sneak + use on a source, at any monster in sight, or straight down into the void. With a second tool in the off hand, use copies its data into this one. */
 public class DataToolItem extends Item {
 	public DataToolItem(Settings settings) { super(settings.maxCount(1)); }
 
-	public static List<AnomalyData> data(ItemStack stack) { return stack.getOrDefault(ModComponents.DATA, List.of()); }
+	/** What it holds, without the tiers a higher one stands in for. */
+	public static List<AnomalyData> data(ItemStack stack) { return best(stack.getOrDefault(ModComponents.DATA, List.of())); }
 
-	public static boolean has(ItemStack stack, AnomalyData data) { return stack.getItem() instanceof DataToolItem && data(stack).contains(data); }
+	private static List<AnomalyData> best(List<AnomalyData> all) { return all.stream().filter(d -> all.stream().noneMatch(o -> o != d && o.covers(d))).toList(); }
+
+	public static boolean has(ItemStack stack, AnomalyData data) { return stack.getItem() instanceof DataToolItem && data(stack).stream().anyMatch(d -> d.covers(data)); }
 
 	/** Adds data the tool lacks; false if it had it all. */
 	public static boolean record(ItemStack stack, List<AnomalyData> more) {
 		List<AnomalyData> all = new ArrayList<>(data(stack));
-		for (AnomalyData d : more) if (!all.contains(d)) all.add(d);
+		for (AnomalyData d : more) if (all.stream().noneMatch(o -> o.covers(d))) all.add(d);
 		if (all.size() == data(stack).size()) return false;
 		all.sort(null);
-		stack.set(ModComponents.DATA, List.copyOf(all));
+		stack.set(ModComponents.DATA, best(all));
 		return true;
+	}
+
+	/** How far off a monster can be recorded: nobody should have to walk up to a warden. */
+	public static final int MONSTER_RANGE = 32;
+
+	/** The data in the player's crosshairs: a monster in plain sight, a block in reach, or the void. */
+	@Nullable
+	private static AnomalyData aimedAt(World world, PlayerEntity player) {
+		Vec3d eye = player.getEyePos(), look = player.getRotationVec(1);
+		HitResult wall = world.raycast(new RaycastContext(eye, eye.add(look.multiply(MONSTER_RANGE)), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
+		EntityHitResult mob = ProjectileUtil.raycast(player, eye, wall.getPos(), player.getBoundingBox().expand(MONSTER_RANGE), e -> AnomalyData.of(e) != null, eye.squaredDistanceTo(wall.getPos()));
+		BlockHitResult hit = raycast(world, player, RaycastContext.FluidHandling.ANY);
+		AnomalyData block = hit.getType() == HitResult.Type.BLOCK ? AnomalyData.of(world.getBlockState(hit.getBlockPos())) : null;
+		if (mob != null && (block == null || eye.squaredDistanceTo(mob.getPos()) < eye.squaredDistanceTo(hit.getPos()))) return AnomalyData.of(mob.getEntity());
+		return block == null && seesVoid(world, player) ? AnomalyData.NULL_1 : block;
+	}
+
+	/** Already in the void, or looking steeply down with nothing in between. */
+	public static boolean seesVoid(World world, PlayerEntity player) {
+		Vec3d eye = player.getEyePos(), look = player.getRotationVec(1);
+		if (eye.y < world.getBottomY()) return true;
+		if (look.y > -0.9) return false; // a shallow look would search chunks far away
+		Vec3d floor = eye.add(look.multiply((world.getBottomY() - eye.y) / look.y));
+		return world.raycast(new RaycastContext(eye, floor, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.ANY, player)).getType() == HitResult.Type.MISS;
 	}
 
 	@Override
 	public ActionResult use(World world, PlayerEntity player, Hand hand) {
 		ItemStack stack = player.getStackInHand(hand);
 		if (player.isSneaking()) {
-			BlockHitResult hit = raycast(world, player, RaycastContext.FluidHandling.ANY);
-			AnomalyData found = hit.getType() == HitResult.Type.BLOCK ? AnomalyData.of(world.getBlockState(hit.getBlockPos())) : null;
+			AnomalyData found = aimedAt(world, player);
 			if (found == null) return ActionResult.PASS;
 			if (!world.isClient) {
 				boolean fresh = record(stack, List.of(found));
 				player.sendMessage(Text.translatable(fresh ? "message.paratech.captured" : "message.paratech.already", found.text()).formatted(fresh ? Formatting.GREEN : Formatting.GRAY), true);
 				if (fresh) {
-					world.playSound(null, hit.getBlockPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.6f, 1.8f);
+					world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.6f, 1.8f);
 					PackCore.signal("paratech:captured_" + found.asString());
 				}
 			}

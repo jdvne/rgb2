@@ -1,6 +1,13 @@
 {
   "values": [
     "paratech:drone_shell",
-    "paratech:drone_component"
+    "paratech:drone_shell_ridge",
+    "paratech:vented_drone_shell",
+    "paratech:scorched_drone_shell",
+    "paratech:deepslate_embedded_drone_shell",
+    "paratech:drone_component",
+    "paratech:drone_component_core",
+    "paratech:drone_component_conduit",
+    "paratech:deepslate_embedded_drone_component"
   ]
 }

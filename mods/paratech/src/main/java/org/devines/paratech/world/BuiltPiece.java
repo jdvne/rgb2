@@ -2,6 +2,7 @@ package org.devines.paratech.world;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.structure.StructureContext;
@@ -14,10 +15,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import org.devines.paratech.ModBlocks;
 import org.devines.paratech.world.BuiltStructure.Kind;
-
-import java.util.Map;
 
 /** The one piece of a {@link BuiltStructure}; its origin is the ground block the layout's (0, 0, 0) stands for. */
 public class BuiltPiece extends StructurePiece {
@@ -53,10 +51,13 @@ public class BuiltPiece extends StructurePiece {
 	/** Where a layout position ends up in the world. */
 	public static BlockPos place(BlockPos local, BlockPos origin, BlockRotation rotation) { return origin.add(local.rotate(rotation)); }
 
+	public BlockPos origin() { return origin; }
+	public BlockPos toWorld(BlockPos local) { return place(local, origin, rotation); }
+
 	private static BlockBox box(Kind kind, BlockPos origin, BlockRotation rotation) {
-		int r = Drones.LARGE_RADIUS;
-		return kind == Kind.DEAD_LARGE_DRONE
-			? BlockBox.create(origin.add(-r, Drones.LARGE_LOW, -r), origin.add(r, Drones.LARGE_HIGH, r))
+		int r = ObeliskLayout.RADIUS;
+		return kind == Kind.BASALT_OBELISK
+			? BlockBox.create(origin.add(-r, -ObeliskLayout.FOOTING, -r), origin.add(r, ObeliskLayout.TOP, r))
 			: BlockBox.create(place(new BlockPos(StaircaseLayout.X0, -StaircaseLayout.BOTTOM - 1, StaircaseLayout.Z0), origin, rotation),
 				place(new BlockPos(StaircaseLayout.X1, -StaircaseLayout.ROOF, StaircaseLayout.Z1), origin, rotation));
 	}
@@ -68,7 +69,7 @@ public class BuiltPiece extends StructurePiece {
 
 	/** Build the part inside {@code clip}. Also used by the commands and the self test. */
 	public void build(StructureWorldAccess world, BlockBox clip) {
-		if (kind == Kind.DEAD_LARGE_DRONE) drone(world, clip); else staircase(world, clip);
+		if (kind == Kind.BASALT_OBELISK) obelisk(world, clip); else staircase(world, clip);
 	}
 
 	private void staircase(StructureWorldAccess world, BlockBox clip) {
@@ -79,16 +80,18 @@ public class BuiltPiece extends StructurePiece {
 			}
 	}
 
-	private void drone(StructureWorldAccess world, BlockBox clip) {
-		for (Map.Entry<BlockPos, BlockState> e : Drones.large(seed).entrySet()) {
-			BlockPos p = place(e.getKey(), origin, rotation);
-			set(world, clip, p, e.getValue());
-			// a foot over lower ground reaches down to it
-			if (e.getKey().getY() != 0) continue;
-			for (int y = 1; y <= -Drones.LARGE_LOW; y++) {
-				BlockPos under = p.down(y);
-				if (!clip.contains(under) || !world.getBlockState(under).getCollisionShape(world, under).isEmpty()) break;
-				set(world, clip, under, ModBlocks.DRONE_SHELL.getDefaultState());
+	/** The ground stays as it was (part of not being noticed), with ordinary basalt where it falls away. */
+	private void obelisk(StructureWorldAccess world, BlockBox clip) {
+		int r = ObeliskLayout.RADIUS;
+		for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+			if (!clip.contains(toWorld(new BlockPos(x, 0, z)).withY(clip.getMinY()))) continue;
+			for (int y = 0; y >= -ObeliskLayout.FOOTING; y--) {
+				BlockPos p = toWorld(new BlockPos(x, y, z));
+				if (!world.getBlockState(p).isOpaqueFullCube()) set(world, clip, p, Blocks.SMOOTH_BASALT.getDefaultState());
+			}
+			for (int y = 1; y <= ObeliskLayout.TOP; y++) {
+				BlockState state = ObeliskLayout.at(x, y, z);
+				if (state != null) set(world, clip, toWorld(new BlockPos(x, y, z)), state.rotate(rotation));
 			}
 		}
 	}

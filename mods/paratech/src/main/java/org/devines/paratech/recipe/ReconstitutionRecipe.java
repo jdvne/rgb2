@@ -59,7 +59,7 @@ public record ReconstitutionRecipe(List<String> pattern, String corners, Map<Str
 
 	@Override
 	public boolean matches(GridInput input, World world) {
-		if (input.size() != 13 || !input.data().contains(data)) return false;
+		if (input.size() != 13 || input.data().stream().noneMatch(d -> d.covers(data))) return false;
 		for (int i = 0; i < 13; i++) if (!Ingredient.matches(cell(i), input.getStackInSlot(i))) return false;
 		return true;
 	}

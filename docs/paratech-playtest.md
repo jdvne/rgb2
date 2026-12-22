@@ -1,53 +1,81 @@
-# Paratech playtest (Noah)
+# Paratech playtest, round 2 (Noah)
 
-Make a **new normal creative world with cheats on** (not Superflat: the staircase goes 50 blocks down). For each test, stand on open, flat ground, run the commands one by one, and check that the statement is true. Setups are built in front of you and replace what's there. Note the number and what was off.
+This covers everything from your round 1 notes plus the things you sent since. **Update to version 0.19.0 or later first**, or none of it will be there.
 
-Also press **H** in game for the Paratech tutorials: are they clear?
+Make a **new normal creative world with cheats on, on Easy or harder** (not Superflat: the staircase goes 50 blocks down; not Peaceful: the monsters would vanish). For each test, stand on open, flat ground, run the commands one by one, and check that the statement is true. Setups are built in front of you and replace what's there.
+
+Write what is off, or `Good`, after **Note:** under each test, then commit this file.
 
 ## 1. Materials
 
-Every item and block in the Paratech tab has fitting art: scrantonum gray-yellow with a red tinge, electronum bright yellow, blurite a blue upright ingot, balance a white cube.
+What changed:
+- Blurite is lighter and thicker. Josh also asked for every ingot to look more like vanilla's; blurite is the same shape stood on end.
 
-Note: Blurite texture should be a little bit lighter of a blue and not be as thin of a bar.
+Check: Ingots look like vanilla ingots in their own colors; blurite is a lighter blue ingot stood on end, no longer thin; drone shell looks like spacecraft heat tiles.
+
+Gives one of each main material.
+
 ```
 /gamemode creative
 /clear @s
 /paratech kit
+/give @s paratech:blurite_ingot
+/give @s paratech:electronum_ingot
+/give @s paratech:carbon_steel_ingot
+/give @s paratech:balance_ingot
+/give @s paratech:gateway_experiment
+/give @s paratech:electronum_wire 16
 ```
+
+**Note:**
 
 ## 2. Drones
 
-The large drone reads as a dead jellyfish robot on four claw legs, the small one as a little three-armed version; shell mines slowly, components faster, both only with diamond.
+What changed:
+- Shell now looks like heat tiles. New variants: Drone Shell Ridge, Vented and Scorched Drone Shell, Drone Component Core and Conduit. All smelt into the same things as before.
+- Components are sealed in shell on every side. Only the large drone's four knee joints show, as a hint.
+- Shell takes 20 seconds with an unenchanted diamond pickaxe; components still take about one.
+- The large drone is a feature now, and sunk to its rim with the dome showing.
 
-Note: The drone shell and drone component blocks should have different variants in order to make the drone features themselves look better. The base shell textures should like like heat-resistant tiles on spacecraft. Every variant should have the same conversions into ingots/nuggets. The variants of drone shell and drone component blocks which compose the Drone Scrap feature should be called "Deepslate Embedded..." and should have deepslate edges in their textures.
-Note: For both the Dead Large Drone and the Dead Small Drone, the bulk of drone component blocks should be fully encased by the shell blocks, such that a player will need to spend time to crack them open. The shell blocks need to take longer to mine, they should take 20 seconds to mine with a diamond pickaxe.
-Note: The Dead Large Drone should be a feature and not a structure.
-Note: The Dead Large Drone should be sunken into the ground a bit more. The main dome of the feature should still be visible.
+Check: The large drone is sunk to its rim with the dome showing, both drones mix several kinds of tile, and the components are sealed inside; one shell takes 20 seconds with the diamond pickaxe.
+
+Survival: builds a large and a small drone ahead and gives a diamond pickaxe.
+
 ```
 /clear @s
 /paratech rig drones
 /gamemode survival
 ```
 
-## 3. Alloy
+**Note:**
 
-The alloy furnace takes only lava as fuel, glows while working and makes electronum; its screen shows progress and heat.
+## 3. Alloy Furnace
 
-Note: Lava buckets should only fuel a total of 16 alloy smelts.
-Note: The alloy furnace recipes need to be put in REI.
+What changed:
+- A lava bucket fuels 16 smelts.
+- The recipes are in REI, along with the Reconstitution Table's.
+
+Check: A lava bucket makes 16 alloys in all, and REI shows the Alloy Furnace's recipes (press U over the furnace in your inventory).
+
+Builds a running alloy furnace with ingredients; gives a furnace to look up.
+
 ```
 /gamemode creative
 /clear @s
 /paratech rig alloy
+/give @s paratech:alloy_furnace
 ```
 
-## 4. Capture
+**Note:**
 
-Holding the data tool outlines the four anomalies in green; capturing one turns its outline gray and names it in the tooltip; the second tool can copy the first.
+## 4. Data tiers
 
-Sneak and use to capture. Tool to copy from goes in the off hand.
+What changed:
+- A higher tier replaces the lower ones on the tool and works in lower-tier recipes.
 
-Note: Higher tiers of data should trump lower tiers of data and the tool should not display the lower tiers in addition to the higher ones. Higher tiers of data can be used for lower tiers of crafting.
+Check: Recording the generator's T2 Perpetual Motion replaces T1 in the tooltip, and the flowing water then counts as already recorded.
+
+Builds flowing water, a spawner, an invisible anomaly and a generator; gives two data tools.
 
 ```
 /gamemode creative
@@ -55,132 +83,296 @@ Note: Higher tiers of data should trump lower tiers of data and the tool should 
 /paratech rig data
 ```
 
-## 5. Table
+**Note:**
 
-The table's 5x5-looking layout (3x3 grid, four outer corners, data slot on the left) is clear; taking the generator uses the ingredients, returns empty buckets and keeps the data tool.
+## 5. Monster and Thaumaturgy data
+
+What changed:
+- New: T1 to T3 Monster data, from up to 32 blocks away, and T1 Thaumaturgy.
+
+Check: From where you stand, the tool records T1 from the husk, T2 from the blaze and T3 from the wither, each replacing the last, and Thaumaturgy from the enchanting table and the brewing stand.
+
+Builds three monsters that can't move, an enchanting table and a brewing stand.
 
 ```
 /gamemode creative
 /clear @s
-/paratech rig table
+/paratech rig monsters
 ```
 
-## 6. Motion
+**Note:**
 
-The generator fills the bank at 10 RF a tick; the bank drains one battery and charges the other; breaking the bank keeps its charge.
+## 6. Perpetual Motion Generator
 
-Note: All perpetual motion generators should have basic animated textures.
+What changed:
+- The generator's sides and top are animated.
+
+Check: The Perpetual Motion Generator's wheel turns and its water moves.
+
+Builds a generator beside a battery bank.
+
 ```
 /gamemode creative
 /clear @s
 /paratech rig power
 ```
 
-## 7. Spawner gen
+**Note:**
 
-Four of the five spawner generator blocks light up and fill the bank fast; the fifth stays dark and says it isn't in a spawner's space.
+## 7. Electronum Wire
 
-Note: The textures of the spawner generator blocks should connect to imply that it is a multiblock.
+What changed:
+- New: Electronum Wire, up to 500,000 RF a tick with no loss. The recipe makes 1.
+
+Check: Wire joins up over and around the machines, and both machines fill from the bank at once.
+
+Builds a full bank wired to two machines.
+
+```
+/gamemode creative
+/clear @s
+/paratech rig wire
+```
+
+**Note:**
+
+## 8. Spawner Generator
+
+What changed:
+- Touching blocks connect into one machine.
+
+Check: Touching spawner generator blocks look like one machine, framed only around the outside; adding blocks in any direction keeps that true.
+
+Builds a row of five beside a pig spawner.
+
 ```
 /gamemode creative
 /clear @s
 /paratech rig spawner
-/paratech ff 10
 ```
 
-## 8. Crafting
+**Note:**
 
-The crafting machine turns planks into sticks by tube; setting a different recipe in its screen is easy to work out and works.
+## 9. Crafting Machine
 
-Note: The UI for both the crafting machine and reconstitution machine needs to be vertically longer so that all slots can be seen properly.
-Note: The UI for the stock of both the crafting machine and reconstitution machine should display what filters it's currently using. Unusable slots should be greyed out while filtered slots should have a faded version of the item in the slot to designate what goes in the slot.
+What changed:
+- Both machine screens are taller, so nothing overlaps. Unusable stock slots are gray; filtered ones show a faded item.
+
+Check: No slots overlap; stock slots without a recipe cell are gray, and empty ones with a cell show their item faded.
+
+Builds a running crafting machine.
+
 ```
 /gamemode creative
 /clear @s
 /paratech rig crafting
 ```
 
-## 9. Recon machine
+**Note:**
 
-The reconstitution machine makes spawner generators while its data tool is in place and stops without it.
+## 10. Reconstitution Machine
 
-Note: The reconstitution machine's data tool slot should be separate from the stock since the slot doesn't use up the item within it.
+What changed:
+- The data tool slot is on its own on the left, away from the stock.
+
+Check: The same on the Reconstitution Machine, and its data slot stands apart on the left.
+
+Builds a running reconstitution machine.
+
 ```
 /gamemode creative
 /clear @s
 /paratech rig machine
 ```
 
-## 10. Storage
+**Note:**
 
-The containers show right counts; catalog slots are set by hand, stay set when empty (faded) and can be cleared; left, right and shift clicks feel natural.
+## 11. Containers
 
-Note: Each container should visibly display the item which it carries. For the catalog container, it should scroll through each of the items it contains on a one second timer per item.
+What changed:
+- Containers show their item on all four sides, and the catalog changes once a second.
+
+Check: Each container shows its item on its sides; the catalog changes item once a second.
+
+Builds one of each container, with items in them.
+
 ```
 /gamemode creative
 /clear @s
 /paratech rig storage
 ```
 
-## 11. Tubes
+**Note:**
 
-Tubes connect by themselves, the clicked end switches between putting in and taking out and looks different, and only iron goes down the filtered branch.
+## 12. Item tubes
 
-Note: Item tubes should have a visual animation for the items that they move. There should also be an opaque version which can be crafted 1:1 with a regular item tube, which can also be crafted back into the standard version.
+What changed:
+- Items are drawn moving through the tubes. The Opaque Item Tube crafts 1:1 both ways.
+
+Check: Items can be seen moving through the tubes to where they end up; opaque tubes in the line hide them, and one tube crafts into the other.
+
+Builds a sorting line and gives opaque tubes.
+
 ```
 /gamemode creative
 /clear @s
 /paratech rig tubes
+/give @s paratech:opaque_item_tube 16
 ```
 
-## 12. Staircase
+**Note:**
 
-Walking down the staircase never ends and the jump back up can't be seen or felt.
+## 13. Gateway Experiment
 
-Note: The entrance should look more industrial.
-Note: While the anomaly is intact, (the invisible teleporting blocks are there) if a player enters the bounding box of the paraspatial stairs structure, other players should not be able to enter it.
+What changed:
+- New: the Gateway Experiment. Use it to teleport; it stores exactly one teleport's power. Any wood works, as long as the logs and the sapling match.
+
+Check: The gateway looks like a wooden druid's sigil with wires, its description is red, and using it drops you somewhere random in the same chunk.
+
+Builds a charged gateway beside a bank; gives one to read. Creative, so you survive.
 
 ```
+/gamemode creative
+/clear @s
+/paratech rig gateway
+/give @s paratech:gateway_experiment
+```
+
+**Note:**
+
+## 14. Paraspatial Staircase
+
+What changed:
+- The entrance is rebuilt as an industrial shed.
+
+Check: The entrance looks like an industrial shed: hazard stripes, copper, vents and a dim warning light. The stairs still never end.
+
+Builds a staircase with its door facing you.
+
+```
+/gamemode creative
 /clear @s
 /paratech rig staircase
-/difficulty peaceful
-/gamemode survival
 ```
 
-## 13. Staircase end
+**Note:**
 
-Breaking a wall beside the anomaly (outlined while you hold the data tool) makes it vanish, and the stairs end at an empty landing.
+## 15. Staircase with two players
+
+What changed:
+- Only one player at a time can be inside the structure's bounds while the anomaly is intact.
+
+Check: With two players: while one is inside, the other is put back outside; once the first leaves, or breaks a wall beside the anomaly, the other can go in. Skip this if you are alone.
+
+**Note:**
+
+## 16. Basalt obelisk
+
+What changed:
+- New: a basalt obelisk with walkways, after SCP-9429. You can't see it until you are within 10 blocks or have stared at it for 3 seconds, and you forget it past 48 blocks.
+
+Check: Walk 50 blocks away and look back: the obelisk is gone, with only its shadow left. Staring at the spot for 3 seconds, or walking up, brings it back; the walkway leads to the roof.
+
+Builds an obelisk ahead. Needs a 25 by 25 area.
 
 ```
-/give @s iron_pickaxe
-/give @s paratech:anomalous_data_tool
+/gamemode creative
+/clear @s
+/paratech rig obelisk
 ```
 
-## 14. Find large
+**Note:**
 
-A naturally generated large drone sits well on its ground.
+## 17. A large drone in the wild
+
+Check: A naturally generated large drone is sunk into the ground with its dome showing, and fits the terrain.
+
+Takes you to the nearest one (it can take a few seconds).
 
 ```
 /gamemode creative
 /paratech find large_drone
 ```
 
-## 15. Find small
+**Note:**
 
-A small drone is found underground, buried or on a cave floor.
+## 18. Drone scrap in the wild
 
-```
-/gamemode spectator
-/paratech find small_drone
-```
+What changed:
+- Scrap is made of Deepslate Embedded Drone Shell and Component.
 
-## 16. Find staircase
+Check: Drone scrap is made of Deepslate Embedded blocks and blends into the deepslate.
 
-A naturally generated staircase hut looks right in its surroundings, its door can be reached, and the inside is completely dark.
+Takes you to the nearest scrap, at the bottom of the world.
 
 ```
 /gamemode creative
-/paratech find staircase
+/paratech find scrap
 ```
 
-Note: There should be a new structure that is a basalt obelisk with walkways that has anti-memetic properties similar to SCP-9429.
+**Note:**
+
+## 19. An obelisk in the wild
+
+Check: A naturally generated obelisk leaves a square clearing you would walk past, and its walkway can be reached from the ground.
+
+Takes you about 40 blocks from the nearest one, where you haven't noticed it.
+
+```
+/gamemode creative
+/paratech find obelisk
+```
+
+**Note:**
+
+## 20. End Gateway data
+
+What changed:
+- New: End Gateways as a second source of T1 Spatial.
+
+Check: An End Gateway records T1 Spatial.
+
+Puts an End Gateway ahead of you; don't walk into it.
+
+```
+/gamemode creative
+/clear @s
+/give @s paratech:anomalous_data_tool
+/execute rotated ~ 0 run setblock ^ ^1 ^3 minecraft:end_gateway
+```
+
+**Note:**
+
+## 21. Null data
+
+What changed:
+- New: T1 Null, from the void.
+
+Check: Sneaking and using the tool while looking straight down into the void records T1 Null.
+
+Takes you to a block at the edge of the void in the End, looking down, with a data tool. This leaves you in the End, so it comes last.
+
+```
+/gamemode creative
+/clear @s
+/give @s paratech:anomalous_data_tool
+/execute in minecraft:the_end run setblock 300 79 0 minecraft:barrier
+/execute in minecraft:the_end run tp @s 301.2 80 0.5 0 90
+```
+
+**Note:**
+
+## Tutorials
+
+Press **H** in game. New or changed for Paratech: Scrantonum, Anomalous data (monsters), Power (wire), Containers and tubes, The Gateway Experiment, The endless staircase, Something in the woods. Are they clear?
+
+**Note:**
+
+## Questions for you
+
+1. The Gateway Experiment's description says it is useful for data collection. Should the invisible entity it leaves behind hold data? If so, which kind and tier? Right now it only sits there for 10 minutes.
+2. Electronum Wire makes 1 per craft, as drawn. Is that intended? A 10-block run costs 20 electronum and 10 carbon steel.
+3. Is the obelisk what you had in mind? It has no loot and no data yet.
+4. Monster data can be recorded from up to 32 blocks away, so ghasts and wardens are practical. Too far?
+
+**Answers:**

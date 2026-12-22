@@ -5,7 +5,11 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.util.Identifier;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.command.ParatechCommand;
+import org.devines.paratech.power.ElectronumWire;
+import org.devines.paratech.power.Power;
 import org.devines.paratech.recipe.ModRecipes;
+import org.devines.paratech.tube.TubeShow;
+import org.devines.paratech.world.StaircaseGuard;
 import org.devines.paratech.world.ModWorld;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +30,9 @@ public class Paratech implements ModInitializer {
 		ModScreens.register();
 		ModRecipes.register();
 		ModWorld.register();
+		Power.CARRIERS.add(new ElectronumWire());
+		TubeShow.register();
+		StaircaseGuard.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> ParatechCommand.register(dispatcher));
 		LOGGER.info("Paratech loaded");
 	}

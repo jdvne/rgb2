@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "paratech:block/spawner_generator_on"
+    "all": "paratech:block/vented_drone_shell"
   }
 }

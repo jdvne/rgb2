@@ -124,7 +124,8 @@ final class TryItOutCommand {
 			}
 		}
 		Sandbox.clear(world, origin);
-		for (BlockPos p : BlockPos.iterate(origin.add(-Sandbox.RADIUS, -4, -Sandbox.RADIUS), origin.add(Sandbox.RADIUS, -1, Sandbox.RADIUS)))
+		// deeper than the plot: there is no bedrock under it up here, so what a scene sinks into the ground can go further down
+		for (BlockPos p : BlockPos.iterate(origin.add(-Sandbox.RADIUS, -12, -Sandbox.RADIUS), origin.add(Sandbox.RADIUS, -1, Sandbox.RADIUS)))
 			world.setBlockState(p, net.minecraft.block.Blocks.AIR.getDefaultState());
 		player.getInventory().clear();
 

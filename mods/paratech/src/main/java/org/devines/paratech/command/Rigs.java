@@ -6,6 +6,8 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
@@ -25,6 +27,8 @@ import org.devines.paratech.tube.TubeBlockEntity;
 import org.devines.paratech.tube.TubeEnd;
 import org.devines.paratech.world.BuiltPiece;
 import org.devines.paratech.world.BuiltStructure;
+import org.devines.paratech.world.LargeDroneFeature;
+import org.devines.paratech.world.StaircaseGuard;
 import org.devines.paratech.world.SmallDroneFeature;
 import org.devines.paratech.world.StaircaseLayout;
 
@@ -32,7 +36,7 @@ import java.util.List;
 
 /** Working setups shared by {@code /paratech rig}, the tutorials and the self test. The player stands at (0, 0, 0) looking forward. */
 public final class Rigs {
-	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase");
+	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -133,9 +137,42 @@ public final class Rigs {
 			}
 			case "drones" -> {
 				rig.clear(1, 24, -10, 14, 16);
-				new BuiltPiece(BuiltStructure.Kind.DEAD_LARGE_DRONE, rig.at(12, 0, -1), BlockRotation.NONE, 5).build(rig.world, everywhere());
+				rig.fill(1, 24, -10, 14, -3, -1, Blocks.STONE);
+				LargeDroneFeature.place(rig.world, rig.at(12, 0, -1), 5);
 				SmallDroneFeature.place(rig.world, rig.at(5, 10, 0), 6);
 				return List.of(stack(Items.DIAMOND_PICKAXE, 1), stack(Items.BLAST_FURNACE, 1), stack(Items.COAL, 16));
+			}
+			case "obelisk" -> {
+				rig.clear(1, 28, -13, 13, 1);
+				new BuiltPiece(BuiltStructure.Kind.BASALT_OBELISK, rig.at(15, 0, -1), BlockRotation.NONE, 0).build(rig.world, everywhere());
+				return List.of();
+			}
+			case "gateway" -> {   // a charged gateway beside a bank that can charge it twice more
+				rig.clear(1, 6, -3, 3, 4);
+				rig.machine(3, 0, 0, ModBlocks.GATEWAY_EXPERIMENT, Rf.GATEWAY_COST);
+				rig.machine(4, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+			}
+			case "wire" -> {   // a full bank, ten blocks of wire up and over, and an empty crafting machine and battery bank at the end
+				rig.clear(1, 6, -6, 6, 5);
+				rig.machine(4, -5, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(4, -4, 0, ModBlocks.ELECTRONUM_WIRE);
+				rig.set(4, -4, 1, ModBlocks.ELECTRONUM_WIRE);
+				for (int r = -4; r <= 4; r++) rig.set(4, r, 2, ModBlocks.ELECTRONUM_WIRE);
+				rig.set(4, 4, 1, ModBlocks.ELECTRONUM_WIRE);
+				rig.set(4, 4, 0, ModBlocks.CRAFTING_MACHINE);
+				rig.set(4, 0, 1, ModBlocks.ELECTRONUM_WIRE);
+				rig.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
+				return List.of(stack(ModBlocks.ELECTRONUM_WIRE, 32), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2));
+			}
+			case "monsters" -> {   // one monster of each tier that keeps still, and a table and a stand
+				rig.clear(1, 12, -6, 6, 5);
+				monster(rig, EntityType.HUSK, 9, -3);
+				monster(rig, EntityType.BLAZE, 9, 0);
+				monster(rig, EntityType.WITHER, 9, 3);
+				rig.set(5, -5, 0, Blocks.ENCHANTING_TABLE);
+				rig.set(5, 5, 0, Blocks.BREWING_STAND);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
 			case "staircase" -> {
 				staircase(rig, rig.at(8, 0, -1));
@@ -148,7 +185,9 @@ public final class Rigs {
 	/** A staircase whose door looks back at the rig's origin; {@code ground} is its ground floor block. */
 	static BlockRotation staircase(Rig rig, BlockPos ground) {
 		BlockRotation turn = switch (rig.forward) { case WEST -> BlockRotation.CLOCKWISE_90; case NORTH -> BlockRotation.CLOCKWISE_180; case EAST -> BlockRotation.COUNTERCLOCKWISE_90; default -> BlockRotation.NONE; };
-		new BuiltPiece(BuiltStructure.Kind.PARASPATIAL_STAIRCASE, ground, turn, 0).build(rig.world, everywhere());
+		BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.PARASPATIAL_STAIRCASE, ground, turn, 0);
+		piece.build(rig.world, everywhere());
+		StaircaseGuard.track(rig.world, piece);
 		return turn;
 	}
 
@@ -170,6 +209,17 @@ public final class Rigs {
 			case 'S' -> stack(ModItems.SCRANTONUM_INGOT, count);
 			default -> ItemStack.EMPTY;
 		};
+	}
+
+	/** Awake or not, it does nothing: only something to record. */
+	private static void monster(Rig rig, EntityType<? extends MobEntity> type, int f, int r) {
+		BlockPos at = rig.at(f, r, 0);
+		MobEntity mob = type.create(rig.world, SpawnReason.COMMAND);
+		mob.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rig.forward.getOpposite().getPositiveHorizontalDegrees(), 0);
+		mob.setAiDisabled(true);
+		mob.setSilent(true);
+		mob.setPersistent();
+		rig.world.spawnEntity(mob);
 	}
 
 	/** A pig spawner, so nobody gets hurt. */

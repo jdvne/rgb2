@@ -1,6 +1,7 @@
 package org.devines.paratech;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
@@ -47,7 +48,8 @@ public final class ModItems {
 			.icon(() -> new ItemStack(ANOMALOUS_DATA_TOOL))
 			.displayName(Text.translatable("itemGroup.paratech"))
 			.entries((context, e) -> {
-				e.add(ModBlocks.DRONE_SHELL); e.add(ModBlocks.DRONE_COMPONENT);
+				for (Block b : new Block[]{ModBlocks.DRONE_SHELL, ModBlocks.DRONE_SHELL_RIDGE, ModBlocks.VENTED_DRONE_SHELL, ModBlocks.SCORCHED_DRONE_SHELL, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_SHELL,
+					ModBlocks.DRONE_COMPONENT, ModBlocks.DRONE_COMPONENT_CORE, ModBlocks.DRONE_COMPONENT_CONDUIT, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_COMPONENT}) e.add(b);
 				for (Item i : new Item[]{SCRANTONUM_NUGGET, SCRANTONUM_INGOT, ELECTRONUM_INGOT, CARBON_STEEL_INGOT, BLURITE_INGOT, BALANCE_INGOT}) e.add(i);
 				e.add(ModBlocks.ELECTRONUM_BLOCK);
 				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL,
@@ -55,10 +57,10 @@ public final class ModItems {
 				e.add(ModBlocks.ALLOY_FURNACE); e.add(ModBlocks.RECONSTITUTION_TABLE);
 				e.add(ANOMALOUS_DATA_TOOL); e.add(tool(AnomalyData.values()));
 				e.add(ModBlocks.CRAFTING_MACHINE); e.add(ModBlocks.RECONSTITUTION_MACHINE);
-				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.SPAWNER_GENERATOR);
-				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK);
+				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
+				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_WIRE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
-				e.add(ModBlocks.ITEM_TUBE); e.add(TUBE_FILTER);
+				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
 			}).build());
 	}
 

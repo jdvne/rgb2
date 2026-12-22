@@ -1,0 +1,9 @@
+{
+  "values": [
+    "paratech:drone_shell",
+    "paratech:drone_shell_ridge",
+    "paratech:vented_drone_shell",
+    "paratech:scorched_drone_shell",
+    "paratech:deepslate_embedded_drone_shell"
+  ]
+}

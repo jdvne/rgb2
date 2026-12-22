@@ -1,0 +1,7 @@
+{
+  "parent": "paratech:block/item_tube_arm",
+  "textures": {
+    "t": "paratech:block/opaque_item_tube",
+    "particle": "paratech:block/item_tube_end"
+  }
+}

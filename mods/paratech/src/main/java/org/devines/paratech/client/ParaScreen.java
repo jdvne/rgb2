@@ -50,9 +50,12 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 	protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
 		hoverText = null;
 		Gui.panel(ctx, x, y, backgroundWidth, backgroundHeight);
-		for (Slot s : handler.slots) Gui.slot(ctx, x + s.x - 1, y + s.y - 1, s instanceof ParaScreenHandler.Ghost ? ghostFill() : Gui.SHADOW);
+		for (Slot s : handler.slots) Gui.slot(ctx, x + s.x - 1, y + s.y - 1, fill(s));
 		drawMachine(ctx);
 	}
+
+	/** The color inside a slot's frame. */
+	protected int fill(Slot slot) { return slot instanceof ParaScreenHandler.Ghost ? ghostFill() : Gui.SHADOW; }
 
 	/** Ghost slots that only stand for an item are drawn paler than real ones. */
 	protected int ghostFill() { return 0xFFA8A8B4; }

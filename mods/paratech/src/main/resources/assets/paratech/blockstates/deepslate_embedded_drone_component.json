@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "paratech:block/deepslate_embedded_drone_component"
+    }
+  }
+}

@@ -37,6 +37,6 @@ public class DroneScrapFeature extends Feature<DefaultFeatureConfig> {
 
 	private static boolean put(StructureWorldAccess world, BlockPos pos, Random random) {
 		if (!world.getBlockState(pos).isIn(BlockTags.BASE_STONE_OVERWORLD)) return false;
-		return world.setBlockState(pos, (random.nextInt(10) < 7 ? ModBlocks.DRONE_SHELL : ModBlocks.DRONE_COMPONENT).getDefaultState(), Block.NOTIFY_LISTENERS);
+		return world.setBlockState(pos, (random.nextInt(10) < 7 ? ModBlocks.DEEPSLATE_EMBEDDED_DRONE_SHELL : ModBlocks.DEEPSLATE_EMBEDDED_DRONE_COMPONENT).getDefaultState(), Block.NOTIFY_LISTENERS);
 	}
 }

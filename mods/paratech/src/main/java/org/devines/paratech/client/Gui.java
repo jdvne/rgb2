@@ -1,6 +1,7 @@
 package org.devines.paratech.client;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Util;
 
 /** Flat vanilla-container drawing helpers (the same look as Rubies' machine screens). */
@@ -20,6 +21,15 @@ final class Gui {
 		ctx.fill(x, y, x + 18, y + 18, DARK);
 		ctx.fill(x + 1, y + 1, x + 18, y + 18, LIGHT);
 		ctx.fill(x + 1, y + 1, x + 17, y + 17, fill);
+	}
+
+	/** An item that isn't there: what goes in a slot. */
+	static void faded(DrawContext ctx, ItemStack stack, int x, int y) {
+		ctx.drawItem(stack, x, y);
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(0, 0, 180);
+		ctx.fill(x, y, x + 16, y + 16, GHOST);
+		ctx.getMatrices().pop();
 	}
 
 	/** A sunken bar filled bottom-up to {@code fraction}. */

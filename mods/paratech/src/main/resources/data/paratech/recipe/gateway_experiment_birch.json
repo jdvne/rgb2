@@ -1,0 +1,19 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    " LC",
+    "LSL",
+    "CL "
+  ],
+  "corners": "B  B",
+  "key": {
+    "L": "minecraft:birch_log",
+    "S": "minecraft:birch_sapling",
+    "C": "paratech:electronum_coil",
+    "B": "paratech:blurite_ingot"
+  },
+  "data": "spatial_1",
+  "result": {
+    "id": "paratech:gateway_experiment"
+  }
+}

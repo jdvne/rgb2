@@ -1,10 +1,68 @@
 {
-  "variants": {
-    "active=false": {
-      "model": "paratech:block/spawner_generator"
+  "multipart": [
+    {
+      "when": {
+        "active": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_middle"
+      }
     },
-    "active=true": {
-      "model": "paratech:block/spawner_generator_on"
+    {
+      "when": {
+        "active": "true"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_middle_on"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_edge_down"
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_edge_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_edge_north"
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_edge_south"
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_edge_west"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_edge_east"
+      }
     }
-  }
+  ]
 }

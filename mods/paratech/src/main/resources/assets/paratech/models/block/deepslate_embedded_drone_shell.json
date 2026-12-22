@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "paratech:block/deepslate_embedded_drone_shell"
+  }
+}

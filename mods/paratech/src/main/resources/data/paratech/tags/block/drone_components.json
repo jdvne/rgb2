@@ -1,0 +1,8 @@
+{
+  "values": [
+    "paratech:drone_component",
+    "paratech:drone_component_core",
+    "paratech:drone_component_conduit",
+    "paratech:deepslate_embedded_drone_component"
+  ]
+}

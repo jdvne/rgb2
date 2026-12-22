@@ -5,6 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -33,6 +34,7 @@ import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
+import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.machine.SpawnerGeneratorBlock;
@@ -42,7 +44,12 @@ import org.devines.paratech.recipe.ModRecipes;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.tube.TubeEnd;
+import org.devines.paratech.world.Drones;
+import org.devines.paratech.world.GatewayResidue;
 import org.devines.paratech.world.ModWorld;
+import org.devines.paratech.world.ObeliskBlock;
+import org.devines.paratech.world.ObeliskLayout;
+import org.devines.paratech.world.StaircaseGuard;
 import org.devines.paratech.world.StaircaseLayout;
 
 import java.util.ArrayList;
@@ -78,10 +85,11 @@ public final class Selftest {
 			registries(world, check);
 			staircase(rig.apply("staircase", 0), check);
 			drones(world, rig.apply("drones", 0), check);
+			obelisk(rig.apply("obelisk", 0), check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
-				for (BlockPos p : BlockPos.iterate(r.at(-1, 12, -Rigs.STAIRCASE_DEPTH - 1), r.at(26, -16, 18))) if (!world.getBlockState(p).isAir()) {
+				for (BlockPos p : BlockPos.iterate(r.at(-1, 14, -Rigs.STAIRCASE_DEPTH - 1), r.at(28, -14, ObeliskLayout.TOP))) if (!world.getBlockState(p).isAir()) {
 					if (world.getBlockEntity(p) instanceof net.minecraft.inventory.Inventory inv) inv.clear();
 					world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 				}
@@ -100,6 +108,8 @@ public final class Selftest {
 		GridInput input = new GridInput(Arrays.stream(in).map(ItemStack::new).toList());
 		return world.getRecipeManager().getFirstMatch(ModRecipes.ALLOYING, input, world).map(r -> r.value().result().getItem()).orElse(Items.AIR);
 	}
+
+	private static List<Block> tagged(net.minecraft.registry.tag.TagKey<Block> tag) { return Registries.BLOCK.stream().filter(b -> b.getDefaultState().isIn(tag)).toList(); }
 
 	/** A 3x3 pattern of items; '.' is empty. */
 	private static ItemStack craft(ServerWorld world, String cells, Object... key) {
@@ -120,9 +130,8 @@ public final class Selftest {
 		check.accept(alloy(world, ModItems.SCRANTONUM_INGOT, Items.NETHERITE_INGOT) == ModItems.BALANCE_INGOT, "scrantonum and netherite alloy into balance");
 		check.accept(alloy(world, Items.IRON_INGOT, Items.COPPER_INGOT) == Items.AIR && alloy(world, Items.IRON_INGOT, Items.COAL, Items.DIRT) == Items.AIR, "a missing or extra ingredient alloys nothing");
 		for (RecipeType<? extends net.minecraft.recipe.AbstractCookingRecipe> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
-			ItemStack shell = cook(world, type, ModBlocks.DRONE_SHELL.asItem()), part = cook(world, type, ModBlocks.DRONE_COMPONENT.asItem());
-			check.accept(shell.isOf(ModItems.SCRANTONUM_NUGGET) && shell.getCount() == 3, "a drone shell cooks into 3 nuggets, got " + shell);
-			check.accept(part.isOf(ModItems.SCRANTONUM_INGOT) && part.getCount() == 1, "a drone component cooks into 1 ingot, got " + part);
+			for (Block b : tagged(Drones.SHELLS)) { ItemStack out = cook(world, type, b.asItem()); check.accept(out.isOf(ModItems.SCRANTONUM_NUGGET) && out.getCount() == 3, b + " cooks into 3 nuggets, got " + out); }
+			for (Block b : tagged(Drones.COMPONENTS)) { ItemStack out = cook(world, type, b.asItem()); check.accept(out.isOf(ModItems.SCRANTONUM_INGOT) && out.getCount() == 1, b + " cooks into 1 ingot, got " + out); }
 		}
 		Object[] key = {'I', Items.IRON_INGOT, 'C', Items.COPPER_INGOT, 'S', ModItems.SCRANTONUM_INGOT, 'E', ModItems.ELECTRONUM_INGOT, 'T', ModItems.CARBON_STEEL_INGOT, 'G', Items.GLASS, '/', Items.STICK};
 		check.accept(craft(world, "ICICSCICI", key).isOf(ModBlocks.RECONSTITUTION_TABLE.asItem()), "the reconstitution table crafts");
@@ -130,8 +139,16 @@ public final class Selftest {
 		check.accept(craft(world, "...TGT...", key).isOf(ModBlocks.ITEM_TUBE.asItem()), "item tubes craft");
 		check.accept(craft(world, "C.C./.C.C", key).isOf(ModItems.COPPER_COIL), "a copper coil crafts");
 		check.accept(craft(world, ".I.I.I.I.", key).isOf(ModItems.IRON_COG), "an iron cog crafts");
+		key = new Object[]{'t', ModBlocks.ITEM_TUBE, 'o', ModBlocks.OPAQUE_ITEM_TUBE, 'E', ModItems.ELECTRONUM_INGOT, 'T', ModItems.CARBON_STEEL_INGOT};
+		check.accept(craft(world, "t........", key).isOf(ModBlocks.OPAQUE_ITEM_TUBE.asItem()) && craft(world, "o........", key).isOf(ModBlocks.ITEM_TUBE.asItem()), "a tube crafts into an opaque one and back");
+		check.accept(craft(world, "...ETE...", key).isOf(ModBlocks.ELECTRONUM_WIRE.asItem()), "electronum wire crafts");
+		ItemStack coil = new ItemStack(ModItems.ELECTRONUM_COIL), log = new ItemStack(Items.CHERRY_LOG), bar = new ItemStack(ModItems.BLURITE_INGOT), none = ItemStack.EMPTY;
+		for (AnomalyData d : new AnomalyData[]{AnomalyData.SPATIAL_1, AnomalyData.NULL_1}) {
+			var made = world.getRecipeManager().getFirstMatch(ModRecipes.RECONSTITUTION, new GridInput(List.of(none, log, coil, log, new ItemStack(Items.CHERRY_SAPLING), log, coil, log, none, bar, none, none, bar), List.of(d)), world);
+			check.accept(made.isPresent() == (d == AnomalyData.SPATIAL_1), "a gateway experiment takes T1 Spatial data and nothing else");
+		}
 		// every item of ours can be had: from a recipe, or by mining a drone
-		var made = new java.util.HashSet<Item>(List.of(ModBlocks.DRONE_SHELL.asItem(), ModBlocks.DRONE_COMPONENT.asItem()));
+		var made = new java.util.HashSet<Item>(java.util.stream.Stream.concat(tagged(Drones.SHELLS).stream(), tagged(Drones.COMPONENTS).stream()).map(Block::asItem).toList());
 		int ours = 0;
 		for (var r : world.getRecipeManager().values()) {
 			if (!r.id().getValue().getNamespace().equals(Paratech.MOD_ID)) continue;
@@ -140,7 +157,7 @@ public final class Selftest {
 			if (r.value() instanceof org.devines.paratech.recipe.AlloyRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ReconstitutionRecipe a) made.add(a.result().getItem());
 		}
-		check.accept(ours == 37, "all 37 recipes load, got " + ours);
+		check.accept(ours == 63, "all 63 recipes load, got " + ours);
 		for (Item i : Registries.ITEM) if (Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
 	}
 
@@ -159,6 +176,10 @@ public final class Selftest {
 		check.accept(out.isOf(ModItems.ELECTRONUM_INGOT) && out.getCount() == 2, "two alloys in 20 s, got " + out);
 		check.accept(furnace.inputs().stream().allMatch(s -> s.getCount() == 6), "each alloy uses one of each");
 		check.accept(furnace.getStack(AlloyFurnaceBlockEntity.SLOT_FUEL).isOf(Items.BUCKET), "lava leaves its bucket");
+		furnace.setStack(AlloyFurnaceBlockEntity.SLOT_OUTPUT, ItemStack.EMPTY);
+		for (int i = 0; i < 3; i++) furnace.setStack(i, new ItemStack(new Item[]{Items.COPPER_INGOT, Items.IRON_INGOT, Items.GOLD_INGOT}[i], 32));
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 5_000);
+		check.accept(furnace.getStack(AlloyFurnaceBlockEntity.SLOT_OUTPUT).getCount() == 14, "a lava bucket makes 16 alloys, got " + (2 + furnace.getStack(AlloyFurnaceBlockEntity.SLOT_OUTPUT).getCount()));
 		check.accept(!furnace.isValid(AlloyFurnaceBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL)), "coal is no fuel");
 
 		r = rig.apply("table", 0);
@@ -178,6 +199,21 @@ public final class Selftest {
 			&& AnomalyData.of(r.get(6, 5, 0)) == AnomalyData.PERPETUAL_MOTION_2, "spawner, loop and generator hold their data");
 		ItemStack blank = new ItemStack(ModItems.ANOMALOUS_DATA_TOOL);
 		check.accept(DataToolItem.record(blank, List.of(AnomalyData.FORMATION_1)) && !DataToolItem.record(blank, List.of(AnomalyData.FORMATION_1)), "data records once");
+		ItemStack tiers = ModItems.tool(AnomalyData.MONSTER_1, AnomalyData.PERPETUAL_MOTION_2);
+		check.accept(DataToolItem.record(tiers, List.of(AnomalyData.MONSTER_3)) && DataToolItem.data(tiers).equals(List.of(AnomalyData.PERPETUAL_MOTION_2, AnomalyData.MONSTER_3)), "a higher tier takes the lower one's place");
+		check.accept(DataToolItem.has(tiers, AnomalyData.MONSTER_2) && !DataToolItem.record(tiers, List.of(AnomalyData.MONSTER_1, AnomalyData.PERPETUAL_MOTION_1)), "and stands in for it");
+		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, tiers);
+		for (int i = 0; i < ReconstitutionTableBlockEntity.CELLS; i++) table.setStack(i, Rigs.ingredient("kEkE EkEkW  W".charAt(i), 1));
+		check.accept(table.preview().isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_1.asItem()), "T2 data works in a T1 recipe");
+		check.accept(AnomalyData.of(Blocks.END_GATEWAY.getDefaultState()) == AnomalyData.SPATIAL_1 && AnomalyData.of(Blocks.ENCHANTING_TABLE.getDefaultState()) == AnomalyData.THAUMATURGY_1
+			&& AnomalyData.of(Blocks.BREWING_STAND.getDefaultState()) == AnomalyData.THAUMATURGY_1, "gateways, enchanting tables and brewing stands hold data");
+		Object[] mobs = {EntityType.ZOMBIE, AnomalyData.MONSTER_1, EntityType.CREEPER, AnomalyData.MONSTER_1, EntityType.SLIME, AnomalyData.MONSTER_1, EntityType.BLAZE, AnomalyData.MONSTER_2, EntityType.ENDERMAN, AnomalyData.MONSTER_2,
+			EntityType.GHAST, AnomalyData.MONSTER_2, EntityType.PIGLIN_BRUTE, AnomalyData.MONSTER_2, EntityType.GUARDIAN, AnomalyData.MONSTER_2, EntityType.SHULKER, AnomalyData.MONSTER_2, EntityType.EVOKER, AnomalyData.MONSTER_2,
+			EntityType.ENDER_DRAGON, AnomalyData.MONSTER_3, EntityType.WITHER, AnomalyData.MONSTER_3, EntityType.WARDEN, AnomalyData.MONSTER_3, EntityType.ELDER_GUARDIAN, AnomalyData.MONSTER_3, EntityType.COW, null};
+		for (int i = 0; i < mobs.length; i += 2) {
+			Entity mob = ((EntityType<?>) mobs[i]).create(r.world, net.minecraft.entity.SpawnReason.COMMAND);
+			check.accept(AnomalyData.of(mob) == mobs[i + 1], mob.getType() + " holds " + mobs[i + 1] + ", got " + AnomalyData.of(mob));
+		}
 
 		r = rig.apply("power", 200);
 		MachineBlockEntity bank = r.be(4, 0, 0, MachineBlockEntity.class);
@@ -186,11 +222,37 @@ public final class Selftest {
 		check.accept(drained == 0, "the bank empties a battery, left " + drained);
 		check.accept(bank.getEnergy() + charged + held == Rf.BATTERY_MAX + made, "no RF appears or goes missing: " + bank.getEnergy() + " + " + charged + " + " + held);
 
+		r = rig.apply("wire", 0);
+		bank = r.be(4, -5, 0, MachineBlockEntity.class);
+		MachineBlockEntity end = r.be(4, 4, 0, MachineBlockEntity.class), middle = r.be(4, 0, 0, MachineBlockEntity.class);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 20);
+		check.accept(end.getEnergy() == Rf.CRAFTER_MAX && middle.getEnergy() == Rf.CRAFTER_MAX && bank.getEnergy() == Rf.BANK_MAX - 2 * Rf.CRAFTER_MAX, "electronum wire fills machines at once and loses nothing, got " + end.getEnergy() + ", " + middle.getEnergy() + ", " + bank.getEnergy());
+		check.accept(r.get(4, 0, 1).get(net.minecraft.block.ConnectingBlock.FACING_PROPERTIES.get(Direction.UP)) && r.get(4, 0, 1).get(net.minecraft.block.ConnectingBlock.FACING_PROPERTIES.get(Direction.DOWN)), "wire joins wire and machines");
+
+		r = rig.apply("gateway", 0);
+		MachineBlockEntity gateway = r.be(3, 0, 0, MachineBlockEntity.class);
+		check.accept(gateway.getEnergy() == 50_000 && gateway.accepts(true), "a gateway holds one teleport's power and takes more from a bank");
+		int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE;
+		boolean sameChunk = true;
+		for (int i = 0; i < 2_000; i++) {
+			BlockPos to = GatewayBlockEntity.roll(r.world, gateway.getPos(), r.world.getRandom());
+			sameChunk &= new net.minecraft.util.math.ChunkPos(to).equals(new net.minecraft.util.math.ChunkPos(gateway.getPos()));
+			lowest = Math.min(lowest, to.getY());
+			highest = Math.max(highest, to.getY());
+		}
+		check.accept(sameChunk && lowest >= r.world.getBottomY() + 5 && highest < r.world.getTopYInclusive() && lowest < 0 && highest > 250, "gateways reach all of their chunk between bedrock and the build limit, got " + lowest + " to " + highest);
+		GatewayResidue residue = GatewayBlockEntity.leaveResidue(r.world, r.at(2, 0, 0));
+		for (int i = 0; i < 11_999; i++) residue.tick();
+		boolean lasted = !residue.isRemoved();
+		residue.tick();
+		check.accept(lasted && residue.isRemoved(), "a gateway's residue lasts ten minutes");
+
 		r = rig.apply("spawner", 200);
 		bank = r.be(6, 6, 0, MachineBlockEntity.class);
 		int active = 0, inside = 0;
 		for (int i = 1; i <= 5; i++) { if (r.get(6, i, 0).get(SpawnerGeneratorBlock.ACTIVE)) active++; inside += r.be(6, i, 0, MachineBlockEntity.class).getEnergy(); }
 		check.accept(active == 4, "four of five spawner generator blocks are in the spawner's space, got " + active);
+		check.accept(r.get(6, 2, 0).get(net.minecraft.block.ConnectingBlock.FACING_PROPERTIES.get(r.right)) && !r.get(6, 2, 0).get(net.minecraft.block.ConnectingBlock.FACING_PROPERTIES.get(Direction.UP)), "spawner generator blocks join up");
 		int total = bank.getEnergy() + inside, want = 4 * Rf.SPAWNER_PER_TICK * 199;
 		check.accept(bank.getEnergy() > 0 && Math.abs(total - want) <= 4 * Rf.SPAWNER_PER_TICK * 2, "four blocks make 400 RF a tick, got " + total + " of " + want);
 
@@ -212,6 +274,10 @@ public final class Selftest {
 	private static void storage(BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
 		Rig r = rig.apply("storage", 0);
 		StorageBlockEntity slot = r.be(4, -2, 0, StorageBlockEntity.class), catalog = r.be(4, 0, 0, StorageBlockEntity.class), barrel = r.be(4, 2, 0, StorageBlockEntity.class);
+		check.accept(slot.shown().size() == 1 && slot.shown().getFirst().isOf(Items.COBBLESTONE) && catalog.shown().size() == 6, "containers show what they hold");
+		StorageBlockEntity client = new StorageBlockEntity(catalog.getPos(), catalog.getCachedState());
+		client.read(catalog.toInitialChunkDataNbt(r.world.getRegistryManager()), r.world.getRegistryManager());
+		check.accept(client.shown().size() == 6, "and tell clients");
 		check.accept(slot.quickInsert(new ItemStack(Items.COBBLESTONE, 64)) == 24, "a slot container stops at 64");
 		check.accept(slot.quickInsert(new ItemStack(Items.DIRT)) == 0, "a slot container takes one kind");
 		for (int i = 0; i < 80; i++) barrel.quickInsert(new ItemStack(Items.COBBLESTONE, 64));
@@ -256,6 +322,12 @@ public final class Selftest {
 			if (s.getLuminance() > 0) dark = false;
 		}
 		check.accept(loops == 6, "six loop blocks fill the doorway, got " + loops);
+		check.accept(StaircaseLayout.LOOP.stream().allMatch(p -> at.apply(new BlockPos(p.getX(), -p.getY(), p.getZ())).isOf(ModBlocks.SPATIAL_LOOP)), "the guard knows where the loop is");
+		BlockPos inside = r.at(8 + 4, 0, -1 - 20), outside = r.at(2, 0, 0);
+		check.accept(StaircaseGuard.intactAt(r.world, inside) != null && StaircaseGuard.intactAt(r.world, outside) == null, "an intact staircase is guarded, inside its bounds only");
+		java.util.UUID one = new java.util.UUID(0, 1), two = new java.util.UUID(0, 2);
+		check.accept(one.equals(StaircaseGuard.holder(null, List.of(one, two))) && one.equals(StaircaseGuard.holder(one, List.of(two, one))) && two.equals(StaircaseGuard.holder(one, List.of(two)))
+			&& StaircaseGuard.holder(one, List.of()) == null, "a staircase holds whoever came first until they leave");
 		check.accept(walls, "the shaft is closed all round");
 		check.accept(dark, "nothing inside gives light");
 		check.accept(at.apply(new BlockPos(0, -1, -1)).isOf(Blocks.IRON_DOOR), "an iron door on the hut");
@@ -266,6 +338,7 @@ public final class Selftest {
 		int left = 0;
 		for (int d = 39; d <= 41; d++) for (int z = 8; z <= 9; z++) if (at.apply(new BlockPos(2, d, z)).isOf(ModBlocks.SPATIAL_LOOP)) left++;
 		check.accept(left == 0, "breaking a wall beside the loop clears it, " + left + " left");
+		check.accept(StaircaseGuard.intactAt(r.world, inside) == null, "a broken staircase lets everyone in");
 		var structure = r.world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(RegistryKey.of(RegistryKeys.STRUCTURE, Paratech.id("paraspatial_staircase")));
 		check.accept(structure != null && Arrays.stream(SpawnGroup.values()).allMatch(g -> structure.getStructureSpawns().containsKey(g) && structure.getStructureSpawns().get(g).spawns().isEmpty()), "nothing spawns in a staircase");
 	}
@@ -292,15 +365,30 @@ public final class Selftest {
 	private static boolean open(BlockState s) { return s.isAir() || s.isOf(ModBlocks.SPATIAL_LOOP) || s.isOf(Blocks.STONE_BUTTON); }
 
 	private static void drones(ServerWorld world, Rig r, BiConsumer<Boolean, String> check) {
-		int shells = 0, parts = 0, small = 0;
-		for (int f = 1; f <= 24; f++) for (int u = 0; u <= 14; u++) for (int right = -10; right <= 14; right++) {
-			BlockState s = r.get(f, right, u);
-			if (right > 8 && f < 10 && ParatechCommand.isDrone(s)) small++;
-			else if (s.isOf(ModBlocks.DRONE_SHELL)) shells++;
-			else if (s.isOf(ModBlocks.DRONE_COMPONENT)) parts++;
+		for (long seed = 0; seed < 40; seed++) for (boolean large : new boolean[]{true, false}) {
+			var shape = large ? Drones.large(seed) : Drones.small(seed);
+			String name = (large ? "large" : "small") + " drone " + seed;
+			long shells = shape.values().stream().filter(s -> s.isIn(Drones.SHELLS)).count(), parts = shape.values().stream().filter(s -> s.isIn(Drones.COMPONENTS)).count();
+			long kinds = shape.values().stream().filter(Drones::isDrone).map(BlockState::getBlock).distinct().count();
+			check.accept(large ? shells > 150 && parts > 20 : shells > 20 && shells < 60 && parts >= 1, name + " has " + shells + " shell and " + parts + " component blocks");
+			check.accept(kinds >= 4, name + " mixes only " + kinds + " kinds of block");
+			// from outside, going anywhere that isn't shell or component, how many components can be touched?
+			var queue = new java.util.ArrayDeque<BlockPos>(List.of(new BlockPos(12, 12, 12)));
+			var seen = new java.util.HashSet<>(queue);
+			var bare = new java.util.HashSet<BlockPos>();
+			while (!queue.isEmpty()) {
+				BlockPos p = queue.poll();
+				for (Direction d : Direction.values()) {
+					BlockPos n = p.offset(d);
+					if (Math.max(Math.abs(n.getX()), Math.max(Math.abs(n.getY()), Math.abs(n.getZ()))) > 12) continue;
+					BlockState there = shape.getOrDefault(n, Blocks.AIR.getDefaultState());
+					if (there.isIn(Drones.COMPONENTS)) bare.add(n);
+					else if (!there.isIn(Drones.SHELLS) && seen.add(n)) queue.add(n);
+				}
+			}
+			check.accept(bare.size() <= (large ? 4 : 0), name + " leaves " + bare.size() + " components bare");
 		}
-		check.accept(shells > 80 && parts > 10, "a large drone has a shell and components, got " + shells + " and " + parts);
-		check.accept(small > 20 && small < shells / 2, "a small drone is much smaller, got " + small);
+		check.accept(Drones.isDrone(r.get(12, 0, 4)) && !Drones.isDrone(r.get(12, 0, 6)), "the large drone's dome stands on the ground");
 		// scrap: only among stone in the bottom layers, never in place of bedrock
 		BlockPos low = world.getSpawnPos().withY(world.getBottomY());
 		int bedrock = 0, after = 0, scrap = 0;
@@ -313,7 +401,37 @@ public final class Selftest {
 		scrap = counts[1] - before;
 		check.accept(bedrock == after, "scrap never replaces bedrock");
 		check.accept(scrap > 5, "scrap generates among the bedrock, got " + scrap);
-		for (BlockPos p : BlockPos.iterate(low.add(-2, 0, -2), low.add(14, 6, 14))) if (ParatechCommand.isDrone(world.getBlockState(p))) world.setBlockState(p, Blocks.DEEPSLATE.getDefaultState(), Block.NOTIFY_LISTENERS);
+		for (BlockPos p : BlockPos.iterate(low.add(-2, 0, -2), low.add(14, 6, 14))) if (Drones.isDrone(world.getBlockState(p))) world.setBlockState(p, Blocks.DEEPSLATE.getDefaultState(), Block.NOTIFY_LISTENERS);
+	}
+
+	private static void obelisk(Rig r, BiConsumer<Boolean, String> check) {
+		// layout space: x = east = -right, z = forward from the ground block (15, 0, -1)
+		java.util.function.Function<BlockPos, BlockState> at = p -> r.world.getBlockState(r.at(15 + p.getZ(), -p.getX(), p.getY() - 1));
+		int hearts = 0, stone = 0;
+		boolean ours = true;
+		for (int x = -11; x <= 11; x++) for (int z = -11; z <= 11; z++) for (int y = 1; y <= ObeliskLayout.TOP; y++) {
+			BlockState s = at.apply(new BlockPos(x, y, z));
+			if (s.isOf(ModBlocks.OBELISK_HEART)) hearts++;
+			if (!s.isAir()) { stone++; ours &= ObeliskBlock.is(s); }
+		}
+		check.accept(hearts == 1 && at.apply(ObeliskLayout.HEART).isOf(ModBlocks.OBELISK_HEART), "an obelisk has one heart, got " + hearts);
+		check.accept(ours && stone > 15_000, "nothing on an obelisk gives it away, " + stone + " blocks");
+		// walk from the ground beside it to the roof, a block up or down at a time with headroom
+		var queue = new java.util.ArrayDeque<BlockPos>(List.of(new BlockPos(-10, 0, 12)));
+		var seen = new java.util.HashSet<>(queue);
+		boolean roof = false;
+		while (!queue.isEmpty()) {
+			BlockPos p = queue.poll();
+			roof |= p.getY() == ObeliskLayout.ROOF;
+			for (Direction d : Direction.Type.HORIZONTAL) for (int dy = -1; dy <= 1; dy++) {
+				BlockPos n = p.offset(d).up(dy);
+				if (Math.max(Math.abs(n.getX()), Math.abs(n.getZ())) > 12 || n.getY() < 0 || seen.contains(n)) continue;
+				if (at.apply(n).isAir() || !at.apply(n.up()).isAir() || !at.apply(n.up(2)).isAir()) continue;
+				seen.add(n);
+				queue.add(n);
+			}
+		}
+		check.accept(roof, "the walkway leads to the roof");
 	}
 
 	/** Bedrock and drone blocks around the bottom of spawn. */
@@ -322,21 +440,23 @@ public final class Selftest {
 		for (BlockPos p : BlockPos.iterate(low.add(-2, 0, -2), low.add(14, 6, 14))) {
 			BlockState s = world.getBlockState(p);
 			if (s.isOf(Blocks.BEDROCK)) n[0]++;
-			if (ParatechCommand.isDrone(s)) n[1]++;
+			if (Drones.isDrone(s)) n[1]++;
 		}
 		return n;
 	}
 
 	private static void registries(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var reg = world.getRegistryManager();
-		for (String s : List.of("dead_large_drone", "paraspatial_staircase")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
-		for (String f : List.of("dead_small_drone", "drone_scrap")) check.accept(reg.getOrThrow(RegistryKeys.PLACED_FEATURE).containsId(Paratech.id(f)), "feature " + f + " loads");
-		for (Block b : List.of(ModBlocks.DRONE_SHELL, ModBlocks.DRONE_COMPONENT)) check.accept(b.getDefaultState().isIn(BlockTags.NEEDS_DIAMOND_TOOL), b + " needs a diamond pickaxe");
-		check.accept(ModBlocks.DRONE_SHELL.getHardness() > 3 * ModBlocks.DRONE_COMPONENT.getHardness(), "shells mine slower than components");
+		for (String s : List.of("basalt_obelisk", "paraspatial_staircase")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
+		for (String f : List.of("dead_large_drone", "dead_small_drone", "drone_scrap")) check.accept(reg.getOrThrow(RegistryKeys.PLACED_FEATURE).containsId(Paratech.id(f)), "feature " + f + " loads");
+		for (var tag : List.of(Drones.SHELLS, Drones.COMPONENTS)) for (Block b : tagged(tag)) check.accept(b.getDefaultState().isIn(BlockTags.NEEDS_DIAMOND_TOOL), b + " needs a diamond pickaxe");
+		check.accept(tagged(Drones.SHELLS).size() == 5 && tagged(Drones.COMPONENTS).size() == 4, "five kinds of shell and four of component");
+		// a diamond pickaxe does 8 a tick against 30 x hardness
+		for (Block b : tagged(Drones.SHELLS)) check.accept(Math.round(b.getHardness() * 30 / Items.DIAMOND_PICKAXE.getDefaultStack().getMiningSpeedMultiplier(b.getDefaultState())) == 400, b + " takes 20 s with a diamond pickaxe");
 		for (Block b : Registries.BLOCK) {
-			if (!Registries.BLOCK.getId(b).getNamespace().equals(Paratech.MOD_ID) || b == ModBlocks.SPATIAL_LOOP) continue;
+			if (!Registries.BLOCK.getId(b).getNamespace().equals(Paratech.MOD_ID) || b == ModBlocks.SPATIAL_LOOP || b == ModBlocks.OBELISK_HEART) continue;
 			check.accept(Language.getInstance().hasTranslation(b.getTranslationKey()), "no name for " + b);
-			check.accept(b.getDefaultState().isIn(BlockTags.PICKAXE_MINEABLE), b + " mines with a pickaxe");
+			check.accept(b.getDefaultState().isIn(b == ModBlocks.GATEWAY_EXPERIMENT ? BlockTags.AXE_MINEABLE : BlockTags.PICKAXE_MINEABLE), b + " mines with the right tool");
 			check.accept(b.getLootTableKey().isPresent() && world.getServer().getReloadableRegistries().getLootTable(b.getLootTableKey().get()) != net.minecraft.loot.LootTable.EMPTY, b + " drops nothing");
 		}
 		for (Item i : Registries.ITEM) if (Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(Language.getInstance().hasTranslation(i.getTranslationKey()), "no name for " + i);

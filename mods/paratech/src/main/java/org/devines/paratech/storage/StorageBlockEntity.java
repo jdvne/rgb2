@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,6 +14,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
@@ -30,6 +34,9 @@ public class StorageBlockEntity extends BlockEntity implements NamedScreenHandle
 	public final StorageBlock.Kind kind;
 	public final List<Entry> entries = new ArrayList<>();
 	public final CombinedStorage<ItemVariant, Entry> storage = new CombinedStorage<>(entries);
+
+	/** What the sides of the block show: every item it has any of. On the client this is all it knows of the contents. */
+	private List<ItemStack> shown = List.of();
 
 	public StorageBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlocks.STORAGE_BE, pos, state);
@@ -49,7 +56,7 @@ public class StorageBlockEntity extends BlockEntity implements NamedScreenHandle
 			return n;
 		}
 
-		@Override protected void onFinalCommit() { markDirty(); }
+		@Override protected void onFinalCommit() { markDirty(); refreshShown(); }
 
 		public ItemStack icon() { return variant.toStack(); }
 
@@ -68,6 +75,7 @@ public class StorageBlockEntity extends BlockEntity implements NamedScreenHandle
 			if (!v.isBlank() && entries.stream().anyMatch(e -> e != this && e.variant.equals(v))) return false;
 			variant = v;
 			markDirty();
+			refreshShown();
 			return true;
 		}
 
@@ -92,6 +100,33 @@ public class StorageBlockEntity extends BlockEntity implements NamedScreenHandle
 			tx.commit();
 			return (int) n;
 		}
+	}
+
+	// ---- the item on the sides --------------------------------------------------------------------------------------
+
+	public List<ItemStack> shown() { return shown; }
+
+	private static List<ItemStack> held(List<Entry> entries) { return entries.stream().filter(e -> e.amount > 0).map(Entry::icon).toList(); }
+
+	private void refreshShown() {
+		if (world == null || world.isClient) return;
+		List<ItemStack> now = held(entries);
+		boolean same = now.size() == shown.size();
+		for (int i = 0; same && i < now.size(); i++) same = ItemStack.areItemsAndComponentsEqual(now.get(i), shown.get(i));
+		if (same) return;
+		shown = now;
+		world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
+	}
+
+	@Override public Packet<ClientPlayPacketListener> toUpdatePacket() { return BlockEntityUpdateS2CPacket.create(this); }
+
+	@Override
+	public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+		NbtCompound nbt = new NbtCompound();
+		NbtList list = new NbtList();
+		for (ItemStack s : shown) list.add(s.toNbt(registries));
+		nbt.put("Shown", list);
+		return nbt;
 	}
 
 	void scatter() {
@@ -119,11 +154,16 @@ public class StorageBlockEntity extends BlockEntity implements NamedScreenHandle
 	@Override
 	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
 		super.readNbt(nbt, registries);
+		if (nbt.contains("Shown")) {
+			shown = nbt.getList("Shown", NbtElement.COMPOUND_TYPE).stream().flatMap(e -> ItemStack.fromNbt(registries, e).stream()).toList();
+			return;
+		}
 		for (Entry e : entries) { e.variant = ItemVariant.blank(); e.amount = 0; }
 		for (NbtElement t : nbt.getList("Entries", NbtElement.COMPOUND_TYPE)) {
 			NbtCompound e = (NbtCompound) t;
 			int i = e.getInt("Index");
 			if (i >= 0 && i < entries.size()) SingleVariantStorage.readNbt(entries.get(i), ItemVariant.CODEC, ItemVariant::blank, e, registries);
 		}
+		shown = held(entries);
 	}
 }

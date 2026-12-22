@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "paratech:block/obelisk_basalt",
+    "top": "paratech:block/obelisk_basalt_top",
+    "bottom": "paratech:block/obelisk_basalt_top"
+  }
+}

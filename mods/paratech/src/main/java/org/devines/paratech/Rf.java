@@ -11,6 +11,12 @@ public final class Rf {
 	/** RF per second a bank moves into or out of each battery in its slots. */
 	public static final int BATTERY_PER_SECOND = 1_000;
 
+	// ---- electronum wire -----------------------------------------------------------------------------------------
+	/** Most RF one run of wire moves in a tick. */
+	public static final int WIRE_PER_TICK = 500_000;
+	/** Longest run a source looks through. */
+	public static final int WIRE_MAX = 4_096;
+
 	// ---- generators ------------------------------------------------------------------------------------------------
 	public static final int MOTION_PER_TICK = 10;
 	public static final int MOTION_MAX = 2_000;
@@ -25,8 +31,14 @@ public final class Rf {
 	public static final int CRAFTER_MAX = 20_000;
 	/** Ticks per craft, for both the crafting and the reconstitution machine. */
 	public static final int CRAFT_TICKS = 20;
-	/** Ticks of alloying a lava bucket gives (as in a furnace: 100 alloys). */
-	public static final int LAVA_TICKS = 20_000;
+	/** Ticks of alloying a lava bucket gives (16 alloys of 200 ticks). */
+	public static final int LAVA_TICKS = 3_200;
+
+	// ---- the gateway experiment ------------------------------------------------------------------------------------
+	/** RF for one teleport, which is also all it holds. */
+	public static final int GATEWAY_COST = 50_000;
+	/** Ten minutes. */
+	public static final int RESIDUE_TICKS = 12_000;
 
 	// ---- item tubes ------------------------------------------------------------------------------------------------
 	/** Each extracting end moves up to this many items every {@link #TUBE_INTERVAL} ticks. */

@@ -1,7 +1,15 @@
 {
   "values": [
     "paratech:drone_shell",
+    "paratech:drone_shell_ridge",
+    "paratech:vented_drone_shell",
+    "paratech:scorched_drone_shell",
+    "paratech:deepslate_embedded_drone_shell",
     "paratech:drone_component",
+    "paratech:drone_component_core",
+    "paratech:drone_component_conduit",
+    "paratech:deepslate_embedded_drone_component",
+    "paratech:opaque_item_tube",
     "paratech:electronum_block",
     "paratech:alloy_furnace",
     "paratech:reconstitution_table",
@@ -13,6 +21,11 @@
     "paratech:reconstitution_machine",
     "paratech:electronum_battery_bank",
     "paratech:perpetual_motion_generator_1",
-    "paratech:spawner_generator"
+    "paratech:spawner_generator",
+    "paratech:electronum_wire",
+    "paratech:obelisk_basalt",
+    "paratech:obelisk_glyph",
+    "paratech:obelisk_basalt_stairs",
+    "paratech:obelisk_heart"
   ]
 }

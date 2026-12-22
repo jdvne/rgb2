@@ -8,6 +8,8 @@ import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -20,6 +22,8 @@ import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
 import org.devines.paratech.machine.BatteryBankBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.FacingPoweredBlock;
+import org.devines.paratech.machine.GatewayBlock;
+import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.MachineBlock;
 import org.devines.paratech.machine.PerpetualMotionBlockEntity;
 import org.devines.paratech.machine.PoweredBlock;
@@ -30,14 +34,22 @@ import org.devines.paratech.storage.StorageBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.tube.TubeBlockEntity;
+import org.devines.paratech.power.ElectronumWireBlock;
+import org.devines.paratech.world.GatewayResidue;
+import org.devines.paratech.world.ObeliskBlock;
 import org.devines.paratech.world.SpatialLoopBlock;
 
 import java.util.function.Function;
 
 public final class ModBlocks {
-	// ---- drones: diamond tier (tag), shell slow to mine and components quicker ----
-	public static final Block DRONE_SHELL = register("drone_shell", Block::new, metal(MapColor.PALE_YELLOW).strength(25f, 1200f));
-	public static final Block DRONE_COMPONENT = register("drone_component", Block::new, metal(MapColor.BROWN).strength(6f, 600f));
+	// ---- drones: diamond tier (tag); a diamond pickaxe takes 20 s to crack shell (30 h / 8 ticks), and about one for components ----
+	private static final float SHELL = 320 / 3f;
+	public static final Block DRONE_SHELL = register("drone_shell", Block::new, shell());
+	public static final Block DRONE_SHELL_RIDGE = register("drone_shell_ridge", Block::new, shell()), VENTED_DRONE_SHELL = register("vented_drone_shell", Block::new, shell()),
+		SCORCHED_DRONE_SHELL = register("scorched_drone_shell", Block::new, shell()), DEEPSLATE_EMBEDDED_DRONE_SHELL = register("deepslate_embedded_drone_shell", Block::new, shell());
+	public static final Block DRONE_COMPONENT = register("drone_component", Block::new, component());
+	public static final Block DRONE_COMPONENT_CORE = register("drone_component_core", Block::new, component()), DRONE_COMPONENT_CONDUIT = register("drone_component_conduit", Block::new, component()),
+		DEEPSLATE_EMBEDDED_DRONE_COMPONENT = register("deepslate_embedded_drone_component", Block::new, component());
 	public static final Block ELECTRONUM_BLOCK = register("electronum_block", Block::new, metal(MapColor.YELLOW).strength(5f, 6f));
 
 	public static final Block ALLOY_FURNACE = register("alloy_furnace", s -> new AlloyFurnaceBlock(s, () -> ModBlocks.ALLOY_FURNACE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
@@ -49,10 +61,22 @@ public final class ModBlocks {
 	public static final Block PERPETUAL_MOTION_GENERATOR_1 = register("perpetual_motion_generator_1", s -> new PoweredBlock(s, () -> ModBlocks.PERPETUAL_MOTION_GENERATOR_1_BE), metal(MapColor.STONE_GRAY).strength(3.5f));
 	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
 
+	public static final Block GATEWAY_EXPERIMENT = register("gateway_experiment", s -> new GatewayBlock(s, () -> ModBlocks.GATEWAY_EXPERIMENT_BE), AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).sounds(BlockSoundGroup.WOOD).strength(2.5f).nonOpaque());
+
 	public static final Block SLOT_CONTAINER = register("slot_container", s -> new StorageBlock(s, StorageBlock.Kind.SLOT), metal(MapColor.BROWN).strength(2.5f));
 	public static final Block CATALOG_CONTAINER = register("catalog_container", s -> new StorageBlock(s, StorageBlock.Kind.CATALOG), metal(MapColor.BROWN).strength(3f));
 	public static final Block BARREL_CONTAINER = register("barrel_container", s -> new StorageBlock(s, StorageBlock.Kind.BARREL), metal(MapColor.IRON_GRAY).strength(3f));
 	public static final Block ITEM_TUBE = register("item_tube", TubeBlock::new, metal(MapColor.LIGHT_GRAY).strength(0.6f).nonOpaque().solidBlock((s, w, p) -> false));
+
+	/** Hides what moves through it; crafted from an item tube and back. */
+	public static final Block OPAQUE_ITEM_TUBE = register("opaque_item_tube", TubeBlock::new, metal(MapColor.GRAY).strength(0.6f).nonOpaque().solidBlock((s, w, p) -> false));
+	public static final Block ELECTRONUM_WIRE = register("electronum_wire", ElectronumWireBlock::new, metal(MapColor.YELLOW).strength(0.6f).nonOpaque().solidBlock((s, w, p) -> false));
+
+	// ---- the basalt obelisk: blocks that go unnoticed. No items; broken, they are ordinary basalt ----
+	public static final Block OBELISK_BASALT = bare("obelisk_basalt", ObeliskBlock::new, unnoticed()), OBELISK_GLYPH = bare("obelisk_glyph", ObeliskBlock::new, unnoticed());
+	public static final Block OBELISK_BASALT_STAIRS = bare("obelisk_basalt_stairs", ObeliskBlock.Stairs::new, unnoticed());
+	/** Deep in the middle, so clients know where the obelisk is. */
+	public static final Block OBELISK_HEART = bare("obelisk_heart", ObeliskBlock.Heart::new, unnoticed().strength(-1f, 3_600_000f).dropsNothing());
 
 	/** The invisible, looping stretch of a paraspatial staircase. No item: it exists only there. */
 	public static final Block SPATIAL_LOOP = Registry.register(Registries.BLOCK, key("spatial_loop"), new SpatialLoopBlock(AbstractBlock.Settings.create()
@@ -65,12 +89,30 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> ELECTRONUM_BATTERY_BANK_BE = be("electronum_battery_bank", BatteryBankBlockEntity::new, ELECTRONUM_BATTERY_BANK);
 	public static final BlockEntityType<?> PERPETUAL_MOTION_GENERATOR_1_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new, PERPETUAL_MOTION_GENERATOR_1);
 	public static final BlockEntityType<?> SPAWNER_GENERATOR_BE = be("spawner_generator", SpawnerGeneratorBlockEntity::new, SPAWNER_GENERATOR);
+	public static final BlockEntityType<?> GATEWAY_EXPERIMENT_BE = be("gateway_experiment", GatewayBlockEntity::new, GATEWAY_EXPERIMENT);
+	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
 	public static final BlockEntityType<StorageBlockEntity> STORAGE_BE = be("storage", StorageBlockEntity::new, SLOT_CONTAINER, CATALOG_CONTAINER, BARREL_CONTAINER);
-	public static final BlockEntityType<TubeBlockEntity> ITEM_TUBE_BE = be("item_tube", TubeBlockEntity::new, ITEM_TUBE);
+	public static final BlockEntityType<TubeBlockEntity> ITEM_TUBE_BE = be("item_tube", TubeBlockEntity::new, ITEM_TUBE, OPAQUE_ITEM_TUBE);
+	public static final BlockEntityType<ObeliskBlock.HeartEntity> OBELISK_HEART_BE = be("obelisk_heart", ObeliskBlock.HeartEntity::new, OBELISK_HEART);
 
 	private static AbstractBlock.Settings metal(MapColor color) { return AbstractBlock.Settings.create().mapColor(color).sounds(BlockSoundGroup.METAL).requiresTool(); }
 
+	private static AbstractBlock.Settings shell() { return metal(MapColor.PALE_YELLOW).strength(SHELL, 1200f); }
+	private static AbstractBlock.Settings component() { return metal(MapColor.BROWN).strength(6f, 600f); }
+	/** Not opaque, so the ground behind it is still drawn while it goes unnoticed; clear on maps. */
+	private static AbstractBlock.Settings unnoticed() { return AbstractBlock.Settings.create().mapColor(MapColor.CLEAR).sounds(BlockSoundGroup.BASALT).requiresTool().strength(1.5f, 6f).nonOpaque(); }
+
 	private static RegistryKey<Block> key(String name) { return RegistryKey.of(RegistryKeys.BLOCK, Paratech.id(name)); }
+
+	private static EntityType<GatewayResidue> residue() {
+		RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("gateway_residue"));
+		return Registry.register(Registries.ENTITY_TYPE, key, EntityType.Builder.<GatewayResidue>create(GatewayResidue::new, SpawnGroup.MISC).dimensions(0.6f, 1.8f).makeFireImmune().dropsNothing().build(key));
+	}
+
+	/** A block that has no item. */
+	private static Block bare(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
+		return Registry.register(Registries.BLOCK, key(name), factory.apply(settings.registryKey(key(name))));
+	}
 
 	/** A block and its block item. */
 	private static Block register(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {

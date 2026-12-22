@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "particle": "paratech:block/spawner_generator",
+    "top": "paratech:block/spawner_generator_edge_top",
+    "bottom": "paratech:block/spawner_generator_edge_bottom",
+    "left": "paratech:block/spawner_generator_edge_left",
+    "right": "paratech:block/spawner_generator_edge_right"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#left",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#right",
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#right",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#right",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "paratech:block/obelisk_basalt_top",
+    "top": "paratech:block/obelisk_basalt_top",
+    "side": "paratech:block/obelisk_basalt"
+  }
+}

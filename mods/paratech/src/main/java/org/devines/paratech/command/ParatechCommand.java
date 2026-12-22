@@ -29,12 +29,14 @@ import org.devines.paratech.Paratech;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.world.DroneScrapFeature;
+import org.devines.paratech.world.Drones;
+import org.devines.paratech.world.LargeDroneFeature;
 
 import java.util.List;
 
 /** /paratech (op only): test setups, fast-forward, finders, a kit, and the self test that {@code ./dev smoke} runs. */
 public final class ParatechCommand {
-	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase");
+	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk");
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
 		dispatcher.register(CommandManager.literal(Paratech.MOD_ID).requires(s -> s.hasPermissionLevel(2))
@@ -93,8 +95,9 @@ public final class ParatechCommand {
 		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 		ServerWorld world = c.getSource().getWorld();
 		BlockPos stand = switch (what) {
-			case "large_drone" -> structure(world, player.getBlockPos(), "dead_large_drone", 14);
+			case "large_drone" -> LargeDroneFeature.find(world, player.getBlockPos(), 100);
 			case "staircase" -> structure(world, player.getBlockPos(), "paraspatial_staircase", 14);
+			case "obelisk" -> structure(world, player.getBlockPos(), "basalt_obelisk", 40);
 			case "small_drone", "scrap" -> buried(world, player, what.equals("scrap"));
 			default -> null;
 		};
@@ -125,7 +128,7 @@ public final class ParatechCommand {
 				BlockPos found = droneIn(world.getChunk(home.x + x, home.z + z), scrap);
 				if (found == null) continue;
 				BlockPos stand = found.offset(facing.getOpposite(), scrap ? 1 : 3);
-				for (BlockPos p : new BlockPos[]{stand, stand.up()}) if (!isDrone(world.getBlockState(p))) world.setBlockState(p, Blocks.AIR.getDefaultState());
+				for (BlockPos p : new BlockPos[]{stand, stand.up()}) if (!Drones.isDrone(world.getBlockState(p))) world.setBlockState(p, Blocks.AIR.getDefaultState());
 				return stand;
 			}
 		}
@@ -136,12 +139,10 @@ public final class ParatechCommand {
 		int bottom = chunk.getBottomY(), y0 = scrap ? bottom : bottom + DroneScrapFeature.LAYERS + 1, y1 = scrap ? bottom + DroneScrapFeature.LAYERS : 60;
 		for (int y = y0; y <= y1; y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
 			BlockPos p = chunk.getPos().getBlockPos(x, y, z);
-			if (isDrone(chunk.getBlockState(p))) return p;
+			if (Drones.isDrone(chunk.getBlockState(p))) return p;
 		}
 		return null;
 	}
-
-	static boolean isDrone(BlockState s) { return s.isOf(ModBlocks.DRONE_SHELL) || s.isOf(ModBlocks.DRONE_COMPONENT); }
 
 	private ParatechCommand() {}
 }

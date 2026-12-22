@@ -1,0 +1,257 @@
+{
+ "title": "Paratech round 2",
+ "items": [
+  {
+   "id": "materials",
+   "text": "Ingots look like vanilla ingots in their own colors; blurite is a lighter blue ingot stood on end, no longer thin; drone shell looks like spacecraft heat tiles",
+   "setup": "Gives one of each main material",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech kit",
+    "give @s paratech:blurite_ingot",
+    "give @s paratech:electronum_ingot",
+    "give @s paratech:carbon_steel_ingot",
+    "give @s paratech:balance_ingot",
+    "give @s paratech:gateway_experiment",
+    "give @s paratech:electronum_wire 16"
+   ]
+  },
+  {
+   "id": "drones",
+   "text": "The large drone is sunk to its rim with the dome showing, both drones mix several kinds of tile, and the components are sealed inside; one shell takes 20 seconds with the diamond pickaxe",
+   "setup": "Survival: builds a large and a small drone ahead and gives a diamond pickaxe",
+   "run": [
+    "clear @s",
+    "paratech rig drones",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "alloy",
+   "text": "A lava bucket makes 16 alloys in all, and REI shows the Alloy Furnace's recipes (press U over the furnace in your inventory)",
+   "setup": "Builds a running alloy furnace with ingredients; gives a furnace to look up",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig alloy",
+    "give @s paratech:alloy_furnace"
+   ],
+   "auto": {
+    "signal": "paratech:rei_alloying"
+   }
+  },
+  {
+   "id": "tiers",
+   "text": "Recording the generator's T2 Perpetual Motion replaces T1 in the tooltip, and the flowing water then counts as already recorded",
+   "setup": "Builds flowing water, a spawner, an invisible anomaly and a generator; gives two data tools",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig data"
+   ],
+   "auto": {
+    "signal": "paratech:captured_perpetual_motion_2"
+   }
+  },
+  {
+   "id": "monsters",
+   "text": "From where you stand, the tool records T1 from the husk, T2 from the blaze and T3 from the wither, each replacing the last, and Thaumaturgy from the enchanting table and the brewing stand",
+   "setup": "Builds three monsters that can't move, an enchanting table and a brewing stand",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig monsters"
+   ],
+   "auto": {
+    "signal": "paratech:captured_monster_3"
+   }
+  },
+  {
+   "id": "motion",
+   "text": "The Perpetual Motion Generator's wheel turns and its water moves",
+   "setup": "Builds a generator beside a battery bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig power"
+   ]
+  },
+  {
+   "id": "wire",
+   "text": "Wire joins up over and around the machines, and both machines fill from the bank at once",
+   "setup": "Builds a full bank wired to two machines",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig wire"
+   ]
+  },
+  {
+   "id": "spawner_gen",
+   "text": "Touching spawner generator blocks look like one machine, framed only around the outside; adding blocks in any direction keeps that true",
+   "setup": "Builds a row of five beside a pig spawner",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig spawner"
+   ]
+  },
+  {
+   "id": "crafting",
+   "text": "No slots overlap; stock slots without a recipe cell are gray, and empty ones with a cell show their item faded",
+   "setup": "Builds a running crafting machine",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig crafting"
+   ],
+   "auto": {
+    "signal": "paratech:screen:crafting_machine"
+   }
+  },
+  {
+   "id": "recon_machine",
+   "text": "The same on the Reconstitution Machine, and its data slot stands apart on the left",
+   "setup": "Builds a running reconstitution machine",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig machine"
+   ],
+   "auto": {
+    "signal": "paratech:screen:reconstitution_machine"
+   }
+  },
+  {
+   "id": "storage",
+   "text": "Each container shows its item on its sides; the catalog changes item once a second",
+   "setup": "Builds one of each container, with items in them",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig storage"
+   ],
+   "auto": {
+    "signal": "paratech:catalog_shown"
+   }
+  },
+  {
+   "id": "tubes",
+   "text": "Items can be seen moving through the tubes to where they end up; opaque tubes in the line hide them, and one tube crafts into the other",
+   "setup": "Builds a sorting line and gives opaque tubes",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig tubes",
+    "give @s paratech:opaque_item_tube 16"
+   ],
+   "auto": {
+    "signal": "paratech:tube_trip"
+   }
+  },
+  {
+   "id": "gateway",
+   "text": "The gateway looks like a wooden druid's sigil with wires, its description is red, and using it drops you somewhere random in the same chunk",
+   "setup": "Builds a charged gateway beside a bank; gives one to read. Creative, so you survive",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig gateway",
+    "give @s paratech:gateway_experiment"
+   ],
+   "auto": {
+    "signal": "paratech:gateway"
+   }
+  },
+  {
+   "id": "staircase",
+   "text": "The entrance looks like an industrial shed: hazard stripes, copper, vents and a dim warning light. The stairs still never end",
+   "setup": "Builds a staircase with its door facing you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig staircase"
+   ],
+   "auto": {
+    "signal": "paratech:looped"
+   }
+  },
+  {
+   "id": "staircase_two",
+   "text": "With two players: while one is inside, the other is put back outside; once the first leaves, or breaks a wall beside the anomaly, the other can go in. Skip this if you are alone"
+  },
+  {
+   "id": "obelisk",
+   "text": "Walk 50 blocks away and look back: the obelisk is gone, with only its shadow left. Staring at the spot for 3 seconds, or walking up, brings it back; the walkway leads to the roof",
+   "setup": "Builds an obelisk ahead. Needs a 25 by 25 area",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig obelisk"
+   ],
+   "auto": {
+    "signal": "paratech:obelisk_forgotten"
+   }
+  },
+  {
+   "id": "find_large",
+   "text": "A naturally generated large drone is sunk into the ground with its dome showing, and fits the terrain",
+   "setup": "Takes you to the nearest one (it can take a few seconds)",
+   "run": [
+    "gamemode creative",
+    "paratech find large_drone"
+   ]
+  },
+  {
+   "id": "find_scrap",
+   "text": "Drone scrap is made of Deepslate Embedded blocks and blends into the deepslate",
+   "setup": "Takes you to the nearest scrap, at the bottom of the world",
+   "run": [
+    "gamemode creative",
+    "paratech find scrap"
+   ]
+  },
+  {
+   "id": "find_obelisk",
+   "text": "A naturally generated obelisk leaves a square clearing you would walk past, and its walkway can be reached from the ground",
+   "setup": "Takes you about 40 blocks from the nearest one, where you haven't noticed it",
+   "run": [
+    "gamemode creative",
+    "paratech find obelisk"
+   ],
+   "auto": {
+    "signal": "paratech:obelisk_noticed"
+   }
+  },
+  {
+   "id": "end_gateway",
+   "text": "An End Gateway records T1 Spatial",
+   "setup": "Puts an End Gateway ahead of you; don't walk into it",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:anomalous_data_tool",
+    "execute rotated ~ 0 run setblock ^ ^1 ^3 minecraft:end_gateway"
+   ],
+   "auto": {
+    "signal": "paratech:captured_spatial_1"
+   }
+  },
+  {
+   "id": "null",
+   "text": "Sneaking and using the tool while looking straight down into the void records T1 Null",
+   "setup": "Takes you to a block at the edge of the void in the End, looking down, with a data tool. This leaves you in the End, so it comes last",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:anomalous_data_tool",
+    "execute in minecraft:the_end run setblock 300 79 0 minecraft:barrier",
+    "execute in minecraft:the_end run tp @s 301.2 80 0.5 0 90"
+   ],
+   "auto": {
+    "signal": "paratech:captured_null_1"
+   }
+  }
+ ]
+}

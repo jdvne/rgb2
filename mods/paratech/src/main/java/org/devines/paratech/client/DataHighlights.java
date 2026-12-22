@@ -8,6 +8,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -51,16 +52,23 @@ final class DataHighlights {
 		if (!sources.isEmpty()) PackCore.signal("paratech:highlighted");
 	}
 
+	private static void outline(MatrixStack matrices, VertexConsumer lines, Box box, AnomalyData data) {
+		boolean have = DataToolItem.has(tool, data);
+		VertexRendering.drawBox(matrices, lines, box, have ? 0.6f : 0.2f, have ? 0.6f : 1f, have ? 0.6f : 0.35f, 1f);
+	}
+
 	private static void render(WorldRenderContext context) {
 		MatrixStack matrices = context.matrixStack();
-		if (sources.isEmpty() || matrices == null || context.consumers() == null) return;
+		if (tool.isEmpty() || matrices == null || context.consumers() == null) return;
 		Vec3d eye = context.camera().getPos();
 		VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
 		matrices.push();
 		matrices.translate(-eye.x, -eye.y, -eye.z);
-		for (Source s : sources) {
-			boolean have = DataToolItem.has(tool, s.data);
-			VertexRendering.drawBox(matrices, lines, new Box(s.pos).expand(0.004), have ? 0.6f : 0.2f, have ? 0.6f : 1f, have ? 0.6f : 0.35f, 1f);
+		for (Source s : sources) outline(matrices, lines, new Box(s.pos).expand(0.004), s.data);
+		float delta = context.tickCounter().getTickDelta(false);
+		for (Entity e : context.world().getEntities()) {
+			AnomalyData d = e.squaredDistanceTo(eye) < DataToolItem.MONSTER_RANGE * DataToolItem.MONSTER_RANGE ? AnomalyData.of(e) : null;
+			if (d != null) outline(matrices, lines, e.getBoundingBox().offset(e.getLerpedPos(delta).subtract(e.getPos())), d);
 		}
 		matrices.pop();
 	}

@@ -1,14 +1,14 @@
 {
   "structures": [
     {
-      "structure": "paratech:dead_large_drone",
+      "structure": "paratech:basalt_obelisk",
       "weight": 1
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 40,
-    "separation": 15,
-    "salt": 915523081
+    "spacing": 56,
+    "separation": 24,
+    "salt": 942900817
   }
 }

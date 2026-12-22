@@ -1,0 +1,11 @@
+{
+  "type": "paratech:counted_smelting",
+  "category": "misc",
+  "ingredient": "paratech:drone_shell_ridge",
+  "result": {
+    "id": "paratech:scrantonum_nugget",
+    "count": 3
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

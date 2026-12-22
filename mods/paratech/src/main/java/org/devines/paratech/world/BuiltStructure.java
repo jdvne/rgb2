@@ -13,10 +13,10 @@ import net.minecraft.world.gen.structure.StructureType;
 import java.util.Locale;
 import java.util.Optional;
 
-/** The structures {@link BuiltPiece} builds in code: the large dead drone and the paraspatial staircase. */
+/** The structures {@link BuiltPiece} builds in code: the paraspatial staircase and the basalt obelisk. */
 public class BuiltStructure extends Structure {
 	public enum Kind implements StringIdentifiable {
-		DEAD_LARGE_DRONE, PARASPATIAL_STAIRCASE;
+		PARASPATIAL_STAIRCASE, BASALT_OBELISK;
 
 		public static final Codec<Kind> CODEC = StringIdentifiable.createCodec(Kind::values);
 
@@ -27,7 +27,7 @@ public class BuiltStructure extends Structure {
 		configCodecBuilder(i), Kind.CODEC.fieldOf("kind").forGetter(s -> s.kind)
 	).apply(i, BuiltStructure::new));
 
-	/** Most the ground may rise or fall under a staircase. */
+	/** Most the ground may rise or fall under one. */
 	private static final int MAX_SLOPE = 6;
 	private final Kind kind;
 
@@ -42,17 +42,16 @@ public class BuiltStructure extends Structure {
 		long seed = context.random().nextLong();
 		int x = context.chunkPos().getCenterX(), z = context.chunkPos().getCenterZ();
 		int ground = ground(context, x, z, Heightmap.Type.OCEAN_FLOOR_WG);
-		if (kind == Kind.PARASPATIAL_STAIRCASE) {
-			int low = ground, high = ground;
-			for (BlockPos p : new BlockPos[]{new BlockPos(0, 0, 0), new BlockPos(-1, 0, -3), new BlockPos(5, 0, -3), new BlockPos(-1, 0, 10), new BlockPos(5, 0, 10)}) {
-				BlockPos at = BuiltPiece.place(p, new BlockPos(x, 0, z), rotation);
-				int y = ground(context, at.getX(), at.getZ(), Heightmap.Type.OCEAN_FLOOR_WG);
-				if (y != ground(context, at.getX(), at.getZ(), Heightmap.Type.WORLD_SURFACE_WG)) return Optional.empty(); // under water
-				low = Math.min(low, y);
-				high = Math.max(high, y);
-			}
-			if (high - low > MAX_SLOPE || ground - StaircaseLayout.BOTTOM - 1 < context.world().getBottomY() + 5) return Optional.empty();
+		boolean stairs = kind == Kind.PARASPATIAL_STAIRCASE;
+		int r = ObeliskLayout.RADIUS, x0 = stairs ? -1 : -r, x1 = stairs ? 5 : r, z0 = stairs ? -3 : -r, z1 = stairs ? 10 : r, low = ground, high = ground;
+		for (int[] p : new int[][]{{0, 0}, {x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
+			BlockPos at = BuiltPiece.place(new BlockPos(p[0], 0, p[1]), new BlockPos(x, 0, z), rotation);
+			int y = ground(context, at.getX(), at.getZ(), Heightmap.Type.OCEAN_FLOOR_WG);
+			if (y != ground(context, at.getX(), at.getZ(), Heightmap.Type.WORLD_SURFACE_WG)) return Optional.empty(); // under water
+			low = Math.min(low, y);
+			high = Math.max(high, y);
 		}
+		if (high - low > MAX_SLOPE || stairs && ground - StaircaseLayout.BOTTOM - 1 < context.world().getBottomY() + 5) return Optional.empty();
 		BlockPos origin = new BlockPos(x, ground, z);
 		return Optional.of(new StructurePosition(origin, collector -> collector.addPiece(new BuiltPiece(kind, origin, rotation, seed))));
 	}

@@ -3,6 +3,7 @@
 	"package": "org.devines.syn_paratech_rubies.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"CopperWireMixin",
 		"MachineBlockEntityMixin",
 		"PoweredBlockMixin"
 	],

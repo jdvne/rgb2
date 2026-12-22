@@ -23,8 +23,12 @@ import org.devines.paratech.machine.Ticking;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Holds a tube's filters (one per side, one for the tube) and does the pulling for its extracting ends. Items move at once. */
@@ -32,12 +36,17 @@ public class TubeBlockEntity extends BlockEntity implements Ticking {
 	private static final int WHOLE = 6;
 	private final DefaultedList<ItemStack> filters = DefaultedList.ofSize(7, ItemStack.EMPTY);
 	private int age;
+	/** The tick trips were last shown, so a fast-forward shows one lot, not hundreds; and how many this tick. */
+	private long shownAt = -1;
+	private int trips;
 
 	public TubeBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.ITEM_TUBE_BE, pos, state); }
 
 	@Override
 	public void serverTick(ServerWorld world) {
 		if (++age % Rf.TUBE_INTERVAL != 0) return;
+		trips = world.getTime() == shownAt ? -1 : 0;
+		shownAt = world.getTime();
 		for (Direction d : Direction.values()) if (state(world).get(TubeBlock.ENDS.get(d)) == TubeEnd.EXTRACT) extract(world, d);
 	}
 
@@ -66,6 +75,7 @@ public class TubeBlockEntity extends BlockEntity implements Ticking {
 		long sent = 0;
 		Set<BlockPos> seen = new HashSet<>(Set.of(pos)), named = new HashSet<>();
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>(Set.of(pos));
+		Map<BlockPos, BlockPos> cameFrom = new HashMap<>();
 		while (!queue.isEmpty() && sent < budget) {
 			BlockPos p = queue.poll();
 			BlockState tube = world.getBlockState(p);
@@ -76,16 +86,27 @@ public class TubeBlockEntity extends BlockEntity implements Ticking {
 				if (end == TubeEnd.NONE || end == TubeEnd.EXTRACT || !world.isPosLoaded(n)) continue;
 				if (end == TubeEnd.TUBE) {
 					if (seen.size() < Rf.TUBE_MAX && seen.add(n) && world.getBlockEntity(n) instanceof TubeBlockEntity t && TubeFilterItem.passes(t.filters.get(WHOLE), v.getItem())) {
+						cameFrom.put(n, p);
 						if (!named.contains(p) && TubeFilterItem.list(t.filters.get(WHOLE)).isEmpty()) queue.addLast(n);
 						else { named.add(n); queue.addFirst(n); }
 					}
 				} else if (!n.equals(sourcePos)) {
-					sent += StorageUtil.move(source, ItemStorage.SIDED.find(world, n, d.getOpposite()), v::equals, budget - sent, null);
+					long moved = StorageUtil.move(source, ItemStorage.SIDED.find(world, n, d.getOpposite()), v::equals, budget - sent, null);
+					sent += moved;
+					if (moved > 0 && trips >= 0) show(world, v, sourcePos, n, p, cameFrom);
 					if (sent >= budget) break;
 				}
 			}
 		}
 		return sent;
+	}
+
+	/** Show players an item going from the source, back along {@code cameFrom} from the last tube, into {@code to}. */
+	private void show(ServerWorld world, ItemVariant v, BlockPos sourcePos, BlockPos to, BlockPos last, Map<BlockPos, BlockPos> cameFrom) {
+		LinkedList<BlockPos> path = new LinkedList<>(List.of(to));
+		for (BlockPos p = last; p != null; p = cameFrom.get(p)) path.addFirst(p);
+		path.addFirst(sourcePos);
+		TubeShow.send(world, new TubeShow.Trip(v.toStack(), path, 3 * trips++));
 	}
 
 	// ---- filters -------------------------------------------------------------------------------------------------

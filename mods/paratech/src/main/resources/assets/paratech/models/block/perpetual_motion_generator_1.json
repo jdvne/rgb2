@@ -3,6 +3,6 @@
   "textures": {
     "side": "paratech:block/perpetual_motion_generator_1",
     "top": "paratech:block/perpetual_motion_generator_1_top",
-    "bottom": "paratech:block/perpetual_motion_generator_1_top"
+    "bottom": "paratech:block/perpetual_motion_generator_1_bottom"
   }
 }

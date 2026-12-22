@@ -44,10 +44,21 @@ final class Screens {
 		@Override
 		protected void drawMachine(DrawContext ctx) {
 			boolean powered = handler.get(0) >= Rf.CRAFTER_PER_TICK;
-			label(ctx, Text.translatable("gui.paratech.recipe"), 27, 17, false);
+			label(ctx, Text.translatable("gui.paratech.recipe"), handler.gridX - 1, 17, false);
 			label(ctx, Text.translatable("gui.paratech.stock"), handler.stockX - 1, 17, false);
 			Gui.downArrow(ctx, x + handler.outX + 3, y + handler.topY + 20, handler.get(1) / (float) Rf.CRAFT_TICKS, Gui.WORK, powered ? Gui.SHADOW : Gui.blockedPulse());
-			energy(ctx, 10, handler.topY, handler.reconstitutes ? 88 : 52, Rf.CRAFTER_MAX);
+			energy(ctx, 10, handler.topY, handler.reconstitutes ? 88 : 70, Rf.CRAFTER_MAX);
+			if (handler.reconstitutes) label(ctx, Text.translatable("gui.paratech.data"), CrafterScreenHandler.DATA_X + 8, handler.topY + 56, true);
+		}
+
+		/** Stock slots whose cell is empty can't be used: they are flat gray. */
+		@Override protected int fill(Slot slot) { return handler.isStock(slot) && handler.wanted(slot).isEmpty() ? 0xFFB9B9B9 : super.fill(slot); }
+
+		/** Stock slots that are out show what goes in them. */
+		@Override
+		protected void drawSlot(DrawContext ctx, Slot slot) {
+			super.drawSlot(ctx, slot);
+			if (handler.isStock(slot) && !slot.hasStack() && !handler.wanted(slot).isEmpty()) Gui.faded(ctx, handler.wanted(slot), slot.x, slot.y);
 		}
 	}
 
@@ -92,13 +103,9 @@ final class Screens {
 			ItemStack stack = slot.getStack();
 			if (stack.isEmpty()) return;
 			int n = handler.count(slot.id);
+			if (n == 0) { Gui.faded(ctx, stack, slot.x, slot.y); return; }
 			ctx.drawItem(stack, slot.x, slot.y);
 			ctx.drawStackOverlay(textRenderer, stack, slot.x, slot.y, handler.entries == 1 || n == 1 ? "" : String.valueOf(n));
-			if (n > 0) return;
-			ctx.getMatrices().push();
-			ctx.getMatrices().translate(0, 0, 180);
-			ctx.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, Gui.GHOST);
-			ctx.getMatrices().pop();
 		}
 	}
 

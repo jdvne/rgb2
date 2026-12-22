@@ -10,10 +10,12 @@ import org.devines.packcore.PackCore;
 import org.devines.paratech.command.Rig;
 import org.devines.paratech.command.Selftest;
 import org.devines.paratech.machine.MachineBlockEntity;
+import org.devines.paratech.power.ElectronumWire;
 import org.devines.paratech.power.Power;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.Spu;
 import org.devines.rubies.power.CopperDustBlock;
+import org.devines.rubies.power.CopperConnectable;
 import org.devines.rubies.power.CopperEnergySink;
 import org.devines.rubies.power.CopperWire;
 import org.slf4j.Logger;
@@ -27,6 +29,7 @@ import java.util.function.BiConsumer;
  */
 public class SynParatechRubies implements ModInitializer {
 	public static final String MOD_ID = "syn_paratech_rubies";
+	private static final int MAX_HELPINGS = 64;
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
@@ -51,6 +54,14 @@ public class SynParatechRubies implements ModInitializer {
 
 			@Override public void changed(World world, BlockPos pos) { CopperWire.sourceChanged(world, pos); }
 		});
+		ElectronumWire.JOINS.add(state -> state.getBlock() instanceof CopperConnectable);
+		ElectronumWire.FOREIGN.add((world, to, budget, fromBuffer) -> {
+			int given = 0;
+			// Rubies' machines take power in fixed helpings; this wire can bring many at once
+			if (to instanceof CopperEnergySink sink && !(fromBuffer && sink.isBuffer()))
+				for (int i = 0; i < MAX_HELPINGS && budget - given >= Spu.WIRE_PER_SECOND && sink.canReceiveCopperEnergy(); i++) { sink.receiveCopperEnergy(Spu.WIRE_PER_SECOND); given += Spu.WIRE_PER_SECOND; }
+			return given;
+		});
 		Selftest.EXTRA_CHECKS.add(SynParatechRubies::selftest);
 		LOGGER.info("Synergy: paratech + rubies loaded");
 	}
@@ -69,6 +80,16 @@ public class SynParatechRubies implements ModInitializer {
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 200);
 			check.accept(rig.be(8, 0, 0, MachineBlockEntity.class).getEnergy() > 0, "dust carries RF to a bank");
 			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() > 0, "dust carries RF to a burr mill");
+			// the same mill and a Paratech bank on Electronum Wire: from a full bank to the mill, and from a Rubies push to the bank
+			rig.fill(1, 9, -2, 2, 0, 1, net.minecraft.block.Blocks.AIR);
+			rig.machine(1, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 1_000);
+			for (int f = 2; f <= 7; f++) rig.set(f, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_WIRE);
+			rig.set(7, 1, 0, ModBlocks.BURR_MILL);
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
+			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() > 0, "electronum wire carries RF to a burr mill");
+			MachineBlockEntity bank = rig.machine(1, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 0);
+			int sent = CopperWire.push(world, rig.at(8, 0, 0), Spu.WIRE_PER_SECOND, Spu.WIRE_PER_SECOND, false);
+			check.accept(sent == Spu.WIRE_PER_SECOND && bank.getEnergy() + rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() > 0, "a Rubies source pushes SPU down electronum wire");
 		} finally {
 			rig.fill(0, 10, -2, 2, -1, 1, net.minecraft.block.Blocks.AIR);
 		}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:item_tube"
+  ],
+  "result": {
+    "id": "paratech:opaque_item_tube",
+    "count": 1
+  }
+}

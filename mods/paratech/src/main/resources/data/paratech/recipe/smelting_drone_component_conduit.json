@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "paratech:drone_component_conduit",
+  "result": {
+    "id": "paratech:scrantonum_ingot"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

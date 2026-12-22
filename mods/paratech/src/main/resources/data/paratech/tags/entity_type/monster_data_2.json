@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:blaze",
+    "minecraft:enderman",
+    "minecraft:ghast",
+    "minecraft:piglin_brute",
+    "minecraft:guardian",
+    "minecraft:shulker",
+    "minecraft:evoker"
+  ]
+}

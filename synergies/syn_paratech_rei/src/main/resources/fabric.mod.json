@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_paratech_rei",
+	"version": "${version}",
+	"name": "Synergy: Paratech + REI",
+	"description": "Alloying and reconstitution recipes in Roughly Enough Items.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"rei_common": [
+			"org.devines.syn_paratech_rei.ReiCommonPlugin"
+		],
+		"rei_client": [
+			"org.devines.syn_paratech_rei.ReiClientPlugin"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"paratech": "*",
+		"roughlyenoughitems": "*"
+	},
+	"custom": {
+		"rgb2:external": [
+			"rei"
+		]
+	}
+}

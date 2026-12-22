@@ -14,6 +14,7 @@ T = (0, 0, 0, 0)
 # base colors
 SCRANTONUM, ELECTRONUM, STEEL = 0xB3A27A, 0xFFEE4A, 0x737A86
 IRON, COPPER, GOLD, NETHERITE, WHITE = 0xD0D0D0, 0xE0734B, 0xF5C531, 0x575058, 0xEDF1F7
+BLURITE_BAR = 0x6C97F2
 BLURITE, GREEN, CYAN, CASE, DARK = 0x3F6BE0, 0x5CF08A, 0x3FD0F0, 0x5A606C, 0x1B1E26
 WOOD, GLASS, REDSTONE, VIOLET = 0x6E5432, 0xBFE3EA, 0xD8231B, 0x9A6BE8
 
@@ -31,12 +32,12 @@ def shade(h, k, tint=(0, 0, 0)):
 def noise(x, y, s=0): return ((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) % 100 / 100.0
 
 
-def save(name, px):
-    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y) or T) for x in range(16)) for y in range(16))
+def save(name, px, height=16):
+    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y) or T) for x in range(16)) for y in range(height))
     def ch(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
     path = TEX / f"{name}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 16, height, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
 
 
 # ---- shaded solids for items ---------------------------------------------------------------------------------------
@@ -65,10 +66,50 @@ def solid(color, a, right, left, height, tint=(0, 0, 0)):
     return px
 
 
-def ingot(color, tint=(0, 0, 0)): return solid(color, (10.2, 2.5), (4.8, 2.6), (-9.2, 4.2), 4.6, tint)
+# Vanilla-style pixel maps, 0 (darkest outline) to 7 (highlight).
+INGOT = """
+................
+................
+..........11....
+.......111551...
+....1115566551..
+.11155666666651.
+1766666666666771
+1566666666677431
+1456666677744331
+1445667744433321
+134456443332210.
+.134454332000...
+..13443000......
+...1100.........
+................
+................"""
+# The same ingot stood on its end.
+UPRIGHT = "\n".join("".join(row) for row in zip(*INGOT.strip("\n").split("\n")))
+NUGGET = """
+................
+................
+................
+................
+.......111......
+.....115661.....
+....15667651....
+...1566776541...
+...1556665431...
+....14554321....
+.....133210.....
+......000.......
+................
+................
+................
+................"""
 
 
-def nugget(color, tint): return solid(color, (8.5, 5.5), (3.5, 1.8), (-4.5, 2), 3, tint)
+def bar(color, shape=INGOT, tint=(0, 0, 0)):
+    """An item in vanilla's ingot style: a pixel map in eight tones of one color."""
+    rows = shape.strip("\n").split("\n")
+    tones = [.28, .42, .52, .64, .8, 1, 1.35, 1.75]
+    return lambda x, y: T if rows[y][x] == "." else shade(color, tones[int(rows[y][x])], tint)
 
 
 def cog(color):
@@ -157,25 +198,64 @@ def window(base, x0, y0, x1, y1, inner):
     return px
 
 
-def plating(x, y):
-    """Drone shell: overlapping scrantonum plates with worn edges."""
-    row, off = y // 5, 4 if (y // 5) % 2 else 0
-    lx, ly = (x + off) % 8, y % 5
-    tint = (60, 10, 0)
-    if ly == 4 or lx == 7: return shade(SCRANTONUM, .42, tint)
-    if ly == 0 or lx == 0: return shade(SCRANTONUM, 1.25)
-    n = noise(x, y, 4)
-    return shade(0xA8745C, .9) if n > .93 else shade(SCRANTONUM, .8 if n > .72 else .92, tint)
+RUST = (60, 10, 0)
+TILE = 0xB9AE92
 
 
-def innards(x, y):
-    """Drone component: dark works with scrantonum conduits and dead indicator lights."""
-    if x in (0, 15) or y in (0, 15): return shade(SCRANTONUM, .4, (60, 10, 0))
-    if x in (4, 11): return shade(SCRANTONUM, 1.15 if x == 4 else .75)
-    if y in (4, 11): return shade(COPPER, .95 if y == 4 else .65)
-    if (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)): return shade(0xB04A3A, 1.1 if x + y == 14 else .7)
-    if 6 <= x <= 9 and 6 <= y <= 9: return shade(STEEL, .5)
-    return shade(CASE, .62 if noise(x, y, 9) > .5 else .5)
+def tiles(kind):
+    """Drone shell: rows of small heat-resistant tiles, like a spacecraft's belly, each its own shade."""
+    def px(x, y):
+        row = y // 4
+        lx, ly, col = x % 4, y % 4, x // 4
+        n = noise(col + 3, row + 5, 11)
+        if kind == "ridge" and 5 <= y <= 10:                                    # a riveted leading edge over the tiles
+            if y in (5, 10): return shade(SCRANTONUM, .38, RUST)
+            return shade(IRON, .9) if x % 8 == 3 and y in (7, 8) else shade(SCRANTONUM, {6: 1.5, 7: 1.25, 8: 1.05, 9: .75}[y], RUST)
+        if kind == "vent" and 2 <= x <= 13 and 3 <= y <= 12:
+            if x in (2, 13) or y in (3, 12): return shade(SCRANTONUM, .42, RUST)
+            return shade(SCRANTONUM, 1.2, RUST) if y % 3 == 1 else shade(DARK, .9 if y % 3 == 2 else .5)
+        if lx == 3 or ly == 3: return shade(0x5E5A50 if kind != "scorched" else 0x35302C, .62 if lx == 3 and ly == 3 else .8)
+        k = .74 + .42 * n
+        if kind == "scorched": k *= .42 + .5 * noise(col, row, 3) * (1 if n > .35 else .3)
+        if lx == 0 and ly == 0: k *= 1.12
+        if kind == "plain" and (col, row) == (2, 1) and ly == 1: k *= .6       # stenciled tile number
+        return shade(TILE, min(k, 1.2), (30, 6, 0))
+    return px
+
+
+def innards(kind):
+    """Drone component: dark works with scrantonum conduits; the core has a dead red eye."""
+    def px(x, y):
+        if kind == "conduit":
+            if x % 5 == 0: return shade(DARK, .8)
+            c = (SCRANTONUM, COPPER, STEEL)[x // 5 % 3]
+            if y % 8 in (3, 4): return shade(IRON, .95 if y % 8 == 3 else .55)
+            return shade(c, {1: .8, 2: 1.25, 3: .9, 4: .55}[x % 5])
+        if kind == "core":
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r < 1.6: return shade(0xD8432E, 1.35 if x < 8 and y < 8 else 1)
+            if r < 3.4: return shade(0x6A1E18, 1)
+            if r < 4.4: return shade(SCRANTONUM, 1.25 if x + y < 15 else .7, RUST)
+            if x in (0, 15) or y in (0, 15): return shade(SCRANTONUM, .4, RUST)
+            return shade(COPPER, .8) if x in (7, 8) or y in (7, 8) else shade(CASE, .6 if noise(x, y, 5) > .5 else .48)
+        if x in (0, 15) or y in (0, 15): return shade(SCRANTONUM, .4, RUST)
+        if x in (4, 11): return shade(SCRANTONUM, 1.15 if x == 4 else .75)
+        if y in (4, 11): return shade(COPPER, .95 if y == 4 else .65)
+        if (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)): return shade(0xB04A3A, 1.1 if x + y == 14 else .7)
+        if 6 <= x <= 9 and 6 <= y <= 9: return shade(STEEL, .5)
+        return shade(CASE, .62 if noise(x, y, 9) > .5 else .5)
+    return px
+
+
+def embedded(inner):
+    """Something with a ragged edge of deepslate around it."""
+    def px(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        depth = 2.2 + 2.2 * noise((x if y in (edge, 15 - edge) else y) // 2, 7 if x + y < 15 else 13, 21)
+        if edge > depth: return inner(x, y)
+        if edge > depth - 1: return shade(0x2E2E33, 1)                          # its shadow in the rock
+        return shade(0x646468, 1.12 if noise(x // 3, y, 2) > .72 else .72 if noise(x // 4, y, 6) > .6 else .9)
+    return px
 
 
 def metal_block(x, y):
@@ -239,15 +319,28 @@ def bank(x, y):
     return base(x, y)
 
 
+WHEEL_FRAMES = 12
+
+
 def wheel(x, y):
-    """The perpetual motion generator's face: a water wheel turning in its own water."""
+    """The perpetual motion generator's face, one 16x16 frame under the other: a water wheel turning in its own water."""
+    frame, y = y // 16, y % 16
+    turn = math.pi / 3 * frame / WHEEL_FRAMES                                    # six spokes: a sixth of a turn loops
     def inner(x, y):
         r, t = math.hypot(x - 7.5, y - 7.5), math.atan2(y - 7.5, x - 7.5)
         if r < 1.2: return shade(ELECTRONUM, 1.2)
-        if r < 5 and (r > 3.7 or abs(math.sin(2 * t + .4)) < .35): return shade(ELECTRONUM, .85 if y > 7 else 1.1)
-        return shade(0x3D66E8, 1.25 if noise(x, y, 3) > .75 else .9) if y >= 9 else None
+        if r < 5.2 and (r > 4 or abs(math.sin(3 * (t - turn))) < .42): return shade(ELECTRONUM, .8 if y > 8 else 1.1)
+        if y < 10 + (1 if (x + frame) % 6 < 3 else 0): return None
+        return shade(0x3D66E8, 1.3 if (x + frame + 3 * y) % 12 < 2 else .9)
     def stone(x, y): return shade(0x7F7F7F, .55 if x in (0, 15) or y in (0, 15) else 1.15 if noise(x // 2, y // 2, 8) > .7 else .8 if noise(x // 3, y // 2, 1) > .5 else .95)
     return window(stone, 1, 1, 14, 14, inner)(x, y)
+
+
+def glow_top(x, y):
+    """The generator's top: its hub pulses as it turns."""
+    frame, y = y // 16, y % 16
+    if 5 <= x <= 10 and 5 <= y <= 10: return shade(ELECTRONUM, .5 if x in (5, 10) or y in (5, 10) else 1.1 + .35 * math.sin(2 * math.pi * frame / WHEEL_FRAMES))
+    return stone_top(x, y)
 
 
 def stone_top(x, y):
@@ -265,40 +358,116 @@ def cage(on):
     return px
 
 
+def cage_middle(on):
+    """The cage without its frame, so it runs on from block to block; {@code cage_edge} draws the frame where a generator ends."""
+    def px(x, y):
+        if x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x == 5 or y == 5 else .75)
+        if 6 <= x <= 9 and 6 <= y <= 9: return shade(0xFF6A3A if on else SCRANTONUM, 1.4 if on and x in (7, 8) and y in (7, 8) else .9)
+        return shade(0x7A2A1E, .9) if on else shade(DARK, .9)
+    return px
+
+
+def cage_edge(side):
+    def px(x, y):
+        d = {"top": y, "bottom": 15 - y, "left": x, "right": 15 - x}[side]
+        return shade(STEEL, .45) if d == 0 else shade(ELECTRONUM, 1 if side in ("top", "left") else .7) if d == 1 else shade(STEEL, .7) if d == 2 else T
+    return px
+
+
+def wire(x, y):
+    """Three braided strands of electronum with a steel clamp every eight pixels."""
+    if x % 8 == 7: return shade(STEEL, .75 if y % 4 else 1.1)
+    k = (x + y) % 4
+    return shade(ELECTRONUM, (1.25, 1, .8, .55)[k], (0, 0, 0))
+
+
+OAK = 0x9A7848
+
+
+def sigil(x, y):
+    """A druid's ring carved in the end of a log: a circle, a rune of three branches, and wire let into the grooves."""
+    dx, dy = x - 7.5, y - 7.5
+    r = math.hypot(dx, dy)
+    if min(x, y, 15 - x, 15 - y) == 0: return shade(0x5A4326, .8 if noise(x, y, 3) > .5 else 1)
+    if 5.2 <= r < 6.3: return shade(ELECTRONUM, .85) if (x * 3 + y) % 7 == 0 else shade(0x3A2814, 1)
+    rune = abs(dx) < 1 and -4.5 < dy < 5 or abs(abs(dx) - (-dy + 1)) < .8 and -3 < dy < 1.6 or abs(abs(dx) - (dy + .5)) < .8 and 1 < dy < 3.6
+    if r < 5.2 and rune: return shade(0x59C28A, 1.2 if r < 2 else .9)
+    return shade(OAK, 1.1 if int(r * 1.3 + noise(x // 2, y // 2, 4)) % 2 else .92)
+
+
+def sigil_side(x, y):
+    """Bark, with a groove of runes and a wire run round it."""
+    if y in (10, 11): return shade(ELECTRONUM, 1.1 if y == 10 else .7) if x % 5 else shade(STEEL, .8)
+    if y == 13 and x % 4 in (1, 2) or y == 14 and x % 4 == 1: return shade(0x59C28A, .8)
+    return shade(0x6B5030, 1.12 if noise(x, y // 4, 6) > .6 else .74 if noise(x, y // 3, 2) > .7 else .92)
+
+
+BASALT = 0x4A4A52
+
+
+def obelisk(kind):
+    """Basalt cut too precisely; the glyphs look like writing until you try to read them."""
+    def px(x, y):
+        base = .86 + .24 * noise(x // 2 if kind == "top" else x, y // 3, 12)
+        if kind == "top": return shade(BASALT, base * (.8 if x in (0, 15) or y in (0, 15) else 1))
+        if y in (0, 15): return shade(BASALT, .62)
+        if kind == "glyph" and 3 <= y <= 12 and 2 <= x <= 13:
+            if y in (3, 12): return shade(BASALT, .55)
+            if x % 3 != 1 and noise(x // 3 * 3 + (x % 3) // 2, y // 2, 31) > .45: return shade(0xA8B0C8, .8)
+            return shade(BASALT, .7)
+        return shade(BASALT, base * (1.12 if x % 8 == 1 else .82 if x % 8 == 0 else 1))
+    return px
+
+
 def tube(kind):
     """The tube's skin: steel ribs over glass. Models take a 6-wide strip from the middle; ends mark what they do."""
     def px(x, y):
         if kind == "glass":
             if x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x == 5 or y == 5 else .7)
             return shade(STEEL, .9) if y % 4 == 0 or x % 4 == 0 else (*rgb(GLASS), 95)
+        if kind == "opaque":
+            if x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x == 5 or y == 5 else .7)
+            return shade(STEEL, .7 if y % 4 == 0 or x % 4 == 0 else .92)
         c = {"end": STEEL, "extract": 0xE8862E, "filter": BLURITE}[kind]
         return shade(c, 1.25 if x in (0, 4) or y in (0, 4) else .6 if x in (11, 15) or y in (11, 15) else 1)
     return px
 
 
 ITEMS = {
-    "scrantonum_ingot": ingot(SCRANTONUM, (70, 5, 0)), "scrantonum_nugget": nugget(SCRANTONUM, (70, 5, 0)),
-    "electronum_ingot": ingot(ELECTRONUM), "carbon_steel_ingot": ingot(STEEL),
-    "blurite_ingot": solid(BLURITE, (8, 1), (4, 2), (-4, 2), 10), "balance_ingot": solid(WHITE, (8, 1.5), (6, 3), (-6, 3), 7, (20, 30, 60)),
+    "scrantonum_ingot": bar(SCRANTONUM, INGOT, (70, 5, 0)), "scrantonum_nugget": bar(SCRANTONUM, NUGGET, (70, 5, 0)),
+    "electronum_ingot": bar(ELECTRONUM, INGOT, (40, 0, 0)), "carbon_steel_ingot": bar(STEEL),
+    "blurite_ingot": bar(BLURITE_BAR, UPRIGHT), "balance_ingot": solid(WHITE, (8, 1.5), (6, 3), (-6, 3), 7, (20, 30, 60)),
     **{f"{n}_cog": cog(c) for n, c in (("iron", IRON), ("carbon_steel", STEEL), ("scrantonum", SCRANTONUM), ("netherite", NETHERITE), ("balance", WHITE))},
     **{f"{n}_coil": coil(c) for n, c in (("copper", COPPER), ("gold", GOLD), ("electronum", ELECTRONUM))},
     "electronum_battery": battery, "tube_filter": tube_filter, "anomalous_data_tool": data_tool,
     "iron_gearbox": boxed(cog(IRON), 0x8A8A8A), "steel_gearbox": boxed(cog(STEEL), IRON), "basic_machine_core": boxed(coil(COPPER), 0x7F7F7F),
 }
 BLOCKS = {
-    "drone_shell": plating, "drone_component": innards, "electronum_block": metal_block,
+    "drone_shell": tiles("plain"), "drone_shell_ridge": tiles("ridge"), "vented_drone_shell": tiles("vent"), "scorched_drone_shell": tiles("scorched"),
+    "electronum_wire": wire, "gateway_experiment_top": sigil, "gateway_experiment_side": sigil_side,
+    "obelisk_basalt": obelisk("plain"), "obelisk_basalt_top": obelisk("top"), "obelisk_glyph": obelisk("glyph"),
+    "drone_component": innards("plain"), "drone_component_core": innards("core"), "drone_component_conduit": innards("conduit"),
+    "deepslate_embedded_drone_shell": embedded(tiles("plain")), "deepslate_embedded_drone_component": embedded(innards("plain")),
+    "electronum_block": metal_block,
     "alloy_furnace_front": furnace_front(False), "alloy_furnace_front_on": furnace_front(True), "alloy_furnace_side": side_plate(CASE, COPPER), "alloy_furnace_top": casing(CASE, 4, COPPER),
     "reconstitution_table_top": grid_top(True, VIOLET), "reconstitution_table_side": side_plate(0xA9AFB8, COPPER),
     "crafting_machine_front": machine_front(CYAN, False), "crafting_machine_top": grid_top(False, CYAN),
     "reconstitution_machine_front": machine_front(VIOLET, True), "reconstitution_machine_top": grid_top(True, VIOLET), "machine_side": side_plate(CASE, ELECTRONUM), "machine_bottom": casing(CASE, 8),
     "slot_container": container("slot"), "catalog_container": container("catalog"), "barrel_container": container("barrel"), "container_top": container("wood_top"), "barrel_container_top": container("steel_top"),
     "electronum_battery_bank": bank, "electronum_battery_bank_top": casing(STEEL, 9, ELECTRONUM),
-    "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": stone_top,
+    "perpetual_motion_generator_1_bottom": stone_top,
     "spawner_generator": cage(False), "spawner_generator_on": cage(True),
-    "item_tube": tube("glass"), "item_tube_end": tube("end"), "item_tube_extract": tube("extract"), "item_tube_filter": tube("filter"),
+    "spawner_generator_middle": cage_middle(False), "spawner_generator_middle_on": cage_middle(True),
+    **{f"spawner_generator_edge_{e}": cage_edge(e) for e in ("top", "bottom", "left", "right")},
+    "item_tube": tube("glass"), "opaque_item_tube": tube("opaque"), "item_tube_end": tube("end"), "item_tube_extract": tube("extract"), "item_tube_filter": tube("filter"),
 }
+
+ANIMATED = {"perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top}
 
 if __name__ == "__main__":
     for n, f in ITEMS.items(): save(f"item/{n}", f)
     for n, f in BLOCKS.items(): save(f"block/{n}", f)
-    print(f"{len(ITEMS)} item and {len(BLOCKS)} block textures")
+    for n, f in ANIMATED.items():
+        save(f"block/{n}", f, 16 * WHEEL_FRAMES)
+        (TEX / f"block/{n}.png.mcmeta").write_text('{ "animation": { "frametime": 2 } }\n')
+    print(f"{len(ITEMS)} item and {len(BLOCKS) + len(ANIMATED)} block textures")
