@@ -105,9 +105,9 @@ Each GitHub issue carries its own testing notes, and the assignee says whose tur
    issue before anyone tested it.
 2. Comment on the issue: the version to be on, how to get to the thing quickly (`/cheloniculture spawn clay`), what should
    happen, and any question we chose an answer to. One comment per round, only what changed since the last one.
-3. Add the `ready to test` label and assign the tester.
+3. Add the `ready for review` label and assign the tester.
 
 The tester's list is always
-[open, `ready to test`, assigned to them](https://github.com/jdvne/rgb2/issues?q=is%3Aopen+label%3A%22ready+to+test%22+assignee%3A%40me).
+[open, `ready for review`, assigned to them](https://github.com/jdvne/rgb2/issues?q=is%3Aopen+label%3A%22ready+for+review%22+assignee%3A%40me).
 If it's good, they close the issue. If not, they comment what's wrong and assign it back to Josh, who (or an agent) takes the
 label off, fixes it and starts again at 1. A new idea gets a new issue.
