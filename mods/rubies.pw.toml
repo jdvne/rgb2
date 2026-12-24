@@ -1,0 +1,8 @@
+name = "rubies"
+filename = "rubies-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/jdvne/rgb2/releases/download/v0.20.0/rubies-0.20.0.jar"
+hash-format = "sha512"
+hash = "f6d2810ddcf7b9b148a094e69c911246b49daa45136c94f6ae23d33c14c71dc64b1acf8835e8b0853112c6e4824b0a1fa549b7b166c98e0350703683e73ebd04"
