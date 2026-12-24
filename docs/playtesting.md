@@ -96,3 +96,18 @@ When you add or change a mechanic, put items for it in the current session's lis
 - `/cheloniculture miner [worn|mending|nofuel]`: a fueled mining turtle 3 blocks ahead facing a stone wall, chest with a spare pickaxe and kelp behind it (worn: 2 uses left; mending: worn Mending pickaxe; nofuel: no kelp, so it digs slower); `miner pair`: two switched-off miners on sand plus seagrass; `miner ff <ticks>`: run the nearest miner's job now
 - `/cheloniculture farmer [nofuel]`: a 9x9 field 3 blocks ahead, about half ripe, a farmer set to Field on its near left corner and a chest behind it; `farmer stationary`: a farmer in ripe wheat, chest behind, bone meal; `farmer vines`: a wall of ripe peppercorn vines (Eat Everything) beside ripe berry bushes, farmer set to a 2x6x3 field; `farmer ripen`: ripen every crop, bush and vine within 16; `farmer ff <ticks>`: run the nearest farmer's job now
 - `/cheloniculture spawn <type> [baby]`, `info`, `simulate <a> <b> <n>`, `selftest`
+
+## Sending a build to Noah (or any other tester)
+
+Each GitHub issue carries its own testing notes, and the assignee says whose turn it is.
+
+1. Release the change (README, "Releasing"). In commit messages write `For #13`, not `Fixes #13`: that would close the
+   issue before anyone tested it.
+2. Comment on the issue: the version to be on, how to get to the thing quickly (`/cheloniculture spawn clay`), what should
+   happen, and any question we chose an answer to. One comment per round, only what changed since the last one.
+3. Add the `ready to test` label and assign the tester.
+
+The tester's list is always
+[open, `ready to test`, assigned to them](https://github.com/jdvne/rgb2/issues?q=is%3Aopen+label%3A%22ready+to+test%22+assignee%3A%40me).
+If it's good, they close the issue. If not, they comment what's wrong and assign it back to Josh, who (or an agent) takes the
+label off, fixes it and starts again at 1. A new idea gets a new issue.
