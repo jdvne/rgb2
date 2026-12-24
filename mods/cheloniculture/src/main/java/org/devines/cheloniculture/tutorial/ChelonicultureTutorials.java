@@ -292,15 +292,16 @@ public class ChelonicultureTutorials implements TutorialProvider {
 				pen(s);
 				turtle(s, TurtleTypes.STORAGE, 0, 3, false, false);
 				turtle(s, TurtleTypes.WOOL, -2.5, 6, false, false);
-				turtle(s, TurtleTypes.TERRACOTTA, 2.5, 6, false, false);
+				turtle(s, TurtleTypes.STAINED_TERRACOTTA, 2.5, 6, false, false);
+				turtle(s, TurtleTypes.WAREHOUSE, 3, 3, false, false);
 				s.give(new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.OAK_LOG, 64), new ItemStack(ModItems.GENOME_SCANNER));
 			})
-			.expect("a storage, a wool and a terracotta turtle", s -> s.entities(TurtleEntity.class).size() == 3
+			.expect("a storage, a warehouse, a wool and a stained terracotta turtle", s -> s.entities(TurtleEntity.class).size() == 4
 				&& s.entities(TurtleEntity.class).stream().filter(t -> TurtleHooks.genomeOf(t).turtleType() == TurtleTypes.STORAGE).count() == 1)
 			.action("grow", s -> {
 				for (int i = 0; i < 3; i++) {
 					turtle(s, TurtleTypes.WOOL, -3 + i, 1, true, false);
-					turtle(s, TurtleTypes.TERRACOTTA, 1 + i, 1, true, false);
+					turtle(s, TurtleTypes.STAINED_TERRACOTTA, 1 + i, 1, true, false);
 				}
 			})
 			.expect("six babies added", s -> s.entities(TurtleEntity.class).stream().filter(TurtleEntity::isBaby).count() == 6)

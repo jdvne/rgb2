@@ -50,7 +50,8 @@ read that as the two parents' five slots each.
 
 **How overlaps resolve** (our calls, the notes do not say):
 - Opposites can sit together and multiply out (Fast + Slow = normal speed). Unproductive beats Productive; Safe beats Lethal.
-- Hostile, Neutral and Passive override the type's temper; with several, the calmest wins (Passive, then Neutral).
+- One of Hostile, Neutral or Passive overrides the type's temper. With two or three of them on a turtle none counts and it behaves
+  as its type does (`Genome.temper`, issue #13). They can share a turtle freely; there is no ranking.
 - Hostile means players (not creative, not on Peaceful), mobs, even its owner, but never other turtles. A sitting tamed turtle stays put.
 - The type still decides *how* a turtle attacks (bite, arrows, explosion). Basic turtles bite for 1 heart. A Safe creeper or missile
   turtle never explodes; it bites. Explosions ignore Lethal and the damage value.
@@ -94,7 +95,7 @@ old Sluggish (a speed penalty) → Slow, Frail → Sickly. Barren does **not** b
 
 ## Current type tree ✅ (v2 from the friend group)
 
-75 types and 80 crosses, listed with their parents, drops, sizes and open questions in
+88 types and 93 crosses, listed with their parents, drops, sizes and open questions in
 [cheloniculture/breeding-tree-v2.md](cheloniculture/breeding-tree-v2.md) (diagram next to it). Vanilla → three colors →
 blends and the soft / brittle / hard families → block, ore, Nether, End, fighter and mob lines → World Turtle.
 
@@ -116,11 +117,13 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage, and out of the way of
   every projectile, like an enderman.
 - **World**: 10× the health its genes would give (`Roles.health`).
-- **Storage** (`behavior/Storage`): a built-in 54-slot chest; sneak + empty hand opens it, for anyone. Its items spill on
-  death or into a carrier, and a storage turtle holding items is never released. Its recipe is a placeholder.
-- **Wool / Terracotta**: multicolor producers like the Rainbow: one look each, and each grow-up drops one of the 16 colors at
+- **Storage, Barrel, Large Storage, Warehouse** (`behavior/Storage`; sizes in `Storage.slots`): a built-in chest of 54, 54, 108 and
+  324 slots; sneak + empty hand opens it, for anyone. Past 54 slots the screen has pages (`screen/StorageScreenHandler`,
+  `client/StorageScreen`). The items spill on death or into a carrier, and such a turtle holding items is never released.
+- **Wool / Stained Terracotta / Stained Glass**: multicolor producers like the Rainbow: one look each, and each grow-up drops one of the 16 colors at
   random (colored light narrows it, `climate/Production`).
-- **Storage** is a chest: its shell is hidden (`TurtleEntityModelMixin`) and a turtle-sized vanilla chest takes its place, lid opening while anyone has it open (`client/StorageLid`).
+- **Storage** is a chest: its shell is hidden (`TurtleEntityModelMixin`) and a turtle-sized vanilla chest takes its place, lid opening while anyone has it open (`client/StorageLid`). Barrel is the vanilla barrel block and Large Storage a double chest, done the same way (`TurtleGearFeature.container`); Warehouse carries a building on its shell.
+- **Arthropod** only produces (string or spider eyes); it does not attack.
 - **World**: 30 times a turtle. The scale attribute stops at 16, so `TurtleEntityMixin.clampScale` adds the rest.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
 - **Mining**: give it a pickaxe and a chest (kelp is optional and makes it faster). Its screen has an **On/Off** switch. On (the default), it never walks or turns on

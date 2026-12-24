@@ -136,12 +136,16 @@ public record Genome(String type, List<String> traits, Map<String, Float> values
 	/** Multiplier on everything dropped when growing up; Unproductive wins over Productive. */
 	public int dropMultiplier() { return has(Trait.UNPRODUCTIVE) ? 0 : has(Trait.PRODUCTIVE) ? 2 : 1; }
 
-	/** What a slot gene makes of a turtle's temper; TYPE means no gene overrides its type. */
+	/** What a slot gene makes of a turtle's temper; TYPE means its type decides. */
 	public enum Temper { TYPE, PASSIVE, NEUTRAL, HOSTILE }
 
-	/** With several temper genes the calmest wins. */
+	/** Exactly one temper gene overrides the type's temper. With two or three they cancel out, and the type decides again. */
 	public Temper temper() {
-		return has(Trait.PASSIVE) ? Temper.PASSIVE : has(Trait.NEUTRAL) ? Temper.NEUTRAL : has(Trait.HOSTILE) ? Temper.HOSTILE : Temper.TYPE;
+		boolean passive = has(Trait.PASSIVE), neutral = has(Trait.NEUTRAL), hostile = has(Trait.HOSTILE);
+		if (passive && !neutral && !hostile) return Temper.PASSIVE;
+		if (neutral && !passive && !hostile) return Temper.NEUTRAL;
+		if (hostile && !passive && !neutral) return Temper.HOSTILE;
+		return Temper.TYPE;
 	}
 
 	public Genome withBred(boolean b) { return new Genome(type, traits, values, b); }

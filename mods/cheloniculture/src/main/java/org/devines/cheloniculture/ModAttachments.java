@@ -60,15 +60,15 @@ public final class ModAttachments {
 			return items;
 		}, List::copyOf));
 
-	/** The storage turtle's built-in chest (behavior/Storage). Absent until first opened. */
+	/** A storage turtle's built-in chest, as many slots as it was saved with (behavior/Storage). Absent until first opened. */
 	public static final AttachmentType<DefaultedList<ItemStack>> STORAGE = AttachmentRegistry.createPersistent(id("storage"),
 		ItemStack.OPTIONAL_CODEC.listOf().xmap(saved -> {
-			DefaultedList<ItemStack> items = DefaultedList.ofSize(org.devines.cheloniculture.behavior.Storage.SIZE, ItemStack.EMPTY);
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(saved.size(), ItemStack.EMPTY);
 			for (int i = 0; i < Math.min(items.size(), saved.size()); i++) items.set(i, saved.get(i));
 			return items;
 		}, List::copyOf));
 
-	/** Someone has the storage turtle's chest open (the lid animates). Not saved. */
+	/** Someone has a storage turtle's chest open (the lid animates). Not saved. */
 	public static final AttachmentType<Boolean> STORAGE_OPEN = AttachmentRegistry.create(id("storage_open"), b -> b
 		.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
 

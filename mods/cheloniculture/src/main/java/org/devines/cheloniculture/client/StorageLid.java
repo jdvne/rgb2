@@ -6,7 +6,7 @@ import org.devines.cheloniculture.ModAttachments;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** The storage turtle's chest lid swinging open while someone has it open, at the vanilla chest's pace. */
+/** A storage turtle's chest lid swinging open while someone has it open, at the vanilla chest's pace. */
 public final class StorageLid {
 	private static final class Lid { float prev, now; int age = Integer.MIN_VALUE; }
 

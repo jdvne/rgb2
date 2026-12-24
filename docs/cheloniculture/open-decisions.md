@@ -88,7 +88,8 @@ players (Hostile, Monster, Creeper and so on), and your gene notes include bad g
 
 ## 5. Storage turtle placement
 
-**Today:** the Storage turtle is a walking 54-slot chest (sneak + empty hand opens it). How it should be put down,
+**Today:** the Storage turtle is a walking 54-slot chest (sneak + empty hand opens it), and the Barrel, Large Storage and
+Warehouse turtles work the same way. How it should be put down,
 picked up and carried around (with its items) is undecided.
 
 **Question:** how should players place and move a Storage turtle?

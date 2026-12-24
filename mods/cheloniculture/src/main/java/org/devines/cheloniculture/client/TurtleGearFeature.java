@@ -1,5 +1,7 @@
 package org.devines.cheloniculture.client;
 
+import net.minecraft.block.BarrelBlock;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -23,6 +25,7 @@ import net.minecraft.client.render.entity.model.TurtleEntityModel;
 import net.minecraft.client.render.entity.state.TurtleEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import org.devines.cheloniculture.Cheloniculture;
 
@@ -104,6 +107,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 				case "farmer" -> { strawHat(out); overalls(out); }
 				case "drawn_bow" -> drawnBow(out);
 				case "world" -> world(out);
+				case "warehouse" -> warehouse(out);
 				default -> {}
 			}
 			return out;
@@ -209,6 +213,17 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		out.add(falls.done(Bone.ROOT, "ocean"));
 	}
 
+	/** A warehouse standing on the shell: steel walls, a stepped red gable, and crates stacked in the open door facing the head. */
+	private static void warehouse(List<Piece> out) {
+		out.add(b().box(-7.5f, 8f, -4f, 15, 7, 15).done(Bone.ROOT, "steel"));
+		out.add(b().box(-8.5f, 7f, -5f, 17, 1, 17).box(-6.5f, 6f, -5f, 13, 1, 17).box(-4.5f, 5f, -5f, 9, 1, 17).box(-2.5f, 4f, -5f, 5, 1, 17)
+			.done(Bone.ROOT, "red"));
+		out.add(b().box(-5f, 9.5f, -4.2f, 10, 5.5f, 0.3f).done(Bone.ROOT, "black")); // the doorway
+		out.add(b().box(-5f, 8.6f, -4.4f, 10, 0.9f, 0.6f).done(Bone.ROOT, "hazard"));
+		out.add(b().box(-4.2f, 12.2f, -6.2f, 2.8f, 2.8f, 2.4f).box(-1.2f, 12.2f, -6.2f, 2.8f, 2.8f, 2.4f).box(1.8f, 12.2f, -6.2f, 2.8f, 2.8f, 2.4f)
+			.box(-2.6f, 9.6f, -5.8f, 2.6f, 2.6f, 2f).done(Bone.ROOT, "wood"));
+	}
+
 	private static void helmet(List<Piece> out, String metal, boolean knight) {
 		Build h = b().box(-3.6f, -2.6f, -3.6f, 7.2f, 2.2f, 7.2f)   // dome
 			.box(-2.6f, -3.6f, -2.6f, 5.2f, 1f, 5.2f)
@@ -294,7 +309,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		if (type.equals("mining") || type.equals("farmer")) minerHoldings(matrices, vertices, light, state, look, model.getRootPart().getChild("right_front_leg"));
 		if (type.equals("fire")) flames(matrices, vertices, state.age);
 		if (look.chested()) packChest(matrices, vertices, light);
-		if (type.equals("storage")) storageChest(matrices, vertices, light, holder.chelo$lid());
+		if (isContainer(type)) container(type, matrices, vertices, light, holder.chelo$lid());
 		if (look.saddled()) {
 			matrices.push();
 			matrices.translate(0, 17.2f / 16f, 3f / 16f);
@@ -373,16 +388,41 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 	}
 
 	private static final ChestBlockModel CHEST = new ChestBlockModel(ChestBlockModel.getSingleTexturedModelData().createModel());
+	private static final ChestBlockModel CHEST_LEFT = new ChestBlockModel(ChestBlockModel.getDoubleChestLeftTexturedBlockData().createModel());
+	private static final ChestBlockModel CHEST_RIGHT = new ChestBlockModel(ChestBlockModel.getDoubleChestRightTexturedBlockData().createModel());
+
+	/** Types whose shell is replaced by a container. The warehouse isn't one: its building stands on a shell. */
+	public static boolean isContainer(String type) { return type.equals("storage") || type.equals("barrel") || type.equals("large_storage"); }
 
 	/**
-	 * The storage turtle's body: a vanilla chest (model and texture) the size of the shell it replaces (x -9.5..9.5, z -7..13,
+	 * A storage turtle's body: a vanilla chest (model and texture) the size of the shell it replaces (x -9.5..9.5, z -7..13,
 	 * bottom at the shell's underside, y 21), latch toward the head, lid hinged at the tail and swinging up while it is open.
+	 * The barrel turtle's is the vanilla barrel block, its lid on top; the large one's a double chest, wider than the shell.
 	 */
-	private static void storageChest(MatrixStack matrices, VertexConsumerProvider vertices, int light, float lid) {
+	private static void container(String type, MatrixStack matrices, VertexConsumerProvider vertices, int light, float lid) {
 		matrices.push();
 		matrices.translate(0, 21f / 16f, 3f / 16f);
 		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180)); // model space is upside down; chests are built y-up
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180)); // latch (+z on a chest) toward the head (-z)
+		if (type.equals("barrel")) {
+			matrices.scale(19f / 16f, 0.8f, 20f / 16f);
+			matrices.translate(-0.5f, 0, -0.5f);
+			MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(Blocks.BARREL.getDefaultState()
+				.with(BarrelBlock.FACING, Direction.UP).with(BarrelBlock.OPEN, lid > 0), matrices, vertices, light, OverlayTexture.DEFAULT_UV);
+			matrices.pop();
+			return;
+		}
+		if (type.equals("large_storage")) {
+			matrices.scale(26f / 30f, 0.95f, 20f / 14f); // both halves together are 30 x 14
+			matrices.translate(-1f, 0, -0.5f);
+			CHEST_RIGHT.setLockAndLidPitch(lid);
+			CHEST_RIGHT.render(matrices, TexturedRenderLayers.NORMAL_RIGHT.getVertexConsumer(vertices, RenderLayer::getEntityCutout), light, OverlayTexture.DEFAULT_UV);
+			matrices.translate(1f, 0, 0);
+			CHEST_LEFT.setLockAndLidPitch(lid);
+			CHEST_LEFT.render(matrices, TexturedRenderLayers.NORMAL_LEFT.getVertexConsumer(vertices, RenderLayer::getEntityCutout), light, OverlayTexture.DEFAULT_UV);
+			matrices.pop();
+			return;
+		}
 		matrices.scale(19f / 14f, 0.9f, 20f / 14f); // the chest's 14 x 14 footprint stretched over the shell
 		matrices.translate(-0.5f, 0, -0.5f);
 		CHEST.setLockAndLidPitch(lid);

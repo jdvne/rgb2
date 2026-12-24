@@ -1,0 +1,119 @@
+{
+ "title": "New turtles and mixed temper genes",
+ "items": [
+  {
+   "id": "temper_mix",
+   "text": "A Hostile turtle with both Passive and Neutral genes attacks the cow as usual; a Red turtle with Hostile and Passive genes attacks nothing",
+   "setup": "A Hostile turtle, a Red turtle, a cow and the Gene Editor",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn hostile",
+    "cheloniculture spawn red",
+    "summon cow ~3 ~ ~",
+    "give @s cheloniculture:gene_editor",
+    "give @s cheloniculture:genome_scanner"
+   ],
+   "hint": "Add the genes with the Gene Editor. With only one of them left, that gene takes over again"
+  },
+  {
+   "id": "block_looks",
+   "text": "Clay, Terracotta, Stained Terracotta, Glass and Stained Glass turtles each look like their block",
+   "setup": "One of each",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn clay",
+    "cheloniculture spawn terracotta",
+    "cheloniculture spawn stained_terracotta",
+    "cheloniculture spawn glass",
+    "cheloniculture spawn stained_glass"
+   ]
+  },
+  {
+   "id": "creature_looks",
+   "text": "The Arthropod turtle looks like a spider with a red hourglass, and the Slime turtle like green jelly with a darker core",
+   "setup": "One of each",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn arthropod",
+    "cheloniculture spawn slime"
+   ]
+  },
+  {
+   "id": "drops",
+   "text": "Growing up, they drop clay balls, terracotta, colored terracotta, glass, colored glass, string or spider eyes, and slime balls",
+   "setup": "A baby of each; they grow up in five seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn clay baby",
+    "cheloniculture spawn terracotta baby",
+    "cheloniculture spawn stained_terracotta baby",
+    "cheloniculture spawn glass baby",
+    "cheloniculture spawn stained_glass baby",
+    "cheloniculture spawn arthropod baby",
+    "cheloniculture spawn slime baby"
+   ]
+  },
+  {
+   "id": "storage_looks",
+   "text": "The Barrel turtle's shell is a barrel, the Large Storage one's a double chest wider than the turtle, and the Warehouse one carries a red-roofed building with crates at its door; nothing floats, flickers or is inside out",
+   "setup": "One of each",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn barrel",
+    "cheloniculture spawn large_storage",
+    "cheloniculture spawn warehouse"
+   ],
+   "hint": "The 3D parts have never been seen in game. Look from every side, and at babies too"
+  },
+  {
+   "id": "storage_open",
+   "text": "Barrel and chest lids open and shut with the screen, with a barrel's own sound",
+   "setup": "A Barrel and a Large Storage turtle",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn barrel",
+    "cheloniculture spawn large_storage"
+   ],
+   "hint": "Sneak + right-click with an empty hand"
+  },
+  {
+   "id": "pages",
+   "text": "The Warehouse turtle's screen has 6 pages (the Large Storage one's 2); items stay on the page they were put on, and the title and page buttons don't overlap",
+   "setup": "A Warehouse and a Large Storage turtle, and something to store",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn warehouse",
+    "cheloniculture spawn large_storage",
+    "give @s cobblestone 256",
+    "give @s oak_log 256"
+   ],
+   "auto": {
+    "signal": "cheloniculture:storage_page_turned"
+   }
+  },
+  {
+   "id": "tree",
+   "text": "The recipe browser shows how to breed each new turtle, Slime included, and the breeding tree still reads well with them in it",
+   "setup": "Spawn eggs to look up",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s cheloniculture:clay_turtle_spawn_egg",
+    "give @s cheloniculture:stained_terracotta_turtle_spawn_egg",
+    "give @s cheloniculture:stained_glass_turtle_spawn_egg",
+    "give @s cheloniculture:arthropod_turtle_spawn_egg",
+    "give @s cheloniculture:slime_turtle_spawn_egg",
+    "give @s cheloniculture:storage_turtle_spawn_egg",
+    "give @s cheloniculture:warehouse_turtle_spawn_egg"
+   ],
+   "hint": "Hover a spawn egg and press R"
+  }
+ ]
+}

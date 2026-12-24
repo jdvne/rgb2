@@ -321,7 +321,53 @@ def build(g, palettes, details):
                 put(out, x, y, shade(texes[k][y % 16][x % 16][:3], 1.08 - 0.04 * i))
         return f
     define("wool", (220, 200, 180), patchwork("wool", "woolp", 4))
-    define("terracotta", (160, 90, 60), patchwork("terracotta", "terp", 5))
+    define("stained_terracotta", (160, 90, 60), patchwork("terracotta", "terp", 5))
+    define("stained_glass", (170, 190, 170), patchwork("stained_glass", "sgp", 5), eye=0xF0FCFF)
+    for name, tex in (("terracotta", "terracotta"), ("clay", "clay")):
+        define(name, average([[c[:3] for c in r] for r in tile(f"block/{tex}")]), tiled(tile(f"block/{tex}")))
+
+    # glass: pale panes with the block's white frame and glints, each pane outlined
+    pane = [[c[:3] if c[3] > 100 else (206, 232, 238) for c in r] for r in tile("block/glass")]
+    define("glass", (200, 228, 236), tiled(pane), eye=0xF0FCFF)
+
+    # slime: the slime block's green jelly, with a darker core showing through the shell's top
+    jelly = tile("block/slime_block")
+    def slime(out, cls, p):
+        for x, y, i in shell(cls):
+            rim = min(x - TOP[0], TOP[2] - 1 - x, y - TOP[1], TOP[3] - 1 - y) if inside(x, y, [TOP]) else 0
+            put(out, x, y, shade(jelly[y % 16][x % 16][:3], (0.72 if rim >= 5 else 0.86 if rim == 4 else 1.1) - 0.04 * i))
+    define("slime", (112, 192, 92), slime)
+
+    # arthropod: a spider's hide with red eyes and a red hourglass on its back
+    spider = region("entity/spider/spider", 13, 14, 8, 8)  # the top of its abdomen
+    def arthropod(out, cls, p):
+        for x, y, i in shell(cls): put(out, x, y, shade(spider[y % 8][x % 8][:3], 1.16 - 0.05 * i))
+        x0, x1 = TOP[0], TOP[2] - 1
+        for k in range(4):  # the hourglass
+            for y in (TOP[1] + 6 + k, TOP[1] + 13 - k):
+                for x in range(x0 + 6 + k, x1 - 5 - k): put(out, x, y, shade((150, 24, 24), 1.0 - 0.05 * k))
+    define("arthropod", (74, 62, 54), arthropod, eye=0xE01010)
+
+    # barrel: like the storage turtle, all barrel (the shell is drawn as the vanilla block); its own staves and iron hoops
+    staves, hoop = tile("block/barrel_side"), (62, 62, 66)
+    def barrel(out, cls, p):
+        for y in range(64):
+            for x in range(128):
+                if not cls[y][x]: continue
+                kind, i = cls[y][x]
+                c = hoop if x % 8 == 0 and inside(x, y, [(0, 0, 63, 36)]) else staves[y % 16][x % 16][:3]
+                put(out, x, y, shade(c, (1.12 if kind == "green" else 1.2) - 0.05 * i))
+    define("barrel", (126, 92, 52), barrel)
+    palettes["large_storage"], details["large_storage"] = palettes["storage"], storage
+
+    # warehouse: concrete with a painted yellow edge; the building on top is 3D parts
+    concrete = tile("block/light_gray_concrete")
+    def yard(out, cls, p):
+        for x, y, i in shell(cls):
+            if inside(x, y, HEAD): continue
+            edge = inside(x, y, [TOP]) and min(x - TOP[0], TOP[2] - 1 - x, y - TOP[1], TOP[3] - 1 - y) == 0
+            put(out, x, y, shade((240, 184, 24) if edge else concrete[y % 16][x % 16][:3], 1.0 - 0.04 * i))
+    define("warehouse", (140, 148, 156), yard)
     return frames
 
 

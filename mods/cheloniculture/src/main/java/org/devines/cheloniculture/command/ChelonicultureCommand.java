@@ -1261,7 +1261,7 @@ public final class ChelonicultureCommand {
 		for (TurtleType t : all) check.accept(t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0, t.id() + " is reachable in the breeding tree");
 
 		// 3c. tree v2: the diagram's counts, shared pairs never exceed one roll, markers match what is implemented
-		check.accept(all.size() == 79 && TurtleTypes.CROSSES.size() == 84, "tree v2 (+storage, terracotta, wool, farmer) has 79 types and 84 crosses, got " + all.size() + " / " + TurtleTypes.CROSSES.size());
+		check.accept(all.size() == 88 && TurtleTypes.CROSSES.size() == 93, "tree v2 plus farmer, the additions diagram and slime has 88 types and 93 crosses, got " + all.size() + " / " + TurtleTypes.CROSSES.size());
 		for (TurtleType a : all) for (TurtleType b : all) {
 			double total = TurtleTypes.CROSSES.stream().filter(x -> (x.a() == a && x.b() == b) || (x.a() == b && x.b() == a)).mapToDouble(TurtleTypes.Cross::chance).sum();
 			check.accept(total <= 1 + 1e-9, a.id() + " x " + b.id() + " crosses total " + total);
@@ -1585,7 +1585,10 @@ public final class ChelonicultureCommand {
 		check.accept(near(Genetics.wild(TurtleTypes.GREEN, r).attackDamage(2), 2), "wild turtles hit for exactly 2");
 		check.accept(base.growTicks() == 24000 && plainGenome(Trait.BOOSTED).growTicks() == 12000 && plainGenome(Trait.SLUGGISH).growTicks() == 48000, "boosted and sluggish growth time");
 		check.accept(base.breedCooldownTicks() == 6000 && plainGenome(Trait.FERTILE).breedCooldownTicks() == 3000 && !plainGenome(Trait.INFERTILE).canBreed(), "fertile and infertile");
-		check.accept(plainGenome(Trait.PASSIVE, Trait.HOSTILE).temper() == Genome.Temper.PASSIVE && plainGenome(Trait.NEUTRAL, Trait.HOSTILE).temper() == Genome.Temper.NEUTRAL, "calmest temper wins");
+		check.accept(plainGenome(Trait.PASSIVE).temper() == Genome.Temper.PASSIVE && plainGenome(Trait.NEUTRAL, Trait.FAST).temper() == Genome.Temper.NEUTRAL
+			&& plainGenome(Trait.HOSTILE).temper() == Genome.Temper.HOSTILE && base.temper() == Genome.Temper.TYPE, "one temper gene sets the temper");
+		for (List<Trait> several : List.of(List.of(Trait.PASSIVE, Trait.HOSTILE), List.of(Trait.PASSIVE, Trait.NEUTRAL), List.of(Trait.HOSTILE, Trait.NEUTRAL), List.of(Trait.HOSTILE, Trait.PASSIVE, Trait.NEUTRAL)))
+			check.accept(plainGenome(several.toArray(Trait[]::new)).temper() == Genome.Temper.TYPE, several + " cancel out: the type decides");
 		check.accept(TurtleTypes.BRITTLE.cap(Gene.HEALTH) < Gene.MAX_LEVEL && TurtleTypes.OBSIDIAN.cap(Gene.SPEED) < Gene.MAX_LEVEL, "brittle health and obsidian speed are capped");
 		for (TurtleType t : TurtleTypes.all()) for (Gene g : Gene.values()) check.accept(t.floor(g) <= t.cap(g), t.id() + " " + g + " limits are ordered");
 
@@ -1692,8 +1695,19 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleBrain.pickTarget(hostile) == null, "neutral leaves others alone until hit");
 		hostile.setAttacker(prey);
 		check.accept(TurtleBrain.pickTarget(hostile) == prey, "neutral fights back");
-		TurtleHooks.setGenome(hostile, plainGenome(Trait.PASSIVE, Trait.HOSTILE));
+		TurtleHooks.setGenome(hostile, plainGenome(Trait.PASSIVE));
 		check.accept(TurtleBrain.pickTarget(hostile) == null, "passive never attacks");
+		// several temper genes: back to what the type does, for a Hostile turtle and for one that never fights
+		var cow = EntityType.COW.create(world, SpawnReason.COMMAND);
+		cow.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 0, 0);
+		world.spawnEntity(cow);
+		for (List<Trait> several : List.of(List.of(Trait.PASSIVE, Trait.HOSTILE), List.of(Trait.PASSIVE, Trait.NEUTRAL), List.of(Trait.HOSTILE, Trait.NEUTRAL), List.of(Trait.HOSTILE, Trait.PASSIVE, Trait.NEUTRAL))) {
+			TurtleHooks.setGenome(hostile, Genome.of(TurtleTypes.HOSTILE, several, Map.of(), false));
+			check.accept(TurtleBrain.pickTarget(hostile) == cow, "a hostile turtle with " + several + " attacks as usual");
+			TurtleHooks.setGenome(hostile, Genome.of(TurtleTypes.RED, several, Map.of(), false));
+			check.accept(TurtleBrain.pickTarget(hostile) == null, "a red turtle with " + several + " attacks nobody, not even back");
+		}
+		cow.discard();
 		TurtleHooks.setGenome(hostile, plainGenome(Trait.THORNY));
 		float before = prey.getHealth();
 		hostile.damage(world, world.getDamageSources().mobAttack(prey), 1f);
@@ -2284,10 +2298,24 @@ public final class ChelonicultureCommand {
 		// Blu's recipes: chaos from missile x ancient, order from employed x resourceful
 		expect(check, TurtleTypes.MISSILE, TurtleTypes.ANCIENT, Map.of(TurtleTypes.CHAOS, 0.5));
 		expect(check, TurtleTypes.EMPLOYED, TurtleTypes.RESOURCEFUL, Map.of(TurtleTypes.ORDER, 0.5));
-		expect(check, TurtleTypes.DIRT, TurtleTypes.FIRE, Map.of(TurtleTypes.TERRACOTTA, 0.15));
-		expect(check, TurtleTypes.FUR, TurtleTypes.RAINBOW, Map.of(TurtleTypes.WOOL, 0.15));
+		// the additions diagram, and slime (dark_green is the diagram's Green Turtle)
+		expect(check, TurtleTypes.WATER, TurtleTypes.DIRT, Map.of(TurtleTypes.CLAY, 0.25));
+		expect(check, TurtleTypes.CLAY, TurtleTypes.HARD, Map.of(TurtleTypes.TERRACOTTA, 0.25));
+		expect(check, TurtleTypes.TERRACOTTA, TurtleTypes.RAINBOW, Map.of(TurtleTypes.STAINED_TERRACOTTA, 0.05));
+		expect(check, TurtleTypes.SAND, TurtleTypes.FIRE, Map.of(TurtleTypes.GLASS, 0.25));
+		expect(check, TurtleTypes.GLASS, TurtleTypes.RAINBOW, Map.of(TurtleTypes.STAINED_GLASS, 0.05));
+		expect(check, TurtleTypes.FUR, TurtleTypes.RAINBOW, Map.of(TurtleTypes.WOOL, 0.05));
+		expect(check, TurtleTypes.MONSTER, TurtleTypes.FUR, Map.of(TurtleTypes.ARTHROPOD, 0.05));
+		expect(check, TurtleTypes.MONSTER, TurtleTypes.DARK_GREEN, Map.of(TurtleTypes.SLIME, 0.05));
+		expect(check, TurtleTypes.NEUTRAL, TurtleTypes.WOODEN, Map.of(TurtleTypes.STORAGE, 0.2));
+		expect(check, TurtleTypes.STORAGE, TurtleTypes.INDUSTRIAL, Map.of(TurtleTypes.BARREL, 0.2));
+		expect(check, TurtleTypes.STORAGE, TurtleTypes.LARGE, Map.of(TurtleTypes.LARGE_STORAGE, 0.1));
+		expect(check, TurtleTypes.LARGE_STORAGE, TurtleTypes.LARGE, Map.of(TurtleTypes.WAREHOUSE, 0.01));
+		expect(check, TurtleTypes.DIRT, TurtleTypes.FIRE, Map.of()); // terracotta's old pair
+		for (var e : Map.of(TurtleTypes.CLAY, List.of("clay_ball"), TurtleTypes.TERRACOTTA, List.of("terracotta"), TurtleTypes.GLASS, List.of("glass"),
+				TurtleTypes.ARTHROPOD, List.of("string", "spider_eye"), TurtleTypes.SLIME, List.of("slime_ball")).entrySet())
+			check.accept(e.getKey().drops().equals(e.getValue().stream().map(net.minecraft.util.Identifier::ofVanilla).toList()), e.getKey().id() + " drops " + e.getKey().drops());
 		expect(check, TurtleTypes.SMALL, TurtleTypes.NATURE, Map.of(TurtleTypes.FARMER, 0.05));
-		check.accept(TurtleTypes.routes().stream().anyMatch(x -> x.result() == TurtleTypes.STORAGE), "the storage turtle has a (placeholder) recipe");
 		for (TurtleType t : List.of(TurtleTypes.CHAOS, TurtleTypes.ORDER))
 			check.accept(TurtleTypes.routes().stream().filter(x -> x.result() == t).count() == 1, t.id() + " has exactly one recipe");
 
@@ -2303,13 +2331,15 @@ public final class ChelonicultureCommand {
 		}
 
 		// multicolor drops: like the rainbow's dyes, one turtle that drops any of the 16 colors (colored light narrows it on the climate side)
-		for (TurtleType t : List.of(TurtleTypes.WOOL, TurtleTypes.TERRACOTTA, TurtleTypes.RAINBOW)) {
+		for (TurtleType t : List.of(TurtleTypes.WOOL, TurtleTypes.STAINED_TERRACOTTA, TurtleTypes.STAINED_GLASS, TurtleTypes.RAINBOW)) {
 			java.util.Set<net.minecraft.item.Item> seen = new java.util.HashSet<>();
 			for (int i = 0; i < 400; i++) seen.add(TurtleHooks.dropItem(t, r));
 			check.accept(TurtleHooks.dropItems(t).size() == 16 && seen.size() == 16, t.id() + " drops all 16 colors at random: " + seen.size());
-			String suffix = t == TurtleTypes.RAINBOW ? "_dye" : "_" + t.id();
+			String suffix = t == TurtleTypes.RAINBOW ? "_dye" : t == TurtleTypes.STAINED_TERRACOTTA ? "_terracotta" : "_" + t.id();
 			for (net.minecraft.util.DyeColor color : net.minecraft.util.DyeColor.values())
-				check.accept(t.drops().contains(net.minecraft.util.Identifier.ofVanilla(color.asString() + suffix)), t.id() + " can drop " + color.asString() + suffix);
+				check.accept(t.drops().contains(net.minecraft.util.Identifier.ofVanilla(color.asString() + suffix))
+					&& org.devines.cheloniculture.climate.Production.options(t, org.devines.cheloniculture.climate.Conditions.of(null, color))
+						.equals(List.of(net.minecraft.util.Identifier.ofVanilla(color.asString() + suffix))), t.id() + " can drop " + color.asString() + suffix + ", and does under that light");
 		}
 		// several things from one animal: any of them, whatever the light
 		var white = org.devines.cheloniculture.climate.Conditions.of(null, net.minecraft.util.DyeColor.WHITE);
@@ -2335,7 +2365,7 @@ public final class ChelonicultureCommand {
 		sweep.run();
 
 		TurtleEntity box = spawnTurtle(world, here, TurtleTypes.STORAGE, false, false);
-		check.accept(org.devines.cheloniculture.behavior.Storage.SIZE == 54 && org.devines.cheloniculture.behavior.Storage.view(box).size() == 54,
+		check.accept(org.devines.cheloniculture.behavior.Storage.view(box).size() == 54,
 			"a storage turtle holds a double chest (54 slots)");
 		player.setStackInHand(hand, net.minecraft.item.ItemStack.EMPTY);
 		check.accept(!player.interact(box, hand).isAccepted(), "a plain click does not open the storage turtle");
@@ -2365,6 +2395,45 @@ public final class ChelonicultureCommand {
 		check.accept(dropped.apply(net.minecraft.item.Items.DIAMOND) == 4, "a killed storage turtle spills its contents");
 		loaded.discard();
 		sweep.run();
+
+		// the bigger family: sizes, the last slot survives saving, spills on death, and pages in the screen
+		for (var e : Map.of(TurtleTypes.BARREL, 1, TurtleTypes.LARGE_STORAGE, 2, TurtleTypes.WAREHOUSE, 6).entrySet()) {
+			String name = e.getKey().id();
+			int pages = e.getValue(), last = pages * 54 - 1;
+			TurtleEntity big = spawnTurtle(world, here, e.getKey(), false, false);
+			player.setSneaking(true);
+			check.accept(player.interact(big, hand).isAccepted(), "sneak + empty hand opens the " + name + " turtle");
+			player.setSneaking(false);
+			var chest = org.devines.cheloniculture.behavior.Storage.view(big);
+			check.accept(chest.size() == pages * 54, name + " holds " + pages * 54 + " slots, got " + chest.size());
+			chest.setStack(last, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND, 7));
+			if (pages > 1) {
+				var screen = new org.devines.cheloniculture.screen.StorageScreenHandler(1, player.getInventory(), chest, pages);
+				check.accept(Boolean.TRUE.equals(big.getAttached(ModAttachments.STORAGE_OPEN)), name + " lid opens");
+				check.accept(!screen.getSlot(53).hasStack(), name + " opens on its first page");
+				check.accept(!screen.onButtonClick(player, pages) && !screen.onButtonClick(player, -1) && screen.page() == 0, name + " has no page past its last");
+				check.accept(screen.onButtonClick(player, pages - 1) && screen.getSlot(53).getStack().getCount() == 7, name + " last page shows its last slot");
+				player.getInventory().setStack(9, new net.minecraft.item.ItemStack(net.minecraft.item.Items.EMERALD, 5));
+				screen.quickMove(player, 54); // the player's first inventory slot
+				check.accept(player.getInventory().getStack(9).isEmpty() && chest.getStack(last - 53).getCount() == 5, name + " shift-click stores on the page showing");
+				screen.quickMove(player, 0);
+				check.accept(chest.getStack(last - 53).isEmpty() && player.getInventory().count(net.minecraft.item.Items.EMERALD) == 5, name + " shift-click takes back out");
+				screen.onClosed(player);
+				check.accept(big.getAttached(ModAttachments.STORAGE_OPEN) == null, name + " lid shuts");
+				player.getInventory().clear();
+			}
+			var saved = new net.minecraft.nbt.NbtCompound();
+			big.saveSelfNbt(saved);
+			big.discard();
+			TurtleEntity back = (TurtleEntity) EntityType.loadEntityWithPassengers(saved, world, SpawnReason.LOAD, x -> x);
+			world.spawnEntity(back);
+			check.accept(org.devines.cheloniculture.behavior.Storage.view(back).getStack(last).getCount() == 7, name + " contents survive saving");
+			check.accept(!TurtleHooks.isReleasable(back), name + " with items never swims off");
+			back.damage(world, world.getDamageSources().lightningBolt(), 1000f);
+			check.accept(dropped.apply(net.minecraft.item.Items.DIAMOND) == 7, "a killed " + name + " turtle spills its contents");
+			back.discard();
+			sweep.run();
+		}
 
 		TurtleEntity packed = spawnTurtle(world, here, TurtleTypes.STORAGE, false, false);
 		org.devines.cheloniculture.behavior.Storage.view(packed).setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.EMERALD, 9));

@@ -3,6 +3,9 @@
 Source of truth: [breeding-tree-v2.webp](breeding-tree-v2.webp) (the friend group's diagram). Parent pairs were read from the
 icons in the orange boxes, not from the arrows. 75 types, 80 crosses.
 
+Later types come from [breeding-tree-additions.png](breeding-tree-additions.png) (issue #14: clay to stained glass, arthropod, wool and
+the storage line) and issue #15 (slime); with the farmer that makes 88 types and 93 crosses. See "Additions" below.
+
 Key: **P** production, **S** size difference, **B** behavior difference, **N** Nether turtle, **E** End turtle.
 
 ## Types
@@ -84,9 +87,18 @@ Key: **P** production, **S** size difference, **B** behavior difference, **N** N
 | Chaos | `chaos` | S | Missile × Ancient 50% |  | ×1.6 |
 | Order | `order` | S | Employed × Resourceful 50% |  | ×0.8 |
 | World | `world` | S B | Chaos × Order 100% |  | ×30.0 |
-| Storage | `storage` |  | Wooden × Mount 10% (**placeholder**, Noah picks) |  | 54-slot chest, sneak + empty hand |
-| Terracotta | `terracotta` | P | Dirt × Fire 15% | terracotta in a random color (colored light picks) |  |
-| Wool | `wool` | P | Fur × Rainbow 15% | wool in a random color (colored light picks) |  |
+| Clay | `clay` | P | Water × Dirt 25% | clay_ball |  |
+| Terracotta | `terracotta` | P | Clay × Hard 25% | terracotta |  |
+| Stained Terracotta | `stained_terracotta` | P | Terracotta × Rainbow 5% | terracotta in a random color (colored light picks) |  |
+| Glass | `glass` | P | Sand × Fire 25% | glass |  |
+| Stained Glass | `stained_glass` | P | Glass × Rainbow 5% | stained glass in a random color (colored light picks) |  |
+| Wool | `wool` | P | Fur × Rainbow 5% | wool in a random color (colored light picks) |  |
+| Arthropod | `arthropod` | P | Monster × Fur 5% | string or spider_eye |  |
+| Slime | `slime` | P | Monster × Green 5% | slime_ball |  |
+| Storage | `storage` |  | Neutral × Wooden 20% |  | 54 slots, sneak + empty hand |
+| Barrel | `barrel` |  | Storage × Industrial 20% |  | 54 slots |
+| Large Storage | `large_storage` |  | Storage × Large 10% |  | 108 slots (2 pages) |
+| Warehouse | `warehouse` |  | Large Storage × Large 1% |  | 324 slots (6 pages) |
 | Farmer | `farmer` |  | Small × Nature 5% |  | harvests and replants ripe crops |
 
 Crosses that share a parent pair are exclusive slices of one roll; whatever is left over gives one of the parents (50/50).
@@ -102,6 +114,17 @@ Crosses that share a parent pair are exclusive slices of one roll; whatever is l
 | Chaos × Order | World 100% | **0%** |
 
 No pair is over 100%. Every type is reachable from vanilla turtles (checked by the selftest).
+
+## Additions: what the picture leaves open
+
+The additions picture gives names, parents and chances, but no key letters and no sizes. Chosen here, change if the group disagrees:
+
+1. **Recipes it changes.** Terracotta was Dirt × Fire 15% and dropped every color; Wool was 15%; Storage had a placeholder
+   (Wooden × Mount 10%). All three now follow the picture. A plain terracotta turtle drops plain terracotta; the colors moved to Stained Terracotta.
+2. **Arthropod's first parent** is the smiling face with horns, which is Monster in the main diagram (Hostile is the frown). It
+   drops string or spider eyes and does not attack.
+3. **Slots:** Barrel holds what Storage does (as a barrel and a chest do in vanilla), Large Storage twice that, Warehouse six times.
+4. **Slime's "Green Turtle"** is read as the diagram's Green (`dark_green`), not the plain turtle.
 
 ## Things in the diagram to confirm
 

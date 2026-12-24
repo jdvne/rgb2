@@ -34,6 +34,8 @@ public final class Habitat {
 		climate("nature", Set.of(GRASS), Set.of(STONE));
 		climate("wooden", Set.of(GRASS, PODZOL), Set.of(SAND, RED_SAND));
 		climate("gravel", Set.of(STONE), Set.of(MUD));
+		climate("clay", Set.of(MUD), Set.of(RED_SAND));
+		climate("slime", Set.of(MUD), Set.of(SNOW));
 		for (String id : List.of("stone", "ore", "industrial", "lapis", "redstone", "copper", "coal", "iron", "diamond", "obsidian"))
 			climate(id, Set.of(STONE), Set.of(MUD));
 		climate("gold", Set.of(RED_SAND), Set.of(SNOW));
@@ -42,7 +44,7 @@ public final class Habitat {
 		climate("magic", Set.of(MYCELIUM), Set.of(STONE));
 		climate("fur", Set.of(SNOW), Set.of(RED_SAND));
 		climate("meat", Set.of(GRASS), Set.of(SNOW));
-		for (String id : List.of("hostile", "mob", "monster", "barbarian", "warrior", "knight", "ranger")) climate(id, Set.of(PODZOL), Set.of(MYCELIUM));
+		for (String id : List.of("hostile", "mob", "monster", "arthropod", "barbarian", "warrior", "knight", "ranger")) climate(id, Set.of(PODZOL), Set.of(MYCELIUM));
 		climate("undead", Set.of(MUD), Set.of(SAND));
 		climate("creeper", Set.of(GRASS), Set.of(MYCELIUM));
 		for (String id : List.of("pegasus", "winged_knight", "winged_ranger", "missile")) climate(id, Set.of(STONE), Set.of(MUD));

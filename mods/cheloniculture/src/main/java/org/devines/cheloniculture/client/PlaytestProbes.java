@@ -33,7 +33,7 @@ public final class PlaytestProbes {
 			}
 			if (mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.GenericContainerScreen chest && chest.getScreenHandler().getRows() == 6
 				&& !mc.world.getEntitiesByClass(TurtleEntity.class, mc.player.getBoundingBox().expand(8),
-					e -> TurtleHooks.genomeOf(e) != null && TurtleHooks.genomeOf(e).turtleType() == org.devines.cheloniculture.genetics.TurtleTypes.STORAGE).isEmpty()) {
+					e -> TurtleHooks.genomeOf(e) != null && org.devines.cheloniculture.behavior.Storage.is(e)).isEmpty()) {
 				PackCore.signal("cheloniculture:storage_turtle_opened");
 			}
 			if (mc.currentScreen instanceof IncubatorScreen incubator) {

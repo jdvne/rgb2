@@ -12,6 +12,7 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.network.codec.PacketCodecs;
 import org.devines.cheloniculture.screen.SaddleScreenHandler;
 import org.devines.cheloniculture.screen.MinerScreenHandler;
+import org.devines.cheloniculture.screen.StorageScreenHandler;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
 
 public final class ModScreens {
@@ -22,6 +23,10 @@ public final class ModScreens {
 		Identifier.of(Cheloniculture.MOD_ID, "saddle"), new ExtendedScreenHandlerType<>(
 			(id, inv, entity) -> new SaddleScreenHandler(id, inv, inv.player.getWorld().getEntityById(entity) instanceof TurtleEntity t ? t : null),
 			PacketCodecs.VAR_INT.cast()));
+
+	/** A storage turtle with more than one page; the opening data is the number of pages. */
+	public static final ExtendedScreenHandlerType<StorageScreenHandler, Integer> STORAGE = Registry.register(Registries.SCREEN_HANDLER,
+		Identifier.of(Cheloniculture.MOD_ID, "storage"), new ExtendedScreenHandlerType<>((id, inv, pages) -> new StorageScreenHandler(id, inv, (int) pages), PacketCodecs.VAR_INT.cast()));
 
 	public static final ExtendedScreenHandlerType<MinerScreenHandler, Integer> MINER = Registry.register(Registries.SCREEN_HANDLER,
 		Identifier.of(Cheloniculture.MOD_ID, "miner"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv, (int) entity, false), PacketCodecs.VAR_INT.cast()));

@@ -1,18 +1,25 @@
 package org.devines.cheloniculture.behavior;
 
 import net.minecraft.entity.passive.TurtleEntity;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.GenericContainerScreenHandler;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.collection.DefaultedList;
 import org.devines.cheloniculture.ModAttachments;
+import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
+import org.devines.cheloniculture.screen.StorageScreenHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -20,16 +27,26 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The storage turtle's built-in chest: a double chest's worth of slots (54), opened with sneak + empty hand by anyone. It is
+ * The built-in chest of the storage, barrel, large storage and warehouse turtles ({@link #slots} has the sizes), opened with
+ * sneak + empty hand by anyone. More than one double chest's worth opens a screen with pages ({@link StorageScreenHandler}). It is
  * part of the turtle, so there is nothing to equip; the contents spill when the turtle dies or is packed into a carrier
  * (via {@code Saddles.drop}), so they never travel through machines.
  */
 public final class Storage {
-	public static final int SIZE = 54;
+	/** One screenful: a double chest. */
+	public static final int PAGE = StorageScreenHandler.PAGE;
 	/** How many players have each storage turtle open, so the lid stays up until the last one closes it. */
 	private static final Map<TurtleEntity, Integer> VIEWERS = new WeakHashMap<>();
 
-	public static boolean is(TurtleEntity t) { return Roles.of(t) == TurtleTypes.STORAGE; }
+	/** How many slots a type has built in (whole pages); 0 for a turtle without a chest. */
+	public static int slots(TurtleType type) {
+		if (type == TurtleTypes.STORAGE || type == TurtleTypes.BARREL) return PAGE;
+		if (type == TurtleTypes.LARGE_STORAGE) return 2 * PAGE;
+		if (type == TurtleTypes.WAREHOUSE) return 6 * PAGE;
+		return 0;
+	}
+
+	public static boolean is(TurtleEntity t) { return slots(Roles.of(t)) > 0; }
 
 	/** Sneak + empty hand opens the chest. Null = not for us (feeding, pliers, carriers and so on still work). */
 	@Nullable
@@ -42,8 +59,11 @@ public final class Storage {
 	/** The chest's items, created on first use. */
 	public static DefaultedList<ItemStack> items(TurtleEntity t) {
 		DefaultedList<ItemStack> items = t.getAttached(ModAttachments.STORAGE);
-		if (items == null) {
-			items = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
+		int size = Math.max(PAGE, slots(Roles.of(t)));
+		if (items == null || items.size() < size) { // new, or saved by a type with less room
+			DefaultedList<ItemStack> grown = DefaultedList.ofSize(size, ItemStack.EMPTY);
+			if (items != null) for (int i = 0; i < items.size(); i++) grown.set(i, items.get(i));
+			items = grown;
 			t.setAttached(ModAttachments.STORAGE, items);
 		}
 		return items;
@@ -68,7 +88,8 @@ public final class Storage {
 	/** A live view of the turtle's items, unusable once the turtle is gone. */
 	public static SimpleInventory view(TurtleEntity t) {
 		DefaultedList<ItemStack> items = items(t);
-		return new SimpleInventory(SIZE) {
+		boolean barrel = Roles.of(t) == TurtleTypes.BARREL;
+		return new SimpleInventory(items.size()) {
 			@Override public ItemStack getStack(int i) { return items.get(i); }
 			@Override public void setStack(int i, ItemStack stack) { items.set(i, stack); }
 			@Override public ItemStack removeStack(int i, int n) { return items.get(i).split(n); }
@@ -79,7 +100,7 @@ public final class Storage {
 				if (p.isSpectator() || t.getWorld().isClient) return;
 				if (VIEWERS.merge(t, 1, Integer::sum) == 1) {
 					t.setAttached(ModAttachments.STORAGE_OPEN, true);
-					t.playSound(SoundEvents.BLOCK_CHEST_OPEN, 0.6f, 1.1f);
+					t.playSound(barrel ? SoundEvents.BLOCK_BARREL_OPEN : SoundEvents.BLOCK_CHEST_OPEN, 0.6f, 1.1f);
 				}
 			}
 			@Override public void onClose(PlayerEntity p) {
@@ -87,7 +108,7 @@ public final class Storage {
 				Integer left = VIEWERS.computeIfPresent(t, (k, n) -> n > 1 ? n - 1 : null);
 				if (left == null) {
 					t.removeAttached(ModAttachments.STORAGE_OPEN);
-					t.playSound(SoundEvents.BLOCK_CHEST_CLOSE, 0.6f, 1.1f);
+					t.playSound(barrel ? SoundEvents.BLOCK_BARREL_CLOSE : SoundEvents.BLOCK_CHEST_CLOSE, 0.6f, 1.1f);
 				}
 			}
 			@Override public boolean canPlayerUse(PlayerEntity p) {
@@ -97,6 +118,17 @@ public final class Storage {
 	}
 
 	private static void open(TurtleEntity t, PlayerEntity player) {
+		int pages = items(t).size() / PAGE;
+		if (pages > 1) {
+			player.openHandledScreen(new ExtendedScreenHandlerFactory<Integer>() {
+				@Override public Integer getScreenOpeningData(ServerPlayerEntity p) { return pages; }
+				@Override public Text getDisplayName() { return t.getDisplayName(); }
+				@Override public ScreenHandler createMenu(int id, PlayerInventory inventory, PlayerEntity p) {
+					return new StorageScreenHandler(id, inventory, view(t), pages);
+				}
+			});
+			return;
+		}
 		player.openHandledScreen(new SimpleNamedScreenHandlerFactory(
 			(id, inventory, p) -> GenericContainerScreenHandler.createGeneric9x6(id, inventory, view(t)), t.getDisplayName()));
 	}

@@ -119,20 +119,27 @@ public final class TurtleTypes {
 	public static final TurtleType CHAOS = reg("chaos", 0x9C24C4, NONE, EnumSet.of(Marker.SIZE), 1.6f);
 	public static final TurtleType ORDER = reg("order", 0x54D0E8, NONE, EnumSet.of(Marker.SIZE), 0.8f);
 	public static final TurtleType WORLD = reg("world", 0x3C8C64, NONE, EnumSet.of(Marker.SIZE, Marker.BEHAVIOR), 30.0f);
-	/** Has a 54-slot chest built in (behavior/Storage): sneak + empty hand opens it. */
+	/** Has a chest built in (behavior/Storage, sizes there): sneak + empty hand opens it. */
 	public static final TurtleType STORAGE = reg("storage", 0xA87C3C, NONE, EnumSet.noneOf(Marker.class), 1.0f);
-	/** Multicolor: drops terracotta in a random color, which colored light can pick. */
-	public static final TurtleType TERRACOTTA = reg("terracotta", 0xA05A3C, colored("_terracotta"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	public static final TurtleType TERRACOTTA = reg("terracotta", 0x985E43, drop("terracotta"), EnumSet.of(Marker.PRODUCTION), 1.0f);
 	/** Multicolor: drops wool in a random color, which colored light can pick. */
 	public static final TurtleType WOOL = reg("wool", 0xE8E4DC, colored("_wool"), EnumSet.of(Marker.PRODUCTION), 1.0f);
 	/** Harvests and replants fully grown crops (behavior/Farmer): a straw hat and overalls. */
 	public static final TurtleType FARMER = reg("farmer", 0xD6B45C, NONE, EnumSet.noneOf(Marker.class), 1.0f);
 
-	/**
-	 * PLACEHOLDER: the storage turtle's place in the tree is not decided yet (Noah picks). Wooden (a chest is wood) x Mount
-	 * (the pack animal) until then; change just this line.
-	 */
-	private static final Cross STORAGE_RECIPE = new Cross(WOODEN, MOUNT, STORAGE, 0.1);
+	public static final TurtleType CLAY = reg("clay", 0xA0A6B3, drop("clay_ball"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	/** Multicolor: drops terracotta in a random color, which colored light can pick. */
+	public static final TurtleType STAINED_TERRACOTTA = reg("stained_terracotta", 0xD8A038, colored("_terracotta"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	public static final TurtleType GLASS = reg("glass", 0xC8E4EC, drop("glass"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	/** Multicolor: drops stained glass in a random color, which colored light can pick. */
+	public static final TurtleType STAINED_GLASS = reg("stained_glass", 0xA8BC7C, colored("_stained_glass"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	/** Drops what a spider does. It has no attack of its own. */
+	public static final TurtleType ARTHROPOD = reg("arthropod", 0x4A3C34, mc("string", "spider_eye"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	public static final TurtleType SLIME = reg("slime", 0x70C05C, drop("slime_ball"), EnumSet.of(Marker.PRODUCTION), 1.0f);
+	/** The other storage turtles: a barrel, a double chest and a whole warehouse (behavior/Storage). */
+	public static final TurtleType BARREL = reg("barrel", 0x7E5C34, NONE, EnumSet.noneOf(Marker.class), 1.0f);
+	public static final TurtleType LARGE_STORAGE = reg("large_storage", 0xB4823A, NONE, EnumSet.noneOf(Marker.class), 1.0f);
+	public static final TurtleType WAREHOUSE = reg("warehouse", 0x8C949C, NONE, EnumSet.noneOf(Marker.class), 1.0f);
 
 	/** Unordered parent pair -> child type, with a base chance (before the mutation multiplier). */
 	public record Cross(TurtleType a, TurtleType b, TurtleType result, double chance) {
@@ -228,10 +235,20 @@ public final class TurtleTypes {
 		new Cross(MISSILE, ANCIENT, CHAOS, 0.5),
 		new Cross(EMPLOYED, RESOURCEFUL, ORDER, 0.5),
 		new Cross(CHAOS, ORDER, WORLD, 1.0),
-		new Cross(DIRT, FIRE, TERRACOTTA, 0.15),
-		new Cross(FUR, RAINBOW, WOOL, 0.15),
 		new Cross(SMALL, NATURE, FARMER, 0.05),
-		STORAGE_RECIPE
+		// the additions diagram (docs/cheloniculture/breeding-tree-additions.png) and issue #15's slime
+		new Cross(WATER, DIRT, CLAY, 0.25),
+		new Cross(CLAY, HARD, TERRACOTTA, 0.25),
+		new Cross(TERRACOTTA, RAINBOW, STAINED_TERRACOTTA, 0.05),
+		new Cross(SAND, FIRE, GLASS, 0.25),
+		new Cross(GLASS, RAINBOW, STAINED_GLASS, 0.05),
+		new Cross(FUR, RAINBOW, WOOL, 0.05),
+		new Cross(MONSTER, FUR, ARTHROPOD, 0.05),
+		new Cross(MONSTER, DARK_GREEN, SLIME, 0.05),
+		new Cross(WOODEN, NEUTRAL, STORAGE, 0.2),
+		new Cross(STORAGE, INDUSTRIAL, BARREL, 0.2),
+		new Cross(STORAGE, LARGE, LARGE_STORAGE, 0.1),
+		new Cross(LARGE_STORAGE, LARGE, WAREHOUSE, 0.01)
 	);
 
 	/** None in the current tree. */
