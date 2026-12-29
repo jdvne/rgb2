@@ -7,6 +7,7 @@ import org.devines.packcore.PackCore;
 import org.devines.paratech.command.ParatechCommand;
 import org.devines.paratech.memetic.AmnesiaWorms;
 import org.devines.paratech.memetic.Cognitohazards;
+import org.devines.paratech.mob.ModMobs;
 import org.devines.paratech.power.ElectronumWire;
 import org.devines.paratech.power.Power;
 import org.devines.paratech.recipe.ModRecipes;
@@ -29,6 +30,7 @@ public class Paratech implements ModInitializer {
 		ModComponents.register();
 		ModBlocks.register();
 		ModItems.register();
+		ModMobs.register();
 		ModScreens.register();
 		ModRecipes.register();
 		ModWorld.register();

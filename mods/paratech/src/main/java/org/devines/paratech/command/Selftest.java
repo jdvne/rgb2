@@ -107,6 +107,8 @@ public final class Selftest {
 			drones(world, rig.apply("drones", 0), check);
 			obelisk(rig.apply("obelisk", 0), check);
 			MemeticSelftest.run(world, rig, check);
+			FastfootChecks.run(rig.apply("fastfoot", 0), rig.apply("fastfoot_swim", 0), check);
+			DataChecks.run(world, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -193,7 +195,7 @@ public final class Selftest {
 		made.add(ModItems.GUIDE_TO_HIDE_TANNING); // from a Quiet Library: LibraryChecks
 		check.accept(ours == 110, "all 110 recipes load, got " + ours);
 		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
-		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && !(Block.getBlockFromItem(i) instanceof org.devines.paratech.memetic.GlyphBlock) && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
+		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && !(i instanceof net.minecraft.item.SpawnEggItem) && !(Block.getBlockFromItem(i) instanceof org.devines.paratech.memetic.GlyphBlock) && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
 	}
 
 	@SuppressWarnings("unchecked")

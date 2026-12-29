@@ -53,8 +53,6 @@ import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.Cognitohazards;
 import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
-import org.devines.paratech.tube.TubeBlock;
-import org.devines.paratech.tube.TubeEnd;
 import org.devines.paratech.world.BuiltPiece;
 import org.devines.paratech.world.BuiltStructure;
 import org.devines.paratech.world.GlyphFeature;
@@ -407,15 +405,13 @@ final class MemeticSelftest {
 
 	private static void factory(Rig r, BiConsumer<Boolean, String> check) {
 		// the layout: closed but for the door, and always the same things in the same places
-		int doors = 0, open = 0, taking = 0;
+		int doors = 0, open = 0;
 		for (BlockPos p : BlockPos.iterate(-MicroFactoryLayout.WIDE, 0, 0, MicroFactoryLayout.WIDE, MicroFactoryLayout.ROOF, MicroFactoryLayout.Z1)) {
 			BlockState s = MicroFactoryLayout.at(p.getX(), p.getY(), p.getZ());
 			boolean shell = Math.abs(p.getX()) == MicroFactoryLayout.WIDE || p.getY() == 0 || p.getY() == MicroFactoryLayout.ROOF || p.getZ() == 0 || p.getZ() == MicroFactoryLayout.Z1;
 			if (s.getBlock() instanceof DoorBlock) doors++; else if (shell && !s.isOpaqueFullCube()) open++;
-			if (s.getBlock() instanceof TubeBlock && TubeBlock.ENDS.values().stream().anyMatch(end -> MicroFactoryLayout.at(p, BlockRotation.NONE).get(end) == TubeEnd.EXTRACT)) taking++;
 		}
 		check.accept(doors == 2 && open == 0, "a micro-factory is closed but for its door, " + open + " holes");
-		check.accept(taking == 0, "no tube in it takes anything out");
 
 		BlockPos floor = r.at(3, 0, -1);
 		BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.MICRO_FACTORY, floor, Rigs.turn(r), 0);
@@ -423,6 +419,8 @@ final class MemeticSelftest {
 		ProcessingExperimentBlockEntity rigged = (ProcessingExperimentBlockEntity) r.world.getBlockEntity(piece.toWorld(MicroFactoryLayout.EXPERIMENT));
 		Processed half = new Processed(Tuning.FACTORY_IRON, Tuning.FACTORY_STEEL, Tuning.FACTORY_SCRANTONUM, 0);
 		check.accept(rigged.processed().equals(half) && rigged.getEnergy() == 0 && !half.allCogs(), "its experiment is half done and has no power");
+
+		MicroFactoryChecks.run(r, piece, check);
 
 		// built a chunk at a time, every way round, with many seeds
 		BlockPos middle = r.at(14, 0, -1);
@@ -442,7 +440,6 @@ final class MemeticSelftest {
 			int n = (int) catalog.entries.stream().filter(e -> !e.variant.isBlank() && e.amount > 0).count();
 			kinds[0] = Math.min(kinds[0], n);
 			kinds[1] = Math.max(kinds[1], n);
-			check.accept(catalog.entries.stream().noneMatch(e -> e.variant.isOf(ModItems.SCRANTONUM_COG) || e.variant.isOf(ModItems.SCRANTONUM_INGOT)), "no scrantonum in it");
 			check.accept(MicroFactoryLayout.contents(MicroFactoryLayout.CATALOG, seed).equals(MicroFactoryLayout.contents(MicroFactoryLayout.CATALOG, seed)), "the same seed gives the same");
 		}
 		check.accept(kinds[0] >= 4 && kinds[1] > kinds[0], "catalogs hold several things, and not all the same: " + kinds[0] + " to " + kinds[1]);

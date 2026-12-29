@@ -202,9 +202,12 @@ The last two are `machine/WorkBlockEntity`: one slot in, one out; short of power
 
 ## Quiet Library
 
-A small birch and dark oak library, only in Birch Forests (both kinds), one try every 20 chunks. `/paratech find quiet_library`, `/paratech rig library`.
+A small birch and dark oak library, only in normal Birch Forests (not old growth), one try every 20 chunks. `/paratech find quiet_library`, `/paratech rig library`.
 - `world/LibraryLayout` works everything out from the seed, so each chunk can build its own part: 63 shelves, 10 to 16 of them chiseled, with 4 to 8 enchanted books, some plain ones,
-  and always exactly one Guide in a random slot. A quarter have an enchanting table; the others have a lectern there.
+  and always exactly one Guide in a random slot. A quarter have an enchanting table; the others have a lectern there,
+  and three lecterns in four hold *Things Among the Birches* (`world/LibraryPoems`): a poem a page about each of the mod's other structures, none of them named. A new structure needs a poem: add it to
+  `SUBJECTS` and write its page in the language file. `/paratech rig library_poems` always has the book.
+- All wood, but for the footing under it: stripped birch logs at the corners, birch plank walls on a course of dark oak.
 - `world/QuietLibrary` finds level, dry ground and builds. It fills shelves through their saved form, since `setStack` needs a world and there is none during world generation.
 - The floor in the aisles is wool. It really is quiet.
 
@@ -265,11 +268,33 @@ one low-class cognitohazard.
 
 ## Micro-Factory
 
-An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed): a line from a Barrel Container of iron through two crafters to a
-Processing Experiment, with more barrels, a Slot Container and a Catalog Container along the other wall. It is a `BuiltStructure` of its own kind, in every
+An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed). Along one wall is the stock: barrels, a Slot Container and a
+Catalog Container. Along the other runs the line: a Crafting Machine that makes iron nuggets into ingots, one that makes ingots into iron cogs, and a Processing Experiment. Tubes overhead feed the first machine from a
+barrel of nuggets and the second from the catalog; a tube takes what each machine makes to the next step. Behind the line, Electronum Wire joins all three and an Electronum Battery Bank, and ends at a
+copper stand under a dead lamp, where a generator is missing. Put any generator there and the line starts.
+
+As rare as a village (spacing 34, separation 8, as vanilla's). It is a `BuiltStructure` of its own kind, in every
 overworld biome, with its floor between 8 blocks above the bottom of the world and y 40, and 12 or more blocks of ground over the roof. Where there is a cave at the spot, the
-door opens onto its floor. Nothing in it runs: no tube takes anything out, and the experiment is half done (50 iron and 5 carbon steel cogs in, no scrantonum, no power), so it saves work but
-skips no step. No mobs spawn inside. The tubes' ends are worked out in the layout, because worldgen doesn't tell a tube of its neighbors.
+door opens onto its floor. Nothing in it holds power, the bank included, and nothing moves when it is found, though tubes need no power: the first machine is already full of nuggets (64 in each cell),
+the second waits for ingots, and the catalog never holds iron ingots. The experiment is half done (50 iron and 5 carbon steel cogs in, no scrantonum), so it saves work but
+skips no step. One catalog in ten has a single Scrantonum Ingot. No mobs spawn inside. The ends of tubes and wires are worked out in the layout, because worldgen doesn't tell them of their neighbors.
+`command/MicroFactoryChecks` runs one at rest, then with a generator on the stand.
+
+## How to get each kind of data (REI)
+
+Looking up the Anomalous Data Tool in REI, or any source, opens the Anomalous Data tab: a page for each kind and tier with the things that hold it and a sentence on how to record it. `data/DataSources` finds the
+items by asking `AnomalyData` about every block, and the monster tags; the sentences are `data.paratech.<name>.how`, 140 letters at most. New data gets its page by itself, and the self test fails while it has no sentence.
+
+## Fastfoot
+
+A big, dark, shaggy walker with long arms and large feet (`mob/Fastfoot`), seen by few. It strolls about on the surface until a player sees it (within 100 blocks, about anywhere on the screen, nothing in between) or
+comes within 15 blocks, or something hurts it. From then on it runs at 20 blocks a second, and swims at the same speed, until it is gone: 112 blocks from every player, or at the edge of the chunks that are
+running, whichever comes first. The Wither's health, no drops, no experience, no fall damage, no data. It is never saved with its chunk.
+- It runs by setting its own velocity. There is no pathfinding: every 4 ticks it looks 8 blocks along a few headings and takes the clearest that leads away. Whether anyone sees it is
+  checked every 5 ticks, by the angle first and with a ray only then. None of it loads chunks.
+- `mob/FastfootSpawner`: once a minute each player in the Overworld has a chance of 1 in 300, about once in five hours, of one turning up 48 to 96 blocks away on dry ground, out of sight, if there is none
+  already. `doMobSpawning` stops it. Vanilla's spawn weights can't make anything this rare.
+- `/paratech fastfoot` puts one 40 blocks ahead, `behind` one 25 behind, `still` one without a mind to look at, and `wild` one where the spawner would. The numbers are in `Tuning.java`.
 
 ## Choices made where the design was open
 
@@ -285,6 +310,6 @@ skips no step. No mobs spawn inside. The tubes' ends are worked out in the layou
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

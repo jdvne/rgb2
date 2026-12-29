@@ -64,6 +64,7 @@ final class LibraryChecks {
 		guide(world, check);
 		layouts(check);
 		library(rig.apply("library", 0), check);
+		PoemChecks.run(rig.apply("library_poems", 0), check);
 		generated(world, check);
 		handiwork(rig.apply("handiwork", 600), check);
 		furnace(rig.apply("furnace_machine", 1_700), check);
@@ -194,7 +195,7 @@ final class LibraryChecks {
 	private static void generated(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(Paratech.id("quiet_library"));
 		var biomes = structure.getValidBiomes().stream().map(b -> b.getKey().orElseThrow().getValue().toString()).collect(Collectors.toSet());
-		check.accept(biomes.equals(Set.of("minecraft:birch_forest", "minecraft:old_growth_birch_forest")), "libraries stand in Birch Forests only, got " + biomes);
+		check.accept(biomes.equals(Set.of("minecraft:birch_forest")), "libraries stand in normal Birch Forests only, got " + biomes);
 		long start = System.nanoTime();
 		BlockPos found = ParatechCommand.locate(world, world.getSpawnPos(), "quiet_library", ParatechCommand.LIBRARY_CELLS);
 		long located = System.nanoTime();
@@ -215,7 +216,7 @@ final class LibraryChecks {
 		}
 		check.accept(dark == 0, "nothing can spawn in a library, but " + dark + " spots are dark");
 		BlockPos step = piece.toWorld(new BlockPos(0, 0, LibraryLayout.Z0));
-		check.accept(world.getBlockState(step).isOf(Blocks.STONE_BRICKS) && world.getBlockState(step.up()).isAir() && world.getBlockState(step.up(2)).isAir() && world.getBlockState(step.down()).isOpaqueFullCube(), "the way to its door is clear");
+		check.accept(world.getBlockState(step).isOf(Blocks.DARK_OAK_PLANKS) && world.getBlockState(step.up()).isAir() && world.getBlockState(step.up(2)).isAir() && world.getBlockState(step.down()).isOpaqueFullCube(), "the way to its door is clear");
 	}
 
 	// ---- the machines ---------------------------------------------------------------------------------------------

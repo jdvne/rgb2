@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModItems;
@@ -46,8 +47,8 @@ import java.util.List;
 public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
-		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets",
-		"glyphs", "worms", "micro_factory");
+		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -266,7 +267,22 @@ public final class Rigs {
 			case "micro_factory" -> {   // on the ground for once, its door facing the player
 				rig.clear(1, 21, -6, 6, 7);
 				microFactory(rig, rig.at(3, 0, -1), 0);
-				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+				return List.of(stack(ModBlocks.CREATIVE_GENERATOR, 1), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 1), stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+			}
+			case "fastfoot" -> {   // one that stands still to be looked at, and a live one behind a wall at the far end
+				rig.clear(1, 28, -6, 6, 6);
+				float back = rig.forward.getOpposite().getPositiveHorizontalDegrees();
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(7, -3, 0)), back, true);
+				rig.fill(20, 20, 0, 6, 0, 4, Blocks.SMOOTH_STONE);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(23, 4, 0)), back, false);
+				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
+			}
+			case "fastfoot_swim" -> {   // a long tank, two deep, with one at the near end
+				rig.clear(1, 28, -4, 4, 6);
+				rig.fill(3, 28, -3, 3, 0, 1, Blocks.GLASS);
+				rig.fill(4, 27, -2, 2, 0, 1, Blocks.WATER);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(5, 0, 0)), rig.forward.getPositiveHorizontalDegrees(), false);
+				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
 			}
 			case "wire" -> {   // a full bank, ten blocks of wire up and over, and an empty crafting machine and battery bank at the end
 				rig.clear(1, 6, -6, 6, 5);
@@ -283,6 +299,12 @@ public final class Rigs {
 			case "library" -> {
 				library(rig, rig.world.getRandom().nextLong());
 				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+			}
+			case "library_poems" -> {   // one with a lectern and the book of poems
+				long seed = rig.world.getRandom().nextLong();
+				while (!LibraryLayout.plan(seed).poems()) seed++;
+				library(rig, seed);
+				return List.of();
 			}
 			case "handiwork" -> {   // chest <- tube <- machine with the book in it, and a charged bank behind
 				rig.clear(1, 6, -4, 4, 4);
