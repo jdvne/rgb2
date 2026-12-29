@@ -105,7 +105,7 @@ Each type carries the diagram's **markers** (`Marker`): **P** drops a resource o
 ## Type behaviors ✅
 Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the damage value and slot genes (which can also override temper).
 - **Hostile** (attack survival players within 12 blocks, not on Peaceful): Hostile, Monster, Undead, Guardian, Wither (adds
-  wither), Blazing (sets alight), Crying, Arthropod, and Creeper (hisses, swells, explodes). Unprovoked, turtles never target
+  wither), Blazing (sets alight), Crying, Arthropod (in the dark), and Creeper (hisses, swells, explodes). Unprovoked, turtles never target
   turtles; the one deliberate exception is the Goading Rod.
   They are neutral to everything they don't hunt (issue #20): whatever hits one, by bite or projectile, another turtle included,
   is its target for the next 30 s (`Combat.anger`, `TurtleBrain.provoker`), ahead of its usual prey and on Peaceful too. Only the one
@@ -130,9 +130,11 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - **Wool / Stained Terracotta / Stained Glass**: multicolor producers like the Rainbow: one look each, and each grow-up drops one of the 16 colors at
   random (colored light narrows it, `climate/Production`).
 - **Storage** is a chest: its shell is hidden (`TurtleEntityModelMixin`) and a turtle-sized vanilla chest takes its place, lid opening while anyone has it open (`client/StorageLid`). Barrel is the vanilla barrel block and Large Storage a double chest, done the same way (`TurtleGearFeature.container`); Warehouse carries a building on its shell.
-- **Arthropod** (Noah's "Spider Turtle", issue #14) drops string or spider eyes, is hostile, and climbs like a spider: any wall it is pushed
+- **Arthropod** (Noah's "Spider Turtle", issue #14) drops string or spider eyes, is neutral in light and hostile in the dark, and climbs like a spider: any wall it is pushed
   against is a ladder (`TurtleEntityMixin.isClimbing`), and when there is no path to its target it goes straight at it and up
-  whatever is in between (`Attack.crawl`), so its pen needs a roof. Unlike a spider it is hostile in daylight too. Its flippers are
+  whatever is in between (`Attack.crawl`), so its pen needs a roof. Light is a spider's rule: at brightness 0.5 or more at its eyes
+  (`TurtleBrain.calmedByLight`) it starts no fight, and gives up one it started in the dark at 1 in 100 per check. It still fights back when hit, and a
+  temper gene overrides all this (Hostile: attacks in daylight too). Its flippers are
   hidden and eight jointed legs drawn instead (`client/SpiderLegs`, skinned with the flippers' part of its texture; the ear tag
   hangs on a front leg).
 - **World**: 30 times a turtle. The scale attribute stops at 16, so `TurtleEntityMixin.clampScale` adds the rest.

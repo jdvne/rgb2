@@ -90,7 +90,7 @@ public final class TurtleBrain {
 		if (attacksOnSight(t)) {
 			// whoever hit it comes first, whatever it is; then its usual prey
 			LivingEntity grudge = provoker(t);
-			return grudge != null ? grudge : nearest(t, e -> prey(t, e));
+			return grudge != null ? grudge : nearest(t, e -> hunts(t, e));
 		}
 		// like an enderman: left alone it is harmless, hit it and it comes for you
 		if (type == TurtleTypes.ENDER) return t.getWorld().getDifficulty() != Difficulty.PEACEFUL && valid(t, t.getAttacker(), false) ? t.getAttacker() : null;
@@ -109,6 +109,14 @@ public final class TurtleBrain {
 	public static boolean attacksOnSight(TurtleEntity t) {
 		Genome.Temper temper = temper(t);
 		return temper == Genome.Temper.HOSTILE || temper == Genome.Temper.TYPE && Roles.hostile(Roles.of(t));
+	}
+
+	/** Whether this turtle would start on this one unprovoked, right now, if it saw it nearby. */
+	public static boolean hunts(TurtleEntity t, LivingEntity e) { return attacksOnSight(t) && !calmedByLight(t) && prey(t, e); }
+
+	/** Neutral for now, as a spider is in light (the same brightness), unless a temper gene has the say (issue #14). */
+	private static boolean calmedByLight(TurtleEntity t) {
+		return temper(t) == Genome.Temper.TYPE && Roles.calmInLight(Roles.of(t)) && t.getBrightnessAtEyes() >= 0.5f;
 	}
 
 	/** Whether a turtle that {@link #attacksOnSight} goes for this one unprovoked. Never another turtle (issue #7). */
@@ -234,6 +242,8 @@ public final class TurtleBrain {
 				// turn on whoever hit it last, and leave them be once that is forgotten, unless they are its prey anyway
 				LivingEntity grudge = provoker(t);
 				if (grudge != null ? grudge != target : !prey(t, target)) return false;
+				// a chase that comes out into the light is given up sooner or later, at a spider's odds
+				if (grudge == null && calmedByLight(t) && t.getRandom().nextInt(100) == 0) return false;
 			}
 			return !(target instanceof PlayerEntity p && (p.isCreative() || p.isSpectator()));
 		}
