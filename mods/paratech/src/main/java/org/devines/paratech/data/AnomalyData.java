@@ -33,7 +33,7 @@ public enum AnomalyData implements StringIdentifiable {
 	public static final Codec<AnomalyData> CODEC = StringIdentifiable.createCodec(AnomalyData::values);
 	public static final PacketCodec<io.netty.buffer.ByteBuf, AnomalyData> PACKET_CODEC = PacketCodecs.VAR_INT.xmap(i -> values()[Math.floorMod(i, values().length)], AnomalyData::ordinal);
 	/** Hostile mobs worth more than T1 Monster data. */
-	private static final TagKey<EntityType<?>> TIER_2 = TagKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("monster_data_2")), TIER_3 = TagKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("monster_data_3"));
+	static final TagKey<EntityType<?>> TIER_2 = TagKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("monster_data_2")), TIER_3 = TagKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("monster_data_3"));
 
 	public final int tier;
 	private final String kind;

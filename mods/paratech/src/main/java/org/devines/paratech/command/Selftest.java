@@ -107,6 +107,7 @@ public final class Selftest {
 			obelisk(rig.apply("obelisk", 0), check);
 			MemeticSelftest.run(world, rig, check);
 			FastfootChecks.run(rig.apply("fastfoot", 0), rig.apply("fastfoot_swim", 0), check);
+			DataChecks.run(world, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {

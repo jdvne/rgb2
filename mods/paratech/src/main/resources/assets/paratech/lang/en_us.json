@@ -330,5 +330,21 @@
   "command.paratech.fastfoot.behind": "A Fastfoot is behind you, at %s, %s, %s. Turn round",
   "command.paratech.fastfoot.still": "A Fastfoot that stands still, at %s, %s, %s",
   "command.paratech.fastfoot.wild": "A wild Fastfoot turned up at %s, %s, %s",
-  "command.paratech.fastfoot.none": "No good spot for a Fastfoot around here"
+  "command.paratech.fastfoot.none": "No good spot for a Fastfoot around here",
+  "data.paratech.formation_1.how": "Sneak and use the tool on a monster spawner, as found in dungeons, mineshafts and strongholds.",
+  "data.paratech.memetics_1.how": "Sneak and use the tool on a Class F Cognitohazard Glyph, on cave walls, or on a carved block of a Basalt Obelisk once you notice it.",
+  "data.paratech.memetics_2.how": "Sneak and use the tool on any Class E Cognitohazard Glyph, as on the walls of a Sealed Chamber.",
+  "data.paratech.monster_1.how": "Sneak and use the tool on a hostile mob within %s blocks. Any will do.",
+  "data.paratech.monster_2.how": "Sneak and use the tool within %s blocks of a blaze, enderman, ghast, piglin brute, guardian, shulker or evoker, aiming at it.",
+  "data.paratech.monster_3.how": "Sneak and use the tool within %s blocks of the ender dragon, a wither, a warden or an elder guardian, aiming at it.",
+  "data.paratech.null_1.how": "Sneak and use the tool looking straight down into the void with nothing in the way, as from the edge of an island in the End.",
+  "data.paratech.perpetual_motion_1.how": "Sneak and use the tool on flowing water. Still water has none.",
+  "data.paratech.perpetual_motion_2.how": "Sneak and use the tool on a Perpetual Motion Generator 1.",
+  "data.paratech.perpetual_motion_3.how": "Sneak and use the tool on a Perpetual Motion Generator 2.",
+  "data.paratech.perpetual_motion_4.how": "Sneak and use the tool on a Perpetual Motion Generator 3.",
+  "data.paratech.perpetual_motion_5.how": "Sneak and use the tool on a Perpetual Motion Generator 4.",
+  "data.paratech.processing_1.how": "Sneak and use the tool on a Processing Experiment that has finished, while it has power.",
+  "data.paratech.spatial_1.how": "Sneak and use the tool on an End gateway, or on the unseen anomaly that makes a Paraspatial Staircase go down forever.",
+  "data.paratech.spatial_2.how": "Sneak and use the tool where a Gateway Experiment has just put you, on what it leaves there unseen. The tool outlines it for ten minutes.",
+  "data.paratech.thaumaturgy_1.how": "Sneak and use the tool on an enchanting table or a brewing stand."
 }

@@ -274,6 +274,11 @@ the second waits for ingots, and the catalog never holds iron ingots. The experi
 skips no step. One catalog in ten has a single Scrantonum Ingot. No mobs spawn inside. The ends of tubes and wires are worked out in the layout, because worldgen doesn't tell them of their neighbors.
 `command/MicroFactoryChecks` runs one at rest, then with a generator on the stand.
 
+## How to get each kind of data (REI)
+
+Looking up the Anomalous Data Tool in REI, or any source, opens the Anomalous Data tab: a page for each kind and tier with the things that hold it and a sentence on how to record it. `data/DataSources` finds the
+items by asking `AnomalyData` about every block, and the monster tags; the sentences are `data.paratech.<name>.how`, 140 letters at most. New data gets its page by itself, and the self test fails while it has no sentence.
+
 ## Fastfoot
 
 A big, dark, shaggy walker with long arms and large feet (`mob/Fastfoot`), seen by few. It strolls about on the surface until a player sees it (within 100 blocks, about anywhere on the screen, nothing in between) or
