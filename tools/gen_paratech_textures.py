@@ -166,42 +166,6 @@ def data_tool(x, y):
     return shade(GREEN, 1) if (x, y) == (13, 1) else shade(STEEL, .6) if x == 13 and 2 <= y <= 4 or (x, y) == (12, 4) else T
 
 
-GEM = """
-................
-................
-................
-....11111111....
-...1677667651...
-..167766665541..
-.16776666655431.
-.15555444443331.
-..154465543321..
-...1544654321...
-....15446321....
-.....154421.....
-......1521......
-.......11.......
-................
-................"""
-EMERALD_CUT = """
-................
-.....111111.....
-....17777651....
-...1776666541...
-..177677775431..
-..176766664431..
-..176766664431..
-..176766664431..
-..176766664431..
-..176766664431..
-..176766664431..
-..156544444331..
-...1554433321...
-....15443321....
-.....111111.....
-................"""
-
-
 def sheet(color, tint=(0, 0, 0)):
     """A slanted plate: a bright rolled edge, a stamp in each corner, and a sheen across the middle."""
     def px(x, y):
@@ -239,6 +203,30 @@ def glitch(inner, s):
         if noise(x // 2 + 5, y + frame * 7, s) > (.97 if calm else .92): return shade(GREEN, 1.2)
         k = .82 if y % 2 and slip else 1
         return tuple(round(v * k) for v in p[:3]) + (255,)
+    return px
+
+
+# The outlines of vanilla's diamond and emerald, first and last pixel of each row from y = 2.
+GEM_SPANS = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (2, 13), (2, 13), (2, 13), (2, 13), (3, 12), (3, 12), (4, 11), (5, 10)]
+EMERALD_SPANS = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (3, 12), (3, 12), (3, 12), (3, 12), (4, 11), (5, 10), (6, 9)]
+
+
+def glitch_over(spans, color, s):
+    """Only what {@code glitch} adds, to lie over the vanilla item in a second model layer: torn edges, streaks and stray bits."""
+    def on(x, y): return 0 <= y - 2 < len(spans) and spans[y - 2][0] <= x <= spans[y - 2][1]
+    def px(x, y):
+        frame, y = y // 16, y % 16
+        n = noise(y // 2 * 3 + 1, frame * 5 + s, 17)
+        calm = frame % 5 in (1, 2, 3)
+        slip = (0 if calm else 1) if .3 < n < .6 else 3 if n > .86 and not calm else -2 if n < .16 and not calm else -1 if n < .1 else 0
+        if y in (5 + s % 3, 10 - s % 2): slip += 1 if y % 2 else -1
+        here, moved = on(x, y), on(x - slip, y)
+        if slip:
+            if moved and not here: return shade(color, 1.2 if y % 2 else .9)    # the row, slipped out of the item
+            if here and not moved: return (*rgb(0xFF3FA4 if slip > 0 else CYAN), 255)
+            if not here: return (*rgb(CYAN if slip > 0 else 0xFF3FA4), 255) if on(x - slip - (1 if slip > 0 else -1), y) else T
+            if not calm and noise(x // 3, y, frame + s) > .6: return shade(color, 1.6 if y % 2 else .6)
+        return shade(GREEN, 1.2) if here and noise(x // 2 + 5, y + frame * 7, s) > (.96 if calm else .9) else T
     return px
 
 
@@ -358,9 +346,12 @@ def embedded(inner):
     return px
 
 
-def metal_block(x, y):
-    if x in (0, 15) or y in (0, 15): return shade(ELECTRONUM, 1.45 if x == 0 or y == 0 else .6)
-    return shade(ELECTRONUM, .82 if y % 4 == 3 else 1.25 if (x + y * 3) % 11 == 0 else 1)
+def metal_block(color, tint=(0, 0, 0)):
+    """Nine ingots' worth: four courses of plate with a lit edge."""
+    def px(x, y):
+        if x in (0, 15) or y in (0, 15): return shade(color, 1.45 if x == 0 or y == 0 else .6, tint)
+        return shade(color, .82 if y % 4 == 3 else 1.25 if (x + y * 3) % 11 == 0 else 1, tint)
+    return px
 
 
 def furnace_front(lit):
@@ -454,10 +445,11 @@ def encoder_front(lit):
 
 
 def encoder_top(x, y):
-    """Traces running in to a diamond."""
-    if 6 <= x <= 9 and 6 <= y <= 9: return shade(0x4EDDD2, 1.4 if x + y < 14 else .9)
-    if 2 <= x <= 13 and 2 <= y <= 13 and (x in (7, 8) or y in (7, 8) or abs(x - 7.5) == abs(y - 7.5)): return shade(ELECTRONUM, .9)
-    return casing(CASE, 4, GREEN)(x, y)
+    """A sunken screen with rows of bits on it, in the same frame as the furnace machine's grille."""
+    if 4 <= x <= 11 and 4 <= y <= 11:
+        if x in (4, 11) or y in (4, 11): return shade(CASE, .5)
+        return shade(DARK, .8) if y % 2 else shade(GREEN, 1 if noise(x, y, 31) > .42 else .3)
+    return casing(CASE, 9, GREEN)(x, y)
 
 
 def experiment(stage):
@@ -496,17 +488,29 @@ def guide_book(x, y):
     return shade(LEATHER, .58) if x in hide.get(y, ()) else shade(LEATHER, 1.08)
 
 
+HANDS = """
+.IJ....IJ.
+.CD....CD.
+IIIJ..IIIJ
+IJIJ..IJIJ
+J..J..J..J
+.G.G..R.R.
+GGGgGRRRrR
+.GkG..RkR.
+GgggGRrrrR
+.g.g..r.r."""
+
+
 def handiwork_front(lit):
-    """Two padded metal fingers holding an open book in a window."""
-    def desk(x, y):
-        if 5 <= x <= 10 and 7 <= y <= 9:
-            if x in (7, 8): return shade(LEATHER, .8 if x == 7 else .65)
-            return shade(0xF1E6CB, (1.05 if lit else .75) - (.3 if y == 8 and x in (5, 9) else 0))
-        if y == 10 and 5 <= x <= 10: return shade(LEATHER, .8)
-        if x in (5, 10) and 4 <= y <= 6: return shade(COPPER if y == 6 else IRON, 1.1 if x == 5 else .8)
-        return shade(ELECTRONUM, .55) if lit and y == 11 else None
-    base = window(casing(CASE, 3, COPPER), 3, 3, 12, 12, desk)
-    return lambda x, y: shade(COPPER, 1.3 if x % 2 else .8) if y == 13 and 5 <= x <= 10 else base(x, y)
+    """Two jointed metal hands turning a pair of gears in a window."""
+    rows = HANDS.strip("\n").split("\n")
+    gear = 1.1 if lit else .65
+    tones = {"I": shade(IRON, 1.15), "J": shade(IRON, .68), "C": shade(COPPER, 1.1), "D": shade(COPPER, .7), "k": shade(DARK, .7)}
+    def inner(x, y):
+        c = rows[y - 3][x - 3]
+        if c in "GgRr": return shade(ELECTRONUM if c in "Gg" else COPPER, gear * (1.15 if c in "GR" else .75))
+        return tones.get(c) or (shade(ELECTRONUM, .22) if lit else None)
+    return window(casing(CASE, 3, COPPER), 2, 2, 13, 13, inner)
 
 
 def handiwork_top(x, y):
@@ -908,8 +912,9 @@ ITEMS |= {"amnesia_worm": bar(0xD9909E, WORM, (30, 0, 20)), "amnesia_worm_essenc
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],
     "carbon_steel_ingot": ITEMS["carbon_steel_ingot"], "blurite_ingot": ITEMS["blurite_ingot"], "obsidian": solid(0x3B2754, (8, 1.5), (6, 3), (-6, 3), 7, (15, 5, 30)),
-    "diamond": bar(0x4EDDD2, GEM), "emerald": bar(0x22C55A, EMERALD_CUT),
 }
+# These two lie over the vanilla texture (layer0 of their models).
+ENCODED_OVER = {"diamond": glitch_over(GEM_SPANS, 0x4EDDD2, 7), "emerald": glitch_over(EMERALD_SPANS, 0x22C55A, 8)}
 ITEMS |= {"copper_nugget": bar(COPPER, NUGGET, (30, 0, 10)), "guide_to_hide_tanning_vol_3": guide_book}
 BLOCKS = {
     "drone_shell": tiles("plain"), "drone_shell_ridge": tiles("ridge"), "vented_drone_shell": tiles("vent"), "scorched_drone_shell": tiles("scorched"),
@@ -917,7 +922,7 @@ BLOCKS = {
     "obelisk_basalt": obelisk("plain"), "obelisk_basalt_top": obelisk("top"), "obelisk_glyph": obelisk("glyph"),
     "drone_component": innards("plain"), "drone_component_core": innards("core"), "drone_component_conduit": innards("conduit"),
     "deepslate_embedded_drone_shell": embedded(tiles("plain")), "deepslate_embedded_drone_component": embedded(innards("plain")),
-    "electronum_block": metal_block,
+    "electronum_block": metal_block(ELECTRONUM), "carbon_steel_block": metal_block(STEEL), "blurite_block": metal_block(BLURITE_BAR), "scrantonum_block": metal_block(SCRANTONUM), "balance_block": metal_block(WHITE),
     "alloy_furnace_front": furnace_front(False), "alloy_furnace_front_on": furnace_front(True), "alloy_furnace_side": side_plate(CASE, COPPER), "alloy_furnace_top": casing(CASE, 4, COPPER),
     "reconstitution_table_top": grid_top(True, VIOLET), "reconstitution_table_side": side_plate(0xA9AFB8, COPPER),
     "crafting_machine_front": machine_front(CYAN, False), "crafting_machine_top": grid_top(False, CYAN),
@@ -952,7 +957,7 @@ if __name__ == "__main__":
     for n, f in ANIMATED.items():
         save(f"block/{n}", f, 16 * WHEEL_FRAMES)
         (TEX / f"block/{n}.png.mcmeta").write_text('{ "animation": { "frametime": 2 } }\n')
-    for i, (n, f) in enumerate(ENCODED.items()):
-        save(f"item/encoded_{n}", glitch(f, i), 16 * GLITCH_FRAMES)
+    for n, f in ({n: glitch(f, i) for i, (n, f) in enumerate(ENCODED.items())} | ENCODED_OVER).items():
+        save(f"item/encoded_{n}", f, 16 * GLITCH_FRAMES)
         (TEX / f"item/encoded_{n}.png.mcmeta").write_text('{ "animation": { "frametime": 3 } }\n')
-    print(f"{len(ITEMS) + len(ENCODED)} item and {len(BLOCKS) + len(ANIMATED)} block textures")
+    print(f"{len(ITEMS) + len(ENCODED) + len(ENCODED_OVER)} item and {len(BLOCKS) + len(ANIMATED)} block textures")
