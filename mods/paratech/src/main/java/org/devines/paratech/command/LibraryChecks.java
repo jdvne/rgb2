@@ -206,7 +206,9 @@ final class LibraryChecks {
 		for (int x = box.getMinX() >> 4; x <= box.getMaxX() >> 4; x++) for (int z = box.getMinZ() >> 4; z <= box.getMaxZ() >> 4; z++) world.getChunk(x, z);
 		Paratech.LOGGER.info("nearest quiet library to spawn: {} blocks, at {} ({} ms to find, {} ms to make)", (int) Math.sqrt(found.getSquaredDistance(world.getSpawnPos().withY(found.getY()))),
 			piece.origin().toShortString(), (located - start) / 1_000_000, (System.nanoTime() - located) / 1_000_000);
-		var biome = world.getBiome(piece.origin()).getKey().orElseThrow().getValue();
+		// as the placement asks it: getBiome blurs the borders by a few blocks
+		BlockPos o = piece.origin();
+		var biome = world.getBiomeForNoiseGen(o.getX() >> 2, o.getY() >> 2, o.getZ() >> 2).getKey().orElseThrow().getValue();
 		check.accept(biomes.contains(biome.toString()), "the nearest library is in a Birch Forest, got " + biome);
 		expect(books(world, box), "the nearest library", check);
 		int dark = 0;
