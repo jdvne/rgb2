@@ -313,5 +313,13 @@
   "command.paratech.find.glyph": "%s, at %s, %s, %s",
   "command.paratech.rig.glyphs": "The four glyphs, left to right: Speed Reduction, Hunger, Blindness and No Backwards Movement. Look at one to get its cognitohazard",
   "command.paratech.rig.worms": "Dirt to dig for Amnesia Worms, and a chest that keeps them. /paratech worms 30 makes the ones on you vanish",
-  "command.paratech.rig.micro_factory": "A Micro-Factory, above ground for once. Its door faces you"
+  "command.paratech.rig.micro_factory": "A Micro-Factory, above ground for once. Its door faces you. A generator on the empty stand at the far end starts the line",
+  "command.paratech.rig.library_poems": "A Quiet Library with a book on its lectern",
+  "book.paratech.poems.0": "A book of the woods,\nand of what is in\nthem that is not\nof them.\n\nRead slowly.\nPut it back.",
+  "book.paratech.poems.1": "I.\n\nIt came down before\nthe grass did.\nPale hide,\nbrown heart,\nno mouth to say\nfrom where.\n\nThe hill grew up\naround it\nout of pity.",
+  "book.paratech.poems.2": "II.\n\nIts children did not\nstop at the grass.\nThey sleep far down,\neach folded small,\nin stone that closed\nlike water.\n\nThe pick rings wrong.\nLet it.",
+  "book.paratech.poems.3": "III.\n\nA gray shed. A door.\nTwelve steps, a turn,\ntwelve steps,\na turn.\n\nThe dark at the end\nwas very patient.\nIt was the same dark\nevery time.",
+  "book.paratech.poems.4": "IV.\n\nYou have walked\npast it.\nOf course you have.\n\nStand still.\nLook at the nothing\nbetween the trees\nuntil it is tall,\nand has been there\nall along.",
+  "book.paratech.poems.5": "V.\n\nUnder the hills\na room is kept\nfor no one.\nCold tubes hold\ntheir breath.\n\nEvery wire leads\nto an empty stand\nand asks it\nto hum.",
+  "book.paratech.poems.6": "VI.\n\nThey laid the last\nbrick from outside.\nThat was a kindness.\n\nEven the listening\ndark grows around it.\nOrange, the walls.\nWhat you read there\nreads you back."
 }

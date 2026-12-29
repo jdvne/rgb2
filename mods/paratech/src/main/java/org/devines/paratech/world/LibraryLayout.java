@@ -31,8 +31,8 @@ public final class LibraryLayout {
 	/** What is in one slot of a chiseled bookshelf. */
 	public enum Book { NONE, PLAIN, ENCHANTED, GUIDE }
 
-	/** {@code shelves} has the six slots of every chiseled bookshelf. */
-	public record Plan(Map<BlockPos, BlockState> blocks, Map<BlockPos, List<Book>> shelves, boolean table) {}
+	/** {@code shelves} has the six slots of every chiseled bookshelf; {@code poems}, whether the lectern holds {@link LibraryPoems}. */
+	public record Plan(Map<BlockPos, BlockState> blocks, Map<BlockPos, List<Book>> shelves, boolean table, boolean poems) {}
 
 	/** The space it takes up, eaves and doorstep included, and how deep its footing may go. */
 	public static final int X = 5, Z0 = -1, Z1 = 11, TOP = 9, FOOTING = 4;
@@ -50,7 +50,10 @@ public final class LibraryLayout {
 		boolean table = random.nextFloat() < Rf.LIBRARY_TABLE_CHANCE;
 		shell(blocks);
 		blocks.put(DESK, table ? Blocks.ENCHANTING_TABLE.getDefaultState() : Blocks.LECTERN.getDefaultState().with(LecternBlock.FACING, Direction.NORTH));
-		return new Plan(blocks, shelves(blocks, random), table);
+		Map<BlockPos, List<Book>> shelves = shelves(blocks, random);
+		boolean poems = !table && random.nextFloat() < Rf.LIBRARY_POEMS_CHANCE;
+		if (poems) blocks.computeIfPresent(DESK, (p, lectern) -> lectern.with(LecternBlock.HAS_BOOK, true));
+		return new Plan(blocks, shelves, table, poems);
 	}
 
 	private static void put(Map<BlockPos, BlockState> to, int x, int y, int z, BlockState state) { to.put(new BlockPos(x, y, z), state); }
@@ -61,10 +64,10 @@ public final class LibraryLayout {
 		for (int x = -4; x <= 4; x++) for (int z = 0; z <= 10; z++) {
 			put(b, x, 0, z, Math.abs(x) <= 2 && z >= 1 && z <= 8 ? Blocks.BROWN_WOOL : Blocks.DARK_OAK_PLANKS);
 			boolean side = Math.abs(x) == 4, end = z == 0 || z == 10;
-			if (side || end) for (int y = 1; y <= 4; y++) put(b, x, y, z, side && (end || z == 5) ? Blocks.BIRCH_LOG : y == 1 ? Blocks.STONE_BRICKS : Blocks.BIRCH_PLANKS);
+			if (side || end) for (int y = 1; y <= 4; y++) put(b, x, y, z, side && (end || z == 5) ? Blocks.STRIPPED_BIRCH_LOG : y == 1 ? Blocks.DARK_OAK_PLANKS : Blocks.BIRCH_PLANKS);
 			if (end) for (int y = 5; y <= 7; y++) if (Math.abs(x) <= 8 - y) put(b, x, y, z, Blocks.BIRCH_PLANKS);
 		}
-		for (int x = -1; x <= 1; x++) put(b, x, 0, Z0, Blocks.STONE_BRICKS);
+		for (int x = -1; x <= 1; x++) put(b, x, 0, Z0, Blocks.DARK_OAK_PLANKS);
 		// a gable roof, its eaves one block out all round
 		for (int z = Z0; z <= Z1; z++) {
 			for (int i = 0; i < 5; i++) {

@@ -196,9 +196,12 @@ The last two are `machine/WorkBlockEntity`: one slot in, one out; short of power
 
 ## Quiet Library
 
-A small birch and dark oak library, only in Birch Forests (both kinds), one try every 20 chunks. `/paratech find quiet_library`, `/paratech rig library`.
+A small birch and dark oak library, only in normal Birch Forests (not old growth), one try every 20 chunks. `/paratech find quiet_library`, `/paratech rig library`.
 - `world/LibraryLayout` works everything out from the seed, so each chunk can build its own part: 63 shelves, 10 to 16 of them chiseled, with 4 to 8 enchanted books, some plain ones,
-  and always exactly one Guide in a random slot. A quarter have an enchanting table; the others have a lectern there.
+  and always exactly one Guide in a random slot. A quarter have an enchanting table; the others have a lectern there,
+  and three lecterns in four hold *Things Among the Birches* (`world/LibraryPoems`): a poem a page about each of the mod's other structures, none of them named. A new structure needs a poem: add it to
+  `SUBJECTS` and write its page in the language file. `/paratech rig library_poems` always has the book.
+- All wood, but for the footing under it: stripped birch logs at the corners, birch plank walls on a course of dark oak.
 - `world/QuietLibrary` finds level, dry ground and builds. It fills shelves through their saved form, since `setStack` needs a world and there is none during world generation.
 - The floor in the aisles is wool. It really is quiet.
 

@@ -45,7 +45,7 @@ import java.util.List;
 public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
-		"library", "handiwork", "furnace_machine", "placing", "placing_breaking",
+		"library", "library_poems", "handiwork", "furnace_machine", "placing", "placing_breaking",
 		"glyphs", "worms", "micro_factory");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
@@ -282,6 +282,12 @@ public final class Rigs {
 			case "library" -> {
 				library(rig, rig.world.getRandom().nextLong());
 				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+			}
+			case "library_poems" -> {   // one with a lectern and the book of poems
+				long seed = rig.world.getRandom().nextLong();
+				while (!LibraryLayout.plan(seed).poems()) seed++;
+				library(rig, seed);
+				return List.of();
 			}
 			case "handiwork" -> {   // chest <- tube <- machine with the book in it, and a charged bank behind
 				rig.clear(1, 6, -4, 4, 4);

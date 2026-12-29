@@ -83,6 +83,8 @@ public final class Rf {
 
 	// ---- the quiet library (how far apart they are is data: worldgen/structure_set/quiet_libraries.json) -----------
 	public static final float LIBRARY_TABLE_CHANCE = 0.25f;
+	/** Of a book of poems on the lectern, where there is one. */
+	public static final float LIBRARY_POEMS_CHANCE = 0.75f;
 	/** Chiseled bookshelves among its 63 shelves, and enchanted books in them. */
 	public static final int LIBRARY_CHISELED_MIN = 10, LIBRARY_CHISELED_MAX = 16, LIBRARY_ENCHANTED_MIN = 4, LIBRARY_ENCHANTED_MAX = 8;
 	/** Enchanting levels the books are worth. */
