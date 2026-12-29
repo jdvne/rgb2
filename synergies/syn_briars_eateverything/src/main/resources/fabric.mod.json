@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_briars_eateverything",
+	"version": "${version}",
+	"name": "Synergy: Briars + Eat Everything",
+	"description": "Kudzu cooks into Kudzu Chips.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.syn_briars_eateverything.SynBriarsEateverything"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"briars": "*",
+		"eateverything": "*"
+	}
+}

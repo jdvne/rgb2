@@ -20,6 +20,9 @@ ITEM, BLOCK = RES / "item", RES / "block"
 # the Eat Everything + Rubies synergy's burr mill products
 SYN = ROOT / "synergies/syn_eateverything_rubies/src/main/resources/assets/syn_eateverything_rubies/textures/item"
 
+# the Briars + Eat Everything synergy's Kudzu Chips
+SYN_BRIARS = ROOT / "synergies/syn_briars_eateverything/src/main/resources/assets/syn_briars_eateverything/textures/item"
+
 # ---- palettes: O outline, d shade, m main, h highlight, H bright, f fat, F fat shade, b/B bone ------------------------
 BONE = {"b": 0xF2EAD6, "B": 0xCFC2A2}
 RAW_RED = {"O": 0x9A3030, "d": 0xB8403E, "m": 0xD4564E, "h": 0xE87C70, "H": 0xF5A89C, "f": 0xF4D2CA, "F": 0xDDB0A8, **BONE}
@@ -601,6 +604,26 @@ OIL_DROPS = [  # a glossy amber drop and a smaller one beside it
 ]
 draw("syn/oil_drops", OIL_DROPS, {"o": 0x6B4A12, "d": 0xB07A18, "m": 0xD9A42A, "y": 0xF0C850, "h": 0xFFF0B8, "w": 0xFFFFFF})
 
+# Kudzu Chips (synergy with Briars): crisp fried kudzu leaves, pointed, with a pale midrib and browned rims
+draw("syn_briars/kudzu_chips", [
+    "........b.......",
+    ".......bob......",
+    "......bohgb.....",
+    ".....bohygob....",
+    ".....bghyggb....",
+    ".....bgGyGgb....",
+    ".b...boGyGob..b.",
+    "bobbb.bgyob.bbob",
+    "bohhgbbbybbbghob",
+    ".bhyggbobbgghyb.",
+    ".bggyGgbbgGyygb.",
+    ".boGGyGbbGyGGob.",
+    "..bogGyobyGgob..",
+    "...bboob.boob...",
+    ".....bb...bb....",
+    "................",
+], {"b": 0x4A3A16, "o": 0x94762C, "y": 0xC9BE6A, "g": 0x64832F, "G": 0x465F22, "h": 0x8FAA48})
+
 # ---- crops and wild plants (block textures) ---------------------------------------------------------------------------
 GREEN = {"g": 0x5E9E34, "G": 0x3C7422, "l": 0x86C24E, "y": 0xF2D23A, "Y": 0xC8A01E, "p": 0x9AB44A, "P": 0x6E8A2E}
 MUSTARD = [
@@ -817,7 +840,7 @@ def main():
     SPRITES["block/peppercorn_vine_ripe"] = vine(z, True)
     files = []
     for name, px in SPRITES.items():
-        dest = BLOCK / f"{name[6:]}.png" if name.startswith("block/") else SYN / f"{name[4:]}.png" if name.startswith("syn/") else ITEM / f"{name}.png"
+        dest = BLOCK / f"{name[6:]}.png" if name.startswith("block/") else SYN / f"{name[4:]}.png" if name.startswith("syn/") else SYN_BRIARS / f"{name[11:]}.png" if name.startswith("syn_briars/") else ITEM / f"{name}.png"
         write_png(dest, 16, 16, [[tuple(p) for p in r] for r in px])
         files.append(str(dest))
     print(f"wrote {len(files)} textures")
