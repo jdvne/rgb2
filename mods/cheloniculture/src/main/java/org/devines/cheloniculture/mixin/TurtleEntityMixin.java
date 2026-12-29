@@ -144,6 +144,9 @@ public abstract class TurtleEntityMixin extends AnimalEntity implements Saddleab
 		return super.clampScale(scale) * (wanted > TurtleHooks.ATTRIBUTE_MAX_SCALE ? wanted / TurtleHooks.ATTRIBUTE_MAX_SCALE : 1f);
 	}
 
+	/** Like a spider: whatever wall it is pushed against is a ladder. */
+	@Override public boolean isClimbing() { return super.isClimbing() || horizontalCollision && Roles.climbs(Roles.of((TurtleEntity) (Object) this)); }
+
 	@Override public boolean isPushable() { return !Miner.active((TurtleEntity) (Object) this) && super.isPushable(); }
 
 	@Override

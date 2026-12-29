@@ -308,6 +308,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		fit(matrices, state);
 		if (type.equals("mining") || type.equals("farmer")) minerHoldings(matrices, vertices, light, state, look, model.getRootPart().getChild("right_front_leg"));
 		if (type.equals("fire")) flames(matrices, vertices, state.age);
+		if (SpiderLegs.has(type)) SpiderLegs.render(matrices, vertices, light, state);
 		if (look.chested()) packChest(matrices, vertices, light);
 		if (isContainer(type)) container(type, matrices, vertices, light, holder.chelo$lid());
 		if (look.saddled()) {
@@ -346,7 +347,7 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 	}
 
 	/** A baby's body is a sixth size; pieces placed in root space need the same. */
-	private static void fit(MatrixStack matrices, TurtleEntityRenderState state) {
+	static void fit(MatrixStack matrices, TurtleEntityRenderState state) {
 		if (state.baby) {
 			matrices.scale(1 / 6f, 1 / 6f, 1 / 6f);
 			matrices.translate(0, 120 / 16f, 0);
