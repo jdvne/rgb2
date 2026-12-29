@@ -51,6 +51,8 @@ import org.devines.paratech.machine.SpawnerGeneratorBlock;
 import org.devines.paratech.machine.SpawnerGeneratorBlockEntity;
 import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.GlyphBlock;
+import org.devines.paratech.memetic.GlyphExperimentBlock;
+import org.devines.paratech.memetic.GlyphExperimentBlockEntity;
 import org.devines.paratech.storage.StorageBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.tube.TubeBlock;
@@ -90,6 +92,7 @@ public final class ModBlocks {
 	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block DRUG_MACHINE = register("drug_machine", s -> new DrugMachineBlock(s, () -> ModBlocks.DRUG_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
+	public static final Block GLYPH_EXPERIMENT = register("glyph_experiment", s -> new GlyphExperimentBlock(s, () -> ModBlocks.GLYPH_EXPERIMENT_BE), metal(MapColor.BLACK).strength(3.5f).luminance(s -> s.get(GlyphExperimentBlock.LIT) ? 10 : 0));
 	/** The same block as the breaking machine, around another block entity. */
 	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
@@ -123,9 +126,12 @@ public final class ModBlocks {
 	public static final Block SPATIAL_LOOP = Registry.register(Registries.BLOCK, key("spatial_loop"), new SpatialLoopBlock(AbstractBlock.Settings.create()
 		.registryKey(key("spatial_loop")).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
 
-	/** One for each class F cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
+	/** One for each cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
 	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
 		.sounds(BlockSoundGroup.STONE).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK))).toList();
+
+	/** The glyphs of one class. */
+	public static List<Block> glyphs(char hazardClass) { return GLYPHS.stream().filter(b -> ((GlyphBlock) b).hazard.hazardClass == hazardClass).toList(); }
 
 	/** Makes the world keep a list of where glyphs are, so that nobody has to search for them. */
 	public static final PointOfInterestType GLYPH_POI = PointOfInterestHelper.register(Paratech.id("glyph"), 0, 1, GLYPHS.toArray(Block[]::new));
@@ -150,6 +156,7 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> FURNACE_MACHINE_BE = be("furnace_machine", FurnaceMachineBlockEntity::new, FURNACE_MACHINE);
 	public static final BlockEntityType<?> PLACING_MACHINE_BE = be("placing_machine", PlacingMachineBlockEntity::new, PLACING_MACHINE);
 	public static final BlockEntityType<DrugMachineBlockEntity> DRUG_MACHINE_BE = be("drug_machine", DrugMachineBlockEntity::new, DRUG_MACHINE);
+	public static final BlockEntityType<GlyphExperimentBlockEntity> GLYPH_EXPERIMENT_BE = be("glyph_experiment", GlyphExperimentBlockEntity::new, GLYPH_EXPERIMENT);
 	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
 	public static final BlockEntityType<StorageBlockEntity> STORAGE_BE = be("storage", StorageBlockEntity::new, SLOT_CONTAINER, CATALOG_CONTAINER, BARREL_CONTAINER);
 	public static final BlockEntityType<TubeBlockEntity> ITEM_TUBE_BE = be("item_tube", TubeBlockEntity::new, ITEM_TUBE, OPAQUE_ITEM_TUBE);

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "paratech:block/glyph_experiment_side",
+    "top": "paratech:block/glyph_experiment_top",
+    "bottom": "paratech:block/machine_bottom"
+  }
+}

@@ -37,7 +37,7 @@ import java.util.List;
 
 /** /paratech (op only): test setups, fast-forward, finders, a kit, and the self test that {@code ./dev smoke} runs. */
 public final class ParatechCommand {
-	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk", "quiet_library", "glyph", "micro_factory");
+	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk", "quiet_library", "glyph", "class_e_glyph", "micro_factory", "sealed_chamber");
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
 		dispatcher.register(CommandManager.literal(Paratech.MOD_ID).requires(s -> s.hasPermissionLevel(2))
@@ -61,7 +61,7 @@ public final class ParatechCommand {
 			.then(CommandManager.literal("kit").executes(ParatechCommand::kit))
 			.then(CommandManager.literal("find").then(CommandManager.argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(FINDS, b))
 				.executes(c -> find(c, StringArgumentType.getString(c, "what")))))
-			.then(MemeticCommands.hazard()).then(MemeticCommands.worms())
+			.then(MemeticCommands.hazard()).then(MemeticCommands.worms()).then(MemeticCommands.glyphs())
 			.then(CommandManager.literal("selftest").executes(c -> {
 				try { return Selftest.run(c.getSource()); }
 				catch (Throwable e) { Paratech.LOGGER.error("PARATECH_SELFTEST FAIL: threw", e); throw e; }
@@ -96,7 +96,7 @@ public final class ParatechCommand {
 			Rigs.stack(ModBlocks.ALLOY_MACHINE, 1), Rigs.stack(ModBlocks.BREAKING_MACHINE, 1),
 			Rigs.stack(ModItems.GUIDE_TO_HIDE_TANNING, 1), Rigs.stack(ModBlocks.HANDIWORK_MACHINE, 1), Rigs.stack(ModBlocks.FURNACE_MACHINE, 1), Rigs.stack(ModBlocks.PLACING_MACHINE, 1),
 			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, 1),
-			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.HYPER_COMPRESSION_MACHINE, 1), Rigs.stack(ModBlocks.MATERIAL_ENCODING_MACHINE, 1), Rigs.stack(ModBlocks.PROCESSING_EXPERIMENT, 1), Rigs.stack(ModBlocks.DRUG_MACHINE, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64)));
+			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.HYPER_COMPRESSION_MACHINE, 1), Rigs.stack(ModBlocks.MATERIAL_ENCODING_MACHINE, 1), Rigs.stack(ModBlocks.PROCESSING_EXPERIMENT, 1), Rigs.stack(ModBlocks.DRUG_MACHINE, 1), Rigs.stack(ModBlocks.GLYPH_EXPERIMENT, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64)));
 		return 1;
 	}
 
@@ -111,7 +111,9 @@ public final class ParatechCommand {
 			case "obelisk" -> structure(world, player.getBlockPos(), "basalt_obelisk", 40, OBELISK_CELLS);
 			case "quiet_library" -> structure(world, player.getBlockPos(), "quiet_library", 14, LIBRARY_CELLS);
 			case "micro_factory" -> MemeticCommands.microFactory(world, player.getBlockPos());
-			case "glyph" -> MemeticCommands.glyph(world, player);
+			case "sealed_chamber" -> MemeticCommands.chamber(world, player.getBlockPos());
+			case "glyph" -> MemeticCommands.glyph(world, player, h -> true);
+			case "class_e_glyph" -> MemeticCommands.glyph(world, player, h -> !h.low());
 			case "small_drone", "scrap" -> buried(world, player, what.equals("scrap"));
 			default -> null;
 		};

@@ -62,7 +62,15 @@ public class BuiltPiece extends StructurePiece {
 	public BlockPos origin() { return origin; }
 	public BlockPos toWorld(BlockPos local) { return place(local, origin, rotation); }
 
+	/** The bounds of a sealed chamber itself. */
+	public BlockBox room() { return room(origin, rotation); }
+	private static BlockBox room(BlockPos origin, BlockRotation rotation) {
+		return BlockBox.create(place(new BlockPos(-ChamberLayout.WIDE, 0, -ChamberLayout.LONG), origin, rotation), place(new BlockPos(ChamberLayout.WIDE, ChamberLayout.TOP, ChamberLayout.LONG), origin, rotation));
+	}
+
 	private static BlockBox box(Kind kind, BlockPos origin, BlockRotation rotation) {
+		// a chunk more on every side: see generate
+		if (kind == Kind.SEALED_CHAMBER) { BlockBox room = room(origin, rotation); return new BlockBox(room.getMinX() - 16, room.getMinY(), room.getMinZ() - 16, room.getMaxX() + 16, room.getMaxY(), room.getMaxZ() + 16); }
 		if (kind == Kind.QUIET_LIBRARY) return QuietLibrary.box(origin, rotation);
 		if (kind == Kind.MICRO_FACTORY) return BlockBox.create(place(new BlockPos(-MicroFactoryLayout.WIDE, 0, -1), origin, rotation), place(new BlockPos(MicroFactoryLayout.WIDE, MicroFactoryLayout.ROOF, MicroFactoryLayout.Z1), origin, rotation));
 		int r = ObeliskLayout.RADIUS;
@@ -74,12 +82,16 @@ public class BuiltPiece extends StructurePiece {
 
 	@Override
 	public void generate(StructureWorldAccess world, StructureAccessor structures, ChunkGenerator generator, Random random, BlockBox chunkBox, ChunkPos chunkPos, BlockPos pivot) {
+		// sculk spreads into the chunks beside the one it starts in, bricks and all. So every chunk near a chamber, as its last step, puts back all
+		// of the chamber it can reach (its neighbors too), and whichever comes last leaves it clean
+		if (kind == Kind.SEALED_CHAMBER) chunkBox = new BlockBox(chunkPos.getStartX() - 16, chunkBox.getMinY(), chunkPos.getStartZ() - 16, chunkPos.getEndX() + 16, chunkBox.getMaxY(), chunkPos.getEndZ() + 16);
 		build(world, chunkBox);
 	}
 
 	/** Build the part inside {@code clip}. Also used by the commands and the self test. */
 	public void build(StructureWorldAccess world, BlockBox clip) {
 		if (kind == Kind.QUIET_LIBRARY) { QuietLibrary.build(world, clip, origin, rotation, seed); return; }
+		if (kind == Kind.SEALED_CHAMBER) { ChamberLayout.blocks(seed).forEach((p, state) -> set(world, clip, toWorld(p), state.rotate(rotation))); return; }
 		if (kind == Kind.MICRO_FACTORY) factory(world, clip);
 		else if (kind == Kind.BASALT_OBELISK) obelisk(world, clip); else staircase(world, clip);
 	}

@@ -1,0 +1,8 @@
+{
+  "type": "paratech:built",
+  "kind": "sealed_chamber",
+  "biomes": "#paratech:has_structure/sealed_chamber",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none"
+}

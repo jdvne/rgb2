@@ -83,7 +83,7 @@ public final class ModItems {
 				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
-				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
+				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(ModBlocks.GLYPH_EXPERIMENT); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
 			}).build());
 	}
 

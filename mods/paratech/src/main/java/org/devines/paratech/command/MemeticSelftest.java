@@ -135,7 +135,7 @@ final class MemeticSelftest {
 		int low = (int) Arrays.stream(Cognitohazard.values()).filter(Cognitohazard::low).count();
 		check.accept(low == 4 && Cognitohazards.clearLow(player) == 4 && Cognitohazards.clearLow(player) == 0, "one call clears every low-class one");
 		Set<Cognitohazard> picked = new HashSet<>();
-		for (int i = 0; i < 100; i++) { all(player); picked.add(Cognitohazards.clearOne(player, world.getRandom())); check.accept(count(player) == every - 1, "one at a time"); }
+		for (int i = 0; i < 100; i++) { all(player); picked.add(Cognitohazards.clearOne(player, 'F', world.getRandom())); check.accept(count(player) == every - 1, "one at a time"); }
 		check.accept(picked.size() == 4, "any of the four, got " + picked);
 		for (Cognitohazard h : Cognitohazard.values()) Cognitohazards.clear(player, h);
 
@@ -163,9 +163,9 @@ final class MemeticSelftest {
 
 	private static void glyphs(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
 		ServerWorld world = r.world;
-		check.accept(ModBlocks.GLYPHS.size() == 4, "four glyphs");
+		check.accept(ModBlocks.glyphs('F').size() == 4 && ModBlocks.GLYPHS.size() == Cognitohazard.values().length, "a glyph for each hazard");
 		player.refreshPositionAndAngles(r.at(6, 6, 1), 0, 0);
-		BlockPos stand = MemeticCommands.glyph(r.world, player);
+		BlockPos stand = MemeticCommands.glyph(r.world, player, h -> true);
 		check.accept(stand != null && Direction.Type.HORIZONTAL.stream().anyMatch(d -> {
 			player.refreshPositionAndAngles(stand, d.getPositiveHorizontalDegrees(), 0);
 			player.setHeadYaw(player.getYaw());
@@ -415,7 +415,7 @@ final class MemeticSelftest {
 		int cured = 0, n = 2_000;
 		boolean hurts = true;
 		for (int i = 0; i < n; i++) {
-			all(player);
+			for (Cognitohazard h : Cognitohazard.values()) if (h.low()) Cognitohazards.give(player, h); else Cognitohazards.clear(player, h);
 			int had = count(player);
 			player.setHealth(player.getMaxHealth());
 			player.timeUntilRegen = 0;

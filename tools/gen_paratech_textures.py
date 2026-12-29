@@ -863,8 +863,81 @@ GLYPHS = {
 }
 
 
+# Class E: four shades of orange.
+GLYPHS |= {
+    "overheating": (0xFF6A1A, """
+................
+.......#........
+......##........
+......###..#....
+...#..####.##...
+..##.##.##.##...
+..##.#...####...
+.###.#.#..#.##..
+.##..#.##.#..#..
+.#..##.##.##.#..
+.#..#..##..#.#..
+.##.#.####.#.#..
+..#.##....##.#..
+..##.######.##..
+...##......##...
+.....######....."""),
+    "grounded": (0xE08A2E, """
+................
+.......##.......
+....#..##..#....
+....##....##....
+.....##..##.....
+......####......
+...#...##...#...
+...##..##..##...
+....##.##.##....
+.....######.....
+......####......
+.......##.......
+.##############.
+.##############.
+...#...#...#....
+..#...#...#....."""),
+    "speed_increase": (0xFFB347, """
+................
+................
+.#....#....#....
+.##...##...##...
+..##...##...##..
+...##...##...##.
+....##...##...#.
+.....##...##..#.
+.....##...##..#.
+....##...##...#.
+...##...##...##.
+..##...##...##..
+.##...##...##...
+.#....#....#....
+................
+................"""),
+    "tunneled": (0xB85A14, """
+................
+.##..........##.
+.#.#........#.#.
+.#..########..#.
+.#..#......#..#.
+.#..#.####.#..#.
+.#..#.#..#.#..#.
+.#..#.#..#.#..#.
+.#..#.#..#.#..#.
+.#..#.#..#.#..#.
+.#..#.####.#..#.
+.#..#......#..#.
+.#..########..#.
+.#.#........#.#.
+.##..........##.
+................"""),
+}
+
+
 def glyph(color, shape):
-    """Scratched into the wall: the symbol in its own gray, uneven, with a dark edge that keeps it readable on stone and deepslate."""
+    """Scratched into the wall: the symbol in its own color, uneven, with a dark edge that keeps it readable on stone and deepslate."""
     rows = shape.strip("\n").split("\n")
     on = lambda x, y: 0 <= x < 16 and 0 <= y < 16 and rows[y][x] == "#"
     def px(x, y):
@@ -903,6 +976,30 @@ def essence(x, y):
     if y <= 7: return (*rgb(GLASS), 120)
     if (x, y) in ((4, 9), (4, 10), (5, 8)): return shade(WHITE, 1)
     return shade(0x8CCBEE, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
+
+
+def scribe_side(on):
+    """The glyph experiment: a dark slate in a blurite frame, with an open eye drawn on it; orange once it is at work."""
+    line = 0xFF8A2A if on else 0x9A9AA2
+    eye = {4: "..####..", 5: ".#....#.", 6: "#..##..#", 7: "#.####.#", 8: "#.####.#", 9: "#..##..#", 10: ".#....#.", 11: "..####.."}
+    def px(x, y):
+        if min(x, y, 15 - x, 15 - y) == 0: return shade(BLURITE, .5)
+        if min(x, y, 15 - x, 15 - y) == 1: return shade(BLURITE, 1.2 if x == 1 or y == 1 else .8)
+        if 4 <= x <= 11 and eye.get(y, "........")[x - 4] == "#": return shade(line, .9 + .25 * noise(x, y, 61))
+        return shade(0x24222E, .85 + .3 * noise(x, y, 60))
+    return px
+
+
+def scribe_top(on):
+    """Its top: a round well of ink with a quill lying across it."""
+    def px(x, y):
+        if min(x, y, 15 - x, 15 - y) <= 1: return scribe_side(on)(x, y)
+        if abs(x + y - 15) <= (1 if x > 8 else 0) and 4 <= x <= 13: return shade(WHITE, 1 if x + y <= 15 else .75) if x > 5 else shade(DARK, 1.5)
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 3.4: return shade(0xFF8A2A if on else 0x14121C, .8 + .4 * noise(x, y, 62))
+        if r < 4.6: return shade(STEEL, 1.2 if x + y < 15 else .7)
+        return shade(0x24222E, .85 + .3 * noise(x, y, 63))
+    return px
 
 
 def vial(color, label):
@@ -976,6 +1073,7 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front,
 }
+BLOCKS |= {f"glyph_experiment_{n}{o}": f(o != "") for n, f in (("side", scribe_side), ("top", scribe_top)) for o in ("", "_on")}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 

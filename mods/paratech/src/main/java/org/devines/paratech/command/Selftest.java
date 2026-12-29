@@ -107,6 +107,8 @@ public final class Selftest {
 			obelisk(rig.apply("obelisk", 0), check);
 			MemeticSelftest.run(world, rig, check);
 			AmnesticSelftest.run(world, rig, check);
+			ClassESelftest.run(world, rig, check);
+			GlyphExperimentSelftest.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -844,7 +846,7 @@ public final class Selftest {
 
 	private static void registries(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var reg = world.getRegistryManager();
-		for (String s : List.of("basalt_obelisk", "paraspatial_staircase", "quiet_library", "micro_factory")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
+		for (String s : List.of("basalt_obelisk", "paraspatial_staircase", "quiet_library", "micro_factory", "sealed_chamber")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
 		for (String f : List.of("dead_large_drone", "dead_small_drone", "drone_scrap", "cognitohazard_glyphs")) check.accept(reg.getOrThrow(RegistryKeys.PLACED_FEATURE).containsId(Paratech.id(f)), "feature " + f + " loads");
 		for (var tag : List.of(Drones.SHELLS, Drones.COMPONENTS)) for (Block b : tagged(tag)) check.accept(b.getDefaultState().isIn(BlockTags.NEEDS_DIAMOND_TOOL), b + " needs a diamond pickaxe");
 		check.accept(tagged(Drones.SHELLS).size() == 5 && tagged(Drones.COMPONENTS).size() == 4, "five kinds of shell and four of component");

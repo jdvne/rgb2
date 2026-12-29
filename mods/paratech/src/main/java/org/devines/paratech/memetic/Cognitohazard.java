@@ -13,10 +13,11 @@ import java.util.Locale;
 
 /** An attribute of a player (or a mob, if it says so) that only death or a cure removes; see {@link Cognitohazards}. */
 public enum Cognitohazard implements StringIdentifiable {
-	SPEED_REDUCTION('F', false), HUNGER('F', false), BLINDNESS('F', false), NO_BACKWARDS('F', false);
+	SPEED_REDUCTION('F', false), HUNGER('F', false), BLINDNESS('F', false), NO_BACKWARDS('F', false),
+	OVERHEATING('E', false), GROUNDED('E', false), SPEED_INCREASE('E', false), TUNNELED('E', false);
 
 	public static final Codec<Cognitohazard> CODEC = StringIdentifiable.createCodec(Cognitohazard::values);
-	/** F is the mildest. */
+	/** F is the mildest, then E. New ones go at the end: their order is what clients are told. */
 	public final char hazardClass;
 	/** Whether mobs can have it too. None can yet. */
 	public final boolean mobs;

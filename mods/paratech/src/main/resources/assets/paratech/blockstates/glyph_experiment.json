@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "paratech:block/glyph_experiment"
+    },
+    "lit=true": {
+      "model": "paratech:block/glyph_experiment_on"
+    }
+  }
+}
