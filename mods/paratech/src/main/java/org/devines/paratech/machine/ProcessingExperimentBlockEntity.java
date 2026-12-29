@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.ComponentMap;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
@@ -19,7 +18,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.devines.paratech.ModBlocks;
-import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.machine.ProcessingExperimentBlock.Stage;
@@ -28,8 +26,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Takes in 100 iron, 10 carbon steel and 1 scrantonum cog, one a second, then works on for 100 seconds. After that it is a
- * source of T1 Processing data for as long as it has power. Never holds more cogs than it still needs. Its progress goes
- * with the item when it is broken.
+ * source of T1 Processing data for as long as it has power. Never holds more cogs than it still needs. Broken, all of it is
+ * lost: progress, charge and the cogs waiting in it, so nobody moves one halfway.
  */
 public class ProcessingExperimentBlockEntity extends MachineBlockEntity implements Ticking {
 	/** Two slots of iron cogs, since a hundred don't fit in one; then carbon steel and scrantonum. */
@@ -122,20 +120,9 @@ public class ProcessingExperimentBlockEntity extends MachineBlockEntity implemen
 	@Override protected int guiValue(int i) { return switch (i) { case 0 -> energy; case 1, 2, 3 -> done.of(i - 1); case 4 -> done.ticks(); default -> getCachedState().get(ProcessingExperimentBlock.STAGE).ordinal(); }; }
 	@Override public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { return new ProcessingExperimentScreenHandler(syncId, inv, this, gui); }
 
-	// ---- saving: in the world, and on the item (loot table) -----------------------------------------------------------
+	// ---- saving: in the world only (its loot table copies nothing) -------------------------------------------------------
 
-	@Override
-	protected void readComponents(ComponentsAccess components) {
-		super.readComponents(components);
-		done = components.getOrDefault(ModComponents.PROCESSED, Processed.NONE);
-	}
-
-	@Override
-	protected void addComponents(ComponentMap.Builder builder) {
-		super.addComponents(builder);
-		if (!done.equals(Processed.NONE)) builder.add(ModComponents.PROCESSED, done);
-	}
-
+	@Override public boolean dropsItems() { return false; }
 	@Override public void removeFromCopiedStackNbt(NbtCompound nbt) { super.removeFromCopiedStackNbt(nbt); nbt.remove("Processed"); }
 
 	@Override

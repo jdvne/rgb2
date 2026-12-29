@@ -122,6 +122,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements SidedInv
 		markDirty();
 	}
 
+	/** Whether what is in it drops when it is broken. */
+	public boolean dropsItems() { return true; }
+
 	@Override public boolean canPlayerUse(PlayerEntity player) { return Inventory.canPlayerUse(this, player); }
 	@Override public void clear() { items.clear(); markDirty(); }
 	@Override public int[] getAvailableSlots(Direction side) { return IntStream.range(0, items.size()).toArray(); }

@@ -19,7 +19,7 @@ public final class ModComponents {
 	/** What an anomalous data tool has recorded. */
 	public static final ComponentType<List<AnomalyData>> DATA = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("data"),
 		ComponentType.<List<AnomalyData>>builder().codec(AnomalyData.CODEC.listOf()).packetCodec(AnomalyData.PACKET_CODEC.collect(PacketCodecs.toList())).build());
-	/** How far a processing experiment picked up as an item has got. */
+	/** No longer used: a broken processing experiment keeps nothing. Still registered, so items saved with it can be loaded. */
 	public static final ComponentType<Processed> PROCESSED = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("processed"),
 		ComponentType.<Processed>builder().codec(Processed.CODEC).packetCodec(Processed.PACKET_CODEC).build());
 	/** The items a tube filter lets through. */
