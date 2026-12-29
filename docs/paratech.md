@@ -52,7 +52,7 @@ lower ones of its kind and does for their recipes.
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
 | T1 Processing | a finished Processing Experiment, while it has power |
 | T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
-| T1 Memetics | any cognitohazard glyph, or an engraved block of the basalt obelisk (nothing uses it yet) |
+| T1 Memetics | any cognitohazard glyph, or an engraved block of the basalt obelisk |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
 | T1 Monster | any other hostile mob (nothing uses it yet) |
 | T2 Monster | blaze, enderman, ghast, piglin brute, guardian, shulker, evoker (entity tag `paratech:monster_data_2`; nothing uses it yet) |
@@ -259,6 +259,27 @@ worms always stack, and the clock starts over whenever a stack is moved to anoth
 them to keep them is meant to work. Logging out starts it over too. Bundles and the crafting grid count as carried. Three worms, in a slot each, make **Amnesia Worm Essence**: a drink
 that costs one heart and, half the time, clears one low-class cognitohazard.
 
+## Drug Machine and amnestics
+
+```
+glass        gold jewel          glass
+copper coil  basic machine core  copper coil
+iron ingot   iron bars           iron ingot
+```
+
+The Drug Machine (`machine/DrugMachineBlockEntity`) makes a bottle of something from up to three kinds of item, a fluid, a glass bottle and, for some, data from a tool that is never used up. It uses 50 RF
+a tick for 10 seconds, so 10,000 RF, and holds 20,000. Its tank holds four buckets of a fluid some recipe needs, and a drug takes a bottle's worth, a third of a bucket. Fill it with a bucket in hand, by the
+bucket slot (the empty bucket stays there; tubes may take it out), or by pipes from other mods; what is in the tank is lost when it is broken. Tubes and hoppers keep each kind of item to one of the three slots.
+Recipes are JSON (`paratech:drug`, format in `recipe/DrugRecipe`). How the items are spread over the slots doesn't matter. Where two recipes fit, the one that uses the data in the machine goes first, and
+waits for its full count: with a T1 Memetics tool in it, essence becomes Class E Amnestics, without one Class F.
+
+| | From (with water and a bottle) | Clears | Takes |
+|---|---|---|---|
+| Class F Amnestics | 1 Amnesia Worm Essence | every class F cognitohazard | 1 experience level |
+| Class E Amnestics | T1 Memetics, and 3 Class F Amnestics or 3 Amnesia Worm Essence | every class E and F one | 3 levels |
+
+Without the levels they can't be drunk (creative players need none). They give the bottle back.
+
 ## Micro-Factory
 
 An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed): a line from a Barrel Container of iron through two crafters to a
@@ -275,7 +296,8 @@ skips no step. No mobs spawn inside. The tubes' ends are worked out in the layou
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing, redstone and what it refuses, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power, and keeps its progress when broken; the ingots per sheet, the 5 seconds, and what counts as cooling water.
-- And: the hazards' strengths, the glyphs' range and rarity, how many essences three worms make, and what the Micro-Factory holds.
+- And: the Drug Machine's speed and tank, how much water a drug takes, and that amnestics need their levels up front,
+  the hazards' strengths, the glyphs' range and rarity, how many essences three worms make, and what the Micro-Factory holds.
 
 ## Commands (op)
 

@@ -88,10 +88,13 @@ public final class Cognitohazards {
 		return true;
 	}
 
-	/** What any amnestic does, and a bed: clears every low-class cognitohazard. Returns how many there were. */
-	public static int clearLow(LivingEntity entity) {
+	/** What a bed does, as class F amnestics do: clears every low-class cognitohazard. Returns how many there were. */
+	public static int clearLow(LivingEntity entity) { return clearUpTo(entity, 'F'); }
+
+	/** Clears every cognitohazard of this class and the milder ones; returns how many there were. */
+	public static int clearUpTo(LivingEntity entity, char hazardClass) {
 		int n = 0;
-		for (Cognitohazard h : List.copyOf(of(entity))) if (h.low() && clear(entity, h)) n++;
+		for (Cognitohazard h : List.copyOf(of(entity))) if (h.hazardClass >= hazardClass && clear(entity, h)) n++;
 		return n;
 	}
 

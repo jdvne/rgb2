@@ -12,6 +12,7 @@ import net.minecraft.text.Text;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
 import org.devines.paratech.memetic.AmnesiaEssenceItem;
+import org.devines.paratech.memetic.AmnesticItem;
 import org.devines.paratech.power.BatteryItem;
 import org.devines.paratech.tube.TubeFilterItem;
 
@@ -38,6 +39,7 @@ public final class ModItems {
 	public static final Item TUBE_FILTER = register("tube_filter", TubeFilterItem::new);
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
 	public static final Item AMNESIA_WORM = part("amnesia_worm"), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
+	public static final Item CLASS_F_AMNESTICS = register("class_f_amnestics", s -> new AmnesticItem(s, 'F', Tuning.CLASS_F_LEVELS)), CLASS_E_AMNESTICS = register("class_e_amnestics", s -> new AmnesticItem(s, 'E', Tuning.CLASS_E_LEVELS));
 
 	/** Vanilla has none in 1.21.4. */
 	public static final Item COPPER_NUGGET = part("copper_nugget");
@@ -81,7 +83,7 @@ public final class ModItems {
 				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
-				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); ModBlocks.GLYPHS.forEach(e::add);
+				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
 			}).build());
 	}
 

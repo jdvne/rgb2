@@ -515,6 +515,29 @@ def handiwork_top(x, y):
     return casing(CASE, 8, COPPER)(x, y)
 
 
+def drug_front(lit):
+    """The drug machine: a flask over a burner behind glass, bubbling while it works."""
+    def inner(x, y):
+        half = {4: 1, 5: 1, 6: 1, 7: 2, 8: 3, 9: 4, 10: 4}.get(y, 0)
+        if half and 8 - half <= x <= 7 + half:
+            if x in (8 - half, 7 + half): return shade(GLASS, 1 if x < 8 else .6)
+            if y >= 8: return shade(0x8CCBEE, (1.25 if noise(x, y, 51) > .7 else .95) if lit else .55)
+            return shade(GLASS, .85) if lit and y == 6 else shade(DARK, 1.3)
+        if y == 11 and 6 <= x <= 9: return shade(0xFF7A1E, 1.3 if x in (7, 8) else .9) if lit else shade(STEEL, .5)
+        return None
+    base = window(casing(CASE, 3, CYAN), 2, 2, 13, 12, inner)
+    return lambda x, y: shade(GOLD, 1.2 if x % 2 else .8) if y == 14 and 5 <= x <= 10 else base(x, y)
+
+
+def drug_top(x, y):
+    """Three round hatches for what goes in, and a filler neck for the fluid."""
+    for cx, cy, color in ((4.5, 4.5, WOOD), (10.5, 4.5, WOOD), (4.5, 10.5, WOOD), (10.5, 10.5, 0x3D66E8)):
+        r = math.hypot(x - cx, y - cy)
+        if r < 1.5: return shade(color if color != WOOD else DARK, 1.1)
+        if r < 2.7: return shade(STEEL, 1.2 if x + y < cx + cy else .7)
+    return casing(CASE, 9, CYAN)(x, y)
+
+
 def smelter_front(lit):
     """A round furnace door with a coil glowing behind its bars."""
     def px(x, y):
@@ -882,6 +905,18 @@ def essence(x, y):
     return shade(0x8CCBEE, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
 
 
+def vial(color, label):
+    """Amnestics: a squat medicine bottle of colored liquid with a pale label."""
+    def px(x, y):
+        if 6 <= x <= 9 and 2 <= y <= 3: return shade(STEEL, 1.3 if x < 8 else .8)
+        if 7 <= x <= 8 and y == 4: return shade(GLASS, .9)
+        if not (4 <= x <= 11 and 5 <= y <= 14) or (x in (4, 11) and y in (5, 14)): return T
+        if x in (4, 11) or y in (5, 14): return shade(color, .42)
+        if 8 <= y <= 11: return shade(label, .55 if y in (9, 10) and 6 <= x <= 9 and (x + y) % 2 else 1 if x < 9 else .88)
+        return shade(color, 1.35 if x == 5 else 1.05 if y < 8 else .85)
+    return px
+
+
 # The later generators: the face, and the casing and hub color of the top and bottom.
 GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
@@ -903,7 +938,7 @@ ITEMS = {
     **{f"hyper_compressed_{n}_sheet": sheet(c, t) for n, c, t in (("copper", COPPER, (30, 0, 0)), ("gold", GOLD, (40, 0, 0)), ("iron", 0xDCDCDC, (0, 0, 0)), ("netherite", 0x4A4248, (20, 5, 10)),
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
-ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence}
+ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6)}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],
@@ -941,6 +976,7 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front,
 }
+BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
 ANIMATED = {"processing_experiment_working": experiment("working"), "processing_experiment_source": experiment("source"), "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,

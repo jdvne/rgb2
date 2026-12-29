@@ -106,6 +106,7 @@ public final class Selftest {
 			drones(world, rig.apply("drones", 0), check);
 			obelisk(rig.apply("obelisk", 0), check);
 			MemeticSelftest.run(world, rig, check);
+			AmnesticSelftest.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -188,11 +189,20 @@ public final class Selftest {
 			if (r.value() instanceof org.devines.paratech.recipe.AlloyRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ReconstitutionRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ConversionRecipe a) made.add(a.result().getItem());
+			if (r.value() instanceof org.devines.paratech.recipe.DrugRecipe a) made.add(a.result().getItem());
 		}
 		made.add(ModItems.GUIDE_TO_HIDE_TANNING); // from a Quiet Library: LibraryChecks
-		check.accept(ours == 102, "all 102 recipes load, got " + ours);
+		int files = recipeFiles();
+		check.accept(files > 100 && ours == files, "all " + files + " recipes load, got " + ours);
 		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
 		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && !(Block.getBlockFromItem(i) instanceof org.devines.paratech.memetic.GlyphBlock) && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
+	}
+
+	/** How many recipes the mod ships. */
+	private static int recipeFiles() {
+		var dir = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Paratech.MOD_ID).flatMap(m -> m.findPath("data/" + Paratech.MOD_ID + "/recipe")).orElseThrow();
+		try (var files = java.nio.file.Files.list(dir)) { return (int) files.filter(p -> p.toString().endsWith(".json")).count(); }
+		catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
 	}
 
 	@SuppressWarnings("unchecked")

@@ -30,6 +30,7 @@
     "paratech:material_encoding_machine",
     "paratech:processing_experiment",
     "paratech:handiwork_machine",
+    "paratech:drug_machine",
     "paratech:furnace_machine",
     "paratech:placing_machine",
     "paratech:spawner_generator",

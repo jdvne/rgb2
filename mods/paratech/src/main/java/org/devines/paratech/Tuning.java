@@ -35,6 +35,10 @@ public final class Tuning {
 	/** Half hearts. */
 	public static final float ESSENCE_DAMAGE = 2;
 
+	// ---- amnestics -------------------------------------------------------------------------------------------------
+	/** Experience levels each takes. */
+	public static final int CLASS_F_LEVELS = 1, CLASS_E_LEVELS = 3;
+
 	// ---- the micro-factory -----------------------------------------------------------------------------------------
 	/** Blocks of ground over its roof, at least; the highest its floor may be; and how far above the bottom of the world. */
 	public static final int FACTORY_COVER = 12, FACTORY_TOP = 40, FACTORY_BOTTOM = 8;

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ljl",
+    "umu",
+    "ibi"
+  ],
+  "key": {
+    "l": "minecraft:glass",
+    "j": "paratech:gold_jewel",
+    "u": "paratech:copper_coil",
+    "m": "paratech:basic_machine_core",
+    "i": "minecraft:iron_ingot",
+    "b": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "paratech:drug_machine",
+    "count": 1
+  }
+}

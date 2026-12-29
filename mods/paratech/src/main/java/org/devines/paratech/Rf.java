@@ -66,6 +66,14 @@ public final class Rf {
 	/** The same for an encoded ingot. */
 	public static final int ENCODE_COUNT = 1, ENCODE_TICKS = 100;
 
+	/** The drug machine; it holds two drugs' worth. */
+	public static final int DRUG_PER_TICK = 50;
+	public static final int DRUG_MAX = 20_000;
+	/** Ticks a drug takes: 10,000 RF. A recipe can set its own. */
+	public static final int DRUG_TICKS = 200;
+	/** Its tank, and what a drug takes of it, in droplets (81,000 a bucket): four buckets, and a bottle, so a bucket does for three. */
+	public static final int DRUG_TANK = 4 * 81_000, DRUG_FLUID = 27_000;
+
 	// ---- the processing experiment ---------------------------------------------------------------------------------
 	/** While it works, and to stay a source of data once complete. */
 	public static final int EXPERIMENT_PER_TICK = 100;

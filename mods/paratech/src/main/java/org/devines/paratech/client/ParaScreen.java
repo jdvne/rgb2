@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** A code-drawn panel with a frame per slot, sized by its handler. Subclasses draw their parts in {@link #drawMachine}. */
 abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> {
-	private int hoverX, hoverY, hoverW, hoverH;
+	private int mouseX, mouseY;
 	@Nullable private Text hoverText;
 
 	ParaScreen(T handler, PlayerInventory inventory, Text title) {
@@ -33,8 +33,8 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 	/** Machine parts, relative to the panel at {@link #x}, {@link #y}. */
 	protected abstract void drawMachine(DrawContext ctx);
 
-	/** A tooltip for a region of the panel this frame (one region at a time). */
-	protected void hover(int rx, int ry, int w, int h, Text text) { hoverX = x + rx; hoverY = y + ry; hoverW = w; hoverH = h; hoverText = text; }
+	/** A tooltip for a region of the panel this frame. */
+	protected void hover(int rx, int ry, int w, int h, Text text) { if (mouseX >= x + rx && mouseX < x + rx + w && mouseY >= y + ry && mouseY < y + ry + h) hoverText = text; }
 
 	protected void energy(DrawContext ctx, int rx, int ry, int h, int max) {
 		Gui.gauge(ctx, x + rx, y + ry, 10, h, handler.get(0) / (float) max, Gui.RF);
@@ -49,6 +49,8 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 	@Override
 	protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
 		hoverText = null;
+		this.mouseX = mouseX;
+		this.mouseY = mouseY;
 		Gui.panel(ctx, x, y, backgroundWidth, backgroundHeight);
 		for (Slot s : handler.slots) Gui.slot(ctx, x + s.x - 1, y + s.y - 1, fill(s));
 		drawMachine(ctx);
@@ -64,7 +66,6 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		super.render(ctx, mouseX, mouseY, delta);
 		drawMouseoverTooltip(ctx, mouseX, mouseY);
-		if (focusedSlot == null && hoverText != null && mouseX >= hoverX && mouseX < hoverX + hoverW && mouseY >= hoverY && mouseY < hoverY + hoverH)
-			ctx.drawTooltip(textRenderer, hoverText, mouseX, mouseY);
+		if (focusedSlot == null && hoverText != null) ctx.drawTooltip(textRenderer, hoverText, mouseX, mouseY);
 	}
 }

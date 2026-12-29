@@ -46,7 +46,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking",
-		"glyphs", "worms", "micro_factory", "glance");
+		"glyphs", "worms", "micro_factory", "glance", "drug");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -255,6 +255,15 @@ public final class Rigs {
 				rig.fill(7, 7, 1, 7, 0, 3, Blocks.DEEPSLATE);
 				for (int i = 0; i < GLYPH_SPOTS.length; i++) rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.GLYPHS.get(i));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.MILK_BUCKET, 1), stack(Items.RED_BED, 1));
+			}
+			case "drug" -> {   // class F amnestics, and class E ones from either of two things; a charged bank behind each
+				rig.clear(1, 6, -4, 4, 4);
+				ItemStack none = ItemStack.EMPTY, essence = stack(ModItems.AMNESIA_WORM_ESSENCE, 1), data = ModItems.tool(AnomalyData.MEMETICS_1);
+				rig.machine(4, -2, 0, ModBlocks.DRUG_MACHINE, Rf.DRUG_MAX, stack(ModItems.AMNESIA_WORM_ESSENCE, 8), none, none, stack(Items.WATER_BUCKET, 1), stack(Items.GLASS_BOTTLE, 8));
+				rig.machine(4, 0, 0, ModBlocks.DRUG_MACHINE, Rf.DRUG_MAX, stack(ModItems.CLASS_F_AMNESTICS, 3), none, none, stack(Items.WATER_BUCKET, 1), stack(Items.GLASS_BOTTLE, 8), data);
+				rig.machine(4, 2, 0, ModBlocks.DRUG_MACHINE, Rf.DRUG_MAX, essence, essence.copy(), essence.copy(), stack(Items.WATER_BUCKET, 1), stack(Items.GLASS_BOTTLE, 8), data.copy());
+				for (int r = -2; r <= 2; r += 2) rig.machine(5, r, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				return List.of(stack(Items.WATER_BUCKET, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.GLASS_BOTTLE, 16));
 			}
 			case "glance" -> {   // one glyph far off, ahead and well to the right: just outside the view of someone looking straight ahead
 				rig.clear(1, 24, -3, 21, 5);
