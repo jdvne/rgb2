@@ -27,7 +27,8 @@ import java.util.function.BiConsumer;
 
 /**
  * One power grid for both mods, 1 RF = 1 SPU: Paratech's generators and banks push down copper dust to machines of either mod,
- * and (through the mixins) Rubies' generators and buffers feed Paratech's machines.
+ * and (through the mixins) Rubies' generators and buffers feed Paratech's machines. Dust gives every machine of either mod
+ * the same {@link Spu#WIRE_PER_SECOND} from each source; only Electronum Wire carries more.
  */
 public class SynParatechRubies implements ModInitializer {
 	public static final String MOD_ID = "syn_paratech_rubies";
@@ -44,8 +45,8 @@ public class SynParatechRubies implements ModInitializer {
 				for (BlockPos p : CopperWire.reach(world, from).machines()) {
 					if (given >= budget) break;
 					BlockEntity be = world.getBlockEntity(p);
-					if (be instanceof MachineBlockEntity m) { // takes as much as fits
-						if (m.accepts(fromBuffer)) given += m.receive(budget - given);
+					if (be instanceof MachineBlockEntity m) { // the dust's rate is the same for both mods' machines
+						if (m.accepts(fromBuffer)) given += m.receive(Math.min(Spu.WIRE_PER_SECOND, budget - given));
 					} else if (be instanceof CopperEnergySink sink && !(fromBuffer && sink.isBuffer()) && sink.canReceiveCopperEnergy() && budget - given >= Spu.WIRE_PER_SECOND) {
 						sink.receiveCopperEnergy(Spu.WIRE_PER_SECOND);
 						given += Spu.WIRE_PER_SECOND;
@@ -66,6 +67,12 @@ public class SynParatechRubies implements ModInitializer {
 		});
 		Selftest.EXTRA_CHECKS.add(SynParatechRubies::selftest);
 		LOGGER.info("Synergy: paratech + rubies loaded");
+	}
+
+	/** After two pulses on dust, a machine should have two helpings, whatever feeds it. */
+	private static void slow(Rig rig, int f, int r, BiConsumer<Boolean, String> check) {
+		MachineBlockEntity m = rig.be(f, r, 0, MachineBlockEntity.class);
+		check.accept(m.getEnergy() == 2 * Spu.WIRE_PER_SECOND, "dust gives " + rig.get(f, r, 0).getBlock() + " " + Spu.WIRE_PER_SECOND + " RF a second, got " + m.getEnergy() + " in two");
 	}
 
 	/** A perpetual motion generator on six blocks of dust, with a Rubies mill and a battery bank at the far end. */
@@ -106,19 +113,32 @@ public class SynParatechRubies implements ModInitializer {
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
 			int milled = rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy();
 			check.accept(milled == 2 * Spu.WIRE_PER_SECOND, "dust from a creative generator keeps to its rate, got " + milled);
-			check.accept(rig.be(8, 0, 0, MachineBlockEntity.class).getEnergy() == Rf.ALLOY_MAX && rig.be(7, -1, 0, MachineBlockEntity.class).getEnergy() == Rf.BREAKER_MAX, "dust fills alloy and breaking machines");
-			for (int i = 0; i < later.length; i++) {
-				MachineBlockEntity m = rig.be(3 + i, 1, 0, MachineBlockEntity.class);
-				check.accept(m.getEnergy() == m.getMaxEnergy(), "dust fills " + later[i] + ", got " + m.getEnergy());
-			}
+			slow(rig, 8, 0, check);
+			slow(rig, 7, -1, check);
+			for (int i = 0; i < later.length; i++) slow(rig, 3 + i, 1, check);
 			Block[] workers = {org.devines.paratech.ModBlocks.HANDIWORK_MACHINE, org.devines.paratech.ModBlocks.FURNACE_MACHINE, org.devines.paratech.ModBlocks.PLACING_MACHINE};
 			for (int i = 0; i < workers.length; i++) rig.set(3 + i, 1, 0, workers[i]);
 			CopperWire.flush(world);
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
-			for (int i = 0; i < workers.length; i++) { MachineBlockEntity m = rig.be(3 + i, 1, 0, MachineBlockEntity.class); check.accept(m.getEnergy() == m.getMaxEnergy(), "dust fills " + workers[i] + ", got " + m.getEnergy()); }
+			for (int i = 0; i < workers.length; i++) slow(rig, 3 + i, 1, check);
+			// a battery bank as the sink, then as the source, and one that has room for less than a helping
+			rig.machine(3, 1, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 0);
+			MachineBlockEntity nearlyFull = rig.machine(4, 1, 0, org.devines.paratech.ModBlocks.PLACING_MACHINE, Rf.PLACER_MAX - 1);
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
+			slow(rig, 3, 1, check);
+			check.accept(nearlyFull.getEnergy() == Rf.PLACER_MAX, "dust tops up a machine, got " + nearlyFull.getEnergy());
+			rig.set(3, 1, 0, net.minecraft.block.Blocks.AIR);
+			MachineBlockEntity full = rig.machine(1, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 1_000);
+			MachineBlockEntity sink = rig.machine(5, 1, 0, org.devines.paratech.ModBlocks.ALLOY_MACHINE, 0);
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
+			slow(rig, 5, 1, check);
+			int gone = 1_000 - full.getEnergy();
+			check.accept(gone > 0 && gone <= 2 * Spu.WIRE_PER_SECOND * 6 && sink.getEnergy() <= gone, "a bank loses only what dust hands out, lost " + gone);
+			rig.set(1, 0, 0, org.devines.paratech.ModBlocks.CREATIVE_GENERATOR);
 			for (int f = 2; f <= 7; f++) rig.set(f, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_WIRE);
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 2);
 			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() == Spu.MILL_MAX, "electronum wire from a creative generator fills a burr mill");
+			check.accept(sink.getEnergy() == Rf.ALLOY_MAX, "and an alloy machine at once, got " + sink.getEnergy());
 		} finally {
 			rig.fill(0, 10, -2, 2, -1, 1, net.minecraft.block.Blocks.AIR);
 		}
