@@ -51,7 +51,8 @@ public class SpatialLoopBlock extends Block {
 		if (!(entity instanceof ServerPlayerEntity player) || player.isSpectator() || player.hasVehicle()) return;
 		// one step touches several of these: after the first, the player is no longer here
 		if (!player.getBoundingBox().intersects(new Box(pos))) return;
-		if (!world.isSpaceEmpty(player, player.getBoundingBox().offset(0, StaircaseLayout.PERIOD, 0))) return;
+		// blocks only: whoever stands up there must not stop the loop
+		if (!world.isBlockSpaceEmpty(player, player.getBoundingBox().offset(0, StaircaseLayout.PERIOD, 0))) return;
 		player.networkHandler.requestTeleport(new PlayerPosition(new Vec3d(0, StaircaseLayout.PERIOD, 0), Vec3d.ZERO, 0, 0), PositionFlag.VALUES);
 		PackCore.signal("paratech:looped");
 	}

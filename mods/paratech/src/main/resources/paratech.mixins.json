@@ -6,11 +6,14 @@
 		"BucketFluidAccessor",
 		"ChunkGeneratorAccessor",
 		"CountedSmeltingMixin",
+		"MobEntityMixin",
 		"SpillMixin"
 	],
 	"client": [
 		"client.BackgroundRendererMixin",
 		"client.KeyboardInputMixin",
+		"client.StairFrameMixin",
+		"client.StairLiftMixin",
 		"client.WorldRendererMixin"
 	],
 	"injectors": {

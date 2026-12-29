@@ -2,8 +2,10 @@ package org.devines.cheloniculture.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.automation.MachineScreenHandler;
 import org.devines.cheloniculture.automation.StoredTurtle;
 import org.devines.cheloniculture.automation.TankBlockEntity;
@@ -97,8 +99,15 @@ public class TankScreen extends MachineScreen {
 
 		Text status = Text.translatable(selected >= 0 ? "gui.cheloniculture.tank.pick_partner" : "gui.cheloniculture.tank.state_" + state);
 		centered(ctx, status, x + backgroundWidth / 2, y + 113, selected < 0 && state == 0 ? GOOD : WARN, backgroundWidth - 16);
-		silhouette(ctx, 0, "seagrass");
-		centered(ctx, Text.translatable("gui.cheloniculture.tank.food", TankBlockEntity.FOOD_PER_BREED), x + 92, y + 131, MUTED, 110);
-		centered(ctx, Text.translatable("gui.cheloniculture.tank.clutches", handler.data.get(1), TankBlockEntity.MAX_PENDING), x + 192, y + 131, TEXT, 70);
+		silhouette(ctx, TankBlockEntity.SLOT_FOOD, "seagrass");
+		silhouette(ctx, TankBlockEntity.SLOT_MODIFIER, "potion");
+		// right of the two slots (x 14..50): food and waiting clutches on one line, what the potion does on the next
+		centered(ctx, Text.translatable("gui.cheloniculture.tank.food", TankBlockEntity.FOOD_PER_BREED), x + 107, y + 126, MUTED, 100);
+		centered(ctx, Text.translatable("gui.cheloniculture.tank.clutches", handler.data.get(1), TankBlockEntity.MAX_PENDING), x + 195, y + 126, TEXT, 66);
+		Slot potion = handler.slots.get(TankBlockEntity.SLOT_MODIFIER);
+		var modifier = ModPotions.inheritance(potion.getStack());
+		centered(ctx, Text.translatable(modifier.langKey()), x + 142, y + 137, IncubatorScreen.modifierColor(modifier, MUTED), 172);
+		if (!potion.hasStack() && isPointWithinBounds(potion.x, potion.y, 16, 16, mouseX, mouseY))
+			hover = List.of(Text.translatable("gui.cheloniculture.tank.tip_modifier.1"), Text.translatable("gui.cheloniculture.tank.tip_modifier.2").formatted(Formatting.GRAY));
 	}
 }

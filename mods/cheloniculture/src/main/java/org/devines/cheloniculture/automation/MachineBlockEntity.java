@@ -6,7 +6,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
@@ -16,6 +15,7 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.devines.cheloniculture.item.TurtleCarrierItem;
+import org.devines.cheloniculture.world.NestEggs;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.stream.IntStream;
@@ -64,10 +64,10 @@ public abstract class MachineBlockEntity extends SyncedBlockEntity implements Tu
 	/** Right-click without a carrier. */
 	public void use(PlayerEntity player) { player.sendMessage(status(), true); }
 
-	/** Cargo that has to leave a broken block: turtles reappear alive, eggs become turtle eggs. */
+	/** Cargo that has to leave a broken block: turtles reappear alive, eggs become turtle egg items that keep their clutch. */
 	public static void spill(ServerWorld world, BlockPos pos, Cargo cargo) {
 		cargo.turtle().ifPresent(t -> t.spawn(world, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5));
-		cargo.clutch().ifPresent(c -> ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Items.TURTLE_EGG, c.eggs())));
+		cargo.clutch().ifPresent(c -> ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, NestEggs.of(c)));
 	}
 
 	/** Slots from 0 that {@link #store} may fill. */

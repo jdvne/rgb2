@@ -34,6 +34,8 @@ public class ChelonicultureClient implements ClientModInitializer {
 				: net.minecraft.text.Text.translatable("message.cheloniculture.egg_pair", net.minecraft.text.Text.translatable(p.mother().turtleType().langKey()),
 					net.minecraft.text.Text.translatable(p.father().turtleType().langKey())).formatted(net.minecraft.util.Formatting.WHITE);
 			lines.add(at, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg", who).formatted(net.minecraft.util.Formatting.GRAY));
+			if (p.inheritance() != org.devines.cheloniculture.genetics.Genetics.Inheritance.NORMAL)
+				lines.add(at + 1, net.minecraft.text.Text.translatable(p.inheritance().langKey()).withColor(IncubatorScreen.modifierColor(p.inheritance(), 0xFFFFFFFF)));
 			if (wild) lines.add(at + 1, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.hint")
 				.formatted(net.minecraft.util.Formatting.DARK_GRAY, net.minecraft.util.Formatting.ITALIC));
 		});

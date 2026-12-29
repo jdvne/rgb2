@@ -1,0 +1,117 @@
+{
+ "title": "Paratech memetics 3",
+ "items": [
+  {
+   "id": "bundle",
+   "text": "Put one stack of worms in the bundle, then run /paratech worms 30: the other stack is gone, those in the bundle are still there. Take them out: they are gone 30 seconds later",
+   "setup": "Survival with a bundle and two stacks of worms",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "weather clear",
+    "paratech hazard clear all",
+    "give @s minecraft:bundle",
+    "item replace entity @s hotbar.1 with paratech:amnesia_worm 8",
+    "item replace entity @s hotbar.3 with paratech:amnesia_worm 8",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "amnestics_poor",
+   "text": "Drink the Class E Amnestics with only 2 levels: all hazards go, and both levels. Then the Class F ones with none: they can be drunk too, and no message is in red. Their tooltips say up to 1 and 3 levels, if you have them",
+   "setup": "All eight hazards, 2 levels and both drinks, in survival",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "weather clear",
+    "paratech hazard clear all",
+    "xp set @s 0 points",
+    "xp set @s 2 levels",
+    "give @s paratech:class_e_amnestics 2",
+    "give @s paratech:class_f_amnestics 2",
+    "paratech hazard give all",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:amnestics_e"
+   }
+  },
+  {
+   "id": "golems",
+   "text": "Left to right: golem 1 (in the open) and 2 (under glass) flash red every 4 seconds, 3 (Blindness effect) and 4 (Speed Increase) never do. Then /attribute @e[type=minecraft:iron_golem,limit=1,sort=nearest] minecraft:movement_speed get beside golem 4 gives 0.3, not 0.25",
+   "setup": "Builds four iron golems, each looking at an orange glyph, in clear weather",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "weather clear",
+    "paratech hazard clear all",
+    "paratech rig glyphs_mobs"
+   ]
+  },
+  {
+   "id": "golems_rain",
+   "text": "It rains: golem 1 (in the open) is no longer hurt, golem 2 (under glass) still is",
+   "setup": "The same in the rain",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "weather clear",
+    "paratech hazard clear all",
+    "fillbiome ~-16 ~-4 ~-16 ~16 ~20 ~16 minecraft:swamp",
+    "weather rain",
+    "paratech rig glyphs_mobs"
+   ]
+  },
+  {
+   "id": "snow",
+   "text": "It snows on you and you overheat: no damage. Step under a roof, such as a block over your head: half a heart every 4 seconds",
+   "setup": "Survival with Overheating in falling snow, and some blocks",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "weather clear",
+    "paratech hazard clear all",
+    "fillbiome ~-16 ~-4 ~-16 ~16 ~20 ~16 minecraft:snowy_plains",
+    "weather rain",
+    "give @s minecraft:oak_planks 16",
+    "paratech hazard give overheating",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "desert",
+   "text": "It rains elsewhere but not here: you do get hurt",
+   "setup": "Survival with Overheating in a desert, in rainy weather",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "weather clear",
+    "paratech hazard clear all",
+    "fillbiome ~-16 ~-4 ~-16 ~16 ~20 ~16 minecraft:desert",
+    "weather rain",
+    "paratech hazard give overheating",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "blindness",
+   "text": "For 20 seconds you have the Blindness effect: walk up to the orange glyphs and look at them, and you get nothing. As soon as it wears off you get what you look at",
+   "setup": "Blindness effect, then the four orange glyphs",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "weather clear",
+    "paratech hazard clear all",
+    "effect give @s minecraft:blindness 20",
+    "paratech rig glyphs_e"
+   ]
+  }
+ ]
+}

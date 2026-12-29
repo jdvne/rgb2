@@ -71,9 +71,9 @@ public final class TankParts {
 		return null;
 	}
 
-	/** Using frame or glass of a formed tank: carriers and seagrass go in, anything else opens the GUI. */
+	/** Using frame or glass of a formed tank: carriers, seagrass and modifier potions go in, anything else opens the GUI. */
 	private static ActionResult useItem(ItemStack stack, World world, BlockPos pos, PlayerEntity player) {
-		boolean forTank = stack.getItem() instanceof org.devines.cheloniculture.item.TurtleCarrierItem || stack.isOf(net.minecraft.item.Items.SEAGRASS);
+		boolean forTank = stack.getItem() instanceof org.devines.cheloniculture.item.TurtleCarrierItem || TankBlockEntity.feeds(stack);
 		if (!forTank || !world.getBlockState(pos).get(FORMED)) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
 		if (!world.isClient) {
 			TankBlockEntity tank = controllerFor(world, pos);
@@ -91,7 +91,7 @@ public final class TankParts {
 		return ActionResult.SUCCESS;
 	}
 
-	/** Hoppers and tubes on any frame or glass block of a formed tank reach its controller's inventory (seagrass in, nothing out). */
+	/** Hoppers and tubes on any frame or glass block of a formed tank reach its controller's inventory (seagrass and modifier potions in, nothing out). */
 	@Nullable
 	private static net.minecraft.inventory.SidedInventory tankInventory(BlockState state, net.minecraft.world.WorldAccess world, BlockPos pos) {
 		if (!(world instanceof World w) || w.isClient || !state.get(FORMED)) return null;

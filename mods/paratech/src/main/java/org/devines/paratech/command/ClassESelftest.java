@@ -4,15 +4,25 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.conversion.EntityConversionContext;
 import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.biome.BiomeKeys;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Paratech;
@@ -21,13 +31,16 @@ import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.Cognitohazards;
 import org.devines.paratech.memetic.GlyphBlock;
+import org.devines.paratech.memetic.MobGlyphs;
 import org.devines.paratech.world.BuiltPiece;
 import org.devines.paratech.world.ChamberLayout;
 import org.devines.paratech.world.SealedChamber;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -39,7 +52,16 @@ final class ClassESelftest {
 		FakePlayer player = new MemeticSelftest.Patient(world);
 		player.getAbilities().invulnerable = false;
 		hazards(world, player, check);
-		overheating(rig.apply("glyphs_e", 0), player, check);
+		float rain = world.getRainGradient(1);
+		try {
+			world.setRainGradient(0);
+			Rig glyphs = rig.apply("glyphs_e", 0);
+			overheating(glyphs, player, check);
+			Rig lanes = rig.apply("glyphs_mobs", 0);
+			mobs(lanes, glyphs, check);
+			weather(lanes, player, check);
+			cost(world);
+		} finally { world.setRainGradient(rain); }
 		layout(check);
 		chamber(rig.apply("sealed_chamber", 0), player, check);
 		natural(world, check);
@@ -109,6 +131,126 @@ final class ClassESelftest {
 			check.accept(player.getHealth() == (hot ? 20 : 19), "powder snow freezes only those who don't overheat, got " + player.getHealth());
 		}
 		player.setHealth(20);
+	}
+
+	private static MobEntity mob(ServerWorld world, EntityType<? extends MobEntity> type, BlockPos at, Direction to) {
+		MobEntity mob = type.create(world, SpawnReason.COMMAND);
+		mob.refreshPositionAndAngles(at, to.getPositiveHorizontalDegrees(), 0);
+		mob.setHeadYaw(mob.getYaw());
+		return mob;
+	}
+
+	/** One tick of a mob's own, in which it both looks and heats up, or neither. */
+	private static void tick(ServerWorld world, MobEntity mob, boolean due) {
+		int all = Tuning.HAZARD_HEAT_INTERVAL * Tuning.GLYPH_INTERVAL_MOBS;
+		mob.setId((int) (all - world.getTime() % all) + (due ? 0 : 1));
+		mob.timeUntilRegen = 0;
+		mob.baseTick();
+	}
+
+	private static void mobs(Rig r, Rig wall, BiConsumer<Boolean, String> check) {
+		ServerWorld world = r.world;
+		MobGlyphs.forget(world); // they were hung this very tick
+		for (Cognitohazard h : Cognitohazard.values()) check.accept(h.mobs == (h == Cognitohazard.OVERHEATING || h == Cognitohazard.SPEED_INCREASE), "just the two for mobs, " + h);
+		LivingEntity stand = EntityType.ARMOR_STAND.create(world, SpawnReason.COMMAND);
+		check.accept(!Cognitohazards.give(stand, Cognitohazard.OVERHEATING), "none for armor stands");
+
+		MobEntity golem = mob(world, EntityType.IRON_GOLEM, r.at(4, Rigs.MOB_LANES[0], 0), r.forward);
+		tick(world, golem, false);
+		check.accept(Cognitohazards.of(golem).isEmpty(), "a mob doesn't look every tick");
+		tick(world, golem, true);
+		check.accept(Cognitohazards.of(golem).equals(Set.of(Cognitohazard.OVERHEATING)) && golem.getHealth() == golem.getMaxHealth(), "a mob gets Overheating from its glyph, got " + Cognitohazards.of(golem));
+		tick(world, golem, false);
+		check.accept(golem.getHealth() == golem.getMaxHealth(), "it takes its time");
+		tick(world, golem, true);
+		check.accept(golem.getMaxHealth() - golem.getHealth() == Tuning.HAZARD_HEAT, "and hurts it, " + golem.getHealth());
+		MobEntity away = mob(world, EntityType.IRON_GOLEM, r.at(4, Rigs.MOB_LANES[0], 0), r.forward.getOpposite());
+		tick(world, away, true);
+		check.accept(Cognitohazards.of(away).isEmpty(), "not one that looks away");
+
+		MobEntity fast = mob(world, EntityType.IRON_GOLEM, r.at(4, Rigs.MOB_LANES[3], 0), r.forward);
+		double speed = fast.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		tick(world, fast, true);
+		check.accept(Cognitohazards.has(fast, Cognitohazard.SPEED_INCREASE) && Math.abs(fast.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 1.2) < 1e-6, "Speed Increase makes a mob faster");
+		Cognitohazards.give(fast, Cognitohazard.OVERHEATING);
+		MobEntity loaded = EntityType.IRON_GOLEM.create(world, SpawnReason.LOAD);
+		loaded.readNbt(fast.writeNbt(new NbtCompound()));
+		check.accept(Cognitohazards.of(loaded).equals(Cognitohazards.of(fast)) && Cognitohazards.of(loaded).size() == 2 && Math.abs(loaded.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 1.2) < 1e-6, "mobs keep them through saving, " + Cognitohazards.of(loaded));
+		check.accept(Cognitohazards.clearUpTo(loaded, 'E') == 2 && loaded.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == speed, "and can be cleared of them");
+		MobEntity husk = mob(world, EntityType.HUSK, r.at(4, Rigs.MOB_LANES[0], 0), r.forward);
+		Cognitohazards.give(husk, Cognitohazard.OVERHEATING);
+		MobEntity zombie = husk.convertTo(EntityType.ZOMBIE, EntityConversionContext.create(husk, false, false), z -> {});
+		check.accept(zombie != null && Cognitohazards.has(zombie, Cognitohazard.OVERHEATING), "a husk that turns into a zombie keeps its own");
+		if (zombie != null) zombie.discard();
+
+		// blinded: the effect keeps out all glyphs, for mobs as for players
+		MobEntity blind = mob(world, EntityType.IRON_GOLEM, r.at(4, Rigs.MOB_LANES[2], 0), r.forward);
+		blind.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 100));
+		tick(world, blind, true);
+		check.accept(Cognitohazards.of(blind).isEmpty(), "Blindness keeps a mob from it");
+		blind.removeStatusEffect(StatusEffects.BLINDNESS);
+		tick(world, blind, true);
+		check.accept(Cognitohazards.has(blind, Cognitohazard.OVERHEATING), "but no longer than it lasts");
+
+		MobEntity warden = mob(world, EntityType.WARDEN, r.at(4, Rigs.MOB_LANES[0], 0), r.forward);
+		tick(world, warden, true);
+		check.accept(Cognitohazards.of(warden).isEmpty(), "a warden has no eyes");
+		MobEntity blaze = mob(world, EntityType.BLAZE, r.at(4, Rigs.MOB_LANES[0], 0), r.forward);
+		tick(world, blaze, true);
+		tick(world, blaze, true);
+		check.accept(Cognitohazards.has(blaze, Cognitohazard.OVERHEATING) && blaze.getHealth() == blaze.getMaxHealth(), "a blaze doesn't mind the heat");
+
+		// the wall with all four class E ones: only two do anything to a mob
+		Set<Cognitohazard> got = new HashSet<>();
+		for (int spot : Rigs.GLYPH_SPOTS) {
+			MobEntity one = mob(world, EntityType.IRON_GOLEM, wall.at(1, spot, 0), wall.forward);
+			tick(world, one, true);
+			got.addAll(Cognitohazards.of(one));
+		}
+		check.accept(got.equals(Set.of(Cognitohazard.OVERHEATING, Cognitohazard.SPEED_INCREASE)), "mobs get no other from a glyph, got " + got);
+	}
+
+	/** Rain and snow cool whoever they fall on. Every seed's spawn has its own biome, so the biomes are asked for by name. */
+	private static void weather(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
+		ServerWorld world = r.world;
+		var biomes = world.getRegistryManager().getOrThrow(RegistryKeys.BIOME);
+		BlockPos open = r.at(4, Rigs.MOB_LANES[0], 0), roofed = r.at(4, Rigs.MOB_LANES[1], 0);
+		for (var biome : List.of(BiomeKeys.SWAMP, BiomeKeys.SNOWY_PLAINS, BiomeKeys.DESERT)) {
+			check.accept(Cognitohazards.falling(world, open, biomes.get(biome)) == (biome != BiomeKeys.DESERT), "rain or snow in " + biome.getValue());
+			check.accept(!Cognitohazards.falling(world, roofed, biomes.get(biome)), "none under a roof in " + biome.getValue());
+		}
+		boolean here = Cognitohazards.falling(world, open, world.getBiome(open).value());
+		for (LivingEntity entity : new LivingEntity[]{player, mob(world, EntityType.IRON_GOLEM, open, r.forward)}) for (boolean rain : new boolean[]{true, false}) {
+			world.setRainGradient(rain ? 1 : 0);
+			entity.refreshPositionAndAngles(open, 0, 0);
+			check.accept(Cognitohazards.cooled(entity) == (rain && here), "weather that falls on it cools " + entity.getName().getString() + ", " + rain);
+			entity.refreshPositionAndAngles(roofed, 0, 0);
+			check.accept(!Cognitohazards.cooled(entity), "but not under a roof");
+		}
+		player.refreshPositionAndAngles(open, r.forward.getPositiveHorizontalDegrees(), 0);
+		player.setHeadYaw(player.getYaw());
+		check.accept(GlyphBlock.seenBy(world, player, h -> true).contains(Cognitohazard.OVERHEATING), "a player sees the glyph");
+		player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 100));
+		check.accept(GlyphBlock.seenBy(world, player, h -> true).isEmpty(), "but not with the Blindness effect");
+		player.removeStatusEffect(StatusEffects.BLINDNESS);
+		Cognitohazards.give(player, Cognitohazard.BLINDNESS);
+		check.accept(GlyphBlock.seenBy(world, player, h -> true).contains(Cognitohazard.OVERHEATING), "the cognitohazard only makes for shorter sight");
+		Cognitohazards.clear(player, Cognitohazard.BLINDNESS);
+	}
+
+	/** What 500 mobs, spread over 13 by 13 chunks round spawn, cost: each looks once in a round. */
+	private static void cost(ServerWorld world) {
+		Random random = Random.create(39);
+		List<MobEntity> mobs = new ArrayList<>();
+		for (int i = 0; i < 500; i++) mobs.add(mob(world, EntityType.PIG, world.getSpawnPos().add(random.nextInt(208) - 104, 0, random.nextInt(208) - 104), Direction.SOUTH));
+		long best = Long.MAX_VALUE;
+		for (int i = 0; i < 20; i++) {
+			MobGlyphs.forget(world);
+			long start = System.nanoTime();
+			for (MobEntity mob : mobs) GlyphBlock.seenBy(world, mob, h -> h.mobs);
+			best = Math.min(best, System.nanoTime() - start);
+		}
+		Paratech.LOGGER.info("500 mobs looking for glyphs take {} us a round, {} us a tick", best / 1_000, best / 1_000 / Tuning.GLYPH_INTERVAL_MOBS);
 	}
 
 	/** The same for every seed: sealed, clean, and with all four glyphs. */

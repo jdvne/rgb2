@@ -13,6 +13,7 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.random.Random;
 import org.devines.cheloniculture.Clutch;
 import org.devines.cheloniculture.ModComponents;
+import org.devines.cheloniculture.block.IncubatorClutch;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Marker;
 import org.devines.cheloniculture.genetics.TurtleType;
@@ -126,6 +127,13 @@ public final class NestEggs {
 		return stack;
 	}
 
+	/** The eggs of a clutch that leaves a broken machine or tube: its parents and tank potion go with them. */
+	public static ItemStack of(IncubatorClutch c) {
+		if (c.plain()) return new ItemStack(Items.TURTLE_EGG, c.eggs());
+		var parents = new Clutch.Parents(c.mother(), c.father(), c.inheritance());
+		return c.mystery() ? egg(parents, c.eggs()) : bredEgg(parents, c.eggs());
+	}
+
 	/** Eggs of known parents (an egg block of a bred clutch picked up with silk touch). */
 	public static ItemStack bredEgg(Clutch.Parents parents, int count) {
 		ItemStack stack = new ItemStack(Items.TURTLE_EGG, count);
@@ -184,7 +192,7 @@ public final class NestEggs {
 			if (!stack.isOf(Items.TURTLE_EGG) || origin == null) return stack;
 			Clutch c = org.devines.cheloniculture.TurtleHooks.findClutch(context.getWorld(), net.minecraft.util.math.BlockPos.ofFloored(origin));
 			if (c == null) return stack;
-			stack.set(ModComponents.PARENTS, new Clutch.Parents(c.mother(), c.father()));
+			stack.set(ModComponents.PARENTS, c.parents());
 			if (c.mystery()) stack.set(ModComponents.WILD, true);
 			return stack;
 		}

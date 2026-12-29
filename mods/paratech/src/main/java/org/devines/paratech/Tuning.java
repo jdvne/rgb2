@@ -24,6 +24,8 @@ public final class Tuning {
 	public static final double GLYPH_VIEW = 35;
 	/** Ticks between looks at what a player can see. */
 	public static final int GLYPH_INTERVAL = 3;
+	/** And what a mob can see. */
+	public static final int GLYPH_INTERVAL_MOBS = 20;
 	/** Spots tried in each chunk, anywhere between the bottom of the world and {@link #GLYPH_TOP}; most are solid rock or open air. */
 	public static final int GLYPH_TRIES = 60;
 	/** Chance that a good spot gets one: at the bottom of the world, and from this height up. */

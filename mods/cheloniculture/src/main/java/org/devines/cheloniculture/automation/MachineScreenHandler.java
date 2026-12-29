@@ -33,7 +33,7 @@ public class MachineScreenHandler extends ScreenHandler {
 		public int inventoryY() { return height - 82; }
 	}
 
-	public static final Layout TANK = new Layout(236, 238, new int[][] {{14, 127}}, 3);
+	public static final Layout TANK = new Layout(236, 238, new int[][] {{14, 127}, {34, 127}}, 3);
 	public static final Layout NURSERY = new Layout(236, 236, nurserySlots(), 9);
 	public static final Layout CLIMATE_NURSERY = new Layout(236, 262, climateNurserySlots(), 9);
 
@@ -116,7 +116,7 @@ public class MachineScreenHandler extends ScreenHandler {
 
 		@Override
 		public boolean canInsert(ItemStack stack) {
-			if (layout == TANK) return stack.isOf(Items.SEAGRASS);
+			if (layout == TANK) return TankBlockEntity.accepts(getIndex(), stack);
 			if (layout == NURSERY || layout == CLIMATE_NURSERY) return switch (getIndex()) {
 				case NurseryBlockEntity.SLOT_FOOD -> stack.isOf(Items.SEAGRASS);
 				case NurseryBlockEntity.SLOT_BIOME -> Climate.isSample(stack);

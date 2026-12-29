@@ -491,9 +491,9 @@ public final class ChelonicultureCommand {
 
 	/**
 	 * Test helper: four stations in a row ahead of the player, left to right, each with a hopper on top, one on the near
-	 * side and one underneath emptying into a chest: an incubator (name tags and a catalyst on top, coal at the side), a
+	 * side and one underneath emptying into a chest: an incubator (name tags on top, coal at the side), a
 	 * tide gate machine by water (two full carriers on top), a nursery with two nearly grown hatchlings (seagrass on top
-	 * and at the side) and a formed tank (seagrass into its top glass, a side glass and a frame).
+	 * and at the side) and a formed tank (seagrass and two potions into its top glass, seagrass into a side glass and a frame).
 	 */
 	private static int hopperRig(CommandContext<ServerCommandSource> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerCommandSource src = c.getSource();
@@ -513,7 +513,7 @@ public final class ChelonicultureCommand {
 
 		BlockPos inc = base;
 		world.setBlockState(inc, ModBlocks.INCUBATOR.getDefaultState());
-		top.accept(inc, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 4), ModPotions.stack(ModPotions.GENE_CATALYST)));
+		top.accept(inc, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 4)));
 		side.accept(inc, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 8)));
 		under.accept(inc);
 
@@ -542,13 +542,14 @@ public final class ChelonicultureCommand {
 		clearBox(world, min.add(-3, -3, -2), min.add(5, 4, 5));
 		BlockPos controller = buildTank(world, min, 4, 4);
 		if (world.getBlockEntity(controller) instanceof TankBlockEntity t) t.validate();
-		hopper(world, min.add(1, 3, 1), net.minecraft.util.math.Direction.DOWN, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
+		hopper(world, min.add(1, 3, 1), net.minecraft.util.math.Direction.DOWN, List.of(ModPotions.stack(ModPotions.GENE_CATALYST), ModPotions.stack(ModPotions.GENETIC_STABILIZER),
+			new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
 		hopper(world, min.add(-2, 0, 2), net.minecraft.util.math.Direction.EAST, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
 		hopper(world, min.add(-2, -1, 3), net.minecraft.util.math.Direction.EAST, List.of(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 8)));
 		hopper(world, min.add(2, -2, 2), net.minecraft.util.math.Direction.DOWN, List.of());
 		world.setBlockState(min.add(2, -3, 2), Blocks.CHEST.getDefaultState());
 		src.sendFeedback(() -> Text.literal("Hopper rig ahead, left to right: incubator, tide gate (in water), nursery, and a formed tank (hoppers on its top glass, a side glass and a bottom frame). "
-			+ "Top and side hoppers should empty into them; the chests under the tide gate and nursery fill with pearls, carriers and drops, "
+			+ "Top and side hoppers should empty into them, except the second potion above the tank, which waits for the first to be used; the chests under the tide gate and nursery fill with pearls, carriers and drops, "
 			+ "the ones under the incubator and tank stay empty."), false);
 		return 1;
 	}
@@ -1143,7 +1144,7 @@ public final class ChelonicultureCommand {
 		String bredText = org.devines.cheloniculture.item.GenomeScannerItem.eggText(bredClutch).getString();
 		check.accept(bredClutch != null && !bredClutch.mystery() && bredText.contains("Red Turtle × Yellow Turtle") && !bredText.contains("Turtle Turtle"),
 			"scanning bred eggs names both parents once: " + bredText);
-		var vanillaPair = new org.devines.cheloniculture.Clutch(0, Genetics.wild(TurtleTypes.GREEN, r), Genetics.wild(TurtleTypes.GREEN, r), 0);
+		var vanillaPair = new org.devines.cheloniculture.Clutch(0, Genetics.wild(TurtleTypes.GREEN, r), Genetics.wild(TurtleTypes.GREEN, r), 0, false, Genetics.Inheritance.NORMAL);
 		check.accept(!org.devines.cheloniculture.item.GenomeScannerItem.eggText(vanillaPair).getString().contains("Turtle Turtle"), "no doubled \"Turtle Turtle\" in egg text");
 		TurtleHooks.onEggPlaced(world, eggPos.up(), new net.minecraft.item.ItemStack(net.minecraft.item.Items.TURTLE_EGG));
 		check.accept(TurtleHooks.findClutch(world, eggPos.up()) == null, "plain egg records no clutch");
@@ -1367,20 +1368,18 @@ public final class ChelonicultureCommand {
 		check.accept(ModPotions.is(brewing.craft(new net.minecraft.item.ItemStack(net.minecraft.item.Items.FERMENTED_SPIDER_EYE), awkward), ModPotions.GENE_CATALYST), "brewing: awkward + fermented spider eye = gene catalyst");
 		check.accept(ModPotions.is(brewing.craft(new net.minecraft.item.ItemStack(net.minecraft.item.Items.AMETHYST_SHARD), awkward), ModPotions.GENETIC_STABILIZER), "brewing: awkward + amethyst shard = genetic stabilizer");
 
-		// 9. incubator: absorbs laid eggs, hatches them (faster when heated), tags + rolls genomes, consumes modifier/fuel/tags
+		// 9. incubator: absorbs laid eggs, hatches them (faster when heated), tags + rolls genomes, consumes fuel
 		BlockPos ip = surface.up(3);
 		world.setBlockState(ip, ModBlocks.INCUBATOR.getDefaultState());
 		var inc = world.getBlockEntity(ip) instanceof IncubatorBlockEntity be ? be : null;
 		check.accept(inc != null, "incubator block entity exists");
 		if (inc != null) {
 			inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 2));
-			inc.setStack(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.GENE_CATALYST));
+			inc.setStack(IncubatorBlockEntity.SLOT_OLD_MODIFIER, ModPotions.stack(ModPotions.GENE_CATALYST)); // from an older world
 			inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 1));
 			check.accept(!inc.isValid(IncubatorBlockEntity.SLOT_TAGS, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIRT)), "tag slot rejects dirt");
 			check.accept(inc.isValid(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHARCOAL)), "fuel slot accepts charcoal");
-			check.accept(IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.GENETIC_STABILIZER)), "modifier slot accepts a stabilizer potion");
-			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_MODIFIER, ModPotions.stack(net.minecraft.potion.Potions.AWKWARD)), "modifier slot rejects other potions");
-			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_MODIFIER, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG)), "modifier slot rejects name tags");
+			check.accept(java.util.stream.IntStream.range(0, IncubatorBlockEntity.SIZE).noneMatch(i -> inc.isValid(i, ModPotions.stack(ModPotions.GENETIC_STABILIZER))), "no incubator slot takes a modifier potion");
 			check.accept(!IncubatorBlockEntity.accepts(IncubatorBlockEntity.SLOT_FUEL, new net.minecraft.item.ItemStack(net.minecraft.item.Items.STICK)), "fuel slot rejects sticks");
 			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "no egg clusters shown while empty");
 			Genome rm = Genetics.wild(TurtleTypes.DIRT, r), rd = Genetics.wild(TurtleTypes.DIRT, r);
@@ -1415,7 +1414,7 @@ public final class ChelonicultureCommand {
 			check.accept(babies.stream().filter(b -> TurtleHooks.isTagged(b)).allMatch(b -> List.of("left", "right").contains(TurtleHooks.tagSide(b))), "tagged hatchlings have a flipper side");
 			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_TAGS).getCount() == 2, "name tags are not used up");
 			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_FUEL).isEmpty(), "fuel consumed");
-			check.accept(inc.getStack(IncubatorBlockEntity.SLOT_MODIFIER).isEmpty(), "catalyst consumed by the first hatching clutch");
+			check.accept(ModPotions.isModifier(inc.getStack(IncubatorBlockEntity.SLOT_OLD_MODIFIER)), "an old potion in the incubator is kept, not used");
 			babies.forEach(net.minecraft.entity.Entity::discard);
 			inc.clear();
 		}
@@ -1505,6 +1504,9 @@ public final class ChelonicultureCommand {
 		// 12b. slot genes: inheritance, effects on live and stored turtles, old saves
 		slotGeneTest(world, surface.up(24), r, check);
 
+		// 12c. the tank's modifier potions, from breeding to hatching
+		potionTest(world, surface.up(24), r, check);
+
 		// 13. automation: data turtles, tank shapes, rewards, the whole chain
 		automationTest(world, surface.up(24), r, check);
 		climateTest(world, surface.up(24), r, check);
@@ -1537,6 +1539,190 @@ public final class ChelonicultureCommand {
 		Cheloniculture.LOGGER.info(result);
 		c.getSource().sendFeedback(() -> Text.literal(result), false);
 		return failures.isEmpty() ? 1 : 0;
+	}
+
+	/**
+	 * The tank's modifier potions with the real machines: tank, small tube, incubator, hatchling. The potion is used up when a
+	 * pair breeds, and its clutch keeps the effect through the tube, saving, breaking and egg blocks.
+	 */
+	private static void potionTest(ServerWorld world, BlockPos o, Random r, java.util.function.BiConsumer<Boolean, String> check) {
+		var none = Genetics.Inheritance.NORMAL; var catalyzed = Genetics.Inheritance.CATALYZED; var stabilized = Genetics.Inheritance.STABILIZED;
+		var registries = world.getRegistryManager();
+		var near = new net.minecraft.util.math.Box(o).expand(12);
+		Runnable sweep = () -> world.getEntitiesByClass(net.minecraft.entity.Entity.class, near, e -> e instanceof net.minecraft.entity.ItemEntity || e instanceof TurtleEntity).forEach(net.minecraft.entity.Entity::discard);
+		java.util.function.Supplier<List<net.minecraft.item.ItemStack>> eggItems = () -> world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, near, e -> e.getStack().isOf(net.minecraft.item.Items.TURTLE_EGG))
+			.stream().map(net.minecraft.entity.ItemEntity::getStack).toList();
+		clearBox(world, o.add(-5, -1, -2), o.add(6, 4, 6));
+		sweep.run();
+
+		// clutches saved before the field existed load as normal ones
+		Genome parent = plainGenome(Trait.BOOSTED);
+		var clutch = new org.devines.cheloniculture.block.IncubatorClutch(parent, parent, 3, 7);
+		var codec = org.devines.cheloniculture.block.IncubatorClutch.CODEC;
+		var saved = codec.encodeStart(JsonOps.INSTANCE, clutch).getOrThrow();
+		check.accept(!saved.toString().contains("inheritance") && codec.parse(JsonOps.INSTANCE, saved).getOrThrow().equals(clutch), "a clutch without the potion field loads as a normal one");
+		check.accept(codec.parse(JsonOps.INSTANCE, codec.encodeStart(JsonOps.INSTANCE, clutch.withInheritance(stabilized)).getOrThrow()).getOrThrow().inheritance() == stabilized, "a clutch's potion is saved");
+
+		BlockPos ctl = buildTank(world, o, 4, 4), tube = o.add(-2, 0, 2), incPos = o.add(-3, 0, 2);
+		world.setBlockState(tube, ModAutomation.SMALL_TUBE.getDefaultState());
+		world.setBlockState(incPos, ModBlocks.INCUBATOR.getDefaultState());
+		if (world.getBlockEntity(ctl) instanceof TankBlockEntity tank && world.getBlockEntity(incPos) instanceof IncubatorBlockEntity inc) {
+			tank.validate();
+			for (int i = 0; i < 2; i++) tank.receive(Cargo.of(StoredTurtle.of(parent, false)));
+			tank.match(0, 1);
+			TankPair pair = tank.pairs().get(0);
+			Map<Genetics.Inheritance, net.minecraft.item.ItemStack> potions = Map.of(none, net.minecraft.item.ItemStack.EMPTY,
+				catalyzed, ModPotions.stack(ModPotions.GENE_CATALYST), stabilized, ModPotions.stack(ModPotions.GENETIC_STABILIZER));
+
+			tank.setStack(TankBlockEntity.SLOT_MODIFIER, potions.get(catalyzed).copy());
+			check.accept(!tank.breed(pair, r) && ModPotions.isModifier(tank.getStack(TankBlockEntity.SLOT_MODIFIER)), "tank: no clutch, no potion used");
+			tank.setStack(TankBlockEntity.SLOT_FOOD, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 64));
+			tank.breed(pair, r);
+			tank.breed(pair, r);
+			check.accept(tank.getStack(TankBlockEntity.SLOT_MODIFIER).isEmpty(), "tank: breeding uses the potion up");
+			for (int i = 0; i < 400 && inc.clutchCount() < 2; i++) tickMachines(world, List.of(ctl, tube));
+			check.accept(inc.clutches().stream().map(k -> k.inheritance()).toList().equals(List.of(catalyzed, none)), "one potion, one clutch, and it travels the tube: " + inc.clutches().stream().map(k -> k.inheritance()).toList());
+			check.accept(inc.propertyDelegate().get(IncubatorBlockEntity.DATA_INHERITANCE) == catalyzed.ordinal() && inc.propertyDelegate().get(IncubatorBlockEntity.DATA_INHERITANCE + 1) == none.ordinal(), "the incubator GUI knows which clutch had the potion");
+			inc.read(inc.createNbt(registries), registries);
+			check.accept(inc.clutchCount() == 2 && inc.clutches().get(0).inheritance() == catalyzed, "a clutch's potion survives saving in the incubator");
+
+			// breaking the incubator: the eggs keep parents and potion, as items, as an egg block, and back in an incubator
+			world.setBlockState(incPos, Blocks.AIR.getDefaultState());
+			var eggs = eggItems.get().stream().filter(s -> org.devines.cheloniculture.world.NestEggs.parentsOf(s) != null && org.devines.cheloniculture.world.NestEggs.parentsOf(s).inheritance() == catalyzed).toList();
+			check.accept(eggItems.get().size() == 2 && eggs.size() == 1, "breaking an incubator gives back each clutch's eggs with its potion: " + eggItems.get());
+			if (eggs.size() == 1) {
+				BlockPos nest = o.add(-3, 0, -1);
+				world.setBlockState(nest, Blocks.TURTLE_EGG.getDefaultState());
+				TurtleHooks.onEggPlaced(world, nest, eggs.get(0));
+				var scooped = org.devines.cheloniculture.item.EggNetItem.scoop(world, nest);
+				check.accept(org.devines.cheloniculture.world.NestEggs.parentsOf(eggs.get(0)).equals(org.devines.cheloniculture.world.NestEggs.parentsOf(scooped))
+					&& !org.devines.cheloniculture.world.NestEggs.isWild(scooped), "placed and netted again, the eggs still have their potion and named parents");
+				world.setBlockState(incPos, ModBlocks.INCUBATOR.getDefaultState());
+				((IncubatorBlockEntity) world.getBlockEntity(incPos)).addEggs(1, org.devines.cheloniculture.world.NestEggs.parentsOf(scooped), false, r);
+				check.accept(((IncubatorBlockEntity) world.getBlockEntity(incPos)).clutches().get(0).inheritance() == catalyzed, "and bring it into an incubator by hand");
+			}
+			sweep.run();
+
+			// what hatches really differs: how far the values land from the parents' (all at the same level)
+			java.util.function.ToDoubleFunction<List<Genome>> spread = kids -> kids.stream().mapToDouble(k -> java.util.Arrays.stream(Gene.values()).filter(g -> g != Gene.ARMOR)
+				.mapToDouble(g -> Math.abs(k.base(g) - parent.base(g))).average().orElse(0)).average().orElse(-1);
+			Map<Genetics.Inheritance, Double> hatched = new EnumMap<>(Genetics.Inheritance.class), onSand = new EnumMap<>(Genetics.Inheritance.class);
+			int stuck = 0;
+			for (var kind : Genetics.Inheritance.values()) {
+				world.setBlockState(incPos, Blocks.AIR.getDefaultState());
+				world.setBlockState(incPos, ModBlocks.INCUBATOR.getDefaultState());
+				sweep.run();
+				var hatchery = (IncubatorBlockEntity) world.getBlockEntity(incPos);
+				List<Genome> kids = new ArrayList<>();
+				for (int round = 0; round < 40; round++) {
+					tank.setStack(TankBlockEntity.SLOT_FOOD, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 2));
+					tank.setStack(TankBlockEntity.SLOT_MODIFIER, potions.get(kind).copy());
+					tank.breed(pair, r);
+					for (int i = 0; i < 200 && hatchery.clutchCount() == 0; i++) tickMachines(world, List.of(ctl, tube));
+					for (int i = 0; i < 20000 && hatchery.clutchCount() > 0; i++) IncubatorBlockEntity.tick(world, incPos, world.getBlockState(incPos), hatchery);
+					// the only tube brings eggs in, so they come out on top instead of waiting inside for good
+					stuck += hatchery.waitingCount();
+					for (TurtleEntity baby : world.getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(incPos).expand(2), TurtleEntity::isBaby)) { kids.add(TurtleHooks.genomeOf(baby)); baby.discard(); }
+				}
+				hatched.put(kind, spread.applyAsDouble(kids));
+
+				// the same clutch as an egg block: hatchlings roll when they enter the world
+				BlockPos nest = o.add(-3, 0, -1);
+				TurtleHooks.recordClutch(world, nest, new org.devines.cheloniculture.Clutch.Parents(parent, parent, kind), false);
+				kids.clear();
+				for (int i = 0; i < 100; i++) {
+					TurtleEntity baby = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
+					baby.setBreedingAge(-24000);
+					baby.setHomePos(nest);
+					baby.refreshPositionAndAngles(nest, 0, 0);
+					world.spawnEntity(baby);
+					kids.add(TurtleHooks.genomeOf(baby));
+					baby.discard();
+				}
+				TurtleHooks.forgetClutch(world, nest);
+				onSand.put(kind, spread.applyAsDouble(kids));
+			}
+			check.accept(stuck == 0, "hatchlings leave an incubator whose only tube brings eggs: " + stuck + " stuck");
+			Cheloniculture.LOGGER.info("CHELO potions: values land this far from the parents: tank to incubator {}, egg blocks {}", hatched, onSand);
+			for (var by : List.of(hatched, onSand))
+				check.accept(by.get(stabilized) > 0 && by.get(stabilized) < 0.4 && by.get(none) > 0.4 && by.get(none) < 0.85 && by.get(catalyzed) > 0.85, "tank potions change what hatches: " + hatched + ", egg blocks " + onSand);
+
+			// by hand, on the controller and on any glass; and the same slots in the GUI
+			var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+			player.getInventory().clear();
+			player.getAbilities().creativeMode = false;
+			var hand = net.minecraft.util.Hand.MAIN_HAND;
+			for (BlockPos at : List.of(ctl, o.add(1, 2, 1))) {
+				tank.clear();
+				for (var stack : List.of(potions.get(stabilized), new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 5), potions.get(catalyzed))) {
+					player.setStackInHand(hand, stack.copy());
+					player.interactionManager.interactBlock(player, world, player.getMainHandStack(), hand,
+						new net.minecraft.util.hit.BlockHitResult(at.toCenterPos(), net.minecraft.util.math.Direction.UP, at, false));
+					boolean second = stack == potions.get(catalyzed);
+					check.accept(player.getMainHandStack().isEmpty() != second, "tank: right-click puts " + stack + (second ? " nowhere while a potion is loaded" : " in"));
+				}
+				check.accept(ModPotions.is(tank.getStack(TankBlockEntity.SLOT_MODIFIER), ModPotions.GENETIC_STABILIZER) && tank.getStack(TankBlockEntity.SLOT_FOOD).getCount() == 5, "tank: potion and seagrass each have their slot");
+			}
+			check.accept(tank.status().getString().contains(potions.get(stabilized).getName().getString()), "tank status names the loaded potion: " + tank.status().getString());
+			player.getInventory().clear();
+			tank.clear();
+			var gui = new MachineScreenHandler(ModScreens.TANK, 0, player.getInventory(), MachineScreenHandler.TANK, ctl, tank, new net.minecraft.screen.ArrayPropertyDelegate(3));
+			player.getInventory().setStack(9, potions.get(catalyzed).copy());
+			player.getInventory().setStack(10, ModPotions.stack(net.minecraft.potion.Potions.AWKWARD));
+			gui.quickMove(player, 2);
+			gui.quickMove(player, 3);
+			check.accept(ModPotions.is(tank.getStack(TankBlockEntity.SLOT_MODIFIER), ModPotions.GENE_CATALYST) && tank.getStack(TankBlockEntity.SLOT_FOOD).isEmpty(), "shift-click loads a modifier potion and no other");
+			check.accept(slotsApart(gui), "the tank GUI's slots don't overlap");
+			player.getInventory().clear();
+			tank.clear();
+			tank.clearPending();
+			tank.turtles().clear();
+		} else check.accept(false, "tank and incubator for the potion test");
+		clearBox(world, o.add(-5, -1, -2), o.add(6, 4, 6));
+		sweep.run();
+
+		// the tester's rig: one clutch of each kind
+		TurtleRigs.tankPotionBred(world, o);
+		check.accept(world.getBlockEntity(o.add(-3, 0, 2)) instanceof IncubatorBlockEntity inc && inc.clutches().stream().map(k -> k.inheritance()).toList().equals(List.of(none, catalyzed, stabilized)),
+			"rig tankpotion bred: a plain, a catalyst and a stabilizer clutch");
+		for (BlockPos p : BlockPos.iterate(o.add(-7, -2, -4), o.add(5, 3, 5))) {
+			if (world.getBlockEntity(p) instanceof TankBlockEntity t) { t.turtles().clear(); t.clearPending(); }
+			if (world.getBlockEntity(p) instanceof net.minecraft.inventory.Inventory inv) inv.clear();
+		}
+		clearBox(world, o.add(-7, -2, -4), o.add(5, 3, 5));
+		sweep.run();
+
+		// an incubator from before the move: its potion goes back to the player, everything else stays in its slot
+		TurtleRigs.oldIncubator(world, o);
+		if (world.getBlockEntity(o) instanceof IncubatorBlockEntity old) {
+			old.read(old.createNbt(registries), registries);
+			var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+			player.getInventory().clear();
+			IncubatorBlockEntity.tick(world, o, world.getBlockState(o), old);
+			player.interactionManager.interactBlock(player, world, net.minecraft.item.ItemStack.EMPTY, net.minecraft.util.Hand.MAIN_HAND,
+				new net.minecraft.util.hit.BlockHitResult(o.toCenterPos(), net.minecraft.util.math.Direction.UP, o, false));
+			boolean back = false;
+			for (int i = 0; i < player.getInventory().size(); i++) back |= ModPotions.is(player.getInventory().getStack(i), ModPotions.GENE_CATALYST);
+			check.accept(back && old.getStack(IncubatorBlockEntity.SLOT_OLD_MODIFIER).isEmpty(), "using an old incubator hands its potion back");
+			check.accept(old.getStack(0).isOf(net.minecraft.item.Items.NAME_TAG) && old.getStack(2).isOf(net.minecraft.item.Items.COAL)
+				&& org.devines.cheloniculture.climate.Climate.isSample(old.getStack(3)) && old.getStack(4).isOf(net.minecraft.item.Items.RED_DYE), "tags, fuel, sample and dye stay in their slots");
+			for (boolean climate : new boolean[] {false, true}) {
+				var gui = new org.devines.cheloniculture.screen.IncubatorScreenHandler(0, player.getInventory(), old, old.propertyDelegate(), climate);
+				check.accept(gui.slots.stream().noneMatch(s -> s.inventory == old && s.getIndex() == IncubatorBlockEntity.SLOT_OLD_MODIFIER) && gui.machineSlots() == (climate ? 4 : 2) && slotsApart(gui),
+					"the incubator GUI has no potion slot, and its slots don't overlap");
+			}
+			player.getInventory().clear();
+			old.setStack(IncubatorBlockEntity.SLOT_OLD_MODIFIER, ModPotions.stack(ModPotions.GENE_CATALYST));
+			world.setBlockState(o, Blocks.AIR.getDefaultState());
+			check.accept(world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, near, e -> ModPotions.isModifier(e.getStack())).size() == 1, "breaking an old incubator drops its potion");
+		} else check.accept(false, "old incubator");
+		clearBox(world, o.add(-1, -1, -1), o.add(1, 1, 1));
+		sweep.run();
+	}
+
+	private static boolean slotsApart(net.minecraft.screen.ScreenHandler gui) {
+		for (var a : gui.slots) for (var b : gui.slots) if (a != b && Math.abs(a.x - b.x) < 18 && Math.abs(a.y - b.y) < 18) return false;
+		return true;
 	}
 
 	/** A green turtle with every value at its multiplier-1 level (armor 0) and the given slot genes. */
@@ -2689,7 +2875,7 @@ public final class ChelonicultureCommand {
 		player.interact(plain, net.minecraft.util.Hand.MAIN_HAND);
 		check.accept(Loyalty.owner(plain) == null && player.getMainHandStack().getCount() == 64, "plain turtles ignore kelp");
 		// on average it takes KELP_TO_TAME kelp (low odds, kelp is cheap), but not a fixed count
-		int fedTotal = 0, rounds = 100, fewest = Integer.MAX_VALUE, most = 0;
+		int fedTotal = 0, rounds = 1000, fewest = Integer.MAX_VALUE, most = 0;
 		for (int round = 0; round < rounds; round++) {
 			dog.removeAttached(org.devines.cheloniculture.ModAttachments.OWNER);
 			int fed = 0;
@@ -3070,8 +3256,8 @@ public final class ChelonicultureCommand {
 			&& hopperIn(world, inc, NORTH, new net.minecraft.item.ItemStack(net.minecraft.item.Items.NAME_TAG, 4)) == 0, "incubator: name tags go in from the top only");
 		check.accept(hopperIn(world, inc, NORTH, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 8)) == 8
 			&& hopperIn(world, inc, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL, 8)) == 0, "incubator: fuel goes in from the sides only");
-		check.accept(hopperIn(world, inc, UP, ModPotions.stack(ModPotions.GENE_CATALYST)) == 1,
-			"incubator: a modifier potion goes in from the top");
+		check.accept(hopperIn(world, inc, UP, ModPotions.stack(ModPotions.GENE_CATALYST)) == 0 && hopperIn(world, inc, NORTH, ModPotions.stack(ModPotions.GENE_CATALYST)) == 0,
+			"incubator: modifier potions stay out");
 		check.accept(hopperIn(world, inc, UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIRT)) == 0, "incubator: junk stays out");
 		check.accept(hopperOut(world, inc, DOWN) == 0 && hopperOut(world, inc, NORTH) == 0 && hopperOut(world, inc, UP) == 0, "incubator: nothing is pulled out of it");
 		world.setBlockState(inc.down(), Blocks.HOPPER.getDefaultState());
@@ -3118,8 +3304,28 @@ public final class ChelonicultureCommand {
 				&& hopperIn(world, tmin.add(-1, 0, 2), net.minecraft.util.math.Direction.WEST, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 3)) == 3
 				&& hopperIn(world, tmin.add(-1, -1, 3), net.minecraft.util.math.Direction.WEST, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 3)) == 3
 				&& formed.getStack(0).getCount() == 9, "tank: hoppers feed it through its top glass, side glass and frames: " + formed.getStack(0));
+			check.accept(hopperIn(world, tmin.add(1, 2, 1), UP, ModPotions.stack(ModPotions.GENE_CATALYST)) == 1 && hopperIn(world, tmin.add(-1, 0, 2), net.minecraft.util.math.Direction.WEST, ModPotions.stack(ModPotions.GENE_CATALYST)) == 0
+				&& ModPotions.isModifier(formed.getStack(TankBlockEntity.SLOT_MODIFIER)), "tank: one potion goes in through its glass, a second waits");
+			formed.setStack(TankBlockEntity.SLOT_MODIFIER, net.minecraft.item.ItemStack.EMPTY);
+			check.accept(hopperIn(world, tmin.add(-1, -1, 3), net.minecraft.util.math.Direction.WEST, ModPotions.stack(ModPotions.GENETIC_STABILIZER)) == 1, "tank: a potion goes in through a frame");
 			check.accept(hopperOut(world, tmin.add(1, -1, 1), DOWN) == 0 && hopperIn(world, tmin.add(1, 2, 1), UP, new net.minecraft.item.ItemStack(net.minecraft.item.Items.KELP)) == 0,
-				"tank: nothing comes out through its glass, and only seagrass goes in");
+				"tank: nothing comes out through its glass, and no other item goes in");
+			// a vanilla hopper full of potions and one stack of seagrass: neither blocks the other
+			BlockPos above = tmin.add(1, 3, 1);
+			formed.clear();
+			hopper(world, above, DOWN, List.of(ModPotions.stack(ModPotions.GENE_CATALYST), ModPotions.stack(ModPotions.GENE_CATALYST), new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 3)));
+			if (world.getBlockEntity(above) instanceof net.minecraft.block.entity.HopperBlockEntity h) {
+				for (int i = 0; i < 100; i++) net.minecraft.block.entity.HopperBlockEntity.serverTick(world, above, world.getBlockState(above), h);
+				check.accept(formed.getStack(TankBlockEntity.SLOT_FOOD).getCount() == 3 && ModPotions.isModifier(formed.getStack(TankBlockEntity.SLOT_MODIFIER)) && h.count(net.minecraft.item.Items.POTION) == 1,
+					"tank: a waiting potion does not hold up the seagrass behind it: " + formed.getStack(0) + ", " + h.count(net.minecraft.item.Items.POTION) + " potions left");
+				formed.clear();
+				formed.setStack(TankBlockEntity.SLOT_FOOD, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 64));
+				h.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SEAGRASS, 64));
+				for (int i = 0; i < 100; i++) net.minecraft.block.entity.HopperBlockEntity.serverTick(world, above, world.getBlockState(above), h);
+				check.accept(ModPotions.isModifier(formed.getStack(TankBlockEntity.SLOT_MODIFIER)), "tank: waiting seagrass does not hold up a potion");
+				h.clear();
+			} else check.accept(false, "hopper above the tank");
+			world.removeBlock(above, false);
 			formed.clear();
 		} else check.accept(false, "tank built for the hopper test");
 		clearBox(world, tmin.add(-2, -2, -2), tmin.add(5, 3, 5));

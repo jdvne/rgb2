@@ -17,7 +17,14 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.devines.cheloniculture.ModAttachments;
+import org.devines.cheloniculture.ModBlocks;
+import org.devines.cheloniculture.ModComponents;
+import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.automation.TankBlockEntity;
+import org.devines.cheloniculture.block.IncubatorBlockEntity;
+import org.devines.cheloniculture.climate.Climate;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
@@ -42,6 +49,17 @@ final class TurtleRigs {
 			.then(CommandManager.literal("oldbarrel").executes(c -> {
 				oldBarrel(c.getSource().getWorld(), c.getSource().getPosition().add(0, 0, 2));
 				return done(c, "South of you: a Barrel turtle from before barrels held one item, with 94 oak logs, 7 diamonds and a pickaxe in it");
+			}))
+			.then(CommandManager.literal("tankpotion").executes(c -> {
+				tankPotion(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()).add(9, 1, 5));
+				return done(c, "South-east of you: a tank with a Gene Catalyst loaded, about to breed in 30 and 60 seconds, a hopper with a Genetic Stabilizer on its roof, and an incubator with a plain clutch");
+			}).then(CommandManager.literal("bred").executes(c -> {
+				tankPotionBred(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()).add(9, 1, 5));
+				return done(c, "South-east of you: a tank, and an incubator holding a plain, a Gene Catalyst and a Genetic Stabilizer clutch");
+			})))
+			.then(CommandManager.literal("oldincubator").executes(c -> {
+				oldIncubator(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()).south(2));
+				return done(c, "South of you: a climate incubator from before the potions moved to the tank, with a Gene Catalyst still in it");
 			}));
 	}
 
@@ -82,6 +100,44 @@ final class TurtleRigs {
 		old.set(53, new ItemStack(Items.DIAMOND_PICKAXE));
 		t.setAttached(ModAttachments.STORAGE, old);
 		return t;
+	}
+
+	/** Issue #44: the demo chain with both pairs close to breeding, a potion loaded and the next one waiting in a hopper. */
+	static void tankPotion(ServerWorld world, BlockPos o) {
+		ChelonicultureCommand.buildDemo(world, o);
+		if (!(world.getBlockEntity(o.add(-1, 1, 0)) instanceof TankBlockEntity tank)) return;
+		tank.setStack(TankBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.GENE_CATALYST));
+		for (int i = 0; i < tank.pairs().size(); i++) {
+			var pair = tank.pairs().get(i);
+			tank.pairs().set(i, pair.withProgress(tank.breedTicks(pair) - 600 * (i + 1)));
+		}
+		if (world.getBlockEntity(o.add(-3, 0, 2)) instanceof IncubatorBlockEntity inc) inc.setStack(IncubatorBlockEntity.SLOT_FUEL, ItemStack.EMPTY); // its plain clutch should still be there then
+		BlockPos top = o.add(1, 3, 1);
+		world.setBlockState(top, Blocks.HOPPER.getDefaultState());
+		if (world.getBlockEntity(top) instanceof net.minecraft.block.entity.HopperBlockEntity h) h.setStack(0, ModPotions.stack(ModPotions.GENETIC_STABILIZER));
+	}
+
+	/** The same a minute later, both clutches in the incubator. */
+	static void tankPotionBred(ServerWorld world, BlockPos o) {
+		tankPotion(world, o);
+		List<BlockPos> parts = List.of(o.add(-1, 1, 0), o.add(-2, 0, 2), o.add(-3, 0, 2)); // tank, tube, incubator
+		for (int i = 0; i < 700; i++) ChelonicultureCommand.tickMachines(world, parts);
+		if (world.getBlockEntity(parts.get(0)) instanceof TankBlockEntity tank) tank.setStack(TankBlockEntity.SLOT_MODIFIER, ModPotions.stack(ModPotions.GENETIC_STABILIZER));
+		if (world.getBlockEntity(o.add(1, 3, 1)) instanceof net.minecraft.inventory.Inventory hopper) hopper.clear();
+		for (int i = 0; i < 600; i++) ChelonicultureCommand.tickMachines(world, parts);
+	}
+
+	/** A climate incubator saved while it still had a modifier slot: something in every slot. */
+	static void oldIncubator(ServerWorld world, BlockPos at) {
+		world.setBlockState(at, ModBlocks.INCUBATOR.getDefaultState().with(Climate.CLIMATE, true));
+		if (!(world.getBlockEntity(at) instanceof IncubatorBlockEntity inc)) return;
+		ItemStack sample = new ItemStack(ModItems.BIOME_SAMPLE);
+		sample.set(ModComponents.BIOME, net.minecraft.util.Identifier.ofVanilla("desert"));
+		inc.setStack(IncubatorBlockEntity.SLOT_TAGS, new ItemStack(Items.NAME_TAG, 4));
+		inc.setStack(IncubatorBlockEntity.SLOT_OLD_MODIFIER, ModPotions.stack(ModPotions.GENE_CATALYST));
+		inc.setStack(IncubatorBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL, 16));
+		inc.setStack(IncubatorBlockEntity.SLOT_BIOME, sample);
+		inc.setStack(IncubatorBlockEntity.SLOT_LAMP, new ItemStack(Items.RED_DYE));
 	}
 
 	/** An adult with no slot genes, so no Passive or Safe one spoils the test. */

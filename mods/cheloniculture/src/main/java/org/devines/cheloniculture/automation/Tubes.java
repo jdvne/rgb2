@@ -82,12 +82,13 @@ public final class Tubes {
 		return best;
 	}
 
-	/** Does the tube line from {@code start} reach any machine meant for this cargo, full or not? */
+	/** Does the tube line from {@code start} reach any machine meant for this cargo, full or not, or an open end for a turtle? */
 	private static boolean leadsToward(ServerWorld world, BlockPos start, Cargo cargo) {
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(start));
 		Set<BlockPos> seen = new HashSet<>(queue);
 		while (!queue.isEmpty() && seen.size() <= MAX_SEARCH) {
 			BlockPos pos = queue.poll();
+			if (cargo.turtle().isPresent() && openEnd(world, pos) != null) return true;
 			for (Direction d : Direction.values()) {
 				BlockPos n = pos.offset(d);
 				if (!world.isChunkLoaded(n)) continue;
@@ -107,6 +108,12 @@ public final class Tubes {
 
 	public static boolean hasTube(ServerWorld world, BlockPos machine, boolean small) {
 		for (Direction d : Direction.values()) if (isTube(world.getBlockState(machine.offset(d)), small)) return true;
+		return false;
+	}
+
+	/** Is there a tube line at this machine that this cargo could ever leave by? The line that only brings eggs in is none for a hatchling. */
+	public static boolean wayOut(ServerWorld world, BlockPos machine, Cargo cargo) {
+		for (Direction d : Direction.values()) if (isTube(world.getBlockState(machine.offset(d)), cargo.small()) && leadsToward(world, machine.offset(d), cargo)) return true;
 		return false;
 	}
 

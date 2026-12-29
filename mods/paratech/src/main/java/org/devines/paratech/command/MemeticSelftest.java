@@ -8,7 +8,6 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.PistonBlock;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -108,7 +107,7 @@ final class MemeticSelftest {
 		int every = Cognitohazard.values().length;
 		LivingEntity mob = mob(world);
 		double walk = mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed = player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
-		for (Cognitohazard h : Cognitohazard.values()) check.accept(!h.mobs && !h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
+		for (Cognitohazard h : Cognitohazard.values()) if (!h.mobs) check.accept(!h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
 		check.accept(count(mob) == 0 && mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == walk, "and nothing happens to it");
 		check.accept(Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && !Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && count(player) == 1, "a player gets a cognitohazard once");
 		check.accept(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, "Speed Reduction slows as Slowness does");
@@ -250,7 +249,7 @@ final class MemeticSelftest {
 	private static void scattered(ServerWorld world, BiConsumer<Boolean, String> check) {
 		int bottom = world.getBottomY(), middle = 0, chunks = 0, natural = 0;
 		double expected = 0;
-		double[] spots = new double[2], made = new double[2];
+		double[] spots = new double[2], made = new double[2], odds = new double[2];
 		boolean walls = true, covered = true;
 		Random random = Random.create(34);
 		ChunkPos home = new ChunkPos(world.getSpawnPos());
@@ -267,6 +266,7 @@ final class MemeticSelftest {
 					BlockPos p = chunk.getPos().getBlockPos(x, y, z);
 					if (!chunk.getBlockState(p).isAir() || !GlyphFeature.covered(world, p) || Direction.Type.HORIZONTAL.stream().noneMatch(d -> GlyphFeature.wall(world.getBlockState(p.offset(d))))) continue;
 					spots[y < middle ? 0 : 1]++;
+					odds[y < middle ? 0 : 1] += GlyphFeature.chance(y, bottom);
 					expected += GlyphFeature.chance(y, bottom) * Tuning.GLYPH_TRIES / (256.0 * (Tuning.GLYPH_TOP - bottom));
 				}
 			}
@@ -280,11 +280,13 @@ final class MemeticSelftest {
 			}
 			check.accept(glyphsIn(chunk).size() == before.size(), "the test leaves no glyphs");
 		}
-		double low = made[0] / Math.max(1, spots[0]), high = made[1] / Math.max(1, spots[1]);
+		// by the odds of the very spots there are: in some worlds they are all near the middle, high ones hardly rarer than low ones
+		double low = made[0] / Math.max(1, odds[0]), high = made[1] / Math.max(1, odds[1]);
 		Paratech.LOGGER.info("glyphs: {} to be expected a chunk round spawn, {} there now in {} chunks; good spots a chunk {} below y {} and {} above", Math.round(expected / chunks * 100) / 100.0, natural, chunks, (int) spots[0] / chunks, middle, (int) spots[1] / chunks);
 		check.accept(made[0] > 50 && walls, "glyphs grow on stone and deepslate only, " + (int) made[0] + " made");
 		check.accept(covered, "and never near the surface");
-		check.accept(made[1] == 0 || low > high * 1.2, "the same spot is likelier to have one deeper down: " + low + " against " + high);
+		Paratech.LOGGER.info("glyphs made by the odds of their spots: {} of {} below, {} of {} above", (int) made[0], (int) odds[0], (int) made[1], (int) odds[1]);
+		check.accept(made[0] < 200 || made[1] < 200 || Math.abs(low / high - 1) < 0.35, "glyphs are as much rarer higher up as they should be: " + low + " against " + high);
 		boolean falls = true;
 		for (int y = bottom; y < 200; y++) falls &= GlyphFeature.chance(y, bottom) >= GlyphFeature.chance(y + 1, bottom) - 1e-9;
 		check.accept(falls && GlyphFeature.chance(bottom, bottom) == Tuning.GLYPH_CHANCE_LOW && GlyphFeature.chance(200, bottom) == Tuning.GLYPH_CHANCE_HIGH && Tuning.GLYPH_CHANCE_LOW > 5 * Tuning.GLYPH_CHANCE_HIGH, "ever fewer glyphs higher up");
@@ -323,9 +325,16 @@ final class MemeticSelftest {
 		grid.setStack(worms(1));
 		check.accept(ticks(player, () -> !grid.hasStack()) == life, "and in a crafting grid");
 		ItemStack bundle = new ItemStack(Items.BUNDLE);
-		bundle.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(worms(2), new ItemStack(Items.DIRT, 5))));
 		inv.setStack(3, bundle);
-		check.accept(ticks(player, () -> bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().noneMatch(AmnesiaWorms::is)) == life && bundle.get(DataComponentTypes.BUNDLE_CONTENTS).size() == 1, "and in a bundle, which keeps the rest");
+		inv.setStack(4, worms(4));
+		pass(player, 500);
+		Slot own = screen.slots.stream().filter(s -> s.inventory == inv && s.getIndex() == 4).findFirst().orElseThrow();
+		bundle.onStackClicked(own, net.minecraft.util.ClickType.LEFT, player);
+		check.accept(!own.hasStack(), "a bundle picks worms up");
+		pass(player, 3 * life);
+		check.accept(bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().filter(AmnesiaWorms::is).mapToInt(ItemStack::getCount).sum() == 4, "worms in a bundle stay");
+		bundle.onStackClicked(own, net.minecraft.util.ClickType.RIGHT, player);
+		check.accept(own.getStack().getCount() == 4 && ticks(player, () -> !own.hasStack()) == life, "and start afresh when they are taken out");
 		inv.clear();
 
 		// nothing gives the clock away
