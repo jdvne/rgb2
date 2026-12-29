@@ -1401,7 +1401,10 @@ public final class ChelonicultureCommand {
 			check.accept(pd.get(IncubatorBlockEntity.DATA_HATCH_TICKS) == need, "GUI data exposes the first clutch's hatch time");
 			// the climate here (parents' ideal / disliked) scales hatching too: the slowest clutch decides
 			double slowest = inc.clutches().stream().mapToDouble(k -> k.hatchTicks() / (2 * IncubatorBlockEntity.hatchFactor(k, inc.conditions()))).max().orElse(need / 2.0);
-			while (inc.clutchCount() > 0 && ticks < need + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
+			// a climate they dislike (a desert at spawn) can outlast the one coal, and then goes on at half the speed
+			int burn = IncubatorBlockEntity.fuelTicks(new net.minecraft.item.ItemStack(net.minecraft.item.Items.COAL));
+			if (slowest > burn) slowest = burn + 2 * (slowest - burn);
+			while (inc.clutchCount() > 0 && ticks < Math.max(need, slowest * 1.1) + 10) { IncubatorBlockEntity.tick(world, ip, world.getBlockState(ip), inc); ticks++; }
 			check.accept(inc.clutchCount() == 0, "all clutches hatched");
 			check.accept(world.getBlockState(ip).get(IncubatorBlock.EGGS) == 0, "egg clusters disappear after hatching");
 			check.accept(Math.abs(ticks - slowest) <= slowest * 0.1 + 2, "fuel doubles hatch speed (took " + ticks + " ticks, expected about " + Math.round(slowest) + ")");
