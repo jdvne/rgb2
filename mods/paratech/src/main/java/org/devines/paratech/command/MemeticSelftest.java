@@ -24,7 +24,11 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.screen.CraftingScreenHandler;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockBox;
@@ -75,6 +79,7 @@ final class MemeticSelftest {
 			glyphs(rig.apply("glyphs", 0), player, check);
 			scattered(world, check);
 			worms(world, player, check);
+			crafted(world, player, check);
 			essence(world, check);
 			factory(rig.apply("micro_factory", 200), check);
 			placement(world, check);
@@ -326,6 +331,45 @@ final class MemeticSelftest {
 		for (Block b : new Block[]{Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.MYCELIUM, Blocks.PODZOL}) check.accept(drops(world, b, shovel, 500) == 0, "none from " + b);
 	}
 
+	/** Three worms make an essence, whatever their ages, in either grid, and while the clock runs. */
+	private static void crafted(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
+		var own = player.currentScreenHandler;
+		player.getInventory().clear();
+		try {
+			for (ScreenHandler screen : new ScreenHandler[]{own, new CraftingScreenHandler(1, player.getInventory(), ScreenHandlerContext.create(world, world.getSpawnPos()))}) {
+				String where = screen == own ? "the inventory" : "a crafting table";
+				player.currentScreenHandler = screen;
+				List<Slot> grid = screen.slots.stream().filter(s -> s.inventory instanceof CraftingInventory).toList();
+				// new, half gone, and with one second to go; in stacks of 1, 2 and 3
+				int[] ages = {-1, 300, AmnesiaWorms.LIFE - AmnesiaWorms.SECOND};
+				java.util.function.Supplier<ItemStack> result = () -> screen.getSlot(0).getStack();
+				Runnable lay = () -> {
+					for (int i = 0; i < 3; i++) {
+						ItemStack stack = worms(i + 1);
+						if (ages[i] >= 0) { AmnesiaWorms.age(stack, 0); AmnesiaWorms.age(stack, ages[i]); }
+						grid.get(i).setStack(stack);
+					}
+				};
+				grid.getFirst().setStack(worms(3));
+				check.accept(result.get().isEmpty(), "a stack of three in one slot of " + where + " is one ingredient, not three");
+				lay.run();
+				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE) && result.get().getCount() == 1, "worms of three ages make one essence in " + where + ", got " + result.get());
+				screen.onSlotClick(0, 0, SlotActionType.PICKUP, player);
+				check.accept(screen.getCursorStack().isOf(ModItems.AMNESIA_WORM_ESSENCE) && grid.get(0).getStack().isEmpty() && grid.get(1).getStack().getCount() == 1 && grid.get(2).getStack().getCount() == 2
+					&& AmnesiaWorms.age(grid.get(1).getStack()) == 300 && result.get().isEmpty(), "which takes one from each slot of " + where + " and leaves the others' clocks alone");
+				screen.setCursorStack(ItemStack.EMPTY);
+				lay.run();
+				grid.get(2).setStack(worms(1));
+				AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
+				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE), "the clock ticking doesn't take the offer in " + where + " away");
+				lay.run();
+				AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
+				check.accept(grid.get(2).getStack().isEmpty() && result.get().isEmpty(), "but a worm vanishing from " + where + " does");
+				for (Slot s : grid) s.setStack(ItemStack.EMPTY);
+			}
+		} finally { player.currentScreenHandler = own; }
+	}
+
 	private static int drops(ServerWorld world, Block block, ItemStack tool, int times) {
 		int n = 0;
 		for (int i = 0; i < times; i++) for (ItemStack s : Block.getDroppedStacks(block.getDefaultState(), world, world.getSpawnPos(), null, null, tool)) if (AmnesiaWorms.is(s)) n += s.getCount();
@@ -347,8 +391,7 @@ final class MemeticSelftest {
 		}
 		check.accept(hurts, "essence always costs one heart, and clears one hazard at most");
 		check.accept(Math.abs(cured / (double) n - 0.5) < 0.05, "and works half the time, got " + cured + " of " + n);
-		ItemStack left = ModItems.AMNESIA_WORM_ESSENCE.getDefaultStack().finishUsing(world, e);
-		check.accept(left.isOf(Items.GLASS_BOTTLE), "it leaves the bottle, got " + left);
+		check.accept(ModItems.AMNESIA_WORM_ESSENCE.getDefaultStack().finishUsing(world, e).isEmpty(), "it is used up, and leaves no bottle: none went in");
 	}
 
 	// ---- the micro-factory ------------------------------------------------------------------------------------------------

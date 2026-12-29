@@ -102,14 +102,13 @@
   },
   {
    "id": "essence",
-   "text": "Craft a worm with a glass bottle and drink it. Each one costs a heart, and about half clear one of your four hazards",
-   "setup": "Gives you all four hazards, worms, bottles and some essence, in survival",
+   "text": "Put a worm in each of three crafting slots and drink the essence. Each one costs a heart, and about half clear one of your four hazards",
+   "setup": "Gives you all four hazards, worms and some essence, in survival",
    "run": [
     "gamemode creative",
     "clear @s",
     "paratech hazard clear all",
-    "give @s paratech:amnesia_worm 8",
-    "give @s minecraft:glass_bottle 8",
+    "give @s paratech:amnesia_worm 9",
     "give @s paratech:amnesia_worm_essence 8",
     "paratech hazard give all",
     "gamemode survival"

@@ -227,7 +227,7 @@ stone and deepslate only, ten times as likely at the bottom of the world as from
 One in ten blocks of dirt (plain dirt only, no silk touch) also drops an Amnesia Worm. It lasts 30 seconds on a player or 10 on the ground, and forever anywhere else.
 There is one clock per stack (component `paratech:worm_age`, run by `memetic/AmnesiaWorms`), and it only goes forward: each second carried takes a thirtieth of the
 worm's life and each second on the ground a tenth, a chest stops it, and dropping, moving or splitting changes nothing. Stacks of different ages don't merge by themselves; a
-click merges them to the older age. Bundles and the crafting grid count as carried. A worm and a glass bottle make **Amnesia Worm Essence**: a drink that costs one heart and, half the time, clears
+click merges them to the older age. Bundles and the crafting grid count as carried. Three worms, in a slot each and of any age, make **Amnesia Worm Essence**: a drink that costs one heart and, half the time, clears
 one low-class cognitohazard.
 
 ## Micro-Factory
@@ -246,7 +246,7 @@ skips no step. No mobs spawn inside. The tubes' ends are worked out in the layou
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing, redstone and what it refuses, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power, and keeps its progress when broken; the ingots per sheet, the 5 seconds, and what counts as cooling water.
-- And: the hazards' strengths, the glyphs' range and rarity, everything about how the worms' clock runs, the essence's recipe, and what the Micro-Factory holds.
+- And: the hazards' strengths, the glyphs' range and rarity, everything about how the worms' clock runs, how many essences three worms make, and what the Micro-Factory holds.
 
 ## Commands (op)
 

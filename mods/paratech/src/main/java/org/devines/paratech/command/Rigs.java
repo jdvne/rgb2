@@ -257,7 +257,7 @@ public final class Rigs {
 				rig.clear(1, 7, -4, 4, 4);
 				rig.fill(4, 6, -1, 3, 0, 2, Blocks.DIRT);
 				chest(rig, 4, -3, stack(ModItems.AMNESIA_WORM, 16));
-				return List.of(stack(Items.IRON_SHOVEL, 1), stack(ModItems.AMNESIA_WORM, 4), stack(Items.GLASS_BOTTLE, 4), stack(Items.CRAFTING_TABLE, 1));
+				return List.of(stack(Items.IRON_SHOVEL, 1), stack(ModItems.AMNESIA_WORM, 6), stack(Items.CRAFTING_TABLE, 1));
 			}
 			case "micro_factory" -> {   // on the ground for once, its door facing the player
 				rig.clear(1, 21, -6, 6, 7);
