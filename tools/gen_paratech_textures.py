@@ -166,6 +166,30 @@ def data_tool(x, y):
     return shade(GREEN, 1) if (x, y) == (13, 1) else shade(STEEL, .6) if x == 13 and 2 <= y <= 4 or (x, y) == (12, 4) else T
 
 
+JEWEL_CUTS = {
+    "round": lambda u, v: max(u, v, (u + v) * .72),
+    "square": lambda u, v: max(u, v, (u + v) * .6),
+    "tall": lambda u, v: max(u * 1.35, v, (u * 1.35 + v) * .7),
+    "kite": lambda u, v: (u * 1.1 + v) * .88,
+}
+
+
+def jewel(color, cut, inclusion=None):
+    """A cut stone from above: a flat table, a ring of facets each catching the light its own way, and an outline."""
+    size = JEWEL_CUTS[cut]
+    def px(x, y):
+        dx, dy = x - 7.5, y - 7.5
+        r = size(abs(dx), abs(dy))
+        if r > 6.6: return T
+        if r > 5.6: return shade(color, .32)
+        facing = math.cos(math.atan2(dy, dx) + 3 * math.pi / 4)                  # +1 toward the top left
+        if r > 3.2: return shade(color, 1.1 + .45 * facing if facing > .2 else .92 if facing > -.4 else .58)
+        if (x, y) in ((6, 5), (5, 6), (6, 6)): return shade(color, 1.85)
+        if inclusion and (x * 5 + y * 3) % 7 == 0: return shade(inclusion, 1)
+        return shade(color, 1.25 if x + y < 15 else 1)
+    return px
+
+
 def boxed(inner, frame):
     """A 14x14 framed plate with something 16x16 drawn (shrunk to its middle) on it."""
     def px(x, y):
@@ -275,6 +299,24 @@ def furnace_front(lit):
     return px
 
 
+def powered_front(lit):
+    """The alloy machine: the furnace's three metals over a crucible, with a coil's glow where the fire was."""
+    def crucible(x, y):
+        if y == 11 or y == 9: return shade(ELECTRONUM, (1.5 if x % 2 else 1.15) if lit else .5)
+        return shade(0xFF9A2E, 1.1) if lit and y == 10 else shade(DARK, .8)
+    base = window(casing(CASE, 1, ELECTRONUM), 3, 7, 12, 13, crucible)
+    def px(x, y):
+        if 4 <= y <= 5 and x in (4, 5, 7, 8, 10, 11): return shade({4: COPPER, 5: COPPER, 7: IRON, 8: IRON, 10: GOLD, 11: GOLD}[x], 1.2 if y == 4 else .75)
+        return base(x, y)
+    return px
+
+
+def alloy_top(x, y):
+    """Three hoppers for the metals."""
+    if 6 <= y <= 9 and (x - 2) % 4 != 3 and 2 <= x <= 12: return shade(DARK, 1) if y in (7, 8) and (x - 2) % 4 == 1 else shade((COPPER, IRON, GOLD)[(x - 2) // 4], 1.1 if y == 6 else .7)
+    return casing(CASE, 4, ELECTRONUM)(x, y)
+
+
 def grid_top(corners, glow):
     """A table top: a 3x3 of sunken cells, and for reconstitution four glowing corner pads."""
     base = casing(CASE, 2)
@@ -294,6 +336,17 @@ def machine_front(glow, rec):
         return p if p[3] else None
     base = window(casing(CASE, 3, ELECTRONUM), 3, 3, 12, 12, inner)
     return lambda x, y: shade(glow, 1.3 if x % 2 else .8) if y == 13 and 5 <= x <= 10 else base(x, y)
+
+
+def breaker_front(x, y):
+    """Spiraling netherite teeth closing on a diamond, in a steel jaw."""
+    def inner(x, y):
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 1.5: return shade(0x5DECE0, 1.5 if x + y < 15 else 1)
+        t = math.atan2(y - 7.5, x - 7.5)
+        if r < 6.3 and math.cos(6 * t + r * .9) > (r - 1.5) / 4.8 * 1.5 - .75: return shade(NETHERITE, 1.5 if math.sin(6 * t + r * .9) < 0 else .85)
+        return None
+    return window(casing(CASE, 3, GOLD), 1, 1, 14, 14, inner)(x, y)
 
 
 def side_plate(color, stripe):
@@ -346,6 +399,93 @@ def glow_top(x, y):
 def stone_top(x, y):
     if 5 <= x <= 10 and 5 <= y <= 10: return shade(ELECTRONUM, .5 if x in (5, 10) or y in (5, 10) else 1.1)
     return shade(0x7F7F7F, .55 if x in (0, 15) or y in (0, 15) else 1.15 if noise(x // 2, y // 2, 8) > .7 else .8 if noise(x // 3, y // 2, 1) > .5 else .95)
+
+
+def stamped(base, color):
+    """A generator's top and bottom: its casing with a hub in the middle, which pulses over the frames."""
+    def px(x, y):
+        frame, y = y // 16, y % 16
+        if 5 <= x <= 10 and 5 <= y <= 10: return shade(color, .5 if x in (5, 10) or y in (5, 10) else 1.1 + .35 * math.sin(2 * math.pi * frame / WHEEL_FRAMES))
+        return base(x, y)
+    return px
+
+
+def overbalanced(x, y):
+    """Generator 2: Bhaskara's wheel in a steel case, redstone weights forever falling outward on one side."""
+    frame, y = y // 16, y % 16
+    turn = 2 * math.pi / 3 * frame / WHEEL_FRAMES                                # six arms, two arms a loop: twice as fast as the first
+    weights = []
+    for i in range(6):
+        t = turn + i * math.pi / 3
+        out = 4.6 if math.cos(t) > -.2 else 3.1                                 # further out on the falling side
+        weights.append((7.5 + out * math.cos(t), 7.5 + out * math.sin(t), t))
+    def inner(x, y):
+        dx, dy = x - 7.5, y - 7.5
+        r = math.hypot(dx, dy)
+        if r < 1.3: return shade(ELECTRONUM, 1.3)
+        for wx, wy, t in weights:
+            if math.hypot(x - wx, y - wy) < 1.05: return shade(REDSTONE, 1.35 if x + y < wx + wy else 1)
+        if r < 5.6 and any(abs(dx * math.sin(t) - dy * math.cos(t)) < .55 and dx * math.cos(t) + dy * math.sin(t) > 0 for _, _, t in weights): return shade(IRON, .8)
+        return shade(IRON, .62) if 5.3 < r < 6.2 else None
+    return window(casing(STEEL, 12, REDSTONE), 1, 1, 14, 14, inner)(x, y)
+
+
+def meshed(x, y):
+    """Generator 3: two cogs driving each other in a golden case, sparks where they meet."""
+    frame, y = y // 16, y % 16
+    turn = 2 * math.pi / 8 * 2 * frame / WHEEL_FRAMES                            # eight teeth, two a loop
+    def gear(x, y, cx, cy, turn, color):
+        dx, dy = x - cx, y - cy
+        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+        if r < 1: return shade(DARK, .8)
+        if r > (3.9 if math.cos(8 * (t - turn)) > 0 else 2.9): return None
+        return shade(color, 1.25 if dx + dy < 0 else .8) if r > 1.9 else shade(color, .6)
+    def inner(x, y):
+        p = gear(x, y, 5.2, 5.4, turn, ELECTRONUM) or gear(x, y, 9.8, 9.8, math.pi / 8 - turn, STEEL)
+        if p: return p
+        return shade(CYAN, 1.5) if (x, y) in (((9, 5), (10, 4)), ((5, 9), (4, 10)), ((10, 5), (5, 10)))[frame // 2 % 3] else None
+    def case(x, y):
+        if x in (0, 15) and y in (0, 15): return shade(REDSTONE, 1.2)            # the jewels at its corners
+        return shade(GOLD, .55 if x == 15 or y == 15 else 1.2 if x == 0 or y == 0 else .8)
+    return window(case, 1, 1, 14, 14, inner)(x, y)
+
+
+def orbits(x, y):
+    """Generator 4: a white core with three sparks circling it on tilted rings, in black and scrantonum."""
+    frame, y = y // 16, y % 16
+    def inner(x, y):
+        dx, dy = x - 7.5, y - 7.5
+        r = math.hypot(dx, dy)
+        core = 1.9 + .5 * math.sin(2 * math.pi * frame / WHEEL_FRAMES)
+        if r < core: return shade(WHITE, 1)
+        if r < core + 1: return shade(VIOLET, 1.35)
+        ring = None
+        for i in range(3):
+            a = i * math.pi / 3
+            u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+            t = 2 * math.pi * (frame / WHEEL_FRAMES + i / 3)
+            if math.hypot(u - 5.4 * math.cos(t), v - 2.1 * math.sin(t)) < 1: return shade(ELECTRONUM, 1.4)
+            if abs(math.hypot(u / 5.4, v / 2.1) - 1) < .16: ring = shade(VIOLET, .62)
+        return ring
+    def case(x, y):
+        if x in (0, 15) and y in (0, 15): return shade(GOLD, 1.2)
+        return shade(SCRANTONUM, .5 if x == 15 or y == 15 else 1.15 if x == 0 or y == 0 else .8, RUST)
+    return window(case, 1, 1, 14, 14, inner)(x, y)
+
+
+CREATIVE = 0xC04AD8
+
+
+def endless(x, y):
+    """The creative generator: a light running round a figure eight, in the purple of blocks nobody is meant to have."""
+    frame, y = y // 16, y % 16
+    path = [(7.5 + 5 * math.sin(a), 7.5 + 2.9 * math.sin(2 * a)) for a in (2 * math.pi * i / 96 for i in range(96))]
+    def inner(x, y):
+        near, i = min((math.hypot(x - px, y - py), i) for i, (px, py) in enumerate(path))
+        if near > .75: return None
+        behind = (frame / WHEEL_FRAMES - i / 96) % 1                            # how long ago the light was here
+        return shade(WHITE, 1) if behind < .1 else shade(CREATIVE, 1.6 - behind)
+    return window(casing(CREATIVE, 14, WHITE), 1, 2, 14, 13, inner)(x, y)
 
 
 def cage(on):
@@ -433,6 +573,13 @@ def tube(kind):
     return px
 
 
+# The later generators: the face, and the casing and hub color of the top and bottom.
+GENERATORS = {
+    "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
+    "perpetual_motion_generator_3": (meshed, casing(GOLD, 13, REDSTONE), CYAN),
+    "perpetual_motion_generator_4": (orbits, casing(0x4A4650, 15, GOLD), VIOLET),
+    "creative_generator": (endless, casing(CREATIVE, 14, WHITE), WHITE),
+}
 ITEMS = {
     "scrantonum_ingot": bar(SCRANTONUM, INGOT, (70, 5, 0)), "scrantonum_nugget": bar(SCRANTONUM, NUGGET, (70, 5, 0)),
     "electronum_ingot": bar(ELECTRONUM, INGOT, (40, 0, 0)), "carbon_steel_ingot": bar(STEEL),
@@ -440,7 +587,10 @@ ITEMS = {
     **{f"{n}_cog": cog(c) for n, c in (("iron", IRON), ("carbon_steel", STEEL), ("scrantonum", SCRANTONUM), ("netherite", NETHERITE), ("balance", WHITE))},
     **{f"{n}_coil": coil(c) for n, c in (("copper", COPPER), ("gold", GOLD), ("electronum", ELECTRONUM))},
     "electronum_battery": battery, "tube_filter": tube_filter, "anomalous_data_tool": data_tool,
-    "iron_gearbox": boxed(cog(IRON), 0x8A8A8A), "steel_gearbox": boxed(cog(STEEL), IRON), "basic_machine_core": boxed(coil(COPPER), 0x7F7F7F),
+    "iron_gearbox": boxed(cog(IRON), 0x8A8A8A), "steel_gearbox": boxed(cog(STEEL), IRON),
+    "scrantonum_gearbox": boxed(cog(SCRANTONUM), STEEL), "netherite_gearbox": boxed(cog(NETHERITE), STEEL),
+    "redstone_jewel": jewel(0xD02418, "round"), "lapis_jewel": jewel(0x2747B0, "square", GOLD), "diamond_jewel": jewel(0x4EDDD2, "kite"),
+    "gold_jewel": jewel(GOLD, "square"), "blurite_jewel": jewel(BLURITE_BAR, "tall"), "balance_jewel": jewel(WHITE, "round"), "basic_machine_core": boxed(coil(COPPER), 0x7F7F7F),
 }
 BLOCKS = {
     "drone_shell": tiles("plain"), "drone_shell_ridge": tiles("ridge"), "vented_drone_shell": tiles("vent"), "scorched_drone_shell": tiles("scorched"),
@@ -452,17 +602,21 @@ BLOCKS = {
     "alloy_furnace_front": furnace_front(False), "alloy_furnace_front_on": furnace_front(True), "alloy_furnace_side": side_plate(CASE, COPPER), "alloy_furnace_top": casing(CASE, 4, COPPER),
     "reconstitution_table_top": grid_top(True, VIOLET), "reconstitution_table_side": side_plate(0xA9AFB8, COPPER),
     "crafting_machine_front": machine_front(CYAN, False), "crafting_machine_top": grid_top(False, CYAN),
-    "reconstitution_machine_front": machine_front(VIOLET, True), "reconstitution_machine_top": grid_top(True, VIOLET), "machine_side": side_plate(CASE, ELECTRONUM), "machine_bottom": casing(CASE, 8),
+    "reconstitution_machine_front": machine_front(VIOLET, True), "reconstitution_machine_top": grid_top(True, VIOLET), "alloy_machine_front": powered_front(False), "alloy_machine_front_on": powered_front(True), "alloy_machine_top": alloy_top,
+    "breaking_machine_front": breaker_front,
+    "machine_side": side_plate(CASE, ELECTRONUM), "machine_bottom": casing(CASE, 8),
     "slot_container": container("slot"), "catalog_container": container("catalog"), "barrel_container": container("barrel"), "container_top": container("wood_top"), "barrel_container_top": container("steel_top"),
     "electronum_battery_bank": bank, "electronum_battery_bank_top": casing(STEEL, 9, ELECTRONUM),
     "perpetual_motion_generator_1_bottom": stone_top,
+    **{f"{n}_bottom": stamped(base, c) for n, (_, base, c) in GENERATORS.items()},
     "spawner_generator": cage(False), "spawner_generator_on": cage(True),
     "spawner_generator_middle": cage_middle(False), "spawner_generator_middle_on": cage_middle(True),
     **{f"spawner_generator_edge_{e}": cage_edge(e) for e in ("top", "bottom", "left", "right")},
     "item_tube": tube("glass"), "opaque_item_tube": tube("opaque"), "item_tube_end": tube("end"), "item_tube_extract": tube("extract"), "item_tube_filter": tube("filter"),
 }
 
-ANIMATED = {"perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top}
+ANIMATED = {"perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,
+    **{n: face for n, (face, _, _) in GENERATORS.items()}, **{f"{n}_top": stamped(base, c) for n, (_, base, c) in GENERATORS.items()}}
 
 if __name__ == "__main__":
     for n, f in ITEMS.items(): save(f"item/{n}", f)

@@ -85,5 +85,6 @@ public final class ElectronumWire implements Power.Carrier {
 		return given;
 	}
 
+	@Override public boolean everyTick() { return true; }
 	@Override public void changed(World world, BlockPos pos) {}
 }

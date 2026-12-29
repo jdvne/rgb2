@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ucu",
+    "gmg",
+    "bjb"
+  ],
+  "key": {
+    "u": "paratech:gold_coil",
+    "c": "paratech:netherite_cog",
+    "g": "paratech:carbon_steel_cog",
+    "m": "paratech:basic_machine_core",
+    "b": "paratech:iron_gearbox",
+    "j": "paratech:diamond_jewel"
+  },
+  "result": {
+    "id": "paratech:breaking_machine",
+    "count": 1
+  }
+}

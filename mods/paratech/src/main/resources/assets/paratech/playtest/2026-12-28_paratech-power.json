@@ -1,0 +1,134 @@
+{
+ "title": "Paratech power and machines",
+ "items": [
+  {
+   "id": "looks",
+   "text": "Generators 2, 3 and 4 each have their own moving face (weighted wheel, meshing cogs, orbiting sparks) that loops smoothly and clearly belongs with generator 1. Their screens say 10, 25, 50 and 100 RF per tick",
+   "setup": "Builds the four generators, 1 to 4 from left to right, each in front of its own bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig generators"
+   ]
+  },
+  {
+   "id": "upgrade",
+   "text": "The table makes a Generator 2. Recording T3 from the standing Generator 2 lets you make a 3, and T4 from the Generator 3 lets you make a 4 (REI shows both layouts)",
+   "setup": "Builds a table with Generator 2 laid out and two generators to record from; gives a blank tool and all the other parts",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig upgrade"
+   ],
+   "auto": {
+    "inventory_has": "paratech:perpetual_motion_generator_4",
+    "count": 1
+   }
+  },
+  {
+   "id": "jewels",
+   "text": "Each of the six jewels crafts from five of its material in a plus, and you can tell them apart at a glance",
+   "setup": "Gives a crafting table and five of each material",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s minecraft:crafting_table 1",
+    "give @s minecraft:redstone 5",
+    "give @s minecraft:lapis_lazuli 5",
+    "give @s minecraft:diamond 5",
+    "give @s minecraft:gold_ingot 5",
+    "give @s paratech:blurite_ingot 5",
+    "give @s paratech:balance_ingot 5"
+   ]
+  },
+  {
+   "id": "gearboxes",
+   "text": "Scrantonum and Netherite Gearboxes craft from four carbon steel ingots in the corners and four matching cogs on the sides, and look different from each other",
+   "setup": "Gives a crafting table and the parts for both",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s minecraft:crafting_table 1",
+    "give @s paratech:carbon_steel_ingot 8",
+    "give @s paratech:scrantonum_cog 4",
+    "give @s paratech:netherite_cog 4"
+   ],
+   "auto": {
+    "inventory_has": "paratech:netherite_gearbox",
+    "count": 1
+   }
+  },
+  {
+   "id": "alloy_machine",
+   "text": "The Alloy Machine glows and makes an Electronum Ingot every 10 seconds, its RF bar draining. Its screen has no lava slot, and its arrow flashes red once the banks are empty",
+   "setup": "Builds one between two charged banks, with ingredients for the other alloys. Run /paratech energy 0 to empty them",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig alloy_machine"
+   ],
+   "auto": {
+    "signal": "paratech:screen:alloy_machine"
+   }
+  },
+  {
+   "id": "breaking",
+   "text": "The Breaking Machine cracks and breaks each block you put in front of it, and the drops travel through the tube into the chest. Its screen says what it is doing",
+   "setup": "Builds one facing right with stone in front of it, and gives blocks to try",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig breaking"
+   ],
+   "auto": {
+    "signal": "paratech:screen:breaking_machine"
+   }
+  },
+  {
+   "id": "breaking_refuses",
+   "text": "It leaves the bedrock and the chest alone (\"Can't break this\"), and a lever switched on against it stops it",
+   "setup": "The same setup again",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig breaking"
+   ]
+  },
+  {
+   "id": "breaking_facing",
+   "text": "Placed by hand, its front faces you, also when you look straight up or down, and all six directions look right",
+   "setup": "Gives you Breaking Machines",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:breaking_machine 16"
+   ]
+  },
+  {
+   "id": "creative",
+   "text": "All seven banks fill almost at once and refill whenever they are drained. The generator's screen says Unlimited RF, and in survival it can't be broken",
+   "setup": "Builds a Creative Generator on a wire past seven banks",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig creative"
+   ]
+  },
+  {
+   "id": "rei",
+   "text": "REI lists the Alloy Machine as a workstation on the alloying page, and shows the recipes of Generators 2, 3 and 4 with the data they need",
+   "setup": "Gives you the blocks to look up",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:alloy_machine 1",
+    "give @s paratech:perpetual_motion_generator_2 1",
+    "give @s paratech:perpetual_motion_generator_3 1",
+    "give @s paratech:perpetual_motion_generator_4 1"
+   ],
+   "auto": {
+    "signal": "paratech:rei_reconstitution"
+   }
+  }
+ ]
+}

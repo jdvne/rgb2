@@ -1,0 +1,19 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "grg",
+    "rvr",
+    "grg"
+  ],
+  "corners": "TTTT",
+  "key": {
+    "g": "paratech:iron_cog",
+    "r": "minecraft:redstone",
+    "v": "paratech:electronum_coil",
+    "T": "paratech:carbon_steel_ingot"
+  },
+  "data": "perpetual_motion_2",
+  "result": {
+    "id": "paratech:perpetual_motion_generator_2"
+  }
+}

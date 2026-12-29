@@ -18,8 +18,12 @@ public final class Rf {
 	public static final int WIRE_MAX = 4_096;
 
 	// ---- generators ------------------------------------------------------------------------------------------------
-	public static final int MOTION_PER_TICK = 10;
-	public static final int MOTION_MAX = 2_000;
+	/** Perpetual Motion Generators 1 to 4. */
+	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100;
+	/** Each of them stores this many ticks of what it makes. */
+	public static final int MOTION_STORED_TICKS = 200;
+	/** What a creative generator offers every tick: more than six runs of wire and six machines can take, and far from overflowing. */
+	public static final int CREATIVE_PER_TICK = 1_000_000_000;
 	/** Per block of a spawner generator, while it stands in a spawner's spawning space. */
 	public static final int SPAWNER_PER_TICK = 100;
 	public static final int SPAWNER_MAX = 10_000;
@@ -33,6 +37,15 @@ public final class Rf {
 	public static final int CRAFT_TICKS = 20;
 	/** Ticks of alloying a lava bucket gives (16 alloys of 200 ticks). */
 	public static final int LAVA_TICKS = 3_200;
+	/** The alloy machine takes as long as the furnace, so one alloy of 200 ticks costs 50,000 RF, which is also what it holds. */
+	public static final int ALLOY_PER_TICK = 250;
+	public static final int ALLOY_MAX = 50_000;
+	public static final int BREAK_COST = 500;
+	public static final int BREAKER_MAX = 10_000;
+	/** A breaking machine takes as long as a netherite tool would, but at least this many ticks. */
+	public static final int BREAK_MIN_TICKS = 20;
+	/** Ticks before a breaking machine with no room for a drop tries again. */
+	public static final int BREAK_RETRY_TICKS = 20;
 
 	// ---- the anomalous data tool -----------------------------------------------------------------------------------
 	/** Blocks from the player's eyes at which a creature can still be recorded. Short, so ghasts and wardens are hard. */

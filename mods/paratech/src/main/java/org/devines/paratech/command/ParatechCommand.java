@@ -85,7 +85,9 @@ public final class ParatechCommand {
 		give(c.getSource().getPlayerOrThrow(), List.of(Rigs.stack(ModBlocks.ALLOY_FURNACE, 1), Rigs.stack(ModBlocks.RECONSTITUTION_TABLE, 1), Rigs.stack(ModItems.ANOMALOUS_DATA_TOOL, 1),
 			Rigs.stack(ModBlocks.CRAFTING_MACHINE, 1), Rigs.stack(ModBlocks.RECONSTITUTION_MACHINE, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), Rigs.stack(ModBlocks.SPAWNER_GENERATOR, 16),
 			Rigs.stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2), Rigs.stack(ModBlocks.SLOT_CONTAINER, 4), Rigs.stack(ModBlocks.CATALOG_CONTAINER, 1), Rigs.stack(ModBlocks.BARREL_CONTAINER, 2),
-			Rigs.stack(ModBlocks.ITEM_TUBE, 64), Rigs.stack(ModItems.TUBE_FILTER, 8), Rigs.stack(Items.LAVA_BUCKET, 1), Rigs.stack(ModItems.SCRANTONUM_INGOT, 16)));
+			Rigs.stack(ModBlocks.ITEM_TUBE, 64), Rigs.stack(ModItems.TUBE_FILTER, 8), Rigs.stack(Items.LAVA_BUCKET, 1), Rigs.stack(ModItems.SCRANTONUM_INGOT, 16),
+			Rigs.stack(ModBlocks.ALLOY_MACHINE, 1), Rigs.stack(ModBlocks.BREAKING_MACHINE, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, 1),
+			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64)));
 		return 1;
 	}
 

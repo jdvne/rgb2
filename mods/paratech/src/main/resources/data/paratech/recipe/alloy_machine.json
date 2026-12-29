@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TaT",
+    "vmv",
+    "TbT"
+  ],
+  "key": {
+    "T": "paratech:carbon_steel_ingot",
+    "a": "paratech:alloy_furnace",
+    "v": "paratech:electronum_coil",
+    "m": "paratech:basic_machine_core",
+    "b": "paratech:iron_gearbox"
+  },
+  "result": {
+    "id": "paratech:alloy_machine",
+    "count": 1
+  }
+}

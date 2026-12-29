@@ -21,7 +21,9 @@ public class ParatechClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		if (!PackCore.isEnabled(Paratech.MOD_ID)) return;
-		HandledScreens.register(ModScreens.ALLOY_FURNACE, Screens.AlloyFurnace::new);
+		HandledScreens.register(ModScreens.ALLOY_FURNACE, Screens.Alloy::new);
+		HandledScreens.register(ModScreens.ALLOY_MACHINE, Screens.Alloy::new);
+		HandledScreens.register(ModScreens.BREAKING_MACHINE, Screens.Breaking::new);
 		HandledScreens.register(ModScreens.RECONSTITUTION_TABLE, Screens.ReconstitutionTable::new);
 		HandledScreens.register(ModScreens.CRAFTING_MACHINE, Screens.Crafter::new);
 		HandledScreens.register(ModScreens.RECONSTITUTION_MACHINE, Screens.Crafter::new);

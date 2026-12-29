@@ -19,6 +19,9 @@ public final class Power {
 		/** Hand out up to {@code budget} RF from the source at {@code from}; returns how much was taken. */
 		int carry(ServerWorld world, BlockPos from, int budget, boolean fromBuffer);
 
+		/** Whether its limit is per tick, not per push: a source that never runs out then pushes every tick, not once a second. */
+		default boolean everyTick() { return false; }
+
 		/** The source at {@code pos} went live or dead. */
 		void changed(World world, BlockPos pos);
 	}
@@ -26,14 +29,17 @@ public final class Power {
 	public static final List<Carrier> CARRIERS = new ArrayList<>();
 
 	/** Push up to {@code budget} RF out of the block at {@code from}; returns how much left it. */
-	public static int push(ServerWorld world, BlockPos from, int budget, boolean fromBuffer) {
+	public static int push(ServerWorld world, BlockPos from, int budget, boolean fromBuffer) { return push(world, from, budget, fromBuffer, true); }
+
+	/** The same; without {@code pulse}, only through carriers that work {@link Carrier#everyTick every tick}. */
+	public static int push(ServerWorld world, BlockPos from, int budget, boolean fromBuffer, boolean pulse) {
 		int given = 0;
 		for (Direction dir : Direction.values()) {
 			if (given >= budget) return given;
 			BlockPos to = from.offset(dir);
 			if (world.isPosLoaded(to) && world.getBlockEntity(to) instanceof MachineBlockEntity m && m.accepts(fromBuffer)) given += m.receive(budget - given);
 		}
-		for (Carrier c : CARRIERS) if (given < budget) given += c.carry(world, from, budget - given, fromBuffer);
+		for (Carrier c : CARRIERS) if (given < budget && (pulse || c.everyTick())) given += c.carry(world, from, budget - given, fromBuffer);
 		return given;
 	}
 

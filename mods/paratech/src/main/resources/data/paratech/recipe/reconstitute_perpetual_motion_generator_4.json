@@ -1,0 +1,21 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "BsG",
+    "n3n",
+    "GsB"
+  ],
+  "corners": "bbbb",
+  "key": {
+    "B": "paratech:electronum_battery",
+    "s": "paratech:steel_gearbox",
+    "G": "paratech:gold_jewel",
+    "n": "paratech:scrantonum_nugget",
+    "3": "paratech:perpetual_motion_generator_3",
+    "b": "paratech:iron_gearbox"
+  },
+  "data": "perpetual_motion_4",
+  "result": {
+    "id": "paratech:perpetual_motion_generator_4"
+  }
+}

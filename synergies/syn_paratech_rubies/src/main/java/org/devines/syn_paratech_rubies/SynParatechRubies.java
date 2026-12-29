@@ -7,6 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.Rf;
 import org.devines.paratech.command.Rig;
 import org.devines.paratech.command.Selftest;
 import org.devines.paratech.machine.MachineBlockEntity;
@@ -90,6 +91,22 @@ public class SynParatechRubies implements ModInitializer {
 			MachineBlockEntity bank = rig.machine(1, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 0);
 			int sent = CopperWire.push(world, rig.at(8, 0, 0), Spu.WIRE_PER_SECOND, Spu.WIRE_PER_SECOND, false);
 			check.accept(sent == Spu.WIRE_PER_SECOND && bank.getEnergy() + rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() > 0, "a Rubies source pushes SPU down electronum wire");
+			// a creative generator: dust still gives a mill its two SPU a second, wire fills it, and both reach the new machines
+			rig.fill(1, 9, -2, 2, 0, 1, net.minecraft.block.Blocks.AIR);
+			rig.set(1, 0, 0, org.devines.paratech.ModBlocks.CREATIVE_GENERATOR);
+			for (int f = 2; f <= 7; f++) rig.set(f, 0, 0, ModBlocks.COPPER_DUST);
+			rig.set(7, 1, 0, ModBlocks.BURR_MILL);
+			rig.set(8, 0, 0, org.devines.paratech.ModBlocks.ALLOY_MACHINE);
+			rig.set(7, -1, 0, org.devines.paratech.ModBlocks.BREAKING_MACHINE);
+			CopperWire.flush(world);
+			check.accept(rig.get(2, 0, 0).get(CopperDustBlock.POWER) > 0, "dust glows beside a creative generator");
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
+			int milled = rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy();
+			check.accept(milled == 2 * Spu.WIRE_PER_SECOND, "dust from a creative generator keeps to its rate, got " + milled);
+			check.accept(rig.be(8, 0, 0, MachineBlockEntity.class).getEnergy() == Rf.ALLOY_MAX && rig.be(7, -1, 0, MachineBlockEntity.class).getEnergy() == Rf.BREAKER_MAX, "dust fills alloy and breaking machines");
+			for (int f = 2; f <= 7; f++) rig.set(f, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_WIRE);
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 2);
+			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() == Spu.MILL_MAX, "electronum wire from a creative generator fills a burr mill");
 		} finally {
 			rig.fill(0, 10, -2, 2, -1, 1, net.minecraft.block.Blocks.AIR);
 		}

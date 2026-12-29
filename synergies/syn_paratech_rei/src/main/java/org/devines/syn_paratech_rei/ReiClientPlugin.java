@@ -12,7 +12,7 @@ public class ReiClientPlugin implements REIClientPlugin {
 	public void registerCategories(CategoryRegistry registry) {
 		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		registry.add(new AlloyCategory(), new ReconstitutionCategory());
-		registry.addWorkstations(AlloyDisplay.ID, EntryStacks.of(ModBlocks.ALLOY_FURNACE));
+		registry.addWorkstations(AlloyDisplay.ID, EntryStacks.of(ModBlocks.ALLOY_FURNACE), EntryStacks.of(ModBlocks.ALLOY_MACHINE));
 		registry.addWorkstations(ReconstitutionDisplay.ID, EntryStacks.of(ModBlocks.RECONSTITUTION_TABLE), EntryStacks.of(ModBlocks.RECONSTITUTION_MACHINE));
 	}
 }
