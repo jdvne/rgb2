@@ -9,7 +9,10 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import org.devines.paratech.Rf;
 
-/** What a gateway leaves where it puts someone: unseen, untouchable, gone after {@link Rf#RESIDUE_TICKS}. */
+/**
+ * What a gateway leaves where it puts someone: unseen, gone after {@link Rf#RESIDUE_TICKS}. Nothing can
+ * touch it ({@link #canHit} stays false) but the data tool, which does its own aiming and gets T2 Spatial data from it.
+ */
 public class GatewayResidue extends Entity {
 	private int left = Rf.RESIDUE_TICKS;
 
@@ -26,6 +29,7 @@ public class GatewayResidue extends Entity {
 	}
 
 	@Override protected void initDataTracker(DataTracker.Builder builder) {}
+	@Override public boolean isAttackable() { return false; }
 	@Override public boolean damage(ServerWorld world, DamageSource source, float amount) { return false; }
 	@Override protected void readCustomDataFromNbt(NbtCompound nbt) { if (nbt.contains("Left")) left = nbt.getInt("Left"); }
 	@Override protected void writeCustomDataToNbt(NbtCompound nbt) { nbt.putInt("Left", left); }

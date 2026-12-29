@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexRendering;
@@ -16,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
+import org.devines.paratech.world.GatewayResidue;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -52,6 +54,12 @@ final class DataHighlights {
 		if (!sources.isEmpty()) PackCore.signal("paratech:highlighted");
 	}
 
+	/** Monsters only once they can be recorded; what a gateway left is found like any other anomaly, from further off. */
+	private static boolean shown(Entity e) {
+		ClientPlayerEntity player = MinecraftClient.getInstance().player;
+		return player != null && (e instanceof GatewayResidue ? player.getBoundingBox().expand(RANGE, HEIGHT, RANGE).intersects(e.getBoundingBox()) : DataToolItem.inRange(player, e));
+	}
+
 	private static void outline(MatrixStack matrices, VertexConsumer lines, Box box, AnomalyData data) {
 		boolean have = DataToolItem.has(tool, data);
 		VertexRendering.drawBox(matrices, lines, box, have ? 0.6f : 0.2f, have ? 0.6f : 1f, have ? 0.6f : 0.35f, 1f);
@@ -67,7 +75,7 @@ final class DataHighlights {
 		for (Source s : sources) outline(matrices, lines, new Box(s.pos).expand(0.004), s.data);
 		float delta = context.tickCounter().getTickDelta(false);
 		for (Entity e : context.world().getEntities()) {
-			AnomalyData d = e.squaredDistanceTo(eye) < DataToolItem.MONSTER_RANGE * DataToolItem.MONSTER_RANGE ? AnomalyData.of(e) : null;
+			AnomalyData d = shown(e) ? AnomalyData.of(e) : null;
 			if (d != null) outline(matrices, lines, e.getBoundingBox().offset(e.getLerpedPos(delta).subtract(e.getPos())), d);
 		}
 		matrices.pop();

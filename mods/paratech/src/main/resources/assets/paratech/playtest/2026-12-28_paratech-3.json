@@ -1,0 +1,73 @@
+{
+ "title": "Paratech round 3",
+ "items": [
+  {
+   "id": "monster_range",
+   "text": "From where you start, no monster is outlined and the tool records none; each is outlined and can be recorded once you are within 5 blocks of it",
+   "setup": "Builds a husk, a blaze and a wither that can't move, about 9 blocks ahead, and gives a data tool",
+   "run": ["gamemode creative", "clear @s", "paratech rig monsters"],
+   "auto": { "signal": "paratech:captured_monster_3" }
+  },
+  {
+   "id": "wire_recipe",
+   "text": "2 Electronum Ingots with a Carbon Steel Ingot between them make 8 Electronum Wire",
+   "setup": "Gives the ingots and a crafting table",
+   "run": ["gamemode creative", "clear @s", "give @s minecraft:crafting_table", "give @s paratech:electronum_ingot 2", "give @s paratech:carbon_steel_ingot 1"],
+   "auto": { "inventory_has": "paratech:electronum_wire", "count": 8 }
+  },
+  {
+   "id": "residue",
+   "text": "Holding the data tool outlines something unseen above the gateway, and it records T2 Spatial. Without the tool there is nothing to see, hit or bump into",
+   "setup": "Builds a charged gateway beside a bank, with what the last one to use it left above it; gives a data tool",
+   "run": ["gamemode creative", "clear @s", "paratech rig gateway"],
+   "auto": { "signal": "paratech:captured_spatial_2" }
+  },
+  {
+   "id": "residue_arrival",
+   "text": "Using the gateway leaves another one where you come out, and it can be recorded there, even inside solid rock",
+   "setup": "The same setup with a blank data tool; use the gateway while holding it. Creative, so you survive",
+   "run": ["gamemode creative", "clear @s", "paratech rig gateway"],
+   "auto": { "signal": "paratech:gateway" }
+  },
+  {
+   "id": "entrance",
+   "text": "The staircase's entrance is all neutral grays: no hazard stripes and no copper. The stairs still never end",
+   "setup": "Builds a staircase with its door facing you",
+   "run": ["gamemode creative", "clear @s", "paratech rig staircase"],
+   "auto": { "signal": "paratech:looped" }
+  },
+  {
+   "id": "staircase_two",
+   "text": "With two players: while one is inside, the other is put back outside; once the first leaves, or breaks a wall beside the anomaly, the other can go in. Skip this if you are alone",
+   "setup": "Builds a staircase with its door facing you",
+   "run": ["gamemode creative", "clear @s", "paratech rig staircase"]
+  },
+  {
+   "id": "obelisk_stare",
+   "text": "Past 48 blocks, staring at where the obelisk stands does nothing, however long; from 45 blocks, 3 seconds bring it back and it stays. The message on leaving ends with a period",
+   "setup": "Builds an obelisk ahead. Needs a 25 by 25 area",
+   "run": ["gamemode creative", "clear @s", "paratech rig obelisk"],
+   "auto": { "signal": "paratech:obelisk_forgotten" }
+  },
+  {
+   "id": "find_obelisk",
+   "text": "The nearest obelisk is thousands of blocks away, in a forest (not a taiga), and the game doesn't hang for long on the way",
+   "setup": "Takes you about 40 blocks from the nearest one, where you haven't noticed it",
+   "run": ["gamemode creative", "paratech find obelisk"],
+   "auto": { "signal": "paratech:obelisk_noticed" }
+  },
+  {
+   "id": "tutorial_survival",
+   "text": "The Scrantonum tutorial puts you in survival and mined pieces drop; leaving the sandbox gives back creative and your inventory",
+   "setup": "Puts you in creative with a diamond block and starts the tutorial. Leave with /tryitout leave",
+   "run": ["gamemode creative", "clear @s", "give @s minecraft:diamond_block", "tryitout run paratech:scrantonum 1"]
+  },
+  {
+   "id": "tutorial_lithium",
+   "text": "The Rubies lithium tutorial puts you in survival and the ore drops Raw Lithium; dying in there also gives back creative and your inventory",
+   "setup": "Puts you in creative with a diamond block and starts the tutorial. Use /kill to try dying",
+   "run": ["gamemode creative", "clear @s", "give @s minecraft:diamond_block", "tryitout run rubies:materials 1"],
+   "auto": { "inventory_has": "rubies:raw_lithium", "count": 1 }
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 package org.devines.paratech.command;
 
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -24,6 +25,7 @@ import net.minecraft.util.Language;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
@@ -80,6 +82,9 @@ public final class Selftest {
 		};
 		try {
 			recipes(world, check);
+			// these two first: entities are only found close to spawn, where chunks stay loaded
+			capture(rig.apply("monsters", 0), check);
+			gateway(rig.apply("gateway", 0), check);
 			machines(rig, check);
 			storage(rig, check);
 			registries(world, check);
@@ -141,7 +146,8 @@ public final class Selftest {
 		check.accept(craft(world, ".I.I.I.I.", key).isOf(ModItems.IRON_COG), "an iron cog crafts");
 		key = new Object[]{'t', ModBlocks.ITEM_TUBE, 'o', ModBlocks.OPAQUE_ITEM_TUBE, 'E', ModItems.ELECTRONUM_INGOT, 'T', ModItems.CARBON_STEEL_INGOT};
 		check.accept(craft(world, "t........", key).isOf(ModBlocks.OPAQUE_ITEM_TUBE.asItem()) && craft(world, "o........", key).isOf(ModBlocks.ITEM_TUBE.asItem()), "a tube crafts into an opaque one and back");
-		check.accept(craft(world, "...ETE...", key).isOf(ModBlocks.ELECTRONUM_WIRE.asItem()), "electronum wire crafts");
+		ItemStack wire = craft(world, "...ETE...", key);
+		check.accept(wire.isOf(ModBlocks.ELECTRONUM_WIRE.asItem()) && wire.getCount() == 8, "electronum wire crafts 8 at a time, got " + wire);
 		ItemStack coil = new ItemStack(ModItems.ELECTRONUM_COIL), log = new ItemStack(Items.CHERRY_LOG), bar = new ItemStack(ModItems.BLURITE_INGOT), none = ItemStack.EMPTY;
 		for (AnomalyData d : new AnomalyData[]{AnomalyData.SPATIAL_1, AnomalyData.NULL_1}) {
 			var made = world.getRecipeManager().getFirstMatch(ModRecipes.RECONSTITUTION, new GridInput(List.of(none, log, coil, log, new ItemStack(Items.CHERRY_SAPLING), log, coil, log, none, bar, none, none, bar), List.of(d)), world);
@@ -229,24 +235,6 @@ public final class Selftest {
 		check.accept(end.getEnergy() == Rf.CRAFTER_MAX && middle.getEnergy() == Rf.CRAFTER_MAX && bank.getEnergy() == Rf.BANK_MAX - 2 * Rf.CRAFTER_MAX, "electronum wire fills machines at once and loses nothing, got " + end.getEnergy() + ", " + middle.getEnergy() + ", " + bank.getEnergy());
 		check.accept(r.get(4, 0, 1).get(net.minecraft.block.ConnectingBlock.FACING_PROPERTIES.get(Direction.UP)) && r.get(4, 0, 1).get(net.minecraft.block.ConnectingBlock.FACING_PROPERTIES.get(Direction.DOWN)), "wire joins wire and machines");
 
-		r = rig.apply("gateway", 0);
-		MachineBlockEntity gateway = r.be(3, 0, 0, MachineBlockEntity.class);
-		check.accept(gateway.getEnergy() == 50_000 && gateway.accepts(true), "a gateway holds one teleport's power and takes more from a bank");
-		int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE;
-		boolean sameChunk = true;
-		for (int i = 0; i < 2_000; i++) {
-			BlockPos to = GatewayBlockEntity.roll(r.world, gateway.getPos(), r.world.getRandom());
-			sameChunk &= new net.minecraft.util.math.ChunkPos(to).equals(new net.minecraft.util.math.ChunkPos(gateway.getPos()));
-			lowest = Math.min(lowest, to.getY());
-			highest = Math.max(highest, to.getY());
-		}
-		check.accept(sameChunk && lowest >= r.world.getBottomY() + 5 && highest < r.world.getTopYInclusive() && lowest < 0 && highest > 250, "gateways reach all of their chunk between bedrock and the build limit, got " + lowest + " to " + highest);
-		GatewayResidue residue = GatewayBlockEntity.leaveResidue(r.world, r.at(2, 0, 0));
-		for (int i = 0; i < 11_999; i++) residue.tick();
-		boolean lasted = !residue.isRemoved();
-		residue.tick();
-		check.accept(lasted && residue.isRemoved(), "a gateway's residue lasts ten minutes");
-
 		r = rig.apply("spawner", 200);
 		bank = r.be(6, 6, 0, MachineBlockEntity.class);
 		int active = 0, inside = 0;
@@ -269,6 +257,53 @@ public final class Selftest {
 		crafter = r.be(4, 0, 0, CrafterBlockEntity.class);
 		check.accept(crafter.getStack(crafter.slotOutput).isOf(ModBlocks.SPAWNER_GENERATOR.asItem()), "the reconstitution machine makes spawner generators");
 		check.accept(!crafter.getStack(crafter.slotData).isEmpty(), "and keeps its data tool");
+	}
+
+	private static void gateway(Rig r, BiConsumer<Boolean, String> check) {
+		MachineBlockEntity gateway = r.be(3, 0, 0, MachineBlockEntity.class);
+		check.accept(gateway.getEnergy() == 50_000 && gateway.accepts(true), "a gateway holds one teleport's power and takes more from a bank");
+		int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE;
+		boolean sameChunk = true;
+		for (int i = 0; i < 2_000; i++) {
+			BlockPos to = GatewayBlockEntity.roll(r.world, gateway.getPos(), r.world.getRandom());
+			sameChunk &= new net.minecraft.util.math.ChunkPos(to).equals(new net.minecraft.util.math.ChunkPos(gateway.getPos()));
+			lowest = Math.min(lowest, to.getY());
+			highest = Math.max(highest, to.getY());
+		}
+		check.accept(sameChunk && lowest >= r.world.getBottomY() + 5 && highest < r.world.getTopYInclusive() && lowest < 0 && highest > 250, "gateways reach all of their chunk between bedrock and the build limit, got " + lowest + " to " + highest);
+		GatewayResidue residue = GatewayBlockEntity.leaveResidue(r.world, r.at(2, 0, 0));
+		for (int i = 0; i < 11_999; i++) residue.tick();
+		boolean lasted = !residue.isRemoved();
+		residue.tick();
+		check.accept(lasted && residue.isRemoved(), "a gateway's residue lasts ten minutes");
+		check.accept(!r.world.getEntitiesByClass(GatewayResidue.class, new Box(r.at(3, 0, 1)), e -> true).isEmpty(), "the gateway setup comes with something to record");
+	}
+
+	/** What the tool records from where, with a player's eyes put at a distance from things. */
+	private static void capture(Rig r, BiConsumer<Boolean, String> check) {
+		FakePlayer player = FakePlayer.get(r.world);
+		BlockPos husk = r.at(9, -3, 0);
+		// the husk is 0.6 wide, so its face is 0.3 nearer than its middle
+		BiFunction<Double, Float, AnomalyData> from = (distance, pitch) -> {
+			Vec3d at = husk.toBottomCenterPos().offset(r.forward.getOpposite(), distance + 0.3);
+			player.refreshPositionAndAngles(at.x, at.y, at.z, r.forward.getPositiveHorizontalDegrees(), pitch);
+			player.setHeadYaw(player.getYaw()); // aim follows the head, and a new entity's points a few random degrees off
+			return DataToolItem.aimedAt(r.world, player);
+		};
+		Entity mob = r.world.getOtherEntities(null, new Box(husk)).stream().filter(e -> e.getType() == EntityType.HUSK).findFirst().orElse(null);
+		check.accept(mob != null && Rf.CAPTURE_RANGE == 5, "a husk to record, from 5 blocks at most");
+		if (mob == null) return;
+		check.accept(from.apply(4.8, 0f) == AnomalyData.MONSTER_1 && DataToolItem.inRange(player, mob), "a monster under 5 blocks away can be recorded, and is outlined");
+		check.accept(from.apply(5.5, 0f) == null && !DataToolItem.inRange(player, mob), "a monster over 5 blocks away can't, and isn't");
+		mob.discard();
+		GatewayResidue residue = GatewayBlockEntity.leaveResidue(r.world, husk);
+		check.accept(from.apply(4.0, 0f) == AnomalyData.SPATIAL_2 && from.apply(5.5, 0f) == null, "a gateway's residue gives T2 Spatial, as close as a monster");
+		check.accept(from.apply(-0.3, 0f) == AnomalyData.SPATIAL_2, "also from inside it, where the gateway puts you");
+		check.accept(!residue.canHit() && !residue.isAttackable() && !residue.isCollidable() && !residue.isPushable() && !residue.damage(r.world, r.world.getDamageSources().generic(), 100) && residue.isAlive(), "and nothing else can touch it");
+		r.world.setBlockState(husk.offset(r.forward.getOpposite(), 2).up(), Blocks.STONE.getDefaultState());
+		check.accept(from.apply(4.0, 0f) == null, "nothing is recorded through a wall");
+		check.accept(AnomalyData.SPATIAL_2.covers(AnomalyData.SPATIAL_1) && !AnomalyData.SPATIAL_1.covers(AnomalyData.SPATIAL_2), "T2 Spatial does for T1");
+		player.refreshPositionAndAngles(r.world.getSpawnPos(), 0, 0);
 	}
 
 	private static void storage(BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
@@ -331,6 +366,14 @@ public final class Selftest {
 		check.accept(walls, "the shaft is closed all round");
 		check.accept(dark, "nothing inside gives light");
 		check.accept(at.apply(new BlockPos(0, -1, -1)).isOf(Blocks.IRON_DOOR), "an iron door on the hut");
+		var loud = new java.util.TreeSet<String>();
+		for (int d = StaircaseLayout.ROOF; d <= 0; d++) for (int x = StaircaseLayout.X0; x <= StaircaseLayout.X1; x++) for (int z = StaircaseLayout.Z0; z <= StaircaseLayout.Z1; z++) {
+			BlockState s = StaircaseLayout.at(x, z, d);
+			if (s == null) continue;
+			String id = Registries.BLOCK.getId(s.getBlock()).getPath();
+			if (id.contains("copper") || id.contains("yellow") || id.contains("black_") || s.isOf(Blocks.LIGHTNING_ROD)) loud.add(id);
+		}
+		check.accept(loud.isEmpty(), "the entrance is plain gray, but has " + loud);
 		// walk it: from the door to the bottom landing there is always a step with headroom
 		check.accept(walkable(at), "the stairs can be walked to the bottom");
 		BlockPos beside = r.at(8 + 10, -2, -1 - 40);
@@ -432,6 +475,35 @@ public final class Selftest {
 			}
 		}
 		check.accept(roof, "the walkway leads to the roof");
+		// awareness: walking straight away from it, or back
+		BlockPos heart = new BlockPos(0, 64, 0).add(ObeliskLayout.HEART);
+		boolean flicker = false;
+		for (double away = 0; away <= 100; away += 0.5) {
+			Vec3d p = new Vec3d(ObeliskLayout.RADIUS + 1 + away, 65, 0);
+			flicker |= ObeliskLayout.noticed(heart, p, Integer.MAX_VALUE) && ObeliskLayout.outOfRange(heart, p);
+			check.accept(ObeliskLayout.noticed(heart, p, 0) == away <= 10 && ObeliskLayout.noticed(heart, p, 60) == away <= 48 && ObeliskLayout.outOfRange(heart, p) == away > 48, "awareness of the obelisk " + away + " blocks away");
+		}
+		check.accept(!flicker, "the obelisk is never noticed where it is forgotten at once");
+		rarity(r.world, check);
+	}
+
+	/** Forests only, and further between than anything of vanilla's, but the finder still gets there. */
+	private static void rarity(ServerWorld world, BiConsumer<Boolean, String> check) {
+		var structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(Paratech.id("basalt_obelisk"));
+		var biomes = structure.getValidBiomes().stream().map(b -> b.getKey().orElseThrow().getValue().getPath()).collect(java.util.stream.Collectors.toSet());
+		check.accept(biomes.equals(java.util.Set.of("forest", "flower_forest", "birch_forest", "old_growth_birch_forest", "dark_forest", "pale_garden")), "obelisks stand in forests only, got " + biomes);
+		int ours = 0, widest = 0;
+		for (var set : world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE_SET).getIndexedEntries()) {
+			if (!(set.value().placement() instanceof net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement p)) continue;
+			String id = set.getKey().orElseThrow().getValue().toString();
+			if (id.equals("paratech:basalt_obelisks")) ours = p.getSpacing();
+			else if (id.startsWith("minecraft:")) widest = Math.max(widest, p.getSpacing());
+		}
+		check.accept(ours >= 2 * widest, "obelisks are spaced far wider than any vanilla structure: " + ours + " against " + widest + " chunks");
+		long start = System.nanoTime();
+		BlockPos found = ParatechCommand.locate(world, world.getSpawnPos(), "basalt_obelisk", ParatechCommand.OBELISK_CELLS);
+		Paratech.LOGGER.info("nearest obelisk to spawn: {} ({} ms)", found == null ? "none" : (int) Math.sqrt(found.getSquaredDistance(world.getSpawnPos().withY(found.getY()))) + " blocks", (System.nanoTime() - start) / 1_000_000);
+		check.accept(found != null, "the finder reaches an obelisk");
 	}
 
 	/** Bedrock and drone blocks around the bottom of spawn. */

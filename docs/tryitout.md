@@ -10,7 +10,7 @@ In-game tutorials for the pack, for any player, no cheats needed. Press **H** fo
   - **action** (*Do it*): changes the scene that is up (fast-forward, add turtles, upgrade for me). Grayed out until its scene is built.
 - The sandbox (`tryitout:sandbox`) is a flat, always-noon dimension. Nothing is pre-generated or shipped as a world: each
   plot is built on demand. Every player has a plot 512 blocks from the next.
-- Inside, everyone is in creative. Going in saves your position, game mode, inventory, ender chest, XP, health, hunger and
+- Inside, everyone is in creative, except in scenes marked `.survival()`, where the point is to mine or harvest something. Going in saves your position, game mode, inventory, ender chest, XP, health, hunger and
   effects; **Leave sandbox** (or `/tryitout leave`, a portal, dying, any way out) puts all of it back, so nothing made in the
   sandbox can be carried out. Anything pushed through a portal out of the sandbox is deleted.
 - Survival players can't step in while falling, burning or just hurt (it would reset the danger). Builds and actions have a
@@ -50,6 +50,8 @@ public void registerTutorials() {
 - `Scene` coordinates are relative to the plot's middle at ground level; the player stands at (0, 0, -8) looking south (+z),
   so +x is on their left. Stay within 24 blocks sideways and 28 up. Helpers: `set`, `fill`, `blockEntity`, `spawn` / `adopt`,
   `entities`, `give`, `view` (where the player stands and looks), `say`.
+- `.survival()` right after a `scene` puts the player in survival (healed and fed) until the next scene. Use it whenever a step asks the player to
+  mine, harvest or break something for its drops: creative drops nothing. Give the tools it takes.
 - A tutorial that needs two mods (a synergy's, declared by the synergy module the same way) lists them with
   `.mods("a", "b")`; it is hidden unless all are enabled.
 - Text goes in the declaring mod's own lang file: `tutorial.<ns>.<path>` (title), `.summary`, `.<step>` and `.<step>.text`.

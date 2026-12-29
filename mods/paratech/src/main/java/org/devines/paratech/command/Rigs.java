@@ -20,6 +20,7 @@ import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.CrafterBlockEntity;
+import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.tube.TubeBlock;
@@ -147,10 +148,11 @@ public final class Rigs {
 				new BuiltPiece(BuiltStructure.Kind.BASALT_OBELISK, rig.at(15, 0, -1), BlockRotation.NONE, 0).build(rig.world, everywhere());
 				return List.of();
 			}
-			case "gateway" -> {   // a charged gateway beside a bank that can charge it twice more
+			case "gateway" -> {   // a charged gateway beside a bank that can charge it twice more, and what someone who used it left
 				rig.clear(1, 6, -3, 3, 4);
 				rig.machine(3, 0, 0, ModBlocks.GATEWAY_EXPERIMENT, Rf.GATEWAY_COST);
 				rig.machine(4, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				GatewayBlockEntity.leaveResidue(rig.world, rig.at(3, 0, 1));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
 			case "wire" -> {   // a full bank, ten blocks of wire up and over, and an empty crafting machine and battery bank at the end

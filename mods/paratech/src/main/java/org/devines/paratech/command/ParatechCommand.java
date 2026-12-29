@@ -96,8 +96,8 @@ public final class ParatechCommand {
 		ServerWorld world = c.getSource().getWorld();
 		BlockPos stand = switch (what) {
 			case "large_drone" -> LargeDroneFeature.find(world, player.getBlockPos(), 100);
-			case "staircase" -> structure(world, player.getBlockPos(), "paraspatial_staircase", 14);
-			case "obelisk" -> structure(world, player.getBlockPos(), "basalt_obelisk", 40);
+			case "staircase" -> structure(world, player.getBlockPos(), "paraspatial_staircase", 14, 100);
+			case "obelisk" -> structure(world, player.getBlockPos(), "basalt_obelisk", 40, OBELISK_CELLS);
 			case "small_drone", "scrap" -> buried(world, player, what.equals("scrap"));
 			default -> null;
 		};
@@ -107,15 +107,23 @@ public final class ParatechCommand {
 		return 1;
 	}
 
-	/** Beside the nearest structure, on the surface. */
-	private static BlockPos structure(ServerWorld world, BlockPos from, String name, int away) {
-		var entry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOptional(RegistryKey.of(RegistryKeys.STRUCTURE, Paratech.id(name)));
-		if (entry.isEmpty()) return null;
-		var hit = world.getChunkManager().getChunkGenerator().locateStructure(world, RegistryEntryList.of(entry.get()), from, 100, false);
+	/** How many of its (very wide) placement cells out to look for an obelisk: far enough to find one, few enough not to hold the server up where there are no forests. */
+	static final int OBELISK_CELLS = 12;
+
+	/** Beside the nearest structure, on the surface; {@code cells} is the search radius in the structure's own placement spacing. */
+	private static BlockPos structure(ServerWorld world, BlockPos from, String name, int away, int cells) {
+		BlockPos hit = locate(world, from, name, cells);
 		if (hit == null) return null;
-		BlockPos at = hit.getFirst().add(8 + away, 0, 8);
+		BlockPos at = hit.add(8 + away, 0, 8);
 		world.getChunk(at);
 		return world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at);
+	}
+
+	static BlockPos locate(ServerWorld world, BlockPos from, String name, int cells) {
+		var entry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOptional(RegistryKey.of(RegistryKeys.STRUCTURE, Paratech.id(name)));
+		if (entry.isEmpty()) return null;
+		var hit = world.getChunkManager().getChunkGenerator().locateStructure(world, RegistryEntryList.of(entry.get()), from, cells, false);
+		return hit == null ? null : hit.getFirst();
 	}
 
 	/** The nearest buried drone block, with a little air pocket to stand in; tries fresh terrain further on when there is none here. */

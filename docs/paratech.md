@@ -30,7 +30,7 @@ Three inputs in any order, one of each per ingot, 10 seconds. Lava buckets only:
 ## Data and reconstitution
 
 The **Anomalous Data Tool** outlines anomalies near you while held (green: not recorded, gray: recorded). Sneak and use to
-record; monsters can be recorded from 32 blocks away. With another tool in the off hand, use copies its data over. A higher tier replaces the
+record; monsters only from 5 blocks away (`Rf.CAPTURE_RANGE`, eyes to hitbox) and outlined only then: ghasts and wardens are meant to be hard. With another tool in the off hand, use copies its data over. A higher tier replaces the
 lower ones of its kind and does for their recipes.
 
 | Data | Source |
@@ -39,6 +39,7 @@ lower ones of its kind and does for their recipes.
 | T2 Perpetual Motion | a Perpetual Motion Generator 1 (nothing uses it yet) |
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
+| T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
 | T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
 | T1 Monster | any other hostile mob (nothing uses it yet) |
@@ -76,13 +77,14 @@ RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a sec
 - **Spawner Generator**: 100 RF a tick per block that stands in a monster spawner's spawning space (4 sideways, 1 up or down).
   Touching blocks pool their power.
 - **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another.
-- **Electronum Wire** joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
+- **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
 - `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, and electronum wire joins Rubies' machines.
 
 ## Gateway Experiment
 
 A half block. Use it, and for 50,000 RF (all it stores) it puts the player at a random spot in its own chunk, from above the bedrock layers to
-the build limit, safe or not. It leaves a `gateway_residue` entity there: invisible, untouchable, gone after 10 minutes.
+the build limit, safe or not. It leaves a `gateway_residue` entity there: invisible, untouchable, gone after 10 minutes. The data tool outlines it like any anomaly
+and records T2 Spatial from it, within 5 blocks. It is there around you as you arrive, so the quickest way is to record at once.
 
 ## Machines
 
@@ -102,7 +104,8 @@ Each stock slot takes only its cell's item, shown faded when it is out; slots wi
 
 ## Paraspatial Staircase
 
-An industrial shed on dry, fairly level land in any biome. The stairs (`world/StaircaseLayout`) repeat every 12 blocks, and invisible
+An industrial shed on dry, fairly level land in any biome: gray concrete, deepslate and andesite, with an iron door and a lantern, and by Noah's
+wish nothing bright and no copper. The stairs (`world/StaircaseLayout`) repeat every 12 blocks, and invisible
 `spatial_loop` blocks in the fourth turn's doorway put the player 12 higher, so the way down never ends. The layout must stay exactly
 periodic: no random decay. Breaking a block beside the loop clears all of it; the real bottom is an empty landing. No light inside, and the structure's
 bounds allow no mob spawning. While the loop is intact, one player at a time can be inside the structure's bounds (`world/StaircaseGuard`); others are
@@ -110,10 +113,14 @@ put back where they were.
 
 ## Basalt obelisk
 
-After [SCP-9429](https://scp-wiki.wikidot.com/scp-9429) by Ampyrsand (CC BY-SA 3.0): the idea only, no text. In forests and taigas, a 23-wide, 53-high
+After [SCP-9429](https://scp-wiki.wikidot.com/scp-9429) by Ampyrsand (CC BY-SA 3.0): the idea only, no text. In forests only (forest, flower, birch, old growth birch, dark forest, pale garden), a 23-wide, 53-high
 block of basalt with one walkway climbing round it to the roof (`world/ObeliskLayout`). It is antimemetic: a client doesn't draw it until its
-player is within 10 blocks or has stared at it for 3 seconds, and forgets it past 48 blocks (`client/ObeliskMemory`). It stays solid, keeps its shadow and
+player is within 10 blocks or has stared at it for 3 seconds, and forgets it past 48 blocks, where staring does nothing (rules in `world/ObeliskLayout`, applied by `client/ObeliskMemory`). It stays solid, keeps its shadow and
 never shows on maps. Everything on it must be an `ObeliskBlock`, or it would hang in the air.
+
+Extremely rare: spacing 200, separation 100 chunks. The widest in vanilla is the woodland mansion's 80 and 20. Counting valid sites over three
+seeds gives one obelisk per 12,000 blocks square, against one mansion per 9,000: a bit over half as many. `find obelisk` looks 12 cells (about
+38,000 blocks) out.
 
 ## Choices made where the design was open
 

@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.server.command.CommandManager;
@@ -14,6 +16,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,6 +93,25 @@ final class TryItOutCommand {
 		Sandbox.restore(player);
 		check.accept(player.getInventory().count(net.minecraft.item.Items.DIAMOND) == 7, "restoring twice changes nothing");
 
+		// whatever they came in as, every way out of a survival scene puts it back
+		ServerWorld sandbox = Sandbox.world(c.getSource().getServer());
+		for (GameMode was : new GameMode[]{GameMode.SURVIVAL, GameMode.CREATIVE, GameMode.ADVENTURE}) for (String way : List.of("leave", "portal", "death")) {
+			player.changeGameMode(was);
+			player.setHealth(7);
+			Sandbox.enter(player);
+			Sandbox.play(player, true);
+			check.accept(player.interactionManager.getGameMode() == GameMode.SURVIVAL && player.getHealth() == player.getMaxHealth(), "a survival scene is played in survival, in good health");
+			player.getInventory().clear();
+			player.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_BLOCK));
+			switch (way) {
+				case "leave" -> Sandbox.restore(player);
+				case "portal" -> ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.invoker().afterChangeWorld(player, sandbox, world);
+				default -> ServerPlayerEvents.AFTER_RESPAWN.invoker().afterRespawn(player, player, false);
+			}
+			check.accept(player.interactionManager.getGameMode() == was && player.getHealth() == 7 && Sandbox.session(player) == null && player.getInventory().count(net.minecraft.item.Items.DIAMOND) == 7
+				&& player.getInventory().count(net.minecraft.item.Items.DIAMOND_BLOCK) == 0, "out of a survival scene by " + way + ", a " + was.asString() + " player has their mode, health and inventory back");
+		}
+
 		List<Tutorial> all = TryItOut.all();
 		check.accept(!all.isEmpty(), "at least one tutorial is registered");
 		for (Tutorial t : all) {
@@ -105,6 +127,8 @@ final class TryItOutCommand {
 				if (step.kind() == Tutorial.Kind.SCENE) {
 					player.getInventory().clear();
 					Sandbox.clear(world, origin);
+					Sandbox.play(player, step.survival());
+					check.accept(player.isCreative() != step.survival(), name + ": the right game mode");
 					sceneUp = true;
 				}
 				check.accept(sceneUp, name + ": an action comes after a scene");

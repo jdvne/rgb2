@@ -4,7 +4,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import org.devines.paratech.ModBlocks;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,6 +26,25 @@ public final class ObeliskLayout {
 	public static final BlockPos HEART = new BlockPos(0, 20, 0);
 	private static final Direction[] UPHILL = {Direction.EAST, Direction.NORTH, Direction.WEST, Direction.SOUTH};
 	private static final BlockState AIR = Blocks.AIR.getDefaultState();
+
+	/** Blocks from the obelisk at which it can't be missed, and at which it is forgotten again; no amount of staring helps past that. */
+	public static final double NOTICE = 10, FORGET = 48;
+	/** Ticks of staring right at it that also do. */
+	public static final int STARE_TICKS = 60;
+
+	/** What stands above the ground, around a heart. */
+	public static Box box(BlockPos heart) {
+		BlockPos ground = heart.subtract(HEART);
+		return new Box(ground.getX() - RADIUS, ground.getY() + 1, ground.getZ() - RADIUS, ground.getX() + RADIUS + 1, ground.getY() + TOP + 1, ground.getZ() + RADIUS + 1);
+	}
+
+	/** Too far off to be aware of it. */
+	public static boolean outOfRange(BlockPos heart, Vec3d player) { return box(heart).squaredMagnitude(player) > FORGET * FORGET; }
+
+	/** Whether someone there, who has stared at it for so many ticks, becomes aware of it. */
+	public static boolean noticed(BlockPos heart, Vec3d player, int stared) {
+		return box(heart).squaredMagnitude(player) <= NOTICE * NOTICE || stared >= STARE_TICKS && !outOfRange(heart, player);
+	}
 
 	/** Position along a side in the direction of the climb, and outward from the middle. */
 	private static int along(int side, int x, int z) { return switch (side) { case 0 -> x; case 1 -> -z; case 2 -> -x; default -> z; }; }
