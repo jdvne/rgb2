@@ -28,12 +28,16 @@ import org.devines.paratech.machine.ConverterBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.CreativeGeneratorBlockEntity;
 import org.devines.paratech.machine.FacingPoweredBlock;
+import org.devines.paratech.machine.FurnaceMachineBlock;
+import org.devines.paratech.machine.FurnaceMachineBlockEntity;
 import org.devines.paratech.machine.GatewayBlock;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.LitPoweredBlock;
+import org.devines.paratech.machine.HandiworkMachineBlockEntity;
 import org.devines.paratech.machine.MachineBlock;
 import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.machine.PerpetualMotionBlockEntity;
+import org.devines.paratech.machine.PlacingMachineBlockEntity;
 import org.devines.paratech.machine.PoweredBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
@@ -74,6 +78,10 @@ public final class ModBlocks {
 	public static final Block MATERIAL_ENCODING_MACHINE = register("material_encoding_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.MATERIAL_ENCODING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block PROCESSING_EXPERIMENT = register("processing_experiment", s -> new ProcessingExperimentBlock(s, () -> ModBlocks.PROCESSING_EXPERIMENT_BE), metal(MapColor.IRON_GRAY).strength(3.5f)
 		.luminance(s -> switch (s.get(ProcessingExperimentBlock.STAGE)) { case SOURCE -> 11; case WORKING -> 5; default -> 0; }));
+	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
+	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
+	/** The same block as the breaking machine, around another block entity. */
+	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
 	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), metal(MapColor.YELLOW).strength(3.5f));
 	public static final Block PERPETUAL_MOTION_GENERATOR_1 = motion("perpetual_motion_generator_1", MapColor.STONE_GRAY, Rf.MOTION_PER_TICK, AnomalyData.PERPETUAL_MOTION_2);
@@ -121,6 +129,9 @@ public final class ModBlocks {
 	public static final BlockEntityType<ProcessingExperimentBlockEntity> PROCESSING_EXPERIMENT_BE = be("processing_experiment", ProcessingExperimentBlockEntity::new, PROCESSING_EXPERIMENT);
 	public static final BlockEntityType<?> SPAWNER_GENERATOR_BE = be("spawner_generator", SpawnerGeneratorBlockEntity::new, SPAWNER_GENERATOR);
 	public static final BlockEntityType<?> GATEWAY_EXPERIMENT_BE = be("gateway_experiment", GatewayBlockEntity::new, GATEWAY_EXPERIMENT);
+	public static final BlockEntityType<?> HANDIWORK_MACHINE_BE = be("handiwork_machine", HandiworkMachineBlockEntity::new, HANDIWORK_MACHINE);
+	public static final BlockEntityType<?> FURNACE_MACHINE_BE = be("furnace_machine", FurnaceMachineBlockEntity::new, FURNACE_MACHINE);
+	public static final BlockEntityType<?> PLACING_MACHINE_BE = be("placing_machine", PlacingMachineBlockEntity::new, PLACING_MACHINE);
 	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
 	public static final BlockEntityType<StorageBlockEntity> STORAGE_BE = be("storage", StorageBlockEntity::new, SLOT_CONTAINER, CATALOG_CONTAINER, BARREL_CONTAINER);
 	public static final BlockEntityType<TubeBlockEntity> ITEM_TUBE_BE = be("item_tube", TubeBlockEntity::new, ITEM_TUBE, OPAQUE_ITEM_TUBE);

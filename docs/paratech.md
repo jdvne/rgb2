@@ -166,6 +166,22 @@ whose defaults are in `Rf.java`).
 - The Hyper-Compression Machine runs only with water on one of its six sides: a source, flowing water or a waterlogged block. The water isn't used up.
 - Both keep their progress while they wait for power or water. Nothing uses the sheets and encoded ingots yet.
 
+**Placing Machine**: the Breaking Machine's counterpart, the same block class around `machine/PlacingMachineBlockEntity`: same six facings, redstone and pace (one block a second at most).
+- It places the first of the blocks in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.
+- The item's own placing code runs, so the rules are a player's (support, entities in the way, water and grass give way, slabs double up) and shulker boxes and battery banks keep what they hold.
+  It counts as clicking the machine's front: logs lie along it, stairs and machines turn as if a player stood in its place.
+- `Placement` must keep overriding `canReplaceExisting`: vanilla's automatic context calls itself forever for a slab on a slab.
+- It takes no powder snow buckets (the empty bucket would be lost), other buckets, or operator blocks. Hoppers and tubes fill it but can't empty it.
+- Facing the same spot as a Breaking Machine it makes a loop that loses nothing. The breaker still leaves shulker boxes and machines alone.
+
+**Furnace Machine**: smelts at furnace speed on 25 RF a tick (5,000 RF for an ordinary item), using the vanilla smelting recipes, so ours with a count work too.
+Only things that smelt go in. Experience builds up as in a furnace, for whoever next takes from the output by hand or breaks the machine.
+
+**Handiwork Machine**: manual tasks on 25 RF a tick. Its one task is reading the Guide (below): a Copper Nugget every 30 seconds, 15,000 RF each, and the book stays. Hoppers and tubes
+take the nuggets, never the book. Another task goes in `HandiworkMachineBlockEntity.job` and `isValid`.
+
+The last two are `machine/WorkBlockEntity`: one slot in, one out; short of power they wait and keep their progress.
+
 ## Storage and tubes
 
 - **Slot Container** 64 of one item; **Catalog Container** 64 each of 64 items, set by hand; **Barrel Container** 64 stacks of one item.
@@ -176,6 +192,17 @@ whose defaults are in `Rf.java`).
   from a tube and back) hides them.
 - **Tube Filter**: use in the air to pick up to nine items; use on an extracting end, or on the tube itself, to fit it. Sneak and
   use with an empty hand to take it back. A blank filter lets everything through.
+
+## Quiet Library
+
+A small birch and dark oak library, only in Birch Forests (both kinds), one try every 20 chunks. `/paratech find quiet_library`, `/paratech rig library`.
+- `world/LibraryLayout` works everything out from the seed, so each chunk can build its own part: 63 shelves, 10 to 16 of them chiseled, with 4 to 8 enchanted books, some plain ones,
+  and always exactly one Guide in a random slot. A quarter have an enchanting table; the others have a lectern there.
+- `world/QuietLibrary` finds level, dry ground and builds. It fills shelves through their saved form, since `setStack` needs a world and there is none during world generation.
+- The floor in the aisles is wool. It really is quiet.
+
+**Guide to Hide Tanning Vol. 3** (`GuideItem`): hold use for 30 seconds and a Copper Nugget drops, again and again; letting go starts the read over. It fits chiseled bookshelves.
+For testing, `/paratech read` makes your next read take one second. **Copper Nugget**: vanilla has none in 1.21.4, so it is ours; nine to and from a copper ingot.
 
 ## Paraspatial Staircase
 

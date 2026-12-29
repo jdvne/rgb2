@@ -1,0 +1,8 @@
+{
+  "type": "paratech:built",
+  "kind": "quiet_library",
+  "biomes": "#paratech:has_structure/quiet_library",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

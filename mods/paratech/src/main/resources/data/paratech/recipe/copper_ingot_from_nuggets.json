@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:copper_nugget",
+    "paratech:copper_nugget",
+    "paratech:copper_nugget",
+    "paratech:copper_nugget",
+    "paratech:copper_nugget",
+    "paratech:copper_nugget",
+    "paratech:copper_nugget",
+    "paratech:copper_nugget",
+    "paratech:copper_nugget"
+  ],
+  "result": {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+  }
+}

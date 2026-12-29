@@ -100,6 +100,7 @@ public final class Selftest {
 			compression(rig.apply("compression", 1_200), check);
 			encoding(rig.apply("encoding", 1_200), check);
 			storage(rig, check);
+			LibraryChecks.run(world, rig, check);
 			registries(world, check);
 			staircase(rig.apply("staircase", 0), check);
 			drones(world, rig.apply("drones", 0), check);
@@ -130,7 +131,7 @@ public final class Selftest {
 	private static List<Block> tagged(net.minecraft.registry.tag.TagKey<Block> tag) { return Registries.BLOCK.stream().filter(b -> b.getDefaultState().isIn(tag)).toList(); }
 
 	/** A 3x3 pattern of items; '.' is empty. */
-	private static ItemStack craft(ServerWorld world, String cells, Object... key) {
+	static ItemStack craft(ServerWorld world, String cells, Object... key) {
 		List<ItemStack> grid = new ArrayList<>();
 		for (char c : cells.toCharArray()) {
 			ItemStack s = ItemStack.EMPTY;
@@ -186,7 +187,8 @@ public final class Selftest {
 			if (r.value() instanceof org.devines.paratech.recipe.ReconstitutionRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ConversionRecipe a) made.add(a.result().getItem());
 		}
-		check.accept(ours == 96, "all 96 recipes load, got " + ours);
+		made.add(ModItems.GUIDE_TO_HIDE_TANNING); // from a Quiet Library: LibraryChecks
+		check.accept(ours == 101, "all 101 recipes load, got " + ours);
 		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
 		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
 	}
@@ -830,7 +832,7 @@ public final class Selftest {
 
 	private static void registries(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var reg = world.getRegistryManager();
-		for (String s : List.of("basalt_obelisk", "paraspatial_staircase")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
+		for (String s : List.of("basalt_obelisk", "paraspatial_staircase", "quiet_library")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
 		for (String f : List.of("dead_large_drone", "dead_small_drone", "drone_scrap")) check.accept(reg.getOrThrow(RegistryKeys.PLACED_FEATURE).containsId(Paratech.id(f)), "feature " + f + " loads");
 		for (var tag : List.of(Drones.SHELLS, Drones.COMPONENTS)) for (Block b : tagged(tag)) check.accept(b.getDefaultState().isIn(BlockTags.NEEDS_DIAMOND_TOOL), b + " needs a diamond pickaxe");
 		check.accept(tagged(Drones.SHELLS).size() == 5 && tagged(Drones.COMPONENTS).size() == 4, "five kinds of shell and four of component");

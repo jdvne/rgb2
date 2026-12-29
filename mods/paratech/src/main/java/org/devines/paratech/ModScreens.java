@@ -13,8 +13,10 @@ import org.devines.paratech.screen.CrafterScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
 import org.devines.paratech.screen.ProcessingExperimentScreenHandler;
+import org.devines.paratech.screen.PlacingMachineScreenHandler;
 import org.devines.paratech.screen.ReconstitutionTableScreenHandler;
 import org.devines.paratech.screen.StorageScreenHandler;
+import org.devines.paratech.screen.WorkScreenHandler;
 
 public final class ModScreens {
 	public static final ScreenHandlerType<AlloyScreenHandler> ALLOY_FURNACE = register("alloy_furnace", (id, inv) -> new AlloyScreenHandler(id, inv, false));
@@ -30,6 +32,9 @@ public final class ModScreens {
 	public static final ScreenHandlerType<EnergyScreenHandler> GENERATOR = register("generator", (id, inv) -> new EnergyScreenHandler(id, inv, false));
 	public static final ScreenHandlerType<StorageScreenHandler> CONTAINER = register("container", (id, inv) -> new StorageScreenHandler(id, inv, 1));
 	public static final ScreenHandlerType<StorageScreenHandler> CATALOG = register("catalog", (id, inv) -> new StorageScreenHandler(id, inv, 64));
+	public static final ScreenHandlerType<WorkScreenHandler> HANDIWORK_MACHINE = register("handiwork_machine", (id, inv) -> new WorkScreenHandler(id, inv, false));
+	public static final ScreenHandlerType<WorkScreenHandler> FURNACE_MACHINE = register("furnace_machine", (id, inv) -> new WorkScreenHandler(id, inv, true));
+	public static final ScreenHandlerType<PlacingMachineScreenHandler> PLACING_MACHINE = register("placing_machine", PlacingMachineScreenHandler::new);
 	public static final ScreenHandlerType<FilterScreenHandler> FILTER = register("tube_filter", FilterScreenHandler::new);
 
 	private static <T extends ScreenHandler> ScreenHandlerType<T> register(String name, ScreenHandlerType.Factory<T> factory) {

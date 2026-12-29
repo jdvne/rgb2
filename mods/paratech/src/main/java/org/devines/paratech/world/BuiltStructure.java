@@ -13,10 +13,10 @@ import net.minecraft.world.gen.structure.StructureType;
 import java.util.Locale;
 import java.util.Optional;
 
-/** The structures {@link BuiltPiece} builds in code: the paraspatial staircase and the basalt obelisk. */
+/** The structures {@link BuiltPiece} builds in code: the paraspatial staircase, the basalt obelisk and the quiet library. */
 public class BuiltStructure extends Structure {
 	public enum Kind implements StringIdentifiable {
-		PARASPATIAL_STAIRCASE, BASALT_OBELISK;
+		PARASPATIAL_STAIRCASE, BASALT_OBELISK, QUIET_LIBRARY;
 
 		public static final Codec<Kind> CODEC = StringIdentifiable.createCodec(Kind::values);
 
@@ -40,6 +40,10 @@ public class BuiltStructure extends Structure {
 	protected Optional<StructurePosition> getStructurePosition(Context context) {
 		BlockRotation rotation = BlockRotation.random(context.random());
 		long seed = context.random().nextLong();
+		if (kind == Kind.QUIET_LIBRARY) {
+			BlockPos site = QuietLibrary.site(context, rotation, (a, b) -> ground(context, a, b, Heightmap.Type.OCEAN_FLOOR_WG), (a, b) -> ground(context, a, b, Heightmap.Type.WORLD_SURFACE_WG));
+			return Optional.ofNullable(site).map(at -> new StructurePosition(at, collector -> collector.addPiece(new BuiltPiece(kind, at, rotation, seed))));
+		}
 		int x = context.chunkPos().getCenterX(), z = context.chunkPos().getCenterZ();
 		int ground = ground(context, x, z, Heightmap.Type.OCEAN_FLOOR_WG);
 		boolean stairs = kind == Kind.PARASPATIAL_STAIRCASE;

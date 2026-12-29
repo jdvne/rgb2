@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "paratech:block/machine_side",
+    "north": "paratech:block/placing_machine_front",
+    "south": "paratech:block/machine_bottom",
+    "east": "paratech:block/machine_side",
+    "west": "paratech:block/machine_side",
+    "up": "paratech:block/machine_side",
+    "down": "paratech:block/machine_side"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "igi",
+    "gmg",
+    "bjb"
+  ],
+  "key": {
+    "i": "minecraft:iron_ingot",
+    "g": "paratech:gold_coil",
+    "m": "paratech:basic_machine_core",
+    "b": "paratech:iron_gearbox",
+    "j": "paratech:diamond_jewel"
+  },
+  "result": {
+    "id": "paratech:furnace_machine",
+    "count": 1
+  }
+}

@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.ChiseledBookshelfBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -32,6 +33,7 @@ import org.devines.paratech.tube.TubeEnd;
 import org.devines.paratech.world.BuiltPiece;
 import org.devines.paratech.world.BuiltStructure;
 import org.devines.paratech.world.LargeDroneFeature;
+import org.devines.paratech.world.LibraryLayout;
 import org.devines.paratech.world.StaircaseGuard;
 import org.devines.paratech.world.SmallDroneFeature;
 import org.devines.paratech.world.StaircaseLayout;
@@ -42,7 +44,8 @@ import java.util.List;
 /** Working setups shared by {@code /paratech rig}, the tutorials and the self test. The player stands at (0, 0, 0) looking forward. */
 public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
-		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding");
+		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
+		"library", "handiwork", "furnace_machine", "placing", "placing_breaking");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -257,6 +260,53 @@ public final class Rigs {
 				rig.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
 				return List.of(stack(ModBlocks.ELECTRONUM_WIRE, 32), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2));
 			}
+			case "library" -> {
+				library(rig, rig.world.getRandom().nextLong());
+				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+			}
+			case "handiwork" -> {   // chest <- tube <- machine with the book in it, and a charged bank behind
+				rig.clear(1, 6, -4, 4, 4);
+				rig.machine(4, 0, 0, ModBlocks.HANDIWORK_MACHINE, Rf.HANDIWORK_MAX, stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				chest(rig, 4, -2);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, false);
+				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+			}
+			case "furnace_machine" -> {   // chest -> tube -> machine -> tube -> chest, and a charged bank behind
+				rig.clear(1, 6, -4, 4, 4);
+				chest(rig, 4, -2, stack(Items.RAW_IRON, 4), stack(ModBlocks.DRONE_SHELL, 4));
+				rig.set(4, 0, 0, ModBlocks.FURNACE_MACHINE);
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				chest(rig, 4, 2);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				rig.set(4, 1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, true);
+				extract(rig, 4, 1, true);
+				return List.of(stack(Items.RAW_GOLD, 16), stack(Items.BEEF, 16), stack(Items.SAND, 16), stack(Items.DIRT, 1));
+			}
+			case "placing" -> {   // chest -> tube -> machine facing right, and a charged bank behind
+				rig.clear(1, 6, -4, 5, 4);
+				chest(rig, 4, -2, stack(Items.COBBLESTONE, 16));
+				rig.set(4, 0, 0, ModBlocks.PLACING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, true);
+				return List.of(stack(Items.OAK_LOG, 8), stack(Items.STONE_SLAB, 8), stack(Items.TORCH, 8), stack(Items.WHEAT_SEEDS, 8), packed(), charged(), stack(Items.LEVER, 1));
+			}
+			case "placing_breaking" -> {   // chest -> tube -> placer, the spot they share, breaker -> tube -> chest
+				rig.clear(1, 6, -5, 6, 4);
+				chest(rig, 4, -4, stack(Items.OAK_LOG, 16));
+				rig.set(4, -2, 0, ModBlocks.PLACING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				rig.set(4, 0, 0, ModBlocks.BREAKING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right.getOpposite()));
+				for (int r : new int[]{-2, 0}) rig.machine(5, r, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				chest(rig, 4, 2);
+				rig.set(4, -3, 0, ModBlocks.ITEM_TUBE);
+				rig.set(4, 1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -3, true);
+				extract(rig, 4, 1, true);
+				return List.of(stack(Items.STONE_SLAB, 16), stack(Items.SNOW, 16), packed());
+			}
 			case "monsters" -> {   // one monster of each tier that keeps still, and a table and a stand
 				rig.clear(1, 12, -6, 6, 5);
 				monster(rig, EntityType.HUSK, 9, -3);
@@ -284,6 +334,29 @@ public final class Rigs {
 	}
 
 	static net.minecraft.util.math.BlockBox everywhere() { return net.minecraft.util.math.BlockBox.infinite(); }
+
+	/** A Quiet Library with its door toward the rig's origin, emptying the shelves of one that is there already. */
+	static BuiltPiece library(Rig rig, long seed) {
+		BlockRotation turn = java.util.Arrays.stream(BlockRotation.values()).filter(t -> t.rotate(net.minecraft.util.math.Direction.SOUTH) == rig.forward).findFirst().orElseThrow();
+		for (BlockPos p : BlockPos.iterate(rig.at(1, -7, 0), rig.at(17, 7, LibraryLayout.TOP))) if (rig.world.getBlockEntity(p) instanceof ChiseledBookshelfBlockEntity shelf) shelf.clear();
+		rig.clear(1, 17, -7, 7, LibraryLayout.TOP + 1);
+		BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.QUIET_LIBRARY, rig.at(4, 0, -1), turn, seed);
+		piece.build(rig.world, everywhere());
+		return piece;
+	}
+
+	/** A shulker box and a battery bank with something in them, to see that it stays there. */
+	static ItemStack packed() {
+		ItemStack box = stack(Items.SHULKER_BOX, 1);
+		box.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(List.of(stack(Items.DIAMOND, 5))));
+		return box;
+	}
+
+	static ItemStack charged() {
+		ItemStack bank = stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 1);
+		bank.set(ModComponents.ENERGY, 12_345);
+		return bank;
+	}
 
 	/** The deepest a staircase goes under its ground floor. */
 	public static final int STAIRCASE_DEPTH = StaircaseLayout.BOTTOM + 1;

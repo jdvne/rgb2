@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "paratech:item/guide_to_hide_tanning_vol_3"
+  }
+}

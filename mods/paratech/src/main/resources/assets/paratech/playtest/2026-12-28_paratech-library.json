@@ -1,0 +1,110 @@
+{
+ "title": "Paratech library and simple machines",
+ "items": [
+  {
+   "id": "library_find",
+   "text": "A real Quiet Library stands in a Birch Forest, level with the ground at its door, with no trees or dirt inside, and looks good inside and out",
+   "setup": "Takes you to the nearest one in the world. It can take a few seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech find quiet_library"
+   ]
+  },
+  {
+   "id": "library_books",
+   "text": "The books show in the chiseled bookshelves, some are enchanted, and exactly one is the Guide to Hide Tanning Vol. 3",
+   "setup": "Builds a library in front of you, different every time. Use a book in a chiseled bookshelf to take it out",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig library"
+   ]
+  },
+  {
+   "id": "guide",
+   "text": "Holding use on the Guide turns pages and drops a Copper Nugget after one second, then goes on reading at full length. The cover is light brown and the description reads well",
+   "setup": "Gives the Guide and hurries your first read. Run /paratech read again for another quick one",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:guide_to_hide_tanning_vol_3",
+    "paratech read"
+   ]
+  },
+  {
+   "id": "nugget",
+   "text": "Nine Copper Nuggets craft a copper ingot, and an ingot nine nuggets. The nugget looks right beside iron and gold ones",
+   "setup": "Gives a crafting table, nuggets and an ingot",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s minecraft:crafting_table",
+    "give @s paratech:copper_nugget 9",
+    "give @s minecraft:copper_ingot 1",
+    "give @s minecraft:iron_nugget 1",
+    "give @s minecraft:gold_nugget 1"
+   ]
+  },
+  {
+   "id": "handiwork",
+   "text": "The Handiwork Machine glows, its arrow fills, and one Copper Nugget has reached the chest. The Guide is still in its slot",
+   "setup": "Builds one with the Guide and a charged bank, and skips 31 seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig handiwork",
+    "paratech ff 31"
+   ],
+   "auto": {
+    "signal": "paratech:screen:handiwork_machine"
+   }
+  },
+  {
+   "id": "furnace",
+   "text": "The Furnace Machine glows while it smelts and sends iron ingots, then Scrantonum Nuggets by threes, to the right chest. Its slot refuses dirt, and taking an ingot out by hand gives experience",
+   "setup": "Builds one between two chests, with more to smelt",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig furnace_machine"
+   ],
+   "auto": {
+    "signal": "paratech:screen:furnace_machine"
+   }
+  },
+  {
+   "id": "placing",
+   "text": "The Placing Machine puts cobblestone in front of it, one a second at most, and its screen says what it is doing. The other blocks you were given go down the way you would expect",
+   "setup": "Builds one facing right, fed by tube. Break what it places to see the next",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig placing"
+   ],
+   "auto": {
+    "signal": "paratech:screen:placing_machine"
+   }
+  },
+  {
+   "id": "placing_keeps",
+   "text": "The shulker box still has its 5 diamonds, and the battery bank its 12,345 RF, after the Placing Machine places them",
+   "setup": "The same setup again. Empty the machine, then put one of them in",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig placing"
+   ]
+  },
+  {
+   "id": "placing_breaking",
+   "text": "Logs go from the left chest to the right one, placed and broken on the way, and none are left behind",
+   "setup": "Builds a placer and a breaker facing the same spot",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig placing_breaking"
+   ]
+  }
+ ]
+}

@@ -23,6 +23,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.WorldChunk;
+import org.devines.paratech.GuideItem;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Paratech;
@@ -36,7 +37,7 @@ import java.util.List;
 
 /** /paratech (op only): test setups, fast-forward, finders, a kit, and the self test that {@code ./dev smoke} runs. */
 public final class ParatechCommand {
-	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk");
+	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk", "quiet_library");
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
 		dispatcher.register(CommandManager.literal(Paratech.MOD_ID).requires(s -> s.hasPermissionLevel(2))
@@ -52,6 +53,11 @@ public final class ParatechCommand {
 			.then(CommandManager.literal("energy").then(CommandManager.argument("rf", IntegerArgumentType.integer(0, 100_000))
 				.executes(c -> energy(c.getSource(), IntegerArgumentType.getInteger(c, "rf")))))
 			.then(CommandManager.literal("data").executes(c -> { give(c.getSource().getPlayerOrThrow(), List.of(ModItems.tool(AnomalyData.values()))); return 1; }))
+			.then(CommandManager.literal("read").executes(c -> {
+				GuideItem.HURRIED.add(c.getSource().getPlayerOrThrow().getUuid());
+				say(c.getSource(), "command.paratech.read");
+				return 1;
+			}))
 			.then(CommandManager.literal("kit").executes(ParatechCommand::kit))
 			.then(CommandManager.literal("find").then(CommandManager.argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(FINDS, b))
 				.executes(c -> find(c, StringArgumentType.getString(c, "what")))))
@@ -86,7 +92,9 @@ public final class ParatechCommand {
 			Rigs.stack(ModBlocks.CRAFTING_MACHINE, 1), Rigs.stack(ModBlocks.RECONSTITUTION_MACHINE, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), Rigs.stack(ModBlocks.SPAWNER_GENERATOR, 16),
 			Rigs.stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2), Rigs.stack(ModBlocks.SLOT_CONTAINER, 4), Rigs.stack(ModBlocks.CATALOG_CONTAINER, 1), Rigs.stack(ModBlocks.BARREL_CONTAINER, 2),
 			Rigs.stack(ModBlocks.ITEM_TUBE, 64), Rigs.stack(ModItems.TUBE_FILTER, 8), Rigs.stack(Items.LAVA_BUCKET, 1), Rigs.stack(ModItems.SCRANTONUM_INGOT, 16),
-			Rigs.stack(ModBlocks.ALLOY_MACHINE, 1), Rigs.stack(ModBlocks.BREAKING_MACHINE, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, 1),
+			Rigs.stack(ModBlocks.ALLOY_MACHINE, 1), Rigs.stack(ModBlocks.BREAKING_MACHINE, 1),
+			Rigs.stack(ModItems.GUIDE_TO_HIDE_TANNING, 1), Rigs.stack(ModBlocks.HANDIWORK_MACHINE, 1), Rigs.stack(ModBlocks.FURNACE_MACHINE, 1), Rigs.stack(ModBlocks.PLACING_MACHINE, 1),
+			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, 1),
 			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.HYPER_COMPRESSION_MACHINE, 1), Rigs.stack(ModBlocks.MATERIAL_ENCODING_MACHINE, 1), Rigs.stack(ModBlocks.PROCESSING_EXPERIMENT, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64)));
 		return 1;
 	}
@@ -100,6 +108,7 @@ public final class ParatechCommand {
 			case "large_drone" -> LargeDroneFeature.find(world, player.getBlockPos(), 100);
 			case "staircase" -> structure(world, player.getBlockPos(), "paraspatial_staircase", 14, 100);
 			case "obelisk" -> structure(world, player.getBlockPos(), "basalt_obelisk", 40, OBELISK_CELLS);
+			case "quiet_library" -> structure(world, player.getBlockPos(), "quiet_library", 14, LIBRARY_CELLS);
 			case "small_drone", "scrap" -> buried(world, player, what.equals("scrap"));
 			default -> null;
 		};
@@ -108,6 +117,9 @@ public final class ParatechCommand {
 		say(c.getSource(), "command.paratech.find", stand.getX(), stand.getY(), stand.getZ());
 		return 1;
 	}
+
+	/** The same for a Quiet Library: 1,200 chunks each way. */
+	static final int LIBRARY_CELLS = 60;
 
 	/** How many of its (very wide) placement cells out to look for an obelisk: far enough to find one, few enough not to hold the server up where there are no forests. */
 	static final int OBELISK_CELLS = 12;
