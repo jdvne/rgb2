@@ -1,0 +1,14 @@
+{
+  "type": "paratech:drug",
+  "ingredients": [
+    {
+      "ingredient": "paratech:class_f_amnestics",
+      "count": 3
+    }
+  ],
+  "fluid": "minecraft:water",
+  "data": "memetics_1",
+  "result": {
+    "id": "paratech:class_e_amnestics"
+  }
+}

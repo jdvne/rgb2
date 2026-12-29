@@ -19,14 +19,14 @@ public final class ModComponents {
 	/** What an anomalous data tool has recorded. */
 	public static final ComponentType<List<AnomalyData>> DATA = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("data"),
 		ComponentType.<List<AnomalyData>>builder().codec(AnomalyData.CODEC.listOf()).packetCodec(AnomalyData.PACKET_CODEC.collect(PacketCodecs.toList())).build());
-	/** How far a processing experiment picked up as an item has got. */
+	/** No longer used: a broken processing experiment keeps nothing. Still registered, so items saved with it can be loaded. */
 	public static final ComponentType<Processed> PROCESSED = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("processed"),
 		ComponentType.<Processed>builder().codec(Processed.CODEC).packetCodec(Processed.PACKET_CODEC).build());
 	/** The items a tube filter lets through. */
 	public static final ComponentType<List<Item>> FILTER = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("filter"),
 		ComponentType.<List<Item>>builder().codec(Registries.ITEM.getCodec().listOf()).packetCodec(PacketCodecs.registryValue(RegistryKeys.ITEM).collect(PacketCodecs.toList())).build());
 
-	/** How much of its life an amnesia worm has used up, in ticks of being carried. */
+	/** No longer used: worms from before their clock was hidden still have it, and lose it on a player or the ground. Without it those stacks would fail to load. */
 	public static final ComponentType<Integer> WORM_AGE = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("worm_age"),
 		ComponentType.<Integer>builder().codec(Codec.intRange(0, Integer.MAX_VALUE)).packetCodec(PacketCodecs.VAR_INT).build());
 

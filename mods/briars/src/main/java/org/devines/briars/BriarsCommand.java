@@ -11,7 +11,9 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
@@ -24,6 +26,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.GlobalPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import org.devines.briars.block.BriarBushBlock;
@@ -55,7 +59,14 @@ public final class BriarsCommand {
 				return 1;
 			}))
 			.then(CommandManager.literal("bed").executes(c -> bed(c.getSource(), true))
-				.then(CommandManager.literal("clean").executes(c -> bed(c.getSource(), false))))
+				.then(CommandManager.literal("clean").executes(c -> bed(c.getSource(), false)))
+				.then(CommandManager.literal("villager").executes(c -> {
+					bed(c.getSource(), true);
+					ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+					bedVillager(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
+					c.getSource().sendFeedback(() -> Text.translatable("command.briars.bed.villager"), false);
+					return 1;
+				})))
 			.then(CommandManager.literal("kudzu").executes(c -> {
 				ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 				kudzuPlot(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
@@ -159,6 +170,18 @@ public final class BriarsCommand {
 		for (int[] fr : new int[][] {{4, 1}, {5, 1}, {5, 0}, {6, 0}, {6, -1}, {4, 2}}) a.set(fr[0], fr[1], 0, ground);
 	}
 
+	/** A villager standing beside {@link #bedScene}'s bed, which is its home: at night it lies down at once. */
+	static VillagerEntity bedVillager(ServerWorld world, BlockPos origin, Direction forward) {
+		At a = new At(world, origin, forward);
+		VillagerEntity villager = EntityType.VILLAGER.create(world, SpawnReason.COMMAND);
+		Vec3d at = Vec3d.ofBottomCenter(a.at(3, -1, 0));
+		villager.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
+		villager.setPersistent();
+		villager.getBrain().remember(MemoryModuleType.HOME, GlobalPos.create(world.getRegistryKey(), a.at(4, 0, 0)));
+		world.spawnEntity(villager);
+		return villager;
+	}
+
 	/** Grass 17 wide with an oak, a log pillar and a planks hut; kudzu starts on the ground in the middle. */
 	static void kudzuPlot(ServerWorld world, BlockPos origin, Direction forward) {
 		At a = new At(world, origin, forward);
@@ -221,6 +244,38 @@ public final class BriarsCommand {
 			}
 		}
 		return n;
+	}
+
+	/** Kudzu takes villagers in their beds too, in their own time, with the same ways out. */
+	private static void villagerBeds(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
+		long time = world.getTimeOfDay();
+		world.setTimeOfDay(18000);
+		BlockPos start = origin.south(4), head = start.north(4);
+		try {
+			for (String how : List.of("overgrown", "clean", "woken", "off")) {
+				clear(world, origin, 8);
+				floor(world, origin, 8, Blocks.GRASS_BLOCK);
+				bedScene(world, start, Direction.NORTH, !how.equals("clean"));
+				VillagerEntity villager = bedVillager(world, start, Direction.NORTH);
+				for (int i = 0; i < 40 && !villager.isSleeping(); i++) { villager.age++; villager.tick(); }
+				check.accept(villager.isSleeping(), "a villager at night goes to sleep in its bed (" + how + ")");
+				if (how.equals("off")) world.getGameRules().get(Briars.KUDZU_SPREADS).set(false, world.getServer());
+				KudzuBed.findVillagers(world);
+				for (int i = 1; i < Thorns.CONSUME_TICKS; i++) KudzuBed.creepOverVillagers(world);
+				check.accept(villager.isAlive() && villager.isSleeping(), "the kudzu takes its time over a villager (" + how + ")");
+				if (how.equals("woken")) villager.wakeUp();
+				KudzuBed.creepOverVillagers(world);
+				boolean covered = world.getBlockState(head.up()).isOf(ModBlocks.KUDZU_SHROUD);
+				if (how.equals("overgrown")) {
+					check.accept(!villager.isAlive() && covered, "a villager asleep next to kudzu is killed by it, and its bed covered");
+					check.accept(villager.getRecentDamageSource() != null && villager.getRecentDamageSource().isOf(Briars.KUDZU), "...by the kudzu");
+				} else check.accept(villager.isAlive() && !covered, "a villager is safe: " + how);
+				world.getGameRules().get(Briars.KUDZU_SPREADS).set(true, world.getServer());
+				villager.discard();
+			}
+		} finally {
+			world.setTimeOfDay(time);
+		}
 	}
 
 	private static int selftest(ServerCommandSource src) {
@@ -397,6 +452,8 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 			check.accept(org.devines.briars.KudzuBed.overgrown(world, origin.north()), "and its shroud keeps it deadly until it is cleared");
 			world.setBlockState(origin, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
 			check.accept(world.getBlockState(origin.up()).isAir() && world.getBlockState(origin.north().up()).isAir(), "the shroud goes with the bed");
+
+			villagerBeds(world, origin, check);
 
 			// the real pace: one kudzu, the world's own random ticks (logged for tuning)
 			clear(world, origin, 12);

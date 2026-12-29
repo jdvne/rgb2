@@ -12,7 +12,7 @@ import net.minecraft.text.Text;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
 import org.devines.paratech.memetic.AmnesiaEssenceItem;
-import org.devines.paratech.memetic.AmnesiaWormItem;
+import org.devines.paratech.memetic.AmnesticItem;
 import org.devines.paratech.power.BatteryItem;
 import org.devines.paratech.tube.TubeFilterItem;
 
@@ -38,7 +38,8 @@ public final class ModItems {
 	public static final Item ELECTRONUM_BATTERY = register("electronum_battery", BatteryItem::new);
 	public static final Item TUBE_FILTER = register("tube_filter", TubeFilterItem::new);
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
-	public static final Item AMNESIA_WORM = register("amnesia_worm", AmnesiaWormItem::new), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
+	public static final Item AMNESIA_WORM = part("amnesia_worm"), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
+	public static final Item CLASS_F_AMNESTICS = register("class_f_amnestics", s -> new AmnesticItem(s, 'F', Tuning.CLASS_F_LEVELS)), CLASS_E_AMNESTICS = register("class_e_amnestics", s -> new AmnesticItem(s, 'E', Tuning.CLASS_E_LEVELS));
 
 	/** Vanilla has none in 1.21.4. */
 	public static final Item COPPER_NUGGET = part("copper_nugget");
@@ -66,7 +67,7 @@ public final class ModItems {
 				for (Block b : new Block[]{ModBlocks.DRONE_SHELL, ModBlocks.DRONE_SHELL_RIDGE, ModBlocks.VENTED_DRONE_SHELL, ModBlocks.SCORCHED_DRONE_SHELL, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_SHELL,
 					ModBlocks.DRONE_COMPONENT, ModBlocks.DRONE_COMPONENT_CORE, ModBlocks.DRONE_COMPONENT_CONDUIT, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_COMPONENT}) e.add(b);
 				for (Item i : new Item[]{SCRANTONUM_NUGGET, SCRANTONUM_INGOT, ELECTRONUM_INGOT, CARBON_STEEL_INGOT, BLURITE_INGOT, BALANCE_INGOT}) e.add(i);
-				e.add(ModBlocks.ELECTRONUM_BLOCK);
+				for (Block b : new Block[]{ModBlocks.ELECTRONUM_BLOCK, ModBlocks.CARBON_STEEL_BLOCK, ModBlocks.BLURITE_BLOCK, ModBlocks.SCRANTONUM_BLOCK, ModBlocks.BALANCE_BLOCK}) e.add(b);
 				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL,
 					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE,
 					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
@@ -82,7 +83,8 @@ public final class ModItems {
 				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
-				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); ModBlocks.GLYPHS.forEach(e::add);
+				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(ModBlocks.GLYPH_EXPERIMENT); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
+				e.add(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG);
 			}).build());
 	}
 

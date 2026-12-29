@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot",
+    "paratech:blurite_ingot"
+  ],
+  "result": {
+    "id": "paratech:blurite_block",
+    "count": 1
+  }
+}

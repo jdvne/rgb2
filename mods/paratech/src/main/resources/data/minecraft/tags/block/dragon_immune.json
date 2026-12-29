@@ -4,6 +4,10 @@
     "paratech:speed_reduction_glyph",
     "paratech:hunger_glyph",
     "paratech:blindness_glyph",
-    "paratech:no_backwards_glyph"
+    "paratech:no_backwards_glyph",
+    "paratech:overheating_glyph",
+    "paratech:grounded_glyph",
+    "paratech:speed_increase_glyph",
+    "paratech:tunneled_glyph"
   ]
 }

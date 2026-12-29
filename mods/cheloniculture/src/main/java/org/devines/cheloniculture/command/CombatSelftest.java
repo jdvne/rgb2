@@ -42,6 +42,7 @@ final class CombatSelftest {
 		try {
 			targets(world, Vec3d.ofBottomCenter(arena), check);
 			retaliation(world, Vec3d.ofBottomCenter(arena), check);
+			light(world, Vec3d.ofBottomCenter(arena), check);
 			climbing(world, arena, check);
 			rigs(world, arena.up(12), check);
 			shelter(world, arena, check);
@@ -210,6 +211,51 @@ final class CombatSelftest {
 		check.accept(TurtleBrain.pickTarget(green) == other, "...but fights back against one");
 		green.discard();
 		other.discard();
+	}
+
+	/** An arthropod turtle is neutral by day and hostile at night, like a spider, unless a temper gene says otherwise (issue #14). */
+	private static void light(ServerWorld world, Vec3d here, BiConsumer<Boolean, String> check) {
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(world);
+		var mode = player.interactionManager.getGameMode();
+		player.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+		long time = world.getTimeOfDay();
+		float rain = world.getRainGradient(1), thunder = world.getThunderGradient(1);
+		world.setRainGradient(0);
+		world.setThunderGradient(0);
+		var pig = spawn(world, EntityType.PIG, here.add(3, 0, 0));
+		TurtleEntity t = turtle(world, TurtleTypes.ARTHROPOD, here), monster = turtle(world, TurtleTypes.MONSTER, here.add(0, 0, 3));
+		try {
+			for (boolean night : new boolean[] {false, true}) {
+				world.setTimeOfDay(night ? 18000 : 6000);
+				world.calculateAmbientDarkness();
+				String when = night ? " at night" : " by day";
+				TurtleHooks.setGenome(t, genome(TurtleTypes.ARTHROPOD, 5));
+				check.accept(TurtleBrain.hunts(t, player) == night, "an arthropod turtle " + (night ? "hunts players" : "leaves players alone") + when + ", brightness " + t.getBrightnessAtEyes());
+				check.accept(TurtleBrain.hunts(monster, player), "a monster turtle hunts players" + when);
+				t.timeUntilRegen = 0;
+				t.damage(world, world.getDamageSources().mobAttack(pig), 0.5f);
+				check.accept(TurtleBrain.pickTarget(t) == pig, "an arthropod turtle fights back" + when);
+				Combat.forgive(t);
+				check.accept(TurtleBrain.pickTarget(t) == null, "...and lets it go once it has forgotten" + when);
+				TurtleHooks.setGenome(t, genome(TurtleTypes.ARTHROPOD, 5, Trait.HOSTILE));
+				check.accept(TurtleBrain.hunts(t, player) && TurtleBrain.pickTarget(t) == pig, "with the Hostile gene it attacks everything" + when);
+				for (Trait calm : List.of(Trait.NEUTRAL, Trait.PASSIVE)) {
+					TurtleHooks.setGenome(t, genome(TurtleTypes.ARTHROPOD, 5, calm));
+					check.accept(!TurtleBrain.hunts(t, player), "with the " + calm + " gene it hunts nobody" + when);
+				}
+				TurtleHooks.setGenome(t, genome(TurtleTypes.ARTHROPOD, 5, Trait.HOSTILE, Trait.PASSIVE));
+				check.accept(TurtleBrain.hunts(t, player) == night, "with genes that cancel out it is back to its default" + when);
+			}
+		} finally {
+			world.setTimeOfDay(time);
+			world.setRainGradient(rain);
+			world.setThunderGradient(thunder);
+			world.calculateAmbientDarkness();
+			player.changeGameMode(mode);
+			t.discard();
+			monster.discard();
+			pig.discard();
+		}
 	}
 
 	/** An arthropod turtle goes up a wall after its target; one that can't climb stays down. */

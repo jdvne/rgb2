@@ -1,0 +1,13 @@
+{
+  "type": "paratech:drug",
+  "ingredients": [
+    {
+      "ingredient": "paratech:amnesia_worm_essence",
+      "count": 1
+    }
+  ],
+  "fluid": "minecraft:water",
+  "result": {
+    "id": "paratech:class_f_amnestics"
+  }
+}

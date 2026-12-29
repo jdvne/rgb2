@@ -21,7 +21,7 @@ import org.devines.paratech.Rf;
 import org.devines.paratech.recipe.ConversionRecipe;
 import org.devines.paratech.screen.ConverterScreenHandler;
 
-/** One material in, one item out, on {@link Rf#CONVERTER_PER_TICK} RF a tick: the Hyper-Compression Machine, which also needs water beside it, and the Material Encoding Machine. */
+/** One material in, one item out, on its kind's RF a tick: the Hyper-Compression Machine, which also needs water beside it, and the Material Encoding Machine. */
 public class ConverterBlockEntity extends MachineBlockEntity implements Ticking {
 	/** What it is doing, for the screen: {@code gui.paratech.converter.<name>}. */
 	public enum Status { NOTHING, TOO_FEW, FULL, WATER, POWER, WORKING }
@@ -37,7 +37,7 @@ public class ConverterBlockEntity extends MachineBlockEntity implements Ticking 
 	private int dark;
 
 	private ConverterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, ConversionRecipe.Kind kind) {
-		super(type, pos, state, SLOTS, Role.SINK, Rf.CONVERTER_MAX);
+		super(type, pos, state, SLOTS, Role.SINK, kind.maxEnergy);
 		this.kind = kind;
 		recipes = ServerRecipeManager.createCachedMatchGetter(kind.type());
 	}
@@ -73,8 +73,8 @@ public class ConverterBlockEntity extends MachineBlockEntity implements Ticking 
 		if (in.getCount() < needed) return stop(Status.TOO_FEW);
 		if (!fits(recipe.result())) return stop(Status.FULL);
 		if (!cooled(world)) return Status.WATER;
-		if (energy < Rf.CONVERTER_PER_TICK) return Status.POWER;
-		setEnergy(energy - Rf.CONVERTER_PER_TICK);
+		if (energy < kind.perTick) return Status.POWER;
+		setEnergy(energy - kind.perTick);
 		working = in.getItem();
 		total = recipe.time();
 		if (++progress >= total) {

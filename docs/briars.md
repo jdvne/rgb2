@@ -89,6 +89,11 @@ covers a bed: beds are in `#briars:kudzu_never_grows_on`), which counts as kudzu
 killing you until you shear it clean (2 kudzu). Server: `KudzuBed` (timings in `Thorns`); client: `client/ConsumeOverlay`
 (draws the block textures `kudzu` and `kudzu_leaf`). `/briars bed [clean]` builds a test bed.
 
+**Villagers** too (issue #43): one asleep in such a bed is noticed within a second (`Thorns.VILLAGER_CHECK`) and killed 70 ticks
+later, with rustling anyone nearby can hear, and its bed is left under a shroud. They never make the night skip, so
+it doesn't wait for that. Waking up (a bell, a hit) saves them, `doKudzuSpread false` turns it off, and an ordinary
+wall between bed and kudzu keeps them safe. `/briars bed villager` puts one to bed (at night).
+
 ## Ideas (not built yet)
 
 Grouped by how they stay opt-in. A personal **curses** toggle (`/briars curses`, a per-player list you switch on for
@@ -119,7 +124,6 @@ bragging rights) would be the opt-in for the "it happens to you" ideas, and the 
 - **Butterfingers:** a tiny chance to fumble the item you're switching to onto the ground (pick it right back up).
 - **Hiccups:** every so often you hop for no reason.
 
-**Synergies:**
-- **Eat Everything:** kudzu salad (real kudzu is edible: 1 hunger, but you have to shear it first).
+**Synergies** (Eat Everything's Kudzu Chips are built: `synergies/syn_briars_eateverything`, see `docs/eateverything.md`):
 - **Cheloniculture:** turtles eat kudzu, so a turtle pen keeps it trimmed.
 - **Rubies:** the burr mill grinds briar canes into "thorn dust", for a prank caltrop recipe.

@@ -1,0 +1,57 @@
+{
+  "title": "Villagers and kudzu, Kudzu Chips",
+  "items": [
+    {
+      "id": "villager",
+      "text": "The villager goes to bed, the kudzu rustles, and about 4 seconds later it dies and its bed is covered in kudzu",
+      "setup": "Midnight, a bed with kudzu beside it and the villager who lives there",
+      "run": [
+        "gamemode creative",
+        "difficulty peaceful",
+        "time set midnight",
+        "briars bed villager"
+      ]
+    },
+    {
+      "id": "villager_off",
+      "text": "With doKudzuSpread off, the villager sleeps on unharmed",
+      "setup": "The same with the kudzu switched off",
+      "run": [
+        "gamemode creative",
+        "difficulty peaceful",
+        "gamerule doKudzuSpread false",
+        "time set midnight",
+        "briars bed villager"
+      ],
+      "hint": "Afterward: /gamerule doKudzuSpread true"
+    },
+    {
+      "id": "chips",
+      "text": "Kudzu cooks into Kudzu Chips in a furnace, a smoker and on a campfire, and the chips look right",
+      "setup": "Kudzu, fuel and all three cookers",
+      "run": [
+        "gamemode creative",
+        "clear @s",
+        "give @s briars:kudzu 16",
+        "give @s coal 8",
+        "give @s furnace",
+        "give @s smoker",
+        "give @s campfire"
+      ]
+    },
+    {
+      "id": "chips_eat",
+      "text": "Kudzu Chips fill half a drumstick and take twice as long to eat as dried kelp",
+      "setup": "Survival and hungry, with chips and dried kelp to compare",
+      "run": [
+        "difficulty easy",
+        "gamemode survival",
+        "clear @s",
+        "effect give @s hunger 10 100",
+        "give @s syn_briars_eateverything:kudzu_chips 8",
+        "give @s dried_kelp 8"
+      ],
+      "hint": "Afterward: /gamemode creative and /difficulty peaceful"
+    }
+  ]
+}

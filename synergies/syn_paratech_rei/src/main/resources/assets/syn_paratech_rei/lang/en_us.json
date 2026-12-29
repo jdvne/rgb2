@@ -3,6 +3,8 @@
   "rei.syn_paratech_rei.category.reconstitution": "Reconstitution",
   "rei.syn_paratech_rei.category.compression": "Hyper-Compression",
   "rei.syn_paratech_rei.category.encoding": "Material Encoding",
+  "rei.syn_paratech_rei.category.data": "Anomalous Data",
+  "rei.syn_paratech_rei.category.drug": "Drug Machine",
   "rei.syn_paratech_rei.time": "%s s",
   "rei.syn_paratech_rei.time_power": "%s s, %s RF",
   "rei.syn_paratech_rei.water": "Needs water on one side",

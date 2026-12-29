@@ -35,6 +35,9 @@ public final class Roles {
 		return type == TurtleTypes.PEGASUS || type == TurtleTypes.WINGED_KNIGHT || type == TurtleTypes.WINGED_RANGER || type == TurtleTypes.MISSILE;
 	}
 
+	/** Of the hostile types, the ones that are neutral in light, like a spider. */
+	public static boolean calmInLight(TurtleType type) { return type == TurtleTypes.ARTHROPOD; }
+
 	/** Goes up walls like a spider. */
 	public static boolean climbs(TurtleType type) { return type == TurtleTypes.ARTHROPOD; }
 

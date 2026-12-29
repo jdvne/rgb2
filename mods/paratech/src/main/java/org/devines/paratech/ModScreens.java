@@ -10,6 +10,7 @@ import org.devines.paratech.screen.AlloyScreenHandler;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
 import org.devines.paratech.screen.ConverterScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
+import org.devines.paratech.screen.DrugMachineScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
 import org.devines.paratech.screen.ProcessingExperimentScreenHandler;
@@ -35,6 +36,7 @@ public final class ModScreens {
 	public static final ScreenHandlerType<WorkScreenHandler> HANDIWORK_MACHINE = register("handiwork_machine", (id, inv) -> new WorkScreenHandler(id, inv, false));
 	public static final ScreenHandlerType<WorkScreenHandler> FURNACE_MACHINE = register("furnace_machine", (id, inv) -> new WorkScreenHandler(id, inv, true));
 	public static final ScreenHandlerType<PlacingMachineScreenHandler> PLACING_MACHINE = register("placing_machine", PlacingMachineScreenHandler::new);
+	public static final ScreenHandlerType<DrugMachineScreenHandler> DRUG_MACHINE = register("drug_machine", DrugMachineScreenHandler::new);
 	public static final ScreenHandlerType<FilterScreenHandler> FILTER = register("tube_filter", FilterScreenHandler::new);
 
 	private static <T extends ScreenHandler> ScreenHandlerType<T> register(String name, ScreenHandlerType.Factory<T> factory) {

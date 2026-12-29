@@ -1,0 +1,48 @@
+{
+  "title": "Arthropod turtle in light and dark",
+  "items": [
+    {
+      "id": "day",
+      "text": "By day, in survival, the Arthropod turtle leaves you alone",
+      "setup": "Noon, survival on Easy, you on a 4 block high wall and an Arthropod turtle at its foot",
+      "run": [
+        "clear @s",
+        "difficulty easy",
+        "weather clear",
+        "time set noon",
+        "gamemode survival",
+        "cheloniculture rig climb"
+      ],
+      "hint": "Jump down beside it if you like"
+    },
+    {
+      "id": "day_hit",
+      "text": "Hit once by day, it bites back",
+      "setup": "The same again, with a stick to hit it with",
+      "run": [
+        "clear @s",
+        "difficulty easy",
+        "weather clear",
+        "time set noon",
+        "gamemode survival",
+        "give @s stick",
+        "cheloniculture rig climb"
+      ],
+      "hint": "Jump down and hit it. It gives up about 30 seconds after your last hit"
+    },
+    {
+      "id": "night",
+      "text": "At night it comes up the wall and bites you unprovoked",
+      "setup": "The same at midnight",
+      "run": [
+        "clear @s",
+        "difficulty easy",
+        "weather clear",
+        "time set midnight",
+        "gamemode survival",
+        "cheloniculture rig climb"
+      ],
+      "hint": "Other monsters may turn up too. Afterward: /gamemode creative, /time set noon and /difficulty peaceful"
+    }
+  ]
+}

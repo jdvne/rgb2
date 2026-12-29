@@ -64,6 +64,7 @@ final class LibraryChecks {
 		guide(world, check);
 		layouts(check);
 		library(rig.apply("library", 0), check);
+		PoemChecks.run(rig.apply("library_poems", 0), check);
 		generated(world, check);
 		handiwork(rig.apply("handiwork", 600), check);
 		furnace(rig.apply("furnace_machine", 1_700), check);
@@ -194,7 +195,7 @@ final class LibraryChecks {
 	private static void generated(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(Paratech.id("quiet_library"));
 		var biomes = structure.getValidBiomes().stream().map(b -> b.getKey().orElseThrow().getValue().toString()).collect(Collectors.toSet());
-		check.accept(biomes.equals(Set.of("minecraft:birch_forest", "minecraft:old_growth_birch_forest")), "libraries stand in Birch Forests only, got " + biomes);
+		check.accept(biomes.equals(Set.of("minecraft:birch_forest")), "libraries stand in normal Birch Forests only, got " + biomes);
 		long start = System.nanoTime();
 		BlockPos found = ParatechCommand.locate(world, world.getSpawnPos(), "quiet_library", ParatechCommand.LIBRARY_CELLS);
 		long located = System.nanoTime();
@@ -215,7 +216,7 @@ final class LibraryChecks {
 		}
 		check.accept(dark == 0, "nothing can spawn in a library, but " + dark + " spots are dark");
 		BlockPos step = piece.toWorld(new BlockPos(0, 0, LibraryLayout.Z0));
-		check.accept(world.getBlockState(step).isOf(Blocks.STONE_BRICKS) && world.getBlockState(step.up()).isAir() && world.getBlockState(step.up(2)).isAir() && world.getBlockState(step.down()).isOpaqueFullCube(), "the way to its door is clear");
+		check.accept(world.getBlockState(step).isOf(Blocks.DARK_OAK_PLANKS) && world.getBlockState(step.up()).isAir() && world.getBlockState(step.up(2)).isAir() && world.getBlockState(step.down()).isOpaqueFullCube(), "the way to its door is clear");
 	}
 
 	// ---- the machines ---------------------------------------------------------------------------------------------
@@ -338,7 +339,7 @@ final class LibraryChecks {
 		ff(r, 160);
 		check.accept(r.get(4, 1, 0).isOf(Blocks.SNOW) && r.get(4, 1, 0).get(SnowBlock.LAYERS) == 8 && machine.getStack(0).getCount() == 2, "snow piles up eight layers, got " + r.get(4, 1, 0) + " with " + machine.getStack(0) + " left");
 
-		for (Item no : new Item[]{Items.POWDER_SNOW_BUCKET, Items.WATER_BUCKET, Items.COMMAND_BLOCK, Items.STICK}) check.accept(!machine.isValid(0, new ItemStack(no)), "it doesn't take " + no);
+		for (Item no : new Item[]{Items.BUCKET, Items.MILK_BUCKET, Items.COMMAND_BLOCK, Items.STICK}) check.accept(!machine.isValid(0, new ItemStack(no)), "it doesn't take " + no);
 		machine.clear();
 		check.accept(HopperBlockEntity.transfer(null, machine, new ItemStack(Items.STONE, 5), Direction.UP).isEmpty() && !machine.canExtract(0, machine.getStack(0), Direction.DOWN), "hoppers fill it and take nothing out");
 		r.set(4, 1, 0, Blocks.AIR);
@@ -376,8 +377,9 @@ final class LibraryChecks {
 		check.accept(slabs == 9 && placer.isEmpty() && r.get(4, -1, 0).isAir(), "slabs come back too, got " + slabs + " with " + placer.count(Items.SNOW) + " snow left");
 		placer.setStack(0, Rigs.packed());
 		ff(r, 200);
-		check.accept(r.world.getBlockEntity(r.at(4, -1, 0)) instanceof ShulkerBoxBlockEntity box && box.count(Items.DIAMOND) == 5 && breaker.status() == BreakingMachineBlockEntity.Status.REFUSED && placer.status() == PlacingMachineBlockEntity.Status.NOTHING,
-			"a shulker box is placed, and the breaker leaves it alone");
+		boolean whole = false;
+		for (int i = 0; i < to.size(); i++) whole |= ItemStack.areEqual(to.getStack(i), Rigs.packed());
+		check.accept(whole && r.get(4, -1, 0).isAir() && placer.isEmpty(), "a shulker box is placed, broken, and kept with what is in it");
 	}
 
 	private LibraryChecks() {}

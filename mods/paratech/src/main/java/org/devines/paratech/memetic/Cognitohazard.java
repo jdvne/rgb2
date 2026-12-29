@@ -1,6 +1,8 @@
 package org.devines.paratech.memetic;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -9,17 +11,25 @@ import org.devines.paratech.Paratech;
 
 import java.util.Locale;
 
-/** An attribute of a player or mob that only death or a cure removes; see {@link Cognitohazards}. */
+/** An attribute of a player (or a mob, if it says so) that only death or a cure removes; see {@link Cognitohazards}. */
 public enum Cognitohazard implements StringIdentifiable {
-	SPEED_REDUCTION('F'), HUNGER('F'), BLINDNESS('F'), NO_BACKWARDS('F');
+	SPEED_REDUCTION('F', false), HUNGER('F', false), BLINDNESS('F', false), NO_BACKWARDS('F', false),
+	OVERHEATING('E', false), GROUNDED('E', false), SPEED_INCREASE('E', false), TUNNELED('E', false);
 
 	public static final Codec<Cognitohazard> CODEC = StringIdentifiable.createCodec(Cognitohazard::values);
-	/** F is the mildest. */
+	/** F is the mildest, then E. New ones go at the end: their order is what clients are told. */
 	public final char hazardClass;
+	/** Whether mobs can have it too. None can yet. */
+	public final boolean mobs;
 
-	Cognitohazard(char hazardClass) { this.hazardClass = hazardClass; }
+	Cognitohazard(char hazardClass, boolean mobs) {
+		this.hazardClass = hazardClass;
+		this.mobs = mobs;
+	}
 
-	/** Mild enough for amnesia worm essence and sleep to clear. */
+	public boolean affects(LivingEntity entity) { return mobs || entity instanceof PlayerEntity; }
+
+	/** Mild enough for a lie down to clear. */
 	public boolean low() { return hazardClass == 'F'; }
 
 	@Override public String asString() { return name().toLowerCase(Locale.ROOT); }

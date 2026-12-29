@@ -12,22 +12,34 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Tuning;
 import org.jetbrains.annotations.Nullable;
 
-/** Flat on a wall, like a ladder. Nothing breaks it, but it goes with the block behind it. Whoever looks at it gets its cognitohazard. */
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/** Flat on a wall, like a ladder. Nothing breaks it, but it goes with the block behind it. A player who so much as glances at it gets its cognitohazard. */
 public class GlyphBlock extends HorizontalFacingBlock implements Waterloggable {
 	public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
 	private static final VoxelShape NORTH = createCuboidShape(0, 0, 15, 16, 16, 16), SOUTH = createCuboidShape(0, 0, 0, 16, 16, 1),
@@ -41,18 +53,46 @@ public class GlyphBlock extends HorizontalFacingBlock implements Waterloggable {
 		setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(WATERLOGGED, false));
 	}
 
-	/** The glyph this creature is looking at, if any: in range, in the crosshairs, and in plain sight. */
-	@Nullable
-	public static Cognitohazard seenBy(World world, LivingEntity entity) {
-		Vec3d eye = entity.getEyePos(), end = eye.add(entity.getRotationVec(1).multiply(Tuning.GLYPH_RANGE));
-		// the first thing met: a glyph's hazard, or a wall, which isn't a glyph. Glass and plants don't hide one
-		Block met = BlockView.raycast(eye, end, world, (w, pos) -> {
+	/**
+	 * The hazards of the glyphs in this creature's view, of those {@code wanted}: in range, not too far from the crosshair, and in
+	 * plain sight. The world keeps a list of glyphs (as points of interest), so this only looks at glyphs, never through all the blocks.
+	 */
+	public static Set<Cognitohazard> seenBy(ServerWorld world, LivingEntity entity, Predicate<Cognitohazard> wanted) {
+		Set<Cognitohazard> seen = EnumSet.noneOf(Cognitohazard.class);
+		if (Arrays.stream(Cognitohazard.values()).noneMatch(wanted)) return seen;
+		Vec3d eye = entity.getEyePos(), look = entity.getRotationVec(1);
+		// nobody sees past their own blindness
+		double range = Cognitohazards.has(entity, Cognitohazard.BLINDNESS) ? Math.min(Tuning.HAZARD_SIGHT, Tuning.GLYPH_RANGE) : Tuning.GLYPH_RANGE;
+		for (BlockPos pos : near(world, eye, range)) {
+			BlockState state = world.getBlockState(pos);
+			if (!(state.getBlock() instanceof GlyphBlock glyph) || seen.contains(glyph.hazard) || !wanted.test(glyph.hazard)) continue;
+			Direction out = state.get(FACING);
+			Vec3d middle = Vec3d.ofCenter(pos).offset(out, -0.4), way = middle.subtract(eye);
+			if (way.dotProduct(Vec3d.of(out.getVector())) >= 0 || way.length() > range || way.normalize().dotProduct(look) < Math.cos(Math.toRadians(Tuning.GLYPH_VIEW))) continue;
+			// any part of it will do: the middle, or near a corner
+			Vec3d side = Vec3d.of(out.rotateYClockwise().getVector()).multiply(0.35);
+			for (Vec3d part : new Vec3d[]{middle, middle.add(side).add(0, 0.35, 0), middle.subtract(side).add(0, 0.35, 0), middle.add(side).add(0, -0.35, 0), middle.subtract(side).add(0, -0.35, 0)})
+				if (clear(world, entity, eye, part)) { seen.add(glyph.hazard); break; }
+		}
+		return seen;
+	}
+
+	/** Every glyph in the loaded chunks this near. */
+	public static List<BlockPos> near(ServerWorld world, Vec3d at, double range) {
+		List<BlockPos> all = new ArrayList<>();
+		for (int x = MathHelper.floor(at.x - range) >> 4; x <= MathHelper.floor(at.x + range) >> 4; x++) for (int z = MathHelper.floor(at.z - range) >> 4; z <= MathHelper.floor(at.z + range) >> 4; z++)
+			if (world.getChunkManager().getWorldChunk(x, z) != null)
+				world.getPointOfInterestStorage().getInChunk(t -> t.value() == ModBlocks.GLYPH_POI, new ChunkPos(x, z), PointOfInterestStorage.OccupationStatus.ANY).forEach(p -> all.add(p.getPos()));
+		return all;
+	}
+
+	/** Whether nothing solid is in between. Glass, plants, water and other glyphs hide nothing. */
+	private static boolean clear(World world, LivingEntity entity, Vec3d eye, Vec3d end) {
+		return BlockView.raycast(eye, end, world, (w, pos) -> {
 			BlockState s = w.getBlockState(pos);
-			if (s.isAir()) return null;
-			VoxelShape shape = s.getBlock() instanceof GlyphBlock ? s.getOutlineShape(w, pos) : s.getBlock() instanceof PaneBlock ? null : s.getCameraCollisionShape(w, pos, ShapeContext.of(entity));
-			return shape != null && shape.raycast(eye, end, pos) != null ? s.getBlock() : null;
-		}, w -> null);
-		return met instanceof GlyphBlock glyph ? glyph.hazard : null;
+			if (s.isAir() || s.getBlock() instanceof GlyphBlock || s.getBlock() instanceof PaneBlock) return null;
+			return s.getCameraCollisionShape(w, pos, ShapeContext.of(entity)).raycast(eye, end, pos) != null ? false : null;
+		}, w -> true);
 	}
 
 	@Override protected MapCodec<? extends HorizontalFacingBlock> getCodec() { return createCodec(s -> new GlyphBlock(s, hazard)); }

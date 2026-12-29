@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModItems;
@@ -24,6 +25,7 @@ import org.devines.paratech.machine.BreakingMachineBlock;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.Processed;
+import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.storage.StorageBlockEntity;
@@ -32,8 +34,10 @@ import org.devines.paratech.tube.TubeBlockEntity;
 import org.devines.paratech.tube.TubeEnd;
 import org.devines.paratech.world.BuiltPiece;
 import org.devines.paratech.world.BuiltStructure;
+import org.devines.paratech.world.ChamberLayout;
 import org.devines.paratech.world.LargeDroneFeature;
 import org.devines.paratech.world.LibraryLayout;
+import org.devines.paratech.world.SealedChamber;
 import org.devines.paratech.world.StaircaseGuard;
 import org.devines.paratech.world.SmallDroneFeature;
 import org.devines.paratech.world.StaircaseLayout;
@@ -45,8 +49,8 @@ import java.util.List;
 public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
-		"library", "handiwork", "furnace_machine", "placing", "placing_breaking",
-		"glyphs", "worms", "micro_factory");
+		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -235,17 +239,17 @@ public final class Rigs {
 				}
 				return List.of();
 			}
-			case "compression" -> {   // chest of iron -> tube -> machine -> tube -> chest, a tank behind it and a charged bank on top
+			case "compression" -> {   // chest of iron -> tube -> machine -> tube -> chest, a tank behind it and a creative generator on top (a sheet is more than a bank holds)
 				converter(rig, ModBlocks.HYPER_COMPRESSION_MACHINE, stack(Items.IRON_INGOT, 64));
 				for (int[] g : new int[][]{{5, -1}, {5, 1}, {6, 0}}) rig.set(g[0], g[1], 0, Blocks.GLASS);
 				rig.set(5, 0, 0, Blocks.WATER);
-				rig.machine(4, 0, 1, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(4, 0, 1, ModBlocks.CREATIVE_GENERATOR);
 				return List.of(stack(Items.COPPER_INGOT, 8), stack(Items.GOLD_INGOT, 8), stack(Items.NETHERITE_INGOT, 8), stack(ModItems.ELECTRONUM_INGOT, 8), stack(ModItems.CARBON_STEEL_INGOT, 8),
 					stack(ModItems.SCRANTONUM_INGOT, 8), stack(ModItems.BALANCE_INGOT, 8), stack(Items.BUCKET, 1));
 			}
-			case "encoding" -> {   // the same with diamonds, no water, and the bank behind
+			case "encoding" -> {   // the same with diamonds, no water, and the generator behind
 				converter(rig, ModBlocks.MATERIAL_ENCODING_MACHINE, stack(Items.DIAMOND, 16));
-				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(5, 0, 0, ModBlocks.CREATIVE_GENERATOR);
 				return List.of(stack(Items.COPPER_INGOT, 4), stack(Items.IRON_INGOT, 4), stack(Items.GOLD_INGOT, 4), stack(ModItems.ELECTRONUM_INGOT, 4), stack(ModItems.CARBON_STEEL_INGOT, 4),
 					stack(ModItems.BLURITE_INGOT, 4), stack(Items.OBSIDIAN, 4), stack(Items.EMERALD, 4));
 			}
@@ -256,6 +260,43 @@ public final class Rigs {
 				for (int i = 0; i < GLYPH_SPOTS.length; i++) rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.GLYPHS.get(i));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.MILK_BUCKET, 1), stack(Items.RED_BED, 1));
 			}
+			case "glyphs_e" -> {   // the class E ones, and ways to cool down: a pool, powder snow and a cauldron
+				rig.clear(1, 7, -7, 7, 5);
+				rig.fill(7, 7, -7, 7, 0, 3, Blocks.DEEPSLATE_BRICKS);
+				for (int i = 0; i < GLYPH_SPOTS.length; i++) rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.glyphs('E').get(i));
+				rig.set(2, -7, -1, Blocks.WATER);
+				rig.set(3, -7, 0, Blocks.POWDER_SNOW);
+				rig.set(4, -7, 0, Blocks.WATER_CAULDRON.getDefaultState().with(net.minecraft.block.LeveledCauldronBlock.LEVEL, 3));
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.CLASS_E_AMNESTICS, 4), stack(ModItems.CLASS_F_AMNESTICS, 4), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.RED_BED, 1));
+			}
+			case "sealed_chamber" -> {   // above ground, end on; no way in
+				BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.SEALED_CHAMBER, rig.at(13, 0, 0), turn(rig), rig.world.getRandom().nextLong());
+				rig.clear(1, 24, -9, 9, ChamberLayout.TOP + 2);
+				piece.build(rig.world, everywhere());
+				SealedChamber.track(rig.world, piece);
+				return List.of(stack(Items.DIAMOND_PICKAXE, 1), stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.CLASS_E_AMNESTICS, 4));
+			}
+			case "glyph_experiment" -> {   // its recipe on the left, one to use on the right
+				rig.clear(1, 6, -4, 4, 4);
+				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "hihfdfhihaaaa", null);
+				rig.set(4, 1, 0, ModBlocks.GLYPH_EXPERIMENT);
+				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4));
+			}
+			case "drug" -> {   // class F amnestics, and class E ones from either of two things; a charged bank behind each
+				rig.clear(1, 6, -4, 4, 4);
+				ItemStack none = ItemStack.EMPTY, essence = stack(ModItems.AMNESIA_WORM_ESSENCE, 1), data = ModItems.tool(AnomalyData.MEMETICS_1);
+				rig.machine(4, -2, 0, ModBlocks.DRUG_MACHINE, Rf.DRUG_MAX, stack(ModItems.AMNESIA_WORM_ESSENCE, 8), none, none, stack(Items.WATER_BUCKET, 1), stack(Items.GLASS_BOTTLE, 8));
+				rig.machine(4, 0, 0, ModBlocks.DRUG_MACHINE, Rf.DRUG_MAX, stack(ModItems.CLASS_F_AMNESTICS, 3), none, none, stack(Items.WATER_BUCKET, 1), stack(Items.GLASS_BOTTLE, 8), data);
+				rig.machine(4, 2, 0, ModBlocks.DRUG_MACHINE, Rf.DRUG_MAX, essence, essence.copy(), essence.copy(), stack(Items.WATER_BUCKET, 1), stack(Items.GLASS_BOTTLE, 8), data.copy());
+				for (int r = -2; r <= 2; r += 2) rig.machine(5, r, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				return List.of(stack(Items.WATER_BUCKET, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.GLASS_BOTTLE, 16));
+			}
+			case "glance" -> {   // one glyph far off, ahead and well to the right: just outside the view of someone looking straight ahead
+				rig.clear(1, 24, -3, 21, 5);
+				rig.fill(25, 25, GLANCE - 1, GLANCE + 1, 0, 3, Blocks.STONE);
+				rig.set(24, GLANCE, 1, ModBlocks.GLYPHS.getFirst());
+				return List.of(stack(Items.RED_BED, 1));
+			}
 			case "worms" -> {   // dirt to dig, and a chest that keeps worms
 				rig.clear(1, 7, -4, 4, 4);
 				rig.fill(4, 6, -1, 3, 0, 2, Blocks.DIRT);
@@ -265,7 +306,22 @@ public final class Rigs {
 			case "micro_factory" -> {   // on the ground for once, its door facing the player
 				rig.clear(1, 21, -6, 6, 7);
 				microFactory(rig, rig.at(3, 0, -1), 0);
-				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+				return List.of(stack(ModBlocks.CREATIVE_GENERATOR, 1), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 1), stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+			}
+			case "fastfoot" -> {   // one that stands still to be looked at, and a live one behind a wall at the far end
+				rig.clear(1, 28, -6, 6, 6);
+				float back = rig.forward.getOpposite().getPositiveHorizontalDegrees();
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(7, -3, 0)), back, true);
+				rig.fill(20, 20, 0, 6, 0, 4, Blocks.SMOOTH_STONE);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(23, 4, 0)), back, false);
+				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
+			}
+			case "fastfoot_swim" -> {   // a long tank, two deep, with one at the near end
+				rig.clear(1, 28, -4, 4, 6);
+				rig.fill(3, 28, -3, 3, 0, 1, Blocks.GLASS);
+				rig.fill(4, 27, -2, 2, 0, 1, Blocks.WATER);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(5, 0, 0)), rig.forward.getPositiveHorizontalDegrees(), false);
+				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
 			}
 			case "wire" -> {   // a full bank, ten blocks of wire up and over, and an empty crafting machine and battery bank at the end
 				rig.clear(1, 6, -6, 6, 5);
@@ -282,6 +338,12 @@ public final class Rigs {
 			case "library" -> {
 				library(rig, rig.world.getRandom().nextLong());
 				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+			}
+			case "library_poems" -> {   // one with a lectern and the book of poems
+				long seed = rig.world.getRandom().nextLong();
+				while (!LibraryLayout.plan(seed).poems()) seed++;
+				library(rig, seed);
+				return List.of();
 			}
 			case "handiwork" -> {   // chest <- tube <- machine with the book in it, and a charged bank behind
 				rig.clear(1, 6, -4, 4, 4);
@@ -326,6 +388,29 @@ public final class Rigs {
 				extract(rig, 4, 1, true);
 				return List.of(stack(Items.STONE_SLAB, 16), stack(Items.SNOW, 16), packed());
 			}
+			case "breaking_full" -> {   // a full chest in front of a breaking machine that still has something in it, and a charged bank behind
+				rig.clear(1, 6, -4, 4, 4);
+				rig.set(4, 0, 0, ModBlocks.BREAKING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				rig.be(4, 0, 0, MachineBlockEntity.class).setStack(4, stack(Items.DIRT, 1));
+				ItemStack[] full = new ItemStack[27];
+				java.util.Arrays.setAll(full, i -> stack(Items.COBBLESTONE, 64));
+				chest(rig, 4, 1, full);
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				return List.of(stack(Items.CHEST, 2), stack(Items.DIAMOND, 5), packed(), stack(Items.SPAWNER, 1), stack(Items.BEE_NEST, 1), stack(ModBlocks.BARREL_CONTAINER, 1), charged());
+			}
+			case "placing_buckets" -> {   // chest of buckets -> tube -> machine facing a glass basin; the empties go by tube to the chest behind
+				rig.clear(1, 7, -4, 5, 4);
+				chest(rig, 4, -2, stack(Items.WATER_BUCKET, 1), stack(Items.WATER_BUCKET, 1), stack(Items.SALMON_BUCKET, 1));
+				rig.set(4, 0, 0, ModBlocks.PLACING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				for (int[] g : new int[][]{{3, 1}, {5, 1}, {4, 2}}) rig.set(g[0], g[1], 0, Blocks.GLASS);
+				rig.machine(4, 0, 1, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				chest(rig, 6, 0);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				rig.set(5, 0, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, true);
+				rig.world.setBlockState(rig.at(5, 0, 0), rig.get(5, 0, 0).with(TubeBlock.ENDS.get(rig.forward.getOpposite()), TubeEnd.EXTRACT));
+				return List.of(stack(Items.LAVA_BUCKET, 1), stack(Items.POWDER_SNOW_BUCKET, 1), stack(Items.AXOLOTL_BUCKET, 1), stack(Items.WATER_BUCKET, 1), stack(Items.BUCKET, 16));
+			}
 			case "monsters" -> {   // one monster of each tier that keeps still, and a table and a stand
 				rig.clear(1, 12, -6, 6, 5);
 				monster(rig, EntityType.HUSK, 9, -3);
@@ -342,6 +427,9 @@ public final class Rigs {
 			default -> throw new IllegalArgumentException(name);
 		}
 	}
+
+	/** How far right the glyph of the glance rig hangs. */
+	static final int GLANCE = 20;
 
 	/** How far right each glyph hangs. */
 	static final int[] GLYPH_SPOTS = {-6, -3, 3, 6};
@@ -439,6 +527,10 @@ public final class Rigs {
 			case 'M' -> stack(ModItems.BASIC_MACHINE_CORE, count);
 			case 'd' -> stack(Items.DIAMOND, count);
 			case 'l' -> stack(Items.GLASS, count);
+			case 'h' -> stack(ModItems.BLURITE_INGOT, count);
+			case 'i' -> stack(Items.INK_SAC, count);
+			case 'f' -> stack(Items.FEATHER, count);
+			case 'a' -> stack(Items.BOOK, count);
 			case '2' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, count);
 			case '3' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, count);
 			default -> ItemStack.EMPTY;

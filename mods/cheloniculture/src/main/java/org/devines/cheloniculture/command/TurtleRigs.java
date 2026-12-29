@@ -37,7 +37,7 @@ final class TurtleRigs {
 				BlockPos top = climb(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()).south(8));
 				var player = c.getSource().getPlayer();
 				if (player != null) player.teleport(c.getSource().getWorld(), top.getX() + 0.5, top.getY(), top.getZ() + 0.5, java.util.Set.of(), 0, 30, true);
-				return done(c, "You are on a 4 block high wall with an Arthropod turtle at its foot, south of you. Needs a difficulty above Peaceful and survival mode.");
+				return done(c, "You are on a 4 block high wall with an Arthropod turtle at its foot, south of you. Needs survival mode, a difficulty above Peaceful, and night: by day it leaves you alone until you hit it.");
 			}))
 			.then(CommandManager.literal("oldbarrel").executes(c -> {
 				oldBarrel(c.getSource().getWorld(), c.getSource().getPosition().add(0, 0, 2));

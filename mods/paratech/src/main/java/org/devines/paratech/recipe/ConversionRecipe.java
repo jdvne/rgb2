@@ -27,11 +27,13 @@ import org.devines.paratech.Rf;
  */
 public record ConversionRecipe(Kind kind, Ingredient ingredient, int count, ItemStack result, int time) implements Recipe<SingleStackRecipeInput> {
 	public enum Kind {
-		COMPRESSION(Rf.COMPRESS_COUNT, Rf.COMPRESS_TICKS), ENCODING(Rf.ENCODE_COUNT, Rf.ENCODE_TICKS);
+		COMPRESSION(Rf.COMPRESS_COUNT, Rf.COMPRESS_TICKS, Rf.COMPRESS_PER_TICK, Rf.COMPRESS_MAX), ENCODING(Rf.ENCODE_COUNT, Rf.ENCODE_TICKS, Rf.ENCODE_PER_TICK, Rf.ENCODE_MAX);
 
 		private final int count, time;
+		/** RF the machine uses in a tick, and how much it holds. */
+		public final int perTick, maxEnergy;
 
-		Kind(int count, int time) { this.count = count; this.time = time; }
+		Kind(int count, int time, int perTick, int maxEnergy) { this.count = count; this.time = time; this.perTick = perTick; this.maxEnergy = maxEnergy; }
 
 		public RecipeType<ConversionRecipe> type() { return this == COMPRESSION ? ModRecipes.COMPRESSION : ModRecipes.ENCODING; }
 		RecipeSerializer<ConversionRecipe> serializer() { return this == COMPRESSION ? ModRecipes.COMPRESSION_SERIALIZER : ModRecipes.ENCODING_SERIALIZER; }

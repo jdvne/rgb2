@@ -1,0 +1,127 @@
+{
+ "title": "Paratech world",
+ "items": [
+  {
+   "id": "factory_rest",
+   "text": "Go in by the button. Nothing moves and nothing has power. A wire runs behind both Crafting Machines and the Processing Experiment to a Battery Bank, and ends at an empty copper stand under a dead lamp. It is plain that a generator is missing",
+   "setup": "Builds a Micro-Factory, and gives you two generators",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig micro_factory"
+   ]
+  },
+  {
+   "id": "factory_tubes",
+   "text": "The tubes show an extracting end at the barrel, at the catalog, and on the far side of each Crafting Machine, and plain ends everywhere else. No gaps, in tubes or in wires",
+   "setup": "Builds a Micro-Factory",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig micro_factory"
+   ]
+  },
+  {
+   "id": "factory_start",
+   "text": "Put the Creative Generator on the stand. The wire joins it, the first machine makes ingots, the second cogs, and the experiment starts to count",
+   "setup": "Builds a Micro-Factory, and gives you two generators",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig micro_factory"
+   ]
+  },
+  {
+   "id": "factory_real",
+   "text": "You are inside a real one, underground. It is whole, and nothing in it runs",
+   "setup": "Takes you to the nearest Micro-Factory. It can take a few seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech find micro_factory"
+   ]
+  },
+  {
+   "id": "library_look",
+   "text": "Stripped birch logs at the corners, dark oak along the foot of the walls and at the door, and no stone brick to be seen",
+   "setup": "Builds a Quiet Library",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig library_poems"
+   ]
+  },
+  {
+   "id": "library_poems",
+   "text": "Read the book on the lectern. Seven pages, each fits, and you can guess which structure each poem is about, but none says so",
+   "setup": "Builds a Quiet Library with the book",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig library_poems"
+   ]
+  },
+  {
+   "id": "fastfoot_look",
+   "text": "Walk around it. It looks like Bigfoot from every side: shaggy, long arms, big feet, dark face",
+   "setup": "Puts a Fastfoot in front of you that stands still",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech fastfoot still"
+   ]
+  },
+  {
+   "id": "fastfoot_flee",
+   "text": "It runs from you smoothly as soon as it sees you looking, far faster than you can, around trees and up hills, and is gone in the distance",
+   "setup": "Puts a Fastfoot 40 blocks ahead of you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech fastfoot"
+   ],
+   "auto": {
+    "signal": "paratech:fastfoot_fled"
+   }
+  },
+  {
+   "id": "fastfoot_behind",
+   "text": "Wait a moment, then turn round. It was strolling about, and runs once it is on your screen",
+   "setup": "Puts a Fastfoot 25 blocks behind you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech fastfoot behind"
+   ],
+   "auto": {
+    "signal": "paratech:fastfoot_fled"
+   }
+  },
+  {
+   "id": "fastfoot_swim",
+   "text": "It swims down the tank as fast as it runs, and climbs out at the end",
+   "setup": "Builds a long tank with a Fastfoot at the near end",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig fastfoot_swim"
+   ],
+   "auto": {
+    "signal": "paratech:fastfoot_fled"
+   }
+  },
+  {
+   "id": "rei_data",
+   "text": "Hold the mouse over the data tool and press R or U, and open the Anomalous Data tab. Fifteen pages, each with the things that hold the data and a sentence that fits its box. The spawn eggs take turns",
+   "setup": "Gives you a data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:anomalous_data_tool"
+   ],
+   "auto": {
+    "signal": "paratech:rei_data"
+   }
+  }
+ ]
+}

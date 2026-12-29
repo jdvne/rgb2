@@ -53,34 +53,40 @@ import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.Cognitohazards;
 import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
-import org.devines.paratech.tube.TubeBlock;
-import org.devines.paratech.tube.TubeEnd;
 import org.devines.paratech.world.BuiltPiece;
 import org.devines.paratech.world.BuiltStructure;
 import org.devines.paratech.world.GlyphFeature;
 import org.devines.paratech.world.MicroFactoryLayout;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
-import java.util.function.DoubleFunction;
 
 /** The self test's part for cognitohazards and glyphs, amnesia worms, and the micro-factory. */
 final class MemeticSelftest {
+	/** A fake player that can be hurt. */
+	static final class Patient extends FakePlayer {
+		Patient(ServerWorld world) { super(world, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(new byte[]{33}), "[patient]")); }
+
+		@Override public boolean isInvulnerableTo(ServerWorld world, net.minecraft.entity.damage.DamageSource source) { return false; }
+	}
+
 	static void run(ServerWorld world, BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
-		FakePlayer player = FakePlayer.get(world);
+		FakePlayer player = new Patient(world);
 		boolean invulnerable = player.getAbilities().invulnerable;
 		player.getAbilities().invulnerable = false;
 		try {
 			hazards(world, player, check);
 			glyphs(rig.apply("glyphs", 0), player, check);
+			glance(rig.apply("glance", 0), player, check);
 			scattered(world, check);
 			worms(world, player, check);
 			crafted(world, player, check);
-			essence(world, check);
+			essence(world, player, check);
 			factory(rig.apply("micro_factory", 200), check);
 			placement(world, check);
 		} finally {
@@ -99,44 +105,37 @@ final class MemeticSelftest {
 	// ---- cognitohazards -------------------------------------------------------------------------------------------------
 
 	private static void hazards(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
-		for (LivingEntity e : new LivingEntity[]{player, mob(world)}) {
-			String who = e == player ? "a player" : "a mob";
-			double speed = e.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
-			check.accept(Cognitohazards.give(e, Cognitohazard.SPEED_REDUCTION) && !Cognitohazards.give(e, Cognitohazard.SPEED_REDUCTION) && count(e) == 1, who + " gets a cognitohazard once");
-			check.accept(Math.abs(e.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, "Speed Reduction slows " + who + " as Slowness does");
-			all(e);
-			check.accept(count(e) == 4, who + " can have all four");
-			Items.MILK_BUCKET.finishUsing(new ItemStack(Items.MILK_BUCKET), world, e);
-			check.accept(count(e) == 4, "milk clears none of " + who + "'s");
-			NbtCompound saved = e.writeNbt(new NbtCompound());
-			for (Cognitohazard h : Cognitohazard.values()) check.accept(Cognitohazards.clear(e, h) && !Cognitohazards.has(e, h), who + " loses " + h);
-			check.accept(Math.abs(e.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 1) < 1e-6, "and " + who + " walks as before");
-			LivingEntity back = e == player ? player : mob(world);
-			back.readNbt(saved);
-			check.accept(count(back) == 4 && Math.abs(back.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, who + "'s survive saving, " + Cognitohazards.of(back));
-			Cognitohazards.woke(back, false);
-			check.accept(count(back) == 4, "lying down for a moment is no cure");
-			Cognitohazards.woke(back, true);
-			check.accept(count(back) == 0, "sleeping cures " + who);
-		}
-		// through the events, too
-		LivingEntity sleeper = mob(world);
-		sleeper.refreshPositionAndAngles(world.getSpawnPos(), 0, 0);
-		all(sleeper);
-		sleeper.setSleepingPosition(world.getSpawnPos());
-		sleeper.wakeUp();
-		check.accept(count(sleeper) == 0, "waking up is noticed");
-		LivingEntity was = mob(world), now = mob(world);
-		all(was);
-		Cognitohazards.respawned(was, now, true);
-		check.accept(count(now) == 4, "leaving the End keeps them");
-		Cognitohazards.respawned(was, now, false);
+		int every = Cognitohazard.values().length;
+		LivingEntity mob = mob(world);
+		double walk = mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed = player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		for (Cognitohazard h : Cognitohazard.values()) check.accept(!h.mobs && !h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
+		check.accept(count(mob) == 0 && mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == walk, "and nothing happens to it");
+		check.accept(Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && !Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && count(player) == 1, "a player gets a cognitohazard once");
+		check.accept(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, "Speed Reduction slows as Slowness does");
+		all(player);
+		check.accept(count(player) == every, "a player can have them all");
+		Items.MILK_BUCKET.finishUsing(new ItemStack(Items.MILK_BUCKET), world, player);
+		check.accept(count(player) == every, "milk clears none");
+		NbtCompound saved = player.writeNbt(new NbtCompound());
+		for (Cognitohazard h : Cognitohazard.values()) check.accept(Cognitohazards.clear(player, h) && !Cognitohazards.has(player, h), "a player loses " + h);
+		check.accept(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 1) < 1e-6, "and walks as before");
+		player.readNbt(saved);
+		check.accept(count(player) == every, "they survive saving, " + Cognitohazards.of(player));
+
+		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.START_SLEEPING.invoker().onStartSleeping(player, world.getSpawnPos()); // a fake player can't lie down itself
+		check.accept(Cognitohazards.of(player).stream().noneMatch(Cognitohazard::low), "getting into a bed clears every class F one");
+		FakePlayer now = FakePlayer.get(world, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(new byte[]{34}), "[after]"));
+		all(player);
+		Cognitohazards.respawned(player, now, true);
+		check.accept(count(now) == every, "leaving the End keeps them");
+		Cognitohazards.respawned(player, now, false);
 		check.accept(count(now) == 0 && !now.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).hasModifier(Paratech.id("speed_reduction")), "death ends them");
-		all(was);
-		check.accept(Cognitohazards.clearLow(was) == 4 && Cognitohazards.clearLow(was) == 0, "one call clears every low-class one");
+		int low = (int) Arrays.stream(Cognitohazard.values()).filter(Cognitohazard::low).count();
+		check.accept(low == 4 && Cognitohazards.clearLow(player) == 4 && Cognitohazards.clearLow(player) == 0, "one call clears every low-class one");
 		Set<Cognitohazard> picked = new HashSet<>();
-		for (int i = 0; i < 100; i++) { all(was); picked.add(Cognitohazards.clearOne(was, world.getRandom())); check.accept(count(was) == 3, "one at a time"); }
+		for (int i = 0; i < 100; i++) { all(player); picked.add(Cognitohazards.clearOne(player, 'F', world.getRandom())); check.accept(count(player) == every - 1, "one at a time"); }
 		check.accept(picked.size() == 4, "any of the four, got " + picked);
+		for (Cognitohazard h : Cognitohazard.values()) Cognitohazards.clear(player, h);
 
 		for (int i = 0; i < 2; i++) {
 			player.getHungerManager().readNbt(new NbtCompound());
@@ -158,15 +157,22 @@ final class MemeticSelftest {
 
 	// ---- glyphs ---------------------------------------------------------------------------------------------------------
 
+	private static Set<Cognitohazard> seen(ServerWorld world, PlayerEntity player) { return GlyphBlock.seenBy(world, player, h -> true); }
+
 	private static void glyphs(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
-		World world = r.world;
-		check.accept(ModBlocks.GLYPHS.size() == 4, "four glyphs");
+		ServerWorld world = r.world;
+		check.accept(ModBlocks.glyphs('F').size() == 4 && ModBlocks.GLYPHS.size() == Cognitohazard.values().length, "a glyph for each hazard");
 		player.refreshPositionAndAngles(r.at(6, 6, 1), 0, 0);
-		BlockPos stand = MemeticCommands.glyph(r.world, player);
+		BlockPos stand = MemeticCommands.glyph(r.world, player, h -> true);
+		// a chunk made this very tick has its glyphs, but the world only lists them once the tick is over
+		if (stand != null) for (BlockPos p : BlockPos.iterateOutwards(stand, 5, 2, 5)) if (world.getBlockState(p).getBlock() instanceof GlyphBlock && !GlyphBlock.near(world, p.toCenterPos(), 1).contains(p)) {
+			Paratech.LOGGER.info("the glyph found at {} was not listed yet", p.toShortString());
+			net.minecraft.world.poi.PointOfInterestTypes.getTypeForState(world.getBlockState(p)).ifPresent(type -> world.getPointOfInterestStorage().add(p.toImmutable(), type));
+		}
 		check.accept(stand != null && Direction.Type.HORIZONTAL.stream().anyMatch(d -> {
 			player.refreshPositionAndAngles(stand, d.getPositiveHorizontalDegrees(), 0);
 			player.setHeadYaw(player.getYaw());
-			return GlyphBlock.seenBy(world, player) != null;
+			return !seen(world, player).isEmpty();
 		}), "the finder puts you in front of a glyph, got " + stand);
 		r.fill(7, 7, -7, 7, 0, 3, Blocks.OBSIDIAN); // the explosions leave this
 		for (int i = 0; i < 4; i++) {
@@ -174,20 +180,24 @@ final class MemeticSelftest {
 			Cognitohazard hazard = Cognitohazard.values()[i];
 			BlockPos at = r.at(6, right, 1);
 			BlockState glyph = world.getBlockState(at);
-			// eyes level with the glyph, so far from the wall
-			DoubleFunction<Cognitohazard> from = d -> {
+			// eyes level with the glyph, so far from the wall, and looking so far past it
+			BiFunction<Double, Float, Boolean> from = (d, off) -> {
 				Vec3d wall = Vec3d.ofCenter(at).offset(r.forward, 0.5), eye = wall.offset(r.forward.getOpposite(), d);
-				player.refreshPositionAndAngles(eye.x, eye.y - player.getStandingEyeHeight(), eye.z, r.forward.getPositiveHorizontalDegrees(), 0);
+				player.refreshPositionAndAngles(eye.x, eye.y - player.getStandingEyeHeight(), eye.z, r.forward.getPositiveHorizontalDegrees() + off, 0);
 				player.setHeadYaw(player.getYaw());
-				return GlyphBlock.seenBy(world, player);
+				return seen(world, player).contains(hazard);
 			};
-			check.accept(glyph.getBlock() instanceof GlyphBlock g && g.hazard == hazard && from.apply(3) == hazard && from.apply(7.9) == hazard, "looking at the " + hazard + " glyph is enough, got " + from.apply(3));
-			check.accept(from.apply(Tuning.GLYPH_RANGE + 0.2) == null, "but not from too far");
-			from.apply(5);
-			player.setHeadYaw(player.getYaw() + 180);
-			check.accept(GlyphBlock.seenBy(world, player) == null, "nor with one's back to it");
-			for (Block b : new Block[]{Blocks.STONE, Blocks.OAK_PLANKS}) { r.set(4, right, 1, b); check.accept(from.apply(5) == null, "nor through " + b); }
-			for (Block b : new Block[]{Blocks.GLASS, Blocks.GLASS_PANE, Blocks.SHORT_GRASS, Blocks.WATER}) { r.set(4, right, 1, b); check.accept(from.apply(5) == hazard, b + " doesn't hide it"); }
+			check.accept(glyph.getBlock() instanceof GlyphBlock g && g.hazard == hazard && from.apply(3d, 0f) && from.apply(20d, 0f) && from.apply(Tuning.GLYPH_RANGE - 0.5, 0f), "the " + hazard + " glyph works from near and far");
+			check.accept(!from.apply(Tuning.GLYPH_RANGE + 1, 0f), "but not from too far");
+			for (float side : new float[]{-1, 1}) {
+				check.accept(from.apply(5d, side * 30) && from.apply(20d, side * 30), "a glance is enough, 30 degrees off");
+				for (float off : new float[]{45, 90, 180}) check.accept(!from.apply(5d, side * off), "but not looking " + off + " degrees away");
+			}
+			for (Block b : new Block[]{Blocks.STONE, Blocks.OAK_PLANKS}) { r.fill(4, 4, right - 1, right + 1, 0, 2, b); check.accept(!from.apply(5d, 0f), "nor through " + b); }
+			r.fill(4, 4, right - 1, right + 1, 0, 2, Blocks.AIR);
+			r.set(5, right, 1, Blocks.STONE_SLAB);
+			check.accept(from.apply(5d, 0f), "half of it is enough");
+			for (Block b : new Block[]{Blocks.GLASS, Blocks.GLASS_PANE, Blocks.SHORT_GRASS, Blocks.WATER}) { r.set(4, right, 1, b); r.set(5, right, 1, Blocks.AIR); check.accept(from.apply(5d, 0f), b + " doesn't hide it"); }
 			r.fill(3, 5, right, right, 1, 1, Blocks.AIR);
 			check.accept(AnomalyData.of(glyph) == AnomalyData.MEMETICS_1, "it gives T1 Memetics");
 
@@ -206,8 +216,25 @@ final class MemeticSelftest {
 			check.accept(world.getBlockState(at).equals(glyph), "so do its other neighbors");
 			r.set(7, right, 1, Blocks.AIR);
 			check.accept(world.getBlockState(at).isAir(), "without the block behind it, it is gone");
+			check.accept(!GlyphBlock.near(world, Vec3d.ofCenter(at), 32).contains(at), "and off the world's list");
 		}
 		check.accept(AnomalyData.of(ModBlocks.OBELISK_GLYPH.getDefaultState()) == AnomalyData.MEMETICS_1 && AnomalyData.of(ModBlocks.OBELISK_HEART.getDefaultState()) != AnomalyData.MEMETICS_1, "the obelisk's engraved blocks give T1 Memetics");
+	}
+
+	/** The rig for a glance: nothing looking straight ahead, and all it takes is a turn of the head. */
+	private static void glance(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
+		for (int turn : new int[]{0, 10}) {
+			Vec3d stand = r.at(0, 0, 0).toBottomCenterPos();
+			player.refreshPositionAndAngles(stand.x, stand.y, stand.z, r.forward.getPositiveHorizontalDegrees() + turn, 0);
+			player.setHeadYaw(player.getYaw());
+			check.accept(seen(r.world, player).isEmpty() == (turn == 0), "the far glyph, looking " + turn + " degrees to its side: " + seen(r.world, player));
+		}
+		Cognitohazards.give(player, Cognitohazard.BLINDNESS);
+		check.accept(seen(r.world, player).isEmpty(), "Blindness hides it");
+		Cognitohazards.clear(player, Cognitohazard.BLINDNESS);
+		long begin = System.nanoTime();
+		for (int i = 0; i < 1_000; i++) seen(r.world, player);
+		Paratech.LOGGER.info("a look for glyphs takes {} us", (System.nanoTime() - begin) / 1_000_000);
 	}
 
 	private static List<BlockPos> glyphsIn(WorldChunk chunk) {
@@ -232,6 +259,8 @@ final class MemeticSelftest {
 			chunks++;
 			List<BlockPos> before = glyphsIn(chunk);
 			natural += before.size();
+			List<BlockPos> listed = GlyphBlock.near(world, chunk.getPos().getCenterAtY(0).toCenterPos(), 1);
+			for (BlockPos p : before) check.accept(listed.contains(p), "a glyph from worldgen is on the world's list: " + p.toShortString());
 			for (int y = bottom; y < Tuning.GLYPH_TOP; y++) {
 				if (chunk.getSection(chunk.getSectionIndex(y)).isEmpty()) { y |= 15; continue; }
 				for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
@@ -266,61 +295,81 @@ final class MemeticSelftest {
 
 	private static ItemStack worms(int n) { return new ItemStack(ModItems.AMNESIA_WORM, n); }
 
-	/** Seconds on a player until {@code left} is empty; at most 99. */
-	private static int seconds(PlayerEntity player, java.util.function.BooleanSupplier gone) {
-		for (int s = 0; s < 99; s++) { if (gone.getAsBoolean()) return s; AmnesiaWorms.carried(player, AmnesiaWorms.SECOND); }
-		return 99;
+	/** The self test's own time, so clocks run as fast as it likes. */
+	private static long now;
+
+	/** Ticks on a player until {@code gone}; at most 999. */
+	private static int ticks(PlayerEntity player, java.util.function.BooleanSupplier gone) {
+		for (int t = 0; t < 999; t++) { if (gone.getAsBoolean()) return t; AmnesiaWorms.carried(player, now++); }
+		return 999;
 	}
+
+	private static void pass(PlayerEntity player, int ticks) { for (int t = 0; t < ticks; t++) AmnesiaWorms.carried(player, now++); }
 
 	private static void worms(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
 		var inv = player.getInventory();
 		var screen = player.currentScreenHandler;
+		int life = Tuning.WORM_CARRIED * 20 + 1; // the first look starts the clock
+		now = world.getTime();
 		inv.clear();
-		// the first second only starts the clock, so it takes 31 looks a second apart: 30 seconds
 		for (int slot : new int[]{0, 20, net.minecraft.entity.player.PlayerInventory.OFF_HAND_SLOT}) {
 			inv.setStack(slot, worms(3));
-			int s = seconds(player, () -> inv.getStack(slot).isEmpty());
-			check.accept(s == 31, "worms last 30 seconds in slot " + slot + ", got " + (s - 1));
+			int t = ticks(player, () -> inv.getStack(slot).isEmpty());
+			check.accept(t == life, "worms last 30 seconds in slot " + slot + ", got " + t + " ticks");
 		}
 		screen.setCursorStack(worms(1));
-		check.accept(seconds(player, () -> screen.getCursorStack().isEmpty()) == 31, "and on the cursor");
+		check.accept(ticks(player, () -> screen.getCursorStack().isEmpty()) == life, "and on the cursor");
 		Slot grid = screen.slots.stream().filter(s -> s.inventory instanceof CraftingInventory).findFirst().orElseThrow();
 		grid.setStack(worms(1));
-		check.accept(seconds(player, () -> !grid.hasStack()) == 31, "and in a crafting grid");
+		check.accept(ticks(player, () -> !grid.hasStack()) == life, "and in a crafting grid");
 		ItemStack bundle = new ItemStack(Items.BUNDLE);
 		bundle.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(worms(2), new ItemStack(Items.DIRT, 5))));
 		inv.setStack(3, bundle);
-		check.accept(seconds(player, () -> bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().noneMatch(AmnesiaWorms::is)) == 31 && bundle.get(DataComponentTypes.BUNDLE_CONTENTS).size() == 1, "and in a bundle, which keeps the rest");
+		check.accept(ticks(player, () -> bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().noneMatch(AmnesiaWorms::is)) == life && bundle.get(DataComponentTypes.BUNDLE_CONTENTS).size() == 1, "and in a bundle, which keeps the rest");
 		inv.clear();
 
-		// moving, splitting and a chest don't turn the clock back
+		// nothing gives the clock away
 		inv.setStack(0, worms(4));
-		for (int i = 0; i < 21; i++) AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
-		ItemStack half = inv.getStack(0).split(2);
-		screen.setCursorStack(half);
-		check.accept(AmnesiaWorms.age(half) == 400 && AmnesiaWorms.age(inv.getStack(0)) == 400, "both halves are as old as the whole, got " + AmnesiaWorms.age(half));
-		ItemStack chested = inv.removeStack(0);
-		var chest = new net.minecraft.inventory.SimpleInventory(chested);
-		check.accept(seconds(player, () -> screen.getCursorStack().isEmpty()) == 10 && chest.count(ModItems.AMNESIA_WORM) == 2 && AmnesiaWorms.age(chest.getStack(0)) == 400, "a chest stops the clock where it is");
-		inv.setStack(0, chest.removeStack(0));
-		check.accept(seconds(player, () -> inv.getStack(0).isEmpty()) == 10, "and it goes on from there");
+		pass(player, 500);
+		ItemStack aged = inv.getStack(0);
+		check.accept(aged.getComponentChanges().isEmpty() && ItemStack.areItemsAndComponentsEqual(aged, worms(1)) && !aged.isItemBarVisible(), "an old worm is like a new one: no data, no bar");
+		check.accept(aged.getTooltip(net.minecraft.item.Item.TooltipContext.create(world), null, net.minecraft.item.tooltip.TooltipType.BASIC).size() == 1, "and no description");
+		// what starts it over: each of these after 25 seconds, and none of them
+		aged.decrement(1);
+		check.accept(ticks(player, () -> inv.getStack(0).isEmpty()) == life - 500, "taking one from a stack leaves its clock alone");
+		java.util.Map<String, Runnable> moves = new java.util.LinkedHashMap<>();
+		moves.put("stacking more on it", () -> inv.getStack(0).increment(1));
+		moves.put("picking up another", () -> inv.insertStack(worms(1)));
+		moves.put("moving it to another slot", () -> inv.setStack(0 + 5, inv.removeStack(0)));
+		moves.put("lifting it out and putting it back", () -> { screen.setCursorStack(inv.removeStack(0)); pass(player, 1); inv.setStack(0, screen.getCursorStack()); screen.setCursorStack(ItemStack.EMPTY); });
+		moves.put("putting it in a chest and taking it out", () -> {
+			var chest = new net.minecraft.inventory.SimpleInventory(inv.removeStack(0));
+			pass(player, 2_000);
+			check.accept(chest.count(ModItems.AMNESIA_WORM) == 4, "worms stay in a chest");
+			inv.setStack(0, chest.removeStack(0));
+		});
+		moves.forEach((what, move) -> {
+			inv.clear();
+			inv.setStack(0, worms(4));
+			pass(player, 500);
+			move.run();
+			int t = ticks(player, () -> inv.count(ModItems.AMNESIA_WORM) == 0);
+			check.accept(t == life, what + " starts the clock over, got " + t);
+		});
 
-		// on the ground, and from hand to ground
-		for (int carried : new int[]{0, 16}) {
-			ItemStack stack = worms(2);
-			for (int i = 0; i < carried; i++) AmnesiaWorms.age(stack, AmnesiaWorms.SECOND);
-			ItemEntity item = new ItemEntity(world, 0, 0, 0, stack);
-			int s = 0;
-			while (!item.isRemoved() && s < 99) { AmnesiaWorms.dropped(item, AmnesiaWorms.DROPPED_SECOND); s++; }
-			check.accept(s == (carried == 0 ? 11 : 5), "dropped worms last 10 seconds, or their share of it, got " + s + " after " + carried);
-		}
-		ItemStack young = worms(10), old = worms(60);
-		AmnesiaWorms.age(young, 0);
-		AmnesiaWorms.age(old, 0);
-		AmnesiaWorms.age(old, 300);
-		check.accept(AmnesiaWorms.merge(old, young, 64) && old.getCount() == 64 && young.getCount() == 6 && AmnesiaWorms.age(old) == 300 && AmnesiaWorms.age(young) == 0, "put together, the older clock counts");
-		check.accept(AmnesiaWorms.merge(young, old, 64) && young.getCount() == 64 && AmnesiaWorms.age(young) == 300, "either way round");
-		check.accept(!AmnesiaWorms.merge(young, new ItemStack(Items.DIRT), 64), "nothing else goes in");
+		// on the ground, however long they were carried before
+		ItemEntity item = new ItemEntity(world, 0, 0, 0, worms(2));
+		java.util.function.IntSupplier lies = () -> { int t = 0; while (!item.isRemoved() && t < 999) { AmnesiaWorms.dropped(item, now++); t++; } return t; };
+		for (int t = 0; t < 150; t++) AmnesiaWorms.dropped(item, now++);
+		item.setStack(worms(3)); // as when two lots merge
+		int lay = lies.getAsInt();
+		check.accept(lay == Tuning.WORM_DROPPED * 20 + 1, "dropped worms last 10 seconds, from the last that joined them, got " + lay);
+		ItemStack old = worms(2);
+		old.set(org.devines.paratech.ModComponents.WORM_AGE, 300);
+		inv.setStack(0, old);
+		pass(player, 1);
+		check.accept(inv.getStack(0).getComponentChanges().isEmpty(), "worms from before lose their old data");
+		inv.clear();
 
 		ItemStack shovel = new ItemStack(Items.IRON_SHOVEL), silk = shovel.copy();
 		silk.addEnchantment(world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
@@ -331,7 +380,7 @@ final class MemeticSelftest {
 		for (Block b : new Block[]{Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.MYCELIUM, Blocks.PODZOL}) check.accept(drops(world, b, shovel, 500) == 0, "none from " + b);
 	}
 
-	/** Three worms make an essence, whatever their ages, in either grid, and while the clock runs. */
+	/** Three worms make an essence in either grid, and while the clock runs. */
 	private static void crafted(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
 		var own = player.currentScreenHandler;
 		player.getInventory().clear();
@@ -340,31 +389,20 @@ final class MemeticSelftest {
 				String where = screen == own ? "the inventory" : "a crafting table";
 				player.currentScreenHandler = screen;
 				List<Slot> grid = screen.slots.stream().filter(s -> s.inventory instanceof CraftingInventory).toList();
-				// new, half gone, and with one second to go; in stacks of 1, 2 and 3
-				int[] ages = {-1, 300, AmnesiaWorms.LIFE - AmnesiaWorms.SECOND};
 				java.util.function.Supplier<ItemStack> result = () -> screen.getSlot(0).getStack();
-				Runnable lay = () -> {
-					for (int i = 0; i < 3; i++) {
-						ItemStack stack = worms(i + 1);
-						if (ages[i] >= 0) { AmnesiaWorms.age(stack, 0); AmnesiaWorms.age(stack, ages[i]); }
-						grid.get(i).setStack(stack);
-					}
-				};
 				grid.getFirst().setStack(worms(3));
 				check.accept(result.get().isEmpty(), "a stack of three in one slot of " + where + " is one ingredient, not three");
-				lay.run();
-				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE) && result.get().getCount() == 1, "worms of three ages make one essence in " + where + ", got " + result.get());
+				for (int i = 0; i < 3; i++) grid.get(i).setStack(worms(i + 1));
+				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE) && result.get().getCount() == 1, "three worms make one essence in " + where + ", got " + result.get());
 				screen.onSlotClick(0, 0, SlotActionType.PICKUP, player);
 				check.accept(screen.getCursorStack().isOf(ModItems.AMNESIA_WORM_ESSENCE) && grid.get(0).getStack().isEmpty() && grid.get(1).getStack().getCount() == 1 && grid.get(2).getStack().getCount() == 2
-					&& AmnesiaWorms.age(grid.get(1).getStack()) == 300 && result.get().isEmpty(), "which takes one from each slot of " + where + " and leaves the others' clocks alone");
+					&& result.get().isEmpty(), "which takes one from each slot of " + where);
 				screen.setCursorStack(ItemStack.EMPTY);
-				lay.run();
-				grid.get(2).setStack(worms(1));
-				AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
-				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE), "the clock ticking doesn't take the offer in " + where + " away");
-				lay.run();
-				AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
-				check.accept(grid.get(2).getStack().isEmpty() && result.get().isEmpty(), "but a worm vanishing from " + where + " does");
+				for (int i = 0; i < 3; i++) grid.get(i).setStack(worms(1));
+				pass(player, 100);
+				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE), "the clock running doesn't take the offer in " + where + " away");
+				pass(player, Tuning.WORM_CARRIED * 20);
+				check.accept(grid.get(2).getStack().isEmpty() && result.get().isEmpty(), "but the worms vanishing from " + where + " does");
 				for (Slot s : grid) s.setStack(ItemStack.EMPTY);
 			}
 		} finally { player.currentScreenHandler = own; }
@@ -376,22 +414,22 @@ final class MemeticSelftest {
 		return n;
 	}
 
-	private static void essence(ServerWorld world, BiConsumer<Boolean, String> check) {
-		LivingEntity e = mob(world);
+	private static void essence(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
 		int cured = 0, n = 2_000;
 		boolean hurts = true;
 		for (int i = 0; i < n; i++) {
-			all(e);
-			e.setHealth(e.getMaxHealth());
-			e.timeUntilRegen = 0;
-			AmnesiaEssenceItem.drink(world, e);
-			hurts &= Math.abs(e.getMaxHealth() - e.getHealth() - 2) < 1e-3;
-			if (count(e) < 4) cured++;
-			if (count(e) < 3) hurts = false;
+			for (Cognitohazard h : Cognitohazard.values()) if (h.low()) Cognitohazards.give(player, h); else Cognitohazards.clear(player, h);
+			int had = count(player);
+			player.setHealth(player.getMaxHealth());
+			player.timeUntilRegen = 0;
+			AmnesiaEssenceItem.drink(world, player);
+			hurts &= Math.abs(player.getMaxHealth() - player.getHealth() - 2) < 1e-3 && had - count(player) <= 1;
+			cured += had - count(player);
 		}
+		player.setHealth(player.getMaxHealth());
 		check.accept(hurts, "essence always costs one heart, and clears one hazard at most");
 		check.accept(Math.abs(cured / (double) n - 0.5) < 0.05, "and works half the time, got " + cured + " of " + n);
-		check.accept(ModItems.AMNESIA_WORM_ESSENCE.getDefaultStack().finishUsing(world, e).isEmpty(), "it is used up, and leaves no bottle: none went in");
+		check.accept(ModItems.AMNESIA_WORM_ESSENCE.getDefaultStack().finishUsing(world, mob(world)).isEmpty(), "it is used up, and leaves no bottle: none went in");
 	}
 
 	// ---- the micro-factory ------------------------------------------------------------------------------------------------
@@ -407,15 +445,13 @@ final class MemeticSelftest {
 
 	private static void factory(Rig r, BiConsumer<Boolean, String> check) {
 		// the layout: closed but for the door, and always the same things in the same places
-		int doors = 0, open = 0, taking = 0;
+		int doors = 0, open = 0;
 		for (BlockPos p : BlockPos.iterate(-MicroFactoryLayout.WIDE, 0, 0, MicroFactoryLayout.WIDE, MicroFactoryLayout.ROOF, MicroFactoryLayout.Z1)) {
 			BlockState s = MicroFactoryLayout.at(p.getX(), p.getY(), p.getZ());
 			boolean shell = Math.abs(p.getX()) == MicroFactoryLayout.WIDE || p.getY() == 0 || p.getY() == MicroFactoryLayout.ROOF || p.getZ() == 0 || p.getZ() == MicroFactoryLayout.Z1;
 			if (s.getBlock() instanceof DoorBlock) doors++; else if (shell && !s.isOpaqueFullCube()) open++;
-			if (s.getBlock() instanceof TubeBlock && TubeBlock.ENDS.values().stream().anyMatch(end -> MicroFactoryLayout.at(p, BlockRotation.NONE).get(end) == TubeEnd.EXTRACT)) taking++;
 		}
 		check.accept(doors == 2 && open == 0, "a micro-factory is closed but for its door, " + open + " holes");
-		check.accept(taking == 0, "no tube in it takes anything out");
 
 		BlockPos floor = r.at(3, 0, -1);
 		BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.MICRO_FACTORY, floor, Rigs.turn(r), 0);
@@ -423,6 +459,8 @@ final class MemeticSelftest {
 		ProcessingExperimentBlockEntity rigged = (ProcessingExperimentBlockEntity) r.world.getBlockEntity(piece.toWorld(MicroFactoryLayout.EXPERIMENT));
 		Processed half = new Processed(Tuning.FACTORY_IRON, Tuning.FACTORY_STEEL, Tuning.FACTORY_SCRANTONUM, 0);
 		check.accept(rigged.processed().equals(half) && rigged.getEnergy() == 0 && !half.allCogs(), "its experiment is half done and has no power");
+
+		MicroFactoryChecks.run(r, piece, check);
 
 		// built a chunk at a time, every way round, with many seeds
 		BlockPos middle = r.at(14, 0, -1);
@@ -442,7 +480,6 @@ final class MemeticSelftest {
 			int n = (int) catalog.entries.stream().filter(e -> !e.variant.isBlank() && e.amount > 0).count();
 			kinds[0] = Math.min(kinds[0], n);
 			kinds[1] = Math.max(kinds[1], n);
-			check.accept(catalog.entries.stream().noneMatch(e -> e.variant.isOf(ModItems.SCRANTONUM_COG) || e.variant.isOf(ModItems.SCRANTONUM_INGOT)), "no scrantonum in it");
 			check.accept(MicroFactoryLayout.contents(MicroFactoryLayout.CATALOG, seed).equals(MicroFactoryLayout.contents(MicroFactoryLayout.CATALOG, seed)), "the same seed gives the same");
 		}
 		check.accept(kinds[0] >= 4 && kinds[1] > kinds[0], "catalogs hold several things, and not all the same: " + kinds[0] + " to " + kinds[1]);

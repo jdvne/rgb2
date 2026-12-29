@@ -7,12 +7,16 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -20,14 +24,17 @@ import net.minecraft.world.GameRules;
 import org.devines.briars.block.KudzuBlock;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * The easter egg: fall asleep in a bed with kudzu growing right next to it and, if the night is about to be skipped, the
  * kudzu grows over the bed and over you while your eyes close, and you don't wake up. The bed is left under a
  * {@code briars:kudzu_shroud} (the only way kudzu ever covers a bed), which counts as kudzu next to it, so that bed stays
  * deadly until you shear it clean. Leaving the bed while it creeps in saves you. {@code doKudzuSpread} turns it off.
+ * Villagers go the same way, a few seconds after they fall asleep: they never skip a night, so theirs doesn't wait for one.
  * The client draws it ({@code client/ConsumeOverlay}); the timings are in {@link Thorns}.
  */
 public final class KudzuBed {
@@ -43,6 +50,9 @@ public final class KudzuBed {
 	/** Players being consumed: ticks since it started. */
 	private static final Map<UUID, Integer> CONSUMING = new HashMap<>();
 
+	/** Villagers being consumed: ticks since it started. */
+	private static final Map<VillagerEntity, Integer> CONSUMING_VILLAGERS = new WeakHashMap<>();
+
 	public static void register() {
 		PayloadTypeRegistry.playS2C().register(Consume.ID, Consume.CODEC);
 		ServerTickEvents.END_WORLD_TICK.register(KudzuBed::tick);
@@ -50,6 +60,8 @@ public final class KudzuBed {
 	}
 
 	private static void tick(ServerWorld world) {
+		if (world.getTime() % Thorns.VILLAGER_CHECK == 0) findVillagers(world);
+		creepOverVillagers(world);
 		for (ServerPlayerEntity player : world.getPlayers()) {
 			UUID id = player.getUuid();
 			Integer t = CONSUMING.get(id);
@@ -66,6 +78,35 @@ public final class KudzuBed {
 				player.getSleepingPosition().ifPresent(bed -> shroud(world, bed));
 				player.damage(world, world.getDamageSources().create(Briars.KUDZU), Float.MAX_VALUE);
 			} else CONSUMING.put(id, t + 1);
+		}
+	}
+
+	/** Starts on every villager asleep in an overgrown bed. Looked up, not an event: kudzu may reach a bed that is already slept in. */
+	static void findVillagers(ServerWorld world) {
+		if (!world.getGameRules().getBoolean(Briars.KUDZU_SPREADS)) return;
+		for (VillagerEntity villager : world.getEntitiesByType(EntityType.VILLAGER, v -> v.isAlive() && v.isSleeping()))
+			if (villager.getSleepingPosition().map(bed -> overgrown(world, bed)).orElse(false)) CONSUMING_VILLAGERS.putIfAbsent(villager, 0);
+	}
+
+	/** One more tick for the villagers it has started on. Waking up (a bell, a hit, the morning) or switching the kudzu off saves them. */
+	static void creepOverVillagers(ServerWorld world) {
+		if (CONSUMING_VILLAGERS.isEmpty()) return;
+		boolean on = world.getGameRules().getBoolean(Briars.KUDZU_SPREADS);
+		for (VillagerEntity villager : List.copyOf(CONSUMING_VILLAGERS.keySet())) {
+			if (villager.getWorld() != world) continue;
+			int t = CONSUMING_VILLAGERS.get(villager) + 1;
+			BlockPos bed = villager.getSleepingPosition().orElse(null);
+			if (!on || bed == null || !villager.isAlive() || villager.isRemoved()) CONSUMING_VILLAGERS.remove(villager);
+			else if (t >= Thorns.CONSUME_TICKS) {
+				CONSUMING_VILLAGERS.remove(villager);
+				shroud(world, bed);
+				world.playSound(null, bed, SoundEvents.BLOCK_ROOTED_DIRT_BREAK, SoundCategory.BLOCKS, 1, 0.5f);
+				villager.damage(world, world.getDamageSources().create(Briars.KUDZU), Float.MAX_VALUE);
+			} else {
+				CONSUMING_VILLAGERS.put(villager, t);
+				// rustling, for anyone near enough to hear it
+				if (t % 8 == 1) world.playSound(null, bed, SoundEvents.BLOCK_VINE_STEP, SoundCategory.BLOCKS, 0.3f + 0.7f * t / Thorns.CONSUME_TICKS, 0.6f);
+			}
 		}
 	}
 

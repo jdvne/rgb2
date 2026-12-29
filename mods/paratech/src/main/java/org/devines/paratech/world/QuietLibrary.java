@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChiseledBookshelfBlockEntity;
+import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.item.ItemStack;
@@ -69,6 +70,7 @@ public final class QuietLibrary {
 			BlockPos at = BuiltPiece.place(local, origin, rotation);
 			if (!clip.contains(at)) return;
 			set(world, clip, at, state.rotate(rotation));
+			if (plan.poems() && local.equals(LibraryLayout.DESK) && world.getBlockEntity(at) instanceof LecternBlockEntity lectern) lectern.setBook(LibraryPoems.book());
 			List<LibraryLayout.Book> books = plan.shelves().get(local);
 			if (books != null && world.getBlockEntity(at) instanceof ChiseledBookshelfBlockEntity shelf) fill(shelf, books, new Xoroshiro128PlusPlusRandom(seed ^ local.asLong()), world.getRegistryManager());
 		});

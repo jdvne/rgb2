@@ -48,5 +48,6 @@
   "death.attack.briars.kudzu": "%1$s was consumed by kudzu in their sleep",
   "death.attack.briars.kudzu.player": "%1$s was consumed by kudzu in their sleep",
   "command.briars.bed": "A bed with kudzu growing beside it. Sleep in it at night, in survival, if you dare",
-  "command.briars.bed.clean": "A bed with nothing growing near it, for comparison"
+  "command.briars.bed.clean": "A bed with nothing growing near it, for comparison",
+  "command.briars.bed.villager": "The bed belongs to the villager beside it. It only sleeps at night"
 }

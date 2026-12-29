@@ -32,12 +32,12 @@ def shade(h, k, tint=(0, 0, 0)):
 def noise(x, y, s=0): return ((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) % 100 / 100.0
 
 
-def save(name, px, height=16):
-    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y) or T) for x in range(16)) for y in range(height))
+def save(name, px, height=16, width=16):
+    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y) or T) for x in range(width)) for y in range(height))
     def ch(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
     path = TEX / f"{name}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 16, height, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
 
 
 # ---- shaded solids for items ---------------------------------------------------------------------------------------
@@ -166,42 +166,6 @@ def data_tool(x, y):
     return shade(GREEN, 1) if (x, y) == (13, 1) else shade(STEEL, .6) if x == 13 and 2 <= y <= 4 or (x, y) == (12, 4) else T
 
 
-GEM = """
-................
-................
-................
-....11111111....
-...1677667651...
-..167766665541..
-.16776666655431.
-.15555444443331.
-..154465543321..
-...1544654321...
-....15446321....
-.....154421.....
-......1521......
-.......11.......
-................
-................"""
-EMERALD_CUT = """
-................
-.....111111.....
-....17777651....
-...1776666541...
-..177677775431..
-..176766664431..
-..176766664431..
-..176766664431..
-..176766664431..
-..176766664431..
-..176766664431..
-..156544444331..
-...1554433321...
-....15443321....
-.....111111.....
-................"""
-
-
 def sheet(color, tint=(0, 0, 0)):
     """A slanted plate: a bright rolled edge, a stamp in each corner, and a sheen across the middle."""
     def px(x, y):
@@ -239,6 +203,30 @@ def glitch(inner, s):
         if noise(x // 2 + 5, y + frame * 7, s) > (.97 if calm else .92): return shade(GREEN, 1.2)
         k = .82 if y % 2 and slip else 1
         return tuple(round(v * k) for v in p[:3]) + (255,)
+    return px
+
+
+# The outlines of vanilla's diamond and emerald, first and last pixel of each row from y = 2.
+GEM_SPANS = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (2, 13), (2, 13), (2, 13), (2, 13), (3, 12), (3, 12), (4, 11), (5, 10)]
+EMERALD_SPANS = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (3, 12), (3, 12), (3, 12), (3, 12), (4, 11), (5, 10), (6, 9)]
+
+
+def glitch_over(spans, color, s):
+    """Only what {@code glitch} adds, to lie over the vanilla item in a second model layer: torn edges, streaks and stray bits."""
+    def on(x, y): return 0 <= y - 2 < len(spans) and spans[y - 2][0] <= x <= spans[y - 2][1]
+    def px(x, y):
+        frame, y = y // 16, y % 16
+        n = noise(y // 2 * 3 + 1, frame * 5 + s, 17)
+        calm = frame % 5 in (1, 2, 3)
+        slip = (0 if calm else 1) if .3 < n < .6 else 3 if n > .86 and not calm else -2 if n < .16 and not calm else -1 if n < .1 else 0
+        if y in (5 + s % 3, 10 - s % 2): slip += 1 if y % 2 else -1
+        here, moved = on(x, y), on(x - slip, y)
+        if slip:
+            if moved and not here: return shade(color, 1.2 if y % 2 else .9)    # the row, slipped out of the item
+            if here and not moved: return (*rgb(0xFF3FA4 if slip > 0 else CYAN), 255)
+            if not here: return (*rgb(CYAN if slip > 0 else 0xFF3FA4), 255) if on(x - slip - (1 if slip > 0 else -1), y) else T
+            if not calm and noise(x // 3, y, frame + s) > .6: return shade(color, 1.6 if y % 2 else .6)
+        return shade(GREEN, 1.2) if here and noise(x // 2 + 5, y + frame * 7, s) > (.96 if calm else .9) else T
     return px
 
 
@@ -358,9 +346,12 @@ def embedded(inner):
     return px
 
 
-def metal_block(x, y):
-    if x in (0, 15) or y in (0, 15): return shade(ELECTRONUM, 1.45 if x == 0 or y == 0 else .6)
-    return shade(ELECTRONUM, .82 if y % 4 == 3 else 1.25 if (x + y * 3) % 11 == 0 else 1)
+def metal_block(color, tint=(0, 0, 0)):
+    """Nine ingots' worth: four courses of plate with a lit edge."""
+    def px(x, y):
+        if x in (0, 15) or y in (0, 15): return shade(color, 1.45 if x == 0 or y == 0 else .6, tint)
+        return shade(color, .82 if y % 4 == 3 else 1.25 if (x + y * 3) % 11 == 0 else 1, tint)
+    return px
 
 
 def furnace_front(lit):
@@ -454,10 +445,11 @@ def encoder_front(lit):
 
 
 def encoder_top(x, y):
-    """Traces running in to a diamond."""
-    if 6 <= x <= 9 and 6 <= y <= 9: return shade(0x4EDDD2, 1.4 if x + y < 14 else .9)
-    if 2 <= x <= 13 and 2 <= y <= 13 and (x in (7, 8) or y in (7, 8) or abs(x - 7.5) == abs(y - 7.5)): return shade(ELECTRONUM, .9)
-    return casing(CASE, 4, GREEN)(x, y)
+    """A sunken screen with rows of bits on it, in the same frame as the furnace machine's grille."""
+    if 4 <= x <= 11 and 4 <= y <= 11:
+        if x in (4, 11) or y in (4, 11): return shade(CASE, .5)
+        return shade(DARK, .8) if y % 2 else shade(GREEN, 1 if noise(x, y, 31) > .42 else .3)
+    return casing(CASE, 9, GREEN)(x, y)
 
 
 def experiment(stage):
@@ -496,23 +488,58 @@ def guide_book(x, y):
     return shade(LEATHER, .58) if x in hide.get(y, ()) else shade(LEATHER, 1.08)
 
 
+HANDS = """
+.IJ....IJ.
+.CD....CD.
+IIIJ..IIIJ
+IJIJ..IJIJ
+J..J..J..J
+.G.G..R.R.
+GGGgGRRRrR
+.GkG..RkR.
+GgggGRrrrR
+.g.g..r.r."""
+
+
 def handiwork_front(lit):
-    """Two padded metal fingers holding an open book in a window."""
-    def desk(x, y):
-        if 5 <= x <= 10 and 7 <= y <= 9:
-            if x in (7, 8): return shade(LEATHER, .8 if x == 7 else .65)
-            return shade(0xF1E6CB, (1.05 if lit else .75) - (.3 if y == 8 and x in (5, 9) else 0))
-        if y == 10 and 5 <= x <= 10: return shade(LEATHER, .8)
-        if x in (5, 10) and 4 <= y <= 6: return shade(COPPER if y == 6 else IRON, 1.1 if x == 5 else .8)
-        return shade(ELECTRONUM, .55) if lit and y == 11 else None
-    base = window(casing(CASE, 3, COPPER), 3, 3, 12, 12, desk)
-    return lambda x, y: shade(COPPER, 1.3 if x % 2 else .8) if y == 13 and 5 <= x <= 10 else base(x, y)
+    """Two jointed metal hands turning a pair of gears in a window."""
+    rows = HANDS.strip("\n").split("\n")
+    gear = 1.1 if lit else .65
+    tones = {"I": shade(IRON, 1.15), "J": shade(IRON, .68), "C": shade(COPPER, 1.1), "D": shade(COPPER, .7), "k": shade(DARK, .7)}
+    def inner(x, y):
+        c = rows[y - 3][x - 3]
+        if c in "GgRr": return shade(ELECTRONUM if c in "Gg" else COPPER, gear * (1.15 if c in "GR" else .75))
+        return tones.get(c) or (shade(ELECTRONUM, .22) if lit else None)
+    return window(casing(CASE, 3, COPPER), 2, 2, 13, 13, inner)
 
 
 def handiwork_top(x, y):
     """A leather writing pad."""
     if 4 <= x <= 11 and 4 <= y <= 11: return shade(LEATHER, .5 if x in (4, 11) or y in (4, 11) else 1.02 if noise(x, y, 4) > .6 else .9)
     return casing(CASE, 8, COPPER)(x, y)
+
+
+def drug_front(lit):
+    """The drug machine: a flask over a burner behind glass, bubbling while it works."""
+    def inner(x, y):
+        half = {4: 1, 5: 1, 6: 1, 7: 2, 8: 3, 9: 4, 10: 4}.get(y, 0)
+        if half and 8 - half <= x <= 7 + half:
+            if x in (8 - half, 7 + half): return shade(GLASS, 1 if x < 8 else .6)
+            if y >= 8: return shade(0x8CCBEE, (1.25 if noise(x, y, 51) > .7 else .95) if lit else .55)
+            return shade(GLASS, .85) if lit and y == 6 else shade(DARK, 1.3)
+        if y == 11 and 6 <= x <= 9: return shade(0xFF7A1E, 1.3 if x in (7, 8) else .9) if lit else shade(STEEL, .5)
+        return None
+    base = window(casing(CASE, 3, CYAN), 2, 2, 13, 12, inner)
+    return lambda x, y: shade(GOLD, 1.2 if x % 2 else .8) if y == 14 and 5 <= x <= 10 else base(x, y)
+
+
+def drug_top(x, y):
+    """Three round hatches for what goes in, and a filler neck for the fluid."""
+    for cx, cy, color in ((4.5, 4.5, WOOD), (10.5, 4.5, WOOD), (4.5, 10.5, WOOD), (10.5, 10.5, 0x3D66E8)):
+        r = math.hypot(x - cx, y - cy)
+        if r < 1.5: return shade(color if color != WOOD else DARK, 1.1)
+        if r < 2.7: return shade(STEEL, 1.2 if x + y < cx + cy else .7)
+    return casing(CASE, 9, CYAN)(x, y)
 
 
 def smelter_front(lit):
@@ -840,8 +867,81 @@ GLYPHS = {
 }
 
 
+# Class E: four shades of orange.
+GLYPHS |= {
+    "overheating": (0xFF6A1A, """
+................
+.......#........
+......##........
+......###..#....
+...#..####.##...
+..##.##.##.##...
+..##.#...####...
+.###.#.#..#.##..
+.##..#.##.#..#..
+.#..##.##.##.#..
+.#..#..##..#.#..
+.##.#.####.#.#..
+..#.##....##.#..
+..##.######.##..
+...##......##...
+.....######....."""),
+    "grounded": (0xE08A2E, """
+................
+.......##.......
+....#..##..#....
+....##....##....
+.....##..##.....
+......####......
+...#...##...#...
+...##..##..##...
+....##.##.##....
+.....######.....
+......####......
+.......##.......
+.##############.
+.##############.
+...#...#...#....
+..#...#...#....."""),
+    "speed_increase": (0xFFB347, """
+................
+................
+.#....#....#....
+.##...##...##...
+..##...##...##..
+...##...##...##.
+....##...##...#.
+.....##...##..#.
+.....##...##..#.
+....##...##...#.
+...##...##...##.
+..##...##...##..
+.##...##...##...
+.#....#....#....
+................
+................"""),
+    "tunneled": (0xB85A14, """
+................
+.##..........##.
+.#.#........#.#.
+.#..########..#.
+.#..#......#..#.
+.#..#.####.#..#.
+.#..#.#..#.#..#.
+.#..#.#..#.#..#.
+.#..#.#..#.#..#.
+.#..#.#..#.#..#.
+.#..#.####.#..#.
+.#..#......#..#.
+.#..########..#.
+.#.#........#.#.
+.##..........##.
+................"""),
+}
+
+
 def glyph(color, shape):
-    """Scratched into the wall: the symbol in its own gray, uneven, with a dark edge that keeps it readable on stone and deepslate."""
+    """Scratched into the wall: the symbol in its own color, uneven, with a dark edge that keeps it readable on stone and deepslate."""
     rows = shape.strip("\n").split("\n")
     on = lambda x, y: 0 <= x < 16 and 0 <= y < 16 and rows[y][x] == "#"
     def px(x, y):
@@ -871,7 +971,7 @@ WORM = """
 
 
 def essence(x, y):
-    """A small bottle of something murky, with a worm's worth of pink at the bottom."""
+    """A small bottle of something murky, with a worm's worth of light blue at the bottom."""
     if 6 <= x <= 9 and y in (1, 2): return shade(WOOD, 1.2 if x < 8 else .8)
     if 6 <= x <= 9 and 3 <= y <= 5: return shade(GLASS, .55 if x in (6, 9) else 1)
     half = {6: 3, 7: 4, 13: 4, 14: 3}.get(y, 5) if 6 <= y <= 14 else 0
@@ -879,7 +979,43 @@ def essence(x, y):
     if x in (8 - half, 7 + half) or y == 14: return shade(GLASS, .5)
     if y <= 7: return (*rgb(GLASS), 120)
     if (x, y) in ((4, 9), (4, 10), (5, 8)): return shade(WHITE, 1)
-    return shade(0xC98A9A, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
+    return shade(0x8CCBEE, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
+
+
+def scribe_side(on):
+    """The glyph experiment: a dark slate in a blurite frame, with an open eye drawn on it; orange once it is at work."""
+    line = 0xFF8A2A if on else 0x9A9AA2
+    eye = {4: "..####..", 5: ".#....#.", 6: "#..##..#", 7: "#.####.#", 8: "#.####.#", 9: "#..##..#", 10: ".#....#.", 11: "..####.."}
+    def px(x, y):
+        if min(x, y, 15 - x, 15 - y) == 0: return shade(BLURITE, .5)
+        if min(x, y, 15 - x, 15 - y) == 1: return shade(BLURITE, 1.2 if x == 1 or y == 1 else .8)
+        if 4 <= x <= 11 and eye.get(y, "........")[x - 4] == "#": return shade(line, .9 + .25 * noise(x, y, 61))
+        return shade(0x24222E, .85 + .3 * noise(x, y, 60))
+    return px
+
+
+def scribe_top(on):
+    """Its top: a round well of ink with a quill lying across it."""
+    def px(x, y):
+        if min(x, y, 15 - x, 15 - y) <= 1: return scribe_side(on)(x, y)
+        if abs(x + y - 15) <= (1 if x > 8 else 0) and 4 <= x <= 13: return shade(WHITE, 1 if x + y <= 15 else .75) if x > 5 else shade(DARK, 1.5)
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 3.4: return shade(0xFF8A2A if on else 0x14121C, .8 + .4 * noise(x, y, 62))
+        if r < 4.6: return shade(STEEL, 1.2 if x + y < 15 else .7)
+        return shade(0x24222E, .85 + .3 * noise(x, y, 63))
+    return px
+
+
+def vial(color, label):
+    """Amnestics: a squat medicine bottle of colored liquid with a pale label."""
+    def px(x, y):
+        if 6 <= x <= 9 and 2 <= y <= 3: return shade(STEEL, 1.3 if x < 8 else .8)
+        if 7 <= x <= 8 and y == 4: return shade(GLASS, .9)
+        if not (4 <= x <= 11 and 5 <= y <= 14) or (x in (4, 11) and y in (5, 14)): return T
+        if x in (4, 11) or y in (5, 14): return shade(color, .42)
+        if 8 <= y <= 11: return shade(label, .55 if y in (9, 10) and 6 <= x <= 9 and (x + y) % 2 else 1 if x < 9 else .88)
+        return shade(color, 1.35 if x == 5 else 1.05 if y < 8 else .85)
+    return px
 
 
 # The later generators: the face, and the casing and hub color of the top and bottom.
@@ -903,13 +1039,14 @@ ITEMS = {
     **{f"hyper_compressed_{n}_sheet": sheet(c, t) for n, c, t in (("copper", COPPER, (30, 0, 0)), ("gold", GOLD, (40, 0, 0)), ("iron", 0xDCDCDC, (0, 0, 0)), ("netherite", 0x4A4248, (20, 5, 10)),
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
-ITEMS |= {"amnesia_worm": bar(0xD9909E, WORM, (30, 0, 20)), "amnesia_worm_essence": essence}
+ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6)}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],
     "carbon_steel_ingot": ITEMS["carbon_steel_ingot"], "blurite_ingot": ITEMS["blurite_ingot"], "obsidian": solid(0x3B2754, (8, 1.5), (6, 3), (-6, 3), 7, (15, 5, 30)),
-    "diamond": bar(0x4EDDD2, GEM), "emerald": bar(0x22C55A, EMERALD_CUT),
 }
+# These two lie over the vanilla texture (layer0 of their models).
+ENCODED_OVER = {"diamond": glitch_over(GEM_SPANS, 0x4EDDD2, 7), "emerald": glitch_over(EMERALD_SPANS, 0x22C55A, 8)}
 ITEMS |= {"copper_nugget": bar(COPPER, NUGGET, (30, 0, 10)), "guide_to_hide_tanning_vol_3": guide_book}
 BLOCKS = {
     "drone_shell": tiles("plain"), "drone_shell_ridge": tiles("ridge"), "vented_drone_shell": tiles("vent"), "scorched_drone_shell": tiles("scorched"),
@@ -917,7 +1054,7 @@ BLOCKS = {
     "obelisk_basalt": obelisk("plain"), "obelisk_basalt_top": obelisk("top"), "obelisk_glyph": obelisk("glyph"),
     "drone_component": innards("plain"), "drone_component_core": innards("core"), "drone_component_conduit": innards("conduit"),
     "deepslate_embedded_drone_shell": embedded(tiles("plain")), "deepslate_embedded_drone_component": embedded(innards("plain")),
-    "electronum_block": metal_block,
+    "electronum_block": metal_block(ELECTRONUM), "carbon_steel_block": metal_block(STEEL), "blurite_block": metal_block(BLURITE_BAR), "scrantonum_block": metal_block(SCRANTONUM), "balance_block": metal_block(WHITE),
     "alloy_furnace_front": furnace_front(False), "alloy_furnace_front_on": furnace_front(True), "alloy_furnace_side": side_plate(CASE, COPPER), "alloy_furnace_top": casing(CASE, 4, COPPER),
     "reconstitution_table_top": grid_top(True, VIOLET), "reconstitution_table_side": side_plate(0xA9AFB8, COPPER),
     "crafting_machine_front": machine_front(CYAN, False), "crafting_machine_top": grid_top(False, CYAN),
@@ -941,18 +1078,70 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front,
 }
+BLOCKS |= {f"glyph_experiment_{n}{o}": f(o != "") for n, f in (("side", scribe_side), ("top", scribe_top)) for o in ("", "_on")}
+BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
 ANIMATED = {"processing_experiment_working": experiment("working"), "processing_experiment_source": experiment("source"), "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,
     **{n: face for n, (face, _, _) in GENERATORS.items()}, **{f"{n}_top": stamped(base, c) for n, (_, base, c) in GENERATORS.items()}}
 
+# ---- fastfoot ------------------------------------------------------------------------------------------------------
+
+FUR, HIDE = 0x553A26, 0x3B2A22
+# The boxes of client/FastfootModel: u, v, then width, height and depth. The first hit wins.
+FASTFOOT = {"torso": (0, 0, 14, 18, 9), "shoulders": (46, 0, 18, 9, 10), "leg": (0, 27, 6, 17, 6), "foot": (24, 27, 7, 3, 10),
+    "arm": (58, 27, 5, 25, 6), "head": (80, 27, 9, 9, 9), "crest": (80, 45, 7, 2, 7), "brow": (108, 45, 9, 2, 1)}
+
+
+def unwrap(boxes, x, y):
+    """Which box and face a texel is on, and where on that face: name, face, x, y, or None."""
+    for n, (u, v, w, h, d) in boxes.items():
+        a, b = x - u, y - v
+        if 0 <= b < d and d <= a < d + 2 * w: return n, "top" if a < d + w else "bottom", (a - d) % w, b
+        if d <= b < d + h:
+            for face, start, wide in (("right", 0, d), ("front", d, w), ("left", d + w, d), ("back", 2 * d + w, w)):
+                if start <= a < start + wide: return n, face, a - start, b - d
+    return None
+
+
+def fastfoot(x, y):
+    """Shaggy dark brown, in strands that hang down; bare, leathery face, palms, chest patch and toes."""
+    at = unwrap(FASTFOOT, x, y)
+    if not at: return T
+    part, face, a, b = at
+    hide = lambda k=1.0: shade(HIDE, k + .22 * noise(x, y, 61) - .1)
+    if part == "head" and face == "front":
+        if b == 5 and a in (2, 6): return (12, 9, 8, 255)
+        if b == 5 and a in (1, 7): return (96, 74, 48, 255)
+        if b in (6, 7) and 3 <= a <= 5: return hide(.62) if b == 7 and a != 4 else hide(1.22)
+        if b == 8 and 2 <= a <= 6: return hide(.55)
+        if 4 <= b and 1 <= a <= 7: return hide(1.08)
+    if part == "brow" and face == "front": return hide(.8) if b else shade(FUR, .62 + .2 * noise(x, y, 63))
+    if part == "arm" and (b >= 20 or face == "bottom") and face != "top": return hide(.7 if b in (22, 23, 24) and a % 2 else 1)
+    if part == "foot" and face == "front": return hide(.6 if a % 2 else 1.1)
+    if part == "foot" and face == "bottom": return hide(.9)
+    # strands: whole columns a little lighter or darker, broken up every few texels, with ragged tips
+    strand = noise(x, (y + (x * 5) % 7) // 4, 65)
+    k = .66 + .42 * strand + .1 * noise(x, y, 67)
+    if face == "top": k += .16
+    if face == "bottom": k *= .6
+    if part == "torso" and face == "front" and 4 <= a <= 9: k *= .86
+    if part == "shoulders" and face not in ("top", "bottom") and b >= 7: k *= .8 if strand > .5 else .95
+    if part == "leg" and b >= 15: k *= .8
+    return shade(FUR, k, (6, 0, 0))
+
+
+ENTITIES = {"fastfoot": (fastfoot, 128, 64)}
+
+
 if __name__ == "__main__":
+    for n, (f, w, h) in ENTITIES.items(): save(f"entity/{n}", f, h, w)
     for n, f in ITEMS.items(): save(f"item/{n}", f)
     for n, f in BLOCKS.items(): save(f"block/{n}", f)
     for n, f in ANIMATED.items():
         save(f"block/{n}", f, 16 * WHEEL_FRAMES)
         (TEX / f"block/{n}.png.mcmeta").write_text('{ "animation": { "frametime": 2 } }\n')
-    for i, (n, f) in enumerate(ENCODED.items()):
-        save(f"item/encoded_{n}", glitch(f, i), 16 * GLITCH_FRAMES)
+    for n, f in ({n: glitch(f, i) for i, (n, f) in enumerate(ENCODED.items())} | ENCODED_OVER).items():
+        save(f"item/encoded_{n}", f, 16 * GLITCH_FRAMES)
         (TEX / f"item/encoded_{n}.png.mcmeta").write_text('{ "animation": { "frametime": 3 } }\n')
-    print(f"{len(ITEMS) + len(ENCODED)} item and {len(BLOCKS) + len(ANIMATED)} block textures")
+    print(f"{len(ITEMS) + len(ENCODED) + len(ENCODED_OVER)} item and {len(BLOCKS) + len(ANIMATED)} block textures")

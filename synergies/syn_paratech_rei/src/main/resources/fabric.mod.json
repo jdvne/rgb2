@@ -3,13 +3,16 @@
 	"id": "syn_paratech_rei",
 	"version": "${version}",
 	"name": "Synergy: Paratech + REI",
-	"description": "Alloying and reconstitution recipes in Roughly Enough Items.",
+	"description": "Paratech's recipes, and how to get each kind of anomalous data, in Roughly Enough Items.",
 	"authors": [
 		"Josh"
 	],
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"org.devines.syn_paratech_rei.SynParatechRei"
+		],
 		"rei_common": [
 			"org.devines.syn_paratech_rei.ReiCommonPlugin"
 		],

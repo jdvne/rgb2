@@ -3,6 +3,8 @@ package org.devines.paratech.machine;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.IceBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
@@ -25,7 +27,8 @@ import java.util.List;
 
 /**
  * Breaks the block in front of it with whichever plain netherite tool suits it, for {@link Rf#BREAK_COST} RF, and keeps the
- * drops. Leaves alone what can't be broken or harvested, and every block with a block entity, so nothing stored is ever spilled.
+ * drops and whatever was in the block. Without room for all of it, it waits; but once it is itself empty it breaks the block
+ * anyway, keeps what fits and drops the rest. Only what no player can break is left alone.
  */
 public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ticking {
 	/** What it is doing, for the screen: {@code gui.paratech.breaking.<name>}. */
@@ -35,16 +38,15 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 	private static final Item[] TOOLS = {Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE, Items.NETHERITE_SWORD};
 	private int progress, total = Rf.BREAK_MIN_TICKS, wait, cracks = -1;
 	private Status status = Status.NOTHING;
-	/** The block being broken; another in its place starts over (as does loading the world). */
-	@Nullable private BlockState target;
+	/** The block being broken; another in its place starts over (as does loading the world). Not its state, or a flickering machine would never break. */
+	@Nullable private Block target;
 
 	public BreakingMachineBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.BREAKING_MACHINE_BE, pos, state, SLOTS, Role.SINK, Rf.BREAKER_MAX); }
 
 	public BlockPos front() { return pos.offset(getCachedState().get(BreakingMachineBlock.FACING)); }
 	public Status status() { return status; }
 
-	/** The netherite tool that suits this block, an empty hand if it needs none, or null if it can't be harvested. */
-	@Nullable
+	/** The netherite tool that suits this block, or is at least fastest, or an empty hand if none is better. */
 	private static ItemStack toolFor(BlockState state) {
 		ItemStack best = ItemStack.EMPTY;
 		for (Item item : TOOLS) {
@@ -52,7 +54,7 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 			if (tool.isSuitableFor(state)) return tool;
 			if (tool.getMiningSpeedMultiplier(state) > (best.isEmpty() ? 1 : best.getMiningSpeedMultiplier(state))) best = tool;
 		}
-		return state.isToolRequired() ? null : best;
+		return best;
 	}
 
 	/** Ticks a player with that tool needs: vanilla's sum, where a harvestable block takes 30 x hardness / speed. */
@@ -71,9 +73,9 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		BlockState state = world.getBlockState(at);
 		if (nothing(state)) { idle(Status.NOTHING); return; }
 		float hardness = state.getHardness(world, at);
-		ItemStack tool = hardness < 0 || state.hasBlockEntity() ? null : toolFor(state);
-		if (tool == null) { idle(Status.REFUSED); return; }
-		if (state != target) { progress = 0; target = state; }
+		if (hardness < 0) { idle(Status.REFUSED); return; }
+		ItemStack tool = toolFor(state);
+		if (!state.isOf(target)) { progress = 0; target = state.getBlock(); }
 		if (energy < Rf.BREAK_COST) { status = Status.POWER; return; } // keep the progress and wait
 		total = ticks(hardness, state, tool);
 		status = Status.WORKING;
@@ -86,12 +88,18 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		markDirty();
 	}
 
-	/** False, with nothing changed, if there is no room for the drops. */
+	/** False, with nothing changed, if there is no room for the drops and the contents and the machine isn't empty yet. */
 	private boolean finish(ServerWorld world, BlockPos at, BlockState state, ItemStack tool) {
-		List<ItemStack> drops = world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS) ? Block.getDroppedStacks(state, world, at, null, null, tool) : List.of();
-		if (!store(drops)) return false;
+		BlockEntity be = world.getBlockEntity(at);
+		boolean harvests = !state.isToolRequired() || tool.isSuitableFor(state);
+		List<ItemStack> all = new ArrayList<>(harvests && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS) ? Block.getDroppedStacks(state, world, at, be, null, tool) : List.of());
+		int drops = all.size();
+		all.addAll(Spills.contents(be));
+		if (!isEmpty() && !store(all, true).isEmpty()) return false;
 		setEnergy(energy - Rf.BREAK_COST);
-		world.breakBlock(at, false);
+		all.subList(drops, all.size()).clear(); // that was a forecast: only what really comes out counts
+		all.addAll(Spills.breakBlock(world, at));
+		for (ItemStack rest : store(all, false)) world.spawnEntity(new ItemEntity(world, at.getX() + 0.5, at.getY() + 0.25, at.getZ() + 0.5, rest));
 		if (state.getBlock() instanceof IceBlock && !world.getDimension().ultrawarm()) { // as when a player breaks it
 			BlockState below = world.getBlockState(at.down());
 			if (below.blocksMovement() || below.isLiquid()) world.setBlockState(at, IceBlock.getMeltedState());
@@ -102,21 +110,21 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		return true;
 	}
 
-	/** Put all of these in the slots, or none. */
-	private boolean store(List<ItemStack> drops) {
-		List<ItemStack> after = new ArrayList<>(items.stream().map(ItemStack::copy).toList());
+	/** Put these in the slots as far as they fit, or with {@code dry} only try. Returns what is left over, in proper stacks. */
+	private List<ItemStack> store(List<ItemStack> drops, boolean dry) {
+		List<ItemStack> after = new ArrayList<>(items.stream().map(ItemStack::copy).toList()), over = new ArrayList<>();
 		for (ItemStack drop : drops) {
 			ItemStack left = drop.copy();
 			for (ItemStack in : after) if (!left.isEmpty() && ItemStack.areItemsAndComponentsEqual(in, left)) {
-				int n = Math.min(left.getCount(), in.getMaxCount() - in.getCount());
+				int n = Math.clamp(in.getMaxCount() - in.getCount(), 0, left.getCount());
 				in.increment(n);
 				left.decrement(n);
 			}
 			for (int i = 0; i < after.size() && !left.isEmpty(); i++) if (after.get(i).isEmpty()) after.set(i, left.split(left.getMaxCount()));
-			if (!left.isEmpty()) return false;
+			while (!left.isEmpty()) over.add(left.split(left.getMaxCount()));
 		}
-		for (int i = 0; i < after.size(); i++) items.set(i, after.get(i));
-		return true;
+		if (!dry) for (int i = 0; i < after.size(); i++) items.set(i, after.get(i));
+		return over;
 	}
 
 	private void idle(Status why) {

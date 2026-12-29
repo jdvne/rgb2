@@ -20,6 +20,8 @@ public final class ModRecipes {
 	public static final RecipeSerializer<ReconstitutionRecipe> RECONSTITUTION_SERIALIZER = serializer("reconstitution", ReconstitutionRecipe.CODEC, ReconstitutionRecipe.PACKET_CODEC);
 	public static final RecipeType<ConversionRecipe> COMPRESSION = type("compression"), ENCODING = type("encoding");
 	public static final RecipeSerializer<ConversionRecipe> COMPRESSION_SERIALIZER = conversion("compression", ConversionRecipe.Kind.COMPRESSION), ENCODING_SERIALIZER = conversion("encoding", ConversionRecipe.Kind.ENCODING);
+	public static final RecipeType<DrugRecipe> DRUG = type("drug");
+	public static final RecipeSerializer<DrugRecipe> DRUG_SERIALIZER = serializer("drug", DrugRecipe.CODEC, DrugRecipe.PACKET_CODEC);
 	public static final RecipeSerializer<SmeltingRecipe> COUNTED_SMELTING = cooking("counted_smelting", CountedCooking.Smelting::new, 200);
 	public static final RecipeSerializer<BlastingRecipe> COUNTED_BLASTING = cooking("counted_blasting", CountedCooking.Blasting::new, 100);
 

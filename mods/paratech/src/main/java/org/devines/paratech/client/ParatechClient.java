@@ -15,7 +15,6 @@ import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModScreens;
 import org.devines.paratech.Paratech;
-import org.devines.paratech.machine.Processed;
 import org.devines.paratech.power.BatteryItem;
 
 public class ParatechClient implements ClientModInitializer {
@@ -38,6 +37,7 @@ public class ParatechClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.HANDIWORK_MACHINE, Screens.Work::new);
 		HandledScreens.register(ModScreens.FURNACE_MACHINE, Screens.Work::new);
 		HandledScreens.register(ModScreens.PLACING_MACHINE, Screens.Placing::new);
+		HandledScreens.register(ModScreens.DRUG_MACHINE, Screens.Drug::new);
 		HandledScreens.register(ModScreens.FILTER, Screens.Filter::new);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ITEM_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SPAWNER_GENERATOR, RenderLayer.getCutout());
@@ -46,13 +46,12 @@ public class ParatechClient implements ClientModInitializer {
 		HazardView.register();
 		ModBlocks.GLYPHS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 		EntityRendererRegistry.register(ModBlocks.GATEWAY_RESIDUE, EmptyEntityRenderer::new);
+		FastfootRenderer.register();
 		TubeTrips.register();
 		ObeliskMemory.register();
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			Integer energy = stack.get(ModComponents.ENERGY);
 			if (energy != null && !(stack.getItem() instanceof BatteryItem)) lines.add(1, Text.translatable("tooltip.paratech.stored", energy).formatted(Formatting.AQUA));
-			Processed processed = stack.get(ModComponents.PROCESSED);
-			if (processed != null) lines.add(1, (processed.complete() ? Text.translatable("tooltip.paratech.processed") : Text.translatable("tooltip.paratech.processing", processed.ticksDone() * 100 / Processed.TOTAL_TICKS)).formatted(Formatting.GREEN));
 		});
 	}
 }

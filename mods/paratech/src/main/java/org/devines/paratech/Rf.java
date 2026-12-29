@@ -58,13 +58,22 @@ public final class Rf {
 	public static final int HANDIWORK_PER_TICK = 25;
 	public static final int HANDIWORK_MAX = 15_000;
 
-	/** The hyper-compression and material encoding machines; they hold two items' worth. */
-	public static final int CONVERTER_PER_TICK = 200;
-	public static final int CONVERTER_MAX = 40_000;
-	/** Ingots in a hyper-compressed sheet, and ticks it takes: 20,000 RF. A recipe can set its own. */
-	public static final int COMPRESS_COUNT = 4, COMPRESS_TICKS = 100;
-	/** The same for an encoded ingot. */
+	/** The hyper-compression machine holds ten seconds' worth, a third of a sheet: a whole sheet is more than a battery bank holds. */
+	public static final int COMPRESS_PER_TICK = 200, COMPRESS_MAX = 40_000;
+	/** Ingots in a hyper-compressed sheet, and ticks it takes: 120,000 RF. A recipe can set its own. */
+	public static final int COMPRESS_COUNT = 4, COMPRESS_TICKS = 600;
+	/** The material encoding machine holds one item's worth: five seconds, or one battery bank. */
+	public static final int ENCODE_PER_TICK = 1_000, ENCODE_MAX = 100_000;
+	/** The same for an encoded ingot: 100,000 RF. */
 	public static final int ENCODE_COUNT = 1, ENCODE_TICKS = 100;
+
+	/** The drug machine; it holds two drugs' worth. */
+	public static final int DRUG_PER_TICK = 50;
+	public static final int DRUG_MAX = 20_000;
+	/** Ticks a drug takes: 10,000 RF. A recipe can set its own. */
+	public static final int DRUG_TICKS = 200;
+	/** Its tank, and what a drug takes of it, in droplets (81,000 a bucket): four buckets, and a bottle, so a bucket does for three. */
+	public static final int DRUG_TANK = 4 * 81_000, DRUG_FLUID = 27_000;
 
 	// ---- the processing experiment ---------------------------------------------------------------------------------
 	/** While it works, and to stay a source of data once complete. */
@@ -83,6 +92,8 @@ public final class Rf {
 
 	// ---- the quiet library (how far apart they are is data: worldgen/structure_set/quiet_libraries.json) -----------
 	public static final float LIBRARY_TABLE_CHANCE = 0.25f;
+	/** Of a book of poems on the lectern, where there is one. */
+	public static final float LIBRARY_POEMS_CHANCE = 0.75f;
 	/** Chiseled bookshelves among its 63 shelves, and enchanted books in them. */
 	public static final int LIBRARY_CHISELED_MIN = 10, LIBRARY_CHISELED_MAX = 16, LIBRARY_ENCHANTED_MIN = 4, LIBRARY_ENCHANTED_MAX = 8;
 	/** Enchanting levels the books are worth. */

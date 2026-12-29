@@ -79,6 +79,12 @@ a variant gets its own recipe instead (oil from pumpkin or melon seeds, one grin
 Its self-test checks run inside `/eateverything selftest` (`EatCommand.EXTRA_CHECKS`); its tutorial ("Milling for
 coleslaw") registers only when Try It Out is loaded.
 
+## With Briars (`synergies/syn_briars_eateverything`)
+
+Kudzu cooks into **Kudzu Chips** (issue #42) in a furnace, smoker or campfire, with kelp's times and experience. They restore
+what dried kelp does (1 hunger, 0.3 saturation modifier) but take as long to eat as any other food (1.6 s). Mats don't cook; shears turn
+a mat into 2 kudzu and a dense mat into 4. Checks run inside `/eateverything selftest`.
+
 ## Code
 
 - Items in `ModFoods` (its own creative tab plus vanilla's). `ModFoods.DROPS` is the one table of who drops what

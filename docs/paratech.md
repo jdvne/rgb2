@@ -52,7 +52,8 @@ lower ones of its kind and does for their recipes.
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
 | T1 Processing | a finished Processing Experiment, while it has power |
 | T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
-| T1 Memetics | any cognitohazard glyph, or an engraved block of the basalt obelisk (nothing uses it yet) |
+| T1 Memetics | any Class F glyph, or an engraved block of the basalt obelisk |
+| T2 Memetics | any Class E glyph |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
 | T1 Monster | any other hostile mob (nothing uses it yet) |
 | T2 Monster | blaze, enderman, ghast, piglin brute, guardian, shulker, evoker (entity tag `paratech:monster_data_2`; nothing uses it yet) |
@@ -124,12 +125,12 @@ RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a sec
 - **Perpetual Motion Generators 1 to 4**: 10, 25, 50 and 100 RF a tick; each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
-  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second.
+  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 2 RF.
 - **Spawner Generator**: 100 RF a tick per block that stands in a monster spawner's spawning space (4 sideways, 1 up or down).
   Touching blocks pool their power.
 - **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another.
 - **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
-- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, and electronum wire joins Rubies' machines.
+- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, 2 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
 
 ## Gateway Experiment
 
@@ -144,8 +145,8 @@ Takes in 100 iron, 10 carbon steel and 1 scrantonum cog, one a second, then work
   one (`ProcessingExperimentBlock.STAGE`: idle, working, dormant, source).
 - Cogs go in by hand, hopper or tube, in any order, and never more than it still needs (`room`; tubes go through its own `storage`, since Fabric's wrapper would
   put in a whole stack at once). It gives none back except by hand.
-- Short of cogs it waits and uses nothing; short of power it waits too. Broken, it drops the cogs it hasn't processed, and the item keeps the progress and
-  charge (component `paratech:processed`, `machine/Processed`). A world that should start with a finished one sets the block entity's `Processed` NBT.
+- Short of cogs it waits and uses nothing; short of power it waits too. Broken, silk touch or not, it loses everything: progress, charge and the
+  cogs in it (`MachineBlockEntity.dropsItems`). A world that should start with a finished one sets the block entity's `Processed` NBT.
 - `/paratech ff 220` on `/paratech rig processing` skips the wait.
 
 ## Machines
@@ -155,11 +156,15 @@ Each stock slot takes only its cell's item, shown faded when it is out; slots wi
 
 **Breaking Machine**: breaks the block in front of it for 500 RF and keeps the drops in nine slots, for hands, hoppers or tubes.
 - It works like plain netherite tools, whichever suits the block: the same drops (no silk touch or fortune), experience and time, but at least a second a block.
-- It leaves alone, and spends nothing on: unbreakable blocks, blocks no tool harvests, fluids, fire, and every block with a block entity (chests, machines, spawners, beehives).
-- When a drop has no room it waits, with the block unbroken. A redstone signal stops it.
+- It leaves alone, and spends nothing on: unbreakable blocks, fluids and fire. Everything else breaks, chests, machines, spawners and beehives included (the bees fly out).
+- It takes in what was in the block too. `machine/Spills` breaks the block and catches the item entities it throws out (`SpillMixin`), so any mod's container works.
+- When the drops and contents don't all fit it waits, with the block unbroken, until it is completely empty. Then it breaks the block anyway, keeps what fits and drops the rest
+  where the block was. `Spills.contents` is the forecast for that; a container it doesn't know breaks without the wait, and still loses nothing.
+- A redstone signal stops it, and a jukebox in front is one while its song plays.
 - Six facings; the front faces whoever places it.
 
-**Hyper-Compression Machine** and **Material Encoding Machine**: one material in, one item out, 200 RF a tick for 5 seconds, so 20,000 RF each. Both are
+**Hyper-Compression Machine** and **Material Encoding Machine**: one material in, one item out. A sheet takes 30 seconds at 200 RF a tick (120,000 RF, more than
+a battery bank holds; the machine holds 40,000), an encoded item 5 seconds at 1,000 RF a tick (100,000 RF, which is also what the machine holds). Both are
 `machine/ConverterBlockEntity`, and their conversions are JSON (`paratech:compression`, `paratech:encoding`: `ingredient`, `result`, optional `count` and `time`,
 whose defaults are in `Rf.java`).
 - Hyper-Compressed Sheets take four ingots: copper, gold, iron, netherite, electronum, carbon steel, scrantonum, balance.
@@ -168,12 +173,14 @@ whose defaults are in `Rf.java`).
 - Both keep their progress while they wait for power or water. Nothing uses the sheets and encoded ingots yet.
 
 **Placing Machine**: the Breaking Machine's counterpart, the same block class around `machine/PlacingMachineBlockEntity`: same six facings, redstone and pace (one block a second at most).
-- It places the first of the blocks in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.
+- It places the first of the blocks and buckets in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.
 - The item's own placing code runs, so the rules are a player's (support, entities in the way, water and grass give way, slabs double up) and shulker boxes and battery banks keep what they hold.
   It counts as clicking the machine's front: logs lie along it, stairs and machines turn as if a player stood in its place.
 - `Placement` must keep overriding `canReplaceExisting`: vanilla's automatic context calls itself forever for a slab on a slab.
-- It takes no powder snow buckets (the empty bucket would be lost), other buckets, or operator blocks. Hoppers and tubes fill it but can't empty it.
-- Facing the same spot as a Breaking Machine it makes a loop that loses nothing. The breaker still leaves shulker boxes and machines alone.
+- Buckets of water, lava, powder snow and mobs work as in a player's hand: the mob comes out, slabs get waterlogged, and water goes into its own water again and again, using up buckets.
+  The empty ones go to a tenth slot, all that hoppers and tubes can take from. When it is full (16), full buckets wait, but blocks in the other slots are still placed.
+- It takes no operator blocks.
+- Facing the same spot as a Breaking Machine it makes a loop that loses nothing, shulker boxes included.
 
 **Furnace Machine**: smelts at furnace speed on 25 RF a tick (5,000 RF for an ordinary item), using the vanilla smelting recipes, so ours with a count work too.
 Only things that smelt go in. Experience builds up as in a furnace, for whoever next takes from the output by hand or breaks the machine.
@@ -196,9 +203,12 @@ The last two are `machine/WorkBlockEntity`: one slot in, one out; short of power
 
 ## Quiet Library
 
-A small birch and dark oak library, only in Birch Forests (both kinds), one try every 20 chunks. `/paratech find quiet_library`, `/paratech rig library`.
+A small birch and dark oak library, only in normal Birch Forests (not old growth), one try every 20 chunks. `/paratech find quiet_library`, `/paratech rig library`.
 - `world/LibraryLayout` works everything out from the seed, so each chunk can build its own part: 63 shelves, 10 to 16 of them chiseled, with 4 to 8 enchanted books, some plain ones,
-  and always exactly one Guide in a random slot. A quarter have an enchanting table; the others have a lectern there.
+  and always exactly one Guide in a random slot. A quarter have an enchanting table; the others have a lectern there,
+  and three lecterns in four hold *Things Among the Birches* (`world/LibraryPoems`): a poem a page about each of the mod's other structures, none of them named. A new structure needs a poem: add it to
+  `SUBJECTS` and write its page in the language file. `/paratech rig library_poems` always has the book.
+- All wood, but for the footing under it: stripped birch logs at the corners, birch plank walls on a course of dark oak.
 - `world/QuietLibrary` finds level, dry ground and builds. It fills shelves through their saved form, since `setStack` needs a world and there is none during world generation.
 - The floor in the aisles is wool. It really is quiet.
 
@@ -229,41 +239,114 @@ The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines the
 
 ## Cognitohazards and glyphs
 
-A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player or mob, not a status effect: milk does nothing, and it survives saving, logging out and
-changing dimension. Death or a cure ends it. The numbers for this and the next two sections are in `Tuning.java`. All four so far are class F, the mildest:
+A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player, not a status effect: milk does nothing, and it survives saving, logging out and
+changing dimension. Death or a cure ends it. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
 
 | Hazard | What it does |
 |---|---|
-| Speed Reduction | 15% slower, as Slowness I. The only one that does anything to mobs |
+| **Class F** | |
+| Speed Reduction | 15% slower, as Slowness I |
 | Hunger | as Hunger I |
 | Blindness | black fog, but you see 20 blocks instead of the effect's 5 |
 | No Backwards Movement | the back key does nothing on foot or in water. Riding, gliding and creative flight are free |
+| **Class E** | |
+| Overheating | half a heart every 4 seconds (own damage type, past armor) unless in water, powder snow, a cauldron of either, or the End. Rain is no help. Freezing does nothing to you |
+| Grounded | no jumping |
+| Speed Increase | 20% faster, as Speed I |
+| Tunneled | the left and right keys do nothing, as with No Backwards Movement |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
-- **Cures**: a full sleep in a bed (all low-class ones; lying down for a moment doesn't count) and Amnesia Worm Essence. `Cognitohazards.clearLow` is the one
-  call that later amnestics need.
-- The fog, the icons and the back key are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
+- Mobs can't have any of them. A later one that works on mobs says so in the enum (`Cognitohazard.mobs`).
+- **Cures**: getting into a bed (all class F ones, with no need to sleep; never a class E one), Amnesia Worm Essence and amnestics.
+- The fog, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
 
-**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own gray and symbol, hang flat on a wall. A player who looks at one from 8 blocks or nearer gets its hazard
-at once, creative players too. The server checks every 5 ticks with one ray along the player's view: walls and doors stop it; glass, plants and water don't.
+**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
+too, from up to 32 blocks away (20 with Blindness) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
+glass, plants and water don't. The server looks every 3 ticks. It never searches blocks: glyphs are points of interest (`ModBlocks.GLYPH_POI`), which the world itself keeps a list of, and only
+those in view that would give something new cost any rays (a look takes some 25 microseconds).
 Nothing breaks a glyph (pistons, explosions, water), but it goes with the block behind it. `world/GlyphFeature` scatters them on cave walls of plain
-stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface.
+stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface. Those are class F only: class E glyphs are found in structures and come from the Glyph Experiment.
+
+### Sealed Chamber
+
+A tomb of deepslate bricks in the Deep Dark (`world/ChamberLayout`, a pure function of the seed): walls two blocks thick, no way in, six coffins along the sides and a bigger one in the middle, soul
+lanterns, and 14 class E glyphs with all four kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot, each as likely. Chambers are about twice as common as ancient cities and keep
+5 chunks from them (`structure_set/sealed_chambers.json`). Whoever gets inside its bounds is told at the bottom of the screen, for 6 seconds: "There are dangerous things in this chamber that cannot be unseen."
+(`world/SealedChamber`); the names of the hazards they get meanwhile wait behind that.
+Sculk never touches it: it spreads during worldgen into the chunks beside its own, bricks included, so every chunk next to a chamber builds it again as its last step (`BuiltPiece.generate`), before any player can be there.
+
+### Glyph Experiment
+
+Made on a Reconstitution Table, with no data:
+
+```
+blurite ingot  ink sac  blurite ingot        corners: books
+feather        diamond  feather
+blurite ingot  ink sac  blurite ingot
+```
+
+Using it takes 10 experience levels and nothing else. It then lights up and draws glyphs in all chunks within 8 of its own, a chunk a tick from the nearest out: some 300 in all, one in twelve of them class E, on plain stone and
+deepslate only, below y 63 and ever more of them deeper down. It never loads a chunk: it waits a minute for those that aren't there and leaves the rest. It goes on after a restart, and can be used again.
+Glyphs in caves you have mined out or built in are fair game, if the wall is plain stone or deepslate.
 
 ## Amnesia Worms
 
-One in ten blocks of dirt (plain dirt only, no silk touch) also drops an Amnesia Worm. It lasts 30 seconds on a player or 10 on the ground, and forever anywhere else.
-There is one clock per stack (component `paratech:worm_age`, run by `memetic/AmnesiaWorms`), and it only goes forward: each second carried takes a thirtieth of the
-worm's life and each second on the ground a tenth, a chest stops it, and dropping, moving or splitting changes nothing. Stacks of different ages don't merge by themselves; a
-click merges them to the older age. Bundles and the crafting grid count as carried. Three worms, in a slot each and of any age, make **Amnesia Worm Essence**: a drink that costs one heart and, half the time, clears
-one low-class cognitohazard.
+One in ten blocks of dirt (plain dirt only, no silk touch) also drops an Amnesia Worm. It is gone after 30 seconds on a player or 10 on the ground, and lasts forever anywhere
+else. That is a secret of the game: no description, bar, message, sound or data on the item says so. `memetic/AmnesiaWorms` keeps a clock on the server for each stack in each place, so
+worms always stack, and the clock starts over whenever a stack is moved to another slot, dropped, picked up, put in or taken out of a container, or has more worms put to it. Shuffling
+them to keep them is meant to work. Logging out starts it over too. Bundles and the crafting grid count as carried. Three worms, in a slot each, make **Amnesia Worm Essence**: a drink
+that costs one heart and, half the time, clears one class F cognitohazard. If it cleared none, it clears a class E one a fifth of the time.
+
+## Drug Machine and amnestics
+
+```
+glass        gold jewel          glass
+copper coil  basic machine core  copper coil
+iron ingot   iron bars           iron ingot
+```
+
+The Drug Machine (`machine/DrugMachineBlockEntity`) makes a bottle of something from up to three kinds of item, a fluid, a glass bottle and, for some, data from a tool that is never used up. It uses 50 RF
+a tick for 10 seconds, so 10,000 RF, and holds 20,000. Its tank holds four buckets of a fluid some recipe needs, and a drug takes a bottle's worth, a third of a bucket. Fill it with a bucket in hand, by the
+bucket slot (the empty bucket stays there; tubes may take it out), or by pipes from other mods; what is in the tank is lost when it is broken. Tubes and hoppers keep each kind of item to one of the three slots.
+Recipes are JSON (`paratech:drug`, format in `recipe/DrugRecipe`). How the items are spread over the slots doesn't matter. Where two recipes fit, the one that uses the data in the machine goes first, and
+waits for its full count: with a T1 Memetics tool in it, essence becomes Class E Amnestics, without one Class F.
+
+| | From (with water and a bottle) | Clears | Takes |
+|---|---|---|---|
+| Class F Amnestics | 1 Amnesia Worm Essence | every class F cognitohazard | 1 experience level |
+| Class E Amnestics | T1 Memetics, and 3 Class F Amnestics or 3 Amnesia Worm Essence | every class E and F one | 3 levels |
+
+Without the levels they can't be drunk (creative players need none). They give the bottle back.
 
 ## Micro-Factory
 
-An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed): a line from a Barrel Container of iron through two crafters to a
-Processing Experiment, with more barrels, a Slot Container and a Catalog Container along the other wall. It is a `BuiltStructure` of its own kind, in every
+An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed). Along one wall is the stock: barrels, a Slot Container and a
+Catalog Container. Along the other runs the line: a Crafting Machine that makes iron nuggets into ingots, one that makes ingots into iron cogs, and a Processing Experiment. Tubes overhead feed the first machine from a
+barrel of nuggets and the second from the catalog; a tube takes what each machine makes to the next step. Behind the line, Electronum Wire joins all three and an Electronum Battery Bank, and ends at a
+copper stand under a dead lamp, where a generator is missing. Put any generator there and the line starts.
+
+As rare as a village (spacing 34, separation 8, as vanilla's). It is a `BuiltStructure` of its own kind, in every
 overworld biome, with its floor between 8 blocks above the bottom of the world and y 40, and 12 or more blocks of ground over the roof. Where there is a cave at the spot, the
-door opens onto its floor. Nothing in it runs: no tube takes anything out, and the experiment is half done (50 iron and 5 carbon steel cogs in, no scrantonum, no power), so it saves work but
-skips no step. No mobs spawn inside. The tubes' ends are worked out in the layout, because worldgen doesn't tell a tube of its neighbors.
+door opens onto its floor. Nothing in it holds power, the bank included, and nothing moves when it is found, though tubes need no power: the first machine is already full of nuggets (64 in each cell),
+the second waits for ingots, and the catalog never holds iron ingots. The experiment is half done (50 iron and 5 carbon steel cogs in, no scrantonum), so it saves work but
+skips no step. One catalog in ten has a single Scrantonum Ingot. No mobs spawn inside. The ends of tubes and wires are worked out in the layout, because worldgen doesn't tell them of their neighbors.
+`command/MicroFactoryChecks` runs one at rest, then with a generator on the stand.
+
+## How to get each kind of data (REI)
+
+Looking up the Anomalous Data Tool in REI, or any source, opens the Anomalous Data tab: a page for each kind and tier with the things that hold it and a sentence on how to record it. `data/DataSources` finds the
+items by asking `AnomalyData` about every block, and the monster tags; the sentences are `data.paratech.<name>.how`, 140 letters at most. New data gets its page by itself, and the self test fails while it has no sentence.
+
+## Fastfoot
+
+A big, dark, shaggy walker with long arms and large feet (`mob/Fastfoot`), seen by few. It strolls about on the surface until a player sees it (within 100 blocks, about anywhere on the screen, nothing in between) or
+comes within 15 blocks, or something hurts it. From then on it runs at 20 blocks a second, and swims at the same speed, until it is gone: 112 blocks from every player, or at the edge of the chunks that are
+running, whichever comes first. The Wither's health, no drops, no experience, no fall damage, no data. It is never saved with its chunk.
+- It runs by setting its own velocity. There is no pathfinding: every 4 ticks it looks 8 blocks along a few headings and takes the clearest that leads away. Whether anyone sees it is
+  checked every 5 ticks, by the angle first and with a ray only then. None of it loads chunks.
+- `mob/FastfootSpawner`: once a minute each player in the Overworld has a chance of 1 in 300, about once in five hours, of one turning up 48 to 96 blocks away on dry ground, out of sight, if there is none
+  already. `doMobSpawning` stops it. Vanilla's spawn weights can't make anything this rare.
+- `/paratech fastfoot` puts one 40 blocks ahead, `behind` one 25 behind, `still` one without a mind to look at, and `wild` one where the spawner would. The numbers are in `Tuning.java`.
 
 ## Choices made where the design was open
 
@@ -271,12 +354,15 @@ skips no step. No mobs spawn inside. The tubes' ends are worked out in the layou
 - Coils had no recipe: four ingots in the corners and a stick in the middle.
 - The bank's capacity, machine buffers and craft times are ours.
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
-- The Breaking Machine's tier, pace, drops, facing, redstone and what it refuses, and the Alloy Machine's speed and buffer, are ours.
-- So are: that a finished Processing Experiment goes on using power, and keeps its progress when broken; the ingots per sheet, the 5 seconds, and what counts as cooling water.
-- And: the hazards' strengths, the glyphs' range and rarity, everything about how the worms' clock runs, how many essences three worms make, and what the Micro-Factory holds.
+- The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
+- So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
+- And: the Drug Machine's speed and tank, how much water a drug takes, and that amnestics need their levels up front,
+  the hazards' strengths, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
+
+- And: that full buckets wait when the Placing Machine's empty-bucket slot is full, and that any pickaxe harvests the five metal blocks (as with the Block of Electronum before them).
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

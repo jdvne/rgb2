@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot",
+    "paratech:carbon_steel_ingot"
+  ],
+  "result": {
+    "id": "paratech:carbon_steel_block",
+    "count": 1
+  }
+}
