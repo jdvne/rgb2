@@ -6,10 +6,11 @@ import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry;
 import net.minecraft.util.Identifier;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.recipe.AlloyRecipe;
+import org.devines.paratech.recipe.ConversionRecipe;
 import org.devines.paratech.recipe.ModRecipes;
 import org.devines.paratech.recipe.ReconstitutionRecipe;
 
-/** rei_common entrypoint (both sides): turns every alloying and reconstitution recipe into a REI display. */
+/** rei_common entrypoint (both sides): turns every alloying, reconstitution, compression and encoding recipe into a REI display. */
 public class ReiCommonPlugin implements REICommonPlugin {
 	static final String MOD_ID = "syn_paratech_rei";
 
@@ -18,6 +19,7 @@ public class ReiCommonPlugin implements REICommonPlugin {
 		if (!PackCore.isEnabled(MOD_ID)) return;
 		registry.register(Identifier.of(MOD_ID, "alloying"), AlloyDisplay.SERIALIZER);
 		registry.register(Identifier.of(MOD_ID, "reconstitution"), ReconstitutionDisplay.SERIALIZER);
+		registry.register(Identifier.of(MOD_ID, "conversion"), ConversionDisplay.SERIALIZER);
 	}
 
 	@Override
@@ -25,5 +27,6 @@ public class ReiCommonPlugin implements REICommonPlugin {
 		if (!PackCore.isEnabled(MOD_ID)) return;
 		registry.beginRecipeFiller(AlloyRecipe.class).filterType(ModRecipes.ALLOYING).fill(AlloyDisplay::new);
 		registry.beginRecipeFiller(ReconstitutionRecipe.class).filterType(ModRecipes.RECONSTITUTION).fill(ReconstitutionDisplay::new);
+		for (ConversionRecipe.Kind kind : ConversionRecipe.Kind.values()) registry.beginRecipeFiller(ConversionRecipe.class).filterType(kind.type()).fill(ConversionDisplay::new);
 	}
 }

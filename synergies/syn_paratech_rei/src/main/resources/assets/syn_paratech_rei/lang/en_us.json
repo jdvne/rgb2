@@ -1,6 +1,11 @@
 {
   "rei.syn_paratech_rei.category.alloying": "Alloy Furnace",
   "rei.syn_paratech_rei.category.reconstitution": "Reconstitution",
+  "rei.syn_paratech_rei.category.compression": "Hyper-Compression",
+  "rei.syn_paratech_rei.category.encoding": "Material Encoding",
   "rei.syn_paratech_rei.time": "%s s",
-  "rei.syn_paratech_rei.needs": "Needs %s data"
+  "rei.syn_paratech_rei.time_power": "%s s, %s RF",
+  "rei.syn_paratech_rei.water": "Needs water on one side",
+  "rei.syn_paratech_rei.needs": "Needs %s data",
+  "rei.syn_paratech_rei.needs_none": "Needs no data"
 }

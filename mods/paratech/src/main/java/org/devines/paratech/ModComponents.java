@@ -8,6 +8,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import org.devines.paratech.data.AnomalyData;
+import org.devines.paratech.machine.Processed;
 
 import java.util.List;
 
@@ -18,6 +19,9 @@ public final class ModComponents {
 	/** What an anomalous data tool has recorded. */
 	public static final ComponentType<List<AnomalyData>> DATA = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("data"),
 		ComponentType.<List<AnomalyData>>builder().codec(AnomalyData.CODEC.listOf()).packetCodec(AnomalyData.PACKET_CODEC.collect(PacketCodecs.toList())).build());
+	/** How far a processing experiment picked up as an item has got. */
+	public static final ComponentType<Processed> PROCESSED = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("processed"),
+		ComponentType.<Processed>builder().codec(Processed.CODEC).packetCodec(Processed.PACKET_CODEC).build());
 	/** The items a tube filter lets through. */
 	public static final ComponentType<List<Item>> FILTER = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("filter"),
 		ComponentType.<List<Item>>builder().codec(Registries.ITEM.getCodec().listOf()).packetCodec(PacketCodecs.registryValue(RegistryKeys.ITEM).collect(PacketCodecs.toList())).build());

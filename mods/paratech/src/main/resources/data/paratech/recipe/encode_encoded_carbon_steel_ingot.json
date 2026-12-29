@@ -1,0 +1,7 @@
+{
+  "type": "paratech:encoding",
+  "ingredient": "paratech:carbon_steel_ingot",
+  "result": {
+    "id": "paratech:encoded_carbon_steel_ingot"
+  }
+}

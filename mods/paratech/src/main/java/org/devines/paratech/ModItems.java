@@ -16,6 +16,7 @@ import org.devines.paratech.tube.TubeFilterItem;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 public final class ModItems {
 	public static final Item SCRANTONUM_INGOT = part("scrantonum_ingot"), SCRANTONUM_NUGGET = part("scrantonum_nugget");
@@ -28,6 +29,10 @@ public final class ModItems {
 		SCRANTONUM_GEARBOX = part("scrantonum_gearbox"), NETHERITE_GEARBOX = part("netherite_gearbox"), BASIC_MACHINE_CORE = part("basic_machine_core");
 	public static final Item REDSTONE_JEWEL = part("redstone_jewel"), LAPIS_JEWEL = part("lapis_jewel"), DIAMOND_JEWEL = part("diamond_jewel"),
 		GOLD_JEWEL = part("gold_jewel"), BLURITE_JEWEL = part("blurite_jewel"), BALANCE_JEWEL = part("balance_jewel");
+	/** What the hyper-compression machine makes. */
+	public static final List<Item> SHEETS = Stream.of("copper", "gold", "iron", "netherite", "electronum", "carbon_steel", "scrantonum", "balance").map(n -> part("hyper_compressed_" + n + "_sheet")).toList();
+	/** What the material encoding machine makes. */
+	public static final List<Item> ENCODED = Stream.of("copper_ingot", "iron_ingot", "gold_ingot", "electronum_ingot", "carbon_steel_ingot", "blurite_ingot", "obsidian", "diamond", "emerald").map(n -> part("encoded_" + n)).toList();
 	public static final Item ELECTRONUM_BATTERY = register("electronum_battery", BatteryItem::new);
 	public static final Item TUBE_FILTER = register("tube_filter", TubeFilterItem::new);
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
@@ -58,9 +63,11 @@ public final class ModItems {
 				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL,
 					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE,
 					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
+				SHEETS.forEach(e::add); ENCODED.forEach(e::add);
 				e.add(ModBlocks.ALLOY_FURNACE); e.add(ModBlocks.RECONSTITUTION_TABLE);
 				e.add(ANOMALOUS_DATA_TOOL); e.add(tool(AnomalyData.values()));
 				e.add(ModBlocks.CRAFTING_MACHINE); e.add(ModBlocks.RECONSTITUTION_MACHINE); e.add(ModBlocks.ALLOY_MACHINE); e.add(ModBlocks.BREAKING_MACHINE);
+				e.add(ModBlocks.HYPER_COMPRESSION_MACHINE); e.add(ModBlocks.MATERIAL_ENCODING_MACHINE); e.add(ModBlocks.PROCESSING_EXPERIMENT);
 				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_2); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_3); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
 				e.add(ModBlocks.CREATIVE_GENERATOR); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
 				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_WIRE);

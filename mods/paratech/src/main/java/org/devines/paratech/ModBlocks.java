@@ -20,20 +20,23 @@ import net.minecraft.sound.BlockSoundGroup;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
-import org.devines.paratech.machine.AlloyMachineBlock;
 import org.devines.paratech.machine.AlloyMachineBlockEntity;
 import org.devines.paratech.machine.BatteryBankBlockEntity;
 import org.devines.paratech.machine.BreakingMachineBlock;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
+import org.devines.paratech.machine.ConverterBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.CreativeGeneratorBlockEntity;
 import org.devines.paratech.machine.FacingPoweredBlock;
 import org.devines.paratech.machine.GatewayBlock;
 import org.devines.paratech.machine.GatewayBlockEntity;
+import org.devines.paratech.machine.LitPoweredBlock;
 import org.devines.paratech.machine.MachineBlock;
 import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.machine.PerpetualMotionBlockEntity;
 import org.devines.paratech.machine.PoweredBlock;
+import org.devines.paratech.machine.ProcessingExperimentBlock;
+import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.machine.SpawnerGeneratorBlock;
 import org.devines.paratech.machine.SpawnerGeneratorBlockEntity;
@@ -64,8 +67,13 @@ public final class ModBlocks {
 	public static final Block CRAFTING_MACHINE = register("crafting_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.CRAFTING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 	public static final Block RECONSTITUTION_MACHINE = register("reconstitution_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.RECONSTITUTION_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
-	public static final Block ALLOY_MACHINE = register("alloy_machine", s -> new AlloyMachineBlock(s, () -> ModBlocks.ALLOY_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
+	public static final Block ALLOY_MACHINE = register("alloy_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.ALLOY_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block BREAKING_MACHINE = register("breaking_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.BREAKING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
+
+	public static final Block HYPER_COMPRESSION_MACHINE = register("hyper_compression_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HYPER_COMPRESSION_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
+	public static final Block MATERIAL_ENCODING_MACHINE = register("material_encoding_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.MATERIAL_ENCODING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
+	public static final Block PROCESSING_EXPERIMENT = register("processing_experiment", s -> new ProcessingExperimentBlock(s, () -> ModBlocks.PROCESSING_EXPERIMENT_BE), metal(MapColor.IRON_GRAY).strength(3.5f)
+		.luminance(s -> switch (s.get(ProcessingExperimentBlock.STAGE)) { case SOURCE -> 11; case WORKING -> 5; default -> 0; }));
 
 	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), metal(MapColor.YELLOW).strength(3.5f));
 	public static final Block PERPETUAL_MOTION_GENERATOR_1 = motion("perpetual_motion_generator_1", MapColor.STONE_GRAY, Rf.MOTION_PER_TICK, AnomalyData.PERPETUAL_MOTION_2);
@@ -108,6 +116,9 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> CREATIVE_GENERATOR_BE = be("creative_generator", CreativeGeneratorBlockEntity::new, CREATIVE_GENERATOR);
 	public static final BlockEntityType<?> ALLOY_MACHINE_BE = be("alloy_machine", AlloyMachineBlockEntity::new, ALLOY_MACHINE);
 	public static final BlockEntityType<?> BREAKING_MACHINE_BE = be("breaking_machine", BreakingMachineBlockEntity::new, BREAKING_MACHINE);
+	public static final BlockEntityType<?> HYPER_COMPRESSION_MACHINE_BE = be("hyper_compression_machine", ConverterBlockEntity::compression, HYPER_COMPRESSION_MACHINE);
+	public static final BlockEntityType<?> MATERIAL_ENCODING_MACHINE_BE = be("material_encoding_machine", ConverterBlockEntity::encoding, MATERIAL_ENCODING_MACHINE);
+	public static final BlockEntityType<ProcessingExperimentBlockEntity> PROCESSING_EXPERIMENT_BE = be("processing_experiment", ProcessingExperimentBlockEntity::new, PROCESSING_EXPERIMENT);
 	public static final BlockEntityType<?> SPAWNER_GENERATOR_BE = be("spawner_generator", SpawnerGeneratorBlockEntity::new, SPAWNER_GENERATOR);
 	public static final BlockEntityType<?> GATEWAY_EXPERIMENT_BE = be("gateway_experiment", GatewayBlockEntity::new, GATEWAY_EXPERIMENT);
 	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
@@ -148,7 +159,10 @@ public final class ModBlocks {
 		return Registry.register(Registries.BLOCK_ENTITY_TYPE, Paratech.id(name), FabricBlockEntityTypeBuilder.create(factory, blocks).build());
 	}
 
-	public static void register() { ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.storage, STORAGE_BE); }
+	public static void register() {
+		ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.storage, STORAGE_BE);
+		ItemStorage.SIDED.registerForBlockEntity(ProcessingExperimentBlockEntity::storage, PROCESSING_EXPERIMENT_BE);
+	}
 
 	private ModBlocks() {}
 }

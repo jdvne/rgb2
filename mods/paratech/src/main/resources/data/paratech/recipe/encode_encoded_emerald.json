@@ -1,0 +1,7 @@
+{
+  "type": "paratech:encoding",
+  "ingredient": "minecraft:emerald",
+  "result": {
+    "id": "paratech:encoded_emerald"
+  }
+}

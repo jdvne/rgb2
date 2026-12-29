@@ -1,0 +1,18 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "IsI",
+    "sCs",
+    "IsI"
+  ],
+  "corners": "vvvv",
+  "key": {
+    "I": "minecraft:iron_block",
+    "s": "paratech:steel_gearbox",
+    "C": "paratech:scrantonum_cog",
+    "v": "paratech:electronum_coil"
+  },
+  "result": {
+    "id": "paratech:processing_experiment"
+  }
+}

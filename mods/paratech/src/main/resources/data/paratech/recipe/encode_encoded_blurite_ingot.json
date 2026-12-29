@@ -1,0 +1,7 @@
+{
+  "type": "paratech:encoding",
+  "ingredient": "paratech:blurite_ingot",
+  "result": {
+    "id": "paratech:encoded_blurite_ingot"
+  }
+}

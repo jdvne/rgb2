@@ -1,0 +1,7 @@
+{
+  "type": "paratech:encoding",
+  "ingredient": "minecraft:diamond",
+  "result": {
+    "id": "paratech:encoded_diamond"
+  }
+}

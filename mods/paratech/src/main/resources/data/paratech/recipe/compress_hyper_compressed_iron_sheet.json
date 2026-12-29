@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "minecraft:iron_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_iron_sheet"
+  }
+}

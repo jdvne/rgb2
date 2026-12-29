@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "minecraft:netherite_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_netherite_sheet"
+  }
+}

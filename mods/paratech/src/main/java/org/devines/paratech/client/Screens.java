@@ -6,13 +6,20 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import org.devines.paratech.Rf;
+import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
+import org.devines.paratech.machine.ConverterBlockEntity;
+import org.devines.paratech.machine.Processed;
+import org.devines.paratech.machine.ProcessingExperimentBlock;
+import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.screen.AlloyScreenHandler;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
+import org.devines.paratech.screen.ConverterScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
 import org.devines.paratech.screen.ParaScreenHandler;
+import org.devines.paratech.screen.ProcessingExperimentScreenHandler;
 import org.devines.paratech.screen.ReconstitutionTableScreenHandler;
 import org.devines.paratech.screen.StorageScreenHandler;
 
@@ -41,6 +48,51 @@ final class Screens {
 			Gui.arrow(ctx, x + 60, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
 			label(ctx, Text.translatable("gui.paratech.breaking." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 75, true);
 			energy(ctx, 10, 17, 52, Rf.BREAKER_MAX);
+		}
+	}
+
+	static final class Converter extends ParaScreen<ConverterScreenHandler> {
+		Converter(ConverterScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			var status = ConverterBlockEntity.Status.values()[Math.floorMod(handler.get(3), ConverterBlockEntity.Status.values().length)];
+			boolean blocked = status == ConverterBlockEntity.Status.FULL || status == ConverterBlockEntity.Status.WATER || status == ConverterBlockEntity.Status.POWER;
+			Gui.arrow(ctx, x + 82, y + 30, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			label(ctx, Text.translatable("gui.paratech.converter." + status.name().toLowerCase(java.util.Locale.ROOT), handler.get(4)), 93, 56, true);
+			energy(ctx, 10, 17, 52, Rf.CONVERTER_MAX);
+		}
+	}
+
+	static final class Processing extends ParaScreen<ProcessingExperimentScreenHandler> {
+		Processing(ProcessingExperimentScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			Processed done = handler.processed();
+			for (int k = 0; k < ProcessingExperimentBlockEntity.KINDS; k++)
+				label(ctx, Text.literal(done.of(k) + "/" + ProcessingExperimentBlockEntity.quota(k)), ProcessingExperimentScreenHandler.KIND_X[k], ProcessingExperimentScreenHandler.SLOT_Y + 21, true);
+			Gui.bar(ctx, x + 32, y + 55, 130, 7, done.ticksDone() / (float) Processed.TOTAL_TICKS, done.complete() ? Gui.DATA : Gui.WORK);
+			label(ctx, status(done), 97, 68, true);
+			energy(ctx, 10, 17, 58, Rf.EXPERIMENT_MAX);
+		}
+
+		private Text status(Processed done) {
+			int left = (Processed.TOTAL_TICKS - done.ticksDone() + 19) / 20;
+			return switch (ProcessingExperimentBlock.Stage.values()[Math.floorMod(handler.get(5), ProcessingExperimentBlock.Stage.values().length)]) {
+				case SOURCE -> Text.translatable("gui.paratech.processing.source", AnomalyData.PROCESSING_1.text());
+				case DORMANT -> Text.translatable("gui.paratech.processing.dormant");
+				case WORKING -> Text.translatable("gui.paratech.processing.working", left / 60, String.format("%02d", left % 60));
+				case IDLE -> Text.translatable(done.allCogs() || handler.holdsCogs() ? "gui.paratech.processing.power" : "gui.paratech.processing.idle");
+			};
+		}
+
+		/** Empty slots show the cog that goes there, while it still needs any. */
+		@Override
+		protected void drawSlot(DrawContext ctx, Slot slot) {
+			super.drawSlot(ctx, slot);
+			int kind = ProcessingExperimentBlockEntity.kind(slot.id);
+			if (slot.id < ProcessingExperimentBlockEntity.SLOTS && !slot.hasStack() && handler.room(kind) > 0) Gui.faded(ctx, new ItemStack(ProcessingExperimentBlockEntity.cog(kind)), slot.x, slot.y);
 		}
 	}
 

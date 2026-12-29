@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "paratech:balance_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_balance_sheet"
+  }
+}

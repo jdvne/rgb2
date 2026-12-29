@@ -38,9 +38,13 @@ import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
 import org.devines.paratech.machine.AlloyMachineBlockEntity;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
+import org.devines.paratech.machine.ConverterBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.MachineBlockEntity;
+import org.devines.paratech.machine.Processed;
+import org.devines.paratech.machine.ProcessingExperimentBlock;
+import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.machine.SpawnerGeneratorBlock;
 import org.devines.paratech.power.BatteryItem;
@@ -92,6 +96,9 @@ public final class Selftest {
 			motion(rig, check);
 			alloyMachine(rig.apply("alloy_machine", 400), check);
 			breaking(rig.apply("breaking", 40), check);
+			processing(rig, check);
+			compression(rig.apply("compression", 1_200), check);
+			encoding(rig.apply("encoding", 1_200), check);
 			storage(rig, check);
 			registries(world, check);
 			staircase(rig.apply("staircase", 0), check);
@@ -177,8 +184,9 @@ public final class Selftest {
 			for (var d : r.value().getDisplays()) made.add(d.result().getFirst(net.minecraft.recipe.display.SlotDisplayContexts.createParameters(world)).getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.AlloyRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ReconstitutionRecipe a) made.add(a.result().getItem());
+			if (r.value() instanceof org.devines.paratech.recipe.ConversionRecipe a) made.add(a.result().getItem());
 		}
-		check.accept(ours == 76, "all 76 recipes load, got " + ours);
+		check.accept(ours == 96, "all 96 recipes load, got " + ours);
 		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
 		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
 	}
@@ -376,6 +384,190 @@ public final class Selftest {
 		machine.setStack(4, ItemStack.EMPTY);
 		run.accept(60);
 		check.accept(r.get(4, 1, 0).isAir() && machine.getStack(4).isOf(Items.COBBLESTONE), "and goes on once there is some");
+	}
+
+	// ---- the processing experiment, and what its data is for ---------------------------------------------------------
+
+	private static ItemStack saved(Rig r, int f, int right) {
+		return Block.getDroppedStacks(r.get(f, right, 0), r.world, r.at(f, right, 0), r.world.getBlockEntity(r.at(f, right, 0))).getFirst();
+	}
+
+	private static void processing(BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
+		Rig r = rig.apply("processing", 60 * 20);
+		ProcessingExperimentBlockEntity running = r.be(4, -2, 0, ProcessingExperimentBlockEntity.class), finished = r.be(4, 2, 0, ProcessingExperimentBlockEntity.class);
+		check.accept(running.processed().iron() >= 57 && running.processed().cogs() <= 60 && AnomalyData.of(r.get(4, -2, 0)) == null, "an experiment takes a cog a second and is no source yet, got " + running.processed());
+		check.accept(AnomalyData.of(r.get(4, 2, 0)) == AnomalyData.PROCESSING_1, "a finished one with power holds T1 Processing data");
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 160 * 20);
+		check.accept(running.processed().complete() && running.isEmpty() && AnomalyData.of(r.get(4, -2, 0)) == AnomalyData.PROCESSING_1, "220 seconds finish an experiment, got " + running.processed());
+		ChestBlockEntity chest = r.be(4, -4, 0, ChestBlockEntity.class);
+		check.accept(chest.count(ModItems.IRON_COG) == 28 && chest.count(ModItems.CARBON_STEEL_COG) == 6 && chest.count(ModItems.SCRANTONUM_COG) == 3,
+			"a tube gives it 100, 10 and 1 cogs and no more, left " + chest.count(ModItems.IRON_COG) + ", " + chest.count(ModItems.CARBON_STEEL_COG) + ", " + chest.count(ModItems.SCRANTONUM_COG));
+
+		r.set(5, 2, 0, Blocks.AIR);
+		finished.setEnergy(10 * Rf.EXPERIMENT_PER_TICK);
+		for (int i = 0; i < 10; i++) finished.serverTick(r.world);
+		check.accept(finished.getEnergy() == 0, "staying a source takes 100 RF a tick, left " + finished.getEnergy());
+		for (int i = 0; i < 30; i++) finished.serverTick(r.world);
+		check.accept(r.get(4, 2, 0).get(ProcessingExperimentBlock.STAGE) == ProcessingExperimentBlock.Stage.DORMANT && AnomalyData.of(r.get(4, 2, 0)) == null, "without power it is no source");
+		finished.setEnergy(1_000);
+		finished.serverTick(r.world);
+		check.accept(AnomalyData.of(r.get(4, 2, 0)) == AnomalyData.PROCESSING_1, "and with power it is one again");
+
+		// a new one filled by hand and by hopper, then timed to the tick
+		r.set(3, 0, 0, ModBlocks.PROCESSING_EXPERIMENT);
+		ProcessingExperimentBlockEntity fresh = r.be(3, 0, 0, ProcessingExperimentBlockEntity.class);
+		FakePlayer player = FakePlayer.get(r.world);
+		player.getInventory().clear();
+		for (int i = 0; i < 2; i++) player.getInventory().setStack(i, new ItemStack(ModItems.IRON_COG, 64));
+		player.getInventory().setStack(2, new ItemStack(ModItems.CARBON_STEEL_COG, 4));
+		var screen = new org.devines.paratech.screen.ProcessingExperimentScreenHandler(0, player.getInventory(), fresh, fresh.gui);
+		for (int i = 0; i < 3; i++) screen.quickMove(player, screen.machineSlots() + 27 + i);
+		check.accept(fresh.count(ModItems.IRON_COG) == 100 && player.getInventory().count(ModItems.IRON_COG) == 28 && fresh.count(ModItems.CARBON_STEEL_COG) == 4, "by hand it takes 100 iron cogs, got " + fresh.count(ModItems.IRON_COG));
+		player.getInventory().clear();
+		for (Item cog : new Item[]{ModItems.IRON_COG, ModItems.CARBON_STEEL_COG, ModItems.SCRANTONUM_COG, ModItems.NETHERITE_COG})
+			for (int i = 0; i < 20; i++) net.minecraft.block.entity.HopperBlockEntity.transfer(null, fresh, new ItemStack(cog), Direction.UP);
+		check.accept(fresh.count(ModItems.IRON_COG) == 100 && fresh.count(ModItems.CARBON_STEEL_COG) == 10 && fresh.count(ModItems.SCRANTONUM_COG) == 1 && fresh.count(ModItems.NETHERITE_COG) == 0, "hoppers fill it up to its quotas");
+		for (int i = 0; i < 40; i++) fresh.serverTick(r.world);
+		check.accept(fresh.processed().equals(Processed.NONE), "without power it does nothing");
+		int ticks = 0;
+		long used = 0;
+		ItemStack halfway = ItemStack.EMPTY;
+		while (!fresh.processed().complete() && ticks < 10_000) {
+			fresh.setEnergy(Rf.EXPERIMENT_MAX);
+			fresh.serverTick(r.world);
+			used += Rf.EXPERIMENT_MAX - fresh.getEnergy();
+			if (++ticks == 1_005) {
+				check.accept(fresh.processed().equals(new Processed(50, 0, 0, 5)) && fresh.room(0) == 0, "fifty cogs in 50 s, and no room for more, got " + fresh.processed());
+				halfway = saved(r, 3, 0);
+				ProcessingExperimentBlockEntity loaded = new ProcessingExperimentBlockEntity(fresh.getPos(), fresh.getCachedState());
+				loaded.read(fresh.createNbt(r.world.getRegistryManager()), r.world.getRegistryManager());
+				check.accept(loaded.processed().equals(fresh.processed()) && loaded.count(ModItems.IRON_COG) == 50 && loaded.getEnergy() == fresh.getEnergy(), "progress survives saving, got " + loaded.processed());
+			}
+		}
+		check.accept(ticks == 4_220 && used == 422_000, "111 s of cogs and 100 s more at 100 RF a tick, got " + ticks + " ticks and " + used + " RF");
+		check.accept(new Processed(50, 0, 0, 5).equals(halfway.get(ModComponents.PROCESSED)), "broken, it drops with its progress, got " + halfway.get(ModComponents.PROCESSED));
+		ProcessingExperimentBlockEntity placed = new ProcessingExperimentBlockEntity(fresh.getPos(), ModBlocks.PROCESSING_EXPERIMENT.getDefaultState());
+		placed.readComponents(halfway);
+		check.accept(placed.processed().equals(new Processed(50, 0, 0, 5)) && placed.room(0) == 50 && placed.getEnergy() == halfway.getOrDefault(ModComponents.ENERGY, 0), "and placed again it goes on from there");
+		r.set(3, 0, 0, Blocks.AIR);
+		r.set(3, 0, 0, ModBlocks.PROCESSING_EXPERIMENT);
+		check.accept(!saved(r, 3, 0).contains(ModComponents.PROCESSED), "an unused one is an ordinary item");
+
+		// the recipes: the experiment's needs no data
+		r = rig.apply("processing_recipes", 0);
+		Block[] results = {ModBlocks.PROCESSING_EXPERIMENT, ModBlocks.HYPER_COMPRESSION_MACHINE, ModBlocks.MATERIAL_ENCODING_MACHINE};
+		for (int i = 0; i < 3; i++) {
+			ReconstitutionTableBlockEntity table = r.be(4, 2 * i - 2, 0, ReconstitutionTableBlockEntity.class);
+			check.accept(table.preview().isOf(results[i].asItem()), "a table makes " + results[i] + ", got " + table.preview());
+			for (ItemStack tool : new ItemStack[]{ItemStack.EMPTY, new ItemStack(ModItems.ANOMALOUS_DATA_TOOL), ModItems.tool(AnomalyData.FORMATION_1)}) {
+				table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, tool);
+				check.accept(table.preview().isEmpty() == (i > 0), results[i] + (i > 0 ? " needs T1 Processing data" : " needs no data") + ", with " + DataToolItem.data(tool));
+			}
+		}
+		r.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
+		CrafterBlockEntity crafter = r.be(4, 0, 0, CrafterBlockEntity.class);
+		for (int i = 0; i < crafter.cells; i++) {
+			crafter.setPattern(i, Rigs.ingredient(Rigs.PROCESSING[0].charAt(i), 1));
+			crafter.setStack(i, Rigs.ingredient(Rigs.PROCESSING[0].charAt(i), 1));
+		}
+		crafter.setEnergy(Rf.CRAFTER_MAX);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 30);
+		check.accept(crafter.getStack(crafter.slotOutput).isOf(ModBlocks.PROCESSING_EXPERIMENT.asItem()), "a reconstitution machine makes one without a data tool, got " + crafter.getStack(crafter.slotOutput));
+	}
+
+	/** What both rigs show after a minute: the bank's 100,000 RF made five, and tubes carried everything. */
+	private static ConverterBlockEntity converter(Rig r, Item material, int each, Item product, int[] bank, BiConsumer<Boolean, String> check) {
+		ConverterBlockEntity machine = r.be(4, 0, 0, ConverterBlockEntity.class);
+		int power = machine.getEnergy() + r.be(bank[0], bank[1], bank[2], MachineBlockEntity.class).getEnergy();
+		int made = r.be(4, 2, 0, ChestBlockEntity.class).count(product), left = r.be(4, -2, 0, ChestBlockEntity.class).count(material) + machine.count(material);
+		check.accept(made == 5 && power == 0, "100,000 RF make 5 of " + product + ", got " + made + " with " + power + " RF left");
+		check.accept(left + 5 * each == (each == 1 ? 16 : 64), each + " " + material + " each, left " + left);
+		check.accept(machine.status() == ConverterBlockEntity.Status.POWER && !machine.getCachedState().get(AlloyFurnaceBlock.LIT), "then it is out of power, got " + machine.status());
+		for (int i : new int[]{-1, 1}) r.set(4, i, 0, Blocks.AIR); // no more tubes
+		machine.clear();
+		return machine;
+	}
+
+	private static void converts(Rig r, ConverterBlockEntity machine, Item in, int each, Item out, BiConsumer<Boolean, String> check) {
+		machine.clear();
+		machine.setEnergy(Rf.CONVERTER_MAX);
+		ItemStack rest = net.minecraft.block.entity.HopperBlockEntity.transfer(null, machine, new ItemStack(in, each), Direction.UP);
+		for (int i = 0; i < 99; i++) machine.serverTick(r.world);
+		boolean early = !machine.getStack(ConverterBlockEntity.SLOT_OUTPUT).isEmpty();
+		machine.serverTick(r.world);
+		ItemStack made = machine.getStack(ConverterBlockEntity.SLOT_OUTPUT);
+		check.accept(rest.isEmpty() && !early && made.isOf(out) && made.getCount() == 1 && machine.getStack(0).isEmpty() && machine.getEnergy() == Rf.CONVERTER_MAX - 20_000,
+			each + " " + in + " make " + out + " in 5 s for 20,000 RF, got " + made + " with " + machine.getEnergy() + " RF left");
+	}
+
+	private static void compression(Rig r, BiConsumer<Boolean, String> check) {
+		ConverterBlockEntity machine = converter(r, Items.IRON_INGOT, 4, ModItems.SHEETS.get(2), new int[]{4, 0, 1}, check);
+		Item[] ingots = {Items.COPPER_INGOT, Items.GOLD_INGOT, Items.IRON_INGOT, Items.NETHERITE_INGOT, ModItems.ELECTRONUM_INGOT, ModItems.CARBON_STEEL_INGOT, ModItems.SCRANTONUM_INGOT, ModItems.BALANCE_INGOT};
+		for (int i = 0; i < ingots.length; i++) converts(r, machine, ingots[i], 4, ModItems.SHEETS.get(i), check);
+		check.accept(!machine.isValid(0, new ItemStack(ModItems.BLURITE_INGOT)) && !machine.isValid(0, new ItemStack(Items.DIAMOND)) && !machine.isValid(1, new ItemStack(Items.IRON_INGOT))
+			&& machine.canExtract(1, ItemStack.EMPTY, Direction.DOWN) && !machine.canExtract(0, ItemStack.EMPTY, Direction.DOWN), "it takes only what it can compress, and gives only sheets");
+		machine.clear();
+		machine.setStack(0, new ItemStack(Items.IRON_INGOT, 3));
+		machine.serverTick(r.world);
+		check.accept(machine.status() == ConverterBlockEntity.Status.TOO_FEW, "three ingots are too few");
+		machine.setStack(0, new ItemStack(Items.IRON_INGOT, 64));
+
+		// cooling: water of any sort on any side, and none of it used up
+		machine.setEnergy(Rf.CONVERTER_MAX);
+		for (int i = 0; i < 50; i++) machine.serverTick(r.world);
+		check.accept(r.get(5, 0, 0).isOf(Blocks.WATER) && machine.getEnergy() == Rf.CONVERTER_MAX - 50 * 200, "the water isn't used up");
+		r.set(5, 0, 0, Blocks.AIR);
+		for (int i = 0; i < 200; i++) machine.serverTick(r.world);
+		check.accept(machine.status() == ConverterBlockEntity.Status.WATER && machine.getEnergy() == Rf.CONVERTER_MAX - 50 * 200 && machine.getStack(1).isEmpty() && !machine.getCachedState().get(AlloyFurnaceBlock.LIT), "without water it stops and uses nothing, got " + machine.status());
+		r.set(5, 0, 0, Blocks.LAVA);
+		machine.serverTick(r.world);
+		check.accept(machine.status() == ConverterBlockEntity.Status.WATER, "lava doesn't cool");
+		r.set(5, 0, 0, Blocks.AIR);
+		BlockState[] cools = {Blocks.WATER.getDefaultState(), net.minecraft.fluid.Fluids.WATER.getFlowing(3, false).getBlockState(), Blocks.OAK_SLAB.getDefaultState().with(net.minecraft.state.property.Properties.WATERLOGGED, true)};
+		for (Direction d : Direction.values()) {
+			BlockPos side = machine.getPos().offset(d);
+			for (BlockState water : cools) {
+				r.world.setBlockState(side, water, Block.NOTIFY_LISTENERS);
+				machine.setEnergy(1_000);
+				machine.serverTick(r.world);
+				check.accept(machine.status() == ConverterBlockEntity.Status.WORKING, water + " cools it from " + d + ", got " + machine.status());
+			}
+			r.world.setBlockState(side, d == Direction.DOWN ? Blocks.SMOOTH_STONE.getDefaultState() : Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+		}
+		// it carried on from the 50 ticks before: 18 more, then the rest
+		r.set(5, 0, 0, Blocks.WATER);
+		machine.setEnergy(Rf.CONVERTER_MAX);
+		ConverterBlockEntity loaded = ConverterBlockEntity.compression(machine.getPos(), machine.getCachedState());
+		loaded.read(machine.createNbt(r.world.getRegistryManager()), r.world.getRegistryManager());
+		loaded.setWorld(r.world);
+		for (int i = 0; i < 31; i++) loaded.serverTick(r.world);
+		check.accept(loaded.getStack(1).isEmpty(), "it keeps its progress while it waits, no more and no less");
+		loaded.serverTick(r.world);
+		check.accept(loaded.getStack(1).getCount() == 1, "also through saving and loading");
+		machine.setStack(1, new ItemStack(ModItems.SHEETS.get(0), 1));
+		machine.serverTick(r.world);
+		check.accept(machine.status() == ConverterBlockEntity.Status.FULL, "another metal's sheet in the way stops it");
+		machine.setEnergy(0);
+		wired(r, machine, check);
+	}
+
+	private static void encoding(Rig r, BiConsumer<Boolean, String> check) {
+		ConverterBlockEntity machine = converter(r, Items.DIAMOND, 1, ModItems.ENCODED.get(7), new int[]{5, 0, 0}, check);
+		Item[] in = {Items.COPPER_INGOT, Items.IRON_INGOT, Items.GOLD_INGOT, ModItems.ELECTRONUM_INGOT, ModItems.CARBON_STEEL_INGOT, ModItems.BLURITE_INGOT, Items.OBSIDIAN, Items.DIAMOND, Items.EMERALD};
+		for (int i = 0; i < in.length; i++) converts(r, machine, in[i], 1, ModItems.ENCODED.get(i), check);
+		check.accept(!machine.isValid(0, new ItemStack(Items.NETHERITE_INGOT)) && !machine.isValid(0, new ItemStack(ModItems.ENCODED.getFirst())), "it takes only what it can encode");
+		machine.setEnergy(0);
+		wired(r, machine, check);
+	}
+
+	/** A creative generator fills it through Electronum Wire. */
+	private static void wired(Rig r, ConverterBlockEntity machine, BiConsumer<Boolean, String> check) {
+		machine.clear();
+		r.set(3, 0, 0, ModBlocks.ELECTRONUM_WIRE);
+		r.set(2, 0, 0, ModBlocks.ELECTRONUM_WIRE);
+		r.set(2, 1, 0, ModBlocks.CREATIVE_GENERATOR);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 2);
+		check.accept(machine.getEnergy() == Rf.CONVERTER_MAX, "electronum wire fills " + machine.getCachedState().getBlock() + ", got " + machine.getEnergy());
 	}
 
 	private static void gateway(Rig r, BiConsumer<Boolean, String> check) {

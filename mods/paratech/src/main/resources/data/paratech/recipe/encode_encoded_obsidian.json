@@ -1,0 +1,7 @@
+{
+  "type": "paratech:encoding",
+  "ingredient": "minecraft:obsidian",
+  "result": {
+    "id": "paratech:encoded_obsidian"
+  }
+}

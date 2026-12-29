@@ -6,13 +6,15 @@ import me.shedaniel.rei.api.common.util.EntryStacks;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModBlocks;
 
-/** rei_client entrypoint: the alloying and reconstitution pages. */
+/** rei_client entrypoint: the alloying, reconstitution, hyper-compression and material encoding pages. */
 public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
 		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
-		registry.add(new AlloyCategory(), new ReconstitutionCategory());
+		registry.add(new AlloyCategory(), new ReconstitutionCategory(), new ConversionCategory(true), new ConversionCategory(false));
 		registry.addWorkstations(AlloyDisplay.ID, EntryStacks.of(ModBlocks.ALLOY_FURNACE), EntryStacks.of(ModBlocks.ALLOY_MACHINE));
 		registry.addWorkstations(ReconstitutionDisplay.ID, EntryStacks.of(ModBlocks.RECONSTITUTION_TABLE), EntryStacks.of(ModBlocks.RECONSTITUTION_MACHINE));
+		registry.addWorkstations(ConversionDisplay.COMPRESSION, EntryStacks.of(ModBlocks.HYPER_COMPRESSION_MACHINE));
+		registry.addWorkstations(ConversionDisplay.ENCODING, EntryStacks.of(ModBlocks.MATERIAL_ENCODING_MACHINE));
 	}
 }
