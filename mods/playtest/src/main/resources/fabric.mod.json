@@ -3,7 +3,7 @@
 	"id": "playtest",
 	"version": "${version}",
 	"name": "Playtest",
-	"description": "Dev-only in-game playtest checklist: pass/fail items, auto-checks, setup commands, results file. Never shipped to players.",
+	"description": "In-game playtest checklist: pass/fail items, auto-checks, setup commands, results file. In dev and snapshot builds, never in a release.",
 	"authors": ["Josh"],
 	"license": "MIT",
 	"environment": "client",

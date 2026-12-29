@@ -1,6 +1,6 @@
 # Playtesting
 
-The dev-only **playtest** mod puts a checklist on your screen while you play, so you never tab out to check what to test next. It lives in `mods/playtest`, is listed under `"dev"` in `packs/default.json`, loads in `./dev client` / `./dev play`, and is **never** in the `.mrpack` friends download.
+The dev-only **playtest** mod puts a checklist on your screen while you play, so you never tab out to check what to test next. It lives in `mods/playtest`, is listed under `"dev"` in `packs/default.json`, loads in `./dev client` / `./dev play` and in the snapshot instance (README, "Snapshots"), and is **never** in a release.
 
 ## Which build is this?
 
@@ -101,11 +101,14 @@ When you add or change a mechanic, put items for it in the current session's lis
 
 Each GitHub issue carries its own testing notes, and the assignee says whose turn it is.
 
-1. Release the change (README, "Releasing"). In commit messages write `For #13`, not `Fixes #13`: that would close the
+1. Push the change to `main`: once CI passes, it is in the tester's snapshot instance (README, "Snapshots"). In commit messages write `For #13`, not `Fixes #13`: that would close the
    issue before anyone tested it.
-2. Comment on the issue: the version to be on, how to get to the thing quickly (`/cheloniculture spawn clay`), what should
+2. Comment on the issue: the snapshot to be on (the playtest panel shows its number), how to get to the thing quickly (`/cheloniculture spawn clay`), what should
    happen, and any question we chose an answer to. One comment per round, only what changed since the last one.
 3. Add the `ready for review` label and assign the tester.
+
+The tester's checklist marks stay on their computer, in the snapshot instance's `config/playtest/results.json`. They can
+attach that file to the issue, or just comment.
 
 The tester's list is always
 [open, `ready for review`, assigned to them](https://github.com/jdvne/rgb2/issues?q=is%3Aopen+label%3A%22ready+for+review%22+assignee%3A%40me).
