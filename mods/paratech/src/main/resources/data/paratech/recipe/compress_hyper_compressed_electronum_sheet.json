@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "paratech:electronum_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_electronum_sheet"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "paratech:block/processing_experiment_working",
+    "side": "paratech:block/processing_experiment_side",
+    "top": "paratech:block/processing_experiment_top",
+    "bottom": "paratech:block/processing_experiment_top"
+  }
+}

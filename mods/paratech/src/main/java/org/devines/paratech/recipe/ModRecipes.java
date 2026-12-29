@@ -18,6 +18,8 @@ public final class ModRecipes {
 	public static final RecipeSerializer<AlloyRecipe> ALLOYING_SERIALIZER = serializer("alloying", AlloyRecipe.CODEC, AlloyRecipe.PACKET_CODEC);
 	public static final RecipeType<ReconstitutionRecipe> RECONSTITUTION = type("reconstitution");
 	public static final RecipeSerializer<ReconstitutionRecipe> RECONSTITUTION_SERIALIZER = serializer("reconstitution", ReconstitutionRecipe.CODEC, ReconstitutionRecipe.PACKET_CODEC);
+	public static final RecipeType<ConversionRecipe> COMPRESSION = type("compression"), ENCODING = type("encoding");
+	public static final RecipeSerializer<ConversionRecipe> COMPRESSION_SERIALIZER = conversion("compression", ConversionRecipe.Kind.COMPRESSION), ENCODING_SERIALIZER = conversion("encoding", ConversionRecipe.Kind.ENCODING);
 	public static final RecipeSerializer<SmeltingRecipe> COUNTED_SMELTING = cooking("counted_smelting", CountedCooking.Smelting::new, 200);
 	public static final RecipeSerializer<BlastingRecipe> COUNTED_BLASTING = cooking("counted_blasting", CountedCooking.Blasting::new, 100);
 
@@ -25,6 +27,8 @@ public final class ModRecipes {
 	private static <T extends AbstractCookingRecipe> RecipeSerializer<T> cooking(String name, AbstractCookingRecipe.RecipeFactory<T> factory, int time) {
 		return serializer(name, CountedCooking.codec(factory, time), new AbstractCookingRecipe.Serializer<>(factory, time).packetCodec());
 	}
+
+	private static RecipeSerializer<ConversionRecipe> conversion(String name, ConversionRecipe.Kind kind) { return serializer(name, kind.codec(), kind.packetCodec()); }
 
 	private static <T extends Recipe<?>> RecipeType<T> type(String name) {
 		return Registry.register(Registries.RECIPE_TYPE, Paratech.id(name), new RecipeType<T>() {

@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "minecraft:gold_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_gold_sheet"
+  }
+}

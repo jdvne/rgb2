@@ -7,7 +7,7 @@ import net.minecraft.util.Util;
 /** Flat vanilla-container drawing helpers (the same look as Rubies' machine screens). */
 final class Gui {
 	static final int LIGHT = 0xFFFFFFFF, FACE = 0xFFC6C6C6, SHADOW = 0xFF8B8B8B, DARK = 0xFF373737, EDGE = 0xFF000000, TEXT = 0xFF404040;
-	static final int RF = 0xFFF2D93B, WORK = 0xFFFFFFFF, BLOCKED = 0xFFC83C3C, HEAT = 0xFFFF7A1E, GHOST = 0x90C6C6C6;
+	static final int RF = 0xFFF2D93B, WORK = 0xFFFFFFFF, BLOCKED = 0xFFC83C3C, HEAT = 0xFFFF7A1E, GHOST = 0x90C6C6C6, DATA = 0xFF5CF08A;
 
 	static void panel(DrawContext ctx, int x, int y, int w, int h) {
 		ctx.fill(x + 1, y, x + w - 1, y + h, EDGE);
@@ -43,6 +43,15 @@ final class Gui {
 			ctx.fill(x, y + h - fill, x + 1, y + h, 0x60FFFFFF);
 		}
 		for (int q = 1; q < 4; q++) ctx.fill(x + w - 3, y + h * q / 4, x + w, y + h * q / 4 + 1, 0x60000000);
+	}
+
+	/** A sunken bar filled left to right to {@code fraction}. */
+	static void bar(DrawContext ctx, int x, int y, int w, int h, float fraction, int color) {
+		ctx.fill(x - 1, y - 1, x + w + 1, y + h + 1, LIGHT);
+		ctx.fill(x - 1, y - 1, x + w, y + h, DARK);
+		ctx.fill(x, y, x + w, y + h, DARK);
+		int fill = Math.round(w * Math.clamp(fraction, 0f, 1f));
+		if (fill > 0) { ctx.fill(x, y, x + fill, y + h, color); ctx.fill(x, y, x + fill, y + 1, 0x60FFFFFF); }
 	}
 
 	/** Red, pulsing twice a second: no power. */

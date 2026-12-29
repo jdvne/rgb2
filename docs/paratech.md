@@ -50,6 +50,7 @@ lower ones of its kind and does for their recipes.
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
+| T1 Processing | a finished Processing Experiment, while it has power |
 | T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
 | T1 Monster | any other hostile mob (nothing uses it yet) |
@@ -57,7 +58,7 @@ lower ones of its kind and does for their recipes.
 | T3 Monster | ender dragon, wither, warden, elder guardian (`paratech:monster_data_3`; nothing uses it yet) |
 
 The **Reconstitution Table** has a 3x3 grid, four outer corners, and a data slot whose tool is read, not used up.
-Recipes are `paratech:reconstitution` JSON (`pattern`, `corners` as top left, top right, bottom left, bottom right, `data`).
+Recipes are `paratech:reconstitution` JSON (`pattern`, `corners` as top left, top right, bottom left, bottom right, and `data`, left out where none is needed).
 
 ```
 W . . . .      Perpetual Motion Generator 1: T1 Perpetual Motion
@@ -95,6 +96,24 @@ E . . . E      Spawner Generator: T1 Formation
 . T S T .
 . # T # .
 E . . . E
+
+C . . . C      Processing Experiment: no data
+. I s I .      C electronum coil, I iron block, s steel gearbox, c scrantonum cog
+. s c s .
+. I s I .
+C . . . C
+
+g . . . g      Hyper-Compression Machine: T1 Processing
+. i o i .      g iron gearbox, i iron ingot, o gold coil, M basic machine core,
+. M s M .      s steel gearbox, C electronum coil
+. i C i .
+g . . . g
+
+i . . . T      Material Encoding Machine: T1 Processing
+. o d o .      i iron ingot, T carbon steel ingot, o gold coil, d diamond,
+. C G C .      C electronum coil, G glass, u copper coil, M basic machine core
+. u M u .
+T . . . i
 ```
 
 ## Power
@@ -117,16 +136,35 @@ A half block. Use it, and for 50,000 RF (all it stores) it puts the player at a 
 the build limit, safe or not. It leaves a `gateway_residue` entity there: invisible, untouchable, gone after 10 minutes. The data tool outlines it like any anomaly
 and records T2 Spatial from it, within 5 blocks. It is there around you as you arrive, so the quickest way is to record at once.
 
+## Processing Experiment
+
+Takes in 100 iron, 10 carbon steel and 1 scrantonum cog, one a second, then works on for 100 seconds: 211 seconds at 100 RF a tick, 422,000 RF in all.
+- Once complete it is a source of T1 Processing data, but only while it goes on getting its 100 RF a tick. The data tool sees block states only, so the stage is
+  one (`ProcessingExperimentBlock.STAGE`: idle, working, dormant, source).
+- Cogs go in by hand, hopper or tube, in any order, and never more than it still needs (`room`; tubes go through its own `storage`, since Fabric's wrapper would
+  put in a whole stack at once). It gives none back except by hand.
+- Short of cogs it waits and uses nothing; short of power it waits too. Broken, it drops the cogs it hasn't processed, and the item keeps the progress and
+  charge (component `paratech:processed`, `machine/Processed`). A world that should start with a finished one sets the block entity's `Processed` NBT.
+- `/paratech ff 220` on `/paratech rig processing` skips the wait.
+
 ## Machines
 
 **Crafting Machine** and **Reconstitution Machine**: click items into the recipe side, then supply stock by hand, hopper or tube.
-Each stock slot takes only its cell's item, shown faded when it is out; slots without a cell are gray. 100 RF a tick, one second a craft. The Reconstitution Machine needs the data tool in its slot.
+Each stock slot takes only its cell's item, shown faded when it is out; slots without a cell are gray. 100 RF a tick, one second a craft. The Reconstitution Machine needs the data tool in its slot, unless the recipe needs no data.
 
 **Breaking Machine**: breaks the block in front of it for 500 RF and keeps the drops in nine slots, for hands, hoppers or tubes.
 - It works like plain netherite tools, whichever suits the block: the same drops (no silk touch or fortune), experience and time, but at least a second a block.
 - It leaves alone, and spends nothing on: unbreakable blocks, blocks no tool harvests, fluids, fire, and every block with a block entity (chests, machines, spawners, beehives).
 - When a drop has no room it waits, with the block unbroken. A redstone signal stops it.
 - Six facings; the front faces whoever places it.
+
+**Hyper-Compression Machine** and **Material Encoding Machine**: one material in, one item out, 200 RF a tick for 5 seconds, so 20,000 RF each. Both are
+`machine/ConverterBlockEntity`, and their conversions are JSON (`paratech:compression`, `paratech:encoding`: `ingredient`, `result`, optional `count` and `time`,
+whose defaults are in `Rf.java`).
+- Hyper-Compressed Sheets take four ingots: copper, gold, iron, netherite, electronum, carbon steel, scrantonum, balance.
+- Encoded Ingots take one: copper, iron, gold, electronum, carbon steel, blurite ingot, obsidian, diamond, emerald.
+- The Hyper-Compression Machine runs only with water on one of its six sides: a source, flowing water or a waterlogged block. The water isn't used up.
+- Both keep their progress while they wait for power or water. Nothing uses the sheets and encoded ingots yet.
 
 ## Storage and tubes
 
@@ -166,9 +204,10 @@ seeds gives one obelisk per 12,000 blocks square, against one mansion per 9,000:
 - The bank's capacity, machine buffers and craft times are ours.
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing, redstone and what it refuses, and the Alloy Machine's speed and buffer, are ours.
+- So are: that a finished Processing Experiment goes on using power, and keeps its progress when broken; the ingots per sheet, the 5 seconds, and what counts as cooling water.
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|processing|processing_recipes|compression|encoding>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk>`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

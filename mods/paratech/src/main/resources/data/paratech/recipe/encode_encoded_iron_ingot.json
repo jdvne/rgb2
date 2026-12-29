@@ -1,0 +1,7 @@
+{
+  "type": "paratech:encoding",
+  "ingredient": "minecraft:iron_ingot",
+  "result": {
+    "id": "paratech:encoded_iron_ingot"
+  }
+}

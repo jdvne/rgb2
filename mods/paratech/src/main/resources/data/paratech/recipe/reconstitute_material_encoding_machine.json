@@ -1,0 +1,23 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "odo",
+    "vGv",
+    "cMc"
+  ],
+  "corners": "ITTI",
+  "key": {
+    "o": "paratech:gold_coil",
+    "d": "minecraft:diamond",
+    "v": "paratech:electronum_coil",
+    "G": "minecraft:glass",
+    "c": "paratech:copper_coil",
+    "M": "paratech:basic_machine_core",
+    "I": "minecraft:iron_ingot",
+    "T": "paratech:carbon_steel_ingot"
+  },
+  "data": "processing_1",
+  "result": {
+    "id": "paratech:material_encoding_machine"
+  }
+}

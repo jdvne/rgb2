@@ -47,6 +47,23 @@ public final class Rf {
 	/** Ticks before a breaking machine with no room for a drop tries again. */
 	public static final int BREAK_RETRY_TICKS = 20;
 
+	/** The hyper-compression and material encoding machines; they hold two items' worth. */
+	public static final int CONVERTER_PER_TICK = 200;
+	public static final int CONVERTER_MAX = 40_000;
+	/** Ingots in a hyper-compressed sheet, and ticks it takes: 20,000 RF. A recipe can set its own. */
+	public static final int COMPRESS_COUNT = 4, COMPRESS_TICKS = 100;
+	/** The same for an encoded ingot. */
+	public static final int ENCODE_COUNT = 1, ENCODE_TICKS = 100;
+
+	// ---- the processing experiment ---------------------------------------------------------------------------------
+	/** While it works, and to stay a source of data once complete. */
+	public static final int EXPERIMENT_PER_TICK = 100;
+	public static final int EXPERIMENT_MAX = 20_000;
+	/** Cogs it takes in all, and ticks for each. */
+	public static final int EXPERIMENT_IRON = 100, EXPERIMENT_STEEL = 10, EXPERIMENT_SCRANTONUM = 1, EXPERIMENT_COG_TICKS = 20;
+	/** Processing after the last cog. */
+	public static final int EXPERIMENT_END_TICKS = 2_000;
+
 	// ---- the anomalous data tool -----------------------------------------------------------------------------------
 	/** Blocks from the player's eyes at which a creature can still be recorded. Short, so ghasts and wardens are hard. */
 	public static final double CAPTURE_RANGE = 5;

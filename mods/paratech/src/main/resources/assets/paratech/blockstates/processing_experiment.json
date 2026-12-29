@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,stage=idle": {
+      "model": "paratech:block/processing_experiment"
+    },
+    "facing=east,stage=idle": {
+      "model": "paratech:block/processing_experiment",
+      "y": 90
+    },
+    "facing=south,stage=idle": {
+      "model": "paratech:block/processing_experiment",
+      "y": 180
+    },
+    "facing=west,stage=idle": {
+      "model": "paratech:block/processing_experiment",
+      "y": 270
+    },
+    "facing=north,stage=working": {
+      "model": "paratech:block/processing_experiment_working"
+    },
+    "facing=east,stage=working": {
+      "model": "paratech:block/processing_experiment_working",
+      "y": 90
+    },
+    "facing=south,stage=working": {
+      "model": "paratech:block/processing_experiment_working",
+      "y": 180
+    },
+    "facing=west,stage=working": {
+      "model": "paratech:block/processing_experiment_working",
+      "y": 270
+    },
+    "facing=north,stage=dormant": {
+      "model": "paratech:block/processing_experiment_dormant"
+    },
+    "facing=east,stage=dormant": {
+      "model": "paratech:block/processing_experiment_dormant",
+      "y": 90
+    },
+    "facing=south,stage=dormant": {
+      "model": "paratech:block/processing_experiment_dormant",
+      "y": 180
+    },
+    "facing=west,stage=dormant": {
+      "model": "paratech:block/processing_experiment_dormant",
+      "y": 270
+    },
+    "facing=north,stage=source": {
+      "model": "paratech:block/processing_experiment_source"
+    },
+    "facing=east,stage=source": {
+      "model": "paratech:block/processing_experiment_source",
+      "y": 90
+    },
+    "facing=south,stage=source": {
+      "model": "paratech:block/processing_experiment_source",
+      "y": 180
+    },
+    "facing=west,stage=source": {
+      "model": "paratech:block/processing_experiment_source",
+      "y": 270
+    }
+  }
+}

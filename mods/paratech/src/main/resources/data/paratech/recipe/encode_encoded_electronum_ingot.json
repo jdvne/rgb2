@@ -1,0 +1,7 @@
+{
+  "type": "paratech:encoding",
+  "ingredient": "paratech:electronum_ingot",
+  "result": {
+    "id": "paratech:encoded_electronum_ingot"
+  }
+}

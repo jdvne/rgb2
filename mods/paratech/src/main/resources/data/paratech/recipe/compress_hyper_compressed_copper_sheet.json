@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "minecraft:copper_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_copper_sheet"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "paratech:carbon_steel_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_carbon_steel_sheet"
+  }
+}

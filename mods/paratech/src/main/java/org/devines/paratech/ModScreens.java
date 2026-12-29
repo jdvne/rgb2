@@ -5,11 +5,14 @@ import net.minecraft.registry.Registry;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
+import org.devines.paratech.recipe.ConversionRecipe;
 import org.devines.paratech.screen.AlloyScreenHandler;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
+import org.devines.paratech.screen.ConverterScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
+import org.devines.paratech.screen.ProcessingExperimentScreenHandler;
 import org.devines.paratech.screen.ReconstitutionTableScreenHandler;
 import org.devines.paratech.screen.StorageScreenHandler;
 
@@ -17,6 +20,9 @@ public final class ModScreens {
 	public static final ScreenHandlerType<AlloyScreenHandler> ALLOY_FURNACE = register("alloy_furnace", (id, inv) -> new AlloyScreenHandler(id, inv, false));
 	public static final ScreenHandlerType<AlloyScreenHandler> ALLOY_MACHINE = register("alloy_machine", (id, inv) -> new AlloyScreenHandler(id, inv, true));
 	public static final ScreenHandlerType<BreakingMachineScreenHandler> BREAKING_MACHINE = register("breaking_machine", BreakingMachineScreenHandler::new);
+	public static final ScreenHandlerType<ConverterScreenHandler> HYPER_COMPRESSION_MACHINE = register("hyper_compression_machine", (id, inv) -> new ConverterScreenHandler(id, inv, ConversionRecipe.Kind.COMPRESSION));
+	public static final ScreenHandlerType<ConverterScreenHandler> MATERIAL_ENCODING_MACHINE = register("material_encoding_machine", (id, inv) -> new ConverterScreenHandler(id, inv, ConversionRecipe.Kind.ENCODING));
+	public static final ScreenHandlerType<ProcessingExperimentScreenHandler> PROCESSING_EXPERIMENT = register("processing_experiment", ProcessingExperimentScreenHandler::new);
 	public static final ScreenHandlerType<ReconstitutionTableScreenHandler> RECONSTITUTION_TABLE = register("reconstitution_table", ReconstitutionTableScreenHandler::new);
 	public static final ScreenHandlerType<CrafterScreenHandler> CRAFTING_MACHINE = register("crafting_machine", (id, inv) -> new CrafterScreenHandler(id, inv, false));
 	public static final ScreenHandlerType<CrafterScreenHandler> RECONSTITUTION_MACHINE = register("reconstitution_machine", (id, inv) -> new CrafterScreenHandler(id, inv, true));

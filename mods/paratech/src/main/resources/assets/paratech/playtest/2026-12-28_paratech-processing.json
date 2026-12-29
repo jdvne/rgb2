@@ -1,0 +1,136 @@
+{
+ "title": "Paratech processing",
+ "items": [
+  {
+   "id": "experiment",
+   "text": "The left Processing Experiment's cogs turn, and its screen counts cogs in (one a second) and the time left. The bar, counts and faded cogs all fit the panel",
+   "setup": "Builds one fed from a chest by a tube, and a finished one on the right",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig processing"
+   ],
+   "auto": {
+    "signal": "paratech:screen:processing_experiment"
+   }
+  },
+  {
+   "id": "experiment_done",
+   "text": "The left one finishes: its middle glows green, its screen says it holds T1 Processing data, and the chest keeps 28 iron, 6 carbon steel and 3 scrantonum cogs. The data tool outlines both and records T1 Processing",
+   "setup": "Builds the same and skips 220 seconds; gives a blank data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig processing",
+    "paratech ff 220"
+   ],
+   "auto": {
+    "signal": "paratech:captured_processing_1"
+   }
+  },
+  {
+   "id": "experiment_power",
+   "text": "Break the Creative Generator behind the right one. After about 10 seconds its green middle goes dark, and the data tool no longer outlines it",
+   "setup": "Builds the same again; gives a blank data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig processing"
+   ]
+  },
+  {
+   "id": "experiment_break",
+   "text": "Break the left one in survival partway through. The item says how much is done, the cogs it hadn't processed drop, and placed again it goes on from there",
+   "setup": "Builds the same in survival, with a pickaxe",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig processing",
+    "paratech ff 60",
+    "give @s minecraft:iron_pickaxe",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "recipes",
+   "text": "Each table offers its result: Processing Experiment (no data tool in the slot), Hyper-Compression Machine and Material Encoding Machine. The last two offers vanish when you take the tool out",
+   "setup": "Builds three tables with the recipes laid out",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig processing_recipes"
+   ],
+   "auto": {
+    "inventory_has": "paratech:material_encoding_machine",
+    "count": 1
+   }
+  },
+  {
+   "id": "compression",
+   "text": "The Hyper-Compression Machine glows and turns 4 iron ingots into a sheet every 5 seconds. Take the water with the bucket: it stops, and its screen says it needs water on one side",
+   "setup": "Builds one with a water tank behind it and a bank on top; gives the other ingots and a bucket",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig compression"
+   ],
+   "auto": {
+    "signal": "paratech:screen:hyper_compression_machine"
+   }
+  },
+  {
+   "id": "encoding",
+   "text": "The Material Encoding Machine glows and encodes a diamond every 5 seconds",
+   "setup": "Builds one fed from a chest, with a bank behind it; gives the other materials",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig encoding"
+   ],
+   "auto": {
+    "signal": "paratech:screen:material_encoding_machine"
+   }
+  },
+  {
+   "id": "looks",
+   "text": "The eight sheets are easy to tell apart. The nine encoded items look like the real thing with a flickering glitch, and the flicker isn't annoying in the inventory",
+   "setup": "Gives you one of each",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:hyper_compressed_copper_sheet",
+    "give @s paratech:hyper_compressed_gold_sheet",
+    "give @s paratech:hyper_compressed_iron_sheet",
+    "give @s paratech:hyper_compressed_netherite_sheet",
+    "give @s paratech:hyper_compressed_electronum_sheet",
+    "give @s paratech:hyper_compressed_carbon_steel_sheet",
+    "give @s paratech:hyper_compressed_scrantonum_sheet",
+    "give @s paratech:hyper_compressed_balance_sheet",
+    "give @s paratech:encoded_copper_ingot",
+    "give @s paratech:encoded_iron_ingot",
+    "give @s paratech:encoded_gold_ingot",
+    "give @s paratech:encoded_electronum_ingot",
+    "give @s paratech:encoded_carbon_steel_ingot",
+    "give @s paratech:encoded_blurite_ingot",
+    "give @s paratech:encoded_obsidian",
+    "give @s paratech:encoded_diamond",
+    "give @s paratech:encoded_emerald"
+   ]
+  },
+  {
+   "id": "rei",
+   "text": "REI has a Hyper-Compression page (with the note about water) and a Material Encoding page, and the Processing Experiment's recipe says it needs no data",
+   "setup": "Gives you things to look up",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:hyper_compressed_copper_sheet",
+    "give @s paratech:encoded_diamond",
+    "give @s paratech:processing_experiment"
+   ],
+   "auto": {
+    "signal": "paratech:rei_compression"
+   }
+  }
+ ]
+}

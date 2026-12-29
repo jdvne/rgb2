@@ -1,0 +1,21 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "IoI",
+    "MsM",
+    "IvI"
+  ],
+  "corners": "bbbb",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "o": "paratech:gold_coil",
+    "M": "paratech:basic_machine_core",
+    "s": "paratech:steel_gearbox",
+    "v": "paratech:electronum_coil",
+    "b": "paratech:iron_gearbox"
+  },
+  "data": "processing_1",
+  "result": {
+    "id": "paratech:hyper_compression_machine"
+  }
+}

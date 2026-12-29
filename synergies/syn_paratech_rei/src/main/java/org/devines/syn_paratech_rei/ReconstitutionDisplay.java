@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** One Reconstitution Table recipe: 13 cells (empty ones too), then the data tool. 1.21.4 clients don't get recipes, so the server fills these in and REI sends them over. */
+/** One Reconstitution Table recipe: 13 cells (empty ones too), then the data tool (empty if it needs none). 1.21.4 clients don't get recipes, so the server fills these in and REI sends them over. */
 public class ReconstitutionDisplay extends BasicDisplay {
 	static final CategoryIdentifier<ReconstitutionDisplay> ID = CategoryIdentifier.of(ReiCommonPlugin.MOD_ID, "reconstitution");
 
@@ -37,18 +37,18 @@ public class ReconstitutionDisplay extends BasicDisplay {
 			PacketCodecs.VAR_INT, d -> d.data,
 			ReconstitutionDisplay::new));
 
-	/** Ordinal of the {@link org.devines.paratech.data.AnomalyData} it needs. */
+	/** Ordinal of the {@link org.devines.paratech.data.AnomalyData} it needs, or -1 for none. */
 	final int data;
 
 	ReconstitutionDisplay(RecipeEntry<ReconstitutionRecipe> recipe) {
 		this(inputs(recipe.value()), List.of(EntryIngredients.of(recipe.value().result())),
-			Optional.of(recipe.id().getValue()), recipe.value().data().ordinal());
+			Optional.of(recipe.id().getValue()), recipe.value().data().map(Enum::ordinal).orElse(-1));
 	}
 
 	private static List<EntryIngredient> inputs(ReconstitutionRecipe recipe) {
 		List<EntryIngredient> in = new ArrayList<>();
 		for (int i = 0; i < 13; i++) in.add(recipe.cell(i).map(EntryIngredients::ofIngredient).orElse(EntryIngredient.empty()));
-		in.add(EntryIngredients.of(ModItems.tool(recipe.data())));
+		in.add(recipe.data().map(d -> EntryIngredients.of(ModItems.tool(d))).orElse(EntryIngredient.empty()));
 		return in;
 	}
 

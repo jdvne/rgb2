@@ -1,0 +1,7 @@
+{
+  "type": "paratech:compression",
+  "ingredient": "paratech:scrantonum_ingot",
+  "result": {
+    "id": "paratech:hyper_compressed_scrantonum_sheet"
+  }
+}
