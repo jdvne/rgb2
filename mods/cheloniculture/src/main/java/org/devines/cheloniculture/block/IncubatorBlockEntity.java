@@ -217,7 +217,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		be.syncLook();
 		if (!be.waiting.isEmpty() && be.sendTimer++ % 10 == 0) {
 			if (Tubes.send(sw, pos, Cargo.of(be.waiting.get(0)))) { be.waiting.remove(0); be.markDirty(); }
-			else if (!Tubes.hasTube(sw, pos, true)) { // tube removed: let them out
+			else if (!Tubes.wayOut(sw, pos, Cargo.of(be.waiting.get(0)))) { // tube removed, or it only brings eggs: let them out
 				be.waiting.forEach(t -> t.spawn(sw, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5));
 				be.waiting.clear();
 				be.markDirty();
@@ -253,7 +253,6 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	}
 
 	private void hatch(ServerWorld world, BlockPos pos, IncubatorClutch clutch) {
-		boolean piped = Tubes.hasTube(world, pos, true);
 		for (int i = 0; i < clutch.eggs(); i++) {
 			TurtleEntity baby = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
 			if (baby == null) continue;
@@ -268,7 +267,8 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 			if (tag.isOf(Items.NAME_TAG)) {   // auto-tag the hatchling on a random flipper; the tag stays as a pattern for the next one
 				TurtleHooks.applyTag(baby, world.getRandom().nextBoolean() ? "left" : "right", tag);
 			}
-			if (piped) waiting.add(StoredTurtle.from(baby)); else world.spawnEntity(baby);
+			StoredTurtle stored = StoredTurtle.from(baby);
+			if (Tubes.wayOut(world, pos, Cargo.of(stored))) waiting.add(stored); else world.spawnEntity(baby);
 		}
 		world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.8f, 1.0f);
 		world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.02);

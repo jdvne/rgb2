@@ -1607,6 +1607,7 @@ public final class ChelonicultureCommand {
 			java.util.function.ToDoubleFunction<List<Genome>> spread = kids -> kids.stream().mapToDouble(k -> java.util.Arrays.stream(Gene.values()).filter(g -> g != Gene.ARMOR)
 				.mapToDouble(g -> Math.abs(k.base(g) - parent.base(g))).average().orElse(0)).average().orElse(-1);
 			Map<Genetics.Inheritance, Double> hatched = new EnumMap<>(Genetics.Inheritance.class), onSand = new EnumMap<>(Genetics.Inheritance.class);
+			int stuck = 0;
 			for (var kind : Genetics.Inheritance.values()) {
 				world.setBlockState(incPos, Blocks.AIR.getDefaultState());
 				world.setBlockState(incPos, ModBlocks.INCUBATOR.getDefaultState());
@@ -1619,8 +1620,9 @@ public final class ChelonicultureCommand {
 					tank.breed(pair, r);
 					for (int i = 0; i < 200 && hatchery.clutchCount() == 0; i++) tickMachines(world, List.of(ctl, tube));
 					for (int i = 0; i < 20000 && hatchery.clutchCount() > 0; i++) IncubatorBlockEntity.tick(world, incPos, world.getBlockState(incPos), hatchery);
-					for (StoredTurtle baby : hatchery.waiting()) kids.add(baby.genome()); // a tube is attached, so they wait inside
-					hatchery.waiting().clear();
+					// the only tube brings eggs in, so they come out on top instead of waiting inside for good
+					stuck += hatchery.waitingCount();
+					for (TurtleEntity baby : world.getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(incPos).expand(2), TurtleEntity::isBaby)) { kids.add(TurtleHooks.genomeOf(baby)); baby.discard(); }
 				}
 				hatched.put(kind, spread.applyAsDouble(kids));
 
@@ -1640,6 +1642,7 @@ public final class ChelonicultureCommand {
 				TurtleHooks.forgetClutch(world, nest);
 				onSand.put(kind, spread.applyAsDouble(kids));
 			}
+			check.accept(stuck == 0, "hatchlings leave an incubator whose only tube brings eggs: " + stuck + " stuck");
 			Cheloniculture.LOGGER.info("CHELO potions: values land this far from the parents: tank to incubator {}, egg blocks {}", hatched, onSand);
 			for (var by : List.of(hatched, onSand))
 				check.accept(by.get(stabilized) > 0 && by.get(stabilized) < 0.4 && by.get(none) > 0.4 && by.get(none) < 0.85 && by.get(catalyzed) > 0.85, "tank potions change what hatches: " + hatched + ", egg blocks " + onSand);
@@ -2872,7 +2875,7 @@ public final class ChelonicultureCommand {
 		player.interact(plain, net.minecraft.util.Hand.MAIN_HAND);
 		check.accept(Loyalty.owner(plain) == null && player.getMainHandStack().getCount() == 64, "plain turtles ignore kelp");
 		// on average it takes KELP_TO_TAME kelp (low odds, kelp is cheap), but not a fixed count
-		int fedTotal = 0, rounds = 100, fewest = Integer.MAX_VALUE, most = 0;
+		int fedTotal = 0, rounds = 1000, fewest = Integer.MAX_VALUE, most = 0;
 		for (int round = 0; round < rounds; round++) {
 			dog.removeAttached(org.devines.cheloniculture.ModAttachments.OWNER);
 			int fed = 0;
