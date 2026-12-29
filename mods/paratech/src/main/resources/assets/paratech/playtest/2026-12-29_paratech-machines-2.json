@@ -4,7 +4,7 @@
   {
    "id": "dust_rate",
    "text": "The Alloy Machine on copper dust gains only 2 RF a second (open it and watch the power bar's tooltip). It used to fill at once",
-   "setup": "Builds a Creative Generator, a line of copper dust and an Alloy Machine two blocks in front of you",
+   "setup": "Builds a Creative Generator, a line of copper dust and an Alloy Machine a few blocks south of you",
    "run": [
     "gamemode creative",
     "clear @s",
@@ -92,14 +92,18 @@
   },
   {
    "id": "breaking_things",
-   "text": "Empty the machine, then put these in front of it one at a time: a chest with things in it, the shulker box, the spawner, the bee nest, the battery bank. All break, and contents and charge are kept",
-   "setup": "The same rig without the full chest; gives blocks to try",
+   "text": "Put these in front of the Breaking Machine one at a time: a chest with diamonds in it, a shulker box, the spawner, the bee nest, the charged battery bank. All break; contents and charge arrive in the chest on the left, and the spawner and nest drop nothing",
+   "setup": "Builds one with a tube to a chest; gives blocks to try",
    "run": [
     "gamemode creative",
     "clear @s",
-    "paratech rig breaking_full",
-    "paratech ff 1",
-    "kill @e[type=item,distance=..16]"
+    "paratech rig breaking",
+    "give @s minecraft:chest",
+    "give @s minecraft:shulker_box",
+    "give @s minecraft:diamond 10",
+    "give @s minecraft:spawner",
+    "give @s minecraft:bee_nest",
+    "give @s paratech:electronum_battery_bank[paratech:energy=12345]"
    ]
   },
   {
