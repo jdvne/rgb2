@@ -28,7 +28,7 @@ import java.util.Locale;
 
 /** Everything the anomalous data tool can record, and what it is recorded from. A higher tier stands in for the lower ones of its kind. */
 public enum AnomalyData implements StringIdentifiable {
-	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, PERPETUAL_MOTION_3, PERPETUAL_MOTION_4, PERPETUAL_MOTION_5, FORMATION_1, SPATIAL_1, SPATIAL_2, PROCESSING_1, THAUMATURGY_1, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3, MEMETICS_1;
+	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, PERPETUAL_MOTION_3, PERPETUAL_MOTION_4, PERPETUAL_MOTION_5, FORMATION_1, SPATIAL_1, SPATIAL_2, PROCESSING_1, THAUMATURGY_1, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3, MEMETICS_1, MEMETICS_2;
 
 	public static final Codec<AnomalyData> CODEC = StringIdentifiable.createCodec(AnomalyData::values);
 	public static final PacketCodec<io.netty.buffer.ByteBuf, AnomalyData> PACKET_CODEC = PacketCodecs.VAR_INT.xmap(i -> values()[Math.floorMod(i, values().length)], AnomalyData::ordinal);
@@ -62,6 +62,7 @@ public enum AnomalyData implements StringIdentifiable {
 		if (state.isOf(Blocks.ENCHANTING_TABLE) || state.isOf(Blocks.BREWING_STAND)) return THAUMATURGY_1;
 		if (state.getBlock() instanceof PerpetualMotionBlock generator) return generator.data;
 		if (state.isOf(ModBlocks.PROCESSING_EXPERIMENT)) return state.get(ProcessingExperimentBlock.STAGE) == ProcessingExperimentBlock.Stage.SOURCE ? PROCESSING_1 : null;
+		if (state.getBlock() instanceof GlyphBlock glyph && glyph.hazard.hazardClass == 'E') return MEMETICS_2;
 		if (state.getBlock() instanceof GlyphBlock || state.isOf(ModBlocks.OBELISK_GLYPH)) return MEMETICS_1;
 		FluidState fluid = state.getFluidState();
 		return !fluid.isEmpty() && !fluid.isStill() && fluid.isIn(FluidTags.WATER) ? PERPETUAL_MOTION_1 : null;

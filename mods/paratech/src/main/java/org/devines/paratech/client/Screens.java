@@ -1,8 +1,14 @@
 package org.devines.paratech.client;
 
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import org.devines.paratech.ModItems;
@@ -10,6 +16,7 @@ import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.ConverterBlockEntity;
+import org.devines.paratech.machine.DrugMachineBlockEntity;
 import org.devines.paratech.machine.Processed;
 import org.devines.paratech.machine.ProcessingExperimentBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
@@ -19,6 +26,7 @@ import org.devines.paratech.screen.AlloyScreenHandler;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
 import org.devines.paratech.screen.ConverterScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
+import org.devines.paratech.screen.DrugMachineScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
 import org.devines.paratech.screen.ParaScreenHandler;
@@ -99,6 +107,33 @@ final class Screens {
 			int kind = ProcessingExperimentBlockEntity.kind(slot.id);
 			if (slot.id < ProcessingExperimentBlockEntity.SLOTS && !slot.hasStack() && handler.room(kind) > 0) Gui.faded(ctx, new ItemStack(ProcessingExperimentBlockEntity.cog(kind)), slot.x, slot.y);
 		}
+	}
+
+	static final class Drug extends ParaScreen<DrugMachineScreenHandler> {
+		Drug(DrugMachineScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			var all = DrugMachineBlockEntity.Status.values();
+			var status = all[Math.floorMod(handler.get(3), all.length)];
+			boolean blocked = status != DrugMachineBlockEntity.Status.NOTHING && status != DrugMachineBlockEntity.Status.WORKING;
+			Gui.arrow(ctx, x + 102, y + 33, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			label(ctx, Text.translatable("gui.paratech.drug." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 76, true);
+			energy(ctx, 10, 17, 52, Rf.DRUG_MAX);
+			FluidVariant fluid = FluidVariant.of(Registries.FLUID.get(handler.get(5)));
+			Gui.gauge(ctx, x + 28, y + 17, 12, 52, handler.get(4) / (float) Rf.DRUG_TANK, fluid.isBlank() ? 0 : 0xFF000000 | FluidVariantRendering.getColor(fluid));
+			hover(27, 16, 14, 54, handler.get(4) == 0 ? Text.translatable("tooltip.paratech.tank_empty") : Text.translatable("tooltip.paratech.tank", FluidVariantAttributes.getName(fluid), handler.get(4) / 81, Rf.DRUG_TANK / 81));
+		}
+
+		/** Empty slots show what goes there. */
+		@Override
+		protected void drawSlot(DrawContext ctx, Slot slot) {
+			super.drawSlot(ctx, slot);
+			if (slot.id >= HINTS.length || slot.hasStack()) return;
+			Gui.faded(ctx, new ItemStack(HINTS[slot.id]), slot.x, slot.y);
+		}
+
+		private static final Item[] HINTS = {Items.WATER_BUCKET, Items.GLASS_BOTTLE, ModItems.ANOMALOUS_DATA_TOOL};
 	}
 
 	static final class ReconstitutionTable extends ParaScreen<ReconstitutionTableScreenHandler> {

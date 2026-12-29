@@ -1,0 +1,171 @@
+{
+ "title": "Paratech memetics 2",
+ "items": [
+  {
+   "id": "worms",
+   "text": "Light blue Amnesia Worms with no description, bar or data. Hold them still: they are gone after 30 seconds, with no message. Again, but move them to another slot before that: the clock starts over",
+   "setup": "Survival with 8 worms. Click again for more",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech hazard clear all",
+    "give @s paratech:amnesia_worm 8",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "glance",
+   "text": "Turn slowly to the right: long before the far glyph is in the middle of the screen, you get its hazard. Then click the bed: you lie down and it is cured at once",
+   "setup": "Builds one glyph far off to the right, at night so the bed works; gives a bed. The game goes back to survival",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech hazard clear all",
+    "time set night",
+    "paratech rig glance",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "drug_machine",
+   "text": "Three Drug Machines at work: a flask that bubbles over a flame, the arrow, power and water gauges and their tooltips look right. The left makes Class F Amnestics, the others Class E. Try the bucket on a machine and shift-click things in",
+   "setup": "Builds three with a charged bank each",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig drug"
+   ],
+   "auto": {
+    "signal": "paratech:screen:drug_machine"
+   }
+  },
+  {
+   "id": "rei_drug",
+   "text": "In REI, look up how Class E Amnestics are made: the Drug Machine page shows water, a bottle, T1 Memetics and two recipes, and all of it fits",
+   "setup": "Gives the drinks and the machine",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:class_e_amnestics",
+    "give @s paratech:drug_machine"
+   ],
+   "auto": {
+    "signal": "paratech:rei_drug"
+   }
+  },
+  {
+   "id": "amnestics",
+   "text": "Drink the Class F Amnestics: all four gray hazards go, the four orange ones stay, and one level is spent. Then the Class E ones: the rest go, for three levels. A third drink won't go down without the levels",
+   "setup": "All eight hazards, 5 levels and both drinks, in survival",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech hazard clear all",
+    "xp set @s 5 levels",
+    "give @s paratech:class_f_amnestics 2",
+    "give @s paratech:class_e_amnestics 2",
+    "paratech hazard give all",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:amnestics_e"
+   }
+  },
+  {
+   "id": "overheating",
+   "text": "You lose half a heart every 4 seconds. It stops in the pool, in the powder snow (which doesn't freeze you) and in the cauldron, at the left end",
+   "setup": "Survival with Overheating beside the three places to cool down. Don't look at the wall",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech hazard clear all",
+    "paratech rig glyphs_e",
+    "paratech hazard give overheating",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "tunneled",
+   "text": "You can't jump, and A and D do nothing on foot, sprinting or swimming; W and S work. You are a bit faster",
+   "setup": "Survival with Grounded, Tunneled and Speed Increase",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech hazard clear all",
+    "paratech hazard give grounded",
+    "paratech hazard give tunneled",
+    "paratech hazard give speed_increase",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "glyphs_e",
+   "text": "Four orange glyphs, each a shade and symbol of its own, and four matching icons at the top right. The data tool outlines them and records T2 Memetics",
+   "setup": "Builds the Class E glyphs; gives a data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig glyphs_e"
+   ],
+   "auto": {
+    "signal": "paratech:captured_memetics_2"
+   }
+  },
+  {
+   "id": "chamber",
+   "text": "Dig in: at the wall's inside a line at the bottom of the screen warns you, and stays about 6 seconds. It looks like a tomb, with coffins you'd take for coffins",
+   "setup": "Builds a Sealed Chamber above ground; gives a pickaxe",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech hazard clear all",
+    "paratech rig sealed_chamber"
+   ],
+   "auto": {
+    "signal": "paratech:chamber_entered"
+   }
+  },
+  {
+   "id": "chamber_real",
+   "text": "A real one, deep in the Deep Dark: no sculk on or in its walls, no way in, and the same warning. Dig out to see it from outside",
+   "setup": "Goes to the nearest one, inside (it may take a few seconds)",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s minecraft:diamond_pickaxe",
+    "give @s minecraft:torch 64",
+    "paratech find sealed_chamber"
+   ],
+   "auto": {
+    "signal": "paratech:chamber_entered"
+   }
+  },
+  {
+   "id": "experiment",
+   "text": "Take the levels, use the Glyph Experiment on the right: it takes 10, lights up orange for some seconds, and the game doesn't stutter. Then run /paratech glyphs: more of both classes than before (the count was printed when this started). The recipe on the table at the left is right",
+   "setup": "Builds it with its recipe, in survival with 12 levels, and counts the glyphs near you first",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech hazard clear all",
+    "paratech rig glyph_experiment",
+    "xp set @s 12 levels",
+    "paratech glyphs",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:glyph_experiment"
+   }
+  },
+  {
+   "id": "experiment_found",
+   "text": "A Class E glyph the experiment made, on stone or deepslate and below Y 63",
+   "setup": "Goes to the nearest Class E glyph; do the one above first",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech find class_e_glyph"
+   ]
+  }
+ ]
+}

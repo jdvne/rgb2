@@ -1,0 +1,19 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "hih",
+    "fdf",
+    "hih"
+  ],
+  "corners": "aaaa",
+  "key": {
+    "h": "paratech:blurite_ingot",
+    "i": "minecraft:ink_sac",
+    "f": "minecraft:feather",
+    "d": "minecraft:diamond",
+    "a": "minecraft:book"
+  },
+  "result": {
+    "id": "paratech:glyph_experiment"
+  }
+}

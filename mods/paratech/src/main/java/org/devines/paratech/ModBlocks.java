@@ -1,7 +1,9 @@
 package org.devines.paratech;
 
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -17,6 +19,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.world.poi.PointOfInterestType;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
@@ -27,6 +30,8 @@ import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.ConverterBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.CreativeGeneratorBlockEntity;
+import org.devines.paratech.machine.DrugMachineBlock;
+import org.devines.paratech.machine.DrugMachineBlockEntity;
 import org.devines.paratech.machine.FacingPoweredBlock;
 import org.devines.paratech.machine.FurnaceMachineBlock;
 import org.devines.paratech.machine.FurnaceMachineBlockEntity;
@@ -46,6 +51,8 @@ import org.devines.paratech.machine.SpawnerGeneratorBlock;
 import org.devines.paratech.machine.SpawnerGeneratorBlockEntity;
 import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.GlyphBlock;
+import org.devines.paratech.memetic.GlyphExperimentBlock;
+import org.devines.paratech.memetic.GlyphExperimentBlockEntity;
 import org.devines.paratech.storage.StorageBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.tube.TubeBlock;
@@ -88,6 +95,8 @@ public final class ModBlocks {
 		.luminance(s -> switch (s.get(ProcessingExperimentBlock.STAGE)) { case SOURCE -> 11; case WORKING -> 5; default -> 0; }));
 	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
+	public static final Block DRUG_MACHINE = register("drug_machine", s -> new DrugMachineBlock(s, () -> ModBlocks.DRUG_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
+	public static final Block GLYPH_EXPERIMENT = register("glyph_experiment", s -> new GlyphExperimentBlock(s, () -> ModBlocks.GLYPH_EXPERIMENT_BE), metal(MapColor.BLACK).strength(3.5f).luminance(s -> s.get(GlyphExperimentBlock.LIT) ? 10 : 0));
 	/** The same block as the breaking machine, around another block entity. */
 	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
@@ -121,9 +130,15 @@ public final class ModBlocks {
 	public static final Block SPATIAL_LOOP = Registry.register(Registries.BLOCK, key("spatial_loop"), new SpatialLoopBlock(AbstractBlock.Settings.create()
 		.registryKey(key("spatial_loop")).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
 
-	/** One for each class F cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
+	/** One for each cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
 	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
 		.sounds(BlockSoundGroup.STONE).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK))).toList();
+
+	/** The glyphs of one class. */
+	public static List<Block> glyphs(char hazardClass) { return GLYPHS.stream().filter(b -> ((GlyphBlock) b).hazard.hazardClass == hazardClass).toList(); }
+
+	/** Makes the world keep a list of where glyphs are, so that nobody has to search for them. */
+	public static final PointOfInterestType GLYPH_POI = PointOfInterestHelper.register(Paratech.id("glyph"), 0, 1, GLYPHS.toArray(Block[]::new));
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
 	public static final BlockEntityType<?> RECONSTITUTION_TABLE_BE = be("reconstitution_table", ReconstitutionTableBlockEntity::new, RECONSTITUTION_TABLE);
@@ -144,6 +159,8 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> HANDIWORK_MACHINE_BE = be("handiwork_machine", HandiworkMachineBlockEntity::new, HANDIWORK_MACHINE);
 	public static final BlockEntityType<?> FURNACE_MACHINE_BE = be("furnace_machine", FurnaceMachineBlockEntity::new, FURNACE_MACHINE);
 	public static final BlockEntityType<?> PLACING_MACHINE_BE = be("placing_machine", PlacingMachineBlockEntity::new, PLACING_MACHINE);
+	public static final BlockEntityType<DrugMachineBlockEntity> DRUG_MACHINE_BE = be("drug_machine", DrugMachineBlockEntity::new, DRUG_MACHINE);
+	public static final BlockEntityType<GlyphExperimentBlockEntity> GLYPH_EXPERIMENT_BE = be("glyph_experiment", GlyphExperimentBlockEntity::new, GLYPH_EXPERIMENT);
 	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
 	public static final BlockEntityType<StorageBlockEntity> STORAGE_BE = be("storage", StorageBlockEntity::new, SLOT_CONTAINER, CATALOG_CONTAINER, BARREL_CONTAINER);
 	public static final BlockEntityType<TubeBlockEntity> ITEM_TUBE_BE = be("item_tube", TubeBlockEntity::new, ITEM_TUBE, OPAQUE_ITEM_TUBE);
@@ -184,6 +201,7 @@ public final class ModBlocks {
 
 	public static void register() {
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.storage, STORAGE_BE);
+		FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.tank, DRUG_MACHINE_BE);
 		ItemStorage.SIDED.registerForBlockEntity(ProcessingExperimentBlockEntity::storage, PROCESSING_EXPERIMENT_BE);
 	}
 

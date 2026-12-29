@@ -109,6 +109,9 @@ public final class Selftest {
 			MemeticSelftest.run(world, rig, check);
 			FastfootChecks.run(rig.apply("fastfoot", 0), rig.apply("fastfoot_swim", 0), check);
 			DataChecks.run(world, check);
+			AmnesticSelftest.run(world, rig, check);
+			ClassESelftest.run(world, rig, check);
+			GlyphExperimentSelftest.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -191,11 +194,20 @@ public final class Selftest {
 			if (r.value() instanceof org.devines.paratech.recipe.AlloyRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ReconstitutionRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ConversionRecipe a) made.add(a.result().getItem());
+			if (r.value() instanceof org.devines.paratech.recipe.DrugRecipe a) made.add(a.result().getItem());
 		}
 		made.add(ModItems.GUIDE_TO_HIDE_TANNING); // from a Quiet Library: LibraryChecks
-		check.accept(ours == 110, "all 110 recipes load, got " + ours);
+		int files = recipeFiles();
+		check.accept(files > 100 && ours == files, "all " + files + " recipes load, got " + ours);
 		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
 		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && !(i instanceof net.minecraft.item.SpawnEggItem) && !(Block.getBlockFromItem(i) instanceof org.devines.paratech.memetic.GlyphBlock) && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
+	}
+
+	/** How many recipes the mod ships. */
+	private static int recipeFiles() {
+		var dir = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Paratech.MOD_ID).flatMap(m -> m.findPath("data/" + Paratech.MOD_ID + "/recipe")).orElseThrow();
+		try (var files = java.nio.file.Files.list(dir)) { return (int) files.filter(p -> p.toString().endsWith(".json")).count(); }
+		catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
 	}
 
 	@SuppressWarnings("unchecked")
@@ -851,7 +863,7 @@ public final class Selftest {
 
 	private static void registries(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var reg = world.getRegistryManager();
-		for (String s : List.of("basalt_obelisk", "paraspatial_staircase", "quiet_library", "micro_factory")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
+		for (String s : List.of("basalt_obelisk", "paraspatial_staircase", "quiet_library", "micro_factory", "sealed_chamber")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
 		for (String f : List.of("dead_large_drone", "dead_small_drone", "drone_scrap", "cognitohazard_glyphs")) check.accept(reg.getOrThrow(RegistryKeys.PLACED_FEATURE).containsId(Paratech.id(f)), "feature " + f + " loads");
 		for (var tag : List.of(Drones.SHELLS, Drones.COMPONENTS)) for (Block b : tagged(tag)) check.accept(b.getDefaultState().isIn(BlockTags.NEEDS_DIAMOND_TOOL), b + " needs a diamond pickaxe");
 		check.accept(tagged(Drones.SHELLS).size() == 5 && tagged(Drones.COMPONENTS).size() == 4, "five kinds of shell and four of component");

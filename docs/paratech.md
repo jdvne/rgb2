@@ -52,7 +52,8 @@ lower ones of its kind and does for their recipes.
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
 | T1 Processing | a finished Processing Experiment, while it has power |
 | T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
-| T1 Memetics | any cognitohazard glyph, or an engraved block of the basalt obelisk (nothing uses it yet) |
+| T1 Memetics | any Class F glyph, or an engraved block of the basalt obelisk |
+| T2 Memetics | any Class E glyph |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
 | T1 Monster | any other hostile mob (nothing uses it yet) |
 | T2 Monster | blaze, enderman, ghast, piglin brute, guardian, shulker, evoker (entity tag `paratech:monster_data_2`; nothing uses it yet) |
@@ -238,33 +239,84 @@ The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines the
 
 ## Cognitohazards and glyphs
 
-A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player or mob, not a status effect: milk does nothing, and it survives saving, logging out and
-changing dimension. Death or a cure ends it. The numbers for this and the next two sections are in `Tuning.java`. All four so far are class F, the mildest:
+A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player, not a status effect: milk does nothing, and it survives saving, logging out and
+changing dimension. Death or a cure ends it. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
 
 | Hazard | What it does |
 |---|---|
-| Speed Reduction | 15% slower, as Slowness I. The only one that does anything to mobs |
+| **Class F** | |
+| Speed Reduction | 15% slower, as Slowness I |
 | Hunger | as Hunger I |
 | Blindness | black fog, but you see 20 blocks instead of the effect's 5 |
 | No Backwards Movement | the back key does nothing on foot or in water. Riding, gliding and creative flight are free |
+| **Class E** | |
+| Overheating | half a heart every 4 seconds (own damage type, past armor) unless in water, powder snow, a cauldron of either, or the End. Rain is no help. Freezing does nothing to you |
+| Grounded | no jumping |
+| Speed Increase | 20% faster, as Speed I |
+| Tunneled | the left and right keys do nothing, as with No Backwards Movement |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
-- **Cures**: a full sleep in a bed (all low-class ones; lying down for a moment doesn't count) and Amnesia Worm Essence. `Cognitohazards.clearLow` is the one
-  call that later amnestics need.
-- The fog, the icons and the back key are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
+- Mobs can't have any of them. A later one that works on mobs says so in the enum (`Cognitohazard.mobs`).
+- **Cures**: getting into a bed (all class F ones, with no need to sleep; never a class E one), Amnesia Worm Essence and amnestics.
+- The fog, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
 
-**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own gray and symbol, hang flat on a wall. A player who looks at one from 8 blocks or nearer gets its hazard
-at once, creative players too. The server checks every 5 ticks with one ray along the player's view: walls and doors stop it; glass, plants and water don't.
+**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
+too, from up to 32 blocks away (20 with Blindness) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
+glass, plants and water don't. The server looks every 3 ticks. It never searches blocks: glyphs are points of interest (`ModBlocks.GLYPH_POI`), which the world itself keeps a list of, and only
+those in view that would give something new cost any rays (a look takes some 25 microseconds).
 Nothing breaks a glyph (pistons, explosions, water), but it goes with the block behind it. `world/GlyphFeature` scatters them on cave walls of plain
-stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface.
+stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface. Those are class F only: class E glyphs are found in structures and come from the Glyph Experiment.
+
+### Sealed Chamber
+
+A tomb of deepslate bricks in the Deep Dark (`world/ChamberLayout`, a pure function of the seed): walls two blocks thick, no way in, six coffins along the sides and a bigger one in the middle, soul
+lanterns, and 14 class E glyphs with all four kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot, each as likely. Chambers are about twice as common as ancient cities and keep
+5 chunks from them (`structure_set/sealed_chambers.json`). Whoever gets inside its bounds is told at the bottom of the screen, for 6 seconds: "There are dangerous things in this chamber that cannot be unseen."
+(`world/SealedChamber`); the names of the hazards they get meanwhile wait behind that.
+Sculk never touches it: it spreads during worldgen into the chunks beside its own, bricks included, so every chunk next to a chamber builds it again as its last step (`BuiltPiece.generate`), before any player can be there.
+
+### Glyph Experiment
+
+Made on a Reconstitution Table, with no data:
+
+```
+blurite ingot  ink sac  blurite ingot        corners: books
+feather        diamond  feather
+blurite ingot  ink sac  blurite ingot
+```
+
+Using it takes 10 experience levels and nothing else. It then lights up and draws glyphs in all chunks within 8 of its own, a chunk a tick from the nearest out: some 300 in all, one in twelve of them class E, on plain stone and
+deepslate only, below y 63 and ever more of them deeper down. It never loads a chunk: it waits a minute for those that aren't there and leaves the rest. It goes on after a restart, and can be used again.
+Glyphs in caves you have mined out or built in are fair game, if the wall is plain stone or deepslate.
 
 ## Amnesia Worms
 
-One in ten blocks of dirt (plain dirt only, no silk touch) also drops an Amnesia Worm. It lasts 30 seconds on a player or 10 on the ground, and forever anywhere else.
-There is one clock per stack (component `paratech:worm_age`, run by `memetic/AmnesiaWorms`), and it only goes forward: each second carried takes a thirtieth of the
-worm's life and each second on the ground a tenth, a chest stops it, and dropping, moving or splitting changes nothing. Stacks of different ages don't merge by themselves; a
-click merges them to the older age. Bundles and the crafting grid count as carried. Three worms, in a slot each and of any age, make **Amnesia Worm Essence**: a drink that costs one heart and, half the time, clears
-one low-class cognitohazard.
+One in ten blocks of dirt (plain dirt only, no silk touch) also drops an Amnesia Worm. It is gone after 30 seconds on a player or 10 on the ground, and lasts forever anywhere
+else. That is a secret of the game: no description, bar, message, sound or data on the item says so. `memetic/AmnesiaWorms` keeps a clock on the server for each stack in each place, so
+worms always stack, and the clock starts over whenever a stack is moved to another slot, dropped, picked up, put in or taken out of a container, or has more worms put to it. Shuffling
+them to keep them is meant to work. Logging out starts it over too. Bundles and the crafting grid count as carried. Three worms, in a slot each, make **Amnesia Worm Essence**: a drink
+that costs one heart and, half the time, clears one class F cognitohazard. If it cleared none, it clears a class E one a fifth of the time.
+
+## Drug Machine and amnestics
+
+```
+glass        gold jewel          glass
+copper coil  basic machine core  copper coil
+iron ingot   iron bars           iron ingot
+```
+
+The Drug Machine (`machine/DrugMachineBlockEntity`) makes a bottle of something from up to three kinds of item, a fluid, a glass bottle and, for some, data from a tool that is never used up. It uses 50 RF
+a tick for 10 seconds, so 10,000 RF, and holds 20,000. Its tank holds four buckets of a fluid some recipe needs, and a drug takes a bottle's worth, a third of a bucket. Fill it with a bucket in hand, by the
+bucket slot (the empty bucket stays there; tubes may take it out), or by pipes from other mods; what is in the tank is lost when it is broken. Tubes and hoppers keep each kind of item to one of the three slots.
+Recipes are JSON (`paratech:drug`, format in `recipe/DrugRecipe`). How the items are spread over the slots doesn't matter. Where two recipes fit, the one that uses the data in the machine goes first, and
+waits for its full count: with a T1 Memetics tool in it, essence becomes Class E Amnestics, without one Class F.
+
+| | From (with water and a bottle) | Clears | Takes |
+|---|---|---|---|
+| Class F Amnestics | 1 Amnesia Worm Essence | every class F cognitohazard | 1 experience level |
+| Class E Amnestics | T1 Memetics, and 3 Class F Amnestics or 3 Amnesia Worm Essence | every class E and F one | 3 levels |
+
+Without the levels they can't be drunk (creative players need none). They give the bottle back.
 
 ## Micro-Factory
 
@@ -304,12 +356,13 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
-- And: the hazards' strengths, the glyphs' range and rarity, everything about how the worms' clock runs, how many essences three worms make, and what the Micro-Factory holds.
+- And: the Drug Machine's speed and tank, how much water a drug takes, and that amnestics need their levels up front,
+  the hazards' strengths, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
 
 - And: that full buckets wait when the Placing Machine's empty-bucket slot is full, and that any pickaxe harvests the five metal blocks (as with the Block of Electronum before them).
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.
