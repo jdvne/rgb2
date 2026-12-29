@@ -58,7 +58,6 @@ import org.devines.paratech.world.GatewayResidue;
 import org.devines.paratech.world.ModWorld;
 import org.devines.paratech.world.ObeliskBlock;
 import org.devines.paratech.world.ObeliskLayout;
-import org.devines.paratech.world.StaircaseGuard;
 import org.devines.paratech.world.StaircaseLayout;
 
 import java.util.ArrayList;
@@ -701,12 +700,8 @@ public final class Selftest {
 			if (s.getLuminance() > 0) dark = false;
 		}
 		check.accept(loops == 6, "six loop blocks fill the doorway, got " + loops);
-		check.accept(StaircaseLayout.LOOP.stream().allMatch(p -> at.apply(new BlockPos(p.getX(), -p.getY(), p.getZ())).isOf(ModBlocks.SPATIAL_LOOP)), "the guard knows where the loop is");
-		BlockPos inside = r.at(8 + 4, 0, -1 - 20), outside = r.at(2, 0, 0);
-		check.accept(StaircaseGuard.intactAt(r.world, inside) != null && StaircaseGuard.intactAt(r.world, outside) == null, "an intact staircase is guarded, inside its bounds only");
-		java.util.UUID one = new java.util.UUID(0, 1), two = new java.util.UUID(0, 2);
-		check.accept(one.equals(StaircaseGuard.holder(null, List.of(one, two))) && one.equals(StaircaseGuard.holder(one, List.of(two, one))) && two.equals(StaircaseGuard.holder(one, List.of(two)))
-			&& StaircaseGuard.holder(one, List.of()) == null, "a staircase holds whoever came first until they leave");
+		check.accept(StaircaseLayout.LOOP.stream().allMatch(p -> at.apply(new BlockPos(p.getX(), -p.getY(), p.getZ())).isOf(ModBlocks.SPATIAL_LOOP)), "the layout knows where the loop is");
+		StairChecks.run(r, check);
 		check.accept(walls, "the shaft is closed all round");
 		check.accept(dark, "nothing inside gives light");
 		check.accept(at.apply(new BlockPos(0, -1, -1)).isOf(Blocks.IRON_DOOR), "an iron door on the hut");
@@ -725,7 +720,7 @@ public final class Selftest {
 		int left = 0;
 		for (int d = 39; d <= 41; d++) for (int z = 8; z <= 9; z++) if (at.apply(new BlockPos(2, d, z)).isOf(ModBlocks.SPATIAL_LOOP)) left++;
 		check.accept(left == 0, "breaking a wall beside the loop clears it, " + left + " left");
-		check.accept(StaircaseGuard.intactAt(r.world, inside) == null, "a broken staircase lets everyone in");
+		check.accept(StairChecks.wells(r).isEmpty(), "with the loop broken nobody is drawn at a copy");
 		var structure = r.world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(RegistryKey.of(RegistryKeys.STRUCTURE, Paratech.id("paraspatial_staircase")));
 		check.accept(structure != null && Arrays.stream(SpawnGroup.values()).allMatch(g -> structure.getStructureSpawns().containsKey(g) && structure.getStructureSpawns().get(g).spawns().isEmpty()), "nothing spawns in a staircase");
 	}

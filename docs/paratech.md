@@ -221,8 +221,17 @@ An industrial shed on dry, fairly level land in any biome: gray concrete, deepsl
 wish nothing bright and no copper. The stairs (`world/StaircaseLayout`) repeat every 12 blocks, and invisible
 `spatial_loop` blocks in the fourth turn's doorway put the player 12 higher, so the way down never ends. The layout must stay exactly
 periodic: no random decay. Breaking a block beside the loop clears all of it; the real bottom is an empty landing. No light inside, and the structure's
-bounds allow no mob spawning. While the loop is intact, one player at a time can be inside the structure's bounds (`world/StaircaseGuard`); others are
-put back where they were.
+bounds allow no mob spawning.
+
+Any number of players can be inside. The loop lifts each on their own, so a friend a few steps ahead is really 12 blocks up once they are through. To hide
+that, each client draws the others at the nearest copy of where they are (`Stairwell.shift`): one turn lower, one higher, or as they are.
+- Nearest is measured along the stairs, half a turn's walk at most, not in height: the two ends of one flight are 6 blocks apart in height, half a turn, and in plain sight. Two people
+  half a turn's walk apart always have a wall between them, so nobody is seen to switch copies or could be seen in both (the self test looks along the sight lines).
+- Only from a lap and a half before the loop down. Above that, and once the loop is broken, everyone is drawn where they are. The one seam left: somebody who has been
+  through, turns back and climbs a whole turn past where the loop put them drops out of the sight of a friend still in the last turn, who has not been through.
+- It is drawing only (`client/StairCopies`): others are moved for the length of a frame and back, so name, shadow, light and culling go along. Whoever the loop lifts is put up there at once
+  on other clients instead of gliding. Hits, clicks and sounds, footsteps included, still belong to the real spot.
+- Alone, `/paratech walker [ahead|behind|stop]` walks a stand-in for a second player through the nearest staircase with you, sent to your client only.
 
 ## Basalt obelisk
 
@@ -364,5 +373,5 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
 ## Commands (op)
 
 `/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `walker [ahead|behind|stop]` (a second player on the stairs), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

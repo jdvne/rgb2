@@ -62,7 +62,7 @@ public final class ParatechCommand {
 			.then(CommandManager.literal("find").then(CommandManager.argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(FINDS, b))
 				.executes(c -> find(c, StringArgumentType.getString(c, "what")))))
 			.then(MemeticCommands.hazard()).then(MemeticCommands.worms()).then(MemeticCommands.glyphs())
-			.then(FastfootCommands.fastfoot())
+			.then(FastfootCommands.fastfoot()).then(StairWalker.command())
 			.then(CommandManager.literal("selftest").executes(c -> {
 				try { return Selftest.run(c.getSource()); }
 				catch (Throwable e) { Paratech.LOGGER.error("PARATECH_SELFTEST FAIL: threw", e); throw e; }
