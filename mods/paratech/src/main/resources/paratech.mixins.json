@@ -6,6 +6,7 @@
 		"BucketFluidAccessor",
 		"ChunkGeneratorAccessor",
 		"CountedSmeltingMixin",
+		"MobEntityMixin",
 		"SpillMixin"
 	],
 	"client": [

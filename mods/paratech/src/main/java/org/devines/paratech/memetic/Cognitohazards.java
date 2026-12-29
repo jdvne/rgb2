@@ -9,12 +9,15 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageType;
+import net.minecraft.entity.conversion.EntityConversionType;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKey;
@@ -22,6 +25,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -31,7 +35,9 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.Paratech;
 import org.devines.paratech.Tuning;
@@ -59,6 +65,10 @@ public final class Cognitohazards {
 	private static final Map<Cognitohazard, Change> CHANGES = Map.of(Cognitohazard.SPEED_REDUCTION, new Change(EntityAttributes.MOVEMENT_SPEED, Tuning.HAZARD_SPEED),
 		Cognitohazard.SPEED_INCREASE, new Change(EntityAttributes.MOVEMENT_SPEED, Tuning.HAZARD_FASTER), Cognitohazard.GROUNDED, new Change(EntityAttributes.JUMP_STRENGTH, -1));
 	private static final RegistryKey<DamageType> OVERHEATING = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Paratech.id("overheating"));
+	/** Mobs with no eyes for them. */
+	private static final TagKey<EntityType<?>> SEES_NO_GLYPHS = TagKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("sees_no_glyphs"));
+	/** False while the mod is switched off: mobs tick all the same. */
+	private static boolean on;
 
 	private static Set<Cognitohazard> set(Collection<Cognitohazard> from) { return from.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(from)); }
 	static int pack(Set<Cognitohazard> hazards) { return hazards.stream().mapToInt(h -> 1 << h.ordinal()).sum(); }
@@ -139,10 +149,11 @@ public final class Cognitohazards {
 	/** A tick of it. */
 	public static void hunger(PlayerEntity player) { if (has(player, Cognitohazard.HUNGER)) player.addExhaustion(Tuning.HAZARD_EXHAUSTION); }
 
-	/** In water, in powder snow, in a cauldron of either, or in the End. Rain is no help. */
+	/** In water, in powder snow, in a cauldron of either, in falling rain or snow, or in the End. */
 	public static boolean cooled(LivingEntity entity) {
 		World world = entity.getWorld();
 		if (world.getRegistryKey() == World.END) return true;
+		if (falling(world, entity.getBlockPos()) || falling(world, BlockPos.ofFloored(entity.getX(), entity.getBoundingBox().maxY, entity.getZ()))) return true;
 		for (BlockPos pos : new BlockPos[]{entity.getBlockPos(), BlockPos.ofFloored(entity.getEyePos())}) {
 			BlockState state = world.getBlockState(pos);
 			if (state.getFluidState().isIn(FluidTags.WATER) && pos.getY() + state.getFluidState().getHeight(world, pos) > entity.getY()) return true;
@@ -151,9 +162,17 @@ public final class Cognitohazards {
 		return false;
 	}
 
-	/** One bout of it: half a heart, wherever it isn't cool. */
+	/** Whether rain or snow comes down just here. {@code World.hasRain} knows only rain. */
+	private static boolean falling(World world, BlockPos pos) { return world.isRaining() && falling(world, pos, world.getBiome(pos).value()); }
+
+	/** The same in rainy weather, if this were the biome. */
+	public static boolean falling(World world, BlockPos pos, Biome biome) {
+		return world.getTopY(Heightmap.Type.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= pos.getY() && biome.getPrecipitation(pos, world.getSeaLevel()) != Biome.Precipitation.NONE;
+	}
+
+	/** One bout of it: half a heart, wherever it isn't cool. Whatever fire can't hurt isn't hurt by this. */
 	public static void overheat(ServerWorld world, LivingEntity entity) {
-		if (has(entity, Cognitohazard.OVERHEATING) && !cooled(entity)) entity.damage(world, world.getDamageSources().create(OVERHEATING), Tuning.HAZARD_HEAT);
+		if (has(entity, Cognitohazard.OVERHEATING) && !entity.isFireImmune() && !cooled(entity)) entity.damage(world, world.getDamageSources().create(OVERHEATING), Tuning.HAZARD_HEAT);
 	}
 
 	/** Got into a bed. That is enough: sleeping isn't always possible. */
@@ -166,21 +185,32 @@ public final class Cognitohazards {
 	public static void respawned(LivingEntity was, LivingEntity now, boolean alive) { put(now, alive ? of(was) : Set.of()); }
 
 	public static void register() {
+		on = true;
 		ServerTickEvents.END_WORLD_TICK.register(Cognitohazards::tick);
 		EntitySleepEvents.START_SLEEPING.register((entity, pos) -> lay(entity));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !source.isIn(DamageTypeTags.IS_FREEZING) || !has(entity, Cognitohazard.OVERHEATING));
 		ServerPlayerEvents.AFTER_RESPAWN.register(Cognitohazards::respawned);
+		// a zombie that drowns is still the same one; the small slimes of a big one aren't
+		ServerLivingEntityEvents.MOB_CONVERSION.register((was, now, how) -> { if (how.type() == EntityConversionType.SINGLE) respawned(was, now, true); });
 	}
 
 	private static void tick(ServerWorld world) {
 		for (ServerPlayerEntity player : world.getPlayers()) {
 			if (player.isSpectator() || !player.isAlive()) continue;
 			hunger(player);
-			if ((world.getTime() + player.getId()) % Tuning.HAZARD_HEAT_INTERVAL == 0) overheat(world, player);
-			if ((world.getTime() + player.getId()) % Tuning.GLYPH_INTERVAL != 0) continue;
-			for (Cognitohazard seen : GlyphBlock.seenBy(world, player, h -> h.affects(player) && !has(player, h))) give(player, seen);
+			tick(world, player, Tuning.GLYPH_INTERVAL);
 		}
 	}
+
+	private static void tick(ServerWorld world, LivingEntity entity, int interval) {
+		long time = world.getTime() + entity.getId(); // not all at once
+		if (time % Tuning.HAZARD_HEAT_INTERVAL == 0) overheat(world, entity);
+		if (time % interval == 0 && !entity.getType().isIn(SEES_NO_GLYPHS))
+			for (Cognitohazard seen : GlyphBlock.seenBy(world, entity, h -> h.affects(entity) && !has(entity, h))) give(entity, seen);
+	}
+
+	/** From the mob's own tick. */
+	public static void tickMob(ServerWorld world, MobEntity mob) { if (on && mob.isAlive()) tick(world, mob, Tuning.GLYPH_INTERVAL_MOBS); }
 
 	private Cognitohazards() {}
 }

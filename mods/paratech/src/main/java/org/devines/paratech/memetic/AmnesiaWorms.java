@@ -3,8 +3,6 @@ package org.devines.paratech.memetic;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.block.Blocks;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -39,18 +37,19 @@ import java.util.WeakHashMap;
 /**
  * Amnesia worms don't stay: a stack is gone after half a minute on a player, or ten seconds on the ground. Nothing shows it. The
  * clocks are kept here and not on the items, so worms always stack and there is nothing to read. A clock belongs to one stack in one
- * place: moved to another slot, a container or the ground, or with more worms put to it, it starts over. Shuffling them is meant to work.
+ * place: moved to another slot, a container or the ground, or with more worms put to it, it starts over. Shuffling them is meant to work,
+ * and so is a bundle: worms in one have no clock, as in a chest.
  */
 public final class AmnesiaWorms {
 	/** Lifetimes in ticks. */
 	public static final int CARRIED = Tuning.WORM_CARRIED * 20, DROPPED = Tuning.WORM_DROPPED * 20;
-	/** Places of a player's that are no inventory slots; crafting slots count down from the last. A bundle's worms go by its slot, this much on. */
-	private static final int CURSOR = -1, GRID = -2, BUNDLE = 1_000;
+	/** Places of a player's that are no inventory slots; crafting slots count down from the last. */
+	private static final int CURSOR = -1, GRID = -2;
 
 	/** A stack that sits somewhere since a moment (world time), and how many worms it has. */
 	private record Clock(ItemStack stack, int count, long since) {
 		/** The clock of what is there now: this one, if nothing was moved or added. */
-		static Clock of(@Nullable Clock was, ItemStack stack, int count, long now) { return new Clock(stack, count, was != null && was.stack == stack && count <= was.count ? was.since : now); }
+		static Clock of(@Nullable Clock was, ItemStack stack, long now) { return new Clock(stack, stack.getCount(), was != null && was.stack == stack && stack.getCount() <= was.count ? was.since : now); }
 		Clock older(int ticks) { return new Clock(stack, count, since - ticks); }
 	}
 
@@ -59,7 +58,7 @@ public final class AmnesiaWorms {
 
 	public static boolean is(ItemStack stack) { return stack.isOf(ModItems.AMNESIA_WORM); }
 
-	/** Looks at everything on a player: every slot, the cursor, a crafting grid, and bundles. Done every tick, so no move goes unseen. */
+	/** Looks at everything on a player: every slot, the cursor and a crafting grid. Done every tick, so no move goes unseen. */
 	public static void carried(PlayerEntity player, long now) {
 		Map<Integer, Clock> were = ON_PLAYERS.getOrDefault(player, Map.of()), are = new HashMap<>();
 		boolean gone = false;
@@ -76,16 +75,11 @@ public final class AmnesiaWorms {
 	}
 
 	private static boolean look(ItemStack stack, int place, long now, Map<Integer, Clock> were, Map<Integer, Clock> are) {
-		if (stack.isEmpty()) return false;
-		BundleContentsComponent bundle = stack.get(DataComponentTypes.BUNDLE_CONTENTS);
-		int count = is(stack) ? stack.getCount() : bundle == null ? 0 : bundle.stream().filter(AmnesiaWorms::is).mapToInt(ItemStack::getCount).sum();
-		if (count == 0) return false;
-		if (bundle != null) place += BUNDLE;
+		if (!is(stack)) return false;
 		stack.remove(ModComponents.WORM_AGE);
-		Clock clock = Clock.of(were.get(place), stack, count, now);
+		Clock clock = Clock.of(were.get(place), stack, now);
 		if (now - clock.since < CARRIED) { are.put(place, clock); return false; }
-		if (bundle == null) stack.setCount(0);
-		else stack.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(bundle.stream().filter(s -> !is(s)).map(ItemStack::copy).toList()));
+		stack.setCount(0);
 		return true;
 	}
 
@@ -96,7 +90,7 @@ public final class AmnesiaWorms {
 			clean.remove(ModComponents.WORM_AGE);
 			item.setStack(clean);
 		}
-		Clock clock = Clock.of(ON_GROUND.get(item), item.getStack(), item.getStack().getCount(), now);
+		Clock clock = Clock.of(ON_GROUND.get(item), item.getStack(), now);
 		if (now - clock.since < DROPPED) ON_GROUND.put(item, clock); else item.discard();
 	}
 

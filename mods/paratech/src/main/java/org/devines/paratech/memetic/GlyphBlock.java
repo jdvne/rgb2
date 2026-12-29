@@ -9,6 +9,8 @@ import net.minecraft.block.PaneBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.Waterloggable;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
@@ -26,6 +28,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.tick.ScheduledTickView;
 import org.devines.paratech.ModBlocks;
@@ -39,7 +42,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** Flat on a wall, like a ladder. Nothing breaks it, but it goes with the block behind it. A player who so much as glances at it gets its cognitohazard. */
+/** Flat on a wall, like a ladder. Nothing breaks it, but it goes with the block behind it. Whoever so much as glances at it gets its cognitohazard, if it does anything to their kind. */
 public class GlyphBlock extends HorizontalFacingBlock implements Waterloggable {
 	public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
 	private static final VoxelShape NORTH = createCuboidShape(0, 0, 15, 16, 16, 16), SOUTH = createCuboidShape(0, 0, 0, 16, 16, 1),
@@ -55,15 +58,15 @@ public class GlyphBlock extends HorizontalFacingBlock implements Waterloggable {
 
 	/**
 	 * The hazards of the glyphs in this creature's view, of those {@code wanted}: in range, not too far from the crosshair, and in
-	 * plain sight. The world keeps a list of glyphs (as points of interest), so this only looks at glyphs, never through all the blocks.
+	 * plain sight. The Blindness effect keeps all of them out; the cognitohazard only those further off. The world keeps a list of glyphs (as points of interest), so this only looks at glyphs, never through all the blocks.
 	 */
 	public static Set<Cognitohazard> seenBy(ServerWorld world, LivingEntity entity, Predicate<Cognitohazard> wanted) {
 		Set<Cognitohazard> seen = EnumSet.noneOf(Cognitohazard.class);
-		if (Arrays.stream(Cognitohazard.values()).noneMatch(wanted)) return seen;
+		if (entity.hasStatusEffect(StatusEffects.BLINDNESS) || Arrays.stream(Cognitohazard.values()).noneMatch(wanted)) return seen;
 		Vec3d eye = entity.getEyePos(), look = entity.getRotationVec(1);
 		// nobody sees past their own blindness
 		double range = Cognitohazards.has(entity, Cognitohazard.BLINDNESS) ? Math.min(Tuning.HAZARD_SIGHT, Tuning.GLYPH_RANGE) : Tuning.GLYPH_RANGE;
-		for (BlockPos pos : near(world, eye, range)) {
+		for (BlockPos pos : entity instanceof PlayerEntity ? near(world, eye, range) : MobGlyphs.near(world, eye, range)) {
 			BlockState state = world.getBlockState(pos);
 			if (!(state.getBlock() instanceof GlyphBlock glyph) || seen.contains(glyph.hazard) || !wanted.test(glyph.hazard)) continue;
 			Direction out = state.get(FACING);
@@ -78,12 +81,21 @@ public class GlyphBlock extends HorizontalFacingBlock implements Waterloggable {
 	}
 
 	/** Every glyph in the loaded chunks this near. */
-	public static List<BlockPos> near(ServerWorld world, Vec3d at, double range) {
+	public static List<BlockPos> near(ServerWorld world, Vec3d at, double range) { return near(at, range, (x, z) -> inChunk(world, x, z)); }
+
+	interface Chunks { List<BlockPos> glyphs(int x, int z); }
+
+	static List<BlockPos> near(Vec3d at, double range, Chunks chunks) {
 		List<BlockPos> all = new ArrayList<>();
 		for (int x = MathHelper.floor(at.x - range) >> 4; x <= MathHelper.floor(at.x + range) >> 4; x++) for (int z = MathHelper.floor(at.z - range) >> 4; z <= MathHelper.floor(at.z + range) >> 4; z++)
-			if (world.getChunkManager().getWorldChunk(x, z) != null)
-				world.getPointOfInterestStorage().getInChunk(t -> t.value() == ModBlocks.GLYPH_POI, new ChunkPos(x, z), PointOfInterestStorage.OccupationStatus.ANY).forEach(p -> all.add(p.getPos()));
+			all.addAll(chunks.glyphs(x, z));
 		return all;
+	}
+
+	/** None if it isn't loaded. */
+	static List<BlockPos> inChunk(ServerWorld world, int x, int z) {
+		if (world.getChunkManager().getWorldChunk(x, z) == null) return List.of();
+		return world.getPointOfInterestStorage().getInChunk(t -> t.value() == ModBlocks.GLYPH_POI, new ChunkPos(x, z), PointOfInterestStorage.OccupationStatus.ANY).map(PointOfInterest::getPos).toList();
 	}
 
 	/** Whether nothing solid is in between. Glass, plants, water and other glyphs hide nothing. */

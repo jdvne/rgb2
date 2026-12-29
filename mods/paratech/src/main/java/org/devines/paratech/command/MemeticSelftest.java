@@ -8,7 +8,6 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.PistonBlock;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -108,7 +107,7 @@ final class MemeticSelftest {
 		int every = Cognitohazard.values().length;
 		LivingEntity mob = mob(world);
 		double walk = mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed = player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
-		for (Cognitohazard h : Cognitohazard.values()) check.accept(!h.mobs && !h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
+		for (Cognitohazard h : Cognitohazard.values()) if (!h.mobs) check.accept(!h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
 		check.accept(count(mob) == 0 && mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == walk, "and nothing happens to it");
 		check.accept(Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && !Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && count(player) == 1, "a player gets a cognitohazard once");
 		check.accept(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, "Speed Reduction slows as Slowness does");
@@ -323,9 +322,16 @@ final class MemeticSelftest {
 		grid.setStack(worms(1));
 		check.accept(ticks(player, () -> !grid.hasStack()) == life, "and in a crafting grid");
 		ItemStack bundle = new ItemStack(Items.BUNDLE);
-		bundle.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(worms(2), new ItemStack(Items.DIRT, 5))));
 		inv.setStack(3, bundle);
-		check.accept(ticks(player, () -> bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().noneMatch(AmnesiaWorms::is)) == life && bundle.get(DataComponentTypes.BUNDLE_CONTENTS).size() == 1, "and in a bundle, which keeps the rest");
+		inv.setStack(4, worms(4));
+		pass(player, 500);
+		Slot own = screen.slots.stream().filter(s -> s.inventory == inv && s.getIndex() == 4).findFirst().orElseThrow();
+		bundle.onStackClicked(own, net.minecraft.util.ClickType.LEFT, player);
+		check.accept(!own.hasStack(), "a bundle picks worms up");
+		pass(player, 3 * life);
+		check.accept(bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().filter(AmnesiaWorms::is).mapToInt(ItemStack::getCount).sum() == 4, "worms in a bundle stay");
+		bundle.onStackClicked(own, net.minecraft.util.ClickType.RIGHT, player);
+		check.accept(own.getStack().getCount() == 4 && ticks(player, () -> !own.hasStack()) == life, "and start afresh when they are taken out");
 		inv.clear();
 
 		// nothing gives the clock away

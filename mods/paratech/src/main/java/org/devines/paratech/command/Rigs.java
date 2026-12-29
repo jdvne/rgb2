@@ -7,6 +7,8 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.ChiseledBookshelfBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
@@ -50,7 +52,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -269,6 +271,22 @@ public final class Rigs {
 				rig.set(4, -7, 0, Blocks.WATER_CAULDRON.getDefaultState().with(net.minecraft.block.LeveledCauldronBlock.LEVEL, 3));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.CLASS_E_AMNESTICS, 4), stack(ModItems.CLASS_F_AMNESTICS, 4), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.RED_BED, 1));
 			}
+			case "glyphs_mobs" -> {   // an iron golem before a glyph in each of four lanes; the glass roof keeps rain out
+				for (var golem : rig.world.getEntitiesByType(EntityType.IRON_GOLEM, new net.minecraft.util.math.Box(rig.at(4, 0, 0)).expand(9, 3, 9), g -> g.isAiDisabled())) golem.discard();
+				rig.clear(1, 9, -8, 8, 6);
+				rig.fill(9, 9, -8, 8, 0, 3, Blocks.DEEPSLATE_BRICKS);
+				for (int r = -8; r <= 8; r += 4) rig.fill(3, 8, r, r, 0, 3, Blocks.DEEPSLATE_BRICKS);
+				rig.fill(3, 8, -3, -1, 3, 3, Blocks.GLASS);
+				for (int i = 0; i < MOB_LANES.length; i++) {
+					rig.set(8, MOB_LANES[i], 2, ModBlocks.glyphs('E').get(i == 3 ? 2 : 0)); // Overheating three times, Speed Increase
+					MobEntity golem = monster(rig, EntityType.IRON_GOLEM, 4, MOB_LANES[i]);
+					golem.setYaw(rig.forward.getPositiveHorizontalDegrees());
+					golem.setBodyYaw(golem.getYaw());
+					golem.setHeadYaw(golem.getYaw());
+					if (i == 2) golem.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, StatusEffectInstance.INFINITE));
+				}
+				return List.of(stack(ModItems.CLASS_E_AMNESTICS, 4));
+			}
 			case "sealed_chamber" -> {   // above ground, end on; no way in
 				BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.SEALED_CHAMBER, rig.at(13, 0, 0), turn(rig), rig.world.getRandom().nextLong());
 				rig.clear(1, 24, -9, 9, ChamberLayout.TOP + 2);
@@ -431,6 +449,9 @@ public final class Rigs {
 	/** How far right the glyph of the glance rig hangs. */
 	static final int GLANCE = 20;
 
+	/** How far right each lane for mobs is: in the open, under a roof, blinded, and with Speed Increase. */
+	static final int[] MOB_LANES = {-6, -2, 2, 6};
+
 	/** How far right each glyph hangs. */
 	static final int[] GLYPH_SPOTS = {-6, -3, 3, 6};
 
@@ -538,7 +559,7 @@ public final class Rigs {
 	}
 
 	/** Awake or not, it does nothing: only something to record. */
-	private static void monster(Rig rig, EntityType<? extends MobEntity> type, int f, int r) {
+	private static MobEntity monster(Rig rig, EntityType<? extends MobEntity> type, int f, int r) {
 		BlockPos at = rig.at(f, r, 0);
 		MobEntity mob = type.create(rig.world, SpawnReason.COMMAND);
 		mob.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rig.forward.getOpposite().getPositiveHorizontalDegrees(), 0);
@@ -546,6 +567,7 @@ public final class Rigs {
 		mob.setSilent(true);
 		mob.setPersistent();
 		rig.world.spawnEntity(mob);
+		return mob;
 	}
 
 	/** A pig spawner, so nobody gets hurt. */
