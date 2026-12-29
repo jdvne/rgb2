@@ -239,7 +239,7 @@ The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines the
 
 ## Cognitohazards and glyphs
 
-A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player, not a status effect: milk does nothing, and it survives saving, logging out and
+A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player (two of them also of mobs), not a status effect: milk does nothing, and it survives saving, logging out and
 changing dimension. Death or a cure ends it. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
 
 | Hazard | What it does |
@@ -250,20 +250,22 @@ changing dimension. Death or a cure ends it. The numbers for this and the next f
 | Blindness | black fog, but you see 20 blocks instead of the effect's 5 |
 | No Backwards Movement | the back key does nothing on foot or in water. Riding, gliding and creative flight are free |
 | **Class E** | |
-| Overheating | half a heart every 4 seconds (own damage type, past armor) unless in water, powder snow, a cauldron of either, or the End. Rain is no help. Freezing does nothing to you |
+| Overheating | half a heart every 4 seconds (own damage type, past armor) unless in water, powder snow, a cauldron of either, falling rain or snow, or the End. Freezing does nothing to you |
 | Grounded | no jumping |
 | Speed Increase | 20% faster, as Speed I |
 | Tunneled | the left and right keys do nothing, as with No Backwards Movement |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
-- Mobs can't have any of them. A later one that works on mobs says so in the enum (`Cognitohazard.mobs`).
+- Mobs can have only Overheating and Speed Increase (`Cognitohazard.mobs`), from glyphs too, and keep them until they die. A mob is any `MobEntity`, so no armor stands. Wardens have no eyes for glyphs
+  (`#paratech:sees_no_glyphs`), and Overheating doesn't hurt mobs that fire can't. It runs from the mob's own tick (`mixin/MobEntityMixin`), so no list of mobs is kept.
 - **Cures**: getting into a bed (all class F ones, with no need to sleep; never a class E one), Amnesia Worm Essence and amnestics.
 - The fog, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
 
 **Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
-too, from up to 32 blocks away (20 with Blindness) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
+too, from up to 32 blocks away (20 with the Blindness cognitohazard; the Blindness *effect* keeps out every glyph) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
 glass, plants and water don't. The server looks every 3 ticks. It never searches blocks: glyphs are points of interest (`ModBlocks.GLYPH_POI`), which the world itself keeps a list of, and only
 those in view that would give something new cost any rays (a look takes some 25 microseconds).
+Mobs look once a second, each at its own moment, and share one lookup per chunk a second (`memetic/MobGlyphs`): 500 mobs cost about 70 microseconds a tick, which the self test logs.
 Nothing breaks a glyph (pistons, explosions, water), but it goes with the block behind it. `world/GlyphFeature` scatters them on cave walls of plain
 stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface. Those are class F only: class E glyphs are found in structures and come from the Glyph Experiment.
 
@@ -358,12 +360,12 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the Drug Machine's speed and tank, how much water a drug takes,
-  the hazards' strengths, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
+  the hazards' strengths, which mobs see glyphs and which don't mind the heat, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
 
 - And: that full buckets wait when the Placing Machine's empty-bucket slot is full, and that any pickaxe harvests the five metal blocks (as with the Block of Electronum before them).
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyphs_mobs>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

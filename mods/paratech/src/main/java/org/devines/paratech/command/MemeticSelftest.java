@@ -107,7 +107,7 @@ final class MemeticSelftest {
 		int every = Cognitohazard.values().length;
 		LivingEntity mob = mob(world);
 		double walk = mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed = player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
-		for (Cognitohazard h : Cognitohazard.values()) check.accept(!h.mobs && !h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
+		for (Cognitohazard h : Cognitohazard.values()) if (!h.mobs) check.accept(!h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
 		check.accept(count(mob) == 0 && mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == walk, "and nothing happens to it");
 		check.accept(Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && !Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && count(player) == 1, "a player gets a cognitohazard once");
 		check.accept(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, "Speed Reduction slows as Slowness does");

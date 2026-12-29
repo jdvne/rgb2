@@ -2,6 +2,7 @@ package org.devines.paratech.memetic;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -14,12 +15,12 @@ import java.util.Locale;
 /** An attribute of a player (or a mob, if it says so) that only death or a cure removes; see {@link Cognitohazards}. */
 public enum Cognitohazard implements StringIdentifiable {
 	SPEED_REDUCTION('F', false), HUNGER('F', false), BLINDNESS('F', false), NO_BACKWARDS('F', false),
-	OVERHEATING('E', false), GROUNDED('E', false), SPEED_INCREASE('E', false), TUNNELED('E', false);
+	OVERHEATING('E', true), GROUNDED('E', false), SPEED_INCREASE('E', true), TUNNELED('E', false);
 
 	public static final Codec<Cognitohazard> CODEC = StringIdentifiable.createCodec(Cognitohazard::values);
 	/** F is the mildest, then E. New ones go at the end: their order is what clients are told. */
 	public final char hazardClass;
-	/** Whether mobs can have it too. None can yet. */
+	/** Whether mobs can have it too. */
 	public final boolean mobs;
 
 	Cognitohazard(char hazardClass, boolean mobs) {
@@ -27,7 +28,7 @@ public enum Cognitohazard implements StringIdentifiable {
 		this.mobs = mobs;
 	}
 
-	public boolean affects(LivingEntity entity) { return mobs || entity instanceof PlayerEntity; }
+	public boolean affects(LivingEntity entity) { return entity instanceof PlayerEntity || mobs && entity instanceof MobEntity; }
 
 	/** Mild enough for a lie down to clear. */
 	public boolean low() { return hazardClass == 'F'; }
