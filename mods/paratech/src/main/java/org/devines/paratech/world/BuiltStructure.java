@@ -9,14 +9,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureType;
+import org.devines.paratech.Tuning;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** The structures {@link BuiltPiece} builds in code: the paraspatial staircase, the basalt obelisk and the quiet library. */
+/** The structures {@link BuiltPiece} builds in code: the paraspatial staircase, the basalt obelisk, the quiet library and the micro-factory. */
 public class BuiltStructure extends Structure {
 	public enum Kind implements StringIdentifiable {
-		PARASPATIAL_STAIRCASE, BASALT_OBELISK, QUIET_LIBRARY;
+		PARASPATIAL_STAIRCASE, BASALT_OBELISK, QUIET_LIBRARY, MICRO_FACTORY;
 
 		public static final Codec<Kind> CODEC = StringIdentifiable.createCodec(Kind::values);
 
@@ -45,6 +48,7 @@ public class BuiltStructure extends Structure {
 			return Optional.ofNullable(site).map(at -> new StructurePosition(at, collector -> collector.addPiece(new BuiltPiece(kind, at, rotation, seed))));
 		}
 		int x = context.chunkPos().getCenterX(), z = context.chunkPos().getCenterZ();
+		if (kind == Kind.MICRO_FACTORY) return factory(context, new BlockPos(x, 0, z), rotation, seed);
 		int ground = ground(context, x, z, Heightmap.Type.OCEAN_FLOOR_WG);
 		boolean stairs = kind == Kind.PARASPATIAL_STAIRCASE;
 		int r = ObeliskLayout.RADIUS, x0 = stairs ? -1 : -r, x1 = stairs ? 5 : r, z0 = stairs ? -3 : -r, z1 = stairs ? 10 : r, low = ground, high = ground;
@@ -57,6 +61,24 @@ public class BuiltStructure extends Structure {
 		}
 		if (high - low > MAX_SLOPE || stairs && ground - StaircaseLayout.BOTTOM - 1 < context.world().getBottomY() + 5) return Optional.empty();
 		BlockPos origin = new BlockPos(x, ground, z);
+		return Optional.of(new StructurePosition(origin, collector -> collector.addPiece(new BuiltPiece(kind, origin, rotation, seed))));
+	}
+
+	/** Deep enough that nothing over it, out to its walls, comes near the surface; where it can, with its door onto a cave floor. */
+	private Optional<StructurePosition> factory(Context context, BlockPos at, BlockRotation rotation, long seed) {
+		int surface = Integer.MAX_VALUE;
+		for (int fx = -MicroFactoryLayout.WIDE; fx <= MicroFactoryLayout.WIDE; fx += MicroFactoryLayout.WIDE) for (int fz = 0; fz <= MicroFactoryLayout.Z1; fz += 4) {
+			BlockPos p = BuiltPiece.place(new BlockPos(fx, 0, fz), at, rotation);
+			surface = Math.min(surface, ground(context, p.getX(), p.getZ(), Heightmap.Type.OCEAN_FLOOR_WG));
+		}
+		int low = context.world().getBottomY() + Tuning.FACTORY_BOTTOM, high = Math.min(Tuning.FACTORY_TOP, surface - Tuning.FACTORY_COVER - MicroFactoryLayout.ROOF);
+		if (high < low) return Optional.empty();
+		BlockPos door = BuiltPiece.place(new BlockPos(0, 0, -2), at, rotation);
+		var column = context.chunkGenerator().getColumnSample(door.getX(), door.getZ(), context.world(), context.noiseConfig());
+		List<Integer> floors = new ArrayList<>();
+		for (int y = low; y <= high; y++) if (column.getState(y).isOpaqueFullCube() && column.getState(y + 1).isAir() && column.getState(y + 2).isAir()) floors.add(y);
+		int y = floors.isEmpty() ? context.random().nextBetween(low, high) : floors.get(context.random().nextInt(floors.size()));
+		BlockPos origin = at.withY(y);
 		return Optional.of(new StructurePosition(origin, collector -> collector.addPiece(new BuiltPiece(kind, origin, rotation, seed))));
 	}
 

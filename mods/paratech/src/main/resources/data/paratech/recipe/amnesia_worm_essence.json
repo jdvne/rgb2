@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:amnesia_worm",
+    "paratech:amnesia_worm",
+    "paratech:amnesia_worm"
+  ],
+  "result": {
+    "id": "paratech:amnesia_worm_essence",
+    "count": 1
+  }
+}

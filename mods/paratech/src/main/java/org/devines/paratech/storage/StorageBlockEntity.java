@@ -25,6 +25,7 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.math.BlockPos;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.screen.StorageScreenHandler;
+import org.devines.paratech.world.MicroFactoryLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,6 +101,16 @@ public class StorageBlockEntity extends BlockEntity implements NamedScreenHandle
 			tx.commit();
 			return (int) n;
 		}
+	}
+
+	/** Fill it during worldgen, when there is no world yet to tell. */
+	public void stock(List<MicroFactoryLayout.Stock> stock) {
+		for (int i = 0; i < Math.min(stock.size(), entries.size()); i++) {
+			entries.get(i).variant = ItemVariant.of(stock.get(i).item());
+			entries.get(i).amount = stock.get(i).count();
+		}
+		shown = held(entries);
+		markDirty();
 	}
 
 	// ---- the item on the sides --------------------------------------------------------------------------------------

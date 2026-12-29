@@ -15,7 +15,15 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import org.devines.paratech.Tuning;
+import org.devines.paratech.machine.Processed;
+import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
+import org.devines.paratech.storage.StorageBlockEntity;
+import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.world.BuiltStructure.Kind;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** The one piece of a {@link BuiltStructure}; its origin is the ground block the layout's (0, 0, 0) stands for. */
 public class BuiltPiece extends StructurePiece {
@@ -56,6 +64,7 @@ public class BuiltPiece extends StructurePiece {
 
 	private static BlockBox box(Kind kind, BlockPos origin, BlockRotation rotation) {
 		if (kind == Kind.QUIET_LIBRARY) return QuietLibrary.box(origin, rotation);
+		if (kind == Kind.MICRO_FACTORY) return BlockBox.create(place(new BlockPos(-MicroFactoryLayout.WIDE, 0, -1), origin, rotation), place(new BlockPos(MicroFactoryLayout.WIDE, MicroFactoryLayout.ROOF, MicroFactoryLayout.Z1), origin, rotation));
 		int r = ObeliskLayout.RADIUS;
 		return kind == Kind.BASALT_OBELISK
 			? BlockBox.create(origin.add(-r, -ObeliskLayout.FOOTING, -r), origin.add(r, ObeliskLayout.TOP, r))
@@ -71,7 +80,8 @@ public class BuiltPiece extends StructurePiece {
 	/** Build the part inside {@code clip}. Also used by the commands and the self test. */
 	public void build(StructureWorldAccess world, BlockBox clip) {
 		if (kind == Kind.QUIET_LIBRARY) { QuietLibrary.build(world, clip, origin, rotation, seed); return; }
-		if (kind == Kind.BASALT_OBELISK) obelisk(world, clip); else staircase(world, clip);
+		if (kind == Kind.MICRO_FACTORY) factory(world, clip);
+		else if (kind == Kind.BASALT_OBELISK) obelisk(world, clip); else staircase(world, clip);
 	}
 
 	private void staircase(StructureWorldAccess world, BlockBox clip) {
@@ -96,6 +106,21 @@ public class BuiltPiece extends StructurePiece {
 				if (state != null) set(world, clip, toWorld(new BlockPos(x, y, z)), state.rotate(rotation));
 			}
 		}
+	}
+
+	private void factory(StructureWorldAccess world, BlockBox clip) {
+		List<BlockPos> tubes = new ArrayList<>();
+		for (BlockPos p : BlockPos.iterate(-MicroFactoryLayout.WIDE, 0, -1, MicroFactoryLayout.WIDE, MicroFactoryLayout.ROOF, MicroFactoryLayout.Z1)) {
+			BlockPos at = toWorld(p);
+			BlockState state = MicroFactoryLayout.at(p, rotation);
+			if (state == null || !clip.contains(at)) continue;
+			set(world, clip, at, state);
+			if (state.getBlock() instanceof TubeBlock) tubes.add(p.toImmutable());
+			if (world.getBlockEntity(at) instanceof ProcessingExperimentBlockEntity experiment) experiment.setProcessed(new Processed(Tuning.FACTORY_IRON, Tuning.FACTORY_STEEL, Tuning.FACTORY_SCRANTONUM, 0));
+			if (world.getBlockEntity(at) instanceof StorageBlockEntity container) container.stock(MicroFactoryLayout.contents(p, seed));
+		}
+		// in a world that is already there (commands, tests) tubes joined up with only what stood before them
+		for (BlockPos p : tubes) set(world, clip, toWorld(p), MicroFactoryLayout.at(p, rotation));
 	}
 
 	private static void set(StructureWorldAccess world, BlockBox clip, BlockPos pos, BlockState state) {

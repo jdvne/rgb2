@@ -45,7 +45,8 @@ import java.util.List;
 public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
-		"library", "handiwork", "furnace_machine", "placing", "placing_breaking");
+		"library", "handiwork", "furnace_machine", "placing", "placing_breaking",
+		"glyphs", "worms", "micro_factory");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -248,6 +249,24 @@ public final class Rigs {
 				return List.of(stack(Items.COPPER_INGOT, 4), stack(Items.IRON_INGOT, 4), stack(Items.GOLD_INGOT, 4), stack(ModItems.ELECTRONUM_INGOT, 4), stack(ModItems.CARBON_STEEL_INGOT, 4),
 					stack(ModItems.BLURITE_INGOT, 4), stack(Items.OBSIDIAN, 4), stack(Items.EMERALD, 4));
 			}
+			case "glyphs" -> {   // one of each on a wall, in the enum's order, with nothing straight ahead; stone on the left, deepslate on the right
+				rig.clear(1, 7, -7, 7, 5);
+				rig.fill(7, 7, -7, 0, 0, 3, Blocks.STONE);
+				rig.fill(7, 7, 1, 7, 0, 3, Blocks.DEEPSLATE);
+				for (int i = 0; i < GLYPH_SPOTS.length; i++) rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.GLYPHS.get(i));
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.MILK_BUCKET, 1), stack(Items.RED_BED, 1));
+			}
+			case "worms" -> {   // dirt to dig, and a chest that keeps worms
+				rig.clear(1, 7, -4, 4, 4);
+				rig.fill(4, 6, -1, 3, 0, 2, Blocks.DIRT);
+				chest(rig, 4, -3, stack(ModItems.AMNESIA_WORM, 16));
+				return List.of(stack(Items.IRON_SHOVEL, 1), stack(ModItems.AMNESIA_WORM, 6), stack(Items.CRAFTING_TABLE, 1));
+			}
+			case "micro_factory" -> {   // on the ground for once, its door facing the player
+				rig.clear(1, 21, -6, 6, 7);
+				microFactory(rig, rig.at(3, 0, -1), 0);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+			}
 			case "wire" -> {   // a full bank, ten blocks of wire up and over, and an empty crafting machine and battery bank at the end
 				rig.clear(1, 6, -6, 6, 5);
 				rig.machine(4, -5, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
@@ -322,6 +341,18 @@ public final class Rigs {
 			}
 			default -> throw new IllegalArgumentException(name);
 		}
+	}
+
+	/** How far right each glyph hangs. */
+	static final int[] GLYPH_SPOTS = {-6, -3, 3, 6};
+
+	/** Layouts that go into z, turned to go the rig's way. */
+	static BlockRotation turn(Rig rig) { return switch (rig.forward) { case WEST -> BlockRotation.CLOCKWISE_90; case NORTH -> BlockRotation.CLOCKWISE_180; case EAST -> BlockRotation.COUNTERCLOCKWISE_90; default -> BlockRotation.NONE; }; }
+
+	static BuiltPiece microFactory(Rig rig, BlockPos floor, long seed) {
+		BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.MICRO_FACTORY, floor, turn(rig), seed);
+		piece.build(rig.world, everywhere());
+		return piece;
 	}
 
 	/** A staircase whose door looks back at the rig's origin; {@code ground} is its ground floor block. */

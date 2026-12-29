@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "paratech:block/no_backwards_glyph"
+    },
+    "facing=east": {
+      "model": "paratech:block/no_backwards_glyph",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "paratech:block/no_backwards_glyph",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "paratech:block/no_backwards_glyph",
+      "y": 270
+    }
+  }
+}

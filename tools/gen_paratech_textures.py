@@ -768,6 +768,120 @@ def tube(kind):
     return px
 
 
+GLYPHS = {
+    "speed_reduction": (0xE6E6E8, """
+................
+................
+.....######.....
+...##......##...
+..#..........#..
+..#...####...#..
+.#...#....#...#.
+.#..#..##..#..#.
+.#..#.#..#.#..#.
+.#..#.#....#..#.
+.#...#.####...#.
+..#...........#.
+..##........##..
+....########....
+................
+................"""),
+    "hunger": (0xB6B6BA, """
+................
+................
+..############..
+.#............#.
+.#.#..#..#..#.#.
+.###.###.###.##.
+.#............#.
+.#............#.
+.#............#.
+.#............#.
+.##.###.###.###.
+.#.#..#..#..#.#.
+.#............#.
+..############..
+................
+................"""),
+    "blindness": (0x8E8E94, """
+................
+.##.............
+..##............
+...##.####......
+...####..####...
+..##.##.....##..
+.##...####...##.
+.#...#.##.#...#.
+.#...#..###...#.
+.##...####...##.
+..##.....##.##..
+...####..####...
+......####.##...
+............##..
+.............##.
+................"""),
+    "no_backwards": (0x66666E, """
+................
+.......##.......
+......####......
+.....######.....
+....##.##.##....
+...##..##..##...
+.......##.......
+.......##.......
+.......##.......
+................
+.##############.
+.##############.
+................
+...##......##...
+....########....
+................"""),
+}
+
+
+def glyph(color, shape):
+    """Scratched into the wall: the symbol in its own gray, uneven, with a dark edge that keeps it readable on stone and deepslate."""
+    rows = shape.strip("\n").split("\n")
+    on = lambda x, y: 0 <= x < 16 and 0 <= y < 16 and rows[y][x] == "#"
+    def px(x, y):
+        if on(x, y): return shade(color, .84 + .2 * noise(x, y, 41))
+        if any(on(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): return (*rgb(0x17171A), 215)
+        return T
+    return px
+
+
+WORM = """
+................
+................
+.........1111...
+........155651..
+........1533561.
+.........11.151.
+............151.
+...1111....1541.
+..155551..1541..
+.15333551.1541..
+.1531.155155.1..
+.161...15541....
+..1.....1111....
+................
+................
+................"""
+
+
+def essence(x, y):
+    """A small bottle of something murky, with a worm's worth of pink at the bottom."""
+    if 6 <= x <= 9 and y in (1, 2): return shade(WOOD, 1.2 if x < 8 else .8)
+    if 6 <= x <= 9 and 3 <= y <= 5: return shade(GLASS, .55 if x in (6, 9) else 1)
+    half = {6: 3, 7: 4, 13: 4, 14: 3}.get(y, 5) if 6 <= y <= 14 else 0
+    if not 8 - half <= x <= 7 + half: return T
+    if x in (8 - half, 7 + half) or y == 14: return shade(GLASS, .5)
+    if y <= 7: return (*rgb(GLASS), 120)
+    if (x, y) in ((4, 9), (4, 10), (5, 8)): return shade(WHITE, 1)
+    return shade(0xC98A9A, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
+
+
 # The later generators: the face, and the casing and hub color of the top and bottom.
 GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
@@ -789,6 +903,7 @@ ITEMS = {
     **{f"hyper_compressed_{n}_sheet": sheet(c, t) for n, c, t in (("copper", COPPER, (30, 0, 0)), ("gold", GOLD, (40, 0, 0)), ("iron", 0xDCDCDC, (0, 0, 0)), ("netherite", 0x4A4248, (20, 5, 10)),
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
+ITEMS |= {"amnesia_worm": bar(0xD9909E, WORM, (30, 0, 20)), "amnesia_worm_essence": essence}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],
@@ -826,6 +941,7 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front,
 }
+BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
 ANIMATED = {"processing_experiment_working": experiment("working"), "processing_experiment_source": experiment("source"), "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,
     **{n: face for n, (face, _, _) in GENERATORS.items()}, **{f"{n}_top": stamped(base, c) for n, (_, base, c) in GENERATORS.items()}}

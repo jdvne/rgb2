@@ -22,8 +22,11 @@ public final class ModWorld {
 	public static final Feature<DefaultFeatureConfig> DEAD_SMALL_DRONE = Registry.register(Registries.FEATURE, Paratech.id("dead_small_drone"), new SmallDroneFeature());
 	public static final Feature<DefaultFeatureConfig> DRONE_SCRAP = Registry.register(Registries.FEATURE, Paratech.id("drone_scrap"), new DroneScrapFeature());
 	public static final Feature<DefaultFeatureConfig> DEAD_LARGE_DRONE = Registry.register(Registries.FEATURE, Paratech.id("dead_large_drone"), new LargeDroneFeature());
+	public static final Feature<DefaultFeatureConfig> GLYPHS = Registry.register(Registries.FEATURE, Paratech.id("cognitohazard_glyphs"), new GlyphFeature());
 
 	public static void register() {
+		// last of all, so nothing generated later takes the wall away
+		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.TOP_LAYER_MODIFICATION, RegistryKey.of(RegistryKeys.PLACED_FEATURE, Paratech.id("cognitohazard_glyphs")));
 		for (String f : List.of("dead_small_drone", "drone_scrap"))
 			BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.UNDERGROUND_ORES, RegistryKey.of(RegistryKeys.PLACED_FEATURE, Paratech.id(f)));
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), LargeDroneFeature.STEP, RegistryKey.of(RegistryKeys.PLACED_FEATURE, Paratech.id("dead_large_drone")));

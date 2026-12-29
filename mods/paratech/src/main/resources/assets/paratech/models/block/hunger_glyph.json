@@ -1,0 +1,6 @@
+{
+  "parent": "paratech:block/glyph",
+  "textures": {
+    "glyph": "paratech:block/hunger_glyph"
+  }
+}

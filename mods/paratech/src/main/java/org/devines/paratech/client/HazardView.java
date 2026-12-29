@@ -1,0 +1,74 @@
+package org.devines.paratech.client;
+
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.render.Fog;
+import net.minecraft.client.render.FogShape;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Formatting;
+import org.devines.paratech.Tuning;
+import org.devines.paratech.memetic.Cognitohazard;
+import org.devines.paratech.memetic.Cognitohazards;
+import org.joml.Vector4f;
+
+import java.util.Set;
+
+/** What a player with cognitohazards sees: which ones, as icons at the top right under the status effects (with names in the inventory), and the fog of Blindness. */
+public final class HazardView {
+	private static final int BOX = 22, TOP = 54;
+
+	static void register() {
+		HudRenderCallback.EVENT.register((ctx, counter) -> {
+			MinecraftClient client = MinecraftClient.getInstance();
+			if (client.player != null && !inventory(client.currentScreen)) icons(ctx, Cognitohazards.of(client.player));
+		});
+		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+			if (inventory(screen)) ScreenEvents.afterRender(screen).register((s, ctx, mouseX, mouseY, delta) -> { if (client.player != null) names(client, ctx, Cognitohazards.of(client.player)); });
+		});
+	}
+
+	private static boolean inventory(Object screen) { return screen instanceof InventoryScreen || screen instanceof CreativeInventoryScreen; }
+
+	private static void icon(DrawContext ctx, Cognitohazard hazard, int x, int y) {
+		ctx.fill(x, y, x + BOX, y + BOX, 0xFF8A8A8A);
+		ctx.fill(x + 1, y + 1, x + BOX - 1, y + BOX - 1, 0xFF1C1C1E);
+		ctx.drawTexture(RenderLayer::getGuiTextured, hazard.icon(), x + 3, y + 3, 0, 0, 16, 16, 16, 16);
+	}
+
+	private static void icons(DrawContext ctx, Set<Cognitohazard> hazards) {
+		int x = ctx.getScaledWindowWidth() - 1;
+		for (Cognitohazard h : hazards) icon(ctx, h, x -= BOX + 1, TOP);
+	}
+
+	/** Down the left edge, clear of the panel and of vanilla's list of effects on its right. */
+	private static void names(MinecraftClient client, DrawContext ctx, Set<Cognitohazard> hazards) {
+		int y = 4;
+		for (Cognitohazard h : hazards) {
+			icon(ctx, h, 4, y);
+			ctx.drawTextWithShadow(client.textRenderer, h.text().formatted(Formatting.GRAY), 4 + BOX + 4, y + 7, 0xFFFFFFFF);
+			y += BOX + 2;
+		}
+	}
+
+	// ---- blindness: called from the mixins ----------------------------------------------------------------------------
+
+	public static boolean blind(Entity viewer) { return viewer instanceof LivingEntity living && Cognitohazards.has(living, Cognitohazard.BLINDNESS); }
+
+	/** Vanilla's Blindness, but further out. Never thinner than the fog already there: lava, water, or the real effect. */
+	public static Fog fog(Fog fog, boolean sky) {
+		if (fog == Fog.DUMMY) return fog;
+		float end = sky ? Tuning.HAZARD_SIGHT * 0.8f : Tuning.HAZARD_SIGHT;
+		if (fog.end() <= end) return fog;
+		return new Fog(sky ? 0 : Tuning.HAZARD_SIGHT * 0.25f, end, FogShape.SPHERE, fog.red(), fog.green(), fog.blue(), fog.alpha());
+	}
+
+	public static Vector4f color(Vector4f color) { return new Vector4f(color.x * Tuning.HAZARD_FOG_LIGHT, color.y * Tuning.HAZARD_FOG_LIGHT, color.z * Tuning.HAZARD_FOG_LIGHT, color.w); }
+
+	private HazardView() {}
+}
