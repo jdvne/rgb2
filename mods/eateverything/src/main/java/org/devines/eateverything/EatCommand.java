@@ -301,7 +301,9 @@ public final class EatCommand {
 			check.accept(growPatch(world, "wild_cabbage", origin) && countBlocks(world, origin, ModBlocks.WILD_CABBAGE) > 0, "the wild cabbage patch grows on grass");
 			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if ((dx + dz) % 2 == 0)
 				for (int y = 0; y < 6; y++) world.setBlockState(origin.add(dx, y, dz), Blocks.JUNGLE_LOG.getDefaultState(), Block.NOTIFY_LISTENERS);
-			check.accept(feature(world, "peppercorn_vines", origin.up(6)) && countBlocks(world, origin, ModBlocks.PEPPERCORN_VINE) > 0, "peppercorn vines hang off trees");
+			boolean vines = false; // one go tries six random columns, and half of these are solid log
+			for (int go = 0; go < 10 && !vines; go++) vines = feature(world, "peppercorn_vines", origin.up(6));
+			check.accept(vines && countBlocks(world, origin, ModBlocks.PEPPERCORN_VINE) > 0, "peppercorn vines hang off trees");
 			var placed = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE);
 			check.accept(placed.contains(ModWorld.WILD_MUSTARD) && placed.contains(ModWorld.WILD_CABBAGE) && placed.contains(ModWorld.PEPPERCORN_VINE), "placed features are registered");
 			for (TriConsumer extra : EXTRA_CHECKS) extra.run(world, origin, check);
