@@ -109,15 +109,31 @@ final class AmnesticSelftest {
 		for (Item item : new Item[]{ModItems.CLASS_F_AMNESTICS, ModItems.CLASS_E_AMNESTICS}) {
 			AmnesticItem drug = (AmnesticItem) item;
 			for (Cognitohazard h : Cognitohazard.values()) Cognitohazards.give(player, h);
-			player.experienceLevel = drug.levels - 1;
 			player.setStackInHand(Hand.MAIN_HAND, new ItemStack(drug, 2));
-			check.accept(!drug.use(world, player, Hand.MAIN_HAND).isAccepted() && !player.isUsingItem(), drug + " takes " + drug.levels + " levels");
 			player.experienceLevel = 5;
-			check.accept(drug.use(world, player, Hand.MAIN_HAND).isAccepted() && player.isUsingItem(), "with enough, it can be drunk");
-			player.stopUsingItem();
 			ItemStack left = player.getMainHandStack().finishUsing(world, player);
 			check.accept(player.experienceLevel == 5 - drug.levels && left.getCount() == 1 && player.getInventory().count(Items.GLASS_BOTTLE) == 1, "it costs them, and gives the bottle back: " + player.experienceLevel + " levels left");
 			check.accept(Cognitohazards.of(player).stream().allMatch(h -> h.hazardClass < drug.hazardClass) && Cognitohazards.of(player).size() == java.util.Arrays.stream(Cognitohazard.values()).filter(h -> h.hazardClass < drug.hazardClass).count(), "it clears its class and the milder ones, left " + Cognitohazards.of(player));
+			// with too few levels, or none, it works all the same, takes what there is, and leaves the progress to the next one
+			for (int has = 0; has < drug.levels; has++) {
+				player.getInventory().clear();
+				player.setStackInHand(Hand.MAIN_HAND, new ItemStack(drug, 2));
+				Cognitohazards.give(player, Cognitohazard.HUNGER);
+				player.experienceLevel = has;
+				player.experienceProgress = 0.5f;
+				player.totalExperience = 10;
+				check.accept(drug.use(world, player, Hand.MAIN_HAND).isAccepted() && player.isUsingItem(), drug + " can be drunk with " + has + " levels");
+				player.stopUsingItem();
+				player.getMainHandStack().finishUsing(world, player);
+				check.accept(player.experienceLevel == 0 && player.experienceProgress == 0.5f && player.totalExperience == 10 && !Cognitohazards.has(player, Cognitohazard.HUNGER), "and works, for all of them: " + player.experienceLevel + " left, " + player.experienceProgress);
+			}
+			player.getAbilities().creativeMode = true;
+			player.experienceLevel = 5;
+			new ItemStack(drug).finishUsing(world, player);
+			check.accept(player.experienceLevel == 5, "creative players pay nothing");
+			player.getAbilities().creativeMode = false;
+			player.experienceLevel = 0;
+			player.experienceProgress = player.totalExperience = 0;
 			player.getInventory().clear();
 		}
 		check.accept(ModItems.CLASS_F_AMNESTICS instanceof AmnesticItem f && f.levels == 1 && ModItems.CLASS_E_AMNESTICS instanceof AmnesticItem e && e.levels == 3, "1 and 3 levels");

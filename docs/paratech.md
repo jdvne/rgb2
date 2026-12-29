@@ -317,7 +317,7 @@ waits for its full count: with a T1 Memetics tool in it, essence becomes Class E
 | Class F Amnestics | 1 Amnesia Worm Essence | every class F cognitohazard | 1 experience level |
 | Class E Amnestics | T1 Memetics, and 3 Class F Amnestics or 3 Amnesia Worm Essence | every class E and F one | 3 levels |
 
-Without the levels they can't be drunk (creative players need none). They give the bottle back.
+They work without the levels too: they take what there is, whole levels only (nothing from creative players). They give the bottle back.
 
 ## Micro-Factory
 
@@ -357,7 +357,7 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
-- And: the Drug Machine's speed and tank, how much water a drug takes, and that amnestics need their levels up front,
+- And: the Drug Machine's speed and tank, how much water a drug takes,
   the hazards' strengths, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
 
 - And: that full buckets wait when the Placing Machine's empty-bucket slot is full, and that any pickaxe harvests the five metal blocks (as with the Block of Electronum before them).

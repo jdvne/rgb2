@@ -357,6 +357,7 @@
   "tooltip.paratech.amnestics_f": "Clears every Class F cognitohazard",
   "tooltip.paratech.amnestics_e": "Clears every Class E and Class F cognitohazard",
   "tooltip.paratech.levels": "Takes %s experience levels",
+  "tooltip.paratech.amnestics_levels": "Takes up to %s experience levels, if you have them",
   "tooltip.paratech.tank": "%s: %s / %s mB",
   "tooltip.paratech.tank_empty": "Empty tank",
   "message.paratech.levels": "You need %s experience levels for that",
