@@ -1,6 +1,6 @@
 # Paratech playtest, round 3 (Noah)
 
-This covers the fixes for your round 2 notes, plus the two-player staircase, which nobody has tested yet. **Update to version vVERSION or later first**, or none of it will be there.
+This covers the fixes for your round 2 notes, plus the two-player staircase, which nobody has tested yet. **Play it in the Snapshot instance, on snapshot 64 or later** (the playtest panel shows the number), or none of it will be there. To set that instance up once: Prism, **Add Instance → Import**, `https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/Rubies-Guns-Briars-and-Bamboos-Snapshot.zip`. It updates itself every time you press Play.
 
 Make a **new normal creative world with cheats on, on Easy or harder** (not Superflat: the staircase goes 50 blocks down; not Peaceful: the monsters would vanish). An old world keeps the staircases and obelisks it already has. For each test, stand on open, flat ground, run the commands one by one, and check that the statement is true. Setups are built in front of you and replace what's there. `/clear @s` says "No items were found" if your inventory is already empty; that's fine.
 

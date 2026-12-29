@@ -133,7 +133,7 @@ public final class TurtleTypes {
 	public static final TurtleType GLASS = reg("glass", 0xC8E4EC, drop("glass"), EnumSet.of(Marker.PRODUCTION), 1.0f);
 	/** Multicolor: drops stained glass in a random color, which colored light can pick. */
 	public static final TurtleType STAINED_GLASS = reg("stained_glass", 0xA8BC7C, colored("_stained_glass"), EnumSet.of(Marker.PRODUCTION), 1.0f);
-	/** Drops what a spider does. It has no attack of its own. */
+	/** Drops what a spider does. Hostile, and climbs walls. */
 	public static final TurtleType ARTHROPOD = reg("arthropod", 0x4A3C34, mc("string", "spider_eye"), EnumSet.of(Marker.PRODUCTION, Marker.BEHAVIOR), 1.0f);
 	public static final TurtleType SLIME = reg("slime", 0x70C05C, drop("slime_ball"), EnumSet.of(Marker.PRODUCTION), 1.0f);
 	/** The other storage turtles: a barrel, a double chest and a whole warehouse (behavior/Storage). */

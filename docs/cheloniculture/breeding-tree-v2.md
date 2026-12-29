@@ -96,7 +96,7 @@ Key: **P** production, **S** size difference, **B** behavior difference, **N** N
 | Arthropod | `arthropod` | P | Monster × Fur 5% | string or spider_eye |  |
 | Slime | `slime` | P | Monster × Green 5% | slime_ball |  |
 | Storage | `storage` |  | Neutral × Wooden 20% |  | 54 slots, sneak + empty hand |
-| Barrel | `barrel` |  | Storage × Industrial 20% |  | 54 slots |
+| Barrel | `barrel` |  | Storage × Industrial 20% |  | 64 stacks of one item |
 | Large Storage | `large_storage` |  | Storage × Large 10% |  | 108 slots (2 pages) |
 | Warehouse | `warehouse` |  | Large Storage × Large 1% |  | 324 slots (6 pages) |
 | Farmer | `farmer` |  | Small × Nature 5% |  | harvests and replants ripe crops |
@@ -122,8 +122,8 @@ The additions picture gives names, parents and chances, but no key letters and n
 1. **Recipes it changes.** Terracotta was Dirt × Fire 15% and dropped every color; Wool was 15%; Storage had a placeholder
    (Wooden × Mount 10%). All three now follow the picture. A plain terracotta turtle drops plain terracotta; the colors moved to Stained Terracotta.
 2. **Arthropod's first parent** is the smiling face with horns, which is Monster in the main diagram (Hostile is the frown). It
-   drops string or spider eyes and does not attack.
-3. **Slots:** Barrel holds what Storage does (as a barrel and a chest do in vanilla), Large Storage twice that, Warehouse six times.
+   drops string or spider eyes, is hostile, and climbs walls.
+3. **Slots:** Barrel holds 64 stacks of one item, Large Storage twice what Storage does, Warehouse six times.
 4. **Slime's "Green Turtle"** is read as the diagram's Green (`dark_green`), not the plain turtle.
 
 ## Things in the diagram to confirm
