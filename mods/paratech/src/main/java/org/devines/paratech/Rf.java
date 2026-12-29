@@ -34,6 +34,10 @@ public final class Rf {
 	/** Ticks of alloying a lava bucket gives (16 alloys of 200 ticks). */
 	public static final int LAVA_TICKS = 3_200;
 
+	// ---- the anomalous data tool -----------------------------------------------------------------------------------
+	/** Blocks from the player's eyes at which a creature can still be recorded. Short, so ghasts and wardens are hard. */
+	public static final double CAPTURE_RANGE = 5;
+
 	// ---- the gateway experiment ------------------------------------------------------------------------------------
 	/** RF for one teleport, which is also all it holds. */
 	public static final int GATEWAY_COST = 50_000;

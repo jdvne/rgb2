@@ -38,9 +38,10 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 
 	/**
 	 * @param run    server code, null for {@link Kind#TEXT}
+	 * @param survival the player is in survival for this scene, so blocks take time to mine and drop things
 	 * @param checks selftest-only expectations, run after {@code run} by {@code /tryitout selftest}
 	 */
-	public record Step(String id, Kind kind, Consumer<Scene> run, List<Check> checks) {}
+	public record Step(String id, Kind kind, Consumer<Scene> run, boolean survival, List<Check> checks) {}
 
 	public record Check(String what, Predicate<Scene> test) {}
 
@@ -84,6 +85,14 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 
 		public Builder action(String stepId, Consumer<Scene> act) { return add(stepId, Kind.ACTION, act); }
 
+		/** The scene added last is played in survival, until the next scene: for mining, harvesting and anything else creative skips. */
+		public Builder survival() {
+			if (steps.isEmpty() || steps.getLast().kind() != Kind.SCENE) throw new IllegalStateException("survival() needs a scene right before it");
+			Step s = steps.removeLast();
+			steps.add(new Step(s.id(), s.kind(), s.run(), true, s.checks()));
+			return this;
+		}
+
 		/** A selftest expectation for the step added last. */
 		public Builder expect(String what, Predicate<Scene> test) {
 			if (steps.isEmpty()) throw new IllegalStateException("expect() needs a step before it");
@@ -93,7 +102,7 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 
 		private Builder add(String stepId, Kind kind, Consumer<Scene> run) {
 			if (steps.stream().anyMatch(s -> s.id().equals(stepId))) throw new IllegalArgumentException("Duplicate step " + stepId + " in " + id);
-			steps.add(new Step(stepId, kind, run, new ArrayList<>()));
+			steps.add(new Step(stepId, kind, run, false, new ArrayList<>()));
 			return this;
 		}
 

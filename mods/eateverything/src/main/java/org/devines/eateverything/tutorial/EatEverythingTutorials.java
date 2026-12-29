@@ -68,7 +68,7 @@ public class EatEverythingTutorials implements TutorialProvider {
 					new ItemStack(Items.BLAZE_POWDER, 2), new ItemStack(Items.PUMPKIN_SEEDS, 3),
 					new ItemStack(Items.GLASS_BOTTLE, 2), new ItemStack(Items.EGG), new ItemStack(Items.CARROT), new ItemStack(Items.SUGAR),
 					new ItemStack(Items.BOWL), new ItemStack(Items.SHEARS));
-			})
+			}).survival()
 			.expect("ripe mustard and cabbage", s -> s.get(1, 0, 3).get(FourStageCropBlock.AGE) == 3 && s.get(1, 0, 5).get(FourStageCropBlock.AGE) == 3)
 			.expect("a ripe peppercorn vine", s -> s.get(-5, 0, 7).isOf(ModBlocks.PEPPERCORN_VINE) && s.get(-5, 0, 7).get(PeppercornVineBlock.RIPE))
 			.expect("a brewing stand", s -> s.get(5, 0, 7).isOf(Blocks.BREWING_STAND))

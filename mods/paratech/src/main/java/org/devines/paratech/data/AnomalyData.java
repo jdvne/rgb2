@@ -18,13 +18,14 @@ import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Paratech;
+import org.devines.paratech.world.GatewayResidue;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
 /** Everything the anomalous data tool can record, and what it is recorded from. A higher tier stands in for the lower ones of its kind. */
 public enum AnomalyData implements StringIdentifiable {
-	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, FORMATION_1, SPATIAL_1, THAUMATURGY_1, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3;
+	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, FORMATION_1, SPATIAL_1, SPATIAL_2, THAUMATURGY_1, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3;
 
 	public static final Codec<AnomalyData> CODEC = StringIdentifiable.createCodec(AnomalyData::values);
 	public static final PacketCodec<io.netty.buffer.ByteBuf, AnomalyData> PACKET_CODEC = PacketCodecs.VAR_INT.xmap(i -> values()[Math.floorMod(i, values().length)], AnomalyData::ordinal);
@@ -61,11 +62,12 @@ public enum AnomalyData implements StringIdentifiable {
 		return !fluid.isEmpty() && !fluid.isStill() && fluid.isIn(FluidTags.WATER) ? PERPETUAL_MOTION_1 : null;
 	}
 
-	/** The data this creature holds, or null. */
+	/** The data this creature, or whatever a gateway left behind, holds; or null. */
 	@Nullable
 	public static AnomalyData of(Entity entity) {
 		if (entity instanceof EnderDragonPart part) return of(part.owner);
 		if (!entity.isAlive()) return null;
+		if (entity instanceof GatewayResidue) return SPATIAL_2;
 		if (entity.getType().isIn(TIER_3)) return MONSTER_3;
 		if (entity.getType().isIn(TIER_2)) return MONSTER_2;
 		return entity instanceof Monster ? MONSTER_1 : null;

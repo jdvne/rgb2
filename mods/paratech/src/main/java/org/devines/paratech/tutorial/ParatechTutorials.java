@@ -6,6 +6,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
 import org.devines.paratech.Rf;
 import org.devines.paratech.world.Drones;
+import org.devines.paratech.world.GatewayResidue;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Paratech;
@@ -26,7 +27,7 @@ public class ParatechTutorials implements TutorialProvider {
 	@Override
 	public void registerTutorials() {
 		start("scrantonum", 10, () -> ModItems.SCRANTONUM_INGOT)
-			.scene("drones", s -> build(s, "drones"))
+			.scene("drones", s -> build(s, "drones")).survival()
 			.expect("a drone stands there", s -> Drones.isDrone(rig(s).get(12, 0, 4)))
 			.text("where")
 			.register();
@@ -49,7 +50,7 @@ public class ParatechTutorials implements TutorialProvider {
 			.register();
 
 		start("power", 40, () -> ModBlocks.ELECTRONUM_BATTERY_BANK.asItem())
-			.scene("motion", s -> build(s, "power"))
+			.scene("motion", s -> { build(s, "power"); s.give(Items.IRON_PICKAXE, 1); }).survival() // the bank only drops, charge and all, in survival
 			.action("run_motion", s -> run(s, 20))
 			.expect("the bank filled", s -> rig(s).be(4, 0, 0, MachineBlockEntity.class).getEnergy() > 0)
 			.scene("spawner", s -> build(s, "spawner"))
@@ -83,6 +84,7 @@ public class ParatechTutorials implements TutorialProvider {
 		start("gateway", 65, () -> ModBlocks.GATEWAY_EXPERIMENT.asItem())
 			.scene("use", s -> build(s, "gateway"))
 			.expect("the gateway is charged", s -> rig(s).be(3, 0, 0, MachineBlockEntity.class).getEnergy() == Rf.GATEWAY_COST)
+			.expect("something unseen to record", s -> s.entities(GatewayResidue.class).size() == 1)
 			.text("recipe")
 			.register();
 

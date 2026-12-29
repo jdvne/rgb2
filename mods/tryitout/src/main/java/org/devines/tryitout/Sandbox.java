@@ -34,7 +34,7 @@ import java.util.UUID;
 /**
  * The sandbox: a flat, always-noon dimension ({@code data/tryitout/dimension/sandbox.json}) where each player gets their
  * own plot, 512 blocks apart. Nothing is pre-built; every scene is made on demand. Anyone may use it: inside, everyone is in
- * creative, and leaving (button, command, portal, death, any way out) puts back exactly what they had, so nothing can be
+ * creative (survival in the scenes that ask for it, see {@link #play}), and leaving (button, command, portal, death, any way out) puts back exactly what they had, so nothing can be
  * carried out. Entities that go through a portal out of the sandbox are deleted.
  */
 public final class Sandbox {
@@ -107,7 +107,7 @@ public final class Sandbox {
 
 	/**
 	 * First trip in: remember the way back and everything the sandbox could change (game mode, inventory, ender chest, XP,
-	 * health, hunger, effects), so whatever happens inside, nothing comes out. Inside, everyone plays in creative.
+	 * health, hunger, effects), so whatever happens inside, nothing comes out. Everyone goes in in creative.
 	 */
 	static void enter(ServerPlayerEntity p) {
 		if (session(p) != null) return;
@@ -131,6 +131,19 @@ public final class Sandbox {
 		p.setAttached(TryItOut.SESSION, s);
 		p.getInventory().clear();
 		if (!p.isCreative()) p.changeGameMode(GameMode.CREATIVE);
+	}
+
+	/** Game mode for the scene about to be built, and in good health for it: nothing carries over from an earlier survival scene. */
+	static void play(ServerPlayerEntity p, boolean survival) {
+		GameMode mode = survival ? GameMode.SURVIVAL : GameMode.CREATIVE;
+		if (p.interactionManager.getGameMode() != mode) p.changeGameMode(mode);
+		p.clearStatusEffects();
+		p.setHealth(p.getMaxHealth());
+		p.getHungerManager().setFoodLevel(20);
+		p.getHungerManager().setSaturationLevel(5);
+		p.setAir(p.getMaxAir());
+		p.extinguish();
+		p.fallDistance = 0;
 	}
 
 	static void setActive(ServerPlayerEntity p, Identifier tutorial) {

@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Try It Out: creative-only, interactive tutorials that other mods provide through the {@code "tryitout"} entrypoint
+ * Try It Out: interactive tutorials that other mods provide through the {@code "tryitout"} entrypoint
  * ({@link TutorialProvider}).
  *
  * <pre>
@@ -160,6 +160,7 @@ public class TryItOut implements ModInitializer {
 			case SCENE -> {
 				LAST_RUN.put(p.getUuid(), now);
 				Sandbox.enter(p);
+				Sandbox.play(p, step.survival());
 				p.getInventory().clear();
 				Sandbox.clear(sb, origin);
 				Scene s = new Scene(sb, p, origin);

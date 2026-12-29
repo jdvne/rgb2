@@ -1,5 +1,6 @@
 package org.devines.paratech.data;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -20,11 +21,12 @@ import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModComponents;
+import org.devines.paratech.Rf;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Records anomalies: sneak + use on a source, at any monster in sight, or straight down into the void. With a second tool in the off hand, use copies its data into this one. */
+/** Records anomalies: sneak + use on a source, a monster close by, or straight down into the void. With a second tool in the off hand, use copies its data into this one. */
 public class DataToolItem extends Item {
 	public DataToolItem(Settings settings) { super(settings.maxCount(1)); }
 
@@ -45,15 +47,15 @@ public class DataToolItem extends Item {
 		return true;
 	}
 
-	/** How far off a monster can be recorded: nobody should have to walk up to a warden. */
-	public static final int MONSTER_RANGE = 32;
+	/** Whether a creature is close enough to record: any part of it within {@link Rf#CAPTURE_RANGE} of the eyes. The highlights use this too. */
+	public static boolean inRange(PlayerEntity player, Entity entity) { return entity.getBoundingBox().squaredMagnitude(player.getEyePos()) <= Rf.CAPTURE_RANGE * Rf.CAPTURE_RANGE; }
 
-	/** The data in the player's crosshairs: a monster in plain sight, a block in reach, or the void. */
+	/** The data in the player's crosshairs: a monster or a gateway's residue in range and plain sight, a block in reach, or the void. */
 	@Nullable
-	private static AnomalyData aimedAt(World world, PlayerEntity player) {
+	public static AnomalyData aimedAt(World world, PlayerEntity player) {
 		Vec3d eye = player.getEyePos(), look = player.getRotationVec(1);
-		HitResult wall = world.raycast(new RaycastContext(eye, eye.add(look.multiply(MONSTER_RANGE)), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
-		EntityHitResult mob = ProjectileUtil.raycast(player, eye, wall.getPos(), player.getBoundingBox().expand(MONSTER_RANGE), e -> AnomalyData.of(e) != null, eye.squaredDistanceTo(wall.getPos()));
+		HitResult wall = world.raycast(new RaycastContext(eye, eye.add(look.multiply(Rf.CAPTURE_RANGE)), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
+		EntityHitResult mob = ProjectileUtil.raycast(player, eye, wall.getPos(), player.getBoundingBox().expand(Rf.CAPTURE_RANGE), e -> AnomalyData.of(e) != null, eye.squaredDistanceTo(wall.getPos()));
 		BlockHitResult hit = raycast(world, player, RaycastContext.FluidHandling.ANY);
 		AnomalyData block = hit.getType() == HitResult.Type.BLOCK ? AnomalyData.of(world.getBlockState(hit.getBlockPos())) : null;
 		if (mob != null && (block == null || eye.squaredDistanceTo(mob.getPos()) < eye.squaredDistanceTo(hit.getPos()))) return AnomalyData.of(mob.getEntity());

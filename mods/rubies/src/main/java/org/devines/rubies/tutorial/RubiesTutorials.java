@@ -43,7 +43,7 @@ public class RubiesTutorials implements TutorialProvider {
 				for (int[] p : patch) s.set(p[0], p[1], 3, p[1] <= 1 ? ModBlocks.DEEPSLATE_RUBY_ORE : ModBlocks.RUBY_ORE);
 				machine(s, 4, 0, 1, Blocks.FURNACE);
 				s.give(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.COAL, 8));
-			})
+			}).survival()
 			.expect("a patch in the wall", s -> s.get(0, 2, 3).isOf(ModBlocks.RUBY_ORE) && s.get(0, 1, 3).isOf(ModBlocks.DEEPSLATE_RUBY_ORE))
 			.register();
 
@@ -55,7 +55,7 @@ public class RubiesTutorials implements TutorialProvider {
 				machine(s, -3, 0, 1, Blocks.BLAST_FURNACE);
 				machine(s, 3, 0, 1, Blocks.FURNACE);
 				s.give(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.COAL, 16));
-			})
+			}).survival()
 			.expect("ore in the wall", s -> s.get(0, 1, 4).isOf(ModBlocks.LITHIUM_ORE) && s.get(0, 0, 4).isOf(ModBlocks.DEEPSLATE_LITHIUM_ORE))
 			.register();
 
