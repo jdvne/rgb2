@@ -1,0 +1,13 @@
+{
+  "type": "paratech:built",
+  "kind": "micro_factory",
+  "biomes": "#paratech:has_structure/micro_factory",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

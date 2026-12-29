@@ -1,0 +1,6 @@
+{
+  "parent": "paratech:block/glyph",
+  "textures": {
+    "glyph": "paratech:block/speed_reduction_glyph"
+  }
+}

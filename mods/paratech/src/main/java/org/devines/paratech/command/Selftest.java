@@ -104,6 +104,7 @@ public final class Selftest {
 			staircase(rig.apply("staircase", 0), check);
 			drones(world, rig.apply("drones", 0), check);
 			obelisk(rig.apply("obelisk", 0), check);
+			MemeticSelftest.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -177,6 +178,7 @@ public final class Selftest {
 		}
 		// every item of ours can be had: from a recipe, or by mining a drone
 		var made = new java.util.HashSet<Item>(java.util.stream.Stream.concat(tagged(Drones.SHELLS).stream(), tagged(Drones.COMPONENTS).stream()).map(Block::asItem).toList());
+		made.add(ModItems.AMNESIA_WORM); // from dirt
 		int ours = 0;
 		for (var r : world.getRecipeManager().values()) {
 			if (!r.id().getValue().getNamespace().equals(Paratech.MOD_ID)) continue;
@@ -186,9 +188,9 @@ public final class Selftest {
 			if (r.value() instanceof org.devines.paratech.recipe.ReconstitutionRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ConversionRecipe a) made.add(a.result().getItem());
 		}
-		check.accept(ours == 96, "all 96 recipes load, got " + ours);
+		check.accept(ours == 97, "all 97 recipes load, got " + ours);
 		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
-		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
+		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && !(Block.getBlockFromItem(i) instanceof org.devines.paratech.memetic.GlyphBlock) && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -830,8 +832,8 @@ public final class Selftest {
 
 	private static void registries(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var reg = world.getRegistryManager();
-		for (String s : List.of("basalt_obelisk", "paraspatial_staircase")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
-		for (String f : List.of("dead_large_drone", "dead_small_drone", "drone_scrap")) check.accept(reg.getOrThrow(RegistryKeys.PLACED_FEATURE).containsId(Paratech.id(f)), "feature " + f + " loads");
+		for (String s : List.of("basalt_obelisk", "paraspatial_staircase", "micro_factory")) check.accept(reg.getOrThrow(RegistryKeys.STRUCTURE).containsId(Paratech.id(s)), "structure " + s + " loads");
+		for (String f : List.of("dead_large_drone", "dead_small_drone", "drone_scrap", "cognitohazard_glyphs")) check.accept(reg.getOrThrow(RegistryKeys.PLACED_FEATURE).containsId(Paratech.id(f)), "feature " + f + " loads");
 		for (var tag : List.of(Drones.SHELLS, Drones.COMPONENTS)) for (Block b : tagged(tag)) check.accept(b.getDefaultState().isIn(BlockTags.NEEDS_DIAMOND_TOOL), b + " needs a diamond pickaxe");
 		check.accept(tagged(Drones.SHELLS).size() == 5 && tagged(Drones.COMPONENTS).size() == 4, "five kinds of shell and four of component");
 		// a diamond pickaxe does 8 a tick against 30 x hardness
@@ -839,7 +841,7 @@ public final class Selftest {
 		for (Block b : Registries.BLOCK) {
 			if (!Registries.BLOCK.getId(b).getNamespace().equals(Paratech.MOD_ID) || b == ModBlocks.SPATIAL_LOOP || b == ModBlocks.OBELISK_HEART) continue;
 			check.accept(Language.getInstance().hasTranslation(b.getTranslationKey()), "no name for " + b);
-			if (b == ModBlocks.CREATIVE_GENERATOR) continue;
+			if (b == ModBlocks.CREATIVE_GENERATOR || b instanceof org.devines.paratech.memetic.GlyphBlock) continue;
 			check.accept(b.getDefaultState().isIn(b == ModBlocks.GATEWAY_EXPERIMENT ? BlockTags.AXE_MINEABLE : BlockTags.PICKAXE_MINEABLE), b + " mines with the right tool");
 			check.accept(b.getLootTableKey().isPresent() && world.getServer().getReloadableRegistries().getLootTable(b.getLootTableKey().get()) != net.minecraft.loot.LootTable.EMPTY, b + " drops nothing");
 		}

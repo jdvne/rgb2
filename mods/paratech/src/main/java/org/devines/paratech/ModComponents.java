@@ -26,6 +26,10 @@ public final class ModComponents {
 	public static final ComponentType<List<Item>> FILTER = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("filter"),
 		ComponentType.<List<Item>>builder().codec(Registries.ITEM.getCodec().listOf()).packetCodec(PacketCodecs.registryValue(RegistryKeys.ITEM).collect(PacketCodecs.toList())).build());
 
+	/** How much of its life an amnesia worm has used up, in ticks of being carried. */
+	public static final ComponentType<Integer> WORM_AGE = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("worm_age"),
+		ComponentType.<Integer>builder().codec(Codec.intRange(0, Integer.MAX_VALUE)).packetCodec(PacketCodecs.VAR_INT).build());
+
 	public static void register() {}
 
 	private ModComponents() {}

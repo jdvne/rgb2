@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "paratech:speed_reduction_glyph",
+    "paratech:hunger_glyph",
+    "paratech:blindness_glyph",
+    "paratech:no_backwards_glyph"
+  ]
+}

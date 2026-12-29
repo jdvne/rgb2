@@ -6,6 +6,11 @@
 		"ChunkGeneratorAccessor",
 		"CountedSmeltingMixin"
 	],
+	"client": [
+		"client.BackgroundRendererMixin",
+		"client.KeyboardInputMixin",
+		"client.WorldRendererMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

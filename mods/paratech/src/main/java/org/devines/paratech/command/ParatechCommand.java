@@ -36,7 +36,7 @@ import java.util.List;
 
 /** /paratech (op only): test setups, fast-forward, finders, a kit, and the self test that {@code ./dev smoke} runs. */
 public final class ParatechCommand {
-	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk");
+	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk", "glyph", "micro_factory");
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
 		dispatcher.register(CommandManager.literal(Paratech.MOD_ID).requires(s -> s.hasPermissionLevel(2))
@@ -55,6 +55,7 @@ public final class ParatechCommand {
 			.then(CommandManager.literal("kit").executes(ParatechCommand::kit))
 			.then(CommandManager.literal("find").then(CommandManager.argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(FINDS, b))
 				.executes(c -> find(c, StringArgumentType.getString(c, "what")))))
+			.then(MemeticCommands.hazard()).then(MemeticCommands.worms())
 			.then(CommandManager.literal("selftest").executes(c -> {
 				try { return Selftest.run(c.getSource()); }
 				catch (Throwable e) { Paratech.LOGGER.error("PARATECH_SELFTEST FAIL: threw", e); throw e; }
@@ -100,6 +101,8 @@ public final class ParatechCommand {
 			case "large_drone" -> LargeDroneFeature.find(world, player.getBlockPos(), 100);
 			case "staircase" -> structure(world, player.getBlockPos(), "paraspatial_staircase", 14, 100);
 			case "obelisk" -> structure(world, player.getBlockPos(), "basalt_obelisk", 40, OBELISK_CELLS);
+			case "micro_factory" -> MemeticCommands.microFactory(world, player.getBlockPos());
+			case "glyph" -> MemeticCommands.glyph(world, player);
 			case "small_drone", "scrap" -> buried(world, player, what.equals("scrap"));
 			default -> null;
 		};

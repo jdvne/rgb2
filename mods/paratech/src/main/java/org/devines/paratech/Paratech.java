@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.util.Identifier;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.command.ParatechCommand;
+import org.devines.paratech.memetic.AmnesiaWorms;
+import org.devines.paratech.memetic.Cognitohazards;
 import org.devines.paratech.power.ElectronumWire;
 import org.devines.paratech.power.Power;
 import org.devines.paratech.recipe.ModRecipes;
@@ -33,6 +35,8 @@ public class Paratech implements ModInitializer {
 		Power.CARRIERS.add(new ElectronumWire());
 		TubeShow.register();
 		StaircaseGuard.register();
+		Cognitohazards.register();
+		AmnesiaWorms.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> ParatechCommand.register(dispatcher));
 		LOGGER.info("Paratech loaded");
 	}

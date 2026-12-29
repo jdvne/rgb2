@@ -18,6 +18,7 @@ import org.devines.packcore.PackCore;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
 import org.devines.paratech.world.GatewayResidue;
+import org.devines.paratech.world.ObeliskBlock;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,7 +48,7 @@ final class DataHighlights {
 		BlockPos at = client.player.getBlockPos();
 		for (BlockPos p : BlockPos.iterate(at.add(-RANGE, -HEIGHT, -RANGE), at.add(RANGE, HEIGHT, RANGE))) {
 			AnomalyData d = AnomalyData.of(client.world.getBlockState(p));
-			if (d != null) found.add(new Source(p.toImmutable(), d));
+			if (d != null && !(ObeliskBlock.unnoticed && ObeliskBlock.is(client.world.getBlockState(p)))) found.add(new Source(p.toImmutable(), d));
 		}
 		found.sort(Comparator.comparingDouble(s -> s.pos.getSquaredDistance(at)));
 		sources = found.size() > MAX ? List.copyOf(found.subList(0, MAX)) : found;

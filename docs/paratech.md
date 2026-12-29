@@ -52,6 +52,7 @@ lower ones of its kind and does for their recipes.
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
 | T1 Processing | a finished Processing Experiment, while it has power |
 | T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
+| T1 Memetics | any cognitohazard glyph, or an engraved block of the basalt obelisk (nothing uses it yet) |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
 | T1 Monster | any other hostile mob (nothing uses it yet) |
 | T2 Monster | blaze, enderman, ghast, piglin brute, guardian, shulker, evoker (entity tag `paratech:monster_data_2`; nothing uses it yet) |
@@ -197,6 +198,46 @@ Extremely rare: spacing 200, separation 100 chunks. The widest in vanilla is the
 seeds gives one obelisk per 12,000 blocks square, against one mansion per 9,000: a bit over half as many. `find obelisk` looks 12 cells (about
 38,000 blocks) out.
 
+The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines them only once the obelisk itself is noticed.
+
+## Cognitohazards and glyphs
+
+A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player or mob, not a status effect: milk does nothing, and it survives saving, logging out and
+changing dimension. Death or a cure ends it. The numbers for this and the next two sections are in `Tuning.java`. All four so far are class F, the mildest:
+
+| Hazard | What it does |
+|---|---|
+| Speed Reduction | 15% slower, as Slowness I. The only one that does anything to mobs |
+| Hunger | as Hunger I |
+| Blindness | black fog, but you see 20 blocks instead of the effect's 5 |
+| No Backwards Movement | the back key does nothing on foot or in water. Riding, gliding and creative flight are free |
+
+- A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
+- **Cures**: a full sleep in a bed (all low-class ones; lying down for a moment doesn't count) and Amnesia Worm Essence. `Cognitohazards.clearLow` is the one
+  call that later amnestics need.
+- The fog, the icons and the back key are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
+
+**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own gray and symbol, hang flat on a wall. A player who looks at one from 8 blocks or nearer gets its hazard
+at once, creative players too. The server checks every 5 ticks with one ray along the player's view: walls and doors stop it; glass, plants and water don't.
+Nothing breaks a glyph (pistons, explosions, water), but it goes with the block behind it. `world/GlyphFeature` scatters them on cave walls of plain
+stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface.
+
+## Amnesia Worms
+
+One in ten blocks of dirt (plain dirt only, no silk touch) also drops an Amnesia Worm. It lasts 30 seconds on a player or 10 on the ground, and forever anywhere else.
+There is one clock per stack (component `paratech:worm_age`, run by `memetic/AmnesiaWorms`), and it only goes forward: each second carried takes a thirtieth of the
+worm's life and each second on the ground a tenth, a chest stops it, and dropping, moving or splitting changes nothing. Stacks of different ages don't merge by themselves; a
+click merges them to the older age. Bundles and the crafting grid count as carried. A worm and a glass bottle make **Amnesia Worm Essence**: a drink that costs one heart and, half the time, clears
+one low-class cognitohazard.
+
+## Micro-Factory
+
+An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed): a line from a Barrel Container of iron through two crafters to a
+Processing Experiment, with more barrels, a Slot Container and a Catalog Container along the other wall. It is a `BuiltStructure` of its own kind, in every
+overworld biome, with its floor between 8 blocks above the bottom of the world and y 40, and 12 or more blocks of ground over the roof. Where there is a cave at the spot, the
+door opens onto its floor. Nothing in it runs: no tube takes anything out, and the experiment is half done (50 iron and 5 carbon steel cogs in, no scrantonum, no power), so it saves work but
+skips no step. No mobs spawn inside. The tubes' ends are worked out in the layout, because worldgen doesn't tell a tube of its neighbors.
+
 ## Choices made where the design was open
 
 - The Reconstitution Machine's recipe listed itself; it uses a Reconstitution Table there.
@@ -205,9 +246,10 @@ seeds gives one obelisk per 12,000 blocks square, against one mansion per 9,000:
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing, redstone and what it refuses, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power, and keeps its progress when broken; the ingots per sheet, the 5 seconds, and what counts as cooling water.
+- And: the hazards' strengths, the glyphs' range and rarity, everything about how the worms' clock runs, the essence's recipe, and what the Micro-Factory holds.
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|processing|processing_recipes|compression|encoding>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk>`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

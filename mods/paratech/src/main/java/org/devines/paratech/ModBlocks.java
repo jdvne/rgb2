@@ -40,6 +40,8 @@ import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.machine.SpawnerGeneratorBlock;
 import org.devines.paratech.machine.SpawnerGeneratorBlockEntity;
+import org.devines.paratech.memetic.Cognitohazard;
+import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.storage.StorageBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.tube.TubeBlock;
@@ -49,6 +51,8 @@ import org.devines.paratech.world.GatewayResidue;
 import org.devines.paratech.world.ObeliskBlock;
 import org.devines.paratech.world.SpatialLoopBlock;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Function;
 
 public final class ModBlocks {
@@ -104,6 +108,10 @@ public final class ModBlocks {
 	/** The invisible, looping stretch of a paraspatial staircase. No item: it exists only there. */
 	public static final Block SPATIAL_LOOP = Registry.register(Registries.BLOCK, key("spatial_loop"), new SpatialLoopBlock(AbstractBlock.Settings.create()
 		.registryKey(key("spatial_loop")).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
+
+	/** One for each class F cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
+	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
+		.sounds(BlockSoundGroup.STONE).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK))).toList();
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
 	public static final BlockEntityType<?> RECONSTITUTION_TABLE_BE = be("reconstitution_table", ReconstitutionTableBlockEntity::new, RECONSTITUTION_TABLE);
