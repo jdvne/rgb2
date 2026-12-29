@@ -294,7 +294,8 @@ Glyphs in caves you have mined out or built in are fair game, if the wall is pla
 One in ten blocks of dirt (plain dirt only, no silk touch) also drops an Amnesia Worm. It is gone after 30 seconds on a player or 10 on the ground, and lasts forever anywhere
 else. That is a secret of the game: no description, bar, message, sound or data on the item says so. `memetic/AmnesiaWorms` keeps a clock on the server for each stack in each place, so
 worms always stack, and the clock starts over whenever a stack is moved to another slot, dropped, picked up, put in or taken out of a container, or has more worms put to it. Shuffling
-them to keep them is meant to work. Logging out starts it over too. Bundles and the crafting grid count as carried. Three worms, in a slot each, make **Amnesia Worm Essence**: a drink
+them to keep them is meant to work. Logging out starts it over too. The crafting grid counts as carried; in a bundle,
+as in a chest, they keep, and start afresh when taken out. Three worms, in a slot each, make **Amnesia Worm Essence**: a drink
 that costs one heart and, half the time, clears one class F cognitohazard. If it cleared none, it clears a class E one a fifth of the time.
 
 ## Drug Machine and amnestics
