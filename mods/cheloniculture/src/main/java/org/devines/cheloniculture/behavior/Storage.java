@@ -19,6 +19,7 @@ import net.minecraft.util.collection.DefaultedList;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
+import org.devines.cheloniculture.screen.BarrelScreenHandler;
 import org.devines.cheloniculture.screen.StorageScreenHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,8 +28,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The built-in chest of the storage, barrel, large storage and warehouse turtles ({@link #slots} has the sizes), opened with
- * sneak + empty hand by anyone. More than one double chest's worth opens a screen with pages ({@link StorageScreenHandler}). It is
+ * The built-in chest of the storage, large storage and warehouse turtles, and the barrel turtle's barrel ({@link #slots} has the
+ * sizes), opened with sneak + empty hand by anyone. More than one double chest's worth opens a screen with pages
+ * ({@link StorageScreenHandler}); a barrel holds one item only and has its own screen ({@link Barrel}). It is
  * part of the turtle, so there is nothing to equip; the contents spill when the turtle dies or is packed into a carrier
  * (via {@code Saddles.drop}), so they never travel through machines.
  */
@@ -38,9 +40,10 @@ public final class Storage {
 	/** How many players have each storage turtle open, so the lid stays up until the last one closes it. */
 	private static final Map<TurtleEntity, Integer> VIEWERS = new WeakHashMap<>();
 
-	/** How many slots a type has built in (whole pages); 0 for a turtle without a chest. */
+	/** How many slots a type has built in (whole pages, but for the barrel); 0 for a turtle without a chest. */
 	public static int slots(TurtleType type) {
-		if (type == TurtleTypes.STORAGE || type == TurtleTypes.BARREL) return PAGE;
+		if (type == TurtleTypes.STORAGE) return PAGE;
+		if (type == TurtleTypes.BARREL) return Barrel.STACKS;
 		if (type == TurtleTypes.LARGE_STORAGE) return 2 * PAGE;
 		if (type == TurtleTypes.WAREHOUSE) return 6 * PAGE;
 		return 0;
@@ -118,6 +121,16 @@ public final class Storage {
 	}
 
 	private static void open(TurtleEntity t, PlayerEntity player) {
+		if (Roles.of(t) == TurtleTypes.BARREL) {
+			// one from before barrels held a single item hands back the rest
+			List<ItemStack> others = Barrel.sort(t);
+			if (!others.isEmpty() && t.getWorld() instanceof ServerWorld world) {
+				for (ItemStack stack : others) t.dropStack(world, stack);
+				player.sendMessage(Text.translatable("message.cheloniculture.barrel_sorted"), false);
+			}
+			player.openHandledScreen(new SimpleNamedScreenHandlerFactory((id, inventory, p) -> new BarrelScreenHandler(id, inventory, t), t.getDisplayName()));
+			return;
+		}
 		int pages = items(t).size() / PAGE;
 		if (pages > 1) {
 			player.openHandledScreen(new ExtendedScreenHandlerFactory<Integer>() {

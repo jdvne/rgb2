@@ -36,6 +36,7 @@ import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.climate.Climate;
 import org.devines.cheloniculture.command.ChelonicultureCommand;
 import org.devines.cheloniculture.command.FarmerCommands;
+import org.devines.cheloniculture.behavior.TurtleBrain;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.Genome;
 import org.devines.cheloniculture.genetics.Trait;
@@ -284,6 +285,26 @@ public class ChelonicultureTutorials implements TutorialProvider {
 			})
 			.expect("an Undead turtle shut in a shaded pen with two villagers", s -> s.entities(TurtleEntity.class).size() == 1
 				&& s.entities(net.minecraft.entity.passive.VillagerEntity.class).size() == 2 && s.get(0, 3, 6).isOf(Blocks.DARK_OAK_PLANKS))
+			.scene("climb", s -> {
+				s.fill(-4, 0, 6, 4, 3, 11, Blocks.STONE_BRICKS);
+				var llama = net.minecraft.entity.EntityType.LLAMA.create(s.world(), net.minecraft.entity.SpawnReason.COMMAND);
+				if (llama != null) {
+					var at = s.vec(0, 4, 8);
+					llama.refreshPositionAndAngles(at.x, at.y, at.z, 180, 0);
+					llama.setPersistent();
+					llama.setAiDisabled(true); // or it would wander off the wall
+					s.world().spawnEntity(llama);
+					s.adopt(llama);
+				}
+				turtle(s, TurtleTypes.ARTHROPOD, 0, 2, false, false);
+			})
+			.expect("an Arthropod turtle that minds its own business below a llama", s -> s.entities(TurtleEntity.class).size() == 1
+				&& s.entities(net.minecraft.entity.passive.LlamaEntity.class).size() == 1 && s.entities(TurtleEntity.class).stream().allMatch(t -> TurtleBrain.pickTarget(t) == null))
+			.action("provoke", s -> {
+				for (var llama : s.entities(net.minecraft.entity.passive.LlamaEntity.class))
+					for (TurtleEntity t : s.entities(TurtleEntity.class)) t.damage(s.world(), s.world().getDamageSources().mobAttack(llama), 1);
+			})
+			.expect("the turtle goes for the llama", s -> s.entities(TurtleEntity.class).stream().allMatch(t -> TurtleBrain.pickTarget(t) instanceof net.minecraft.entity.passive.LlamaEntity))
 			.text("others")
 			.register();
 
@@ -291,12 +312,13 @@ public class ChelonicultureTutorials implements TutorialProvider {
 			.scene("meet", s -> {
 				pen(s);
 				turtle(s, TurtleTypes.STORAGE, 0, 3, false, false);
+				turtle(s, TurtleTypes.BARREL, -3, 3, false, false);
 				turtle(s, TurtleTypes.WOOL, -2.5, 6, false, false);
 				turtle(s, TurtleTypes.STAINED_TERRACOTTA, 2.5, 6, false, false);
 				turtle(s, TurtleTypes.WAREHOUSE, 3, 3, false, false);
 				s.give(new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.OAK_LOG, 64), new ItemStack(ModItems.GENOME_SCANNER));
 			})
-			.expect("a storage, a warehouse, a wool and a stained terracotta turtle", s -> s.entities(TurtleEntity.class).size() == 4
+			.expect("a storage, a barrel, a warehouse, a wool and a stained terracotta turtle", s -> s.entities(TurtleEntity.class).size() == 5
 				&& s.entities(TurtleEntity.class).stream().filter(t -> TurtleHooks.genomeOf(t).turtleType() == TurtleTypes.STORAGE).count() == 1)
 			.action("grow", s -> {
 				for (int i = 0; i < 3; i++) {

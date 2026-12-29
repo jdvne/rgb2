@@ -12,7 +12,7 @@ import java.util.Set;
 public final class Roles {
 	/** Attack players on sight. */
 	private static final Set<TurtleType> HOSTILE = Set.of(TurtleTypes.HOSTILE, TurtleTypes.MONSTER, TurtleTypes.UNDEAD, TurtleTypes.GUARDIAN,
-		TurtleTypes.WITHER, TurtleTypes.BLAZING, TurtleTypes.CRYING, TurtleTypes.CREEPER);
+		TurtleTypes.WITHER, TurtleTypes.BLAZING, TurtleTypes.CRYING, TurtleTypes.CREEPER, TurtleTypes.ARTHROPOD);
 	/** Tamed with kelp and fight for their owner like a dog. */
 	private static final Set<TurtleType> COMBAT = Set.of(TurtleTypes.BARBARIAN, TurtleTypes.WARRIOR, TurtleTypes.KNIGHT, TurtleTypes.RANGER,
 		TurtleTypes.WINGED_KNIGHT, TurtleTypes.WINGED_RANGER);
@@ -34,6 +34,9 @@ public final class Roles {
 	public static boolean flies(TurtleType type) {
 		return type == TurtleTypes.PEGASUS || type == TurtleTypes.WINGED_KNIGHT || type == TurtleTypes.WINGED_RANGER || type == TurtleTypes.MISSILE;
 	}
+
+	/** Goes up walls like a spider. */
+	public static boolean climbs(TurtleType type) { return type == TurtleTypes.ARTHROPOD; }
 
 	public static boolean rideable(TurtleType type) { return type == TurtleTypes.MOUNT || type == TurtleTypes.PEGASUS; }
 

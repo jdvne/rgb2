@@ -1,0 +1,90 @@
+{
+ "title": "Barrel, spider legs and fighting back",
+ "items": [
+  {
+   "id": "barrel_screen",
+   "text": "The Barrel turtle's screen shows one slot with a count under it, takes only one kind of item, and nothing in it overlaps",
+   "setup": "A Barrel turtle and things to store",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn barrel",
+    "give @s cobblestone 640",
+    "give @s dirt 64"
+   ],
+   "auto": {
+    "signal": "cheloniculture:barrel_opened"
+   },
+   "hint": "Sneak + right-click with an empty hand. Left-click moves a stack, right-click one in or half a stack out, shift-click both ways"
+  },
+  {
+   "id": "old_barrel",
+   "text": "A Barrel turtle from an older world keeps its 94 oak logs when opened, and its 7 diamonds and pickaxe land beside it with a message",
+   "setup": "A Barrel turtle filled the old way",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture rig oldbarrel"
+   ],
+   "hint": "Sneak + right-click with an empty hand"
+  },
+  {
+   "id": "legs_look",
+   "text": "The Arthropod turtle has eight jointed legs and no flippers; from every side nothing floats, flickers or sinks into the ground, the baby's too",
+   "setup": "An adult and a baby (it grows up in five seconds)",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn arthropod plain",
+    "cheloniculture spawn arthropod baby"
+   ],
+   "hint": "The legs have never been seen in game"
+  },
+  {
+   "id": "legs_walk",
+   "text": "Its legs step in turn as it walks, keep up when it runs, and turn red with the rest of it when it is hurt",
+   "setup": "One Arthropod turtle and seagrass to lead it with",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn arthropod plain",
+    "give @s seagrass 16"
+   ]
+  },
+  {
+   "id": "legs_tag",
+   "text": "An ear tag hangs on one of its front legs, not in the air",
+   "setup": "One Arthropod turtle, the pliers and name tags",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture spawn arthropod plain",
+    "give @s cheloniculture:tagging_pliers",
+    "give @s name_tag 4"
+   ]
+  },
+  {
+   "id": "climb",
+   "text": "In survival, the Arthropod turtle attacks you and comes up the wall after you",
+   "setup": "You on a 4 block high wall, an Arthropod turtle at its foot, survival on Easy",
+   "run": [
+    "clear @s",
+    "difficulty easy",
+    "gamemode survival",
+    "cheloniculture rig climb"
+   ],
+   "hint": "Afterward: /gamemode creative and /difficulty peaceful"
+  },
+  {
+   "id": "llama",
+   "text": "An Undead turtle goes for the Wandering Trader, and turns on his Trader Llama once it is spat at",
+   "setup": "A glass pen with an Undead turtle, a trader and his llama, on Easy",
+   "run": [
+    "gamemode creative",
+    "difficulty easy",
+    "cheloniculture rig llama"
+   ],
+   "hint": "The llama spits once the turtle has bitten the trader. Afterward: /difficulty peaceful"
+  }
+ ]
+}

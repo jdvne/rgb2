@@ -7,6 +7,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.passive.TurtleEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -40,6 +41,9 @@ final class CombatSelftest {
 		for (BlockPos p : BlockPos.iterate(arena.add(-10, -1, -10), arena.add(10, -1, 10))) world.setBlockState(p, Blocks.STONE.getDefaultState());
 		try {
 			targets(world, Vec3d.ofBottomCenter(arena), check);
+			retaliation(world, Vec3d.ofBottomCenter(arena), check);
+			climbing(world, arena, check);
+			rigs(world, arena.up(12), check);
 			shelter(world, arena, check);
 			knight(world, Vec3d.ofBottomCenter(arena), check);
 			beam(world, Vec3d.ofBottomCenter(arena), check);
@@ -47,7 +51,7 @@ final class CombatSelftest {
 		} finally {
 			SPAWNED.forEach(e -> e.discard());
 			SPAWNED.clear();
-			ChelonicultureCommand.clearBox(world, arena.add(-10, -1, -10), arena.add(10, 3, 10));
+			ChelonicultureCommand.clearBox(world, arena.add(-10, -1, -10), arena.add(10, 6, 10));
 			world.getServer().setDifficulty(was, true);
 		}
 	}
@@ -140,6 +144,144 @@ final class CombatSelftest {
 		cat.discard();
 		wolf.discard();
 		bystander.discard();
+	}
+
+	/** Types that attack some things on sight fight back against everything else (issue #20). */
+	private static void retaliation(ServerWorld world, Vec3d here, BiConsumer<Boolean, String> check) {
+		// Noah's example: it hunts the trader, and the trader's llama spits at it
+		var trader = spawn(world, EntityType.WANDERING_TRADER, here.add(0, 0, 5));
+		var llama = spawn(world, EntityType.TRADER_LLAMA, here.add(4, 0, 0));
+		TurtleEntity undead = turtle(world, TurtleTypes.UNDEAD, here);
+		check.accept(TurtleBrain.pickTarget(undead) == trader, "an undead turtle hunts the wandering trader, not its llama");
+		var spit = new net.minecraft.entity.projectile.LlamaSpitEntity(world, llama);
+		undead.damage(world, world.getDamageSources().spit(spit, llama), 1);
+		check.accept(TurtleBrain.pickTarget(undead) == llama, "...until the llama spits at it");
+		Combat.forgive(undead);
+		check.accept(TurtleBrain.pickTarget(undead) == trader, "once it has forgotten, it is back to the trader");
+		trader.discard();
+		llama.discard();
+		undead.discard();
+
+		// every hostile type, bite and arrow alike, and even on Peaceful, where they hunt nobody
+		var pig = spawn(world, EntityType.PIG, here.add(3, 0, 0));
+		for (TurtleType type : TurtleTypes.all()) {
+			if (!Roles.hostile(type)) continue;
+			TurtleEntity t = turtle(world, type, here), friend = turtle(world, type, here.add(0, 0, -3));
+			if (type != TurtleTypes.HOSTILE) check.accept(TurtleBrain.pickTarget(t) == null, type.id() + " leaves a pig alone");
+			t.damage(world, world.getDamageSources().create(DamageTypes.ARROW, new net.minecraft.entity.projectile.ArrowEntity(EntityType.ARROW, world), pig), 1);
+			check.accept(TurtleBrain.pickTarget(t) == pig, type.id() + " fights back when shot");
+			if (type != TurtleTypes.HOSTILE) check.accept(TurtleBrain.pickTarget(friend) == null, "...on its own: another " + type.id() + " stays out of it");
+			world.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+			check.accept(TurtleBrain.pickTarget(t) == pig, type.id() + " fights back on Peaceful too");
+			world.getServer().setDifficulty(Difficulty.NORMAL, true);
+			// the temper genes still rule: Passive never fights
+			TurtleHooks.setGenome(t, genome(type, 5, Trait.PASSIVE));
+			check.accept(TurtleBrain.pickTarget(t) == null, "a passive " + type.id() + " never does");
+			t.damage(world, world.getDamageSources().mobAttack(pig), 2);
+			check.accept(TurtleBrain.pickTarget(t) == null, "...however often it is hit");
+			t.discard();
+			friend.discard();
+		}
+
+		// other turtles are left alone (issue #7) unless they start it
+		TurtleEntity hostile = turtle(world, TurtleTypes.MONSTER, here), knight = turtle(world, TurtleTypes.KNIGHT, here.add(2, 0, 0));
+		check.accept(TurtleBrain.pickTarget(hostile) == null, "a hostile type leaves a knight turtle alone");
+		hostile.damage(world, world.getDamageSources().mobAttack(knight), 1);
+		check.accept(TurtleBrain.pickTarget(hostile) == knight, "...unless the knight hits it first");
+		Combat.forgive(hostile);
+		hostile.timeUntilRegen = 0;
+		org.devines.cheloniculture.behavior.Duel.start(hostile, knight);
+		hostile.damage(world, world.getDamageSources().mobAttack(knight), 1);
+		org.devines.cheloniculture.behavior.Duel.stop(hostile);
+		check.accept(TurtleBrain.pickTarget(hostile) == null, "a duel leaves no grudge once it is stopped");
+		hostile.discard();
+		knight.discard();
+
+		// and types that are not hostile are as they were
+		TurtleEntity green = turtle(world, TurtleTypes.GREEN, here);
+		green.damage(world, world.getDamageSources().mobAttack(pig), 1);
+		check.accept(TurtleBrain.pickTarget(green) == null, "a plain turtle still does not fight back");
+		TurtleHooks.setGenome(green, genome(TurtleTypes.GREEN, 5, Trait.HOSTILE));
+		TurtleEntity other = turtle(world, TurtleTypes.KNIGHT, here.add(1, 0, 1));
+		pig.discard();
+		check.accept(TurtleBrain.pickTarget(green) == null, "the Hostile gene leaves turtles alone");
+		green.timeUntilRegen = 0;
+		green.damage(world, world.getDamageSources().mobAttack(other), 1);
+		check.accept(TurtleBrain.pickTarget(green) == other, "...but fights back against one");
+		green.discard();
+		other.discard();
+	}
+
+	/** An arthropod turtle goes up a wall after its target; one that can't climb stays down. */
+	private static void climbing(ServerWorld world, BlockPos arena, BiConsumer<Boolean, String> check) {
+		check.accept(Roles.climbs(TurtleTypes.ARTHROPOD) && !Roles.climbs(TurtleTypes.MONSTER), "arthropod turtles climb, monster ones don't");
+		for (BlockPos p : BlockPos.iterate(arena.add(3, 0, -3), arena.add(8, 3, 3))) world.setBlockState(p, Blocks.STONE.getDefaultState());
+		for (TurtleType type : List.of(TurtleTypes.ARTHROPOD, TurtleTypes.MONSTER)) {
+			var pig = spawn(world, EntityType.PIG, Vec3d.ofBottomCenter(arena.add(5, 4, 0)));
+			pig.setAiDisabled(true);
+			TurtleEntity t = turtle(world, type, Vec3d.ofBottomCenter(arena.add(-2, 0, 0)));
+			t.damage(world, world.getDamageSources().mobAttack(pig), 1);
+			int ticks = 0;
+			for (; ticks < 400 && pig.getHealth() == pig.getMaxHealth(); ticks++) {
+				t.age++;
+				t.tick();
+			}
+			boolean up = t.getY() >= arena.getY() + 3 && pig.getHealth() < pig.getMaxHealth();
+			check.accept(up == Roles.climbs(type), type.id() + (up ? " got up a 4 block wall and bit in " + ticks + " ticks" : " stayed at the foot of the wall, at " + t.getPos()));
+			t.discard();
+			pig.discard();
+		}
+		for (BlockPos p : BlockPos.iterate(arena.add(3, 0, -3), arena.add(8, 3, 3))) world.setBlockState(p, Blocks.AIR.getDefaultState());
+	}
+
+	/** The testers' rigs, through the real commands: the llama does spit and is bitten for it, and the climber gets up its wall. */
+	private static void rigs(ServerWorld world, BlockPos at, BiConsumer<Boolean, String> check) {
+		var box = new net.minecraft.util.math.Box(at).expand(14, 10, 14);
+		var server = world.getServer();
+		var source = server.getCommandSource().withWorld(world).withPosition(Vec3d.ofBottomCenter(at.north(8))).withSilent();
+		var mobs = net.minecraft.predicate.entity.EntityPredicates.VALID_ENTITY;
+		world.getOtherEntities(null, box, e -> !(e instanceof PlayerEntity)).forEach(net.minecraft.entity.Entity::discard);
+
+		check.accept(command(source, "cheloniculture rig llama"), "the rig llama command runs");
+		var undead = world.getEntitiesByClass(TurtleEntity.class, box, mobs).stream().findFirst().orElse(null);
+		var llama = world.getEntitiesByClass(net.minecraft.entity.passive.TraderLlamaEntity.class, box, mobs).stream().findFirst().orElse(null);
+		check.accept(undead != null && llama != null && TurtleBrain.pickTarget(undead) instanceof net.minecraft.entity.passive.WanderingTraderEntity, "rig llama: an undead turtle after a trader");
+		int ticks = 0;
+		boolean turned = false, bitten = false;
+		for (; undead != null && llama != null && ticks < 1200 && !bitten; ticks++) {
+			tick(world, box);
+			turned |= TurtleBrain.pickTarget(undead) == llama;
+			bitten = llama.getHealth() < llama.getMaxHealth();
+		}
+		check.accept(turned && bitten, "rig llama: spat at, the turtle turns on the llama and bites it (" + ticks + " ticks, turned " + turned + ")");
+		world.getOtherEntities(null, box, e -> !(e instanceof PlayerEntity)).forEach(net.minecraft.entity.Entity::discard);
+		ChelonicultureCommand.clearBox(world, at.add(-5, -1, -5), at.add(5, 4, 5));
+
+		check.accept(command(source, "cheloniculture rig climb"), "the rig climb command runs");
+		var climber = world.getEntitiesByClass(TurtleEntity.class, box, mobs).stream().findFirst().orElse(null);
+		var pig = spawn(world, EntityType.PIG, Vec3d.ofBottomCenter(at.add(0, 4, -1))); // in the player's place
+		pig.setAiDisabled(true);
+		if (climber != null) climber.damage(world, world.getDamageSources().mobAttack(pig), 1);
+		for (ticks = 0; climber != null && ticks < 600 && pig.getHealth() == pig.getMaxHealth(); ticks++) tick(world, box);
+		check.accept(climber != null && pig.getHealth() < pig.getMaxHealth() && climber.getY() > at.getY() + 2, "rig climb: the turtle comes up the wall and bites, at height " + (climber == null ? 0 : climber.getY() - at.getY()) + " (" + ticks + " ticks)");
+		world.getOtherEntities(null, box, e -> !(e instanceof PlayerEntity)).forEach(net.minecraft.entity.Entity::discard);
+		ChelonicultureCommand.clearBox(world, at.add(-4, -1, -4), at.add(4, 7, 6));
+	}
+
+	/** Straight through the dispatcher: the self-test is a command itself, and the manager would queue another until it is over. */
+	private static boolean command(net.minecraft.server.command.ServerCommandSource source, String command) {
+		try {
+			return source.getServer().getCommandManager().getDispatcher().execute(command, source) == 1;
+		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+			return false;
+		}
+	}
+
+	private static void tick(ServerWorld world, net.minecraft.util.math.Box box) {
+		for (var e : world.getOtherEntities(null, box, e -> !(e instanceof PlayerEntity) && !e.isRemoved())) {
+			e.age++;
+			e.tick();
+		}
 	}
 
 	/** An undead turtle finds the one roofed spot in an open field. */

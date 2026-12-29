@@ -9,6 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.GoalSelector;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -43,7 +44,8 @@ import java.util.function.Predicate;
 /**
  * The goals behind the behavior types. Every turtle gets them; each checks the turtle's type when it runs. There is
  * deliberately no group revenge (except among Neutral-type turtles, like bees), and nothing picks another
- * turtle as a target except an owner's own attack or a player's goading rod ({@link Duel}).
+ * turtle as a target except an owner's own attack, a player's goading rod ({@link Duel}) or, for the ones that fight back,
+ * being hit by it.
  */
 public final class TurtleBrain {
 	private static final Identifier HURRY = Identifier.of("cheloniculture", "hurry");
@@ -84,24 +86,16 @@ public final class TurtleBrain {
 				LivingEntity by = t.getAttacker();
 				return valid(t, by, true) && !(peaceful && by instanceof PlayerEntity) ? by : null;
 			}
-			return anything(t, peaceful);
 		}
-		if (Roles.hostile(type)) {
-			boolean peaceful = t.getWorld().getDifficulty() == Difficulty.PEACEFUL;
-			// the Hostile type hates everything alive around it (except other turtles), not just players
-			if (type == TurtleTypes.HOSTILE) return nearest(t, e -> !(e instanceof TurtleEntity) && !(e instanceof PlayerEntity p && (peaceful || !huntable(p))));
-			if (peaceful) return null;
-			// like a zombie: players and villagers
-			if (type == TurtleTypes.UNDEAD) return nearest(t, e -> e instanceof PlayerEntity p ? huntable(p) : e instanceof MerchantEntity);
-			return nearest(t, e -> e instanceof PlayerEntity p && huntable(p));
+		if (attacksOnSight(t)) {
+			// whoever hit it comes first, whatever it is; then its usual prey
+			LivingEntity grudge = provoker(t);
+			return grudge != null ? grudge : nearest(t, e -> prey(t, e));
 		}
 		// like an enderman: left alone it is harmless, hit it and it comes for you
 		if (type == TurtleTypes.ENDER) return t.getWorld().getDifficulty() != Difficulty.PEACEFUL && valid(t, t.getAttacker(), false) ? t.getAttacker() : null;
 		// like a wolf or a bee: hit one and it (and the others near it) hold a grudge
-		if (type == TurtleTypes.NEUTRAL) {
-			LivingEntity grudge = Combat.grudge(t);
-			return valid(t, grudge, true) ? grudge : null;
-		}
+		if (type == TurtleTypes.NEUTRAL) return provoker(t);
 		if (!Roles.tameable(type) || Loyalty.sitting(t)) return null;
 		// the owner's command: whatever they last hit, by hand or by arrow (may be a turtle, or the dragon)
 		LivingEntity ordered = t.getWorld() instanceof ServerWorld world ? Combat.order(world, Loyalty.owner(t)) : null;
@@ -111,6 +105,30 @@ public final class TurtleBrain {
 		return type != TurtleTypes.MISSILE && valid(t, t.getAttacker(), false) ? t.getAttacker() : null;
 	}
 
+	/** Goes for some things unprovoked: a hostile type, or any type with the Hostile gene, unless its temper genes say otherwise. */
+	public static boolean attacksOnSight(TurtleEntity t) {
+		Genome.Temper temper = temper(t);
+		return temper == Genome.Temper.HOSTILE || temper == Genome.Temper.TYPE && Roles.hostile(Roles.of(t));
+	}
+
+	/** Whether a turtle that {@link #attacksOnSight} goes for this one unprovoked. Never another turtle (issue #7). */
+	private static boolean prey(TurtleEntity t, LivingEntity e) {
+		if (e instanceof TurtleEntity || e instanceof ArmorStandEntity) return false;
+		boolean peaceful = t.getWorld().getDifficulty() == Difficulty.PEACEFUL;
+		if (e instanceof PlayerEntity p) return !peaceful && huntable(p);
+		// the Hostile gene and the Hostile type hate everything alive around them, not just players
+		if (temper(t) == Genome.Temper.HOSTILE || Roles.of(t) == TurtleTypes.HOSTILE) return true;
+		// like a zombie: players and villagers
+		return !peaceful && Roles.of(t) == TurtleTypes.UNDEAD && e instanceof MerchantEntity;
+	}
+
+	/** Whoever this turtle holds a grudge against, if it can go for them now. May be a turtle. */
+	@Nullable
+	private static LivingEntity provoker(TurtleEntity t) {
+		LivingEntity grudge = Combat.grudge(t);
+		return valid(t, grudge, true) ? grudge : null;
+	}
+
 	private static boolean huntable(PlayerEntity p) { return !p.isCreative() && !p.isSpectator() && p.isAlive(); }
 
 	/** The nearest living thing within 12 blocks that it can see and that passes the test. */
@@ -118,7 +136,7 @@ public final class TurtleBrain {
 	private static LivingEntity nearest(TurtleEntity t, Predicate<LivingEntity> test) {
 		LivingEntity best = null;
 		for (LivingEntity e : t.getWorld().getEntitiesByClass(LivingEntity.class, t.getBoundingBox().expand(12), e -> e != t && e.isAlive()
-				&& !(e instanceof ArmorStandEntity) && test.test(e))) {
+				&& test.test(e))) {
 			if ((best == null || t.squaredDistanceTo(e) < t.squaredDistanceTo(best)) && t.canSee(e)) best = e;
 		}
 		return best;
@@ -127,17 +145,6 @@ public final class TurtleBrain {
 	private static Genome.Temper temper(TurtleEntity t) {
 		Genome g = TurtleHooks.genomeOf(t);
 		return g == null ? Genome.Temper.TYPE : g.temper();
-	}
-
-	/** The Hostile gene: the nearest living thing it can see, its owner included, but never another turtle. */
-	@Nullable
-	private static LivingEntity anything(TurtleEntity t, boolean peaceful) {
-		LivingEntity best = null;
-		for (LivingEntity e : t.getWorld().getEntitiesByClass(LivingEntity.class, t.getBoundingBox().expand(12), e -> !(e instanceof TurtleEntity) && e.isAlive()
-				&& !(e instanceof ArmorStandEntity) && !(e instanceof PlayerEntity p && (peaceful || p.isCreative() || p.isSpectator())))) {
-			if ((best == null || t.squaredDistanceTo(e) < t.squaredDistanceTo(best)) && t.canSee(e)) best = e;
-		}
-		return best;
 	}
 
 	private static boolean valid(TurtleEntity t, @Nullable LivingEntity e, boolean commanded) {
@@ -202,6 +209,8 @@ public final class TurtleBrain {
 		/** Which way a ranged turtle circles its target (1 or -1), and where it is on the circle. */
 		private int strafe = 1;
 		private double orbit;
+		/** A climber with no way to walk to its target: it goes straight there, up whatever is in between. */
+		private boolean straight;
 		/** The current target is a goading rod opponent. */
 		private boolean dueling;
 
@@ -221,6 +230,11 @@ public final class TurtleBrain {
 			if (rival == null && target instanceof TurtleEntity other && TurtleHooks.isTagged(other)) return false;
 			// a Neutral turtle calms down when its grudge runs out
 			if (rival == null && temper(t) == Genome.Temper.TYPE && Roles.of(t) == TurtleTypes.NEUTRAL && Combat.grudge(t) != target) return false;
+			if (rival == null && attacksOnSight(t)) {
+				// turn on whoever hit it last, and leave them be once that is forgotten, unless they are its prey anyway
+				LivingEntity grudge = provoker(t);
+				if (grudge != null ? grudge != target : !prey(t, target)) return false;
+			}
 			return !(target instanceof PlayerEntity p && (p.isCreative() || p.isSpectator()));
 		}
 
@@ -239,6 +253,7 @@ public final class TurtleBrain {
 			setDraw(0);
 			setBeam(null);
 			target = null;
+			straight = false;
 			setFuse(0);
 			t.getNavigation().stop();
 			land(t);
@@ -277,7 +292,8 @@ public final class TurtleBrain {
 				if (beam > 0) t.getNavigation().stop(); // holds still while the beam charges
 				else keepAway(distance, 5 + girth, 11 + girth);
 			} else if (distance > reach * 0.7) {
-				if (t.age % 5 == 0) t.getNavigation().startMovingTo(target, 2.0);
+				if (Roles.climbs(type)) crawl();
+				else if (t.age % 5 == 0) t.getNavigation().startMovingTo(target, 2.0);
 			} else {
 				t.getNavigation().stop();
 			}
@@ -314,6 +330,25 @@ public final class TurtleBrain {
 				cooldown = 20;
 				if (target.damage(world, Combat.hitSource(world, t, target, false), damage) && !safe) onHit(type);
 			}
+		}
+
+		/** A spider's way of getting there: on foot if there is a path, else straight at it, and up the walls (isClimbing does the lifting). */
+		private void crawl() {
+			if (t.age % 10 == 0) {
+				Path path = t.getNavigation().findPathTo(target, 0);
+				straight = path == null || !path.reachesTarget();
+				if (straight) t.getNavigation().stop();
+				else t.getNavigation().startMovingAlong(path, 2.0);
+			}
+			if (!straight) return;
+			Vec3d way = target.getPos().subtract(t.getPos()).multiply(1, 0, 1);
+			if (way.lengthSquared() < 0.04) return;
+			way = way.normalize().multiply(0.2);
+			// swimming ignores ladders, so out of a pool it needs a hand
+			t.setVelocity(way.x, t.isTouchingWater() && t.horizontalCollision ? 0.2 : t.getVelocity().y, way.z);
+			float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+			t.setYaw(yaw);
+			t.bodyYaw = yaw;
 		}
 
 		/** Stay between {@code near} and {@code far} blocks from the target, sidestepping around it so it is hard to hit. */

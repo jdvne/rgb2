@@ -98,6 +98,7 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("showcase").then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
 				.executes(c -> showcase(c, StringArgumentType.getString(c, "type")))
 				.then(CommandManager.literal("ready").executes(c -> showcaseReady(c, StringArgumentType.getString(c, "type"))))))
+			.then(TurtleRigs.command())
 			.then(CommandManager.literal("demo").executes(ChelonicultureCommand::demo))
 			.then(CommandManager.literal("lineup").executes(ChelonicultureCommand::lineup))
 			.then(CommandManager.literal("clutch").then(CommandManager.argument("a", StringArgumentType.word()).suggests(TYPES)
@@ -1994,6 +1995,7 @@ public final class ChelonicultureCommand {
 		CombatSelftest.run(world, o.add(0, 12, 0), check);
 		packTest(world, o.add(0, 12, 0), check);
 		storageTest(world, o.add(0, 12, 0), check);
+		BarrelSelftest.run(world, o.add(0, 12, 0), check);
 		duelTest(world, o.add(0, 12, 0), check);
 		tamingToolsTest(world, o.add(0, 12, 0), Random.create(777), check); // own random: leaves the shared sequence (and the layouts the structure checks roll) as it was
 
@@ -2397,7 +2399,7 @@ public final class ChelonicultureCommand {
 		sweep.run();
 
 		// the bigger family: sizes, the last slot survives saving, spills on death, and pages in the screen
-		for (var e : Map.of(TurtleTypes.BARREL, 1, TurtleTypes.LARGE_STORAGE, 2, TurtleTypes.WAREHOUSE, 6).entrySet()) {
+		for (var e : Map.of(TurtleTypes.LARGE_STORAGE, 2, TurtleTypes.WAREHOUSE, 6).entrySet()) {
 			String name = e.getKey().id();
 			int pages = e.getValue(), last = pages * 54 - 1;
 			TurtleEntity big = spawnTurtle(world, here, e.getKey(), false, false);
@@ -2667,7 +2669,7 @@ public final class ChelonicultureCommand {
 			check.accept(world.getServer().getRecipeManager().get(key).isPresent(), "recipe " + recipe + " loads");
 		}
 		for (TurtleType t : List.of(TurtleTypes.HOSTILE, TurtleTypes.MONSTER, TurtleTypes.UNDEAD, TurtleTypes.GUARDIAN, TurtleTypes.WITHER,
-				TurtleTypes.BLAZING, TurtleTypes.CRYING, TurtleTypes.CREEPER)) check.accept(Roles.hostile(t) && !Roles.tameable(t), t.id() + " is hostile");
+				TurtleTypes.BLAZING, TurtleTypes.CRYING, TurtleTypes.CREEPER, TurtleTypes.ARTHROPOD)) check.accept(Roles.hostile(t) && !Roles.tameable(t), t.id() + " is hostile");
 		check.accept(!Roles.hostile(TurtleTypes.ENDER) && !Roles.hostile(TurtleTypes.GREEN), "other turtles are not hostile");
 		for (String frame : List.of("lava", "fire", "water")) for (int i = 0; i < 8; i++) {
 			check.accept(Cheloniculture.class.getResource("/assets/cheloniculture/textures/entity/turtle/" + frame + "_f" + i + ".png") != null, "frame " + frame + i);

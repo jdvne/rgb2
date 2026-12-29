@@ -46,7 +46,8 @@ public class TurtleTagFeature extends FeatureRenderer<TurtleEntityRenderState, T
 		ModelPart flipper = model.getRootPart().getChild(side == 1 ? "left_front_leg" : "right_front_leg");
 		matrices.push();
 		model.getRootPart().rotate(matrices); // root transform (egg-carrying lift, baby scale), then the flipper's posed transform
-		flipper.rotate(matrices);
+		if (SpiderLegs.has(((TypeHolder) state).chelo$getType())) SpiderLegs.toTag(matrices, state, side == 1);
+		else flipper.rotate(matrices);
 		(side == 1 ? LEFT_TAG : RIGHT_TAG).render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), light, OverlayTexture.DEFAULT_UV);
 		matrices.pop();
 	}

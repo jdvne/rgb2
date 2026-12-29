@@ -26,13 +26,14 @@ import java.util.WeakHashMap;
 
 /**
  * Who hit whom, for the target rules in {@link TurtleBrain}: what each player last struck (melee, arrows, tridents, any
- * damage they are credited with, and the ender dragon through its body parts), and the grudges of Neutral turtles.
+ * damage they are credited with, and the ender dragon through its body parts), and the grudges of Neutral turtles and of
+ * the ones that attack on sight ({@link TurtleBrain#attacksOnSight}).
  * Kept in memory only: a restart forgets both, like vanilla anger.
  */
 public final class Combat {
 	/** How long a player's strike stays an order for their turtles (ticks). */
 	public static final int ORDER_TICKS = 200;
-	/** How long a Neutral turtle stays angry (ticks), like a bee or a wolf. */
+	/** How long a turtle holds a grudge (ticks), like a bee or a wolf. */
 	public static final int ANGER_TICKS = 600;
 	/** Neutral turtles this close to one that was hit join in. */
 	public static final double ANGER_RADIUS = 10;
@@ -72,8 +73,11 @@ public final class Combat {
 		Entity by = source.getAttacker();
 		// the dragon's parts pass their damage on to the dragon itself, so this sees the dragon
 		if (by instanceof PlayerEntity p && hurt != p) STRIKES.put(p.getUuid(), new Strike(hurt, world.getTime()));
-		if (hurt instanceof TurtleEntity t && Roles.of(t) == TurtleTypes.NEUTRAL && by instanceof LivingEntity attacker && attacker != t && t.isAlive()) {
-			if (attacker instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) return;
+		if (!(hurt instanceof TurtleEntity t) || !(by instanceof LivingEntity attacker) || attacker == t || !t.isAlive()) return;
+		if (attacker instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) return;
+		// a type that hunts some things fights back against all the rest (issue #20), on its own. A duel is no grudge: it ends when told to
+		if (TurtleBrain.attacksOnSight(t) && Duel.opponent(t) != attacker) anger(t, attacker, world);
+		else if (Roles.of(t) == TurtleTypes.NEUTRAL) {
 			anger(t, attacker, world);
 			// like bees from one hive: the others nearby take it up too
 			for (TurtleEntity other : world.getEntitiesByClass(TurtleEntity.class, t.getBoundingBox().expand(ANGER_RADIUS),
@@ -99,7 +103,7 @@ public final class Combat {
 		return s.target;
 	}
 
-	/** Whoever a Neutral turtle is angry at, or null. */
+	/** Whoever this turtle is angry at, or null. */
 	@Nullable
 	public static LivingEntity grudge(TurtleEntity t) {
 		Grudge g = GRUDGES.get(t);

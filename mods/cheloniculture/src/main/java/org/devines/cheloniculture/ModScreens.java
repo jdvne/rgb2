@@ -12,6 +12,7 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.network.codec.PacketCodecs;
 import org.devines.cheloniculture.screen.SaddleScreenHandler;
 import org.devines.cheloniculture.screen.MinerScreenHandler;
+import org.devines.cheloniculture.screen.BarrelScreenHandler;
 import org.devines.cheloniculture.screen.StorageScreenHandler;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
 
@@ -27,6 +28,10 @@ public final class ModScreens {
 	/** A storage turtle with more than one page; the opening data is the number of pages. */
 	public static final ExtendedScreenHandlerType<StorageScreenHandler, Integer> STORAGE = Registry.register(Registries.SCREEN_HANDLER,
 		Identifier.of(Cheloniculture.MOD_ID, "storage"), new ExtendedScreenHandlerType<>((id, inv, pages) -> new StorageScreenHandler(id, inv, (int) pages), PacketCodecs.VAR_INT.cast()));
+
+	/** A barrel turtle: one item and its count. */
+	public static final ScreenHandlerType<BarrelScreenHandler> BARREL = Registry.register(Registries.SCREEN_HANDLER,
+		Identifier.of(Cheloniculture.MOD_ID, "barrel"), new ScreenHandlerType<>(BarrelScreenHandler::new, net.minecraft.resource.featuretoggle.FeatureFlags.VANILLA_FEATURES));
 
 	public static final ExtendedScreenHandlerType<MinerScreenHandler, Integer> MINER = Registry.register(Registries.SCREEN_HANDLER,
 		Identifier.of(Cheloniculture.MOD_ID, "miner"), new ExtendedScreenHandlerType<>((id, inv, entity) -> new MinerScreenHandler(id, inv, (int) entity, false), PacketCodecs.VAR_INT.cast()));

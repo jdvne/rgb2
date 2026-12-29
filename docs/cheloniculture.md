@@ -105,8 +105,11 @@ Each type carries the diagram's **markers** (`Marker`): **P** drops a resource o
 ## Type behaviors ✅
 Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the damage value and slot genes (which can also override temper).
 - **Hostile** (attack survival players within 12 blocks, not on Peaceful): Hostile, Monster, Undead, Guardian, Wither (adds
-  wither), Blazing (sets alight), Crying, and Creeper (hisses, swells, explodes). Turtles never target turtles, and
-  there is no group revenge. The one deliberate exception is the Goading Rod.
+  wither), Blazing (sets alight), Crying, Arthropod, and Creeper (hisses, swells, explodes). Unprovoked, turtles never target
+  turtles; the one deliberate exception is the Goading Rod.
+  They are neutral to everything they don't hunt (issue #20): whatever hits one, by bite or projectile, another turtle included,
+  is its target for the next 30 s (`Combat.anger`, `TurtleBrain.provoker`), ahead of its usual prey and on Peaceful too. Only the one
+  that was hit fights back. A duel leaves no grudge. The same goes for any turtle with the Hostile gene; a Passive one never fights.
   Guardian turtles fire a vanilla-looking guardian beam (`client/GuardianBeam`, target synced via `ModAttachments.BEAM`) that
   charges for 3 s before it hits. Undead turtles turn villagers they kill into zombie villagers like zombies do (`Combat.infect`:
   always on Hard, half the time on Normal, never on Easy).
@@ -117,13 +120,21 @@ Code: `behavior/` (roles, goals, taming, miner). Damage is in hearts, before the
 - **Ender**: harmless until hit; then it fights back. It teleports whenever it takes damage, and out of the way of
   every projectile, like an enderman.
 - **World**: 10× the health its genes would give (`Roles.health`).
-- **Storage, Barrel, Large Storage, Warehouse** (`behavior/Storage`; sizes in `Storage.slots`): a built-in chest of 54, 54, 108 and
-  324 slots; sneak + empty hand opens it, for anyone. Past 54 slots the screen has pages (`screen/StorageScreenHandler`,
-  `client/StorageScreen`). The items spill on death or into a carrier, and such a turtle holding items is never released.
+- **Storage, Barrel, Large Storage, Warehouse** (`behavior/Storage`; sizes in `Storage.slots`): a built-in chest of 54, 108 and 324 slots,
+  or for the Barrel 64 stacks of one item; sneak + empty hand opens it, for anyone. Past 54 slots the screen has pages (`screen/StorageScreenHandler`,
+  `client/StorageScreen`). The items spill on death or into a carrier, and such a turtle holding items is never released. Nothing but a player's screen reaches in: hoppers and tubes don't see turtles.
+- **Barrel** (`behavior/Barrel`, `screen/BarrelScreenHandler`, `client/BarrelScreen`): one item and a count, 64 stacks of whatever that
+  item stacks to, with the clicks of Paratech's Barrel Container. It takes a new item once empty. Up to 0.20.0 it was a 54-slot chest,
+  so an old one may hold a mix: it keeps everything until a player opens it, then keeps what it has most of and drops the rest
+  beside it with a message (`Barrel.sort`).
 - **Wool / Stained Terracotta / Stained Glass**: multicolor producers like the Rainbow: one look each, and each grow-up drops one of the 16 colors at
   random (colored light narrows it, `climate/Production`).
 - **Storage** is a chest: its shell is hidden (`TurtleEntityModelMixin`) and a turtle-sized vanilla chest takes its place, lid opening while anyone has it open (`client/StorageLid`). Barrel is the vanilla barrel block and Large Storage a double chest, done the same way (`TurtleGearFeature.container`); Warehouse carries a building on its shell.
-- **Arthropod** only produces (string or spider eyes); it does not attack.
+- **Arthropod** (Noah's "Spider Turtle", issue #14) drops string or spider eyes, is hostile, and climbs like a spider: any wall it is pushed
+  against is a ladder (`TurtleEntityMixin.isClimbing`), and when there is no path to its target it goes straight at it and up
+  whatever is in between (`Attack.crawl`), so its pen needs a roof. Unlike a spider it is hostile in daylight too. Its flippers are
+  hidden and eight jointed legs drawn instead (`client/SpiderLegs`, skinned with the flippers' part of its texture; the ear tag
+  hangs on a front leg).
 - **World**: 30 times a turtle. The scale attribute stops at 16, so `TurtleEntityMixin.clampScale` adds the rest.
 - **Mount / Pegasus**: tame by riding until it stops throwing you (as with horses), then saddle, ride, horse-style saddle screen. Pegasus flies (look up to climb) and takes off on its own.
 - **Mining**: give it a pickaxe and a chest (kelp is optional and makes it faster). Its screen has an **On/Off** switch. On (the default), it never walks or turns on
@@ -331,4 +342,4 @@ Fifteen Try It Out tutorials (genetics, breeding, incubator, nests, tank, automa
 
 ## Testing
 
-`./dev smoke` boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `genes <ids…>` (sets the nearest turtle's slots), `info`, `simulate <a> <b> <n>`, `selftest`.
+`./dev smoke` boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `genes <ids…>` (sets the nearest turtle's slots), `info`, `simulate <a> <b> <n>`, `rig llama|climb|oldbarrel` (`command/TurtleRigs`: situations that take long to set up by hand), `selftest`.
