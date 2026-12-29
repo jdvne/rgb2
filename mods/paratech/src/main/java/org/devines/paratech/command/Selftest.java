@@ -287,6 +287,7 @@ public final class Selftest {
 		BiFunction<Double, Float, AnomalyData> from = (distance, pitch) -> {
 			Vec3d at = husk.toBottomCenterPos().offset(r.forward.getOpposite(), distance + 0.3);
 			player.refreshPositionAndAngles(at.x, at.y, at.z, r.forward.getPositiveHorizontalDegrees(), pitch);
+			player.setHeadYaw(player.getYaw()); // aim follows the head, and a new entity's points a few random degrees off
 			return DataToolItem.aimedAt(r.world, player);
 		};
 		Entity mob = r.world.getOtherEntities(null, new Box(husk)).stream().filter(e -> e.getType() == EntityType.HUSK).findFirst().orElse(null);
