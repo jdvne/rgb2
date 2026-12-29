@@ -3,8 +3,10 @@
 	"package": "org.devines.paratech.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"BucketFluidAccessor",
 		"ChunkGeneratorAccessor",
-		"CountedSmeltingMixin"
+		"CountedSmeltingMixin",
+		"SpillMixin"
 	],
 	"client": [
 		"client.BackgroundRendererMixin",

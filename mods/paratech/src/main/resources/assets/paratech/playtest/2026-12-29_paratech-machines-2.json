@@ -1,0 +1,149 @@
+{
+ "title": "Paratech machines, round 2",
+ "items": [
+  {
+   "id": "dust_rate",
+   "text": "The Alloy Machine on copper dust gains only 2 RF a second (open it and watch the power bar's tooltip). It used to fill at once",
+   "setup": "Builds a Creative Generator, a line of copper dust and an Alloy Machine a few blocks south of you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "fill ~-1 ~-1 ~2 ~5 ~-1 ~4 minecraft:smooth_stone",
+    "fill ~-1 ~ ~2 ~5 ~1 ~4 minecraft:air",
+    "setblock ~ ~ ~3 paratech:creative_generator",
+    "fill ~1 ~ ~3 ~3 ~ ~3 rubies:copper_dust",
+    "setblock ~4 ~ ~3 paratech:alloy_machine"
+   ]
+  },
+  {
+   "id": "experiment_breaks",
+   "text": "Break the left Processing Experiment while its cogs turn: no cogs drop, and the one you pick up (switch to survival first) has no progress or charge in its tooltip",
+   "setup": "Builds one part way through its work",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig processing",
+    "paratech ff 60",
+    "give @s minecraft:netherite_pickaxe",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "compression_slow",
+   "text": "The Hyper-Compression Machine takes 30 seconds a sheet, and its arrow and power bar look right",
+   "setup": "Builds one with water behind it and a Creative Generator on top",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig compression"
+   ],
+   "auto": {
+    "signal": "paratech:screen:hyper_compression_machine"
+   }
+  },
+  {
+   "id": "encoding_power",
+   "text": "The Material Encoding Machine's power bar goes up to 100,000. Its top now matches the other machines (look down on it)",
+   "setup": "Builds one encoding diamonds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig encoding"
+   ],
+   "auto": {
+    "signal": "paratech:screen:material_encoding_machine"
+   }
+  },
+  {
+   "id": "encoded_gems",
+   "text": "In the hand and hotbar, Encoded Diamond and Encoded Emerald are the vanilla gems with a glitch over them",
+   "setup": "Gives both, and the vanilla ones to compare",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s minecraft:diamond",
+    "give @s paratech:encoded_diamond",
+    "give @s minecraft:emerald",
+    "give @s paratech:encoded_emerald"
+   ]
+  },
+  {
+   "id": "handiwork_front",
+   "text": "The Handiwork Machine's front shows metal hands and gears and no book, lit and unlit (take the Guide out to stop it)",
+   "setup": "Builds one at work",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig handiwork"
+   ]
+  },
+  {
+   "id": "breaking_full",
+   "text": "The Breaking Machine waits in front of the full chest ('No room for the drops'). Take its piece of dirt out: it breaks the chest, keeps nine stacks and drops the rest",
+   "setup": "Builds one with a chest full of cobblestone in front",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig breaking_full"
+   ],
+   "auto": {
+    "signal": "paratech:screen:breaking_machine"
+   }
+  },
+  {
+   "id": "breaking_things",
+   "text": "Put these in front of the Breaking Machine one at a time: a chest with diamonds in it, a shulker box, the spawner, the bee nest, the charged battery bank. All break; contents and charge arrive in the chest on the left, and the spawner and nest drop nothing",
+   "setup": "Builds one with a tube to a chest; gives blocks to try",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig breaking",
+    "give @s minecraft:chest",
+    "give @s minecraft:shulker_box",
+    "give @s minecraft:diamond 10",
+    "give @s minecraft:spawner",
+    "give @s minecraft:bee_nest",
+    "give @s paratech:electronum_battery_bank[paratech:energy=12345]"
+   ]
+  },
+  {
+   "id": "buckets",
+   "text": "The Placing Machine pours two waters and a salmon into the basin, the fish swims, and three empty buckets reach the chest behind",
+   "setup": "Builds it with a chest of buckets; the salmon comes out after a few seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig placing_buckets"
+   ]
+  },
+  {
+   "id": "buckets_screen",
+   "text": "Open the Placing Machine: the empty-bucket slot sits right of the arrow and nothing overlaps. Put in the lava, powder snow or axolotl bucket and it goes out in front. With 16 empty buckets in the slot it says 'No room for empty buckets' (it fits the panel)",
+   "setup": "Builds the same; gives more buckets",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig placing_buckets"
+   ],
+   "auto": {
+    "signal": "paratech:screen:placing_machine"
+   }
+  },
+  {
+   "id": "metal_blocks",
+   "text": "The five metal blocks look right placed side by side, and their ingots craft into them and back",
+   "setup": "Gives the blocks, a crafting table and nine Balance Ingots",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:electronum_block",
+    "give @s paratech:carbon_steel_block",
+    "give @s paratech:blurite_block",
+    "give @s paratech:scrantonum_block",
+    "give @s paratech:balance_block",
+    "give @s minecraft:crafting_table",
+    "give @s paratech:balance_ingot 9"
+   ]
+  }
+ ]
+}

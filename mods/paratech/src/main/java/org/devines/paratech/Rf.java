@@ -58,12 +58,13 @@ public final class Rf {
 	public static final int HANDIWORK_PER_TICK = 25;
 	public static final int HANDIWORK_MAX = 15_000;
 
-	/** The hyper-compression and material encoding machines; they hold two items' worth. */
-	public static final int CONVERTER_PER_TICK = 200;
-	public static final int CONVERTER_MAX = 40_000;
-	/** Ingots in a hyper-compressed sheet, and ticks it takes: 20,000 RF. A recipe can set its own. */
-	public static final int COMPRESS_COUNT = 4, COMPRESS_TICKS = 100;
-	/** The same for an encoded ingot. */
+	/** The hyper-compression machine holds ten seconds' worth, a third of a sheet: a whole sheet is more than a battery bank holds. */
+	public static final int COMPRESS_PER_TICK = 200, COMPRESS_MAX = 40_000;
+	/** Ingots in a hyper-compressed sheet, and ticks it takes: 120,000 RF. A recipe can set its own. */
+	public static final int COMPRESS_COUNT = 4, COMPRESS_TICKS = 600;
+	/** The material encoding machine holds one item's worth: five seconds, or one battery bank. */
+	public static final int ENCODE_PER_TICK = 1_000, ENCODE_MAX = 100_000;
+	/** The same for an encoded ingot: 100,000 RF. */
 	public static final int ENCODE_COUNT = 1, ENCODE_TICKS = 100;
 
 	// ---- the processing experiment ---------------------------------------------------------------------------------

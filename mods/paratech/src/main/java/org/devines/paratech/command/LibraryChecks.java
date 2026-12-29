@@ -338,7 +338,7 @@ final class LibraryChecks {
 		ff(r, 160);
 		check.accept(r.get(4, 1, 0).isOf(Blocks.SNOW) && r.get(4, 1, 0).get(SnowBlock.LAYERS) == 8 && machine.getStack(0).getCount() == 2, "snow piles up eight layers, got " + r.get(4, 1, 0) + " with " + machine.getStack(0) + " left");
 
-		for (Item no : new Item[]{Items.POWDER_SNOW_BUCKET, Items.WATER_BUCKET, Items.COMMAND_BLOCK, Items.STICK}) check.accept(!machine.isValid(0, new ItemStack(no)), "it doesn't take " + no);
+		for (Item no : new Item[]{Items.BUCKET, Items.MILK_BUCKET, Items.COMMAND_BLOCK, Items.STICK}) check.accept(!machine.isValid(0, new ItemStack(no)), "it doesn't take " + no);
 		machine.clear();
 		check.accept(HopperBlockEntity.transfer(null, machine, new ItemStack(Items.STONE, 5), Direction.UP).isEmpty() && !machine.canExtract(0, machine.getStack(0), Direction.DOWN), "hoppers fill it and take nothing out");
 		r.set(4, 1, 0, Blocks.AIR);
@@ -376,8 +376,9 @@ final class LibraryChecks {
 		check.accept(slabs == 9 && placer.isEmpty() && r.get(4, -1, 0).isAir(), "slabs come back too, got " + slabs + " with " + placer.count(Items.SNOW) + " snow left");
 		placer.setStack(0, Rigs.packed());
 		ff(r, 200);
-		check.accept(r.world.getBlockEntity(r.at(4, -1, 0)) instanceof ShulkerBoxBlockEntity box && box.count(Items.DIAMOND) == 5 && breaker.status() == BreakingMachineBlockEntity.Status.REFUSED && placer.status() == PlacingMachineBlockEntity.Status.NOTHING,
-			"a shulker box is placed, and the breaker leaves it alone");
+		boolean whole = false;
+		for (int i = 0; i < to.size(); i++) whole |= ItemStack.areEqual(to.getStack(i), Rigs.packed());
+		check.accept(whole && r.get(4, -1, 0).isAir() && placer.isEmpty(), "a shulker box is placed, broken, and kept with what is in it");
 	}
 
 	private LibraryChecks() {}

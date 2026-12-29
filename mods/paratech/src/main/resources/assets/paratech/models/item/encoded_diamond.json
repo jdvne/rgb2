@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "paratech:item/encoded_diamond"
+    "layer0": "minecraft:item/diamond",
+    "layer1": "paratech:item/encoded_diamond"
   }
 }

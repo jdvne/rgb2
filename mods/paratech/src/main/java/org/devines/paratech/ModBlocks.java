@@ -69,6 +69,10 @@ public final class ModBlocks {
 	public static final Block DRONE_COMPONENT_CORE = register("drone_component_core", Block::new, component()), DRONE_COMPONENT_CONDUIT = register("drone_component_conduit", Block::new, component()),
 		DEEPSLATE_EMBEDDED_DRONE_COMPONENT = register("deepslate_embedded_drone_component", Block::new, component());
 	public static final Block ELECTRONUM_BLOCK = register("electronum_block", Block::new, metal(MapColor.YELLOW).strength(5f, 6f));
+	public static final Block CARBON_STEEL_BLOCK = register("carbon_steel_block", Block::new, metal(MapColor.GRAY).strength(5f, 6f));
+	public static final Block BLURITE_BLOCK = register("blurite_block", Block::new, metal(MapColor.LIGHT_BLUE).strength(5f, 6f));
+	public static final Block SCRANTONUM_BLOCK = register("scrantonum_block", Block::new, metal(MapColor.PALE_YELLOW).strength(5f, 6f));
+	public static final Block BALANCE_BLOCK = register("balance_block", Block::new, metal(MapColor.WHITE).strength(5f, 6f));
 
 	public static final Block ALLOY_FURNACE = register("alloy_furnace", s -> new AlloyFurnaceBlock(s, () -> ModBlocks.ALLOY_FURNACE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block RECONSTITUTION_TABLE = register("reconstitution_table", s -> new MachineBlock(s, () -> ModBlocks.RECONSTITUTION_TABLE_BE), metal(MapColor.IRON_GRAY).strength(3.5f));

@@ -129,6 +129,9 @@ public class TubeBlockEntity extends BlockEntity implements Ticking {
 		return ItemStack.EMPTY;
 	}
 
+	/** Its filters, which drop with it. */
+	public List<ItemStack> contents() { return filters.stream().map(ItemStack::copy).toList(); }
+
 	void scatter() { if (world != null) ItemScatterer.spawn(world, pos, filters); }
 
 	@Override

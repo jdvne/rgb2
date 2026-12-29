@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "paratech:balance_ingot",
+    "paratech:balance_ingot",
+    "paratech:balance_ingot",
+    "paratech:balance_ingot",
+    "paratech:balance_ingot",
+    "paratech:balance_ingot",
+    "paratech:balance_ingot",
+    "paratech:balance_ingot",
+    "paratech:balance_ingot"
+  ],
+  "result": {
+    "id": "paratech:balance_block",
+    "count": 1
+  }
+}
