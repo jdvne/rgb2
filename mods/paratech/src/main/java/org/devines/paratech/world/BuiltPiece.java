@@ -16,8 +16,10 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import org.devines.paratech.Tuning;
+import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.Processed;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
+import org.devines.paratech.power.ElectronumWireBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.world.BuiltStructure.Kind;
@@ -109,18 +111,19 @@ public class BuiltPiece extends StructurePiece {
 	}
 
 	private void factory(StructureWorldAccess world, BlockBox clip) {
-		List<BlockPos> tubes = new ArrayList<>();
+		List<BlockPos> joined = new ArrayList<>();
 		for (BlockPos p : BlockPos.iterate(-MicroFactoryLayout.WIDE, 0, -1, MicroFactoryLayout.WIDE, MicroFactoryLayout.ROOF, MicroFactoryLayout.Z1)) {
 			BlockPos at = toWorld(p);
 			BlockState state = MicroFactoryLayout.at(p, rotation);
 			if (state == null || !clip.contains(at)) continue;
 			set(world, clip, at, state);
-			if (state.getBlock() instanceof TubeBlock) tubes.add(p.toImmutable());
+			if (state.getBlock() instanceof TubeBlock || state.getBlock() instanceof ElectronumWireBlock) joined.add(p.toImmutable());
 			if (world.getBlockEntity(at) instanceof ProcessingExperimentBlockEntity experiment) experiment.setProcessed(new Processed(Tuning.FACTORY_IRON, Tuning.FACTORY_STEEL, Tuning.FACTORY_SCRANTONUM, 0));
 			if (world.getBlockEntity(at) instanceof StorageBlockEntity container) container.stock(MicroFactoryLayout.contents(p, seed));
+			if (world.getBlockEntity(at) instanceof CrafterBlockEntity machine) MicroFactoryLayout.fit(machine, p);
 		}
-		// in a world that is already there (commands, tests) tubes joined up with only what stood before them
-		for (BlockPos p : tubes) set(world, clip, toWorld(p), MicroFactoryLayout.at(p, rotation));
+		// in a world that is already there (commands, tests) tubes and wires joined up with only what stood before them
+		for (BlockPos p : joined) set(world, clip, toWorld(p), MicroFactoryLayout.at(p, rotation));
 	}
 
 	private static void set(StructureWorldAccess world, BlockBox clip, BlockPos pos, BlockState state) {

@@ -265,7 +265,7 @@ public final class Rigs {
 			case "micro_factory" -> {   // on the ground for once, its door facing the player
 				rig.clear(1, 21, -6, 6, 7);
 				microFactory(rig, rig.at(3, 0, -1), 0);
-				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+				return List.of(stack(ModBlocks.CREATIVE_GENERATOR, 1), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 1), stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
 			case "wire" -> {   // a full bank, ten blocks of wire up and over, and an empty crafting machine and battery bank at the end
 				rig.clear(1, 6, -6, 6, 5);

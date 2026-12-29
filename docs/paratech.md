@@ -259,11 +259,17 @@ one low-class cognitohazard.
 
 ## Micro-Factory
 
-An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed): a line from a Barrel Container of iron through two crafters to a
-Processing Experiment, with more barrels, a Slot Container and a Catalog Container along the other wall. It is a `BuiltStructure` of its own kind, in every
+An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed). Along one wall is the stock: barrels, a Slot Container and a
+Catalog Container. Along the other runs the line: a Crafting Machine that makes iron nuggets into ingots, one that makes ingots into iron cogs, and a Processing Experiment. Tubes overhead feed the first machine from a
+barrel of nuggets and the second from the catalog; a tube takes what each machine makes to the next step. Behind the line, Electronum Wire joins all three and an Electronum Battery Bank, and ends at a
+copper stand under a dead lamp, where a generator is missing. Put any generator there and the line starts.
+
+As rare as a village (spacing 34, separation 8, as vanilla's). It is a `BuiltStructure` of its own kind, in every
 overworld biome, with its floor between 8 blocks above the bottom of the world and y 40, and 12 or more blocks of ground over the roof. Where there is a cave at the spot, the
-door opens onto its floor. Nothing in it runs: no tube takes anything out, and the experiment is half done (50 iron and 5 carbon steel cogs in, no scrantonum, no power), so it saves work but
-skips no step. No mobs spawn inside. The tubes' ends are worked out in the layout, because worldgen doesn't tell a tube of its neighbors.
+door opens onto its floor. Nothing in it holds power, the bank included, and nothing moves when it is found, though tubes need no power: the first machine is already full of nuggets (64 in each cell),
+the second waits for ingots, and the catalog never holds iron ingots. The experiment is half done (50 iron and 5 carbon steel cogs in, no scrantonum), so it saves work but
+skips no step. One catalog in ten has a single Scrantonum Ingot. No mobs spawn inside. The ends of tubes and wires are worked out in the layout, because worldgen doesn't tell them of their neighbors.
+`command/MicroFactoryChecks` runs one at rest, then with a generator on the stand.
 
 ## Choices made where the design was open
 

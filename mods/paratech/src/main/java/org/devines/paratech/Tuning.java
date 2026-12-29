@@ -38,6 +38,8 @@ public final class Tuning {
 	public static final int FACTORY_COVER = 12, FACTORY_TOP = 40, FACTORY_BOTTOM = 8;
 	/** Cogs its experiment has already taken in: iron, carbon steel, scrantonum. */
 	public static final int FACTORY_IRON = 50, FACTORY_STEEL = 5, FACTORY_SCRANTONUM = 0;
+	/** Of one scrantonum ingot in its catalog. */
+	public static final float FACTORY_SCRANTONUM_CHANCE = 0.1f;
 
 	private Tuning() {}
 }
