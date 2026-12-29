@@ -274,6 +274,17 @@ the second waits for ingots, and the catalog never holds iron ingots. The experi
 skips no step. One catalog in ten has a single Scrantonum Ingot. No mobs spawn inside. The ends of tubes and wires are worked out in the layout, because worldgen doesn't tell them of their neighbors.
 `command/MicroFactoryChecks` runs one at rest, then with a generator on the stand.
 
+## Fastfoot
+
+A big, dark, shaggy walker with long arms and large feet (`mob/Fastfoot`), seen by few. It strolls about on the surface until a player sees it (within 100 blocks, about anywhere on the screen, nothing in between) or
+comes within 15 blocks, or something hurts it. From then on it runs at 20 blocks a second, and swims at the same speed, until it is gone: 112 blocks from every player, or at the edge of the chunks that are
+running, whichever comes first. The Wither's health, no drops, no experience, no fall damage, no data. It is never saved with its chunk.
+- It runs by setting its own velocity. There is no pathfinding: every 4 ticks it looks 8 blocks along a few headings and takes the clearest that leads away. Whether anyone sees it is
+  checked every 5 ticks, by the angle first and with a ray only then. None of it loads chunks.
+- `mob/FastfootSpawner`: once a minute each player in the Overworld has a chance of 1 in 300, about once in five hours, of one turning up 48 to 96 blocks away on dry ground, out of sight, if there is none
+  already. `doMobSpawning` stops it. Vanilla's spawn weights can't make anything this rare.
+- `/paratech fastfoot` puts one 40 blocks ahead, `behind` one 25 behind, `still` one without a mind to look at, and `wild` one where the spawner would. The numbers are in `Tuning.java`.
+
 ## Choices made where the design was open
 
 - The Reconstitution Machine's recipe listed itself; it uses a Reconstitution Table there.
@@ -286,6 +297,6 @@ skips no step. One catalog in ten has a single Scrantonum Ingot. No mobs spawn i
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|quiet_library|glyph|micro_factory|fastfoot>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

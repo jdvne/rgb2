@@ -32,12 +32,12 @@ def shade(h, k, tint=(0, 0, 0)):
 def noise(x, y, s=0): return ((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) % 100 / 100.0
 
 
-def save(name, px, height=16):
-    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y) or T) for x in range(16)) for y in range(height))
+def save(name, px, height=16, width=16):
+    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y) or T) for x in range(width)) for y in range(height))
     def ch(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
     path = TEX / f"{name}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 16, height, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 9)) + ch(b"IEND", b""))
 
 
 # ---- shaded solids for items ---------------------------------------------------------------------------------------
@@ -946,7 +946,57 @@ BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 ANIMATED = {"processing_experiment_working": experiment("working"), "processing_experiment_source": experiment("source"), "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,
     **{n: face for n, (face, _, _) in GENERATORS.items()}, **{f"{n}_top": stamped(base, c) for n, (_, base, c) in GENERATORS.items()}}
 
+# ---- fastfoot ------------------------------------------------------------------------------------------------------
+
+FUR, HIDE = 0x553A26, 0x3B2A22
+# The boxes of client/FastfootModel: u, v, then width, height and depth. The first hit wins.
+FASTFOOT = {"torso": (0, 0, 14, 18, 9), "shoulders": (46, 0, 18, 9, 10), "leg": (0, 27, 6, 17, 6), "foot": (24, 27, 7, 3, 10),
+    "arm": (58, 27, 5, 25, 6), "head": (80, 27, 9, 9, 9), "crest": (80, 45, 7, 2, 7), "brow": (108, 45, 9, 2, 1)}
+
+
+def unwrap(boxes, x, y):
+    """Which box and face a texel is on, and where on that face: name, face, x, y, or None."""
+    for n, (u, v, w, h, d) in boxes.items():
+        a, b = x - u, y - v
+        if 0 <= b < d and d <= a < d + 2 * w: return n, "top" if a < d + w else "bottom", (a - d) % w, b
+        if d <= b < d + h:
+            for face, start, wide in (("right", 0, d), ("front", d, w), ("left", d + w, d), ("back", 2 * d + w, w)):
+                if start <= a < start + wide: return n, face, a - start, b - d
+    return None
+
+
+def fastfoot(x, y):
+    """Shaggy dark brown, in strands that hang down; bare, leathery face, palms, chest patch and toes."""
+    at = unwrap(FASTFOOT, x, y)
+    if not at: return T
+    part, face, a, b = at
+    hide = lambda k=1.0: shade(HIDE, k + .22 * noise(x, y, 61) - .1)
+    if part == "head" and face == "front":
+        if b == 5 and a in (2, 6): return (12, 9, 8, 255)
+        if b == 5 and a in (1, 7): return (96, 74, 48, 255)
+        if b in (6, 7) and 3 <= a <= 5: return hide(.62) if b == 7 and a != 4 else hide(1.22)
+        if b == 8 and 2 <= a <= 6: return hide(.55)
+        if 4 <= b and 1 <= a <= 7: return hide(1.08)
+    if part == "brow" and face == "front": return hide(.8) if b else shade(FUR, .62 + .2 * noise(x, y, 63))
+    if part == "arm" and (b >= 20 or face == "bottom") and face != "top": return hide(.7 if b in (22, 23, 24) and a % 2 else 1)
+    if part == "foot" and face == "front": return hide(.6 if a % 2 else 1.1)
+    if part == "foot" and face == "bottom": return hide(.9)
+    # strands: whole columns a little lighter or darker, broken up every few texels, with ragged tips
+    strand = noise(x, (y + (x * 5) % 7) // 4, 65)
+    k = .66 + .42 * strand + .1 * noise(x, y, 67)
+    if face == "top": k += .16
+    if face == "bottom": k *= .6
+    if part == "torso" and face == "front" and 4 <= a <= 9: k *= .86
+    if part == "shoulders" and face not in ("top", "bottom") and b >= 7: k *= .8 if strand > .5 else .95
+    if part == "leg" and b >= 15: k *= .8
+    return shade(FUR, k, (6, 0, 0))
+
+
+ENTITIES = {"fastfoot": (fastfoot, 128, 64)}
+
+
 if __name__ == "__main__":
+    for n, (f, w, h) in ENTITIES.items(): save(f"entity/{n}", f, h, w)
     for n, f in ITEMS.items(): save(f"item/{n}", f)
     for n, f in BLOCKS.items(): save(f"block/{n}", f)
     for n, f in ANIMATED.items():

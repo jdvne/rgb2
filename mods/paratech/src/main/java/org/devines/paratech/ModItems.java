@@ -83,6 +83,7 @@ public final class ModItems {
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
 				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); ModBlocks.GLYPHS.forEach(e::add);
+				e.add(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG);
 			}).build());
 	}
 
