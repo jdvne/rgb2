@@ -51,7 +51,7 @@ public class EggNetItem extends Item {
 		BlockState state = world.getBlockState(pos);
 		int n = state.get(TurtleEggBlock.EGGS);
 		Clutch c = TurtleHooks.findClutch(world, pos);
-		ItemStack eggs = c != null ? NestEggs.egg(new Clutch.Parents(c.mother(), c.father()), n) : new ItemStack(Items.TURTLE_EGG, n);
+		ItemStack eggs = c == null ? new ItemStack(Items.TURTLE_EGG, n) : c.mystery() ? NestEggs.egg(c.parents(), n) : NestEggs.bredEgg(c.parents(), n);
 		TurtleHooks.forgetClutch(world, pos);
 		world.removeBlock(pos, false);
 		return eggs;

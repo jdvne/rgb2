@@ -13,9 +13,9 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.Cheloniculture;
-import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.climate.Climate;
+import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
@@ -25,18 +25,18 @@ import java.util.Optional;
 
 /**
  * The incubator GUI. Top: a header, then three clutch cells (egg count, parent types, hatch progress, time left).
- * Middle: the three machine slots with ghost icons showing what belongs where, a fuel gauge, and short status lines.
+ * Middle: the machine slots with ghost icons showing what belongs where, a fuel gauge, and short status lines.
  * Every piece of text is drawn through {@link #text}, which shrinks or trims it to its box, so nothing can overrun.
  */
 public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
-	private static final int W = 176, H = 242, PAD = 8, CONTENT = W - 2 * PAD; // 160px of usable width
+	private static final int W = 176, H = 232, PAD = 8, CONTENT = W - 2 * PAD; // 160px of usable width
 	private static final int EDGE = 0xFF0B0704, BRASS = 0xFFB9692F, PANEL = 0xFF2E1F15, CELL = 0xFF1A110B, SLOT_IN = 0xFF4A3322;
 	private static final int CLUTCH_TOP = 20, CLUTCH_STEP = 21, CLUTCH_H = 19, STATUS_TOP = 122;
 	private static final ItemStack EGG = new ItemStack(Items.TURTLE_EGG);
-	/** Flat silhouettes shown in empty machine slots (tools/gen_slot_icons.py): tags, modifier potion, fuel, biome sample, dye. */
+	/** Flat silhouettes shown in empty machine slots (tools/gen_slot_icons.py): by inventory slot: tags, (unused), fuel, biome sample, dye. */
 	private static final Identifier[] SILHOUETTES = {
 		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_name_tag.png"),
-		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_potion.png"),
+		null,
 		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_fuel.png"),
 		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_biome.png"),
 		Identifier.of(Cheloniculture.MOD_ID, "textures/gui/slot_dye.png")};
@@ -105,13 +105,13 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 
 		// fuel gauge: a framed bar just above the fuel slot (clear of the clutch cells)
 		int burn = handler.data.get(0), total = Math.max(1, handler.data.get(1));
-		int gx = x + IncubatorScreenHandler.SLOT_X[2] - 1, gy = y + IncubatorScreenHandler.SLOT_Y - 7;
+		int gx = x + IncubatorScreenHandler.SLOT_X[1] - 1, gy = y + IncubatorScreenHandler.SLOT_Y - 7;
 		ctx.fill(gx, gy, gx + 18, gy + 4, EDGE);
 		ctx.fill(gx + 1, gy + 1, gx + 17, gy + 3, SLOT_IN);
 		if (burn > 0) ctx.fill(gx + 1, gy + 1, gx + 1 + Math.max(1, 16 * burn / total), gy + 3, 0xFFFFA64A);
 
-		String[] labels = {"gui.cheloniculture.incubator.slot_tags", "gui.cheloniculture.incubator.slot_modifier", "gui.cheloniculture.incubator.slot_fuel"};
-		for (int i = 0; i < 3; i++) {
+		String[] labels = {"gui.cheloniculture.incubator.slot_tags", "gui.cheloniculture.incubator.slot_fuel"};
+		for (int i = 0; i < labels.length; i++) {
 			int cx = x + IncubatorScreenHandler.SLOT_X[i] + 8;
 			text(ctx, Text.translatable(labels[i]).getString(), cx - 27, y + IncubatorScreenHandler.SLOT_Y + 19, 0xFFE0C9A8, 54, Align.CENTER, false);
 		}
@@ -119,14 +119,8 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		// plain-language status, each line fitted to the panel
 		int ly = y + STATUS_TOP;
 		statusLine(ctx, x, ly, heated ? Text.translatable("gui.cheloniculture.incubator.heated", burn / 20) : Text.translatable("gui.cheloniculture.incubator.cold"), heated ? 0xFFFFA64A : 0xFF9A8672);
-		ItemStack mod = handler.inventory.getStack(IncubatorBlockEntity.SLOT_MODIFIER);
-		Text modText; int modColor;
-		if (ModPotions.is(mod, ModPotions.GENE_CATALYST)) { modText = Text.translatable("gui.cheloniculture.incubator.catalyst"); modColor = 0xFFFFA64A; }
-		else if (ModPotions.is(mod, ModPotions.GENETIC_STABILIZER)) { modText = Text.translatable("gui.cheloniculture.incubator.stabilizer"); modColor = 0xFF7FB0FF; }
-		else { modText = Text.translatable("gui.cheloniculture.incubator.no_modifier"); modColor = 0xFF9A8672; }
-		statusLine(ctx, x, ly + 10, modText, modColor);
 		int tags = handler.inventory.getStack(IncubatorBlockEntity.SLOT_TAGS).getCount();
-		statusLine(ctx, x, ly + 20, tags > 0 ? Text.translatable("gui.cheloniculture.incubator.tagging", tags) : Text.translatable("gui.cheloniculture.incubator.no_tags"), tags > 0 ? 0xFF7FE07A : 0xFF9A8672);
+		statusLine(ctx, x, ly + 10, tags > 0 ? Text.translatable("gui.cheloniculture.incubator.tagging", tags) : Text.translatable("gui.cheloniculture.incubator.no_tags"), tags > 0 ? 0xFF7FE07A : 0xFF9A8672);
 	}
 
 	private void statusLine(DrawContext ctx, int x, int y, Text t, int color) { text(ctx, t.getString(), x + PAD, y, color, CONTENT, Align.LEFT, false); }
@@ -135,7 +129,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 	private void silhouette(DrawContext ctx, int machineSlot) {
 		Slot s = handler.slots.get(machineSlot);
 		if (s.hasStack()) return;
-		ctx.drawTexture(RenderLayer::getGuiTextured, SILHOUETTES[machineSlot], x + s.x, y + s.y, 0f, 0f, 16, 16, 16, 16);
+		ctx.drawTexture(RenderLayer::getGuiTextured, SILHOUETTES[s.getIndex()], x + s.x, y + s.y, 0f, 0f, 16, 16, 16, 16);
 	}
 
 	/** The climate row: what is in the sample slot and the lamp slot. */
@@ -162,7 +156,11 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 			return;
 		}
 		ctx.drawItem(EGG, cx + 1, cy + 1);
-		text(ctx, "x" + eggs, cx + 18, cy + 6, 0xFFFFFFFF, 14, Align.LEFT, true);
+		// eggs bred with a tank potion: the count takes its color, and hovering the eggs says what it does
+		Genetics.Inheritance bred = Genetics.Inheritance.values()[Math.floorMod(handler.data.get(IncubatorBlockEntity.DATA_INHERITANCE + i), Genetics.Inheritance.values().length)];
+		text(ctx, "x" + eggs, cx + 18, cy + 6, modifierColor(bred, 0xFFFFFFFF), 14, Align.LEFT, true);
+		if (bred != Genetics.Inheritance.NORMAL && mouseX >= cx && mouseX < cx + 33 && mouseY >= cy && mouseY < cy + CLUTCH_H)
+			badgeTip = List.of(Text.translatable("gui.cheloniculture.incubator.bred_with"), Text.translatable(bred.langKey()).withColor(modifierColor(bred, 0xFFFFFFFF)));
 
 		// parents: [swatch] Name x [swatch] Name, kept inside x+34 .. x+120 (the time sits to the right)
 		int left = cx + 34, right = cx + 122;
@@ -186,6 +184,11 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		if (away < 1 && mouseX >= tx && mouseX < tx + tw && mouseY >= cy + 4 && mouseY < cy + 16)
 			badgeTip = List.of(Text.translatable(away <= 0 ? "gui.cheloniculture.incubator.realm.frozen" : "gui.cheloniculture.incubator.realm.stunted",
 				Text.translatable(home.langKey()), Text.translatable(realm.langKey())));
+	}
+
+	/** Orange for the Gene Catalyst, blue for the Genetic Stabilizer, like the potions. */
+	static int modifierColor(Genetics.Inheritance i, int normal) {
+		return switch (i) { case CATALYZED -> 0xFFFFA64A; case STABILIZED -> 0xFF7FB0FF; case NORMAL -> normal; };
 	}
 
 	/** The dimension the clutch's eggs come from (the stranger parent's), or null if unknown (nest eggs). */
@@ -230,8 +233,9 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		if (badgeTip != null) { ctx.drawTooltip(textRenderer, badgeTip, Optional.empty(), mouseX, mouseY); return; }
 		int idx = focusedSlot == null ? -1 : handler.slots.indexOf(focusedSlot);
 		if (idx >= 0 && idx < handler.machineSlots() && !focusedSlot.hasStack() && handler.getCursorStack().isEmpty()) {
-			String[] keys = {"tags", "modifier", "fuel", "biome", "lamp"};
-			ctx.drawTooltip(textRenderer, List.of(Text.translatable("gui.cheloniculture.incubator.tip_" + keys[idx] + ".1"), Text.translatable("gui.cheloniculture.incubator.tip_" + keys[idx] + ".2")), Optional.empty(), mouseX, mouseY);
+			String[] keys = {"tags", "", "fuel", "biome", "lamp"}; // by inventory slot
+			String key = "gui.cheloniculture.incubator.tip_" + keys[focusedSlot.getIndex()];
+			ctx.drawTooltip(textRenderer, List.of(Text.translatable(key + ".1"), Text.translatable(key + ".2")), Optional.empty(), mouseX, mouseY);
 			return;
 		}
 		super.drawMouseoverTooltip(ctx, mouseX, mouseY);

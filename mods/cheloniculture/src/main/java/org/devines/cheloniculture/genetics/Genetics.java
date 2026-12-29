@@ -45,13 +45,28 @@ public final class Genetics {
 
 	/**
 	 * How genes are passed down (not mutated): how far values scatter around the parents' mean, and how much likelier a
-	 * parent's filled slot is to be drawn than an empty one. The incubator's Gene Catalyst / Genetic Stabilizer potions pick
-	 * one of these. Mutations (new types, slot mutations, big value jumps) are deliberately independent of this.
+	 * parent's filled slot is to be drawn than an empty one. The Turtle Tank's Gene Catalyst / Genetic Stabilizer potions
+	 * pick one of these when a pair breeds, and the clutch carries it to where its eggs hatch, which is when genes are
+	 * rolled. Mutations (new types, slot mutations, big value jumps) are deliberately independent of this.
 	 */
-	public record Inheritance(double valueSpread, double geneWeight) {
-		public static final Inheritance NORMAL = new Inheritance(1.0, 1);
-		public static final Inheritance CATALYZED = new Inheritance(2.5, 1);
-		public static final Inheritance STABILIZED = new Inheritance(0.2, 4);
+	public enum Inheritance implements net.minecraft.util.StringIdentifiable {
+		NORMAL(1.0, 1), CATALYZED(2.5, 1), STABILIZED(0.2, 4);
+
+		public static final com.mojang.serialization.Codec<Inheritance> CODEC = net.minecraft.util.StringIdentifiable.createCodec(Inheritance::values);
+		private final double valueSpread, geneWeight;
+
+		Inheritance(double valueSpread, double geneWeight) {
+			this.valueSpread = valueSpread;
+			this.geneWeight = geneWeight;
+		}
+
+		public double valueSpread() { return valueSpread; }
+		public double geneWeight() { return geneWeight; }
+
+		/** What the potion does, for tooltips and status lines. */
+		public String langKey() { return "inheritance.cheloniculture." + asString(); }
+
+		@Override public String asString() { return name().toLowerCase(java.util.Locale.ROOT); }
 	}
 
 	public static Genome breed(Genome a, Genome b, Random random) { return breed(a, b, random, 1.0, Inheritance.NORMAL); }

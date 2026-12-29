@@ -40,7 +40,6 @@ import org.devines.cheloniculture.automation.StoredTurtle;
 import org.devines.cheloniculture.automation.TubePort;
 import org.devines.cheloniculture.automation.Tubes;
 import org.devines.cheloniculture.ModBlocks;
-import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.cheloniculture.screen.IncubatorScreenHandler;
 import org.devines.cheloniculture.TurtleHooks;
@@ -53,18 +52,25 @@ import java.util.List;
 /**
  * The incubator. Eggs laid within {@link #ABSORB_RADIUS} blocks are absorbed (keeping their parents' genetics) and hatch
  * here after {@link #BASE_HATCH_TICKS} (half that while fuel is burning). Slots: 0 name tag (every hatchling gets tagged and named after it; never used up),
- * 1 mutation modifier (catalyst / stabilizer potion; one is used per hatching clutch), 2 fuel;
- * climate tier only: 3 biome sample, 4 lamp dye.
+ * 2 fuel; climate tier only: 3 biome sample, 4 lamp dye. Slot 1 held a modifier potion until those moved to the Turtle Tank:
+ * it takes nothing now, but its number stays, so saved items keep their slots.
  */
 public class IncubatorBlockEntity extends LockableContainerBlockEntity implements TubePort, ExtendedScreenHandlerFactory<Boolean>, net.minecraft.inventory.SidedInventory {
-	public static final int SLOT_TAGS = 0, SLOT_MODIFIER = 1, SLOT_FUEL = 2, BASIC_SIZE = 3;
+	public static final int SLOT_TAGS = 0, SLOT_OLD_MODIFIER = 1, SLOT_FUEL = 2;
 	public static final int SLOT_BIOME = 3, SLOT_LAMP = 4, SIZE = 5;
+	/** The slots in use, in the order the GUI shows them. */
+	private static final int[] BASIC_SLOTS = {SLOT_TAGS, SLOT_FUEL}, CLIMATE_SLOTS = {SLOT_TAGS, SLOT_FUEL, SLOT_BIOME, SLOT_LAMP};
+
+	public static int[] slots(boolean climate) { return climate ? CLIMATE_SLOTS : BASIC_SLOTS; }
+
 	public static final int MAX_CLUTCHES = 3, ABSORB_RADIUS = 4;
 	/**
 	 * Synced numbers for the GUI: [0] burn ticks left, [1] burn total, then per clutch: eggs, progress, mother type index,
-	 * father type index; then from {@link #DATA_HATCH_TICKS} the progress each clutch needs.
+	 * father type index; then from {@link #DATA_HATCH_TICKS} the progress each clutch needs, and from {@link #DATA_INHERITANCE}
+	 * the {@link Genetics.Inheritance} each was bred with.
 	 */
-	public static final int DATA_HATCH_TICKS = 2 + 4 * MAX_CLUTCHES, DATA_COUNT = DATA_HATCH_TICKS + MAX_CLUTCHES;
+	public static final int DATA_HATCH_TICKS = 2 + 4 * MAX_CLUTCHES, DATA_INHERITANCE = DATA_HATCH_TICKS + MAX_CLUTCHES,
+		DATA_COUNT = DATA_INHERITANCE + MAX_CLUTCHES;
 	public static final int BASE_HATCH_TICKS = 2400;
 	/** Synced in place of a parent's type index when the clutch came from a nest or ruin (parents unknown). */
 	public static final int MYSTERY = -2;
@@ -81,6 +87,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		@Override public int get(int i) {
 			if (i == 0) return burnTime;
 			if (i == 1) return burnTotal;
+			if (i >= DATA_INHERITANCE) return i - DATA_INHERITANCE < clutches.size() ? clutches.get(i - DATA_INHERITANCE).inheritance().ordinal() : 0;
 			if (i >= DATA_HATCH_TICKS) return i - DATA_HATCH_TICKS < clutches.size() ? clutches.get(i - DATA_HATCH_TICKS).hatchTicks() : BASE_HATCH_TICKS;
 			int c = (i - 2) / 4, f = (i - 2) % 4;
 			if (c >= clutches.size()) return f >= 2 ? -1 : 0;
@@ -122,7 +129,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		if (clutches.size() >= MAX_CLUTCHES || offered <= 0) return 0;
 		int eggs = Math.min(offered, 4);
 		if (parents != null) {
-			clutches.add(new IncubatorClutch(parents.mother(), parents.father(), eggs, 0, false, mystery));
+			clutches.add(new IncubatorClutch(parents.mother(), parents.father(), eggs, 0, false, mystery, parents.inheritance()));
 		} else {
 			Genome parent = Genetics.wild(TurtleTypes.GREEN, random);
 			clutches.add(new IncubatorClutch(parent, parent, eggs, 0, true));
@@ -246,17 +253,12 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	}
 
 	private void hatch(ServerWorld world, BlockPos pos, IncubatorClutch clutch) {
-		Genetics.Inheritance inheritance = Genetics.Inheritance.NORMAL; // potions change gene inheritance only, never mutation odds
-		ItemStack mod = clutch.plain() ? ItemStack.EMPTY : items.get(SLOT_MODIFIER); // nothing to modify in plain eggs
-		if (ModPotions.is(mod, ModPotions.GENE_CATALYST)) { inheritance = Genetics.Inheritance.CATALYZED; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
-		else if (ModPotions.is(mod, ModPotions.GENETIC_STABILIZER)) { inheritance = Genetics.Inheritance.STABILIZED; items.set(SLOT_MODIFIER, ItemStack.EMPTY); }
-
 		boolean piped = Tubes.hasTube(world, pos, true);
 		for (int i = 0; i < clutch.eggs(); i++) {
 			TurtleEntity baby = EntityType.TURTLE.create(world, SpawnReason.BREEDING);
 			if (baby == null) continue;
 			Genome g = clutch.plain() ? Genetics.wild(TurtleTypes.GREEN, world.getRandom())
-				: Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), 1.0, inheritance);
+				: Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), 1.0, clutch.inheritance()); // the tank's potion: inheritance only, never mutation odds
 			TurtleHooks.setGenome(baby, g);
 			baby.setBreedingAge(-g.growTicks());
 			baby.setHomePos(pos);
@@ -271,6 +273,16 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 		world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.8f, 1.0f);
 		world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.02);
 		markDirty();
+	}
+
+	/** A modifier potion left from before those moved to the Turtle Tank goes to whoever next uses the incubator. */
+	public void returnOldModifier(net.minecraft.entity.player.PlayerEntity player) {
+		ItemStack potion = items.get(SLOT_OLD_MODIFIER);
+		if (potion.isEmpty()) return;
+		items.set(SLOT_OLD_MODIFIER, ItemStack.EMPTY);
+		markDirty();
+		player.sendMessage(Text.translatable("message.cheloniculture.incubator_old_modifier", potion.getName()), false);
+		player.getInventory().offerOrDrop(potion);
 	}
 
 	public static int fuelTicks(ItemStack stack) {
@@ -303,11 +315,11 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 
 	@Override public Boolean getScreenOpeningData(ServerPlayerEntity player) { return isClimate(); }
 
-	private static final int[] TOP = {SLOT_TAGS, SLOT_MODIFIER}, TOP_CLIMATE = {SLOT_TAGS, SLOT_MODIFIER, SLOT_BIOME, SLOT_LAMP},
+	private static final int[] TOP = {SLOT_TAGS}, TOP_CLIMATE = {SLOT_TAGS, SLOT_BIOME, SLOT_LAMP},
 		SIDES = {SLOT_FUEL}, NONE = {};
 
 	/**
-	 * Hoppers, like a furnace: name tags and modifier potions (and a climate incubator's sample and dye) in from the top,
+	 * Hoppers, like a furnace: name tags (and a climate incubator's sample and dye) in from the top,
 	 * fuel in from the sides. Everything in it gets used up, so nothing comes out.
 	 */
 	@Override
@@ -322,7 +334,7 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	/** The sample and the dye are one of each, like a hand puts them in. */
 	@Override
 	public boolean canInsert(int slot, ItemStack stack, @Nullable net.minecraft.util.math.Direction dir) {
-		return isValid(slot, stack) && (slot < BASIC_SIZE || items.get(slot).isEmpty());
+		return isValid(slot, stack) && (slot < SLOT_BIOME || items.get(slot).isEmpty());
 	}
 
 	@Override public boolean canExtract(int slot, ItemStack stack, net.minecraft.util.math.Direction dir) { return false; }
@@ -330,13 +342,12 @@ public class IncubatorBlockEntity extends LockableContainerBlockEntity implement
 	@Override public int size() { return SIZE; }
 
 	@Override
-	public boolean isValid(int slot, ItemStack stack) { return (slot < BASIC_SIZE || isClimate()) && accepts(slot, stack); }
+	public boolean isValid(int slot, ItemStack stack) { return (slot < SLOT_BIOME || isClimate()) && accepts(slot, stack); }
 
-	/** What each slot takes: name tags, catalyst/stabilizer potion, coal/charcoal/blaze rod, recorded biome sample, dye. */
+	/** What each slot takes: name tags, coal/charcoal/blaze rod, recorded biome sample, dye. */
 	public static boolean accepts(int slot, ItemStack stack) {
 		return switch (slot) {
 			case SLOT_TAGS -> stack.isOf(Items.NAME_TAG);
-			case SLOT_MODIFIER -> ModPotions.is(stack, ModPotions.GENE_CATALYST) || ModPotions.is(stack, ModPotions.GENETIC_STABILIZER);
 			case SLOT_FUEL -> fuelTicks(stack) > 0;
 			case SLOT_BIOME -> Climate.isSample(stack);
 			case SLOT_LAMP -> Climate.isDye(stack);
