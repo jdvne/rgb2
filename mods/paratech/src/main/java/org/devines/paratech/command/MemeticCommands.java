@@ -71,12 +71,14 @@ final class MemeticCommands {
 		return CommandManager.literal("worms").then(CommandManager.argument("seconds", IntegerArgumentType.integer(1, 60)).executes(c -> {
 			ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 			int seconds = IntegerArgumentType.getInteger(c, "seconds");
-			// the first start new worms' clocks
-			AmnesiaWorms.carried(player, 0);
-			AmnesiaWorms.carried(player, seconds * AmnesiaWorms.SECOND);
+			long now = player.getServerWorld().getTime();
+			AmnesiaWorms.carried(player, now); // starts new worms' clocks
+			AmnesiaWorms.hurry(player, seconds * 20);
+			AmnesiaWorms.carried(player, now);
 			for (ItemEntity item : AmnesiaWorms.onGround(player.getServerWorld())) if (item.distanceTo(player) < 24) {
-				AmnesiaWorms.dropped(item, 0);
-				AmnesiaWorms.dropped(item, seconds * AmnesiaWorms.DROPPED_SECOND);
+				AmnesiaWorms.dropped(item, now);
+				AmnesiaWorms.hurry(item, seconds * 20);
+				AmnesiaWorms.dropped(item, now);
 			}
 			c.getSource().sendFeedback(() -> Text.translatable("command.paratech.worms", seconds), false);
 			return 1;

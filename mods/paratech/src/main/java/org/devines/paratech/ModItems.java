@@ -12,7 +12,6 @@ import net.minecraft.text.Text;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
 import org.devines.paratech.memetic.AmnesiaEssenceItem;
-import org.devines.paratech.memetic.AmnesiaWormItem;
 import org.devines.paratech.power.BatteryItem;
 import org.devines.paratech.tube.TubeFilterItem;
 
@@ -38,7 +37,7 @@ public final class ModItems {
 	public static final Item ELECTRONUM_BATTERY = register("electronum_battery", BatteryItem::new);
 	public static final Item TUBE_FILTER = register("tube_filter", TubeFilterItem::new);
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
-	public static final Item AMNESIA_WORM = register("amnesia_worm", AmnesiaWormItem::new), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
+	public static final Item AMNESIA_WORM = part("amnesia_worm"), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
 
 	/** Vanilla has none in 1.21.4. */
 	public static final Item COPPER_NUGGET = part("copper_nugget");

@@ -871,7 +871,7 @@ WORM = """
 
 
 def essence(x, y):
-    """A small bottle of something murky, with a worm's worth of pink at the bottom."""
+    """A small bottle of something murky, with a worm's worth of light blue at the bottom."""
     if 6 <= x <= 9 and y in (1, 2): return shade(WOOD, 1.2 if x < 8 else .8)
     if 6 <= x <= 9 and 3 <= y <= 5: return shade(GLASS, .55 if x in (6, 9) else 1)
     half = {6: 3, 7: 4, 13: 4, 14: 3}.get(y, 5) if 6 <= y <= 14 else 0
@@ -879,7 +879,7 @@ def essence(x, y):
     if x in (8 - half, 7 + half) or y == 14: return shade(GLASS, .5)
     if y <= 7: return (*rgb(GLASS), 120)
     if (x, y) in ((4, 9), (4, 10), (5, 8)): return shade(WHITE, 1)
-    return shade(0xC98A9A, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
+    return shade(0x8CCBEE, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
 
 
 # The later generators: the face, and the casing and hub color of the top and bottom.
@@ -903,7 +903,7 @@ ITEMS = {
     **{f"hyper_compressed_{n}_sheet": sheet(c, t) for n, c, t in (("copper", COPPER, (30, 0, 0)), ("gold", GOLD, (40, 0, 0)), ("iron", 0xDCDCDC, (0, 0, 0)), ("netherite", 0x4A4248, (20, 5, 10)),
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
-ITEMS |= {"amnesia_worm": bar(0xD9909E, WORM, (30, 0, 20)), "amnesia_worm_essence": essence}
+ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],

@@ -27,7 +27,7 @@ public final class Tuning {
 
 	// ---- amnesia worms ---------------------------------------------------------------------------------------------
 	public static final float WORM_CHANCE = 0.1f;
-	/** Seconds a worm lasts when carried, and on the ground. One clock: each uses up its share of the worm's life. */
+	/** Seconds a worm lasts in one place on a player, and on the ground. */
 	public static final int WORM_CARRIED = 30, WORM_DROPPED = 10;
 	public static final float ESSENCE_CURE = 0.5f;
 	/** Half hearts. */

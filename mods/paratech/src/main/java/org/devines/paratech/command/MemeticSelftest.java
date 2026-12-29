@@ -266,61 +266,81 @@ final class MemeticSelftest {
 
 	private static ItemStack worms(int n) { return new ItemStack(ModItems.AMNESIA_WORM, n); }
 
-	/** Seconds on a player until {@code left} is empty; at most 99. */
-	private static int seconds(PlayerEntity player, java.util.function.BooleanSupplier gone) {
-		for (int s = 0; s < 99; s++) { if (gone.getAsBoolean()) return s; AmnesiaWorms.carried(player, AmnesiaWorms.SECOND); }
-		return 99;
+	/** The self test's own time, so clocks run as fast as it likes. */
+	private static long now;
+
+	/** Ticks on a player until {@code gone}; at most 999. */
+	private static int ticks(PlayerEntity player, java.util.function.BooleanSupplier gone) {
+		for (int t = 0; t < 999; t++) { if (gone.getAsBoolean()) return t; AmnesiaWorms.carried(player, now++); }
+		return 999;
 	}
+
+	private static void pass(PlayerEntity player, int ticks) { for (int t = 0; t < ticks; t++) AmnesiaWorms.carried(player, now++); }
 
 	private static void worms(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
 		var inv = player.getInventory();
 		var screen = player.currentScreenHandler;
+		int life = Tuning.WORM_CARRIED * 20 + 1; // the first look starts the clock
+		now = world.getTime();
 		inv.clear();
-		// the first second only starts the clock, so it takes 31 looks a second apart: 30 seconds
 		for (int slot : new int[]{0, 20, net.minecraft.entity.player.PlayerInventory.OFF_HAND_SLOT}) {
 			inv.setStack(slot, worms(3));
-			int s = seconds(player, () -> inv.getStack(slot).isEmpty());
-			check.accept(s == 31, "worms last 30 seconds in slot " + slot + ", got " + (s - 1));
+			int t = ticks(player, () -> inv.getStack(slot).isEmpty());
+			check.accept(t == life, "worms last 30 seconds in slot " + slot + ", got " + t + " ticks");
 		}
 		screen.setCursorStack(worms(1));
-		check.accept(seconds(player, () -> screen.getCursorStack().isEmpty()) == 31, "and on the cursor");
+		check.accept(ticks(player, () -> screen.getCursorStack().isEmpty()) == life, "and on the cursor");
 		Slot grid = screen.slots.stream().filter(s -> s.inventory instanceof CraftingInventory).findFirst().orElseThrow();
 		grid.setStack(worms(1));
-		check.accept(seconds(player, () -> !grid.hasStack()) == 31, "and in a crafting grid");
+		check.accept(ticks(player, () -> !grid.hasStack()) == life, "and in a crafting grid");
 		ItemStack bundle = new ItemStack(Items.BUNDLE);
 		bundle.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(worms(2), new ItemStack(Items.DIRT, 5))));
 		inv.setStack(3, bundle);
-		check.accept(seconds(player, () -> bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().noneMatch(AmnesiaWorms::is)) == 31 && bundle.get(DataComponentTypes.BUNDLE_CONTENTS).size() == 1, "and in a bundle, which keeps the rest");
+		check.accept(ticks(player, () -> bundle.get(DataComponentTypes.BUNDLE_CONTENTS).stream().noneMatch(AmnesiaWorms::is)) == life && bundle.get(DataComponentTypes.BUNDLE_CONTENTS).size() == 1, "and in a bundle, which keeps the rest");
 		inv.clear();
 
-		// moving, splitting and a chest don't turn the clock back
+		// nothing gives the clock away
 		inv.setStack(0, worms(4));
-		for (int i = 0; i < 21; i++) AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
-		ItemStack half = inv.getStack(0).split(2);
-		screen.setCursorStack(half);
-		check.accept(AmnesiaWorms.age(half) == 400 && AmnesiaWorms.age(inv.getStack(0)) == 400, "both halves are as old as the whole, got " + AmnesiaWorms.age(half));
-		ItemStack chested = inv.removeStack(0);
-		var chest = new net.minecraft.inventory.SimpleInventory(chested);
-		check.accept(seconds(player, () -> screen.getCursorStack().isEmpty()) == 10 && chest.count(ModItems.AMNESIA_WORM) == 2 && AmnesiaWorms.age(chest.getStack(0)) == 400, "a chest stops the clock where it is");
-		inv.setStack(0, chest.removeStack(0));
-		check.accept(seconds(player, () -> inv.getStack(0).isEmpty()) == 10, "and it goes on from there");
+		pass(player, 500);
+		ItemStack aged = inv.getStack(0);
+		check.accept(aged.getComponentChanges().isEmpty() && ItemStack.areItemsAndComponentsEqual(aged, worms(1)) && !aged.isItemBarVisible(), "an old worm is like a new one: no data, no bar");
+		check.accept(aged.getTooltip(net.minecraft.item.Item.TooltipContext.create(world), null, net.minecraft.item.tooltip.TooltipType.BASIC).size() == 1, "and no description");
+		// what starts it over: each of these after 25 seconds, and none of them
+		aged.decrement(1);
+		check.accept(ticks(player, () -> inv.getStack(0).isEmpty()) == life - 500, "taking one from a stack leaves its clock alone");
+		java.util.Map<String, Runnable> moves = new java.util.LinkedHashMap<>();
+		moves.put("stacking more on it", () -> inv.getStack(0).increment(1));
+		moves.put("picking up another", () -> inv.insertStack(worms(1)));
+		moves.put("moving it to another slot", () -> inv.setStack(0 + 5, inv.removeStack(0)));
+		moves.put("lifting it out and putting it back", () -> { screen.setCursorStack(inv.removeStack(0)); pass(player, 1); inv.setStack(0, screen.getCursorStack()); screen.setCursorStack(ItemStack.EMPTY); });
+		moves.put("putting it in a chest and taking it out", () -> {
+			var chest = new net.minecraft.inventory.SimpleInventory(inv.removeStack(0));
+			pass(player, 2_000);
+			check.accept(chest.count(ModItems.AMNESIA_WORM) == 4, "worms stay in a chest");
+			inv.setStack(0, chest.removeStack(0));
+		});
+		moves.forEach((what, move) -> {
+			inv.clear();
+			inv.setStack(0, worms(4));
+			pass(player, 500);
+			move.run();
+			int t = ticks(player, () -> inv.count(ModItems.AMNESIA_WORM) == 0);
+			check.accept(t == life, what + " starts the clock over, got " + t);
+		});
 
-		// on the ground, and from hand to ground
-		for (int carried : new int[]{0, 16}) {
-			ItemStack stack = worms(2);
-			for (int i = 0; i < carried; i++) AmnesiaWorms.age(stack, AmnesiaWorms.SECOND);
-			ItemEntity item = new ItemEntity(world, 0, 0, 0, stack);
-			int s = 0;
-			while (!item.isRemoved() && s < 99) { AmnesiaWorms.dropped(item, AmnesiaWorms.DROPPED_SECOND); s++; }
-			check.accept(s == (carried == 0 ? 11 : 5), "dropped worms last 10 seconds, or their share of it, got " + s + " after " + carried);
-		}
-		ItemStack young = worms(10), old = worms(60);
-		AmnesiaWorms.age(young, 0);
-		AmnesiaWorms.age(old, 0);
-		AmnesiaWorms.age(old, 300);
-		check.accept(AmnesiaWorms.merge(old, young, 64) && old.getCount() == 64 && young.getCount() == 6 && AmnesiaWorms.age(old) == 300 && AmnesiaWorms.age(young) == 0, "put together, the older clock counts");
-		check.accept(AmnesiaWorms.merge(young, old, 64) && young.getCount() == 64 && AmnesiaWorms.age(young) == 300, "either way round");
-		check.accept(!AmnesiaWorms.merge(young, new ItemStack(Items.DIRT), 64), "nothing else goes in");
+		// on the ground, however long they were carried before
+		ItemEntity item = new ItemEntity(world, 0, 0, 0, worms(2));
+		java.util.function.IntSupplier lies = () -> { int t = 0; while (!item.isRemoved() && t < 999) { AmnesiaWorms.dropped(item, now++); t++; } return t; };
+		for (int t = 0; t < 150; t++) AmnesiaWorms.dropped(item, now++);
+		item.setStack(worms(3)); // as when two lots merge
+		int lay = lies.getAsInt();
+		check.accept(lay == Tuning.WORM_DROPPED * 20 + 1, "dropped worms last 10 seconds, from the last that joined them, got " + lay);
+		ItemStack old = worms(2);
+		old.set(org.devines.paratech.ModComponents.WORM_AGE, 300);
+		inv.setStack(0, old);
+		pass(player, 1);
+		check.accept(inv.getStack(0).getComponentChanges().isEmpty(), "worms from before lose their old data");
+		inv.clear();
 
 		ItemStack shovel = new ItemStack(Items.IRON_SHOVEL), silk = shovel.copy();
 		silk.addEnchantment(world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
@@ -331,7 +351,7 @@ final class MemeticSelftest {
 		for (Block b : new Block[]{Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.MYCELIUM, Blocks.PODZOL}) check.accept(drops(world, b, shovel, 500) == 0, "none from " + b);
 	}
 
-	/** Three worms make an essence, whatever their ages, in either grid, and while the clock runs. */
+	/** Three worms make an essence in either grid, and while the clock runs. */
 	private static void crafted(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
 		var own = player.currentScreenHandler;
 		player.getInventory().clear();
@@ -340,31 +360,20 @@ final class MemeticSelftest {
 				String where = screen == own ? "the inventory" : "a crafting table";
 				player.currentScreenHandler = screen;
 				List<Slot> grid = screen.slots.stream().filter(s -> s.inventory instanceof CraftingInventory).toList();
-				// new, half gone, and with one second to go; in stacks of 1, 2 and 3
-				int[] ages = {-1, 300, AmnesiaWorms.LIFE - AmnesiaWorms.SECOND};
 				java.util.function.Supplier<ItemStack> result = () -> screen.getSlot(0).getStack();
-				Runnable lay = () -> {
-					for (int i = 0; i < 3; i++) {
-						ItemStack stack = worms(i + 1);
-						if (ages[i] >= 0) { AmnesiaWorms.age(stack, 0); AmnesiaWorms.age(stack, ages[i]); }
-						grid.get(i).setStack(stack);
-					}
-				};
 				grid.getFirst().setStack(worms(3));
 				check.accept(result.get().isEmpty(), "a stack of three in one slot of " + where + " is one ingredient, not three");
-				lay.run();
-				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE) && result.get().getCount() == 1, "worms of three ages make one essence in " + where + ", got " + result.get());
+				for (int i = 0; i < 3; i++) grid.get(i).setStack(worms(i + 1));
+				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE) && result.get().getCount() == 1, "three worms make one essence in " + where + ", got " + result.get());
 				screen.onSlotClick(0, 0, SlotActionType.PICKUP, player);
 				check.accept(screen.getCursorStack().isOf(ModItems.AMNESIA_WORM_ESSENCE) && grid.get(0).getStack().isEmpty() && grid.get(1).getStack().getCount() == 1 && grid.get(2).getStack().getCount() == 2
-					&& AmnesiaWorms.age(grid.get(1).getStack()) == 300 && result.get().isEmpty(), "which takes one from each slot of " + where + " and leaves the others' clocks alone");
+					&& result.get().isEmpty(), "which takes one from each slot of " + where);
 				screen.setCursorStack(ItemStack.EMPTY);
-				lay.run();
-				grid.get(2).setStack(worms(1));
-				AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
-				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE), "the clock ticking doesn't take the offer in " + where + " away");
-				lay.run();
-				AmnesiaWorms.carried(player, AmnesiaWorms.SECOND);
-				check.accept(grid.get(2).getStack().isEmpty() && result.get().isEmpty(), "but a worm vanishing from " + where + " does");
+				for (int i = 0; i < 3; i++) grid.get(i).setStack(worms(1));
+				pass(player, 100);
+				check.accept(result.get().isOf(ModItems.AMNESIA_WORM_ESSENCE), "the clock running doesn't take the offer in " + where + " away");
+				pass(player, Tuning.WORM_CARRIED * 20);
+				check.accept(grid.get(2).getStack().isEmpty() && result.get().isEmpty(), "but the worms vanishing from " + where + " does");
 				for (Slot s : grid) s.setStack(ItemStack.EMPTY);
 			}
 		} finally { player.currentScreenHandler = own; }
