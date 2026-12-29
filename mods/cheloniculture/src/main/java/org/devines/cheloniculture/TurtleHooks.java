@@ -161,7 +161,7 @@ public final class TurtleHooks {
 		if (turtle.isBaby()) {
 			Clutch clutch = findClutch(world, homePos(turtle));
 			if (clutch != null) {
-				Genome child = Genetics.breed(clutch.mother(), clutch.father(), world.getRandom());
+				Genome child = Genetics.breed(clutch.mother(), clutch.father(), world.getRandom(), 1.0, clutch.inheritance());
 				setGenome(turtle, child);
 				turtle.setBreedingAge(-child.growTicks());
 				return;
@@ -203,7 +203,7 @@ public final class TurtleHooks {
 	/** A turtle egg item was placed as a block: an egg with parents (nest or picked-up) brings them along as the block's clutch. */
 	public static void onEggPlaced(ServerWorld world, BlockPos pos, ItemStack stack) {
 		Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
-		if (p != null) recordClutch(world, pos, p.mother(), p.father(), org.devines.cheloniculture.world.NestEggs.isWild(stack));
+		if (p != null) recordClutch(world, pos, p, org.devines.cheloniculture.world.NestEggs.isWild(stack));
 		else forgetClutch(world, pos); // plain eggs: whatever was laid here before is gone
 	}
 
@@ -220,13 +220,13 @@ public final class TurtleHooks {
 		turtle.setPersistent();
 	}
 
-	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father) { recordClutch(world, pos, mother, father, false); }
+	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father) { recordClutch(world, pos, new Clutch.Parents(mother, father), false); }
 
-	public static void recordClutch(ServerWorld world, BlockPos pos, Genome mother, Genome father, boolean mystery) {
+	public static void recordClutch(ServerWorld world, BlockPos pos, Clutch.Parents parents, boolean mystery) {
 		List<Clutch> list = new ArrayList<>();
 		long now = world.getTime();
 		for (Clutch c : clutches(world)) if (now - c.time() < CLUTCH_LIFETIME_TICKS && c.pos() != pos.asLong()) list.add(c);
-		list.add(new Clutch(pos.asLong(), mother, father, now, mystery));
+		list.add(new Clutch(pos.asLong(), parents.mother(), parents.father(), now, mystery, parents.inheritance()));
 		world.setAttached(ModAttachments.CLUTCHES, list);
 	}
 

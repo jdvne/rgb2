@@ -43,6 +43,8 @@ public final class PlaytestProbes {
 				}
 				if (incubator.getScreenHandler().climate) PackCore.signal("cheloniculture:climate_incubator_screen");
 			}
+			if (mc.currentScreen instanceof TankScreen tank && tank.getScreenHandler().slots.get(org.devines.cheloniculture.automation.TankBlockEntity.SLOT_MODIFIER).hasStack())
+				PackCore.signal("cheloniculture:tank_modifier_screen");
 			if (mc.currentScreen instanceof NurseryScreen nursery && nursery.getScreenHandler().layout == MachineScreenHandler.CLIMATE_NURSERY) {
 				PackCore.signal("cheloniculture:climate_nursery_screen");
 			}

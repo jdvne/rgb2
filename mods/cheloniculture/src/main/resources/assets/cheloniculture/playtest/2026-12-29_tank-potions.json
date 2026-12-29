@@ -1,0 +1,70 @@
+{
+ "title": "Modifier potions in the tank",
+ "items": [
+  {
+   "id": "tank_slot",
+   "text": "The Turtle Tank's screen has a potion slot beside the seagrass; the Catalyst's line under the food line is readable and nothing overlaps",
+   "setup": "A stocked tank with a Gene Catalyst loaded, about to breed",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture rig tankpotion"
+   ],
+   "auto": {
+    "signal": "cheloniculture:tank_modifier_screen"
+   },
+   "hint": "South-east of you. Right-click any glass within 30 seconds, before the potion is used"
+  },
+  {
+   "id": "clutch_colors",
+   "text": "The incubator beside the tank holds a white, an orange and a blue egg count; hovering the orange and blue eggs says what the potion does",
+   "setup": "A tank that has bred twice, once with each potion",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture rig tankpotion bred"
+   ],
+   "hint": "The incubator is west of the tank, between two small tubes"
+  },
+  {
+   "id": "empty_slot",
+   "text": "With the slot empty it shows a dark potion outline and a tooltip; right-clicking the glass with a potion loads it, and a second one stays in your hand",
+   "setup": "A stocked tank, seagrass and potions",
+   "run": [
+    "gamemode survival",
+    "clear @s",
+    "cheloniculture demo",
+    "give @s potion[potion_contents={potion:\"cheloniculture:gene_catalyst\"}] 1",
+    "give @s potion[potion_contents={potion:\"cheloniculture:genetic_stabilizer\"}] 1",
+    "give @s seagrass 16"
+   ],
+   "hint": "The tank is south-east of you"
+  },
+  {
+   "id": "incubator_screen",
+   "text": "The incubator's screen has two slots (climate: four) spaced evenly, no gap where the potion was, and nothing overlaps",
+   "setup": "A climate incubator from before the change",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "cheloniculture rig oldincubator"
+   ],
+   "auto": {
+    "signal": "cheloniculture:climate_incubator_screen"
+   },
+   "hint": "South of you. The Gene Catalyst that was in it lands in your inventory with a message when you open it"
+  },
+  {
+   "id": "spilled_eggs",
+   "text": "Breaking the incubator drops eggs that name their parents, and the ones bred with a potion say what it does",
+   "setup": "A tank and incubator with three clutches",
+   "run": [
+    "gamemode survival",
+    "clear @s",
+    "cheloniculture rig tankpotion bred",
+    "give @s iron_pickaxe"
+   ],
+   "hint": "The incubator is west of the tank, between two small tubes"
+  }
+ ]
+}

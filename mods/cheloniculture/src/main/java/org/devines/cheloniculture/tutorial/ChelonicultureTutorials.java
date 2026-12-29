@@ -121,8 +121,7 @@ public class ChelonicultureTutorials implements TutorialProvider {
 				IncubatorBlockEntity.tryAbsorb(s.world(), s.pos(0, 0, 4), wild(s, TurtleTypes.RED), wild(s, TurtleTypes.YELLOW), 3);
 				turtle(s, TurtleTypes.RED, -2, 2, false, true);
 				turtle(s, TurtleTypes.YELLOW, 2, 2, false, true);
-				s.give(ModPotions.stack(ModPotions.GENE_CATALYST), ModPotions.stack(ModPotions.GENETIC_STABILIZER),
-					new ItemStack(Items.COAL, 16), new ItemStack(Items.NAME_TAG, 8), new ItemStack(ModItems.GENOME_SCANNER), new ItemStack(ModBlocks.INCUBATOR_ITEM));
+				s.give(new ItemStack(Items.COAL, 16), new ItemStack(Items.NAME_TAG, 8), new ItemStack(ModItems.GENOME_SCANNER), new ItemStack(ModBlocks.INCUBATOR_ITEM));
 			})
 			.expect("the incubator holds a clutch", s -> s.blockEntity(0, 0, 4, IncubatorBlockEntity.class).clutchCount() == 1)
 			.action("hatch", s -> {
@@ -134,7 +133,6 @@ public class ChelonicultureTutorials implements TutorialProvider {
 			})
 			.expect("the clutch hatched into tagged babies", s -> s.blockEntity(0, 0, 4, IncubatorBlockEntity.class).clutchCount() == 0
 				&& s.entities(TurtleEntity.class).stream().anyMatch(t -> t.isBaby() && TurtleHooks.isTagged(t)))
-			.text("modifiers")
 			.register();
 
 		Tutorial.builder(id("nests")).mods(Cheloniculture.MOD_ID).order(35).icon(() -> Items.SUSPICIOUS_GRAVEL)
@@ -169,7 +167,8 @@ public class ChelonicultureTutorials implements TutorialProvider {
 				s.view(-6, 0, -3, -2, 1, 3);
 				for (TurtleType t : List.of(TurtleTypes.LARGE, TurtleTypes.SMALL, TurtleTypes.RAINBOW, TurtleTypes.DIAMOND))
 					s.give(carrier(s, t, false));
-				s.give(new ItemStack(Items.SEAGRASS, 64), new ItemStack(ModItems.TURTLE_CARRIER, 4));
+				s.give(new ItemStack(Items.SEAGRASS, 64), new ItemStack(ModItems.TURTLE_CARRIER, 4),
+					ModPotions.stack(ModPotions.GENE_CATALYST), ModPotions.stack(ModPotions.GENETIC_STABILIZER));
 			})
 			.expect("the tank formed", s -> s.blockEntity(-3, 1, 2, TankBlockEntity.class) != null)
 			.action("fill", s -> {
@@ -181,6 +180,7 @@ public class ChelonicultureTutorials implements TutorialProvider {
 				tank.match(2, 3);
 				tank.setStack(0, new ItemStack(Items.SEAGRASS, 64));
 			})
+			.text("modifiers")
 			.scene("build", s -> {
 				s.give(new ItemStack(ModAutomation.TANK_FRAME, 64), new ItemStack(ModAutomation.TANK_GLASS, 64), new ItemStack(ModAutomation.TANK_GLASS, 64),
 					new ItemStack(ModAutomation.TANK, 1), new ItemStack(Blocks.SAND, 64), new ItemStack(Items.WATER_BUCKET));

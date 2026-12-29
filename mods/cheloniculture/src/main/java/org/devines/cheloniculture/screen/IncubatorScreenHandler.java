@@ -13,18 +13,18 @@ import org.devines.cheloniculture.ModScreens;
 import org.devines.cheloniculture.block.IncubatorBlockEntity;
 
 /**
- * Container for the incubator GUI: three machine slots (tags, modifier, fuel), two more on a climate incubator (biome
+ * Container for the incubator GUI: two machine slots (tags, fuel), two more on a climate incubator (biome
  * sample, lamp dye) in a row of their own, plus the player's inventory.
  * Clutch progress and fuel are synced through the property delegate (see IncubatorBlockEntity.DATA_COUNT).
  */
 public class IncubatorScreenHandler extends ScreenHandler {
 	/** Machine slot positions (relative to the GUI's top-left). Kept here so the screen can draw around them. */
-	public static final int[] SLOT_X = {26, 80, 134};
+	public static final int[] SLOT_X = {44, 116};
 	public static final int SLOT_Y = 92;
-	public static final int INV_TOP = 158;
+	public static final int INV_TOP = 148;
 	public static final int[] CLIMATE_X = {8, 94};
 	/** The climate row sits where the basic inventory would start and pushes the inventory down. */
-	public static final int CLIMATE_Y = 156, CLIMATE_EXTRA = 24;
+	public static final int CLIMATE_Y = 146, CLIMATE_EXTRA = 24;
 
 	public final Inventory inventory;
 	public final PropertyDelegate data;
@@ -44,11 +44,8 @@ public class IncubatorScreenHandler extends ScreenHandler {
 		this.data = data;
 		this.climate = climate;
 		inventory.onOpen(playerInventory.player);
-		for (int i = 0; i < IncubatorBlockEntity.BASIC_SIZE; i++) addSlot(new RuleSlot(inventory, i, SLOT_X[i], SLOT_Y));
-		if (climate) {
-			addSlot(new RuleSlot(inventory, IncubatorBlockEntity.SLOT_BIOME, CLIMATE_X[0], CLIMATE_Y));
-			addSlot(new RuleSlot(inventory, IncubatorBlockEntity.SLOT_LAMP, CLIMATE_X[1], CLIMATE_Y));
-		}
+		int[] used = IncubatorBlockEntity.slots(climate);
+		for (int i = 0; i < used.length; i++) addSlot(new RuleSlot(inventory, used[i], i < 2 ? SLOT_X[i] : CLIMATE_X[i - 2], i < 2 ? SLOT_Y : CLIMATE_Y));
 		addPlayerSlots(playerInventory, 8, INV_TOP + (climate ? CLIMATE_EXTRA : 0));
 		addProperties(data);
 	}
@@ -61,8 +58,8 @@ public class IncubatorScreenHandler extends ScreenHandler {
 		@Override public boolean canInsert(ItemStack stack) { return IncubatorBlockEntity.accepts(index, stack); }
 	}
 
-	/** How many of the slots belong to the machine (they come first, in inventory order). */
-	public int machineSlots() { return climate ? IncubatorBlockEntity.SIZE : IncubatorBlockEntity.BASIC_SIZE; }
+	/** How many of the slots belong to the machine (they come first; {@link Slot#getIndex} is the inventory slot). */
+	public int machineSlots() { return IncubatorBlockEntity.slots(climate).length; }
 
 	@Override
 	public boolean canUse(PlayerEntity player) { return inventory.canPlayerUse(player); }
@@ -85,7 +82,7 @@ public class IncubatorScreenHandler extends ScreenHandler {
 				if (!insertItem(stack, machine, end, true)) return ItemStack.EMPTY;
 			} else {
 				int target = -1;
-				for (int i = 0; i < machine; i++) if (IncubatorBlockEntity.accepts(i, stack)) { target = i; break; }
+				for (int i = 0; i < machine; i++) if (slots.get(i).canInsert(stack)) { target = i; break; }
 				if (target >= 0) {
 					if (!insertItem(stack, target, target + 1, false)) return ItemStack.EMPTY;
 				} else if (index < machine + 27) {

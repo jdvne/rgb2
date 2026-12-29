@@ -12,6 +12,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
+import org.devines.cheloniculture.ModPotions;
 import org.devines.cheloniculture.ModScreens;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.block.IncubatorClutch;
@@ -24,11 +25,13 @@ import java.util.List;
 
 /**
  * Tank controller: stores adult turtles as data, breeds pairs on a timer while fed seagrass, and sends the clutches out
- * through small tubes. Slot 0 is the seagrass.
+ * through small tubes. Slot 0 is the seagrass, slot 1 a modifier potion (Gene Catalyst or Genetic Stabilizer): the next pair
+ * to breed uses it up, and its clutch carries the effect to wherever the eggs hatch.
  */
 public class TankBlockEntity extends MachineBlockEntity {
 	/** Each matched pair breeds once per this long, on its own timer. */
 	public static final int BREED_TICKS = 6000;
+	public static final int SLOT_FOOD = 0, SLOT_MODIFIER = 1, SIZE = 2;
 	public static final int FOOD_PER_BREED = 2, MAX_PENDING = 4;
 
 	private List<StoredTurtle> turtles = new ArrayList<>();
@@ -38,7 +41,7 @@ public class TankBlockEntity extends MachineBlockEntity {
 	private String problem = "tank.cheloniculture.no_inside";
 	private int age;
 
-	public TankBlockEntity(BlockPos pos, BlockState state) { super(ModAutomation.TANK_BE, pos, state, 1); }
+	public TankBlockEntity(BlockPos pos, BlockState state) { super(ModAutomation.TANK_BE, pos, state, SIZE); }
 
 	public List<StoredTurtle> turtles() { return turtles; }
 	@Nullable public TankShape shape() { return shape; }
@@ -121,13 +124,15 @@ public class TankBlockEntity extends MachineBlockEntity {
 		return false;
 	}
 
-	/** The pair makes a clutch and eats. */
+	/** The pair makes a clutch, eats, and uses the modifier potion if there is one. */
 	public boolean breed(TankPair p, Random random) {
 		if (!fertile(p) || items.get(0).getCount() < FOOD_PER_BREED) return false;
 		items.get(0).decrement(FOOD_PER_BREED);
 		boolean swap = random.nextBoolean();
 		var mother = turtles.get(swap ? p.b() : p.a()).genome();
-		pending.add(new IncubatorClutch(mother, turtles.get(swap ? p.a() : p.b()).genome(), TurtleHooks.clutchSize(mother.level(Gene.FERTILITY), random), 0));
+		pending.add(new IncubatorClutch(mother, turtles.get(swap ? p.a() : p.b()).genome(), TurtleHooks.clutchSize(mother.level(Gene.FERTILITY), random), 0)
+			.withInheritance(ModPotions.inheritance(items.get(SLOT_MODIFIER))));
+		items.set(SLOT_MODIFIER, ItemStack.EMPTY);
 		markDirty();
 		return true;
 	}
@@ -160,7 +165,13 @@ public class TankBlockEntity extends MachineBlockEntity {
 		return t;
 	}
 
-	@Override public boolean handles(ItemStack stack) { return super.handles(stack) || stack.isOf(Items.SEAGRASS); }
+	/** What each slot takes. Both have their own, so neither seagrass nor potions can crowd the other out. */
+	public static boolean accepts(int slot, ItemStack stack) { return slot == SLOT_FOOD ? stack.isOf(Items.SEAGRASS) : slot == SLOT_MODIFIER && ModPotions.isModifier(stack); }
+
+	/** Items that go into a tank when used on any of its blocks. */
+	public static boolean feeds(ItemStack stack) { return accepts(SLOT_FOOD, stack) || accepts(SLOT_MODIFIER, stack); }
+
+	@Override public boolean handles(ItemStack stack) { return super.handles(stack) || feeds(stack); }
 
 	@Override
 	public void useItem(PlayerEntity player, ItemStack stack) {
@@ -171,11 +182,12 @@ public class TankBlockEntity extends MachineBlockEntity {
 			player.sendMessage(Text.translatable("tank.cheloniculture.wrong_realm", Text.translatable(home.langKey()), Text.translatable(home.langKey() + ".bed")), true);
 			return;
 		}
-		if (!stack.isOf(Items.SEAGRASS)) { super.useItem(player, stack); return; }
-		ItemStack food = items.get(0);
-		int n = Math.min(stack.getCount(), food.getMaxCount() - food.getCount());
+		if (!feeds(stack)) { super.useItem(player, stack); return; }
+		int slot = accepts(SLOT_FOOD, stack) ? SLOT_FOOD : SLOT_MODIFIER;
+		ItemStack in = items.get(slot);
+		int n = !in.isEmpty() && !ItemStack.areItemsAndComponentsEqual(in, stack) ? 0 : Math.min(stack.getCount(), stack.getMaxCount() - in.getCount());
 		if (n > 0) {
-			setStack(0, new ItemStack(Items.SEAGRASS, food.getCount() + n));
+			setStack(slot, stack.copyWithCount(in.getCount() + n));
 			stack.decrementUnlessCreative(n, player);
 		}
 		player.sendMessage(status(), true);
@@ -184,7 +196,9 @@ public class TankBlockEntity extends MachineBlockEntity {
 	@Override
 	public Text status() {
 		if (shape == null) return Text.translatable(problem);
-		return Text.translatable("tank.cheloniculture.status", Text.translatable(shape.realm().langKey()), shape.width(), shape.depth(), turtles.size(), shape.capacity(), items.get(0).getCount(), pending.size());
+		Text base = Text.translatable("tank.cheloniculture.status", Text.translatable(shape.realm().langKey()), shape.width(), shape.depth(), turtles.size(), shape.capacity(), items.get(0).getCount(), pending.size());
+		ItemStack potion = items.get(SLOT_MODIFIER);
+		return potion.isEmpty() ? base : Text.translatable("tank.cheloniculture.status_modifier", base, potion.getName());
 	}
 
 	@Override
@@ -209,9 +223,9 @@ public class TankBlockEntity extends MachineBlockEntity {
 		default -> shape == null ? 0 : shape.capacity();
 	});
 
-	@Override public boolean isValid(int slot, ItemStack stack) { return stack.isOf(Items.SEAGRASS); }
+	@Override public boolean isValid(int slot, ItemStack stack) { return accepts(slot, stack); }
 
-	/** Hoppers on any face of the controller, or on any frame or glass block of the formed tank ({@link TankParts}), feed it seagrass; nothing comes out. */
+	/** Hoppers on any face of the controller, or on any frame or glass block of the formed tank ({@link TankParts}), feed it seagrass and modifier potions; nothing comes out. */
 	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return false; }
 
 	@Override

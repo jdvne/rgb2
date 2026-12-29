@@ -63,6 +63,7 @@ public class IncubatorBlock extends BlockWithEntity {
 
 	@Override
 	protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+		if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity old) old.returnOldModifier(player);
 		if (stack.isOf(ModItems.INCUBATOR_CLIMATE_KIT)) {
 			if (!world.isClient) {
 				if (state.get(Climate.CLIMATE)) player.sendMessage(Text.translatable("message.cheloniculture.already_upgraded"), true);
@@ -97,15 +98,18 @@ public class IncubatorBlock extends BlockWithEntity {
 
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) player.openHandledScreen(be);
+		if (!world.isClient && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
+			be.returnOldModifier(player);
+			player.openHandledScreen(be);
+		}
 		return ActionResult.SUCCESS;
 	}
 
 	@Override
 	protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-		if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be && be.eggCount() > 0) {
-			// the machine's genetics can't be carried around, but give back the eggs as plain turtle eggs
-			ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Items.TURTLE_EGG, be.eggCount()));
+		if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
+			// the eggs come back as items that keep their clutch (parents, tank potion)
+			for (IncubatorClutch c : be.clutches()) ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, org.devines.cheloniculture.world.NestEggs.of(c));
 		}
 		if (!state.isOf(newState.getBlock()) && world instanceof net.minecraft.server.world.ServerWorld sw && world.getBlockEntity(pos) instanceof IncubatorBlockEntity be) {
 			be.waiting().forEach(t -> t.spawn(sw, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));

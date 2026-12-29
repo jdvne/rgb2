@@ -16,7 +16,6 @@ OUT = ROOT / "mods/cheloniculture/src/main/resources/assets/cheloniculture/textu
 COLOR = (0x7E, 0x5C, 0x40, 255)   # a step lighter than the slot background (#4A3322) so it reads, but stays quiet
 SOURCES = {                        # silhouette name -> vanilla item textures whose outlines are merged
     "slot_name_tag": ["name_tag"],
-    "slot_potion": ["potion", "potion_overlay"],
     "slot_fuel": ["coal"],
     "slot_biome": ["mod:biome_sample"],
     "slot_dye": ["white_dye"],
@@ -25,7 +24,7 @@ SOURCES = {                        # silhouette name -> vanilla item textures wh
 
 # machine GUIs (deep teal slots): a darker outline. Sources starting with "mod:" are this mod's own item textures.
 TEAL = (0x2C, 0x55, 0x5E, 255)
-MACHINE = {"slot_nursery_biome": "mod:biome_sample", "slot_nursery_dye": "white_dye", "slot_seagrass": "seagrass", "slot_pearl": "mod:pearl", "slot_carrier": "mod:turtle_carrier"}
+MACHINE = {"slot_nursery_biome": "mod:biome_sample", "slot_nursery_dye": "white_dye", "slot_seagrass": "seagrass", "slot_potion": "potion", "slot_pearl": "mod:pearl", "slot_carrier": "mod:turtle_carrier"}
 
 
 # plain vanilla-style slots (gray, like the empty armor slots): a darker gray outline.

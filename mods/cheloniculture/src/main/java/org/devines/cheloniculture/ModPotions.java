@@ -15,9 +15,10 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
+import org.devines.cheloniculture.genetics.Genetics;
 
 /**
- * The incubator's modifier items are real potions, brewed in a brewing stand:
+ * The Turtle Tank's modifier items are real potions, brewed in a brewing stand:
  * Awkward Potion + Fermented Spider Eye = Gene Catalyst, Awkward Potion + Amethyst Shard = Genetic Stabilizer.
  * (Their only "effects" are harmless markers that give the bottles their color.)
  */
@@ -41,6 +42,14 @@ public final class ModPotions {
 		return stack.isOf(Items.POTION) && stack.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT)
 			.potion().map(p -> p.equals(potion)).orElse(false);
 	}
+
+	/** What this modifier potion does to a clutch; NORMAL for anything else. */
+	public static Genetics.Inheritance inheritance(ItemStack stack) {
+		return is(stack, GENE_CATALYST) ? Genetics.Inheritance.CATALYZED : is(stack, GENETIC_STABILIZER) ? Genetics.Inheritance.STABILIZED : Genetics.Inheritance.NORMAL;
+	}
+
+	/** A Gene Catalyst or Genetic Stabilizer. */
+	public static boolean isModifier(ItemStack stack) { return inheritance(stack) != Genetics.Inheritance.NORMAL; }
 
 	public static ItemStack stack(RegistryEntry<Potion> potion) { return PotionContentsComponent.createStack(Items.POTION, potion); }
 
