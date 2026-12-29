@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "rnr",
+    "eme",
+    "bjb"
+  ],
+  "key": {
+    "r": "paratech:redstone_jewel",
+    "n": "paratech:netherite_cog",
+    "e": "paratech:electronum_coil",
+    "m": "paratech:basic_machine_core",
+    "b": "paratech:iron_gearbox",
+    "j": "paratech:diamond_jewel"
+  },
+  "result": {
+    "id": "paratech:placing_machine",
+    "count": 1
+  }
+}

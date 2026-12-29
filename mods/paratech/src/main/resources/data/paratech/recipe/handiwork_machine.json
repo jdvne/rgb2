@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "cgc",
+    "umu",
+    "iui"
+  ],
+  "key": {
+    "c": "paratech:iron_cog",
+    "g": "paratech:gold_coil",
+    "u": "paratech:copper_coil",
+    "m": "paratech:basic_machine_core",
+    "i": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "paratech:handiwork_machine",
+    "count": 1
+  }
+}

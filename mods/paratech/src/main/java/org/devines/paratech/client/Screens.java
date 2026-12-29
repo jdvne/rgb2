@@ -5,16 +5,21 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
+import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
+import org.devines.paratech.machine.PlacingMachineBlockEntity;
+import org.devines.paratech.machine.WorkBlockEntity;
 import org.devines.paratech.screen.AlloyScreenHandler;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
 import org.devines.paratech.screen.ParaScreenHandler;
+import org.devines.paratech.screen.PlacingMachineScreenHandler;
 import org.devines.paratech.screen.ReconstitutionTableScreenHandler;
 import org.devines.paratech.screen.StorageScreenHandler;
+import org.devines.paratech.screen.WorkScreenHandler;
 
 /** One small screen per handler. */
 final class Screens {
@@ -128,6 +133,40 @@ final class Screens {
 			if (n == 0) { Gui.faded(ctx, stack, slot.x, slot.y); return; }
 			ctx.drawItem(stack, slot.x, slot.y);
 			ctx.drawStackOverlay(textRenderer, stack, slot.x, slot.y, handler.entries == 1 || n == 1 ? "" : String.valueOf(n));
+		}
+	}
+
+	/** The handiwork and furnace machines. */
+	static final class Work extends ParaScreen<WorkScreenHandler> {
+		Work(WorkScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			var status = WorkBlockEntity.Status.values()[Math.floorMod(handler.get(3), WorkBlockEntity.Status.values().length)];
+			boolean blocked = status == WorkBlockEntity.Status.POWER || status == WorkBlockEntity.Status.FULL;
+			Gui.arrow(ctx, x + 79, y + 30, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			label(ctx, Text.translatable((handler.furnace ? "gui.paratech.smelting." : "gui.paratech.handiwork.") + status.name().toLowerCase(java.util.Locale.ROOT)), 92, 57, true);
+			energy(ctx, 10, 17, 52, handler.furnace ? Rf.FURNACE_MAX : Rf.HANDIWORK_MAX);
+		}
+
+		/** What the handiwork machine is waiting for. */
+		@Override
+		protected void drawSlot(DrawContext ctx, Slot slot) {
+			super.drawSlot(ctx, slot);
+			if (!handler.furnace && slot.id == WorkBlockEntity.SLOT_INPUT && !slot.hasStack()) Gui.faded(ctx, new ItemStack(ModItems.GUIDE_TO_HIDE_TANNING), slot.x, slot.y);
+		}
+	}
+
+	static final class Placing extends ParaScreen<PlacingMachineScreenHandler> {
+		Placing(PlacingMachineScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			var status = PlacingMachineBlockEntity.Status.values()[Math.floorMod(handler.get(2), PlacingMachineBlockEntity.Status.values().length)];
+			boolean blocked = status == PlacingMachineBlockEntity.Status.POWER || status == PlacingMachineBlockEntity.Status.REFUSED;
+			Gui.arrow(ctx, x + 114, y + 36, handler.get(1) / (float) Rf.PLACE_TICKS, Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			label(ctx, Text.translatable("gui.paratech.placing." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 75, true);
+			energy(ctx, 10, 17, 52, Rf.PLACER_MAX);
 		}
 	}
 

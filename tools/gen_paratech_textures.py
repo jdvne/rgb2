@@ -349,6 +349,70 @@ def breaker_front(x, y):
     return window(casing(CASE, 3, GOLD), 1, 1, 14, 14, inner)(x, y)
 
 
+LEATHER = 0xC49A66
+
+
+def guide_book(x, y):
+    """Guide to Hide Tanning Vol. 3: a closed book in light brown leather, a stretched hide on its cover and a copper glint among its pages."""
+    if not (2 <= x <= 13 and 1 <= y <= 14) or (x, y) in ((2, 1), (13, 14), (13, 1)): return T
+    if x in (2, 13) or y in (1, 14): return shade(LEATHER, .34)
+    if y in (12, 13):                                                            # the pages, seen from below
+        if x <= 3: return shade(LEATHER, .6)
+        return shade(COPPER, 1.25) if (x, y) == (9, 12) else shade(LEATHER, .55) if y == 13 else shade(0xF1E6CB, 1 if x % 3 else .85)
+    if x <= 4: return shade(LEATHER, .72 if x == 3 else .52)                     # spine
+    if y == 2 or x == 12: return shade(LEATHER, 1.35 if y == 2 else .82)
+    hide = {4: (6, 7, 10, 11), 5: (7, 8, 9, 10), 6: (7, 8, 9, 10), 7: (7, 8, 9, 10), 8: (7, 8, 9, 10), 9: (6, 7, 10, 11)}
+    return shade(LEATHER, .58) if x in hide.get(y, ()) else shade(LEATHER, 1.08)
+
+
+def handiwork_front(lit):
+    """Two padded metal fingers holding an open book in a window."""
+    def desk(x, y):
+        if 5 <= x <= 10 and 7 <= y <= 9:
+            if x in (7, 8): return shade(LEATHER, .8 if x == 7 else .65)
+            return shade(0xF1E6CB, (1.05 if lit else .75) - (.3 if y == 8 and x in (5, 9) else 0))
+        if y == 10 and 5 <= x <= 10: return shade(LEATHER, .8)
+        if x in (5, 10) and 4 <= y <= 6: return shade(COPPER if y == 6 else IRON, 1.1 if x == 5 else .8)
+        return shade(ELECTRONUM, .55) if lit and y == 11 else None
+    base = window(casing(CASE, 3, COPPER), 3, 3, 12, 12, desk)
+    return lambda x, y: shade(COPPER, 1.3 if x % 2 else .8) if y == 13 and 5 <= x <= 10 else base(x, y)
+
+
+def handiwork_top(x, y):
+    """A leather writing pad."""
+    if 4 <= x <= 11 and 4 <= y <= 11: return shade(LEATHER, .5 if x in (4, 11) or y in (4, 11) else 1.02 if noise(x, y, 4) > .6 else .9)
+    return casing(CASE, 8, COPPER)(x, y)
+
+
+def smelter_front(lit):
+    """A round furnace door with a coil glowing behind its bars."""
+    def px(x, y):
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 4.4:
+            if x % 3 == 0: return shade(IRON, .55)
+            hot = (y + (1 if x > 7 else 0)) % 3 == 0
+            return shade(0xFF7A1E, 1.45 if hot else .8) if lit else shade(GOLD, .55) if hot else shade(DARK, .8)
+        if r < 5.6: return shade(GOLD, 1.25 if x + y < 15 else .7)
+        return casing(CASE, 9, IRON)(x, y)
+    return px
+
+
+def smelter_top(x, y):
+    """A grille over the coil."""
+    if 4 <= x <= 11 and 4 <= y <= 11: return shade(CASE, .5) if x in (4, 11) or y in (4, 11) else shade(DARK, .8) if y % 2 else shade(GOLD, .8)
+    return casing(CASE, 9, IRON)(x, y)
+
+
+def placer_front(x, y):
+    """The breaking machine's jaw, but with a block on its way out between four electronum guides."""
+    def inner(x, y):
+        dx, dy = abs(x - 7.5), abs(y - 7.5)
+        if dx < 3 and dy < 3: return shade(0x8E8E8E, .55 if max(dx, dy) > 2 else 1.15 if noise(x, y, 5) > .55 else .92)
+        if abs(dx - dy) < 1 and dx < 6: return shade(ELECTRONUM, 1.25 if x + y < 15 else .8)
+        return None
+    return window(casing(CASE, 3, REDSTONE), 1, 1, 14, 14, inner)(x, y)
+
+
 def side_plate(color, stripe):
     base = casing(color, 5)
     return lambda x, y: shade(stripe, 1.2 if y == 7 else .7) if y in (7, 8) and 2 <= x <= 13 else base(x, y)
@@ -592,6 +656,7 @@ ITEMS = {
     "redstone_jewel": jewel(0xD02418, "round"), "lapis_jewel": jewel(0x2747B0, "square", GOLD), "diamond_jewel": jewel(0x4EDDD2, "kite"),
     "gold_jewel": jewel(GOLD, "square"), "blurite_jewel": jewel(BLURITE_BAR, "tall"), "balance_jewel": jewel(WHITE, "round"), "basic_machine_core": boxed(coil(COPPER), 0x7F7F7F),
 }
+ITEMS |= {"copper_nugget": bar(COPPER, NUGGET, (30, 0, 10)), "guide_to_hide_tanning_vol_3": guide_book}
 BLOCKS = {
     "drone_shell": tiles("plain"), "drone_shell_ridge": tiles("ridge"), "vented_drone_shell": tiles("vent"), "scorched_drone_shell": tiles("scorched"),
     "electronum_wire": wire, "gateway_experiment_top": sigil, "gateway_experiment_side": sigil_side,
@@ -613,6 +678,11 @@ BLOCKS = {
     "spawner_generator_middle": cage_middle(False), "spawner_generator_middle_on": cage_middle(True),
     **{f"spawner_generator_edge_{e}": cage_edge(e) for e in ("top", "bottom", "left", "right")},
     "item_tube": tube("glass"), "opaque_item_tube": tube("opaque"), "item_tube_end": tube("end"), "item_tube_extract": tube("extract"), "item_tube_filter": tube("filter"),
+}
+BLOCKS |= {
+    "handiwork_machine_front": handiwork_front(False), "handiwork_machine_front_on": handiwork_front(True), "handiwork_machine_top": handiwork_top,
+    "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
+    "placing_machine_front": placer_front,
 }
 
 ANIMATED = {"perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,

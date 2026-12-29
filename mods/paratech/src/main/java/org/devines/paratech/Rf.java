@@ -47,6 +47,32 @@ public final class Rf {
 	/** Ticks before a breaking machine with no room for a drop tries again. */
 	public static final int BREAK_RETRY_TICKS = 20;
 
+	public static final int PLACE_COST = 500;
+	public static final int PLACER_MAX = 10_000;
+	/** Ticks a block, the breaking machine's fastest; and before one that couldn't place anything tries again. */
+	public static final int PLACE_TICKS = 20, PLACE_RETRY_TICKS = 20;
+	/** At furnace speed, so 5,000 RF for an item of 200 ticks. It holds two of those. */
+	public static final int FURNACE_PER_TICK = 25;
+	public static final int FURNACE_MAX = 10_000;
+	/** So 15,000 RF a nugget, which is also what it holds. */
+	public static final int HANDIWORK_PER_TICK = 25;
+	public static final int HANDIWORK_MAX = 15_000;
+
+	// ---- Guide to Hide Tanning Vol. 3 ------------------------------------------------------------------------------
+	/** Thirty seconds of reading a nugget, by hand or by machine; and how often a page turns. */
+	public static final int GUIDE_TICKS = 600, GUIDE_PAGE_TICKS = 60;
+	/** The one read after {@code /paratech read}. */
+	public static final int GUIDE_HURRIED_TICKS = 20;
+
+	// ---- the quiet library (how far apart they are is data: worldgen/structure_set/quiet_libraries.json) -----------
+	public static final float LIBRARY_TABLE_CHANCE = 0.25f;
+	/** Chiseled bookshelves among its 63 shelves, and enchanted books in them. */
+	public static final int LIBRARY_CHISELED_MIN = 10, LIBRARY_CHISELED_MAX = 16, LIBRARY_ENCHANTED_MIN = 4, LIBRARY_ENCHANTED_MAX = 8;
+	/** Enchanting levels the books are worth. */
+	public static final int LIBRARY_ENCHANT_MIN = 10, LIBRARY_ENCHANT_MAX = 30;
+	/** Of a plain book in each slot left over. */
+	public static final float LIBRARY_BOOK_CHANCE = 0.5f;
+
 	// ---- the anomalous data tool -----------------------------------------------------------------------------------
 	/** Blocks from the player's eyes at which a creature can still be recorded. Short, so ghasts and wardens are hard. */
 	public static final double CAPTURE_RANGE = 5;

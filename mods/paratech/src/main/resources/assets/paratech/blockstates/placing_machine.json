@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "paratech:block/placing_machine"
+    },
+    "facing=east": {
+      "model": "paratech:block/placing_machine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "paratech:block/placing_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "paratech:block/placing_machine",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "paratech:block/placing_machine",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "paratech:block/placing_machine",
+      "x": 90
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package org.devines.syn_paratech_rubies;
 
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -104,6 +105,11 @@ public class SynParatechRubies implements ModInitializer {
 			int milled = rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy();
 			check.accept(milled == 2 * Spu.WIRE_PER_SECOND, "dust from a creative generator keeps to its rate, got " + milled);
 			check.accept(rig.be(8, 0, 0, MachineBlockEntity.class).getEnergy() == Rf.ALLOY_MAX && rig.be(7, -1, 0, MachineBlockEntity.class).getEnergy() == Rf.BREAKER_MAX, "dust fills alloy and breaking machines");
+			Block[] workers = {org.devines.paratech.ModBlocks.HANDIWORK_MACHINE, org.devines.paratech.ModBlocks.FURNACE_MACHINE, org.devines.paratech.ModBlocks.PLACING_MACHINE};
+			for (int i = 0; i < workers.length; i++) rig.set(3 + i, 1, 0, workers[i]);
+			CopperWire.flush(world);
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
+			for (int i = 0; i < workers.length; i++) { MachineBlockEntity m = rig.be(3 + i, 1, 0, MachineBlockEntity.class); check.accept(m.getEnergy() == m.getMaxEnergy(), "dust fills " + workers[i] + ", got " + m.getEnergy()); }
 			for (int f = 2; f <= 7; f++) rig.set(f, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_WIRE);
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 2);
 			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() == Spu.MILL_MAX, "electronum wire from a creative generator fills a burr mill");

@@ -32,6 +32,10 @@ public final class ModItems {
 	public static final Item TUBE_FILTER = register("tube_filter", TubeFilterItem::new);
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
 
+	/** Vanilla has none in 1.21.4. */
+	public static final Item COPPER_NUGGET = part("copper_nugget");
+	public static final Item GUIDE_TO_HIDE_TANNING = register("guide_to_hide_tanning_vol_3", GuideItem::new);
+
 	private static Item part(String name) { return register(name, Item::new); }
 
 	private static Item register(String name, Function<Item.Settings, Item> factory) {
@@ -64,6 +68,8 @@ public final class ModItems {
 				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_2); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_3); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
 				e.add(ModBlocks.CREATIVE_GENERATOR); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
 				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_WIRE);
+				e.add(COPPER_NUGGET); e.add(GUIDE_TO_HIDE_TANNING);
+				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
 			}).build());

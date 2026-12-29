@@ -55,6 +55,7 @@ public class BuiltPiece extends StructurePiece {
 	public BlockPos toWorld(BlockPos local) { return place(local, origin, rotation); }
 
 	private static BlockBox box(Kind kind, BlockPos origin, BlockRotation rotation) {
+		if (kind == Kind.QUIET_LIBRARY) return QuietLibrary.box(origin, rotation);
 		int r = ObeliskLayout.RADIUS;
 		return kind == Kind.BASALT_OBELISK
 			? BlockBox.create(origin.add(-r, -ObeliskLayout.FOOTING, -r), origin.add(r, ObeliskLayout.TOP, r))
@@ -69,6 +70,7 @@ public class BuiltPiece extends StructurePiece {
 
 	/** Build the part inside {@code clip}. Also used by the commands and the self test. */
 	public void build(StructureWorldAccess world, BlockBox clip) {
+		if (kind == Kind.QUIET_LIBRARY) { QuietLibrary.build(world, clip, origin, rotation, seed); return; }
 		if (kind == Kind.BASALT_OBELISK) obelisk(world, clip); else staircase(world, clip);
 	}
 
