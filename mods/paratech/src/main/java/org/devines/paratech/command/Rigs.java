@@ -40,7 +40,6 @@ import org.devines.paratech.world.ChamberLayout;
 import org.devines.paratech.world.LargeDroneFeature;
 import org.devines.paratech.world.LibraryLayout;
 import org.devines.paratech.world.SealedChamber;
-import org.devines.paratech.world.StaircaseGuard;
 import org.devines.paratech.world.SmallDroneFeature;
 import org.devines.paratech.world.StaircaseLayout;
 import org.jetbrains.annotations.Nullable;
@@ -469,7 +468,6 @@ public final class Rigs {
 		BlockRotation turn = switch (rig.forward) { case WEST -> BlockRotation.CLOCKWISE_90; case NORTH -> BlockRotation.CLOCKWISE_180; case EAST -> BlockRotation.COUNTERCLOCKWISE_90; default -> BlockRotation.NONE; };
 		BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.PARASPATIAL_STAIRCASE, ground, turn, 0);
 		piece.build(rig.world, everywhere());
-		StaircaseGuard.track(rig.world, piece);
 		return turn;
 	}
 
