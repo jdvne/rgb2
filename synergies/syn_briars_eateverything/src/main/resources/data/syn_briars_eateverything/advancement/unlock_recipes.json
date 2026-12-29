@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "syn_briars_eateverything:kudzu_chips_smelting",
+      "syn_briars_eateverything:kudzu_chips_smoking",
+      "syn_briars_eateverything:kudzu_chips_campfire"
+    ]
+  }
+}
