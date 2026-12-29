@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TgT",
+    "g g",
+    "TgT"
+  ],
+  "key": {
+    "T": "paratech:carbon_steel_ingot",
+    "g": "paratech:scrantonum_cog"
+  },
+  "result": {
+    "id": "paratech:scrantonum_gearbox",
+    "count": 1
+  }
+}

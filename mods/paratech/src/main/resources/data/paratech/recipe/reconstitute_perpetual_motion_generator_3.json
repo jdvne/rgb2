@@ -1,0 +1,21 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "vbv",
+    "g2g",
+    "vbv"
+  ],
+  "corners": "RGGR",
+  "key": {
+    "v": "paratech:electronum_coil",
+    "b": "paratech:iron_gearbox",
+    "g": "paratech:carbon_steel_cog",
+    "2": "paratech:perpetual_motion_generator_2",
+    "R": "paratech:redstone_jewel",
+    "G": "paratech:gold_jewel"
+  },
+  "data": "perpetual_motion_3",
+  "result": {
+    "id": "paratech:perpetual_motion_generator_3"
+  }
+}

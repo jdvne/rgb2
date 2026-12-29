@@ -81,7 +81,7 @@ public class SpawnerGeneratorBlockEntity extends MachineBlockEntity implements T
 	}
 
 	@Override public boolean isLive() { return getCachedState().get(SpawnerGeneratorBlock.ACTIVE); }
-	@Override protected int guiValues() { return 2; }
-	@Override protected int guiValue(int i) { return i == 0 ? energy : isLive() ? Rf.SPAWNER_PER_TICK : 0; }
+	@Override protected int guiValues() { return 3; }
+	@Override protected int guiValue(int i) { return switch (i) { case 0 -> energy; case 1 -> isLive() ? Rf.SPAWNER_PER_TICK : 0; default -> getMaxEnergy(); }; }
 	@Override public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { return new EnergyScreenHandler(syncId, inv, this); }
 }

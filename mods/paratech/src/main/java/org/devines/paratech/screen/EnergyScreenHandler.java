@@ -10,14 +10,14 @@ import org.devines.paratech.machine.BatteryBankBlockEntity;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.power.BatteryItem;
 
-/** Generators (numbers: 0 energy, 1 RF made per tick) and the battery bank (0 energy, and its two battery slots). */
+/** Generators (numbers: 0 energy, 1 RF made per tick, 2 the most it stores) and the battery bank (0 energy, and its two battery slots). */
 public class EnergyScreenHandler extends ParaScreenHandler {
 	public final boolean bank;
 
 	public EnergyScreenHandler(int syncId, PlayerInventory player, boolean bank) {
 		this(syncId, player, bank, new SimpleInventory(bank ? 2 : 0) {
 			@Override public boolean isValid(int slot, ItemStack stack) { return stack.getItem() instanceof BatteryItem; }
-		}, numbers(bank ? 1 : 2));
+		}, numbers(bank ? 1 : 3));
 	}
 
 	public EnergyScreenHandler(int syncId, PlayerInventory player, MachineBlockEntity machine) { this(syncId, player, machine instanceof BatteryBankBlockEntity, machine, machine.gui); }

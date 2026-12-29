@@ -34,7 +34,10 @@ import org.devines.paratech.Paratech;
 import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
+import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
+import org.devines.paratech.machine.AlloyMachineBlockEntity;
+import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.MachineBlockEntity;
@@ -86,6 +89,9 @@ public final class Selftest {
 			capture(rig.apply("monsters", 0), check);
 			gateway(rig.apply("gateway", 0), check);
 			machines(rig, check);
+			motion(rig, check);
+			alloyMachine(rig.apply("alloy_machine", 400), check);
+			breaking(rig.apply("breaking", 40), check);
 			storage(rig, check);
 			registries(world, check);
 			staircase(rig.apply("staircase", 0), check);
@@ -148,6 +154,15 @@ public final class Selftest {
 		check.accept(craft(world, "t........", key).isOf(ModBlocks.OPAQUE_ITEM_TUBE.asItem()) && craft(world, "o........", key).isOf(ModBlocks.ITEM_TUBE.asItem()), "a tube crafts into an opaque one and back");
 		ItemStack wire = craft(world, "...ETE...", key);
 		check.accept(wire.isOf(ModBlocks.ELECTRONUM_WIRE.asItem()) && wire.getCount() == 8, "electronum wire crafts 8 at a time, got " + wire);
+		key = new Object[]{'r', Items.REDSTONE, 'l', Items.LAPIS_LAZULI, 'd', Items.DIAMOND, 'g', Items.GOLD_INGOT, 'u', ModItems.BLURITE_INGOT, 'b', ModItems.BALANCE_INGOT,
+			'T', ModItems.CARBON_STEEL_INGOT, 'S', ModItems.SCRANTONUM_COG, 'N', ModItems.NETHERITE_COG, 'A', ModBlocks.ALLOY_FURNACE, 'v', ModItems.ELECTRONUM_COIL,
+			'M', ModItems.BASIC_MACHINE_CORE, 'I', ModItems.IRON_GEARBOX, 'o', ModItems.GOLD_COIL, 'C', ModItems.CARBON_STEEL_COG, 'D', ModItems.DIAMOND_JEWEL};
+		Object[] crafts = {".r.rrr.r.", ModItems.REDSTONE_JEWEL, ".l.lll.l.", ModItems.LAPIS_JEWEL, ".d.ddd.d.", ModItems.DIAMOND_JEWEL, ".g.ggg.g.", ModItems.GOLD_JEWEL, ".u.uuu.u.", ModItems.BLURITE_JEWEL,
+			".b.bbb.b.", ModItems.BALANCE_JEWEL, "TSTS.STST", ModItems.SCRANTONUM_GEARBOX, "TNTN.NTNT", ModItems.NETHERITE_GEARBOX, "TATvMvTIT", ModBlocks.ALLOY_MACHINE.asItem(), "oNoCMCIDI", ModBlocks.BREAKING_MACHINE.asItem()};
+		for (int i = 0; i < crafts.length; i += 2) {
+			ItemStack out = craft(world, (String) crafts[i], key);
+			check.accept(out.isOf((Item) crafts[i + 1]) && out.getCount() == 1, crafts[i] + " crafts one " + crafts[i + 1] + ", got " + out);
+		}
 		ItemStack coil = new ItemStack(ModItems.ELECTRONUM_COIL), log = new ItemStack(Items.CHERRY_LOG), bar = new ItemStack(ModItems.BLURITE_INGOT), none = ItemStack.EMPTY;
 		for (AnomalyData d : new AnomalyData[]{AnomalyData.SPATIAL_1, AnomalyData.NULL_1}) {
 			var made = world.getRecipeManager().getFirstMatch(ModRecipes.RECONSTITUTION, new GridInput(List.of(none, log, coil, log, new ItemStack(Items.CHERRY_SAPLING), log, coil, log, none, bar, none, none, bar), List.of(d)), world);
@@ -163,8 +178,9 @@ public final class Selftest {
 			if (r.value() instanceof org.devines.paratech.recipe.AlloyRecipe a) made.add(a.result().getItem());
 			if (r.value() instanceof org.devines.paratech.recipe.ReconstitutionRecipe a) made.add(a.result().getItem());
 		}
-		check.accept(ours == 63, "all 63 recipes load, got " + ours);
-		for (Item i : Registries.ITEM) if (Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
+		check.accept(ours == 76, "all 76 recipes load, got " + ours);
+		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
+		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -257,6 +273,109 @@ public final class Selftest {
 		crafter = r.be(4, 0, 0, CrafterBlockEntity.class);
 		check.accept(crafter.getStack(crafter.slotOutput).isOf(ModBlocks.SPAWNER_GENERATOR.asItem()), "the reconstitution machine makes spawner generators");
 		check.accept(!crafter.getStack(crafter.slotData).isEmpty(), "and keeps its data tool");
+	}
+
+	private static final AnomalyData[] MOTION_DATA = {AnomalyData.PERPETUAL_MOTION_1, AnomalyData.PERPETUAL_MOTION_2, AnomalyData.PERPETUAL_MOTION_3, AnomalyData.PERPETUAL_MOTION_4, AnomalyData.PERPETUAL_MOTION_5};
+
+	/** Perpetual Motion Generators 2 to 4 and the creative generator. */
+	private static void motion(BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
+		Rig r = rig.apply("generators", 200);
+		int[] rates = {10, 25, 50, 100};
+		for (int i = 0; i < 4; i++) {
+			MachineBlockEntity generator = r.be(3, 2 * i - 3, 0, MachineBlockEntity.class), bank = r.be(4, 2 * i - 3, 0, MachineBlockEntity.class);
+			check.accept(bank.getEnergy() > 0 && bank.getEnergy() + generator.getEnergy() == 200 * rates[i], "generator " + (i + 1) + " makes " + rates[i] + " RF a tick, got " + (bank.getEnergy() + generator.getEnergy()) + " in 200");
+			check.accept(AnomalyData.of(generator.getCachedState()) == MOTION_DATA[i + 1], "generator " + (i + 1) + " holds " + MOTION_DATA[i + 1]);
+		}
+
+		r = rig.apply("upgrade", 0);
+		ReconstitutionTableBlockEntity table = r.be(4, 0, 0, ReconstitutionTableBlockEntity.class);
+		for (int i = 0; i < 3; i++) {
+			if (i > 0) Rigs.lay(table, Rigs.UPGRADES[i], MOTION_DATA[i + 1]); // the rig lays out the first
+			check.accept(table.preview().isOf(Rigs.GENERATORS.get(i + 1).asItem()), "generator " + (i + 2) + " is made with " + MOTION_DATA[i + 1] + ", got " + table.preview());
+			table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, ModItems.tool(MOTION_DATA[i]));
+			check.accept(table.preview().isEmpty(), "and not with " + MOTION_DATA[i]);
+			table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, ModItems.tool(AnomalyData.PERPETUAL_MOTION_5));
+			check.accept(!table.preview().isEmpty(), "T5 does for generator " + (i + 2));
+		}
+
+		// the wire's limit is per world tick, and this whole test is one
+		r = rig.apply("creative", 1);
+		long wired = 0;
+		for (int i = -3; i <= 3; i++) wired += r.be(5, i, 0, MachineBlockEntity.class).getEnergy();
+		check.accept(wired == Rf.WIRE_PER_TICK, "a creative generator fills a run of wire in one tick, got " + wired);
+		r.set(3, -4, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+		r.set(4, -4, 1, ModBlocks.ALLOY_MACHINE);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 40);
+		int beside = r.be(3, -4, 0, MachineBlockEntity.class).getEnergy(), above = r.be(4, -4, 1, MachineBlockEntity.class).getEnergy();
+		check.accept(beside == Rf.BANK_MAX && above == Rf.ALLOY_MAX, "and what touches it, got " + beside + " and " + above);
+	}
+
+	private static int stored(Rig r, int[]... at) { return Arrays.stream(at).mapToInt(p -> r.be(p[0], p[1], 0, MachineBlockEntity.class).getEnergy()).sum(); }
+
+	private static void alloyMachine(Rig r, BiConsumer<Boolean, String> check) {
+		AlloyMachineBlockEntity machine = r.be(4, 0, 0, AlloyMachineBlockEntity.class);
+		int[][] power = {{4, 0}, {5, 0}, {4, 1}};
+		ItemStack out = machine.getStack(AlloyMachineBlockEntity.SLOT_OUTPUT);
+		int used = Rf.ALLOY_MAX + 2 * Rf.BANK_MAX - stored(r, power);
+		check.accept(out.isOf(ModItems.ELECTRONUM_INGOT) && out.getCount() == 2 && machine.inputs().stream().allMatch(s -> s.getCount() == 6), "the alloy machine makes two alloys in 20 s, got " + out);
+		check.accept(used == 400 * 250, "on 250 RF a tick, used " + used);
+		for (int[] p : power) r.be(p[0], p[1], 0, MachineBlockEntity.class).setEnergy(0);
+		machine.setEnergy(100 * Rf.ALLOY_PER_TICK);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 300);
+		check.accept(out.getCount() == 2 && machine.getEnergy() == 0 && !machine.getCachedState().get(AlloyFurnaceBlock.LIT), "it stops when the power runs out halfway");
+		machine.setEnergy(100 * Rf.ALLOY_PER_TICK);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 100);
+		check.accept(machine.getStack(AlloyMachineBlockEntity.SLOT_OUTPUT).getCount() == 3 && machine.getEnergy() == 0, "and finishes with the other half");
+		machine.setEnergy(Rf.ALLOY_MAX);
+		machine.setStack(0, ItemStack.EMPTY);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 100);
+		check.accept(machine.getEnergy() == Rf.ALLOY_MAX, "with nothing to alloy it uses nothing");
+		check.accept(machine.isValid(0, new ItemStack(Items.COAL)) && !machine.isValid(0, new ItemStack(Items.IRON_INGOT)) && !machine.isValid(AlloyMachineBlockEntity.SLOT_OUTPUT, new ItemStack(Items.COAL)), "each input takes a different ingredient");
+	}
+
+	private static void breaking(Rig r, BiConsumer<Boolean, String> check) {
+		BreakingMachineBlockEntity machine = r.be(4, 0, 0, BreakingMachineBlockEntity.class);
+		ChestBlockEntity chest = r.be(4, -2, 0, ChestBlockEntity.class);
+		int[][] power = {{4, 0}, {5, 0}};
+		java.util.function.IntConsumer run = ticks -> Rig.fastForward(r.world, r.at(5, 0, 0), 10, ticks);
+		java.util.function.ToIntFunction<Item> got = i -> chest.count(i) + machine.count(i);
+		check.accept(machine.front().equals(r.at(4, 1, 0)) && r.get(4, 1, 0).isAir() && got.applyAsInt(Items.COBBLESTONE) == 1, "stone breaks into cobblestone");
+		run.accept(200);
+		check.accept(chest.count(Items.COBBLESTONE) == 1 && stored(r, power) == Rf.BANK_MAX - 500, "one break costs 500 RF and an empty space nothing, used " + (Rf.BANK_MAX - stored(r, power)));
+		int before = stored(r, power);
+		for (Block b : new Block[]{Blocks.BEDROCK, Blocks.CHEST, Blocks.SHULKER_BOX, Blocks.SPAWNER, Blocks.BEEHIVE, Blocks.WATER, ModBlocks.CREATIVE_GENERATOR, ModBlocks.BARREL_CONTAINER}) {
+			r.set(4, 1, 0, b);
+			if (r.world.getBlockEntity(r.at(4, 1, 0)) instanceof ChestBlockEntity full) full.setStack(0, new ItemStack(Items.DIAMOND));
+			run.accept(100);
+			check.accept(r.get(4, 1, 0).isOf(b) && machine.status() == (b == Blocks.WATER ? BreakingMachineBlockEntity.Status.NOTHING : BreakingMachineBlockEntity.Status.REFUSED), "the breaking machine leaves " + b + " alone");
+			if (r.world.getBlockEntity(r.at(4, 1, 0)) instanceof ChestBlockEntity full) { check.accept(full.count(Items.DIAMOND) == 1, "and what is in it"); full.clear(); }
+		}
+		check.accept(stored(r, power) == before, "and spends nothing on them");
+		Object[] drops = {Blocks.DIAMOND_ORE, Items.DIAMOND, Blocks.OAK_LOG, Items.OAK_LOG, Blocks.DIRT, Items.DIRT, Blocks.OBSIDIAN, Items.OBSIDIAN, Blocks.COBWEB, Items.STRING, Blocks.SNOW_BLOCK, Items.SNOWBALL, Blocks.GLASS, null};
+		for (int i = 0; i < drops.length; i += 2) {
+			r.set(4, 1, 0, (Block) drops[i]);
+			run.accept(200);
+			check.accept(r.get(4, 1, 0).isAir() && (drops[i + 1] == null || got.applyAsInt((Item) drops[i + 1]) > 0), drops[i] + " breaks and drops " + drops[i + 1]);
+		}
+		check.accept(got.applyAsInt(Items.DIAMOND_ORE) + got.applyAsInt(Items.GLASS) == 0 && stored(r, power) == before - 7 * 500, "without silk touch, for 500 RF each");
+		r.set(4, 1, 0, ModBlocks.DRONE_SHELL);
+		run.accept(300);
+		check.accept(r.get(4, 1, 0).isOf(ModBlocks.DRONE_SHELL), "drone shell is as slow as with a netherite pickaxe");
+		run.accept(100);
+		check.accept(r.get(4, 1, 0).isAir(), "but breaks");
+		r.set(4, 1, 0, Blocks.STONE);
+		r.set(4, 0, 1, Blocks.REDSTONE_BLOCK);
+		run.accept(100);
+		check.accept(r.get(4, 1, 0).isOf(Blocks.STONE) && machine.status() == BreakingMachineBlockEntity.Status.REDSTONE, "a redstone signal stops it");
+		r.set(4, 0, 1, Blocks.AIR);
+		r.set(4, -1, 0, Blocks.AIR);
+		for (int i = 0; i < BreakingMachineBlockEntity.SLOTS; i++) machine.setStack(i, new ItemStack(Items.DIRT, 64));
+		before = stored(r, power);
+		run.accept(200);
+		check.accept(r.get(4, 1, 0).isOf(Blocks.STONE) && machine.status() == BreakingMachineBlockEntity.Status.FULL && machine.count(Items.DIRT) == 9 * 64 && stored(r, power) == before, "without room it waits, and spends nothing");
+		machine.setStack(4, ItemStack.EMPTY);
+		run.accept(60);
+		check.accept(r.get(4, 1, 0).isAir() && machine.getStack(4).isOf(Items.COBBLESTONE), "and goes on once there is some");
 	}
 
 	private static void gateway(Rig r, BiConsumer<Boolean, String> check) {
@@ -528,6 +647,7 @@ public final class Selftest {
 		for (Block b : Registries.BLOCK) {
 			if (!Registries.BLOCK.getId(b).getNamespace().equals(Paratech.MOD_ID) || b == ModBlocks.SPATIAL_LOOP || b == ModBlocks.OBELISK_HEART) continue;
 			check.accept(Language.getInstance().hasTranslation(b.getTranslationKey()), "no name for " + b);
+			if (b == ModBlocks.CREATIVE_GENERATOR) continue;
 			check.accept(b.getDefaultState().isIn(b == ModBlocks.GATEWAY_EXPERIMENT ? BlockTags.AXE_MINEABLE : BlockTags.PICKAXE_MINEABLE), b + " mines with the right tool");
 			check.accept(b.getLootTableKey().isPresent() && world.getServer().getReloadableRegistries().getLootTable(b.getLootTableKey().get()) != net.minecraft.loot.LootTable.EMPTY, b + " drops nothing");
 		}

@@ -14,6 +14,7 @@ import org.devines.paratech.command.Rig;
 import org.devines.paratech.command.Rigs;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
+import org.devines.paratech.machine.AlloyMachineBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
@@ -36,6 +37,9 @@ public class ParatechTutorials implements TutorialProvider {
 			.scene("furnace", s -> build(s, "alloy"))
 			.action("run", s -> run(s, 40))
 			.expect("electronum came out", s -> rig(s).be(4, 0, 0, AlloyFurnaceBlockEntity.class).getStack(AlloyFurnaceBlockEntity.SLOT_OUTPUT).isOf(ModItems.ELECTRONUM_INGOT))
+			.scene("machine", s -> build(s, "alloy_machine"))
+			.action("run_machine", s -> run(s, 20))
+			.expect("the machine made electronum", s -> rig(s).be(4, 0, 0, AlloyMachineBlockEntity.class).getStack(AlloyMachineBlockEntity.SLOT_OUTPUT).isOf(ModItems.ELECTRONUM_INGOT))
 			.text("recipes")
 			.register();
 
@@ -61,6 +65,16 @@ public class ParatechTutorials implements TutorialProvider {
 			.expect("the wire filled the far machine", s -> rig(s).be(4, 4, 0, MachineBlockEntity.class).getEnergy() > 0)
 			.register();
 
+		start("motion", 45, () -> ModBlocks.PERPETUAL_MOTION_GENERATOR_4.asItem())
+			.scene("upgrade", s -> build(s, "upgrade"))
+			.expect("the table offers a generator 2", s -> rig(s).be(4, 0, 0, ReconstitutionTableBlockEntity.class).preview().isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_2.asItem()))
+			.scene("generators", s -> build(s, "generators"))
+			.action("run_generators", s -> run(s, 20))
+			.expect("the fourth filled its bank", s -> rig(s).be(4, 3, 0, MachineBlockEntity.class).getEnergy() > 0)
+			.text("parts")
+			.text("recipes")
+			.register();
+
 		start("machines", 50, () -> ModBlocks.CRAFTING_MACHINE.asItem())
 			.scene("crafting", s -> build(s, "crafting"))
 			.action("run_crafting", s -> run(s, 20))
@@ -71,6 +85,13 @@ public class ParatechTutorials implements TutorialProvider {
 				CrafterBlockEntity m = rig(s).be(4, 0, 0, CrafterBlockEntity.class);
 				return m.getStack(m.slotOutput).isOf(ModBlocks.SPAWNER_GENERATOR.asItem());
 			})
+			.register();
+
+		start("breaking", 55, () -> ModBlocks.BREAKING_MACHINE.asItem())
+			.scene("machine", s -> build(s, "breaking"))
+			.action("run", s -> run(s, 5))
+			.expect("cobblestone reached the chest", s -> rig(s).be(4, -2, 0, ChestBlockEntity.class).count(Items.COBBLESTONE) == 1)
+			.text("rules")
 			.register();
 
 		start("storage", 60, () -> ModBlocks.CATALOG_CONTAINER.asItem())

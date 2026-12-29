@@ -18,6 +18,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Paratech;
+import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.world.GatewayResidue;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,7 +26,7 @@ import java.util.Locale;
 
 /** Everything the anomalous data tool can record, and what it is recorded from. A higher tier stands in for the lower ones of its kind. */
 public enum AnomalyData implements StringIdentifiable {
-	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, FORMATION_1, SPATIAL_1, SPATIAL_2, THAUMATURGY_1, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3;
+	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, PERPETUAL_MOTION_3, PERPETUAL_MOTION_4, PERPETUAL_MOTION_5, FORMATION_1, SPATIAL_1, SPATIAL_2, THAUMATURGY_1, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3;
 
 	public static final Codec<AnomalyData> CODEC = StringIdentifiable.createCodec(AnomalyData::values);
 	public static final PacketCodec<io.netty.buffer.ByteBuf, AnomalyData> PACKET_CODEC = PacketCodecs.VAR_INT.xmap(i -> values()[Math.floorMod(i, values().length)], AnomalyData::ordinal);
@@ -57,7 +58,7 @@ public enum AnomalyData implements StringIdentifiable {
 		if (state.isOf(Blocks.SPAWNER)) return FORMATION_1;
 		if (state.isOf(ModBlocks.SPATIAL_LOOP) || state.isOf(Blocks.END_GATEWAY)) return SPATIAL_1;
 		if (state.isOf(Blocks.ENCHANTING_TABLE) || state.isOf(Blocks.BREWING_STAND)) return THAUMATURGY_1;
-		if (state.isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_1)) return PERPETUAL_MOTION_2;
+		if (state.getBlock() instanceof PerpetualMotionBlock generator) return generator.data;
 		FluidState fluid = state.getFluidState();
 		return !fluid.isEmpty() && !fluid.isStill() && fluid.isIn(FluidTags.WATER) ? PERPETUAL_MOTION_1 : null;
 	}

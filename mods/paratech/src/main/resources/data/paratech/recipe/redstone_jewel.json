@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "###",
+    " # "
+  ],
+  "key": {
+    "#": "minecraft:redstone"
+  },
+  "result": {
+    "id": "paratech:redstone_jewel",
+    "count": 1
+  }
+}

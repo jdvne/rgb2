@@ -19,6 +19,7 @@ import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
+import org.devines.paratech.machine.BreakingMachineBlock;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
@@ -37,10 +38,15 @@ import java.util.List;
 
 /** Working setups shared by {@code /paratech rig}, the tutorials and the self test. The player stands at (0, 0, 0) looking forward. */
 public final class Rigs {
-	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway");
+	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
+		"generators", "upgrade", "creative", "alloy_machine", "breaking");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
+	/** The same for Perpetual Motion Generators 2 to 4. */
+	static final String[] UPGRADES = {"grgrvrgrgTTTT", "vbvc2cvbvRGGR", "BsGn3nGsBbbbb"};
+	/** Perpetual Motion Generators 1 to 4. */
+	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
 
 	/** Build one; returns what to hand the player. */
 	public static List<ItemStack> build(Rig rig, String name) {
@@ -54,8 +60,7 @@ public final class Rigs {
 			case "table" -> {
 				rig.clear(1, 6, -3, 3, 4);
 				ReconstitutionTableBlockEntity table = (ReconstitutionTableBlockEntity) rig.machine(4, 0, 0, ModBlocks.RECONSTITUTION_TABLE, 0);
-				for (int i = 0; i < ReconstitutionTableBlockEntity.CELLS; i++) table.setStack(i, ingredient(MOTION.charAt(i), 1));
-				table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, ModItems.tool(AnomalyData.PERPETUAL_MOTION_1));
+				lay(table, MOTION, AnomalyData.PERPETUAL_MOTION_1);
 				return List.of(stack(Items.IRON_BARS, 4), stack(ModItems.CARBON_STEEL_INGOT, 4), stack(ModItems.SCRANTONUM_INGOT, 1), stack(ModItems.ELECTRONUM_INGOT, 4), ModItems.tool(AnomalyData.FORMATION_1));
 			}
 			case "data" -> {   // left to right: flowing water, a spawner, a loop block, a perpetual motion generator
@@ -155,6 +160,52 @@ public final class Rigs {
 				GatewayBlockEntity.leaveResidue(rig.world, rig.at(3, 0, 1));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
+			case "generators" -> {   // each of the four in front of its own bank
+				rig.clear(1, 6, -5, 5, 4);
+				for (int i = 0; i < 4; i++) {
+					rig.set(3, 2 * i - 3, 0, GENERATORS.get(i));
+					rig.set(4, 2 * i - 3, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+				}
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+			}
+			case "upgrade" -> {   // generator 2 laid out on the table, 2 and 3 to record from, and what goes round them in the next two recipes
+				rig.clear(1, 6, -3, 6, 4);
+				ReconstitutionTableBlockEntity table = (ReconstitutionTableBlockEntity) rig.machine(4, 0, 0, ModBlocks.RECONSTITUTION_TABLE, 0);
+				lay(table, UPGRADES[0], AnomalyData.PERPETUAL_MOTION_2);
+				rig.set(4, 3, 0, ModBlocks.PERPETUAL_MOTION_GENERATOR_2);
+				rig.set(4, 5, 0, ModBlocks.PERPETUAL_MOTION_GENERATOR_3);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.ELECTRONUM_COIL, 4), stack(ModItems.IRON_GEARBOX, 6), stack(ModItems.CARBON_STEEL_COG, 2),
+					stack(ModItems.REDSTONE_JEWEL, 2), stack(ModItems.GOLD_JEWEL, 4), stack(ModItems.STEEL_GEARBOX, 2), stack(ModItems.SCRANTONUM_NUGGET, 2),
+					stack(ModItems.ELECTRONUM_BATTERY, 1), stack(ModItems.ELECTRONUM_BATTERY, 1));
+			}
+			case "creative" -> {   // seven banks along a wire
+				rig.clear(1, 6, -5, 5, 4);
+				rig.set(4, -4, 0, ModBlocks.CREATIVE_GENERATOR);
+				for (int r = -3; r <= 3; r++) {
+					rig.set(4, r, 0, ModBlocks.ELECTRONUM_WIRE);
+					rig.set(5, r, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+				}
+				return List.of(stack(ModBlocks.CREATIVE_GENERATOR, 1), stack(ModBlocks.ELECTRONUM_WIRE, 32), stack(ModBlocks.ALLOY_MACHINE, 1), stack(ModBlocks.GATEWAY_EXPERIMENT, 1));
+			}
+			case "alloy_machine" -> {   // two charged banks: enough for five alloys
+				rig.clear(1, 6, -3, 3, 4);
+				rig.machine(4, 0, 0, ModBlocks.ALLOY_MACHINE, Rf.ALLOY_MAX, stack(Items.COPPER_INGOT, 8), stack(Items.IRON_INGOT, 8), stack(Items.GOLD_INGOT, 8));
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.machine(4, 1, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				return List.of(stack(Items.IRON_INGOT, 16), stack(Items.COAL, 16), stack(Items.OBSIDIAN, 8), stack(Items.LAPIS_LAZULI, 8), stack(Items.REDSTONE, 8),
+					stack(ModItems.SCRANTONUM_INGOT, 4), stack(Items.NETHERITE_INGOT, 4));
+			}
+			case "breaking" -> {   // chest <- tube <- machine facing a stone on its right, and a charged bank behind
+				rig.clear(1, 6, -4, 4, 4);
+				rig.set(4, 0, 0, ModBlocks.BREAKING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				rig.set(4, 1, 0, Blocks.STONE);
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				chest(rig, 4, -2);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, false);
+				return List.of(stack(Items.STONE, 64), stack(Items.DIAMOND_ORE, 8), stack(Items.OBSIDIAN, 8), stack(Items.GLASS, 8), stack(Items.OAK_LOG, 8),
+					stack(Items.CHEST, 1), stack(Items.BEDROCK, 1), stack(Items.LEVER, 1));
+			}
 			case "wire" -> {   // a full bank, ten blocks of wire up and over, and an empty crafting machine and battery bank at the end
 				rig.clear(1, 6, -6, 6, 5);
 				rig.machine(4, -5, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
@@ -201,6 +252,12 @@ public final class Rigs {
 	public static ItemStack stack(ItemConvertible item, int count) { return new ItemStack(item, count); }
 	private static ItemStack battery() { return org.devines.paratech.power.BatteryItem.setEnergy(stack(ModItems.ELECTRONUM_BATTERY, 1), Rf.BATTERY_MAX); }
 
+	/** Lay a recipe out on a table: its 13 cells, and a tool with this data. */
+	static void lay(ReconstitutionTableBlockEntity table, String cells, AnomalyData data) {
+		for (int i = 0; i < ReconstitutionTableBlockEntity.CELLS; i++) table.setStack(i, ingredient(cells.charAt(i), 1));
+		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, ModItems.tool(data));
+	}
+
 	static ItemStack ingredient(char c, int count) {
 		return switch (c) {
 			case 'k' -> stack(Items.COBBLESTONE, count);
@@ -209,6 +266,18 @@ public final class Rigs {
 			case '#' -> stack(Items.IRON_BARS, count);
 			case 'T' -> stack(ModItems.CARBON_STEEL_INGOT, count);
 			case 'S' -> stack(ModItems.SCRANTONUM_INGOT, count);
+			case 'g' -> stack(ModItems.IRON_COG, count);
+			case 'r' -> stack(Items.REDSTONE, count);
+			case 'v' -> stack(ModItems.ELECTRONUM_COIL, count);
+			case 'b' -> stack(ModItems.IRON_GEARBOX, count);
+			case 'c' -> stack(ModItems.CARBON_STEEL_COG, count);
+			case 's' -> stack(ModItems.STEEL_GEARBOX, count);
+			case 'n' -> stack(ModItems.SCRANTONUM_NUGGET, count);
+			case 'R' -> stack(ModItems.REDSTONE_JEWEL, count);
+			case 'G' -> stack(ModItems.GOLD_JEWEL, count);
+			case 'B' -> stack(ModItems.ELECTRONUM_BATTERY, 1);
+			case '2' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, count);
+			case '3' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, count);
 			default -> ItemStack.EMPTY;
 		};
 	}

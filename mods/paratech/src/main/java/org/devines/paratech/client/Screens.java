@@ -6,7 +6,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import org.devines.paratech.Rf;
-import org.devines.paratech.screen.AlloyFurnaceScreenHandler;
+import org.devines.paratech.machine.BreakingMachineBlockEntity;
+import org.devines.paratech.screen.AlloyScreenHandler;
+import org.devines.paratech.screen.BreakingMachineScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
@@ -16,14 +18,29 @@ import org.devines.paratech.screen.StorageScreenHandler;
 
 /** One small screen per handler. */
 final class Screens {
-	static final class AlloyFurnace extends ParaScreen<AlloyFurnaceScreenHandler> {
-		AlloyFurnace(AlloyFurnaceScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+	static final class Alloy extends ParaScreen<AlloyScreenHandler> {
+		Alloy(AlloyScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
 
 		@Override
 		protected void drawMachine(DrawContext ctx) {
-			Gui.arrow(ctx, x + 96, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, Gui.SHADOW);
+			boolean starved = handler.powered && handler.get(0) < Rf.ALLOY_PER_TICK;
+			Gui.arrow(ctx, x + 96, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, starved ? Gui.blockedPulse() : Gui.SHADOW);
+			if (handler.powered) { energy(ctx, 10, 17, 52, Rf.ALLOY_MAX); return; }
 			Gui.gauge(ctx, x + 72, y + 46, 6, 26, handler.get(3) / (float) Rf.LAVA_TICKS, Gui.HEAT);
 			hover(71, 45, 8, 28, Text.translatable("tooltip.paratech.heat", (handler.get(3) + 199) / 200));
+		}
+	}
+
+	static final class Breaking extends ParaScreen<BreakingMachineScreenHandler> {
+		Breaking(BreakingMachineScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			var status = BreakingMachineBlockEntity.Status.values()[Math.floorMod(handler.get(3), BreakingMachineBlockEntity.Status.values().length)];
+			boolean blocked = status == BreakingMachineBlockEntity.Status.POWER || status == BreakingMachineBlockEntity.Status.FULL;
+			Gui.arrow(ctx, x + 60, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			label(ctx, Text.translatable("gui.paratech.breaking." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 75, true);
+			energy(ctx, 10, 17, 52, Rf.BREAKER_MAX);
 		}
 	}
 
@@ -76,8 +93,13 @@ final class Screens {
 				energy(ctx, 10, 17, 52, Rf.BANK_MAX);
 				return;
 			}
-			int rate = handler.get(1), max = rate == Rf.MOTION_PER_TICK ? Rf.MOTION_MAX : Rf.SPAWNER_MAX;
-			energy(ctx, 10, 17, 52, max);
+			int rate = handler.get(1);
+			if (rate == Rf.CREATIVE_PER_TICK) {
+				Gui.gauge(ctx, x + 10, y + 17, 10, 52, 1, Gui.RF);
+				label(ctx, Text.translatable("gui.paratech.unlimited"), 92, 32, true);
+				return;
+			}
+			energy(ctx, 10, 17, 52, Math.max(1, handler.get(2)));
 			label(ctx, Text.translatable("gui.paratech.rate", rate), 92, 32, true);
 			if (rate == 0) label(ctx, Text.translatable("gui.paratech.no_spawner"), 92, 46, true);
 		}

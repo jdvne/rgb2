@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "###",
+    " # "
+  ],
+  "key": {
+    "#": "paratech:blurite_ingot"
+  },
+  "result": {
+    "id": "paratech:blurite_jewel",
+    "count": 1
+  }
+}

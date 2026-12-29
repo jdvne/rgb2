@@ -17,14 +17,21 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
+import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
+import org.devines.paratech.machine.AlloyMachineBlock;
+import org.devines.paratech.machine.AlloyMachineBlockEntity;
 import org.devines.paratech.machine.BatteryBankBlockEntity;
+import org.devines.paratech.machine.BreakingMachineBlock;
+import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
+import org.devines.paratech.machine.CreativeGeneratorBlockEntity;
 import org.devines.paratech.machine.FacingPoweredBlock;
 import org.devines.paratech.machine.GatewayBlock;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.MachineBlock;
+import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.machine.PerpetualMotionBlockEntity;
 import org.devines.paratech.machine.PoweredBlock;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
@@ -57,8 +64,16 @@ public final class ModBlocks {
 	public static final Block CRAFTING_MACHINE = register("crafting_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.CRAFTING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 	public static final Block RECONSTITUTION_MACHINE = register("reconstitution_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.RECONSTITUTION_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
+	public static final Block ALLOY_MACHINE = register("alloy_machine", s -> new AlloyMachineBlock(s, () -> ModBlocks.ALLOY_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
+	public static final Block BREAKING_MACHINE = register("breaking_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.BREAKING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
+
 	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), metal(MapColor.YELLOW).strength(3.5f));
-	public static final Block PERPETUAL_MOTION_GENERATOR_1 = register("perpetual_motion_generator_1", s -> new PoweredBlock(s, () -> ModBlocks.PERPETUAL_MOTION_GENERATOR_1_BE), metal(MapColor.STONE_GRAY).strength(3.5f));
+	public static final Block PERPETUAL_MOTION_GENERATOR_1 = motion("perpetual_motion_generator_1", MapColor.STONE_GRAY, Rf.MOTION_PER_TICK, AnomalyData.PERPETUAL_MOTION_2);
+	public static final Block PERPETUAL_MOTION_GENERATOR_2 = motion("perpetual_motion_generator_2", MapColor.IRON_GRAY, Rf.MOTION_2_PER_TICK, AnomalyData.PERPETUAL_MOTION_3);
+	public static final Block PERPETUAL_MOTION_GENERATOR_3 = motion("perpetual_motion_generator_3", MapColor.GOLD, Rf.MOTION_3_PER_TICK, AnomalyData.PERPETUAL_MOTION_4);
+	public static final Block PERPETUAL_MOTION_GENERATOR_4 = motion("perpetual_motion_generator_4", MapColor.BLACK, Rf.MOTION_4_PER_TICK, AnomalyData.PERPETUAL_MOTION_5);
+	/** For testing: no recipe, and in survival it can be neither broken nor picked up. */
+	public static final Block CREATIVE_GENERATOR = register("creative_generator", s -> new PoweredBlock(s, () -> ModBlocks.CREATIVE_GENERATOR_BE), metal(MapColor.MAGENTA).strength(-1f, 3_600_000f).dropsNothing());
 	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
 
 	public static final Block GATEWAY_EXPERIMENT = register("gateway_experiment", s -> new GatewayBlock(s, () -> ModBlocks.GATEWAY_EXPERIMENT_BE), AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).sounds(BlockSoundGroup.WOOD).strength(2.5f).nonOpaque());
@@ -87,7 +102,12 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> CRAFTING_MACHINE_BE = be("crafting_machine", CrafterBlockEntity::crafting, CRAFTING_MACHINE);
 	public static final BlockEntityType<?> RECONSTITUTION_MACHINE_BE = be("reconstitution_machine", CrafterBlockEntity::reconstitution, RECONSTITUTION_MACHINE);
 	public static final BlockEntityType<?> ELECTRONUM_BATTERY_BANK_BE = be("electronum_battery_bank", BatteryBankBlockEntity::new, ELECTRONUM_BATTERY_BANK);
-	public static final BlockEntityType<?> PERPETUAL_MOTION_GENERATOR_1_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new, PERPETUAL_MOTION_GENERATOR_1);
+	/** All four generators; the name is from when there was one, and saved worlds have it. */
+	public static final BlockEntityType<?> PERPETUAL_MOTION_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new,
+		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4);
+	public static final BlockEntityType<?> CREATIVE_GENERATOR_BE = be("creative_generator", CreativeGeneratorBlockEntity::new, CREATIVE_GENERATOR);
+	public static final BlockEntityType<?> ALLOY_MACHINE_BE = be("alloy_machine", AlloyMachineBlockEntity::new, ALLOY_MACHINE);
+	public static final BlockEntityType<?> BREAKING_MACHINE_BE = be("breaking_machine", BreakingMachineBlockEntity::new, BREAKING_MACHINE);
 	public static final BlockEntityType<?> SPAWNER_GENERATOR_BE = be("spawner_generator", SpawnerGeneratorBlockEntity::new, SPAWNER_GENERATOR);
 	public static final BlockEntityType<?> GATEWAY_EXPERIMENT_BE = be("gateway_experiment", GatewayBlockEntity::new, GATEWAY_EXPERIMENT);
 	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
@@ -101,6 +121,8 @@ public final class ModBlocks {
 	private static AbstractBlock.Settings component() { return metal(MapColor.BROWN).strength(6f, 600f); }
 	/** Not opaque, so the ground behind it is still drawn while it goes unnoticed; clear on maps. */
 	private static AbstractBlock.Settings unnoticed() { return AbstractBlock.Settings.create().mapColor(MapColor.CLEAR).sounds(BlockSoundGroup.BASALT).requiresTool().strength(1.5f, 6f).nonOpaque(); }
+
+	private static Block motion(String name, MapColor color, int perTick, AnomalyData data) { return register(name, s -> new PerpetualMotionBlock(s, () -> ModBlocks.PERPETUAL_MOTION_BE, perTick, data), metal(color).strength(3.5f)); }
 
 	private static RegistryKey<Block> key(String name) { return RegistryKey.of(RegistryKeys.BLOCK, Paratech.id(name)); }
 

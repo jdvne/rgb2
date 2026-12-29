@@ -24,7 +24,10 @@ public final class ModItems {
 	public static final Item IRON_COG = part("iron_cog"), CARBON_STEEL_COG = part("carbon_steel_cog"), SCRANTONUM_COG = part("scrantonum_cog"),
 		NETHERITE_COG = part("netherite_cog"), BALANCE_COG = part("balance_cog");
 	public static final Item COPPER_COIL = part("copper_coil"), GOLD_COIL = part("gold_coil"), ELECTRONUM_COIL = part("electronum_coil");
-	public static final Item IRON_GEARBOX = part("iron_gearbox"), STEEL_GEARBOX = part("steel_gearbox"), BASIC_MACHINE_CORE = part("basic_machine_core");
+	public static final Item IRON_GEARBOX = part("iron_gearbox"), STEEL_GEARBOX = part("steel_gearbox"),
+		SCRANTONUM_GEARBOX = part("scrantonum_gearbox"), NETHERITE_GEARBOX = part("netherite_gearbox"), BASIC_MACHINE_CORE = part("basic_machine_core");
+	public static final Item REDSTONE_JEWEL = part("redstone_jewel"), LAPIS_JEWEL = part("lapis_jewel"), DIAMOND_JEWEL = part("diamond_jewel"),
+		GOLD_JEWEL = part("gold_jewel"), BLURITE_JEWEL = part("blurite_jewel"), BALANCE_JEWEL = part("balance_jewel");
 	public static final Item ELECTRONUM_BATTERY = register("electronum_battery", BatteryItem::new);
 	public static final Item TUBE_FILTER = register("tube_filter", TubeFilterItem::new);
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
@@ -53,11 +56,13 @@ public final class ModItems {
 				for (Item i : new Item[]{SCRANTONUM_NUGGET, SCRANTONUM_INGOT, ELECTRONUM_INGOT, CARBON_STEEL_INGOT, BLURITE_INGOT, BALANCE_INGOT}) e.add(i);
 				e.add(ModBlocks.ELECTRONUM_BLOCK);
 				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL,
-					IRON_GEARBOX, STEEL_GEARBOX, BASIC_MACHINE_CORE}) e.add(i);
+					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE,
+					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
 				e.add(ModBlocks.ALLOY_FURNACE); e.add(ModBlocks.RECONSTITUTION_TABLE);
 				e.add(ANOMALOUS_DATA_TOOL); e.add(tool(AnomalyData.values()));
-				e.add(ModBlocks.CRAFTING_MACHINE); e.add(ModBlocks.RECONSTITUTION_MACHINE);
-				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
+				e.add(ModBlocks.CRAFTING_MACHINE); e.add(ModBlocks.RECONSTITUTION_MACHINE); e.add(ModBlocks.ALLOY_MACHINE); e.add(ModBlocks.BREAKING_MACHINE);
+				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_2); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_3); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
+				e.add(ModBlocks.CREATIVE_GENERATOR); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
 				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_WIRE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
