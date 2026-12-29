@@ -229,23 +229,25 @@ The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines the
 
 ## Cognitohazards and glyphs
 
-A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player or mob, not a status effect: milk does nothing, and it survives saving, logging out and
+A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player, not a status effect: milk does nothing, and it survives saving, logging out and
 changing dimension. Death or a cure ends it. The numbers for this and the next two sections are in `Tuning.java`. All four so far are class F, the mildest:
 
 | Hazard | What it does |
 |---|---|
-| Speed Reduction | 15% slower, as Slowness I. The only one that does anything to mobs |
+| Speed Reduction | 15% slower, as Slowness I |
 | Hunger | as Hunger I |
 | Blindness | black fog, but you see 20 blocks instead of the effect's 5 |
 | No Backwards Movement | the back key does nothing on foot or in water. Riding, gliding and creative flight are free |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
-- **Cures**: a full sleep in a bed (all low-class ones; lying down for a moment doesn't count) and Amnesia Worm Essence. `Cognitohazards.clearLow` is the one
-  call that later amnestics need.
+- Mobs can't have any of them. A later one that works on mobs says so in the enum (`Cognitohazard.mobs`).
+- **Cures**: getting into a bed (all class F ones, with no need to sleep), Amnesia Worm Essence and amnestics.
 - The fog, the icons and the back key are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
 
-**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own gray and symbol, hang flat on a wall. A player who looks at one from 8 blocks or nearer gets its hazard
-at once, creative players too. The server checks every 5 ticks with one ray along the player's view: walls and doors stop it; glass, plants and water don't.
+**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own gray and symbol, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
+too, from up to 32 blocks away (20 with Blindness) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
+glass, plants and water don't. The server looks every 3 ticks. It never searches blocks: glyphs are points of interest (`ModBlocks.GLYPH_POI`), which the world itself keeps a list of, and only
+those in view that would give something new cost any rays (a look takes some 25 microseconds).
 Nothing breaks a glyph (pistons, explosions, water), but it goes with the block behind it. `world/GlyphFeature` scatters them on cave walls of plain
 stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface.
 

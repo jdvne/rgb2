@@ -106,7 +106,7 @@ final class MemeticCommands {
 			BlockPos found = glyphIn(world.getChunk(home.x + x, home.z + z));
 			if (found == null) continue;
 			BlockPos stand = found;
-			for (int i = 1; i <= Tuning.GLYPH_RANGE / 2; i++) {
+			for (int i = 1; i <= 4; i++) {
 				BlockPos next = found.offset(world.getBlockState(found).get(GlyphBlock.FACING), i);
 				if (!world.getBlockState(next).isAir()) break;
 				stand = next;

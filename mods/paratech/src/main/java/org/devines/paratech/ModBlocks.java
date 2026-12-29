@@ -2,6 +2,7 @@ package org.devines.paratech;
 
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -17,6 +18,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.world.poi.PointOfInterestType;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
@@ -120,6 +122,9 @@ public final class ModBlocks {
 	/** One for each class F cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
 	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
 		.sounds(BlockSoundGroup.STONE).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK))).toList();
+
+	/** Makes the world keep a list of where glyphs are, so that nobody has to search for them. */
+	public static final PointOfInterestType GLYPH_POI = PointOfInterestHelper.register(Paratech.id("glyph"), 0, 1, GLYPHS.toArray(Block[]::new));
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
 	public static final BlockEntityType<?> RECONSTITUTION_TABLE_BE = be("reconstitution_table", ReconstitutionTableBlockEntity::new, RECONSTITUTION_TABLE);

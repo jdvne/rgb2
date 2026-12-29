@@ -61,26 +61,34 @@ import org.devines.paratech.world.GlyphFeature;
 import org.devines.paratech.world.MicroFactoryLayout;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
-import java.util.function.DoubleFunction;
 
 /** The self test's part for cognitohazards and glyphs, amnesia worms, and the micro-factory. */
 final class MemeticSelftest {
+	/** A fake player that can be hurt. */
+	static final class Patient extends FakePlayer {
+		Patient(ServerWorld world) { super(world, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(new byte[]{33}), "[patient]")); }
+
+		@Override public boolean isInvulnerableTo(ServerWorld world, net.minecraft.entity.damage.DamageSource source) { return false; }
+	}
+
 	static void run(ServerWorld world, BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
-		FakePlayer player = FakePlayer.get(world);
+		FakePlayer player = new Patient(world);
 		boolean invulnerable = player.getAbilities().invulnerable;
 		player.getAbilities().invulnerable = false;
 		try {
 			hazards(world, player, check);
 			glyphs(rig.apply("glyphs", 0), player, check);
+			glance(rig.apply("glance", 0), player, check);
 			scattered(world, check);
 			worms(world, player, check);
 			crafted(world, player, check);
-			essence(world, check);
+			essence(world, player, check);
 			factory(rig.apply("micro_factory", 200), check);
 			placement(world, check);
 		} finally {
@@ -99,44 +107,37 @@ final class MemeticSelftest {
 	// ---- cognitohazards -------------------------------------------------------------------------------------------------
 
 	private static void hazards(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
-		for (LivingEntity e : new LivingEntity[]{player, mob(world)}) {
-			String who = e == player ? "a player" : "a mob";
-			double speed = e.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
-			check.accept(Cognitohazards.give(e, Cognitohazard.SPEED_REDUCTION) && !Cognitohazards.give(e, Cognitohazard.SPEED_REDUCTION) && count(e) == 1, who + " gets a cognitohazard once");
-			check.accept(Math.abs(e.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, "Speed Reduction slows " + who + " as Slowness does");
-			all(e);
-			check.accept(count(e) == 4, who + " can have all four");
-			Items.MILK_BUCKET.finishUsing(new ItemStack(Items.MILK_BUCKET), world, e);
-			check.accept(count(e) == 4, "milk clears none of " + who + "'s");
-			NbtCompound saved = e.writeNbt(new NbtCompound());
-			for (Cognitohazard h : Cognitohazard.values()) check.accept(Cognitohazards.clear(e, h) && !Cognitohazards.has(e, h), who + " loses " + h);
-			check.accept(Math.abs(e.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 1) < 1e-6, "and " + who + " walks as before");
-			LivingEntity back = e == player ? player : mob(world);
-			back.readNbt(saved);
-			check.accept(count(back) == 4 && Math.abs(back.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, who + "'s survive saving, " + Cognitohazards.of(back));
-			Cognitohazards.woke(back, false);
-			check.accept(count(back) == 4, "lying down for a moment is no cure");
-			Cognitohazards.woke(back, true);
-			check.accept(count(back) == 0, "sleeping cures " + who);
-		}
-		// through the events, too
-		LivingEntity sleeper = mob(world);
-		sleeper.refreshPositionAndAngles(world.getSpawnPos(), 0, 0);
-		all(sleeper);
-		sleeper.setSleepingPosition(world.getSpawnPos());
-		sleeper.wakeUp();
-		check.accept(count(sleeper) == 0, "waking up is noticed");
-		LivingEntity was = mob(world), now = mob(world);
-		all(was);
-		Cognitohazards.respawned(was, now, true);
-		check.accept(count(now) == 4, "leaving the End keeps them");
-		Cognitohazards.respawned(was, now, false);
+		int every = Cognitohazard.values().length;
+		LivingEntity mob = mob(world);
+		double walk = mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed = player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		for (Cognitohazard h : Cognitohazard.values()) check.accept(!h.mobs && !h.affects(mob) && h.affects(player) && !Cognitohazards.give(mob, h), "a mob can't get " + h);
+		check.accept(count(mob) == 0 && mob.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == walk, "and nothing happens to it");
+		check.accept(Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && !Cognitohazards.give(player, Cognitohazard.SPEED_REDUCTION) && count(player) == 1, "a player gets a cognitohazard once");
+		check.accept(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 0.85) < 1e-6, "Speed Reduction slows as Slowness does");
+		all(player);
+		check.accept(count(player) == every, "a player can have them all");
+		Items.MILK_BUCKET.finishUsing(new ItemStack(Items.MILK_BUCKET), world, player);
+		check.accept(count(player) == every, "milk clears none");
+		NbtCompound saved = player.writeNbt(new NbtCompound());
+		for (Cognitohazard h : Cognitohazard.values()) check.accept(Cognitohazards.clear(player, h) && !Cognitohazards.has(player, h), "a player loses " + h);
+		check.accept(Math.abs(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) / speed - 1) < 1e-6, "and walks as before");
+		player.readNbt(saved);
+		check.accept(count(player) == every, "they survive saving, " + Cognitohazards.of(player));
+
+		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.START_SLEEPING.invoker().onStartSleeping(player, world.getSpawnPos()); // a fake player can't lie down itself
+		check.accept(Cognitohazards.of(player).stream().noneMatch(Cognitohazard::low), "getting into a bed clears every class F one");
+		FakePlayer now = FakePlayer.get(world, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(new byte[]{34}), "[after]"));
+		all(player);
+		Cognitohazards.respawned(player, now, true);
+		check.accept(count(now) == every, "leaving the End keeps them");
+		Cognitohazards.respawned(player, now, false);
 		check.accept(count(now) == 0 && !now.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).hasModifier(Paratech.id("speed_reduction")), "death ends them");
-		all(was);
-		check.accept(Cognitohazards.clearLow(was) == 4 && Cognitohazards.clearLow(was) == 0, "one call clears every low-class one");
+		int low = (int) Arrays.stream(Cognitohazard.values()).filter(Cognitohazard::low).count();
+		check.accept(low == 4 && Cognitohazards.clearLow(player) == 4 && Cognitohazards.clearLow(player) == 0, "one call clears every low-class one");
 		Set<Cognitohazard> picked = new HashSet<>();
-		for (int i = 0; i < 100; i++) { all(was); picked.add(Cognitohazards.clearOne(was, world.getRandom())); check.accept(count(was) == 3, "one at a time"); }
+		for (int i = 0; i < 100; i++) { all(player); picked.add(Cognitohazards.clearOne(player, world.getRandom())); check.accept(count(player) == every - 1, "one at a time"); }
 		check.accept(picked.size() == 4, "any of the four, got " + picked);
+		for (Cognitohazard h : Cognitohazard.values()) Cognitohazards.clear(player, h);
 
 		for (int i = 0; i < 2; i++) {
 			player.getHungerManager().readNbt(new NbtCompound());
@@ -158,15 +159,17 @@ final class MemeticSelftest {
 
 	// ---- glyphs ---------------------------------------------------------------------------------------------------------
 
+	private static Set<Cognitohazard> seen(ServerWorld world, PlayerEntity player) { return GlyphBlock.seenBy(world, player, h -> true); }
+
 	private static void glyphs(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
-		World world = r.world;
+		ServerWorld world = r.world;
 		check.accept(ModBlocks.GLYPHS.size() == 4, "four glyphs");
 		player.refreshPositionAndAngles(r.at(6, 6, 1), 0, 0);
 		BlockPos stand = MemeticCommands.glyph(r.world, player);
 		check.accept(stand != null && Direction.Type.HORIZONTAL.stream().anyMatch(d -> {
 			player.refreshPositionAndAngles(stand, d.getPositiveHorizontalDegrees(), 0);
 			player.setHeadYaw(player.getYaw());
-			return GlyphBlock.seenBy(world, player) != null;
+			return !seen(world, player).isEmpty();
 		}), "the finder puts you in front of a glyph, got " + stand);
 		r.fill(7, 7, -7, 7, 0, 3, Blocks.OBSIDIAN); // the explosions leave this
 		for (int i = 0; i < 4; i++) {
@@ -174,20 +177,24 @@ final class MemeticSelftest {
 			Cognitohazard hazard = Cognitohazard.values()[i];
 			BlockPos at = r.at(6, right, 1);
 			BlockState glyph = world.getBlockState(at);
-			// eyes level with the glyph, so far from the wall
-			DoubleFunction<Cognitohazard> from = d -> {
+			// eyes level with the glyph, so far from the wall, and looking so far past it
+			BiFunction<Double, Float, Boolean> from = (d, off) -> {
 				Vec3d wall = Vec3d.ofCenter(at).offset(r.forward, 0.5), eye = wall.offset(r.forward.getOpposite(), d);
-				player.refreshPositionAndAngles(eye.x, eye.y - player.getStandingEyeHeight(), eye.z, r.forward.getPositiveHorizontalDegrees(), 0);
+				player.refreshPositionAndAngles(eye.x, eye.y - player.getStandingEyeHeight(), eye.z, r.forward.getPositiveHorizontalDegrees() + off, 0);
 				player.setHeadYaw(player.getYaw());
-				return GlyphBlock.seenBy(world, player);
+				return seen(world, player).contains(hazard);
 			};
-			check.accept(glyph.getBlock() instanceof GlyphBlock g && g.hazard == hazard && from.apply(3) == hazard && from.apply(7.9) == hazard, "looking at the " + hazard + " glyph is enough, got " + from.apply(3));
-			check.accept(from.apply(Tuning.GLYPH_RANGE + 0.2) == null, "but not from too far");
-			from.apply(5);
-			player.setHeadYaw(player.getYaw() + 180);
-			check.accept(GlyphBlock.seenBy(world, player) == null, "nor with one's back to it");
-			for (Block b : new Block[]{Blocks.STONE, Blocks.OAK_PLANKS}) { r.set(4, right, 1, b); check.accept(from.apply(5) == null, "nor through " + b); }
-			for (Block b : new Block[]{Blocks.GLASS, Blocks.GLASS_PANE, Blocks.SHORT_GRASS, Blocks.WATER}) { r.set(4, right, 1, b); check.accept(from.apply(5) == hazard, b + " doesn't hide it"); }
+			check.accept(glyph.getBlock() instanceof GlyphBlock g && g.hazard == hazard && from.apply(3d, 0f) && from.apply(20d, 0f) && from.apply(Tuning.GLYPH_RANGE - 0.5, 0f), "the " + hazard + " glyph works from near and far");
+			check.accept(!from.apply(Tuning.GLYPH_RANGE + 1, 0f), "but not from too far");
+			for (float side : new float[]{-1, 1}) {
+				check.accept(from.apply(5d, side * 30) && from.apply(20d, side * 30), "a glance is enough, 30 degrees off");
+				for (float off : new float[]{45, 90, 180}) check.accept(!from.apply(5d, side * off), "but not looking " + off + " degrees away");
+			}
+			for (Block b : new Block[]{Blocks.STONE, Blocks.OAK_PLANKS}) { r.fill(4, 4, right - 1, right + 1, 0, 2, b); check.accept(!from.apply(5d, 0f), "nor through " + b); }
+			r.fill(4, 4, right - 1, right + 1, 0, 2, Blocks.AIR);
+			r.set(5, right, 1, Blocks.STONE_SLAB);
+			check.accept(from.apply(5d, 0f), "half of it is enough");
+			for (Block b : new Block[]{Blocks.GLASS, Blocks.GLASS_PANE, Blocks.SHORT_GRASS, Blocks.WATER}) { r.set(4, right, 1, b); r.set(5, right, 1, Blocks.AIR); check.accept(from.apply(5d, 0f), b + " doesn't hide it"); }
 			r.fill(3, 5, right, right, 1, 1, Blocks.AIR);
 			check.accept(AnomalyData.of(glyph) == AnomalyData.MEMETICS_1, "it gives T1 Memetics");
 
@@ -206,8 +213,25 @@ final class MemeticSelftest {
 			check.accept(world.getBlockState(at).equals(glyph), "so do its other neighbors");
 			r.set(7, right, 1, Blocks.AIR);
 			check.accept(world.getBlockState(at).isAir(), "without the block behind it, it is gone");
+			check.accept(!GlyphBlock.near(world, Vec3d.ofCenter(at), 32).contains(at), "and off the world's list");
 		}
 		check.accept(AnomalyData.of(ModBlocks.OBELISK_GLYPH.getDefaultState()) == AnomalyData.MEMETICS_1 && AnomalyData.of(ModBlocks.OBELISK_HEART.getDefaultState()) != AnomalyData.MEMETICS_1, "the obelisk's engraved blocks give T1 Memetics");
+	}
+
+	/** The rig for a glance: nothing looking straight ahead, and all it takes is a turn of the head. */
+	private static void glance(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
+		for (int turn : new int[]{0, 10}) {
+			Vec3d stand = r.at(0, 0, 0).toBottomCenterPos();
+			player.refreshPositionAndAngles(stand.x, stand.y, stand.z, r.forward.getPositiveHorizontalDegrees() + turn, 0);
+			player.setHeadYaw(player.getYaw());
+			check.accept(seen(r.world, player).isEmpty() == (turn == 0), "the far glyph, looking " + turn + " degrees to its side: " + seen(r.world, player));
+		}
+		Cognitohazards.give(player, Cognitohazard.BLINDNESS);
+		check.accept(seen(r.world, player).isEmpty(), "Blindness hides it");
+		Cognitohazards.clear(player, Cognitohazard.BLINDNESS);
+		long begin = System.nanoTime();
+		for (int i = 0; i < 1_000; i++) seen(r.world, player);
+		Paratech.LOGGER.info("a look for glyphs takes {} us", (System.nanoTime() - begin) / 1_000_000);
 	}
 
 	private static List<BlockPos> glyphsIn(WorldChunk chunk) {
@@ -232,6 +256,8 @@ final class MemeticSelftest {
 			chunks++;
 			List<BlockPos> before = glyphsIn(chunk);
 			natural += before.size();
+			List<BlockPos> listed = GlyphBlock.near(world, chunk.getPos().getCenterAtY(0).toCenterPos(), 1);
+			for (BlockPos p : before) check.accept(listed.contains(p), "a glyph from worldgen is on the world's list: " + p.toShortString());
 			for (int y = bottom; y < Tuning.GLYPH_TOP; y++) {
 				if (chunk.getSection(chunk.getSectionIndex(y)).isEmpty()) { y |= 15; continue; }
 				for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
@@ -385,22 +411,22 @@ final class MemeticSelftest {
 		return n;
 	}
 
-	private static void essence(ServerWorld world, BiConsumer<Boolean, String> check) {
-		LivingEntity e = mob(world);
+	private static void essence(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
 		int cured = 0, n = 2_000;
 		boolean hurts = true;
 		for (int i = 0; i < n; i++) {
-			all(e);
-			e.setHealth(e.getMaxHealth());
-			e.timeUntilRegen = 0;
-			AmnesiaEssenceItem.drink(world, e);
-			hurts &= Math.abs(e.getMaxHealth() - e.getHealth() - 2) < 1e-3;
-			if (count(e) < 4) cured++;
-			if (count(e) < 3) hurts = false;
+			all(player);
+			int had = count(player);
+			player.setHealth(player.getMaxHealth());
+			player.timeUntilRegen = 0;
+			AmnesiaEssenceItem.drink(world, player);
+			hurts &= Math.abs(player.getMaxHealth() - player.getHealth() - 2) < 1e-3 && had - count(player) <= 1;
+			cured += had - count(player);
 		}
+		player.setHealth(player.getMaxHealth());
 		check.accept(hurts, "essence always costs one heart, and clears one hazard at most");
 		check.accept(Math.abs(cured / (double) n - 0.5) < 0.05, "and works half the time, got " + cured + " of " + n);
-		check.accept(ModItems.AMNESIA_WORM_ESSENCE.getDefaultStack().finishUsing(world, e).isEmpty(), "it is used up, and leaves no bottle: none went in");
+		check.accept(ModItems.AMNESIA_WORM_ESSENCE.getDefaultStack().finishUsing(world, mob(world)).isEmpty(), "it is used up, and leaves no bottle: none went in");
 	}
 
 	// ---- the micro-factory ------------------------------------------------------------------------------------------------

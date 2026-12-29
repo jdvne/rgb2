@@ -301,7 +301,7 @@
   "item.paratech.amnesia_worm_essence": "Amnesia Worm Essence",
   "data.paratech.memetics": "Memetics",
   "message.paratech.hazard": "You can't unsee it: %s",
-  "message.paratech.hazard_slept": "You wake up, and your head is clear",
+  "message.paratech.hazard_slept": "You lie down, and your head is clear",
   "message.paratech.essence_cleared": "You forget what you saw. %s is gone",
   "message.paratech.essence_nothing": "It burns, and you forget nothing",
   "tooltip.paratech.essence": "May clear one low-class cognitohazard. Hurts",
@@ -309,7 +309,8 @@
   "command.paratech.hazard.clear": "Cleared %s cognitohazards",
   "command.paratech.worms": "%s seconds went by for the worms on you and near you",
   "command.paratech.find.glyph": "%s, at %s, %s, %s",
-  "command.paratech.rig.glyphs": "The four glyphs, left to right: Speed Reduction, Hunger, Blindness and No Backwards Movement. Look at one to get its cognitohazard",
+  "command.paratech.rig.glyphs": "The four glyphs, left to right: Speed Reduction, Hunger, Blindness and No Backwards Movement. Any that come into view give you their cognitohazard",
+  "command.paratech.rig.glance": "One glyph, 24 blocks ahead and 20 to the right. Look its way for a moment",
   "command.paratech.rig.worms": "Dirt to dig for Amnesia Worms, and a chest that keeps them. /paratech worms 30 makes the ones on you vanish",
   "command.paratech.rig.micro_factory": "A Micro-Factory, above ground for once. Its door faces you"
 }

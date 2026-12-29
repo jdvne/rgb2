@@ -13,10 +13,12 @@ public final class Tuning {
 	public static final float HAZARD_FOG_LIGHT = 0.15f;
 
 	// ---- glyphs ----------------------------------------------------------------------------------------------------
-	/** From this many blocks away a glyph works on whoever looks at it. */
-	public static final double GLYPH_RANGE = 8;
-	/** Ticks between looks at what a player is looking at. */
-	public static final int GLYPH_INTERVAL = 5;
+	/** From this many blocks away a glyph works on whoever has it in view. */
+	public static final double GLYPH_RANGE = 32;
+	/** How far from the crosshair it may be, in degrees: about the top and bottom of the screen, so a glance is enough. */
+	public static final double GLYPH_VIEW = 35;
+	/** Ticks between looks at what a player can see. */
+	public static final int GLYPH_INTERVAL = 3;
 	/** Spots tried in each chunk, anywhere between the bottom of the world and {@link #GLYPH_TOP}; most are solid rock or open air. */
 	public static final int GLYPH_TRIES = 60;
 	/** Chance that a good spot gets one: at the bottom of the world, and from this height up. */

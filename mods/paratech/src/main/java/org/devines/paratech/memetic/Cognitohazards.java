@@ -65,9 +65,9 @@ public final class Cognitohazards {
 		else if (!speed.hasModifier(SPEED)) speed.addPersistentModifier(new EntityAttributeModifier(SPEED, Tuning.HAZARD_SPEED, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	}
 
-	/** False if they had it already. */
+	/** False if they had it already, or it does nothing to their kind. */
 	public static boolean give(LivingEntity entity, Cognitohazard hazard) {
-		if (has(entity, hazard)) return false;
+		if (!hazard.affects(entity) || has(entity, hazard)) return false;
 		EnumSet<Cognitohazard> all = EnumSet.of(hazard);
 		all.addAll(of(entity));
 		put(entity, set(all));
@@ -88,7 +88,7 @@ public final class Cognitohazards {
 		return true;
 	}
 
-	/** What any amnestic does, and a night's sleep: clears every low-class cognitohazard. Returns how many there were. */
+	/** What any amnestic does, and a bed: clears every low-class cognitohazard. Returns how many there were. */
 	public static int clearLow(LivingEntity entity) {
 		int n = 0;
 		for (Cognitohazard h : List.copyOf(of(entity))) if (h.low() && clear(entity, h)) n++;
@@ -115,9 +115,9 @@ public final class Cognitohazards {
 	/** A tick of it. */
 	public static void hunger(PlayerEntity player) { if (has(player, Cognitohazard.HUNGER)) player.addExhaustion(Tuning.HAZARD_EXHAUSTION); }
 
-	/** Got up from a bed. Lying down for a moment is no cure: a player must have slept until the screen went dark. */
-	public static void woke(LivingEntity entity, boolean slept) {
-		if (!slept || entity.getWorld().isClient) return;
+	/** Got into a bed. That is enough: sleeping isn't always possible. */
+	public static void lay(LivingEntity entity) {
+		if (entity.getWorld().isClient) return;
 		if (clearLow(entity) > 0 && entity instanceof ServerPlayerEntity player) player.sendMessage(Text.translatable("message.paratech.hazard_slept").formatted(Formatting.GREEN), true);
 	}
 
@@ -126,7 +126,7 @@ public final class Cognitohazards {
 
 	public static void register() {
 		ServerTickEvents.END_WORLD_TICK.register(Cognitohazards::tick);
-		EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> woke(entity, !(entity instanceof PlayerEntity player) || player.canResetTimeBySleeping()));
+		EntitySleepEvents.START_SLEEPING.register((entity, pos) -> lay(entity));
 		ServerPlayerEvents.AFTER_RESPAWN.register(Cognitohazards::respawned);
 	}
 
@@ -135,8 +135,7 @@ public final class Cognitohazards {
 			if (player.isSpectator() || !player.isAlive()) continue;
 			hunger(player);
 			if ((world.getTime() + player.getId()) % Tuning.GLYPH_INTERVAL != 0) continue;
-			Cognitohazard seen = GlyphBlock.seenBy(world, player);
-			if (seen != null) give(player, seen);
+			for (Cognitohazard seen : GlyphBlock.seenBy(world, player, h -> h.affects(player) && !has(player, h))) give(player, seen);
 		}
 	}
 
