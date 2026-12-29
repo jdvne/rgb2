@@ -52,4 +52,6 @@ public final class Thorns {
 	public static final int CONSUME_TICKS = 70;
 	/** How far from either half of the bed kudzu counts as next to it (1: touching, diagonals included). */
 	public static final int BED_REACH = 1;
+	/** How often (ticks) sleeping villagers' beds are looked at. From then on it takes them {@link #CONSUME_TICKS}, whether or not the night is skipped. */
+	public static final int VILLAGER_CHECK = 20;
 }
