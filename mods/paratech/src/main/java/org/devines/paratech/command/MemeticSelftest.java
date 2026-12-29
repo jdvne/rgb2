@@ -164,6 +164,11 @@ final class MemeticSelftest {
 		check.accept(ModBlocks.glyphs('F').size() == 4 && ModBlocks.GLYPHS.size() == Cognitohazard.values().length, "a glyph for each hazard");
 		player.refreshPositionAndAngles(r.at(6, 6, 1), 0, 0);
 		BlockPos stand = MemeticCommands.glyph(r.world, player, h -> true);
+		// a chunk made this very tick has its glyphs, but the world only lists them once the tick is over
+		if (stand != null) for (BlockPos p : BlockPos.iterateOutwards(stand, 5, 2, 5)) if (world.getBlockState(p).getBlock() instanceof GlyphBlock && !GlyphBlock.near(world, p.toCenterPos(), 1).contains(p)) {
+			Paratech.LOGGER.info("the glyph found at {} was not listed yet", p.toShortString());
+			net.minecraft.world.poi.PointOfInterestTypes.getTypeForState(world.getBlockState(p)).ifPresent(type -> world.getPointOfInterestStorage().add(p.toImmutable(), type));
+		}
 		check.accept(stand != null && Direction.Type.HORIZONTAL.stream().anyMatch(d -> {
 			player.refreshPositionAndAngles(stand, d.getPositiveHorizontalDegrees(), 0);
 			player.setHeadYaw(player.getYaw());
