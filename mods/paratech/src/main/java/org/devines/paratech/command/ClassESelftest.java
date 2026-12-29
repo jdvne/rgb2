@@ -188,7 +188,9 @@ final class ClassESelftest {
 		check.accept(piece != null, "the world knows its bounds");
 		if (piece == null) return;
 		intact(world, piece, "the nearest chamber", check);
-		String biome = world.getBiome(piece.origin()).getIdAsString();
+		// as the placement asks it: getBiome blurs the borders by a few blocks
+		BlockPos o = piece.origin();
+		String biome = world.getBiomeForNoiseGen(o.getX() >> 2, o.getY() >> 2, o.getZ() >> 2).getIdAsString();
 		check.accept(biome.equals("minecraft:deep_dark"), "it is in the Deep Dark, got " + biome);
 		BlockBox near = piece.room().expand(12);
 		int sculk = 0;
