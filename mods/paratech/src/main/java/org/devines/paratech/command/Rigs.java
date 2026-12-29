@@ -24,6 +24,7 @@ import org.devines.paratech.machine.BreakingMachineBlock;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.Processed;
+import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.storage.StorageBlockEntity;
@@ -45,7 +46,7 @@ import java.util.List;
 public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
-		"library", "handiwork", "furnace_machine", "placing", "placing_breaking",
+		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets",
 		"glyphs", "worms", "micro_factory");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
@@ -235,17 +236,17 @@ public final class Rigs {
 				}
 				return List.of();
 			}
-			case "compression" -> {   // chest of iron -> tube -> machine -> tube -> chest, a tank behind it and a charged bank on top
+			case "compression" -> {   // chest of iron -> tube -> machine -> tube -> chest, a tank behind it and a creative generator on top (a sheet is more than a bank holds)
 				converter(rig, ModBlocks.HYPER_COMPRESSION_MACHINE, stack(Items.IRON_INGOT, 64));
 				for (int[] g : new int[][]{{5, -1}, {5, 1}, {6, 0}}) rig.set(g[0], g[1], 0, Blocks.GLASS);
 				rig.set(5, 0, 0, Blocks.WATER);
-				rig.machine(4, 0, 1, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(4, 0, 1, ModBlocks.CREATIVE_GENERATOR);
 				return List.of(stack(Items.COPPER_INGOT, 8), stack(Items.GOLD_INGOT, 8), stack(Items.NETHERITE_INGOT, 8), stack(ModItems.ELECTRONUM_INGOT, 8), stack(ModItems.CARBON_STEEL_INGOT, 8),
 					stack(ModItems.SCRANTONUM_INGOT, 8), stack(ModItems.BALANCE_INGOT, 8), stack(Items.BUCKET, 1));
 			}
-			case "encoding" -> {   // the same with diamonds, no water, and the bank behind
+			case "encoding" -> {   // the same with diamonds, no water, and the generator behind
 				converter(rig, ModBlocks.MATERIAL_ENCODING_MACHINE, stack(Items.DIAMOND, 16));
-				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(5, 0, 0, ModBlocks.CREATIVE_GENERATOR);
 				return List.of(stack(Items.COPPER_INGOT, 4), stack(Items.IRON_INGOT, 4), stack(Items.GOLD_INGOT, 4), stack(ModItems.ELECTRONUM_INGOT, 4), stack(ModItems.CARBON_STEEL_INGOT, 4),
 					stack(ModItems.BLURITE_INGOT, 4), stack(Items.OBSIDIAN, 4), stack(Items.EMERALD, 4));
 			}
@@ -325,6 +326,29 @@ public final class Rigs {
 				extract(rig, 4, -3, true);
 				extract(rig, 4, 1, true);
 				return List.of(stack(Items.STONE_SLAB, 16), stack(Items.SNOW, 16), packed());
+			}
+			case "breaking_full" -> {   // a full chest in front of a breaking machine that still has something in it, and a charged bank behind
+				rig.clear(1, 6, -4, 4, 4);
+				rig.set(4, 0, 0, ModBlocks.BREAKING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				rig.be(4, 0, 0, MachineBlockEntity.class).setStack(4, stack(Items.DIRT, 1));
+				ItemStack[] full = new ItemStack[27];
+				java.util.Arrays.setAll(full, i -> stack(Items.COBBLESTONE, 64));
+				chest(rig, 4, 1, full);
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				return List.of(stack(Items.CHEST, 2), stack(Items.DIAMOND, 5), packed(), stack(Items.SPAWNER, 1), stack(Items.BEE_NEST, 1), stack(ModBlocks.BARREL_CONTAINER, 1), charged());
+			}
+			case "placing_buckets" -> {   // chest of buckets -> tube -> machine facing a glass basin; the empties go by tube to the chest behind
+				rig.clear(1, 7, -4, 5, 4);
+				chest(rig, 4, -2, stack(Items.WATER_BUCKET, 1), stack(Items.WATER_BUCKET, 1), stack(Items.SALMON_BUCKET, 1));
+				rig.set(4, 0, 0, ModBlocks.PLACING_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				for (int[] g : new int[][]{{3, 1}, {5, 1}, {4, 2}}) rig.set(g[0], g[1], 0, Blocks.GLASS);
+				rig.machine(4, 0, 1, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				chest(rig, 6, 0);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				rig.set(5, 0, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, true);
+				rig.world.setBlockState(rig.at(5, 0, 0), rig.get(5, 0, 0).with(TubeBlock.ENDS.get(rig.forward.getOpposite()), TubeEnd.EXTRACT));
+				return List.of(stack(Items.LAVA_BUCKET, 1), stack(Items.POWDER_SNOW_BUCKET, 1), stack(Items.AXOLOTL_BUCKET, 1), stack(Items.WATER_BUCKET, 1), stack(Items.BUCKET, 16));
 			}
 			case "monsters" -> {   // one monster of each tier that keeps still, and a table and a stand
 				rig.clear(1, 12, -6, 6, 5);

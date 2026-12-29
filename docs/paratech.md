@@ -124,12 +124,12 @@ RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a sec
 - **Perpetual Motion Generators 1 to 4**: 10, 25, 50 and 100 RF a tick; each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
-  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second.
+  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 2 RF.
 - **Spawner Generator**: 100 RF a tick per block that stands in a monster spawner's spawning space (4 sideways, 1 up or down).
   Touching blocks pool their power.
 - **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another.
 - **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
-- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, and electronum wire joins Rubies' machines.
+- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, 2 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
 
 ## Gateway Experiment
 
@@ -144,8 +144,8 @@ Takes in 100 iron, 10 carbon steel and 1 scrantonum cog, one a second, then work
   one (`ProcessingExperimentBlock.STAGE`: idle, working, dormant, source).
 - Cogs go in by hand, hopper or tube, in any order, and never more than it still needs (`room`; tubes go through its own `storage`, since Fabric's wrapper would
   put in a whole stack at once). It gives none back except by hand.
-- Short of cogs it waits and uses nothing; short of power it waits too. Broken, it drops the cogs it hasn't processed, and the item keeps the progress and
-  charge (component `paratech:processed`, `machine/Processed`). A world that should start with a finished one sets the block entity's `Processed` NBT.
+- Short of cogs it waits and uses nothing; short of power it waits too. Broken, silk touch or not, it loses everything: progress, charge and the
+  cogs in it (`MachineBlockEntity.dropsItems`). A world that should start with a finished one sets the block entity's `Processed` NBT.
 - `/paratech ff 220` on `/paratech rig processing` skips the wait.
 
 ## Machines
@@ -155,11 +155,15 @@ Each stock slot takes only its cell's item, shown faded when it is out; slots wi
 
 **Breaking Machine**: breaks the block in front of it for 500 RF and keeps the drops in nine slots, for hands, hoppers or tubes.
 - It works like plain netherite tools, whichever suits the block: the same drops (no silk touch or fortune), experience and time, but at least a second a block.
-- It leaves alone, and spends nothing on: unbreakable blocks, blocks no tool harvests, fluids, fire, and every block with a block entity (chests, machines, spawners, beehives).
-- When a drop has no room it waits, with the block unbroken. A redstone signal stops it.
+- It leaves alone, and spends nothing on: unbreakable blocks, fluids and fire. Everything else breaks, chests, machines, spawners and beehives included (the bees fly out).
+- It takes in what was in the block too. `machine/Spills` breaks the block and catches the item entities it throws out (`SpillMixin`), so any mod's container works.
+- When the drops and contents don't all fit it waits, with the block unbroken, until it is completely empty. Then it breaks the block anyway, keeps what fits and drops the rest
+  where the block was. `Spills.contents` is the forecast for that; a container it doesn't know breaks without the wait, and still loses nothing.
+- A redstone signal stops it, and a jukebox in front is one while its song plays.
 - Six facings; the front faces whoever places it.
 
-**Hyper-Compression Machine** and **Material Encoding Machine**: one material in, one item out, 200 RF a tick for 5 seconds, so 20,000 RF each. Both are
+**Hyper-Compression Machine** and **Material Encoding Machine**: one material in, one item out. A sheet takes 30 seconds at 200 RF a tick (120,000 RF, more than
+a battery bank holds; the machine holds 40,000), an encoded item 5 seconds at 1,000 RF a tick (100,000 RF, which is also what the machine holds). Both are
 `machine/ConverterBlockEntity`, and their conversions are JSON (`paratech:compression`, `paratech:encoding`: `ingredient`, `result`, optional `count` and `time`,
 whose defaults are in `Rf.java`).
 - Hyper-Compressed Sheets take four ingots: copper, gold, iron, netherite, electronum, carbon steel, scrantonum, balance.
@@ -168,12 +172,14 @@ whose defaults are in `Rf.java`).
 - Both keep their progress while they wait for power or water. Nothing uses the sheets and encoded ingots yet.
 
 **Placing Machine**: the Breaking Machine's counterpart, the same block class around `machine/PlacingMachineBlockEntity`: same six facings, redstone and pace (one block a second at most).
-- It places the first of the blocks in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.
+- It places the first of the blocks and buckets in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.
 - The item's own placing code runs, so the rules are a player's (support, entities in the way, water and grass give way, slabs double up) and shulker boxes and battery banks keep what they hold.
   It counts as clicking the machine's front: logs lie along it, stairs and machines turn as if a player stood in its place.
 - `Placement` must keep overriding `canReplaceExisting`: vanilla's automatic context calls itself forever for a slab on a slab.
-- It takes no powder snow buckets (the empty bucket would be lost), other buckets, or operator blocks. Hoppers and tubes fill it but can't empty it.
-- Facing the same spot as a Breaking Machine it makes a loop that loses nothing. The breaker still leaves shulker boxes and machines alone.
+- Buckets of water, lava, powder snow and mobs work as in a player's hand: the mob comes out, slabs get waterlogged, and water goes into its own water again and again, using up buckets.
+  The empty ones go to a tenth slot, all that hoppers and tubes can take from. When it is full (16), full buckets wait, but blocks in the other slots are still placed.
+- It takes no operator blocks.
+- Facing the same spot as a Breaking Machine it makes a loop that loses nothing, shulker boxes included.
 
 **Furnace Machine**: smelts at furnace speed on 25 RF a tick (5,000 RF for an ordinary item), using the vanilla smelting recipes, so ours with a count work too.
 Only things that smelt go in. Experience builds up as in a furnace, for whoever next takes from the output by hand or breaks the machine.
@@ -271,12 +277,14 @@ skips no step. No mobs spawn inside. The tubes' ends are worked out in the layou
 - Coils had no recipe: four ingots in the corners and a stick in the middle.
 - The bank's capacity, machine buffers and craft times are ours.
 - Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
-- The Breaking Machine's tier, pace, drops, facing, redstone and what it refuses, and the Alloy Machine's speed and buffer, are ours.
-- So are: that a finished Processing Experiment goes on using power, and keeps its progress when broken; the ingots per sheet, the 5 seconds, and what counts as cooling water.
+- The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
+- So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the hazards' strengths, the glyphs' range and rarity, everything about how the worms' clock runs, how many essences three worms make, and what the Micro-Factory holds.
+
+- And: that full buckets wait when the Placing Machine's empty-bucket slot is full, and that any pickaxe harvests the five metal blocks (as with the Block of Electronum before them).
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory>`, `hazard <give|clear> <all|name> [who]`, `worms <seconds>` (ages the worms on you and near you), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

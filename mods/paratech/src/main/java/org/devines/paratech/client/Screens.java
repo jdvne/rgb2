@@ -65,7 +65,7 @@ final class Screens {
 			boolean blocked = status == ConverterBlockEntity.Status.FULL || status == ConverterBlockEntity.Status.WATER || status == ConverterBlockEntity.Status.POWER;
 			Gui.arrow(ctx, x + 82, y + 30, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
 			label(ctx, Text.translatable("gui.paratech.converter." + status.name().toLowerCase(java.util.Locale.ROOT), handler.get(4)), 93, 56, true);
-			energy(ctx, 10, 17, 52, Rf.CONVERTER_MAX);
+			energy(ctx, 10, 17, 52, handler.kind.maxEnergy);
 		}
 	}
 
@@ -215,7 +215,7 @@ final class Screens {
 		@Override
 		protected void drawMachine(DrawContext ctx) {
 			var status = PlacingMachineBlockEntity.Status.values()[Math.floorMod(handler.get(2), PlacingMachineBlockEntity.Status.values().length)];
-			boolean blocked = status == PlacingMachineBlockEntity.Status.POWER || status == PlacingMachineBlockEntity.Status.REFUSED;
+			boolean blocked = status == PlacingMachineBlockEntity.Status.POWER || status == PlacingMachineBlockEntity.Status.REFUSED || status == PlacingMachineBlockEntity.Status.BUCKETS;
 			Gui.arrow(ctx, x + 114, y + 36, handler.get(1) / (float) Rf.PLACE_TICKS, Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
 			label(ctx, Text.translatable("gui.paratech.placing." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 75, true);
 			energy(ctx, 10, 17, 52, Rf.PLACER_MAX);

@@ -140,6 +140,13 @@ public class StorageBlockEntity extends BlockEntity implements NamedScreenHandle
 		return nbt;
 	}
 
+	/** Everything in it, in whole stacks. */
+	public List<ItemStack> contents() {
+		List<ItemStack> all = new ArrayList<>();
+		for (Entry e : entries) for (long left = e.amount; left > 0; left -= 64) all.add(e.variant.toStack((int) Math.min(64, left)));
+		return all;
+	}
+
 	void scatter() {
 		if (world == null || world.isClient) return;
 		for (Entry e : entries) for (ItemStack s = e.take(64); !s.isEmpty(); s = e.take(64)) ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), s);

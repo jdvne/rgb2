@@ -87,8 +87,13 @@ public class SynParatechRubies implements ModInitializer {
 			CopperWire.flush(world);
 			check.accept(rig.get(2, 0, 0).get(CopperDustBlock.POWER) > 0, "dust glows beside a perpetual motion generator");
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 200);
-			check.accept(rig.be(8, 0, 0, MachineBlockEntity.class).getEnergy() > 0, "dust carries RF to a bank");
 			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() > 0, "dust carries RF to a burr mill");
+			// the bank by itself: beside a mill it hands on what it gets
+			rig.set(7, 1, 0, net.minecraft.block.Blocks.AIR);
+			CopperWire.flush(world);
+			rig.be(8, 0, 0, MachineBlockEntity.class).setEnergy(0);
+			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
+			slow(rig, 8, 0, check);
 			// the same mill and a Paratech bank on Electronum Wire: from a full bank to the mill, and from a Rubies push to the bank
 			rig.fill(1, 9, -2, 2, 0, 1, net.minecraft.block.Blocks.AIR);
 			rig.machine(1, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 1_000);
@@ -121,13 +126,10 @@ public class SynParatechRubies implements ModInitializer {
 			CopperWire.flush(world);
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
 			for (int i = 0; i < workers.length; i++) slow(rig, 3 + i, 1, check);
-			// a battery bank as the sink, then as the source, and one that has room for less than a helping
-			rig.machine(3, 1, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 0);
+			// one that has room for less than a helping, then a battery bank as the source
 			MachineBlockEntity nearlyFull = rig.machine(4, 1, 0, org.devines.paratech.ModBlocks.PLACING_MACHINE, Rf.PLACER_MAX - 1);
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
-			slow(rig, 3, 1, check);
 			check.accept(nearlyFull.getEnergy() == Rf.PLACER_MAX, "dust tops up a machine, got " + nearlyFull.getEnergy());
-			rig.set(3, 1, 0, net.minecraft.block.Blocks.AIR);
 			MachineBlockEntity full = rig.machine(1, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK, 1_000);
 			MachineBlockEntity sink = rig.machine(5, 1, 0, org.devines.paratech.ModBlocks.ALLOY_MACHINE, 0);
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 40);
