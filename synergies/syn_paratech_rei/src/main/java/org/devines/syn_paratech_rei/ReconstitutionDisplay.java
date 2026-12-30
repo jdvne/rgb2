@@ -11,8 +11,11 @@ import me.shedaniel.rei.api.common.util.EntryIngredients;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.RecipeEntry;
+import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Identifier;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.recipe.ReconstitutionRecipe;
 
 import java.util.ArrayList;
@@ -28,33 +31,40 @@ public class ReconstitutionDisplay extends BasicDisplay {
 			EntryIngredient.codec().listOf().fieldOf("inputs").forGetter(ReconstitutionDisplay::getInputEntries),
 			EntryIngredient.codec().listOf().fieldOf("outputs").forGetter(ReconstitutionDisplay::getOutputEntries),
 			Identifier.CODEC.optionalFieldOf("location").forGetter(ReconstitutionDisplay::getDisplayLocation),
-			Codec.INT.fieldOf("data").forGetter(d -> d.data)
+			Codec.INT.listOf().fieldOf("data").forGetter(d -> d.data)
 		).apply(i, ReconstitutionDisplay::new)),
 		PacketCodec.tuple(
 			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), ReconstitutionDisplay::getInputEntries,
 			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), ReconstitutionDisplay::getOutputEntries,
 			PacketCodecs.optional(Identifier.PACKET_CODEC), ReconstitutionDisplay::getDisplayLocation,
-			PacketCodecs.VAR_INT, d -> d.data,
+			PacketCodecs.VAR_INT.<net.minecraft.network.RegistryByteBuf>cast().collect(PacketCodecs.toList()), d -> d.data,
 			ReconstitutionDisplay::new));
 
-	/** Ordinal of the {@link org.devines.paratech.data.AnomalyData} it needs, or -1 for none. */
-	final int data;
+	/** Ordinals of all the {@link AnomalyData} it needs. */
+	final List<Integer> data;
 
 	ReconstitutionDisplay(RecipeEntry<ReconstitutionRecipe> recipe) {
 		this(inputs(recipe.value()), List.of(EntryIngredients.of(recipe.value().result())),
-			Optional.of(recipe.id().getValue()), recipe.value().data().map(Enum::ordinal).orElse(-1));
+			Optional.of(recipe.id().getValue()), recipe.value().data().stream().map(Enum::ordinal).toList());
 	}
 
 	private static List<EntryIngredient> inputs(ReconstitutionRecipe recipe) {
 		List<EntryIngredient> in = new ArrayList<>();
 		for (int i = 0; i < 13; i++) in.add(recipe.cell(i).map(EntryIngredients::ofIngredient).orElse(EntryIngredient.empty()));
-		in.add(recipe.data().map(d -> EntryIngredients.of(ModItems.tool(d))).orElse(EntryIngredient.empty()));
+		in.add(recipe.data().isEmpty() ? EntryIngredient.empty() : EntryIngredients.of(ModItems.tool(recipe.data().toArray(AnomalyData[]::new))));
 		return in;
 	}
 
-	private ReconstitutionDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs, Optional<Identifier> location, int data) {
+	private ReconstitutionDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs, Optional<Identifier> location, List<Integer> data) {
 		super(inputs, outputs, location);
 		this.data = data;
+	}
+
+	/** "Needs T1 Formation data"; several kinds leave no room on the page for more than their names. */
+	Text needs() {
+		if (data.isEmpty()) return Text.translatable("rei.syn_paratech_rei.needs_none");
+		List<Text> kinds = data.stream().<Text>map(d -> AnomalyData.values()[d].text()).toList();
+		return kinds.size() == 1 ? Text.translatable("rei.syn_paratech_rei.needs", kinds.getFirst()) : Texts.join(kinds, Text.literal(" + "));
 	}
 
 	@Override public CategoryIdentifier<?> getCategoryIdentifier() { return ID; }

@@ -11,7 +11,6 @@ import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.text.Text;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModBlocks;
-import org.devines.paratech.data.AnomalyData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +29,7 @@ public class ReconstitutionCategory implements DisplayCategory<ReconstitutionDis
 		int x = bounds.getCenterX() - 82, y = bounds.y + 19, mid = y + 36;
 		List<Widget> out = new ArrayList<>(List.of(
 			Widgets.createRecipeBase(bounds),
-			Widgets.createLabel(new Point(bounds.getCenterX(), bounds.y + 6), display.data < 0 ? Text.translatable("rei.syn_paratech_rei.needs_none") : Text.translatable("rei.syn_paratech_rei.needs", AnomalyData.values()[display.data].text())).noShadow().color(0xFF404040, 0xFFBBBBBB),
+			Widgets.createLabel(new Point(bounds.getCenterX(), bounds.y + 6), display.needs()).noShadow().color(0xFF404040, 0xFFBBBBBB),
 			Widgets.createSlot(new Point(x, mid)).entries(display.getInputEntries().get(13)).markInput(),
 			Widgets.createArrow(new Point(x + 117, mid - 1)),
 			Widgets.createResultSlotBackground(new Point(x + 148, mid)),

@@ -1018,6 +1018,28 @@ def vial(color, label):
     return px
 
 
+def complex_core(x, y):
+    """The basic core grown up: an electronum coil in a steel frame, with an iron bolt in each corner and a lit contact on each side."""
+    if x in (2, 13) and y in (2, 13): return shade(IRON, 1.3 if x + y < 16 else .9)
+    if (x in (1, 14) and y in (7, 8)) or (y in (1, 14) and x in (7, 8)): return shade(CYAN, 1.3)
+    return boxed(coil(ELECTRONUM), STEEL)(x, y)
+
+
+def mote(color):
+    """A speck of light: white in the middle, fading out, with four longer rays and two stray sparks."""
+    def px(x, y):
+        dx, dy = abs(x - 7.5), abs(y - 7.5)
+        r = math.hypot(dx, dy)
+        if r < 1.6: return shade(WHITE, 1.3)
+        if r < 2.9: return shade(color, 1.65)
+        if r < 4.1: return shade(color, 1.2)
+        if min(dx, dy) < 1 and r < 7.6: return (*shade(color, 1.35)[:3], 255 if r < 5.6 else 170)
+        if r < 5.3: return (*shade(color, 1)[:3], 190)
+        if r < 6.3: return (*shade(color, .85)[:3], 90)
+        return shade(color, 1.6) if (x, y) in ((12, 2), (2, 12)) else T
+    return px
+
+
 # The later generators: the face, and the casing and hub color of the top and bottom.
 GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
@@ -1040,6 +1062,7 @@ ITEMS = {
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
 ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6)}
+ITEMS |= {"complex_machine_core": complex_core, "blue_energy_mote": mote(0x3E7BFF)}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],

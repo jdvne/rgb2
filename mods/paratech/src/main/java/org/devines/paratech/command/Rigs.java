@@ -42,7 +42,6 @@ import org.devines.paratech.world.LibraryLayout;
 import org.devines.paratech.world.SealedChamber;
 import org.devines.paratech.world.SmallDroneFeature;
 import org.devines.paratech.world.StaircaseLayout;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -236,7 +235,7 @@ public final class Rigs {
 				rig.clear(1, 6, -4, 4, 4);
 				for (int i = 0; i < 3; i++) {
 					ReconstitutionTableBlockEntity table = (ReconstitutionTableBlockEntity) rig.machine(4, 2 * i - 2, 0, ModBlocks.RECONSTITUTION_TABLE, 0);
-					lay(table, PROCESSING[i], i == 0 ? null : AnomalyData.PROCESSING_1);
+					if (i == 0) lay(table, PROCESSING[i]); else lay(table, PROCESSING[i], AnomalyData.PROCESSING_1);
 				}
 				return List.of();
 			}
@@ -295,7 +294,7 @@ public final class Rigs {
 			}
 			case "glyph_experiment" -> {   // its recipe on the left, one to use on the right
 				rig.clear(1, 6, -4, 4, 4);
-				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "hihfdfhihaaaa", null);
+				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "hihfdfhihaaaa");
 				rig.set(4, 1, 0, ModBlocks.GLYPH_EXPERIMENT);
 				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4));
 			}
@@ -502,10 +501,10 @@ public final class Rigs {
 	public static ItemStack stack(ItemConvertible item, int count) { return new ItemStack(item, count); }
 	private static ItemStack battery() { return org.devines.paratech.power.BatteryItem.setEnergy(stack(ModItems.ELECTRONUM_BATTERY, 1), Rf.BATTERY_MAX); }
 
-	/** Lay a recipe out on a table: its 13 cells, and a tool with this data, if any. */
-	static void lay(ReconstitutionTableBlockEntity table, String cells, @Nullable AnomalyData data) {
+	/** Lay a recipe out on a table: its 13 cells, and a tool with all of this data, if any. */
+	static void lay(ReconstitutionTableBlockEntity table, String cells, AnomalyData... data) {
 		for (int i = 0; i < ReconstitutionTableBlockEntity.CELLS; i++) table.setStack(i, ingredient(cells.charAt(i), 1));
-		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, data == null ? ItemStack.EMPTY : ModItems.tool(data));
+		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, data.length == 0 ? ItemStack.EMPTY : ModItems.tool(data));
 	}
 
 	/** A chest, a tube into a machine, and a tube out of it to a second chest, left to right. */

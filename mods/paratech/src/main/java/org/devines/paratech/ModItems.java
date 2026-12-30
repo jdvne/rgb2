@@ -28,7 +28,7 @@ public final class ModItems {
 		NETHERITE_COG = part("netherite_cog"), BALANCE_COG = part("balance_cog");
 	public static final Item COPPER_COIL = part("copper_coil"), GOLD_COIL = part("gold_coil"), ELECTRONUM_COIL = part("electronum_coil");
 	public static final Item IRON_GEARBOX = part("iron_gearbox"), STEEL_GEARBOX = part("steel_gearbox"),
-		SCRANTONUM_GEARBOX = part("scrantonum_gearbox"), NETHERITE_GEARBOX = part("netherite_gearbox"), BASIC_MACHINE_CORE = part("basic_machine_core");
+		SCRANTONUM_GEARBOX = part("scrantonum_gearbox"), NETHERITE_GEARBOX = part("netherite_gearbox"), BASIC_MACHINE_CORE = part("basic_machine_core"), COMPLEX_MACHINE_CORE = part("complex_machine_core");
 	public static final Item REDSTONE_JEWEL = part("redstone_jewel"), LAPIS_JEWEL = part("lapis_jewel"), DIAMOND_JEWEL = part("diamond_jewel"),
 		GOLD_JEWEL = part("gold_jewel"), BLURITE_JEWEL = part("blurite_jewel"), BALANCE_JEWEL = part("balance_jewel");
 	/** What the hyper-compression machine makes. */
@@ -40,6 +40,9 @@ public final class ModItems {
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
 	public static final Item AMNESIA_WORM = part("amnesia_worm"), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
 	public static final Item CLASS_F_AMNESTICS = register("class_f_amnestics", s -> new AmnesticItem(s, 'F', Tuning.CLASS_F_LEVELS)), CLASS_E_AMNESTICS = register("class_e_amnestics", s -> new AmnesticItem(s, 'E', Tuning.CLASS_E_LEVELS));
+
+	/** What a Type Blue Being leaves behind. */
+	public static final Item BLUE_ENERGY_MOTE = part("blue_energy_mote");
 
 	/** Vanilla has none in 1.21.4. */
 	public static final Item COPPER_NUGGET = part("copper_nugget");
@@ -69,7 +72,7 @@ public final class ModItems {
 				for (Item i : new Item[]{SCRANTONUM_NUGGET, SCRANTONUM_INGOT, ELECTRONUM_INGOT, CARBON_STEEL_INGOT, BLURITE_INGOT, BALANCE_INGOT}) e.add(i);
 				for (Block b : new Block[]{ModBlocks.ELECTRONUM_BLOCK, ModBlocks.CARBON_STEEL_BLOCK, ModBlocks.BLURITE_BLOCK, ModBlocks.SCRANTONUM_BLOCK, ModBlocks.BALANCE_BLOCK}) e.add(b);
 				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL,
-					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE,
+					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE, COMPLEX_MACHINE_CORE,
 					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
 				SHEETS.forEach(e::add); ENCODED.forEach(e::add);
 				e.add(ModBlocks.ALLOY_FURNACE); e.add(ModBlocks.RECONSTITUTION_TABLE);
@@ -84,6 +87,7 @@ public final class ModItems {
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
 				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(ModBlocks.GLYPH_EXPERIMENT); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
+				e.add(BLUE_ENERGY_MOTE);
 				e.add(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG);
 			}).build());
 	}

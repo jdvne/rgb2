@@ -111,6 +111,7 @@ public final class Selftest {
 			AmnesticSelftest.run(world, rig, check);
 			ClassESelftest.run(world, rig, check);
 			GlyphExperimentSelftest.run(world, rig, check);
+			MaterialChecks.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -185,6 +186,7 @@ public final class Selftest {
 		// every item of ours can be had: from a recipe, or by mining a drone
 		var made = new java.util.HashSet<Item>(java.util.stream.Stream.concat(tagged(Drones.SHELLS).stream(), tagged(Drones.COMPONENTS).stream()).map(Block::asItem).toList());
 		made.add(ModItems.AMNESIA_WORM); // from dirt
+		made.add(ModItems.BLUE_ENERGY_MOTE); // from a Type Blue Being
 		int ours = 0;
 		for (var r : world.getRecipeManager().values()) {
 			if (!r.id().getValue().getNamespace().equals(Paratech.MOD_ID)) continue;

@@ -24,11 +24,12 @@ import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.world.GatewayResidue;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 
 /** Everything the anomalous data tool can record, and what it is recorded from. A higher tier stands in for the lower ones of its kind. */
 public enum AnomalyData implements StringIdentifiable {
-	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, PERPETUAL_MOTION_3, PERPETUAL_MOTION_4, PERPETUAL_MOTION_5, FORMATION_1, SPATIAL_1, SPATIAL_2, PROCESSING_1, THAUMATURGY_1, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3, MEMETICS_1, MEMETICS_2;
+	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, PERPETUAL_MOTION_3, PERPETUAL_MOTION_4, PERPETUAL_MOTION_5, PERPETUAL_MOTION_6, PERPETUAL_MOTION_7, FORMATION_1, SPATIAL_1, SPATIAL_2, PROCESSING_1, THAUMATURGY_1, THAUMATURGY_2, THAUMATURGY_3, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3, MEMETICS_1, MEMETICS_2;
 
 	public static final Codec<AnomalyData> CODEC = StringIdentifiable.createCodec(AnomalyData::values);
 	public static final PacketCodec<io.netty.buffer.ByteBuf, AnomalyData> PACKET_CODEC = PacketCodecs.VAR_INT.xmap(i -> values()[Math.floorMod(i, values().length)], AnomalyData::ordinal);
@@ -49,6 +50,9 @@ public enum AnomalyData implements StringIdentifiable {
 
 	/** Whether this does for {@code other}: the same kind, and at least its tier. */
 	public boolean covers(AnomalyData other) { return kind.equals(other.kind) && tier >= other.tier; }
+
+	/** Whether what is at hand does for everything that is needed: each kind on its own, all of them together. */
+	public static boolean coversAll(List<AnomalyData> have, List<AnomalyData> needed) { return needed.stream().allMatch(n -> have.stream().anyMatch(d -> d.covers(n))); }
 
 	/** "T1 Perpetual Motion". */
 	public MutableText text() { return Text.translatable("data.paratech.tier", tier, Text.translatable("data.paratech." + kind)); }
