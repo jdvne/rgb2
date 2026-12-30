@@ -1025,6 +1025,17 @@ def complex_core(x, y):
     return boxed(coil(ELECTRONUM), STEEL)(x, y)
 
 
+def quantum_coil(x, y):
+    """A gold coil that is in more than one place: a cyan and a violet double of it to either side, and light along its core."""
+    if 7 <= x <= 8 and y in (0, 1, 14, 15): return shade(CYAN, 1.5 if y in (1, 14) else .9)
+    row, inner = (y - 2) % 4, 2 <= y <= 13
+    if not inner or row == 3: return shade(CYAN, 1.45) if inner and 6 <= x <= 9 else T
+    if 4 <= x <= 11: return shade(GOLD, {0: 1.4, 1: 1, 2: .55}[row] * (.8 if x in (4, 11) else 1))
+    if x in (2, 3): return (*shade(CYAN, 1.2 if row == 0 else .8)[:3], 200 if x == 3 else 110)
+    if x in (12, 13): return (*shade(VIOLET, 1.2 if row == 0 else .8)[:3], 200 if x == 12 else 110)
+    return T
+
+
 def mote(color):
     """A speck of light: white in the middle, fading out, with four longer rays and two stray sparks."""
     def px(x, y):
@@ -1062,7 +1073,7 @@ ITEMS = {
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
 ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6)}
-ITEMS |= {"complex_machine_core": complex_core, "blue_energy_mote": mote(0x3E7BFF)}
+ITEMS |= {"complex_machine_core": complex_core, "quantum_coil": quantum_coil, "blue_energy_mote": mote(0x3E7BFF)}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],

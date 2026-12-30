@@ -117,6 +117,12 @@ i . . . T      Material Encoding Machine: T1 Processing
 . C G C .      C electronum coil, G glass, u copper coil, M basic machine core
 . u M u .
 T . . . i
+
+E . . . E      Quantum Coil: T1 Processing (the issue says "Production")
+. o O o .      E encoded electronum, o gold coil, O encoded obsidian, S hyper-compressed carbon steel sheet
+. o S o .
+. o O o .
+E . . . E
 ```
 
 ## Power
@@ -171,7 +177,7 @@ whose defaults are in `Rf.java`).
 - Hyper-Compressed Sheets take four ingots: copper, gold, iron, netherite, electronum, carbon steel, scrantonum, balance.
 - Encoded Ingots take one: copper, iron, gold, electronum, carbon steel, blurite ingot, obsidian, diamond, emerald.
 - The Hyper-Compression Machine runs only with water on one of its six sides: a source, flowing water or a waterlogged block. The water isn't used up.
-- Both keep their progress while they wait for power or water. Nothing uses the sheets and encoded ingots yet.
+- Both keep their progress while they wait for power or water.
 
 **Placing Machine**: the Breaking Machine's counterpart, the same block class around `machine/PlacingMachineBlockEntity`: same six facings, redstone and pace (one block a second at most).
 - It places the first of the blocks and buckets in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.

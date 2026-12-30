@@ -26,7 +26,7 @@ public final class ModItems {
 	public static final Item BLURITE_INGOT = part("blurite_ingot"), BALANCE_INGOT = part("balance_ingot");
 	public static final Item IRON_COG = part("iron_cog"), CARBON_STEEL_COG = part("carbon_steel_cog"), SCRANTONUM_COG = part("scrantonum_cog"),
 		NETHERITE_COG = part("netherite_cog"), BALANCE_COG = part("balance_cog");
-	public static final Item COPPER_COIL = part("copper_coil"), GOLD_COIL = part("gold_coil"), ELECTRONUM_COIL = part("electronum_coil");
+	public static final Item COPPER_COIL = part("copper_coil"), GOLD_COIL = part("gold_coil"), ELECTRONUM_COIL = part("electronum_coil"), QUANTUM_COIL = part("quantum_coil");
 	public static final Item IRON_GEARBOX = part("iron_gearbox"), STEEL_GEARBOX = part("steel_gearbox"),
 		SCRANTONUM_GEARBOX = part("scrantonum_gearbox"), NETHERITE_GEARBOX = part("netherite_gearbox"), BASIC_MACHINE_CORE = part("basic_machine_core"), COMPLEX_MACHINE_CORE = part("complex_machine_core");
 	public static final Item REDSTONE_JEWEL = part("redstone_jewel"), LAPIS_JEWEL = part("lapis_jewel"), DIAMOND_JEWEL = part("diamond_jewel"),
@@ -71,7 +71,7 @@ public final class ModItems {
 					ModBlocks.DRONE_COMPONENT, ModBlocks.DRONE_COMPONENT_CORE, ModBlocks.DRONE_COMPONENT_CONDUIT, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_COMPONENT}) e.add(b);
 				for (Item i : new Item[]{SCRANTONUM_NUGGET, SCRANTONUM_INGOT, ELECTRONUM_INGOT, CARBON_STEEL_INGOT, BLURITE_INGOT, BALANCE_INGOT}) e.add(i);
 				for (Block b : new Block[]{ModBlocks.ELECTRONUM_BLOCK, ModBlocks.CARBON_STEEL_BLOCK, ModBlocks.BLURITE_BLOCK, ModBlocks.SCRANTONUM_BLOCK, ModBlocks.BALANCE_BLOCK}) e.add(b);
-				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL,
+				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL, QUANTUM_COIL,
 					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE, COMPLEX_MACHINE_CORE,
 					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
 				SHEETS.forEach(e::add); ENCODED.forEach(e::add);

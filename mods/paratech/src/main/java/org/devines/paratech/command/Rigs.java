@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -61,6 +61,9 @@ public final class Rigs {
 	/** The same for the Glyph Experiment, and the data it needs. */
 	private static final String GLYPHS = "hihfdfhihaaaa";
 	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
+	/** The same for the Quantum Coil and what follows from it, and the data each needs. */
+	static final String[] QUANTUM = {"oOoowooOoeeee"};
+	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1};
 	/** Perpetual Motion Generators 1 to 4. */
 	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
 
@@ -300,6 +303,11 @@ public final class Rigs {
 				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), GLYPHS, GLYPH_DATA);
 				rig.set(4, 1, 0, ModBlocks.GLYPH_EXPERIMENT);
 				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4), ModItems.tool(AnomalyData.MEMETICS_1), ModItems.tool(AnomalyData.THAUMATURGY_1));
+			}
+			case "quantum_recipes" -> {   // a table each
+				rig.clear(1, 6, -4, 4, 4);
+				for (int i = 0; i < QUANTUM.length; i++) lay((ReconstitutionTableBlockEntity) rig.machine(4, 2 * i - 2, 0, ModBlocks.RECONSTITUTION_TABLE, 0), QUANTUM[i], QUANTUM_DATA[i]);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
 			case "glyph_machine" -> {   // chest -> tube -> reconstitution machine set to glyph experiments -> tube -> chest, a creative generator behind it
 				rig.clear(1, 6, -4, 4, 4);
@@ -569,9 +577,15 @@ public final class Rigs {
 			case 'a' -> stack(Items.BOOK, count);
 			case '2' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, count);
 			case '3' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, count);
+			case 'O' -> named("encoded_obsidian", count);
+			case 'e' -> named("encoded_electronum_ingot", count);
+			case 'w' -> named("hyper_compressed_carbon_steel_sheet", count);
 			default -> ItemStack.EMPTY;
 		};
 	}
+
+	/** The sheets and encoded items have no constants. */
+	static ItemStack named(String item, int count) { return stack(net.minecraft.registry.Registries.ITEM.get(org.devines.paratech.Paratech.id(item)), count); }
 
 	/** Awake or not, it does nothing: only something to record. */
 	private static MobEntity monster(Rig rig, EntityType<? extends MobEntity> type, int f, int r) {

@@ -11,6 +11,7 @@ import net.minecraft.server.world.ServerWorld;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
+import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.recipe.GridInput;
 import org.devines.paratech.recipe.ReconstitutionRecipe;
 
@@ -24,6 +25,7 @@ final class MaterialChecks {
 	static void run(ServerWorld world, BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
 		data(world, check);
 		crafts(world, check);
+		quantum(rig.apply("quantum_recipes", 0), check);
 	}
 
 	/** How recipes read the data they need: none, one, or a list, of which a tool must have everything. */
@@ -54,6 +56,17 @@ final class MaterialChecks {
 		for (int i = 0; i < crafts.length; i += 2) {
 			ItemStack out = Selftest.craft(world, (String) crafts[i], key);
 			check.accept(out.isOf((Item) crafts[i + 1]) && out.getCount() == 1, crafts[i] + " crafts one " + crafts[i + 1] + ", got " + out);
+		}
+	}
+
+	/** Each table makes its item with the data it has, and nothing without. */
+	private static void quantum(Rig r, BiConsumer<Boolean, String> check) {
+		Item[] made = {ModItems.QUANTUM_COIL};
+		for (int i = 0; i < made.length; i++) {
+			ReconstitutionTableBlockEntity table = r.be(4, 2 * i - 2, 0, ReconstitutionTableBlockEntity.class);
+			check.accept(table.preview().isOf(made[i]) && table.preview().getCount() == 1, made[i] + " is made with " + Rigs.QUANTUM_DATA[i] + ", got " + table.preview());
+			table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, new ItemStack(ModItems.ANOMALOUS_DATA_TOOL));
+			check.accept(table.preview().isEmpty(), "and not without it");
 		}
 	}
 

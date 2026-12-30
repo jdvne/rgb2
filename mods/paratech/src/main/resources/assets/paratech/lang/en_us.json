@@ -39,6 +39,7 @@
   "item.paratech.copper_coil": "Copper Coil",
   "item.paratech.gold_coil": "Gold Coil",
   "item.paratech.electronum_coil": "Electronum Coil",
+  "item.paratech.quantum_coil": "Quantum Coil",
   "item.paratech.electronum_battery": "Electronum Battery",
   "item.paratech.tube_filter": "Tube Filter",
   "item.paratech.anomalous_data_tool": "Anomalous Data Tool",
@@ -399,5 +400,6 @@
   "message.paratech.glyph_experiment.running": "Still writing: %s%% done",
   "command.paratech.glyphs": "Glyphs in loaded chunks within 128 blocks: %s of Class F, %s of Class E",
   "command.paratech.rig.glyph_experiment": "Left: a Reconstitution Table with the Glyph Experiment's recipe. Right: one to use. It takes 10 levels, or none in creative",
+  "command.paratech.rig.quantum_recipes": "A table with a Quantum Coil laid out",
   "command.paratech.rig.glyph_machine": "A Reconstitution Machine making Glyph Experiments from a chest of parts. The data tool in it holds both kinds of data they need; you have two with one kind each"
 }
