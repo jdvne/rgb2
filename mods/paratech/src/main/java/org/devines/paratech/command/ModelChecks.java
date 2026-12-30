@@ -5,11 +5,16 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Properties;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.machine.FacingPoweredBlock;
+import org.devines.paratech.machine.Joints;
+import org.devines.paratech.machine.PoweredBlock;
 import org.devines.paratech.machine.Processed;
 import org.devines.paratech.machine.ProcessingExperimentBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlock.Stage;
@@ -21,7 +26,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
-/** The blocks one can see into ({@link ModBlocks#OPENWORK}): all of them side by side, and the check that they are still solid blocks to everything but light. */
+/** The blocks one can see into ({@link ModBlocks#OPENWORK}): all of them side by side, alone and joined to things, and the checks that they are still solid blocks to everything but light, and show what is joined. */
 final class ModelChecks {
 	/** In front, those that always look alike; behind them and one up, those with states: idle on the left of each pair, at work on the right. */
 	private static final List<Block> STEADY = List.of(ModBlocks.ITEM_BRIDGE, ModBlocks.POWER_BRIDGE, ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3,
@@ -78,6 +83,78 @@ final class ModelChecks {
 		}
 		BlockState middle = r.get(BACK, SPAWNER + 1, 1);
 		check.accept(middle.get(SpawnerGeneratorBlock.ACTIVE) && !r.get(BACK, -11, 1).get(SpawnerGeneratorBlock.ACTIVE), "the spawner generators on the right work, the one on the left doesn't");
+	}
+
+	// ---- what is joined to them ------------------------------------------------------------------------------------
+
+	private static final int PER_ROW = 6, STEP = 4;
+	/** Copper dust, if Rubies is there. */
+	private static final Identifier DUST = Identifier.of("rubies", "copper_dust");
+
+	private static int row(int i) { return i / PER_ROW; }
+	/** Where the i-th is: rows one behind the other, each two higher. */
+	private static int f(int i) { return 4 + 4 * row(i); }
+	private static int r(int i) { return STEP * (i % PER_ROW) - 10; }
+	private static int u(int i) { return 2 * row(i); }
+
+	/** Each with something on five sides: cables on the left, on top and below, a tube behind, dust on the right. Last, a generator right beside a bank, and two spawner generators in one with cables. */
+	static List<ItemStack> connected(Rig rig) {
+		rig.clear(1, 14, -12, 14, 8);
+		int count = Joints.BLOCKS.size();
+		for (int i = 0; i < 3; i++) rig.fill(3 + 4 * i, 6 + 4 * i, -12, 13, -1, 2 * i - 1, Blocks.SMOOTH_STONE);
+		for (int i = 0; i < count; i++) {
+			Block block = Joints.BLOCKS.get(i);
+			boolean powered = block instanceof PoweredBlock;
+			rig.set(f(i), r(i), u(i), block);
+			rig.set(f(i) + 1, r(i), u(i), ModBlocks.ITEM_TUBE);
+			rig.set(f(i), r(i), u(i) + 1, powered ? ModBlocks.ELECTRONUM_WIRE : ModBlocks.ITEM_TUBE);
+			rig.set(f(i), r(i), u(i) - 1, powered ? ModBlocks.ELECTRONUM_WIRE : ModBlocks.ITEM_TUBE);
+			rig.set(f(i), r(i) - 1, u(i), powered ? ModBlocks.ELECTRONUM_WIRE : ModBlocks.ITEM_TUBE);
+			if (powered && Registries.BLOCK.containsId(DUST)) rig.set(f(i), r(i) + 1, u(i), Registries.BLOCK.get(DUST));
+		}
+		rig.set(f(count), r(count), u(count), ModBlocks.PERPETUAL_MOTION_GENERATOR_1);
+		rig.set(f(count), r(count) + 1, u(count), ModBlocks.ELECTRONUM_BATTERY_BANK);
+		int last = count + 1;
+		for (int i = 0; i < 2; i++) rig.set(f(last), r(last) + i, u(last), ModBlocks.SPAWNER_GENERATOR);
+		for (int side : new int[]{-1, 2}) rig.set(f(last), r(last) + side, u(last), ModBlocks.ELECTRONUM_WIRE);
+		rig.set(f(last), r(last) + 1, u(last) + 1, ModBlocks.ELECTRONUM_WIRE);
+		return List.of(new ItemStack(ModBlocks.ELECTRONUM_WIRE, 64), new ItemStack(ModBlocks.ITEM_TUBE, 64), new ItemStack(Registries.ITEM.get(DUST), 64), new ItemStack(ModBlocks.SPAWNER_GENERATOR, 16));
+	}
+
+	private static Joints.Kind joint(Rig r, int f, int side, int u, Direction d) { return Joints.at(r.world, r.at(f, side, u), r.get(f, side, u), d); }
+
+	static void joints(Rig r, BiConsumer<Boolean, String> check) {
+		Direction left = r.right.getOpposite();
+		for (int i = 0; i < Joints.BLOCKS.size(); i++) {
+			Block block = Joints.BLOCKS.get(i);
+			Joints.Kind cable = block instanceof PoweredBlock ? Joints.Kind.CABLE : Joints.Kind.TUBE;
+			int f = f(i), side = r(i), u = u(i);
+			check.accept(r.get(f, side, u).isOf(block), "the connected rig has " + block + ", got " + r.get(f, side, u));
+			for (Direction d : new Direction[]{left, Direction.UP, Direction.DOWN}) check.accept(joint(r, f, side, u, d) == cable, block + " has a socket for a " + cable.asString() + " " + d.asString() + ", got " + joint(r, f, side, u, d));
+			check.accept(joint(r, f, side, u, r.forward) == Joints.Kind.TUBE && joint(r, f, side, u, r.forward.getOpposite()) == null, block + " has one for the tube behind it, and none in front");
+			// gone with what was joined, and back with it; the block itself hears of neither, as one from an old world wouldn't
+			BlockPos beside = r.at(f, side - 1, u);
+			BlockState was = r.world.getBlockState(beside), self = r.get(f, side, u);
+			r.world.setBlockState(beside, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			check.accept(joint(r, f, side, u, left) == null, block + " loses the socket with what was joined");
+			r.world.setBlockState(beside, Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			check.accept(joint(r, f, side, u, left) == null, "stone beside " + block + " isn't joined");
+			r.world.setBlockState(beside, was, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			check.accept(joint(r, f, side, u, left) == cable && r.get(f, side, u) == self, "and has it again");
+			for (Direction front : Direction.Type.HORIZONTAL) for (Direction d : Direction.values()) for (Joints.Kind kind : Joints.Kind.values()) if (Joints.has(block, kind, d)) {
+				BlockState turned = self.contains(FacingPoweredBlock.FACING) ? self.with(FacingPoweredBlock.FACING, front) : self;
+				Identifier id = Joints.model(turned, kind, d);
+				check.accept(ModelChecks.class.getResource("/assets/" + id.getNamespace() + "/models/" + id.getPath() + ".json") != null, "there is a model " + id);
+			}
+		}
+		int n = Joints.BLOCKS.size(), f = f(n), side = r(n), u = u(n);
+		check.accept(joint(r, f, side, u, r.right) == Joints.Kind.CABLE && joint(r, f, side + 1, u, left) == Joints.Kind.CABLE, "a generator and a bank that touch are joined, on both");
+		r.set(f, side, u, ModBlocks.ELECTRONUM_BATTERY_BANK);
+		check.accept(joint(r, f, side, u, r.right) == null, "two banks aren't, as no power passes");
+		r.set(f, side, u, ModBlocks.PERPETUAL_MOTION_GENERATOR_1);
+		side = r(n + 1);
+		check.accept(joint(r, f, side, u, r.right) == null && joint(r, f, side, u, left) == Joints.Kind.CABLE && joint(r, f, side + 1, u, r.right) == Joints.Kind.CABLE && joint(r, f, side + 1, u, Direction.UP) == Joints.Kind.CABLE,
+			"spawner generators in one cage have sockets on the outside only");
 	}
 
 	private ModelChecks() {}

@@ -123,7 +123,7 @@ def frame(tex="frame", floor=True):
                 a.insert(axis, 3); b.insert(axis, 13)
                 out.append(box(a, b, tex, [s for s in SIDES if s not in ENDS[axis]]))
     out += [box((x, y, z), (x + 3, y + 3, z + 3), tex) for x in (0, 13) for y in (0, 13) for z in (0, 13)]
-    return out + ([box((2, 0, 2), (14, 1, 14), tex, ("up", "down"))] if floor else [])
+    return out + ([box((2, .5, 2), (14, 1, 14), tex, ("up", "down"))] if floor else [])
 
 
 def stone(tex, foot, *steps, glow=15):
@@ -162,7 +162,7 @@ model("item_bridge", "item_bridge_frame", frame() + stone("crystal", 2, (1, 2), 
 # A small one held between two coils by nothing but the lightning.
 model("power_bridge", "power_bridge_frame", frame() + stone("crystal", 5, (1, 1), (2, 4), (1, 1))
     + [box((4, 1, 4), (12, 2, 12), "steel"), box((5, 2, 5), (11, 4, 11), "coil", glow=12, up="top"), box((5, 12, 5), (11, 14, 11), "coil", glow=12, up="top", down="top"),
-       box((2, 14, 7), (7, 15, 9), "steel"), box((9, 14, 7), (14, 15, 9), "steel"), box((7, 14, 2), (9, 15, 14), "steel"), plane("z", 8, (2, 4), (14, 12), "arcs", 15), plane("x", 8, (4, 2), (12, 14), "arcs", 15)],
+       box((2, 14.2, 7), (7, 15, 9), "steel"), box((9, 14.2, 7), (14, 15, 9), "steel"), box((7, 14.2, 2), (9, 15, 14), "steel"), plane("z", 8, (2, 4), (14, 12), "arcs", 15), plane("x", 8, (4, 2), (12, 14), "arcs", 15)],
     frame="power_bridge_frame", crystal="blurite_crystal", coil="electronum_winding", top="electronum_hoop_top", steel="steel", arcs="power_bridge_arcs")
 
 # On one stand, at the back, so nothing is in the way of the wheel.
@@ -180,11 +180,11 @@ model("perpetual_motion_generator_4", "perpetual_motion_generator_4_frame", fram
 model("perpetual_motion_generator_5", "perpetual_motion_generator_5_frame", frame() + [box((2, 13, 7), (14, 15, 9), "steel")] + extrude("perpetual_motion_generator_5_balls", "balls", 6.5, 9.5, shift=-.5)
     + extrude("perpetual_motion_generator_5_strings", "strings", 7.5, 8.5, shift=-.5) + extrude("perpetual_motion_generator_5_clicks", "clicks", 7, 9, 15, shift=-.5),
     frame="perpetual_motion_generator_5_frame", steel="steel", balls="perpetual_motion_generator_5_balls", strings="perpetual_motion_generator_5_strings", clicks="perpetual_motion_generator_5_clicks")
-model("perpetual_motion_generator_6", "perpetual_motion_generator_6_frame", frame(floor=False) + [box((2, 0, 2), (14, 2, 14), "board", ("up", "down"), 9), box((5, 5, 5), (11, 11, 11), "chip", glow=13)] + ring("hoop", 5, 1, 7, 9, 12, up="top", down="top")
+model("perpetual_motion_generator_6", "perpetual_motion_generator_6_frame", frame(floor=False) + [box((2, .5, 2), (14, 2, 14), "board", ("up", "down"), 9), box((5, 5, 5), (11, 11, 11), "chip", glow=13)] + ring("hoop", 5, 1, 7, 9, 12, up="top", down="top")
     + corners(lambda at: [box(*at(5, 2, 5, 6, 5, 6), "pin")]),
     frame="perpetual_motion_generator_6_frame", board="perpetual_motion_generator_6_board", chip="perpetual_motion_generator_6_chip", hoop="electronum_hoop", top="electronum_hoop_top", pin="minecraft:block/gold_block")
 
-model("electronum_battery_bank", "electronum_battery_bank_frame", frame() + corners(lambda at: [box(*at(2, 1, 2, 7, 15, 7), "cell", ("north", "south", "west", "east"), 11), box(*at(2, 14, 2, 7, 15, 7), "steel", ("up",)), box(*at(4, 15, 4, 5, 16, 5), "pole")]),
+model("electronum_battery_bank", "electronum_battery_bank_frame", frame() + corners(lambda at: [box(*at(2, 1, 2, 7, 15, 7), "cell", ("north", "south", "west", "east"), 11), box(*at(2, 14, 2, 7, 15, 7), "steel", ("up",)), box(*at(3.2, 15, 3.2, 4.2, 15.7, 4.2), "pole")]),
     frame="electronum_battery_bank_frame", cell="electronum_battery_bank_cell", steel="steel", pole="electronum_block")
 model("creative_generator", "creative_generator_frame", frame() + extrude("creative_generator_light", "light", 6, 10, 15),
     frame="creative_generator_frame", light="creative_generator_light")
@@ -215,7 +215,7 @@ model("reconstitution_machine", "machine_bottom", [box((0, 0, 0), (16, 3, 16), "
     case="machine_bottom", grid="reconstitution_grid", crystal="violet_crystal", light="reconstitution_light")
 
 for stage, turning in (("", ""), ("_working", "_on"), ("_dormant", ""), ("_source", "_on")):
-    model("processing_experiment" + stage, "processing_experiment_frame", frame() + extrude("processing_experiment_gear" + turning, "gear", 2, 4) + extrude("processing_experiment_gear_back" + turning, "back", 12, 14)
+    model("processing_experiment" + stage, "processing_experiment_frame", frame() + extrude("processing_experiment_gear" + turning, "gear", 2.5, 4.5) + extrude("processing_experiment_gear_back" + turning, "back", 11.5, 13.5)
         + [box((5, 5, 5), (11, 11, 11), "core", glow={"_working": 13, "_source": 15, "_dormant": 5}.get(stage, 0)), box((7, 1, 7), (9, 5, 9), "steel"), box((7, 11, 7), (9, 14, 9), "steel")],
         frame="processing_experiment_frame", steel="steel", gear="processing_experiment_gear" + turning, back="processing_experiment_gear_back" + turning, core="processing_experiment_core" + stage)
 
@@ -273,6 +273,152 @@ def cage():
     return {"multipart": parts}
 
 
+# ---- what joins them: cables, tubes and copper dust ------------------------------------------------------------------
+# client/JointModel adds one of these on each side where something is joined (machine/Joints), so any of them has to go with any other of the same block:
+# tools/check_paratech_joints.py looks for gaps, flicker and anything in the way of a moving part.
+#
+# All are written as if on the north side: (across, up, how deep in). On the top and the bottom "up" is z. A lead starts at the socket's back, two pixels
+# in, and ends at what it feeds.
+
+FACING = [f"perpetual_motion_generator_{i}" for i in range(1, 7)] + ["creative_generator", "processing_experiment", "reconstitution_machine"]
+AIM = {"north": lambda u, v, d: (u, v, d), "south": lambda u, v, d: (u, v, 16 - d), "west": lambda u, v, d: (d, v, u), "east": lambda u, v, d: (16 - d, v, u),
+    "up": lambda u, v, d: (u, 16 - d, v), "down": lambda u, v, d: (u, d, v)}
+LEVEL = ("north", "south", "west", "east")
+JOINTS = {}
+
+
+def aim(side, a, b):
+    a, b = AIM[side](*a), AIM[side](*b)
+    return tuple(map(min, a, b)), tuple(map(max, a, b))
+
+
+def lead(a, b):
+    """Turns of electronum wire along the longest side of the box, with light running through them."""
+    size = [q - p for p, q in zip(a, b)]
+    run = size.index(max(size))
+    # a texture's across is x, or z on the west and east; its down is y, or z on the top and bottom
+    return box(a, b, "down", glow=12, **{s: "across" for s in SIDES if (2 if s in ("west", "east") else 0) == run})
+
+
+def bit(side, kind, a, b):
+    """One box of a joint. A plate is the socket's: its face and back have the socket's picture, its edges the frame's."""
+    a, b = aim(side, a, b)
+    if kind == "lead": return lead(a, b)
+    if kind == "plate": return box(a, b, "edge", **{s: "port" for s in SIDES if AXIS[s][0] == AXIS[side][0]})
+    return box(a, b, kind, glow=9 if kind == "pipe" else 0)
+
+
+def L(*a): return "lead", a[:3], a[3:]
+def P(*a): return "pipe", a[:3], a[3:]
+def B(kind, *a): return kind, a[:3], a[3:]
+
+
+def plate(half, deep=2, arms=True, out=(2, 14)):
+    """The socket: a plate, and arms that hold it in a frame's opening."""
+    lo, hi = 8 - half, 8 + half
+    whole = [B("plate", lo, lo, 0, hi, hi, deep)]
+    return whole + [B("plate", *a) for a in ((2, 7.1, 0, lo, 8.9, deep), (hi, 7.1, 0, 14, 8.9, deep), (7.1, out[0], 0, 8.9, lo, deep), (7.1, hi, 0, 8.9, out[1], deep)) if a[0] < a[3] and a[1] < a[4]] if arms else whole
+
+
+def shoe(deep): return [B("copper", 4, .1, -.2, 12, 3.2, deep)]
+# a lid for dust to lie on, let into the top of a frame; a hair under its edge, but for the copper in the middle
+LID = [B("edge", 2, 3, 0, 14, 13, 2), B("edge", 3, 2, 0, 13, 3, 2), B("edge", 3, 13, 0, 13, 14, 2), B("copper", 5, 5, -.1, 11, 11, 1)]
+PAD = {half: [B("plate", 8 - half, 8 - half, -.25, 8 + half, 8 + half, .5)] for half in (4, 5)}      # on a face that is solid anyway
+
+
+def risers(bits, deep=1):
+    """Copper from the shoe up to every lead that begins at the front, as a sleeve round its end."""
+    front = min((a[2] for kind, a, b in bits), default=2)
+    return [B("copper", a[0] - .2, 2, a[2] - .2, b[0] + .2, b[1] + .2, a[2] - .2 + deep) for kind, a, b in bits if a[2] == front]
+
+
+def joints(name, edge, wire, tube=None, socket=None, dust=None, riser=1, rise={}, deep=2.9, lid=True, **textures):
+    """All joints of a block. wire, tube: side -> the leads inside, "level" for all four sides and "ends" for top and bottom (tube: None, nothing in it takes items,
+    so the socket for a tube is shut). socket(side, half) -> the socket's boxes; dust: side -> leads, where they aren't the cable's."""
+    socket = socket or (lambda side, half: plate(half, arms=side != "down"))
+    of = lambda leads, side: (leads or {}).get(side, (leads or {}).get("level" if side in LEVEL else "ends", []))
+    sides = LEVEL + ("up", "down") if name in FACING else ("north", "up", "down")
+    def save(kind, side, bits):
+        used = {"edge": edge, "port": name + "_port", "down": "electronum_winding", "across": "electronum_hoop", "pipe": "port_pipe", "copper": "port_copper"} | textures
+        boxes = [bit(side, *b) for b in bits]
+        named = {f["texture"][1:] for b in boxes for f in b["faces"].values()}
+        MODELS[f"joint/{name}_{kind}_{side}"] = {"ambientocclusion": False, "textures": {k: v if ":" in v else f"paratech:block/{v}" for k, v in ({"particle": edge} | used).items() if k in named or k == "particle"}, "elements": boxes}
+        JOINTS.setdefault(name, []).append((kind, side))
+    for side in sides:
+        if wire is not None:
+            save("cable", side, socket(side, 4) + of(wire, side))
+            if side in LEVEL:
+                leads = of(dust if dust else wire, side)
+                thick = riser if side in ("north", "south") else 1
+                save("dust", side, shoe(2.4 if thick < 1 else deep) + rise.get(side, risers(leads, thick)) + leads)
+            elif side == "up" and lid: save("dust", side, (LID if lid is True else lid) + of(wire, side))
+        save("tube", side, socket(side, 5) + of(tube, side))
+
+
+def frame_joints(name, *a, **k): joints(name, name + "_frame", *a, **k)
+
+
+# The coils get the power, the crystal the items.
+frame_joints("item_bridge", {"level": [L(7, 4, 2, 9, 12, 3)], "ends": [L(3, 7, 2, 5, 9, 4), L(11, 7, 2, 13, 9, 4)]}, {"level": [P(6, 6, 2, 10, 10, 5)], "ends": [P(6, 6, 2, 10, 10, 3)]})
+low = [b for u in (5, 10) for b in (L(u, 2.5, 2, u + 1, 5, 3), L(u, 2.5, 3, u + 1, 3.5, 5))]
+frame_joints("power_bridge", {"level": low + [b for u in (5, 10) for b in (L(u, 11, 2, u + 1, 13.5, 3), L(u, 12.5, 3, u + 1, 13.5, 5))]}, dust={"level": low},
+    socket=lambda side, half: plate(half, .9 if side == "down" else 2, side != "down"))
+# Generators 1 to 3 give what their axles turn out.
+AXLE_LEADS = {"north": [L(6, 6, 2, 10, 10, 4)], "south": [L(6, 6, 2, 10, 10, 4)], "level": [L(11.3, 7, 2, 12.3, 9, 7)], "ends": [L(7, 11, 2, 9, 12, 7)]}
+for i in (1, 2): frame_joints(f"perpetual_motion_generator_{i}", AXLE_LEADS)
+frame_joints("perpetual_motion_generator_3", {"north": [L(5, 5, 2, 7, 7, 4), L(10, 10, 2, 12, 12, 4)], "south": [L(4.5, 4.5, 2, 7.5, 7.5, 4), L(9.5, 9.5, 2, 12.5, 12.5, 4)], "west": [L(11, 5, 2, 12, 7, 5)], "east": [L(11, 10, 2, 12, 12, 4)],
+    "up": [L(10, 11, 2, 12, 12, 4)], "down": [L(5, 11, 2, 7, 12, 5)]}, deep=1.9)
+# Four pins that hold the core between its rings.
+pins = [L(u, v, 2, u + 1, v + 1, 6) for v in (6, 9) for u in (6, 9)]
+frame_joints("perpetual_motion_generator_4", {"level": pins, "ends": pins}, dust={"level": pins[:2]})
+# From the beam the balls hang on, out of their way.
+frame_joints("perpetual_motion_generator_5", {"north": [L(7, 10, 2, 9, 14, 4), L(7, 13.4, 4, 9, 14, 7)], "south": [L(7, 10, 2, 9, 14, 4), L(7, 13.4, 4, 9, 14, 7)], "level": [L(10, 10, 1, 12, 14, 3), L(9, 13.2, 2, 10, 14, 3)],
+    "up": [L(5, 6, 2, 11, 7, 2.8), L(5, 9, 2, 11, 10, 2.8)], "down": [L(4, 11, 2, 5, 12, 14), L(4, 9, 13.2, 5, 11, 14)]}, socket=lambda side, half: plate(half, 1 if side in ("west", "east") else 2, side != "down"))
+frame_joints("perpetual_motion_generator_6", {"level": [L(6, 6, 2, 10, 10, 3)], "up": [L(3, 7, 2, 5, 9, 7), L(11, 7, 2, 13, 9, 7)], "down": [L(3, 7, 1.8, 5, 9, 7), L(11, 7, 1.8, 13, 9, 7)]}, socket=lambda side, half: plate(half, 1.9 if side == "down" else 2, side != "down"))
+# Between the cells.
+frame_joints("electronum_battery_bank", {"level": [L(7, 5, 2, 9, 11, 7)], "ends": [L(6.5, 6.5, 2, 9.5, 9.5, 5)]}, {"level": [P(7, 6, 2, 9, 10, 7)], "ends": [P(6.5, 6.5, 2, 9.5, 9.5, 5)]})
+frame_joints("creative_generator", {"north": [L(7, 7, 2, 9, 9, 6)], "south": [L(7, 7, 2, 9, 9, 6)], "level": [L(5, 6, 2, 6, 10, 4), L(10, 6, 2, 11, 10, 4)], "ends": [L(4, 7, 2, 6, 9, 3), L(10, 7, 2, 12, 9, 3)]},
+    rise={s: [B("copper", 4.7, 2, 1.8, 5.9, 10.2, 2.8), B("copper", 10.1, 2, 1.8, 11.3, 10.2, 2.8)] for s in ("west", "east")})
+frame_joints("processing_experiment", {"level": [L(7, 7, 2, 9, 9, 5)], "ends": [L(6, 6, 2, 10, 10, 5)]}, {"level": [P(6, 6, 2, 10, 10, 5)], "ends": [P(6, 6, 2, 10, 10, 5)]}, riser=.6)
+# Joined cages have no frame between them, so here the socket is held by bars of the grid, which is always there.
+def caged(half):
+    lo, hi = 8 - half, 8 + half
+    return ([B("bar", *a) for x in (5, 10) for a in ((x, .05, .5, x + 1, lo, 1.5), (x, hi, .5, x + 1, 15.95, 1.5))] + [B("bar", *a) for y in (5, 10) for a in ((.05, y, .6, lo, y + 1, 1.4), (hi, y, .6, 15.95, y + 1, 1.4))])
+frame_joints("spawner_generator", {"level": [L(7, 7, 2, 9, 9, 5)], "ends": [L(7, 7, 2, 9, 9, 5)]}, socket=lambda side, half: plate(half, arms=False) + caged(half), bar="steel")
+# Its top, bottom and back are solid, so there the socket lies on them; what it feeds is the light.
+joints("reconstitution_machine", "machine_bottom", {"level": [L(7, 7, 2, 9, 9, 5)], "ends": [L(7, 7, 3, 9, 9, 5)]}, {"level": [P(6, 6, 2, 10, 10, 5)], "ends": [P(6, 6, 3, 10, 10, 5)]},
+    socket=lambda side, half: PAD[half] if side in ("up", "down", "south") else plate(half, out=(3, 13)), lid=[B("copper", 5, 5, -.1, 11, 11, 1)])
+
+
+# Those that are no frames.
+def claw(side, half):
+    """The second Thaumaturgy Experiment: a clamp round a claw, a plate between the claws' tips, and one under the shell."""
+    if side == "down": return PAD[half]
+    if side == "up": return [B("plate", 8 - half, 8 - half, 0, 8 + half, 8 + half, 2)]
+    return [B("plate", 5, 5, -.25, 11, 11, 3)] if half == 4 else [B("plate", 3, 3, -.25, 13, 12.9, 2.1)]
+
+
+joints("thaumaturgy_experiment_2", "steel", {"level": [L(6, 7, 3, 7, 9, 5), L(9, 7, 3, 10, 9, 5)], "up": [L(6, 6, 2, 7, 7, 4), L(9, 9, 2, 10, 10, 4)], "down": [L(6, 6, 3, 7, 7, 5), L(9, 9, 3, 10, 10, 5)]}, socket=claw,
+    dust={"level": [L(7, 3, 2, 9, 3.6, 6), L(7, 3, 6, 9, 5, 7)]},
+    lid=[B("edge", 0, 0, 0, 16, 16, 1), B("edge", 5, 5, 1, 11, 11, 2), B("copper", 4, 4, -.1, 12, 12, .5)])
+
+
+def post(side, half):
+    """The gateway is half a block: a terminal stands on its rim, and for what comes from above, a mast on its corners."""
+    if side == "down": return PAD[half]
+    if side == "up":
+        return ([B("plate", 8 - half, 8 - half, 0, 8 + half, 8 + half, 2)] + [B("post", *a) for x in (1, 14) for a in ((x, 1, 1, x + 1, 2, 8), (x, 14, 1, x + 1, 15, 8))]
+            + [B("post", *a) for a in ((1, 2, 1, 2, 14, 2), (14, 2, 1, 15, 14, 2), (2, 7.5, 1, 8 - half, 8.5, 2), (8 + half, 7.5, 1, 14, 8.5, 2))])
+    return [B("plate", 8 - half, 6, 0, 8 + half, 8 + half, 2)]
+
+
+dip = [L(6.5, 6, 2, 9.5, 7.6, 4.1), L(6.5, 2, 3, 9.5, 6, 4.1)]
+joints("gateway_experiment", "gateway_experiment_side", {"level": dip, "up": [L(7, 7, 2, 9, 9, 8)]}, socket=post, dust={"level": [L(6.5, 6, 0, 9.5, 7.6, 4.1), L(6.5, 2, 3, 9.5, 6, 4.1)]}, lid=None, post="blurite_crystal")
+# Nothing here takes power. A tube ends in a board on the table's edge, on a stand over the light, or under the shelf.
+joints("reconstitution_table", "minecraft:block/copper_block", None, {"level": [P(6, 10, 2, 10, 11, 5)], "down": [P(6, 6, 3, 10, 10, 7)]},
+    socket=lambda side, half: [B("plate", 3, 3, -.25, 13, 13, 2)] + ([B("edge", x, z, 2, x + 1, z + 1, 6) for x in (3, 12) for z in (3, 12)] if side == "up" else []))
+
+
 def missing():
     """What a block state, item or model of the mod names that isn't there, and block textures that nothing names."""
     models, textures, out = {}, set(), []
@@ -293,14 +439,17 @@ def missing():
     for kind in ("blockstates", "items"):
         for file in sorted((OUT / kind).glob("*.json")):
             for id in names(json.loads(file.read_text())): visit(id, file.stem)
+    for id in MODELS:                                                                         # these are named in client/JointModel, by the same rule
+        if id.startswith("joint/"): visit(f"paratech:block/{id}", "joints")
     for file in (OUT / "textures/block").glob("*.png"):
         if f"paratech:block/{file.stem}" not in textures: out.append(f"unused texture block/{file.stem}")
-    for file in (OUT / "models/block").glob("*.json"):
-        if f"paratech:block/{file.stem}" not in models: out.append(f"unused model block/{file.stem}")
+    for file in (OUT / "models/block").rglob("*.json"):
+        if (id := f"paratech:block/{file.relative_to(OUT / 'models/block').with_suffix('')}") not in models: out.append(f"unused model {id}")
     return out
 
 
 def main():
+    (OUT / "models/block/joint").mkdir(exist_ok=True)
     for name, m in MODELS.items():
         (OUT / f"models/block/{name}.json").write_text(json.dumps(m, separators=(", ", ": ")) + "\n")
     write = lambda name, state: (OUT / f"blockstates/{name}.json").write_text(json.dumps(state, indent=2) + "\n")

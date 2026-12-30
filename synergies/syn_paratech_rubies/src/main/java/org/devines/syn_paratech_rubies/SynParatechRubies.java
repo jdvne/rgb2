@@ -2,6 +2,7 @@ package org.devines.syn_paratech_rubies;
 
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -11,15 +12,18 @@ import org.devines.packcore.PackCore;
 import org.devines.paratech.Rf;
 import org.devines.paratech.command.Rig;
 import org.devines.paratech.command.Selftest;
+import org.devines.paratech.machine.Joints;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.power.ElectronumWire;
 import org.devines.paratech.power.Power;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.Spu;
-import org.devines.rubies.power.CopperDustBlock;
 import org.devines.rubies.power.CopperConnectable;
+import org.devines.rubies.power.CopperDustBlock;
 import org.devines.rubies.power.CopperEnergySink;
+import org.devines.rubies.power.CopperPowerSource;
 import org.devines.rubies.power.CopperWire;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,8 +56,37 @@ public class SynParatechRubies implements ModInitializer {
 		});
 		ElectronumWire.JOINS.add(state -> state.getBlock() instanceof CopperConnectable);
 		ElectronumWire.FOREIGN.add((world, to, budget, fromBuffer) -> give(to, budget, fromBuffer));
+		Joints.FOREIGN.add(SynParatechRubies::joint);
 		Selftest.EXTRA_CHECKS.add(SynParatechRubies::selftest);
 		LOGGER.info("Synergy: paratech + rubies loaded");
+	}
+
+	/** What a Paratech machine shows on a side with one of Rubies' blocks: dust that is drawn running up to it, or lying on it, and machines that share power with it by touch. */
+	@Nullable
+	private static Joints.Kind joint(BlockState self, Direction side, BlockState neighbor) {
+		Block block = neighbor.getBlock();
+		if (block instanceof CopperDustBlock) return side == Direction.UP || CopperDustBlock.wiresToward(neighbor, side.getOpposite()) ? Joints.Kind.DUST : null;
+		if (!(block instanceof CopperConnectable)) return null;
+		boolean buffer = block == ModBlocks.BATTERY_BUFFER;
+		return Joints.passes(self, block instanceof CopperPowerSource, block != ModBlocks.SIMPLE_GENERATOR, buffer) ? Joints.Kind.CABLE : null;
+	}
+
+	/** Dust and Rubies' machines beside a power bridge and a bank. */
+	private static void joints(Rig rig, BiConsumer<Boolean, String> check) {
+		rig.fill(1, 9, -2, 2, 0, 1, net.minecraft.block.Blocks.AIR);
+		rig.set(3, 0, 0, org.devines.paratech.ModBlocks.ELECTRONUM_BATTERY_BANK);
+		Direction[] sides = {rig.forward, rig.forward.getOpposite(), rig.right, Direction.UP};
+		rig.set(4, 0, 0, ModBlocks.COPPER_DUST);
+		rig.set(2, 0, 0, ModBlocks.SIMPLE_GENERATOR);
+		rig.set(3, 1, 0, ModBlocks.BATTERY_BUFFER);
+		rig.set(3, 0, 1, ModBlocks.COPPER_DUST);
+		Joints.Kind[] want = {Joints.Kind.DUST, Joints.Kind.CABLE, null, Joints.Kind.DUST};
+		for (int i = 0; i < want.length; i++) {
+			Joints.Kind got = Joints.at(rig.world, rig.at(3, 0, 0), rig.get(3, 0, 0), sides[i]);
+			check.accept(got == want[i], "a bank shows " + want[i] + " " + sides[i].asString() + " (dust, a Rubies generator, a buffer, dust on top), got " + got);
+		}
+		rig.set(4, 0, 0, net.minecraft.block.Blocks.AIR);
+		check.accept(Joints.at(rig.world, rig.at(3, 0, 0), rig.get(3, 0, 0), rig.forward) == null, "and nothing once the dust is gone");
 	}
 
 	/** Give a machine of either mod up to {@code amount} RF; returns what it took. Batteries never feed batteries. */
@@ -207,6 +240,7 @@ public class SynParatechRubies implements ModInitializer {
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 2);
 			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() == Spu.MILL_MAX, "electronum wire from a creative generator fills a burr mill");
 			check.accept(sink.getEnergy() == Rf.ALLOY_MAX, "and an alloy machine at once, got " + sink.getEnergy());
+			joints(rig, check);
 			bridges(rig, check);
 			keeps(rig, check);
 			exact(rig, check);

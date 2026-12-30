@@ -117,7 +117,7 @@ public final class Selftest {
 			section.run("blast", () -> BlastSelftest.run(world, rig, check));
 			section.run("materials", () -> MaterialChecks.run(world, rig, check));
 			section.run("bridges", () -> BridgeSelftest.run(world, rig, check));
-			section.run("models", () -> ModelChecks.run(rig.apply("models", 0), check));
+			section.run("models", () -> { ModelChecks.run(rig.apply("models", 0), check); ModelChecks.joints(rig.apply("models_connected", 0), check); });
 			section.run("synergies", () -> { for (var extra : EXTRA_CHECKS) extra.accept(world, check); });
 		} finally {
 			for (Rig r : built) {
