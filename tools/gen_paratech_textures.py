@@ -1040,6 +1040,31 @@ def mote(color):
     return px
 
 
+def arcane_side(on):
+    """The thaumaturgy experiment: obsidian behind a blurite frame, with a four-pointed star cut into it that burns white-blue when it is active."""
+    def px(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge == 0: return shade(BLURITE, .45)
+        if edge == 1: return shade(BLURITE, 1.2 if x == 1 or y == 1 else .8)
+        dx, dy = abs(x - 7.5), abs(y - 7.5)
+        if dx * dy < 2.9 and dx + dy < 6.1: return shade(WHITE, 1) if on and dx + dy < 2.5 else shade(0x7FB4FF if on else 0x2C3F86, 1.25 - .06 * (dx + dy))
+        if on and dx * dy < 6 and dx + dy < 7.1: return shade(BLURITE, .75)
+        return shade(0x1D1630, .8 + .5 * noise(x, y, 71))
+    return px
+
+
+def arcane_top(on):
+    """Its top: a diamond jewel set in a ring in the obsidian."""
+    def px(x, y):
+        if min(x, y, 15 - x, 15 - y) <= 1: return arcane_side(on)(x, y)
+        d, r = abs(x - 7.5) + abs(y - 7.5), math.hypot(x - 7.5, y - 7.5)
+        if d <= 3: return shade(0xBFE8FF if on else 0x4FA8B8, 1.3 if x + y < 15 else .9)
+        if d <= 4: return shade(0x7FB4FF if on else 0x25506A, 1)
+        if 4.3 < r < 5.6: return shade(0x7FB4FF if on else BLURITE, 1.1 if on else .6)
+        return shade(0x1D1630, .8 + .5 * noise(x, y, 72))
+    return px
+
+
 # The later generators: the face, and the casing and hub color of the top and bottom.
 GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
@@ -1102,6 +1127,7 @@ BLOCKS |= {
     "placing_machine_front": placer_front,
 }
 BLOCKS |= {f"glyph_experiment_{n}{o}": f(o != "") for n, f in (("side", scribe_side), ("top", scribe_top)) for o in ("", "_on")}
+BLOCKS |= {f"thaumaturgy_experiment_{n}{o}": f(o != "") for n, f in (("side", arcane_side), ("top", arcane_top)) for o in ("", "_on")}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
@@ -1154,7 +1180,22 @@ def fastfoot(x, y):
     return shade(FUR, k, (6, 0, 0))
 
 
-ENTITIES = {"fastfoot": (fastfoot, 128, 64)}
+# The boxes of client/TypeBlueBeingModel.
+BEING = {"head": (0, 0, 7, 10, 7), "torso": (28, 0, 8, 15, 4), "arm": (0, 19, 3, 24, 3), "leg": (12, 19, 3, 22, 3)}
+
+
+def being(x, y):
+    """Dark blue and smooth all over, with nothing on it: only a faint drift of lighter blue, and hands and feet that fade darker."""
+    at = unwrap(BEING, x, y)
+    if not at: return T
+    part, face, a, b = at
+    k = {"top": 1.12, "front": 1, "back": .92, "left": .86, "right": .86, "bottom": .7}[face]
+    k += .07 * math.sin(b * .55 + a * .9 + 2 * math.sin(b * .23)) + .05 * noise(x, y, 81)
+    if part in ("arm", "leg") and face not in ("top", "bottom"): k *= 1 - .3 * max(0, b - 12) / 12
+    return shade(0x1B2F7C, k, (0, 0, 8))
+
+
+ENTITIES = {"fastfoot": (fastfoot, 128, 64), "type_blue_being": (being, 64, 64)}
 
 
 if __name__ == "__main__":

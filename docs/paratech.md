@@ -360,6 +360,30 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
   already. `doMobSpawning` stops it. Vanilla's spawn weights can't make anything this rare.
 - `/paratech fastfoot` puts one 40 blocks ahead, `behind` one 25 behind, `still` one without a mind to look at, and `wild` one where the spawner would. The numbers are in `Tuning.java`.
 
+## Thaumaturgy Experiment and the Type Blue Being
+
+```
+bookshelf                              bookshelf
+blurite ingot  obsidian       blurite ingot
+obsidian       diamond jewel  obsidian
+blurite ingot  obsidian       blurite ingot
+bookshelf                              bookshelf        (T1 Thaumaturgy and T1 Monster data)
+```
+
+Use the experiment with 30 levels to activate it (free in creative); use it again to shut it down, which gives nothing back. A click counts only when the button was let go for a second, so that holding
+it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) and sends one Type Blue Being at once, 12 to 18 blocks away, and the next a minute after that one is gone, for as long as it is on.
+- `thaumaturgy/ThaumaturgyExperimentBlockEntity` knows its being only by id. Whenever that one isn't around (dead, despawned, unloaded) the minute runs. A being that comes back after it was replaced finds
+  out and vanishes, so there is never more than one. In Peaceful it sends none.
+- `mob/TypeBlueBeing`: dark blue, featureless, just under three blocks tall, 100 health. It makes for its experiment and ignores players until it is within 10 blocks of the experiment itself; then it takes on the
+  nearest player who is too, and doesn't let go until they are dead, gone, in creative, or 30 blocks from the experiment. With nobody there it shuts the experiment down after 10 seconds within a block of it.
+- Within a block (between the two hitboxes) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every
+  10 seconds: 90% a random harmful effect for 30 seconds, 10% a class F cognitohazard they don't have. Class F ones do nothing to mobs, so those always get an effect.
+- It walks wherever a path goes all the way. If none does, or it gets nowhere for two seconds, it phases: no collisions or gravity, straight at its goal at walking pace, until it can stand and there is a
+  way on foot. If its goal is gone meanwhile, it makes for the nearest place to stand. It is saved phasing, and never moves into a chunk that isn't loaded.
+- Without a running experiment (or from an egg) it wanders, despawns like any monster, and strikes back at whoever hits it. It drops one Blue Energy Mote, always, and holds T2 Thaumaturgy data.
+- Its sounds are vanilla's amethyst and allay, put together in `sounds.json`.
+- `/paratech being` puts one without an experiment ahead of you, `being still` one to look at. `/paratech ff 60` skips the minute. Numbers in `Tuning.java`; checks in `command/TypeBlueSelftest`.
+
 ## Choices made where the design was open
 
 - The Reconstitution Machine's recipe listed itself; it uses a Reconstitution Table there.
@@ -375,6 +399,6 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyphs_mobs>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `walker [ahead|behind|stop]` (a second player on the stairs), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyphs_mobs|thaumaturgy|thaumaturgy_vault>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

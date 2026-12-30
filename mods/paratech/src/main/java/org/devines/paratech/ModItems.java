@@ -88,6 +88,7 @@ public final class ModItems {
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
 				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(ModBlocks.GLYPH_EXPERIMENT); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
 				e.add(BLUE_ENERGY_MOTE);
+				e.add(ModBlocks.THAUMATURGY_EXPERIMENT); e.add(org.devines.paratech.mob.ModMobs.TYPE_BLUE_BEING_SPAWN_EGG);
 				e.add(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG);
 			}).build());
 	}

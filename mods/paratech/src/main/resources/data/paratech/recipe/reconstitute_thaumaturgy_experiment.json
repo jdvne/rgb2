@@ -1,0 +1,22 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "uou",
+    "oDo",
+    "uou"
+  ],
+  "corners": "bbbb",
+  "key": {
+    "u": "paratech:blurite_ingot",
+    "o": "minecraft:obsidian",
+    "D": "paratech:diamond_jewel",
+    "b": "minecraft:bookshelf"
+  },
+  "data": [
+    "thaumaturgy_1",
+    "monster_1"
+  ],
+  "result": {
+    "id": "paratech:thaumaturgy_experiment"
+  }
+}

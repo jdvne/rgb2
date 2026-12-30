@@ -47,6 +47,7 @@ public class ParatechClient implements ClientModInitializer {
 		ModBlocks.GLYPHS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 		EntityRendererRegistry.register(ModBlocks.GATEWAY_RESIDUE, EmptyEntityRenderer::new);
 		FastfootRenderer.register();
+		TypeBlueBeingRenderer.register();
 		TubeTrips.register();
 		ObeliskMemory.register();
 		StairCopies.register();
