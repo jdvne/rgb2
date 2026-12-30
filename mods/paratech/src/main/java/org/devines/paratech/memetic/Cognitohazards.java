@@ -1,5 +1,6 @@
 package org.devines.paratech.memetic;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -53,12 +54,14 @@ import java.util.Set;
 
 /**
  * Who has which {@link Cognitohazard}. They are saved with the entity, are no status effects (so milk does nothing), and end with
- * death. A player's client knows its own: blindness and moving backwards or sideways are up to it ({@code client/HazardView}, {@code KeyboardInputMixin}).
+ * death, unless a Cognitohazard Blocker is at work ({@link #blocked}). A player's client knows its own: blindness and moving backwards or sideways are up to it ({@code client/HazardView}, {@code KeyboardInputMixin}).
  */
 public final class Cognitohazards {
 	private static final AttachmentType<Set<Cognitohazard>> HAZARDS = AttachmentRegistry.create(Paratech.id("cognitohazards"), b -> b
 		.persistent(Cognitohazard.CODEC.listOf().xmap(Cognitohazards::set, List::copyOf))
 		.syncWith(PacketCodecs.VAR_INT.<Set<Cognitohazard>>xmap(Cognitohazards::unpack, Cognitohazards::pack).cast(), AttachmentSyncPredicate.targetOnly()));
+	/** There, and true, while a {@link CreativeDrugItem#block Cognitohazard Blocker} works: then a player's set stays just as it is. Their own client knows, to show it. */
+	private static final AttachmentType<Boolean> BLOCKED = AttachmentRegistry.create(Paratech.id("cognitohazards_blocked"), b -> b.persistent(Codec.BOOL).syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.targetOnly()));
 	/** Those that are nothing but a change to an attribute, which is saved with the entity as they are. */
 	private record Change(RegistryEntry<EntityAttribute> attribute, double by) {}
 
@@ -85,6 +88,17 @@ public final class Cognitohazards {
 	public static Set<Cognitohazard> of(LivingEntity entity) { return entity.getAttachedOrElse(HAZARDS, Set.of()); }
 	public static boolean has(LivingEntity entity, Cognitohazard hazard) { return of(entity).contains(hazard); }
 
+	public static boolean blocked(LivingEntity entity) { return entity.getAttachedOrElse(BLOCKED, false); }
+	public static void block(PlayerEntity player, boolean on) { if (on) player.setAttached(BLOCKED, true); else player.removeAttached(BLOCKED); }
+
+	/** The only way in or out for a cognitohazard, whatever it comes from or is cured by. False, and nothing happens, while they are blocked. */
+	private static boolean change(LivingEntity entity, Set<Cognitohazard> hazards) {
+		if (blocked(entity)) return false;
+		put(entity, hazards);
+		return true;
+	}
+
+	/** Without asking: only for {@link #change}, and to carry a set over to the entity that comes after this one. */
 	private static void put(LivingEntity entity, Set<Cognitohazard> hazards) {
 		if (hazards.isEmpty()) entity.removeAttached(HAZARDS); else entity.setAttached(HAZARDS, hazards);
 		CHANGES.forEach((hazard, change) -> {
@@ -96,12 +110,12 @@ public final class Cognitohazards {
 		});
 	}
 
-	/** False if they had it already, or it does nothing to their kind. */
+	/** False if they had it already, it does nothing to their kind, or they are blocked. */
 	public static boolean give(LivingEntity entity, Cognitohazard hazard) {
 		if (!hazard.affects(entity) || has(entity, hazard)) return false;
 		EnumSet<Cognitohazard> all = EnumSet.of(hazard);
 		all.addAll(of(entity));
-		put(entity, set(all));
+		if (!change(entity, set(all))) return false;
 		if (entity instanceof ServerPlayerEntity player) {
 			if (!SealedChamber.warned(player)) player.sendMessage(Text.translatable("message.paratech.hazard", hazard.text()).formatted(Formatting.GRAY), true);
 			player.playSoundToPlayer(SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.PLAYERS, 0.35f, 1.6f);
@@ -114,7 +128,7 @@ public final class Cognitohazards {
 		if (!has(entity, hazard)) return false;
 		EnumSet<Cognitohazard> left = EnumSet.copyOf(of(entity));
 		left.remove(hazard);
-		put(entity, set(left));
+		if (!change(entity, set(left))) return false;
 		if (left.isEmpty()) PackCore.signal("paratech:hazards_cleared");
 		return true;
 	}
@@ -129,14 +143,16 @@ public final class Cognitohazards {
 		return n;
 	}
 
-	/** Clears one cognitohazard of just this class, any of them, and says which; null if there are none. */
+	/** Clears every cognitohazard of every class. */
+	public static int clearAll(LivingEntity entity) { return clearUpTo(entity, 'A'); }
+
+	/** Clears one cognitohazard of just this class, any of them, and says which; null if there are none, or they are blocked. */
 	@Nullable
 	public static Cognitohazard clearOne(LivingEntity entity, char hazardClass, Random random) {
 		List<Cognitohazard> all = of(entity).stream().filter(h -> h.hazardClass == hazardClass).toList();
 		if (all.isEmpty()) return null;
 		Cognitohazard h = all.get(random.nextInt(all.size()));
-		clear(entity, h);
-		return h;
+		return clear(entity, h) ? h : null;
 	}
 
 	// ---- what they do -------------------------------------------------------------------------------------------------
@@ -181,8 +197,11 @@ public final class Cognitohazards {
 		if (clearLow(entity) > 0 && entity instanceof ServerPlayerEntity player) player.sendMessage(Text.translatable("message.paratech.hazard_slept").formatted(Formatting.GREEN), true);
 	}
 
-	/** Came back as a new entity: from the End with everything, from death with nothing. */
-	public static void respawned(LivingEntity was, LivingEntity now, boolean alive) { put(now, alive ? of(was) : Set.of()); }
+	/** Came back as a new entity: from the End with everything, from death with nothing. While they are blocked, death changes nothing either, and only the blocker ends that. */
+	public static void respawned(LivingEntity was, LivingEntity now, boolean alive) {
+		put(now, alive || blocked(was) ? of(was) : Set.of());
+		if (now instanceof PlayerEntity player) block(player, blocked(was));
+	}
 
 	public static void register() {
 		on = true;
@@ -205,7 +224,7 @@ public final class Cognitohazards {
 	private static void tick(ServerWorld world, LivingEntity entity, int interval) {
 		long time = world.getTime() + entity.getId(); // not all at once
 		if (time % Tuning.HAZARD_HEAT_INTERVAL == 0) overheat(world, entity);
-		if (time % interval == 0 && !entity.getType().isIn(SEES_NO_GLYPHS))
+		if (time % interval == 0 && !blocked(entity) && !entity.getType().isIn(SEES_NO_GLYPHS))
 			for (Cognitohazard seen : GlyphBlock.seenBy(world, entity, h -> h.affects(entity) && !has(entity, h))) give(entity, seen);
 	}
 

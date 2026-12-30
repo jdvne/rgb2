@@ -213,7 +213,8 @@ public final class Selftest {
 		int files = recipeFiles();
 		check.accept(files > 100 && ours == files, "all " + files + " recipes load, got " + ours);
 		check.accept(!made.contains(ModBlocks.CREATIVE_GENERATOR.asItem()) && ModBlocks.CREATIVE_GENERATOR.getHardness() < 0 && ModBlocks.CREATIVE_GENERATOR.getLootTableKey().isEmpty(), "a creative generator can't be made, broken or dropped");
-		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && !(i instanceof net.minecraft.item.SpawnEggItem) && !(Block.getBlockFromItem(i) instanceof org.devines.paratech.memetic.GlyphBlock) && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
+		for (Item i : new Item[]{ModItems.CREATIVE_AMNESTICS, ModItems.COGNITOHAZARD_BLOCKER}) check.accept(!made.contains(i), i + " can't be made");
+		for (Item i : Registries.ITEM) if (i != ModBlocks.CREATIVE_GENERATOR.asItem() && !(i instanceof org.devines.paratech.memetic.CreativeDrugItem) && !(i instanceof net.minecraft.item.SpawnEggItem) && !(Block.getBlockFromItem(i) instanceof org.devines.paratech.memetic.GlyphBlock) && Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(made.contains(i), "no way to make " + i);
 	}
 
 	/** How many recipes the mod ships. */

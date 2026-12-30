@@ -11,6 +11,8 @@ import net.minecraft.client.render.FogShape;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.devines.paratech.Paratech;
@@ -24,16 +26,18 @@ import java.util.Set;
 /** What a player with cognitohazards sees: which ones, as icons at the top right under the status effects (with names in the inventory), the fog of Blindness, and the Blind Spot. */
 public final class HazardView {
 	private static final int BOX = 22, TOP = 54;
+	/** Stands for a Cognitohazard Blocker at work, first in the row. */
+	private static final Identifier BLOCKER = Paratech.id("textures/gui/cognitohazard_blocker.png");
 	private static final Identifier SPOT = Paratech.id("textures/gui/blind_spot_overlay.png");
 
 	static void register() {
 		HudRenderCallback.EVENT.register((ctx, counter) -> {
 			MinecraftClient client = MinecraftClient.getInstance();
 			if (client.player != null && Cognitohazards.has(client.player, Cognitohazard.BLIND_SPOT)) spot(ctx);
-			if (client.player != null && !inventory(client.currentScreen)) icons(ctx, Cognitohazards.of(client.player));
+			if (client.player != null && !inventory(client.currentScreen)) icons(ctx, Cognitohazards.of(client.player), Cognitohazards.blocked(client.player));
 		});
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (inventory(screen)) ScreenEvents.afterRender(screen).register((s, ctx, mouseX, mouseY, delta) -> { if (client.player != null) names(client, ctx, Cognitohazards.of(client.player)); });
+			if (inventory(screen)) ScreenEvents.afterRender(screen).register((s, ctx, mouseX, mouseY, delta) -> { if (client.player != null) names(client, ctx, Cognitohazards.of(client.player), Cognitohazards.blocked(client.player)); });
 		});
 	}
 
@@ -48,25 +52,28 @@ public final class HazardView {
 
 	private static boolean inventory(Object screen) { return screen instanceof InventoryScreen || screen instanceof CreativeInventoryScreen; }
 
-	private static void icon(DrawContext ctx, Cognitohazard hazard, int x, int y) {
+	private static void icon(DrawContext ctx, Identifier picture, int x, int y) {
 		ctx.fill(x, y, x + BOX, y + BOX, 0xFF8A8A8A);
 		ctx.fill(x + 1, y + 1, x + BOX - 1, y + BOX - 1, 0xFF1C1C1E);
-		ctx.drawTexture(RenderLayer::getGuiTextured, hazard.icon(), x + 3, y + 3, 0, 0, 16, 16, 16, 16);
+		ctx.drawTexture(RenderLayer::getGuiTextured, picture, x + 3, y + 3, 0, 0, 16, 16, 16, 16);
 	}
 
-	private static void icons(DrawContext ctx, Set<Cognitohazard> hazards) {
+	private static void icons(DrawContext ctx, Set<Cognitohazard> hazards, boolean blocked) {
 		int x = ctx.getScaledWindowWidth() - 1;
-		for (Cognitohazard h : hazards) icon(ctx, h, x -= BOX + 1, TOP);
+		if (blocked) icon(ctx, BLOCKER, x -= BOX + 1, TOP);
+		for (Cognitohazard h : hazards) icon(ctx, h.icon(), x -= BOX + 1, TOP);
 	}
 
 	/** Down the left edge, clear of the panel and of vanilla's list of effects on its right. */
-	private static void names(MinecraftClient client, DrawContext ctx, Set<Cognitohazard> hazards) {
+	private static void names(MinecraftClient client, DrawContext ctx, Set<Cognitohazard> hazards, boolean blocked) {
 		int y = 4;
-		for (Cognitohazard h : hazards) {
-			icon(ctx, h, 4, y);
-			ctx.drawTextWithShadow(client.textRenderer, h.text().formatted(Formatting.GRAY), 4 + BOX + 4, y + 7, 0xFFFFFFFF);
-			y += BOX + 2;
-		}
+		if (blocked) { name(client, ctx, BLOCKER, Text.translatable("item.paratech.cognitohazard_blocker"), y); y += BOX + 2; }
+		for (Cognitohazard h : hazards) { name(client, ctx, h.icon(), h.text(), y); y += BOX + 2; }
+	}
+
+	private static void name(MinecraftClient client, DrawContext ctx, Identifier picture, MutableText text, int y) {
+		icon(ctx, picture, 4, y);
+		ctx.drawTextWithShadow(client.textRenderer, text.formatted(Formatting.GRAY), 4 + BOX + 4, y + 7, 0xFFFFFFFF);
 	}
 
 	// ---- blindness: called from the mixins ----------------------------------------------------------------------------

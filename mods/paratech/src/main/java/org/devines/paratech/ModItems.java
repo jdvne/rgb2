@@ -15,6 +15,7 @@ import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
 import org.devines.paratech.memetic.AmnesiaEssenceItem;
 import org.devines.paratech.memetic.AmnesticItem;
+import org.devines.paratech.memetic.CreativeDrugItem;
 import org.devines.paratech.power.BatteryItem;
 import org.devines.paratech.tube.TubeFilterItem;
 
@@ -43,6 +44,8 @@ public final class ModItems {
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
 	public static final Item AMNESIA_WORM = part("amnesia_worm"), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
 	public static final Item CLASS_F_AMNESTICS = register("class_f_amnestics", s -> new AmnesticItem(s, 'F', Tuning.CLASS_F_LEVELS)), CLASS_E_AMNESTICS = register("class_e_amnestics", s -> new AmnesticItem(s, 'E', Tuning.CLASS_E_LEVELS));
+	/** No recipes. */
+	public static final Item CREATIVE_AMNESTICS = register("creative_amnestics", s -> new CreativeDrugItem(s, CreativeDrugItem::forget)), COGNITOHAZARD_BLOCKER = register("cognitohazard_blocker", s -> new CreativeDrugItem(s, CreativeDrugItem::block));
 
 	public static final Item DURABLE_PLATING = part("durable_plating"), ELECTRONIC_PLATING = part("electronic_plating");
 	/** What a Type Blue Being leaves behind. */
@@ -98,7 +101,7 @@ public final class ModItems {
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
 				e.add(ModBlocks.ITEM_BRIDGE); e.add(ModBlocks.POWER_BRIDGE); e.add(LINKING_TOOL);
-				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(ModBlocks.GLYPH_EXPERIMENT); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
+				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(ModBlocks.GLYPH_EXPERIMENT); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); e.add(CREATIVE_AMNESTICS); e.add(COGNITOHAZARD_BLOCKER); ModBlocks.GLYPHS.forEach(e::add);
 				e.add(BLUE_ENERGY_MOTE);
 				e.add(ModBlocks.THAUMATURGY_EXPERIMENT); e.add(ModBlocks.THAUMATURGY_EXPERIMENT_2); e.add(org.devines.paratech.mob.ModMobs.TYPE_BLUE_BEING_SPAWN_EGG);
 				e.add(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG);

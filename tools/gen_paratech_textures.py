@@ -806,6 +806,18 @@ def vial(color, label):
     return px
 
 
+def pills(x, y):
+    """The cognitohazard blocker: a white pill bottle with a wide violet cap and a crossed-out eye on it."""
+    if 4 <= x <= 11 and 1 <= y <= 4:
+        if y in (1, 4) or x in (4, 11): return shade(0xC04AD8, .5)
+        return shade(0xC04AD8, 1.4 if x == 5 else .8 if x % 2 else 1.05)
+    if not (3 <= x <= 12 and 5 <= y <= 14) or (x in (3, 12) and y in (5, 14)): return T
+    if x in (3, 12) or y in (5, 14): return shade(WHITE, .38, (10, 0, 25))
+    if x - 4 == y - 6 and 6 <= y <= 13: return shade(0xC04AD8, .8)
+    if (x, y) in ((6, 8), (7, 8), (8, 8), (9, 8), (5, 9), (10, 9), (5, 10), (10, 10), (6, 11), (7, 11), (8, 11), (9, 11)): return shade(DARK, 1.15)
+    return shade(WHITE, 1 if x < 10 else .8)
+
+
 def complex_core(x, y):
     """The basic core grown up: an electronum coil in a steel frame, with an iron bolt in each corner and a lit contact on each side."""
     if x in (2, 13) and y in (2, 13): return shade(IRON, 1.3 if x + y < 16 else .9)
@@ -936,6 +948,28 @@ def blind_spot(x, y):
     return glyph(0xF27A3A, rows)(x, y)
 
 
+def blocker(x, y):
+    """The sign that a Cognitohazard Blocker is at work: an eye behind a bar, in its violet."""
+    rows = """
+................
+.............##.
+............##..
+.....#####.##...
+...##.....##....
+..#......##.##..
+.#...##.##....#.
+#...##.##.#....#
+#...#.##.##....#
+.#...##.##....#.
+..#.##.......#..
+...##.....##....
+..##.#####......
+.##.............
+................
+................"""
+    return glyph(0xD37BE8, rows)(x, y)
+
+
 def blind_spot_overlay(x, y):
     """What hides the middle of the screen, 128 x 128: black, with a torn edge that thins out."""
     r, t = math.hypot(x - 63.5, y - 63.5), math.atan2(y - 63.5, x - 63.5)
@@ -958,7 +992,7 @@ ITEMS = {
     **{f"hyper_compressed_{n}_sheet": sheet(c, t) for n, c, t in (("copper", COPPER, (30, 0, 0)), ("gold", GOLD, (40, 0, 0)), ("iron", 0xDCDCDC, (0, 0, 0)), ("netherite", 0x4A4248, (20, 5, 10)),
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
-ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6)}
+ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6), "creative_amnestics": vial(0xC04AD8, 0xF1EFE6), "cognitohazard_blocker": pills}
 ITEMS |= {"complex_machine_core": complex_core, "quantum_coil": quantum_coil,
     "durable_plating": plating([IRON, STEEL, IRON], rivets), "electronic_plating": plating([ELECTRONUM, GOLD, COPPER], traces), "blue_energy_mote": mote(0x3E7BFF)}
 # Encoded materials: the ordinary item, glitching.
@@ -1669,7 +1703,7 @@ for name, (color, heavy, tint) in ARMOR.items():
 
 
 ENTITIES = {"fastfoot": (fastfoot, 128, 64), "type_blue_being": (being, 64, 64), "orange_mote": (big_mote, 32, 32)}
-GUI = {"blind_spot": (blind_spot, 16), "blind_spot_overlay": (blind_spot_overlay, 128)}
+GUI = {"blind_spot": (blind_spot, 16), "cognitohazard_blocker": (blocker, 16), "blind_spot_overlay": (blind_spot_overlay, 128)}
 RESIDUE = {"glitched_residue": (glitched_residue, 3), "thaumic_residue": (thaumic_residue, 6)}
 
 

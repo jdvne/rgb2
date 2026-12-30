@@ -352,7 +352,7 @@ The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines the
 ## Cognitohazards and glyphs
 
 A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player (two of them also of mobs), not a status effect: milk does nothing, and it survives saving, logging out and
-changing dimension. Death or a cure ends it. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
+changing dimension. Death or a cure ends it, unless a Cognitohazard Blocker is at work. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
 
 | Hazard | What it does |
 |---|---|
@@ -435,7 +435,13 @@ waits for its full count: with a T1 Memetics tool in it, essence becomes Class E
 | Class F Amnestics | 1 Amnesia Worm Essence | every class F cognitohazard | 1 experience level |
 | Class E Amnestics | T1 Memetics, and 3 Class F Amnestics or 3 Amnesia Worm Essence | every class E and F one | 3 levels |
 
-They work without the levels too: they take what there is, whole levels only (nothing from creative players). They give the bottle back.
+The first two work without the levels too: they take what there is, whole levels only (nothing from creative players). They give the bottle back.
+
+Two more are for creative mode: no recipe, no cost, and never used up (`memetic/CreativeDrugItem`).
+- **Creative Amnestics** clear every cognitohazard of any class.
+- **Cognitohazard Blocker**: while it works, a player's set of cognitohazards stays just as it is. None can be gained (glyphs, the orange mote, a Type Blue Being) or lost (beds, essence, amnestics, Creative Amnestics too, and `/paratech hazard`).
+  It lasts through saving, the End and death, after which they still have the same ones; only taking the blocker again ends it. Its icon, a barred eye, comes first in the row of theirs. All of that is one check, `Cognitohazards.change`, which every gain and loss goes
+  through. Amnestics taken meanwhile still cost their levels.
 
 ## Thaumaturgy Experiment 2
 
@@ -525,6 +531,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|blocker|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.
