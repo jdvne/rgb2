@@ -34,6 +34,30 @@ alloys as fast on 250 RF a tick (50,000 RF an ingot, which is also what it holds
 | Blurite | obsidian + lapis lazuli + redstone |
 | Balance | scrantonum + netherite ingot |
 
+## Armor
+
+Crafted from ingots in vanilla's shapes, mended with the same ingots, and enchanted and trimmed like any other. The materials are in `Armor.java`, the pieces in `ModItems`, textures (worn and not) from `ARMOR` in the texture generator.
+
+| | Helmet, chestplate, leggings, boots | Toughness each | Durability | Enchantability |
+|---|---|---|---|---|
+| Iron, for comparison | 2, 6, 5, 2 | 0 | x15 | 9 |
+| Carbon Steel | 2, 7, 6, 2 | 1 | x24 | 9 |
+| Diamond, for comparison | 3, 8, 6, 3 | 2 | x33 | 10 |
+| Scrantonum | 3, 8, 6, 3 | 2 | x66 | 10 |
+
+**Scrantonum Armor** also keeps off magic: an eighth of it for each piece, half for a set (`Tuning.SCRANTONUM_WARD`). Magic is the damage type tag `#paratech:magical`: Witches, Evoker fangs, potions of Harming (drunk or
+thrown) and Poison, which all share vanilla's two magic types, a Type Blue Being's sapping, glitched residue and the blast of a Thaumaturgy Experiment 2. All of those pass armor, and the blast and the Being pass Resistance and
+enchantments too, so it isn't done with armor points but in `Armor.ward`, called by `mixin/WardMixin` just before effects and enchantments. Protection takes its usual share of what is left. The blast still does 50 hearts to
+someone in a full set with Protection IV. New magical damage goes in that tag.
+
+`/paratech rig armor` shows the sets on armor stands. The check is `command/ArmorChecks`.
+
+## Paintings
+
+Ten, up to 4 by 3 blocks, that hint at things in the mod. Any painting item can turn out to be one, and the creative menu has them all with vanilla's. They are data only: `data/paratech/painting_variant`, vanilla's
+`placeable` tag, a title and an author in the language file, and a scene in `PAINTINGS` in the texture generator (`paint` gives it brush marks and a frame). A title may be dry, but never says what the picture is of.
+With the mod switched off the variants aren't loaded, and ones already hung turn into another painting for good. `/paratech rig paintings` hangs them all; the check is `command/PaintingChecks`.
+
 ## Data and reconstitution
 
 The **Anomalous Data Tool** outlines anomalies near you while held (green: not recorded, gray: recorded). Sneak and use to
@@ -213,7 +237,7 @@ What is rare, magical or anomalous isn't a painted cube but a model with opening
 | Block | Inside |
 |---|---|
 | Item Bridge, Power Bridge | a tall blurite crystal in two coils; a small one between two coils and their lightning |
-| Perpetual Motion Generators 1 to 6 | a water wheel in water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board |
+| Perpetual Motion Generators 1 to 6 | a water wheel under falling water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board |
 | Electronum Battery Bank, Creative Generator | four cells with light rising in them; an endless figure eight |
 | Thaumaturgy Experiment | an obsidian altar on books; the diamond jewel between its horns burns like a star while it runs |
 | Thaumaturgy Experiment 2 | an orange spark under four claws, ringed by motes; it flares and the base cracks open during the countdown |
@@ -228,9 +252,10 @@ What is rare, magical or anomalous isn't a painted cube but a model with opening
 - No block entity renderers: what moves is an animated texture, and `extrude` makes such a picture solid, edges included. What glows has `light_emission`.
 - They aren't opaque, so light passes through them (one level is lost). Otherwise they are solid cubes as before, for redstone, torches, mobs, suffocation and hits. The Gateway is half a block, as before.
 - The generators face whoever places them; those in old worlds face north. The bridges and the bank look the same with or without power: no block state says which it is.
-- What is joined to them shows (`machine/Joints`): a cable ends in a socket in the frame, in the block's own colors, and a lead with power running through it goes from there to what it feeds (coils, axle, core, cells). A tube gets a wider socket with a pipe inside, or a shut one where nothing takes items; a hopper's spout counts as a tube. Copper dust runs up to a copper block at the foot of a side and climbs from there, and on top it lies on a lid. A machine right beside one gets a cable's socket if power passes between the two (a generator and a bank, not two generators or two banks). Those that are no frames have their own answer: a clamp round a claw of Thaumaturgy Experiment 2, a terminal on the Gateway's rim and a mast on its corners, a board on the edge of the Reconstitution Table. Nothing joins the first Thaumaturgy Experiment or the Glyph Experiment.
+- What is joined to them shows (`machine/Joints`): a cable ends in a socket in the frame, in the block's own colors, and a lead with power running through it goes from there to what it feeds (coils, axle, core, cells). A tube gets a wider socket with a pipe inside, or a shut one where nothing takes items; a hopper's spout counts as a tube. Copper dust runs up to a copper block at the foot of a side and climbs from there, and on top it lies on a lid. A machine right beside one gets a cable's socket if power passes between the two (a generator and a bank, not two generators or two banks). Those that are no frames have their own answer: a clamp round a claw of Thaumaturgy Experiment 2, a terminal on the Gateway's rim and a mast on its corners. Nothing joins the first Thaumaturgy Experiment, the Glyph Experiment or the Reconstitution Table, which is for hands: tubes and wires pass it by (`TubeBlock.shuns`), and an end from an older world lets go at the tube's next update.
 - No block state for that: `client/JointModel` looks at the neighbors' states when a chunk is drawn, so old worlds need nothing, and a socket is there just when the wire is drawn reaching the block. The models are `models/block/joint/<block>_<cable|tube|dust>_<side>`; another mod's blocks join through `Joints.FOREIGN` (Rubies' dust and machines, in `syn_paratech_rubies`).
 - After changing a model or a joint, run `tools/check_paratech_joints.py` (about two minutes): it tries every joint alone and every two together, in all states, and finds gaps, flicker, and anything in the way of a moving part.
+- Generator 1's water is vanilla's `water_flow` in the color of the biome. The wheel turns clockwise seen from its front, so the water falls on its right, as you face it, and runs off to the left below; turn one and the other has to follow.
 - `/paratech rig models_connected` has all of them with cables, tubes and dust.
 - `/paratech rig models` has them all, idle and working. The check is `command/ModelChecks`.
 
@@ -337,7 +362,7 @@ The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines the
 ## Cognitohazards and glyphs
 
 A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player (two of them also of mobs), not a status effect: milk does nothing, and it survives saving, logging out and
-changing dimension. Death or a cure ends it. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
+changing dimension. Death or a cure ends it, unless a Cognitohazard Blocker is at work. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
 
 | Hazard | What it does |
 |---|---|
@@ -420,7 +445,13 @@ waits for its full count: with a T1 Memetics tool in it, essence becomes Class E
 | Class F Amnestics | 1 Amnesia Worm Essence | every class F cognitohazard | 1 experience level |
 | Class E Amnestics | T1 Memetics, and 3 Class F Amnestics or 3 Amnesia Worm Essence | every class E and F one | 3 levels |
 
-They work without the levels too: they take what there is, whole levels only (nothing from creative players). They give the bottle back.
+The first two work without the levels too: they take what there is, whole levels only (nothing from creative players). They give the bottle back.
+
+Two more are for creative mode: no recipe, no cost, and never used up (`memetic/CreativeDrugItem`).
+- **Creative Amnestics** clear every cognitohazard of any class.
+- **Cognitohazard Blocker**: while it works, a player's set of cognitohazards stays just as it is. None can be gained (glyphs, the orange mote, a Type Blue Being) or lost (beds, essence, amnestics, Creative Amnestics too, and `/paratech hazard`).
+  It lasts through saving, the End and death, after which they still have the same ones; only taking the blocker again ends it. Its icon, a barred eye, comes first in the row of theirs. All of that is one check, `Cognitohazards.change`, which every gain and loss goes
+  through. Amnestics taken meanwhile still cost their levels.
 
 ## Thaumaturgy Experiment 2
 
@@ -430,7 +461,7 @@ It holds 100,000 RF. Using it when full takes that and 30 experience levels (non
 Breaking it ends the countdown: the block drops, what was paid is lost. While its chunk isn't running the countdown stands still, and it goes on afterwards.
 
 Then (`Blasts`), within 40 blocks:
-- 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance. A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
+- 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance (a set of Scrantonum Armor halves it, which saves nobody with ordinary health). A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
   and so is what chest carts and chest boats hold.
 - 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0), nor anything made of Scrantonum: its block, and all drone
   shells and components (the block tag `paratech:thaumic_blast_immune`). They shelter nobody behind them.
@@ -512,6 +543,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

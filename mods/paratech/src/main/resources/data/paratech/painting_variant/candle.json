@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "asset_id": "paratech:candle",
+  "width": 1,
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.paratech.candle.title"
+  },
+  "author": {
+    "color": "gray",
+    "translate": "painting.paratech.candle.author"
+  }
+}

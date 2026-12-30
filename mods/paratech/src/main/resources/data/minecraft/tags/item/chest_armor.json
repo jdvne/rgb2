@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "paratech:carbon_steel_chestplate",
+      "required": false
+    },
+    {
+      "id": "paratech:scrantonum_chestplate",
+      "required": false
+    }
+  ]
+}

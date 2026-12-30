@@ -41,13 +41,13 @@ public final class Joints {
 
 	public static final List<Foreign> FOREIGN = new ArrayList<>();
 
-	/** Everything of {@link ModBlocks#OPENWORK} that anything joins. The first Thaumaturgy Experiment and the Glyph Experiment take neither power nor items from outside. */
-	public static final List<Block> BLOCKS = ModBlocks.OPENWORK.stream().filter(b -> b != ModBlocks.THAUMATURGY_EXPERIMENT && b != ModBlocks.GLYPH_EXPERIMENT).toList();
+	/** Everything of {@link ModBlocks#OPENWORK} that anything joins. The first Thaumaturgy Experiment, the Glyph Experiment and the Reconstitution Table take neither power nor items from outside. */
+	public static final List<Block> BLOCKS = ModBlocks.OPENWORK.stream().filter(b -> b != ModBlocks.THAUMATURGY_EXPERIMENT && b != ModBlocks.GLYPH_EXPERIMENT && b != ModBlocks.RECONSTITUTION_TABLE).toList();
 
 	@Nullable
 	public static Kind at(BlockView world, BlockPos pos, BlockState self, Direction side) {
 		BlockState neighbor = world.getBlockState(pos.offset(side));
-		if (neighbor.isAir()) return null;
+		if (neighbor.isAir() || !BLOCKS.contains(self.getBlock())) return null;
 		Kind kind = joined(self, side, neighbor);
 		return kind != null && has(self.getBlock(), kind, side) ? kind : null;
 	}

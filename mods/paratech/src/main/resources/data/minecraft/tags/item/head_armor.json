@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "paratech:carbon_steel_helmet",
+      "required": false
+    },
+    {
+      "id": "paratech:scrantonum_helmet",
+      "required": false
+    }
+  ]
+}

@@ -6,11 +6,13 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Direction;
@@ -21,10 +23,14 @@ import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.DrugMachineBlockEntity;
 import org.devines.paratech.machine.DrugMachineBlockEntity.Status;
+import org.devines.paratech.memetic.AmnesiaEssenceItem;
 import org.devines.paratech.memetic.AmnesticItem;
 import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.Cognitohazards;
+import org.devines.paratech.memetic.GlyphBlock;
 
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
@@ -34,6 +40,7 @@ final class AmnesticSelftest {
 		check.accept(Selftest.craft(world, "GJGCMCIBI", 'G', Items.GLASS, 'J', ModItems.GOLD_JEWEL, 'C', ModItems.COPPER_COIL, 'M', ModItems.BASIC_MACHINE_CORE, 'I', Items.IRON_INGOT, 'B', Items.IRON_BARS).isOf(ModBlocks.DRUG_MACHINE.asItem()), "the drug machine's recipe");
 		machine(rig.apply("drug", 700), check);
 		drunk(world, new MemeticSelftest.Patient(world), check);
+		blocker(rig.apply("blocker", 0), new MemeticSelftest.Patient(world), check);
 	}
 
 	private static void machine(Rig r, BiConsumer<Boolean, String> check) {
@@ -137,6 +144,79 @@ final class AmnesticSelftest {
 			player.getInventory().clear();
 		}
 		check.accept(ModItems.CLASS_F_AMNESTICS instanceof AmnesticItem f && f.levels == 1 && ModItems.CLASS_E_AMNESTICS instanceof AmnesticItem e && e.levels == 3, "1 and 3 levels");
+	}
+
+	/** Creative Amnestics, and the Cognitohazard Blocker against everything that gives or takes cognitohazards. */
+	private static void blocker(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
+		ServerWorld world = r.world;
+		Set<Cognitohazard> all = EnumSet.allOf(Cognitohazard.class), some = EnumSet.of(Cognitohazard.HUNGER, Cognitohazard.GROUNDED);
+		boolean invulnerable = player.getAbilities().invulnerable;
+		player.getAbilities().invulnerable = false;
+		player.getInventory().clear();
+		var being = org.devines.paratech.mob.ModMobs.TYPE_BLUE_BEING.create(world, net.minecraft.entity.SpawnReason.COMMAND);
+		double jump = player.getAttributeValue(EntityAttributes.JUMP_STRENGTH);
+		try {
+			all.forEach(h -> Cognitohazards.give(player, h));
+			player.experienceLevel = 5;
+			take(world, player, ModItems.CREATIVE_AMNESTICS, check);
+			check.accept(Cognitohazards.of(player).isEmpty() && player.experienceLevel == 5, "Creative Amnestics clear every cognitohazard of any class and cost nothing, left " + Cognitohazards.of(player));
+
+			some.forEach(h -> Cognitohazards.give(player, h));
+			take(world, player, ModItems.COGNITOHAZARD_BLOCKER, check);
+			check.accept(Cognitohazards.blocked(player) && Cognitohazards.of(player).equals(some), "a blocker changes nothing itself");
+			// a glyph in full view, by the tick that looks for them; the being's curses; and the call the orange mote's and all others come down to
+			float back = r.forward.getPositiveHorizontalDegrees();
+			var at = r.at(4, -3, 0).toBottomCenterPos();
+			player.refreshPositionAndAngles(at.x, at.y, at.z, back, 0);
+			check.accept(!GlyphBlock.seenBy(world, player, h -> true).isEmpty(), "the blocker rig has glyphs in view");
+			for (int t = 0; t < 200; t++) being.afflict(player);
+			player.clearStatusEffects();
+			for (Cognitohazard h : Cognitohazard.values()) check.accept(!Cognitohazards.give(player, h), "with it, a player can't get " + h);
+			check.accept(Cognitohazards.of(player).equals(some), "none are gained, has " + Cognitohazards.of(player));
+			// a bed, essence, amnestics of all kinds, and the command
+			Cognitohazards.lay(player);
+			for (int i = 0; i < 40; i++) { AmnesiaEssenceItem.drink(world, player); player.setHealth(20); player.timeUntilRegen = 0; }
+			for (Item cure : new Item[]{ModItems.CLASS_F_AMNESTICS, ModItems.CLASS_E_AMNESTICS}) new ItemStack(cure).finishUsing(world, player);
+			take(world, player, ModItems.CREATIVE_AMNESTICS, check);
+			check.accept(some.stream().noneMatch(h -> Cognitohazards.clear(player, h)) && Cognitohazards.clearUpTo(player, 'E') == 0 && Cognitohazards.of(player).equals(some), "nor lost, has " + Cognitohazards.of(player));
+
+			// it stays through saving, the End and death, and so do they
+			NbtCompound saved = player.writeNbt(new NbtCompound());
+			FakePlayer now = FakePlayer.get(world, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(new byte[]{35}), "[blocked]"));
+			for (boolean alive : new boolean[]{true, false}) for (int again = 0; again < 2; again++) {
+				Cognitohazards.respawned(player, now, alive);
+				check.accept(Cognitohazards.blocked(now) && Cognitohazards.of(now).equals(some) && now.getAttributeValue(EntityAttributes.JUMP_STRENGTH) == 0, "a blocked player keeps theirs, and the blocker, " + (alive ? "leaving the End" : "in death"));
+			}
+			take(world, player, ModItems.COGNITOHAZARD_BLOCKER, check);
+			check.accept(!Cognitohazards.blocked(player) && Cognitohazards.of(player).equals(some), "taken again, it ends and changes nothing");
+			player.readNbt(saved);
+			check.accept(Cognitohazards.blocked(player), "it survives saving");
+			take(world, player, ModItems.COGNITOHAZARD_BLOCKER, check);
+			check.accept(Cognitohazards.give(player, Cognitohazard.TUNNELED) && Cognitohazards.clearAll(player) == 3 && player.getAttributeValue(EntityAttributes.JUMP_STRENGTH) == jump, "and all is as before");
+			Cognitohazards.respawned(player, now, false);
+			check.accept(!Cognitohazards.blocked(now) && Cognitohazards.of(now).isEmpty(), "without one, death ends them");
+			var assets = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("paratech").orElseThrow();
+			check.accept(assets.findPath("assets/paratech/textures/gui/cognitohazard_blocker.png").isPresent(), "the blocker has an icon");
+		} finally {
+			Cognitohazards.block(player, false);
+			Cognitohazards.clearAll(player);
+			player.clearStatusEffects();
+			player.getInventory().clear();
+			player.experienceLevel = 0;
+			player.setHealth(20);
+			player.getAbilities().invulnerable = invulnerable;
+			player.refreshPositionAndAngles(world.getSpawnPos(), 0, 0);
+		}
+	}
+
+	/** As a survival player would; none of it is used up. */
+	private static void take(ServerWorld world, FakePlayer player, Item drug, BiConsumer<Boolean, String> check) {
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(drug));
+		check.accept(drug.use(world, player, Hand.MAIN_HAND).isAccepted() && player.isUsingItem(), drug + " can be taken");
+		player.stopUsingItem();
+		ItemStack left = player.getMainHandStack().finishUsing(world, player);
+		check.accept(left.isOf(drug) && left.getCount() == 1, drug + " isn't used up, left " + left);
+		player.getInventory().clear();
 	}
 
 	private AmnesticSelftest() {}

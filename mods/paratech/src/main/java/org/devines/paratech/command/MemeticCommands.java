@@ -63,6 +63,7 @@ final class MemeticCommands {
 		if (hazards.isEmpty()) { c.getSource().sendError(Text.literal("Cognitohazards: " + ALL + ", class_f, class_e, " + String.join(", ", Arrays.stream(Cognitohazard.values()).map(Cognitohazard::asString).toList()))); return 0; }
 		int n = 0;
 		for (Entity e : who) if (e instanceof LivingEntity living) for (Cognitohazard h : hazards) if (change.apply(living, h)) n++;
+		if (n == 0 && who.stream().anyMatch(e -> e instanceof LivingEntity living && Cognitohazards.blocked(living))) { c.getSource().sendError(Text.translatable("command.paratech.hazard.blocked")); return 0; }
 		int changed = n;
 		c.getSource().sendFeedback(() -> Text.translatable(message, changed), false);
 		return n;

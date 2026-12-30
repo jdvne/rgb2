@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "blocker", "paintings");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -273,6 +273,12 @@ public final class Rigs {
 				for (int i = 0; i < GLYPH_SPOTS.length; i++) rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.GLYPHS.get(i));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.MILK_BUCKET, 1), stack(Items.RED_BED, 1));
 			}
+			case "blocker" -> {   // glyphs of both classes to look at, and everything that would clear them
+				rig.clear(1, 7, -7, 7, 5);
+				rig.fill(7, 7, -7, 7, 0, 3, Blocks.DEEPSLATE_BRICKS);
+				for (int i = 0; i < GLYPH_SPOTS.length; i++) { rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.glyphs('F').get(i)); rig.set(6, GLYPH_SPOTS[i], 2, ModBlocks.glyphs('E').get(i)); }
+				return List.of(stack(ModItems.COGNITOHAZARD_BLOCKER, 1), stack(ModItems.CREATIVE_AMNESTICS, 1), stack(ModItems.CLASS_E_AMNESTICS, 4), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.RED_BED, 1));
+			}
 			case "glyphs_e" -> {   // the class E ones, and ways to cool down: a pool, powder snow and a cauldron
 				rig.clear(1, 7, -7, 7, 5);
 				rig.fill(7, 7, -7, 7, 0, 3, Blocks.DEEPSLATE_BRICKS);
@@ -349,6 +355,8 @@ public final class Rigs {
 				return List.of(stack(Items.WATER_BUCKET, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.GLASS_BOTTLE, 16));
 			}
 			case "models" -> { return ModelChecks.rig(rig); }
+			case "paintings" -> { PaintingChecks.rig(rig); return List.of(stack(Items.PAINTING, 16)); }
+			case "armor" -> { return ArmorChecks.rig(rig); }
 			case "models_connected" -> { return ModelChecks.connected(rig); }
 			case "glance" -> {   // one glyph far off, ahead and well to the right: just outside the view of someone looking straight ahead
 				rig.clear(1, 24, -3, 21, 5);

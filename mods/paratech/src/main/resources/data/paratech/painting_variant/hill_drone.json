@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "asset_id": "paratech:hill_drone",
+  "width": 4,
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.paratech.hill_drone.title"
+  },
+  "author": {
+    "color": "gray",
+    "translate": "painting.paratech.hill_drone.author"
+  }
+}

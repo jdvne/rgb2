@@ -33,6 +33,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.devines.paratech.ModBlocks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -92,11 +93,14 @@ public class TubeBlock extends BlockWithEntity {
 
 	// ---- connections ---------------------------------------------------------------------------------------------
 
+	/** Worked by hand only: it has no slots for a tube, so none ends at it. */
+	private static boolean shuns(BlockState state) { return state.isOf(ModBlocks.RECONSTITUTION_TABLE); }
+
 	private static TubeEnd endAt(World world, BlockPos pos, Direction side, TubeEnd now) {
 		BlockPos to = pos.offset(side);
 		if (!world.isPosLoaded(to)) return now;
 		if (world.getBlockState(to).getBlock() instanceof TubeBlock) return TubeEnd.TUBE;
-		if (ItemStorage.SIDED.find(world, to, side.getOpposite()) == null) return TubeEnd.NONE;
+		if (shuns(world.getBlockState(to)) || ItemStorage.SIDED.find(world, to, side.getOpposite()) == null) return TubeEnd.NONE;
 		return now == TubeEnd.EXTRACT ? now : TubeEnd.INSERT;
 	}
 
@@ -110,7 +114,10 @@ public class TubeBlock extends BlockWithEntity {
 	@Override
 	protected BlockState getStateForNeighborUpdate(BlockState state, WorldView world, ScheduledTickView tickView, BlockPos pos, Direction side,
 			BlockPos neighborPos, BlockState neighborState, Random random) {
-		return world instanceof World w ? state.with(ENDS.get(side), endAt(w, pos, side, state.get(ENDS.get(side)))) : state;
+		if (!(world instanceof World w)) return state;
+		for (Direction d : Direction.values()) // and ends from older worlds at what tubes no longer join
+			if (d == side || state.get(ENDS.get(d)).container() && w.isPosLoaded(pos.offset(d)) && shuns(w.getBlockState(pos.offset(d)))) state = state.with(ENDS.get(d), endAt(w, pos, d, state.get(ENDS.get(d))));
+		return state;
 	}
 
 	/** Placed some other way than by a player: join up with what is already there. */

@@ -144,5 +144,9 @@ public final class Tuning {
 	/** Blind Spot: how far it reaches from the middle of the screen, as a share of the screen's height. */
 	public static final float HAZARD_SPOT = 0.18f;
 
+	// ---- scrantonum armor ------------------------------------------------------------------------------------------
+	/** The share of magical damage each piece keeps off, so half for a set. Even that leaves 50 hearts of a thaumic blast. */
+	public static final float SCRANTONUM_WARD = 0.125f;
+
 	private Tuning() {}
 }
