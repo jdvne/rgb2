@@ -2668,6 +2668,15 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleBrain.pickTarget(strong) == null && !Duel.dueling(weak), "tagging ends the fight");
 		weak.removeAttached(ModAttachments.TAG_SIDE);
 
+		// in blocks next to each other, but at the far sides of them: just out of reach
+		TurtleEntity near = spawnTurtle(world, here.add(2.47, 0, 4.78), TurtleTypes.KNIGHT, false, false), still = spawnTurtle(world, here.add(0.5, 0, 5.31), TurtleTypes.DIRT, false, false);
+		still.setAiDisabled(true);
+		Duel.start(near, still);
+		for (int i = 0; i < 100 && still.getHealth() == still.getMaxHealth(); i++) { near.age++; near.tick(); }
+		check.accept(still.getHealth() < still.getMaxHealth(), "a turtle walks up to a rival that stands still just out of reach: " + near.getPos() + ", " + still.getPos());
+		near.discard();
+		still.discard();
+
 		var area = new net.minecraft.util.math.Box(arena).expand(8);
 		world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, area, e -> true).forEach(net.minecraft.entity.Entity::discard);
 		Duel.start(strong, weak);

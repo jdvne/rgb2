@@ -18,6 +18,7 @@ public final class Steady implements ModInitializer {
 	private static final long DAY = 24_000;
 	private static Thread thread;
 	private static long state;
+	private static int runs;
 
 	@Override
 	public void onInitialize() {
@@ -28,7 +29,9 @@ public final class Steady implements ModInitializer {
 
 	private static void start(MinecraftServer server, long seed) {
 		thread = Thread.currentThread();
-		state = seed;
+		// a stretch of the sequence of its own for each self-test, far from the last: entities get their UUIDs from it too, and the
+		// world refuses one that has the UUID of something the self-test before left behind
+		state = seed + (RandomSeed.GOLDEN_RATIO_64 << 40) * runs++;
 		// how long the server took to start must not show: the next whole 100 days, in the morning (never back, scheduled ticks would wait)
 		var clock = server.getSaveProperties().getMainWorldProperties();
 		clock.setTime((clock.getTime() / (100 * DAY) + 1) * 100 * DAY);

@@ -303,7 +303,8 @@ public final class TurtleBrain {
 				else keepAway(distance, 5 + girth, 11 + girth);
 			} else if (distance > reach * 0.7) {
 				if (Roles.climbs(type)) crawl();
-				else if (t.age % 5 == 0) t.getNavigation().startMovingTo(target, 2.0);
+				// right to its block: startMovingTo(target) stops a block short, which can be just out of reach of one that stands still
+				else if (t.age % 5 == 0) t.getNavigation().startMovingAlong(t.getNavigation().findPathTo(target, 0), 2.0);
 			} else {
 				t.getNavigation().stop();
 			}
