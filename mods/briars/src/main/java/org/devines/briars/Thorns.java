@@ -19,6 +19,19 @@ public final class Thorns {
 	/** On a random tick a thistle grows one stage (rosette, bolting, flowering, gone to seed) with 1 in this chance. */
 	public static final int THISTLE_GROW_CHANCE = 8;
 
+	// ---- harvesting thorns, and what they make ----
+	/** Briars an axe cuts off a briar bush, a thistle or a cactus. */
+	public static final int HARVEST_MIN = 1, HARVEST_MAX = 3;
+	/** Damage each tick you move over a briar patch: more than any plant ({@link #WALK_DAMAGE}). */
+	public static final float PATCH_DAMAGE = 3f;
+	/** The crown of thorns pricks its wearer with 1 in this chance per tick (about once a minute), for this much. */
+	public static final int CROWN_PRICK_CHANCE = 1200;
+	public static final float CROWN_PRICK_DAMAGE = 1f;
+	/** The level of Thorns the crown strikes back with by itself: 2 is a 30% chance of 1 to 5 damage. */
+	public static final int CROWN_THORNS_LEVEL = 2;
+	/** The crown's durability (times 11, as every helmet; leather is 5), armor and enchantability: a leather cap's. */
+	public static final int CROWN_DURABILITY = 5, CROWN_ARMOR = 1, CROWN_ENCHANTABILITY = 15;
+
 	// ---- kudzu ----
 	/**
 	 * Kudzu tries to grow once on 1 in this many random ticks (a block gets one about every 68 s at the default
@@ -38,6 +51,8 @@ public final class Thorns {
 	public static final float DENSE_MAT_SPEED = 0.6f;
 	/** Grass under kudzu or a mat dies into rooted dirt with 1 in this chance per random tick (about every 7 min). */
 	public static final int KUDZU_ROOT_CHANCE = 6;
+	/** Kudzu under water (from before it stopped growing there) dies with 1 in this chance per random tick (about 5 min). */
+	public static final int KUDZU_DROWN_CHANCE = 4;
 	/** Your horizontal speed walking through kudzu that covers the ground. */
 	public static final double KUDZU_SLOW = 0.85;
 	/** Spread steps a world-generated kudzu patch takes, and how far from its middle it may reach. */

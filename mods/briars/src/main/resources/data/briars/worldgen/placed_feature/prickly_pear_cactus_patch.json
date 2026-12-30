@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "briars"
+      ]
+    }
+  ],
   "feature": "briars:prickly_pear_cactus_patch",
   "placement": [
     {

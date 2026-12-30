@@ -18,7 +18,6 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.devines.briars.Thorns;
-import org.devines.packcore.PackCore;
 
 /**
  * A thistle: the commonest briar, all over the overworld's grass. No berries, nothing to gain. It grows through four
@@ -65,10 +64,7 @@ public class ThistleBlock extends PlantBlock {
 
 	@Override
 	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-		if (world instanceof ServerWorld server && !BriarBushBlock.isSafeTool(player.getMainHandStack())) {
-			BriarBushBlock.prick(server, player);
-			PackCore.signal("briars:bare_handed");
-		}
+		BriarBushBlock.prickBareHands(world, player);
 		return super.onBreak(world, pos, state, player);
 	}
 }

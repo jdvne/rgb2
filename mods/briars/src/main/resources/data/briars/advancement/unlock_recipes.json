@@ -12,6 +12,8 @@
   "rewards": {
     "recipes": [
       "briars:bramble_jam",
+      "briars:briar_patch",
+      "briars:crown_of_thorns",
       "briars:gooseberry_jam",
       "briars:singed_prickly_pear_campfire",
       "briars:singed_prickly_pear_smelting",

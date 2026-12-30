@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": "briars:briar"
+  },
+  "pattern": [
+    "BBB"
+  ],
+  "result": {
+    "id": "briars:briar_patch",
+    "count": 4
+  }
+}

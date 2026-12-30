@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "briars:quicksand"
+    {
+      "id": "briars:quicksand",
+      "required": false
+    }
   ]
 }
