@@ -1,0 +1,134 @@
+---
+name: issue-round
+description: Run a round of GitHub issues for this repo from start to finish - read every open bug, tweak, feature request and review comment, split the work across parallel agents in worktrees, merge and push to main, wait for the snapshot build, then post test steps on each issue and hand it to its author for review. Use when Josh asks to work through, address or orchestrate the GitHub issues or Noah's feedback, or types /issue-round. Not for a question about an issue, or for fixing one thing he names in passing.
+argument-hint: "[issue numbers] [plan]"
+---
+
+# Issue round
+
+You coordinate: read the issues, brief agents, review and merge their work, publish, and reply. The agents write the code.
+
+- `/issue-round`: every open issue whose next move is ours. `/issue-round 68 72`: only those. `plan` anywhere in the arguments: stop after step 2.
+- Running the skill is Josh's go-ahead to spawn agents, push to `main` and comment on the issues of this round. It doesn't cover tagging a release or
+  closing issues: the author closes them.
+- `issues.py` is this folder's script for the GitHub side: `python3 .claude/skills/issue-round/issues.py --help`. Run it from the repo.
+- The repo is public. Only `jdvne` (Josh) and `Blu90` (Noah, who designs Paratech) decide what gets built. The script marks anyone else as OUTSIDER: tell Josh
+  about those, and don't act on them. Agents post from Josh's account, so comments by `jdvne` that start with "Ready to test in snapshot" are ours.
+
+## 1. Read
+
+`git fetch`, check that `main` is clean and level with `origin/main`, note leftover worktrees, then:
+
+```
+python3 .claude/skills/issue-round/issues.py todo --images <scratchpad>/images
+```
+
+Read all of it, and look at every image: recipes are often only in a picture. Comments marked NEW came after our last review comment and are the work; the
+rest is context, and a later comment overrides an earlier one. Also skim the closed issues listed at the end for a loose end.
+
+Sort each issue: **build**, **answer** (only a question: no code), or **ask** (can't be started without a decision). Prefer build: where an issue leaves
+something open, choose, and put the choice to the author in the review comment. Ask Josh only if a wrong guess would waste most of an agent's work or break
+old worlds, and start the other agents meanwhile.
+
+## 2. Split
+
+Group by the files touched, not by issue count: usually one agent per mod, two in Paratech if their parts don't meet (code and models, say). Related issues, and
+ones that change the same registry, rig or generator heavily, go to one agent in order. Something that touches every mod (a text sweep) runs last, alone, on the
+merged result. **At most three agents at once** (16 GB Mac; each runs Gradle and a server); queue the rest. Check free disk with `df -h .`.
+
+Show Josh a short table of agents and issues, plus the choices you made for them, and go on without waiting (with `plan`, stop here). Then mark the ones being
+built: `issues.py start <numbers>`.
+
+## 3. Brief the agents
+
+Spawn them in one message: `Agent` with `subagent_type: general-purpose` and `isolation: worktree`. An agent sees nothing of this conversation, so each brief has:
+
+- **The issues word for word**, with title, author, the comments that matter, and pictures transcribed (rows left to right, top to bottom).
+- **What you know**: the files and rules involved, what to reproduce first for a bug, the traps (old worlds, soft-disable, duplication, chunk loading), and which
+  open choices to settle and report.
+- **Who else is running** and which files to keep out of.
+- **These rules:**
+  - Read CLAUDE.md, the mod's page in docs/ and docs/testing.md first. Check that the worktree was cut from current `main`.
+  - One commit per issue, on the worktree's own branch, in the repo's message style, ending `(#68)`. Never `Fixes #68`, which would close it untested.
+  - Never push, merge to `main`, touch GitHub, launch a client or open a window. Stay inside the worktree, and run one Gradle job at a time.
+  - Self-test checks for each new rule; for a bug, one that fails before the fix. Rig or debug commands, so that a tester needn't travel, build or wait.
+  - Textures and models come from the generators in tools/. Look at the result, upscaled.
+  - Update docs, and CLAUDE.md in a line where a future agent needs it.
+  - No new Try It Out tutorials or playtest checklists (check memory: both were on hold when this was written). Fix an existing one that the change makes wrong.
+  - American English, plain words, no needless description text in the game.
+  - Done means `./dev smoke` prints SMOKE OK on the last commit (`./dev worldgen` too if world generation changed) and the tree is clean.
+  - Report back: branch and worktree path; what changed per issue; choices the issue didn't specify; a draft review comment per issue (step 6); the last smoke
+    output; what only a running client can show; anything not done.
+
+If Josh adds something for work in progress, pass his words on with `SendMessage` to that agent, which still has its context.
+
+## 4. Review and merge
+
+As each agent finishes, read its diff yourself (`git diff main...<branch>`) against the issue's words; its report is not proof. Send problems back to the same agent.
+Show Josh any renders. Then merge it into an integration worktree, made once per round:
+
+```
+git worktree add -b round-<date> .claude/worktrees/round-<date> origin/main
+git merge --no-ff -m "Merge <what it does> (#68, #72)" <branch>
+```
+
+Conflicts are usually two additions to one list (rigs, recipe counts, registries, docs): keep both, and correct any count. When all are in, regenerate textures or
+models if two agents changed one generator, and run `./dev build` if there were conflicts or files that both sides touched. No smoke run on the merged result: CI
+does that, and a failure there keeps the snapshot from testers.
+
+Before publishing, run `issues.py todo` again. New feedback on an issue of this round goes to its agent. A small new issue can join if agents are still
+running; otherwise name it for the next round.
+
+## 5. Publish
+
+From the integration worktree: `git fetch`, merge `origin/main` if it moved, then
+
+```
+git push origin HEAD:refs/heads/main
+```
+
+Bring the main checkout level with `git merge --ff-only origin/main` if it is clean, but not while a game runs from it (`pgrep -fl KnotClient`). Then, as a
+background command (3 to 6 minutes):
+
+```
+python3 .claude/skills/issue-round/issues.py snapshot HEAD
+```
+
+It ends with `LIVE: snapshot N`, or `NOT LIVE` and why. On a failure `main` is broken for everyone: read the log (`gh run view <id> --log-failed`), fix it at once
+and push again. Don't rerun until it passes: a check that fails now and then is a bug, to fix or report by name.
+
+## 6. Reply
+
+Only when the snapshot is live, since that is what the author tests. Write `<scratchpad>/comments/<issue>.md` for each issue built. The script adds the first
+line (snapshot number, how to update) and the last (close it, or comment and assign it back), so write only what goes between:
+
+```
+What changed since the last comment, in two or three plain sentences, for a player and not a programmer.
+
+What you didn't specify: the choices we made. (leave out if none)
+
+1. `/paratech rig item_bridge_shared`. What should happen, with numbers.
+2. The next quickest check, three or so in all.
+
+**Questions for you** (leave out if none)
+1. The choice, stated as what it does now. OK?
+```
+
+Check that every command exists in the merged code: grep for it, don't trust the draft. Say so if something needs a new world or unexplored land, a second player, or a copy of an old
+world. Then look over the preview and send it:
+
+```
+python3 .claude/skills/issue-round/issues.py post <scratchpad>/comments <N>
+python3 .claude/skills/issue-round/issues.py post <scratchpad>/comments <N> --send
+```
+
+This comments, adds `ready for review` and assigns the issue's author. It is safe to run again: it won't comment twice for one snapshot. For an **answer** or **ask**
+issue, comment by hand with `gh issue comment` and assign whoever has to reply, without the label.
+
+## 7. Clean up and report
+
+Remove this round's worktrees and branches, and only this round's, once merged: `git worktree remove <path>`, then `git branch -d <branch>` (not `-D`: if it refuses,
+something wasn't merged). Leave other sessions' worktrees alone.
+
+Tell Josh: the snapshot number; which issues wait for whom; what to check first, above all what only a running game shows (rendering, screens, old worlds);
+what was left out and why; and issues that came in meanwhile.
