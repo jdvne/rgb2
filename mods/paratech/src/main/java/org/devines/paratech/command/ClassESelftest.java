@@ -92,8 +92,8 @@ final class ClassESelftest {
 			player.timeUntilRegen = 0;
 			ModItems.AMNESIA_WORM_ESSENCE.finishUsing(new ItemStack(ModItems.AMNESIA_WORM_ESSENCE), world, player);
 			int left = Cognitohazards.of(player).size();
-			check.accept(left >= 3, "at most one at a time");
-			if (left == 3) cleared++;
+			check.accept(left >= 4, "at most one at a time");
+			if (left == 4) cleared++;
 		}
 		player.setHealth(player.getMaxHealth());
 		check.accept(Math.abs(cleared / (double) n - 0.2) < 0.04, "essence clears a class E one a fifth of the time, got " + cleared + " of " + n);

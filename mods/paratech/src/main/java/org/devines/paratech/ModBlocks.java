@@ -61,6 +61,10 @@ import org.devines.paratech.thaumaturgy.ThaumaturgyExperimentBlock;
 import org.devines.paratech.thaumaturgy.ThaumaturgyExperimentBlockEntity;
 import org.devines.paratech.storage.StorageBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
+import org.devines.paratech.thaumaturgy.OrangeMote;
+import org.devines.paratech.thaumaturgy.ResidueBlock;
+import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2Block;
+import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2BlockEntity;
 import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.tube.TubeBlockEntity;
 import org.devines.paratech.power.ElectronumWireBlock;
@@ -141,8 +145,12 @@ public final class ModBlocks {
 	public static final Block SPATIAL_LOOP = Registry.register(Registries.BLOCK, key("spatial_loop"), new SpatialLoopBlock(AbstractBlock.Settings.create()
 		.registryKey(key("spatial_loop")).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
 
-	/** One for each cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
-	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
+	public static final Block THAUMATURGY_EXPERIMENT_2 = register("thaumaturgy_experiment_2", s -> new ThaumaturgyExperiment2Block(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_2_BE), metal(MapColor.ORANGE).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperiment2Block.LIT) ? 15 : 4));
+	/** What its explosion leaves on the ground. No items. */
+	public static final Block GLITCHED_RESIDUE = bare("glitched_residue", s -> new ResidueBlock(s, true), residue(MapColor.CYAN)), THAUMIC_RESIDUE = bare("thaumic_residue", s -> new ResidueBlock(s, false), residue(MapColor.PURPLE));
+
+	/** One for each cognitohazard that has a glyph, in the enum's order. Only creative players can break them, or have them as items. */
+	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).filter(h -> h.glyph).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
 		.sounds(BlockSoundGroup.STONE).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK))).toList();
 
 	/** The glyphs of one class. */
@@ -175,7 +183,9 @@ public final class ModBlocks {
 	public static final BlockEntityType<DrugMachineBlockEntity> DRUG_MACHINE_BE = be("drug_machine", DrugMachineBlockEntity::new, DRUG_MACHINE);
 	public static final BlockEntityType<GlyphExperimentBlockEntity> GLYPH_EXPERIMENT_BE = be("glyph_experiment", GlyphExperimentBlockEntity::new, GLYPH_EXPERIMENT);
 	public static final BlockEntityType<ThaumaturgyExperimentBlockEntity> THAUMATURGY_EXPERIMENT_BE = be("thaumaturgy_experiment", ThaumaturgyExperimentBlockEntity::new, THAUMATURGY_EXPERIMENT);
+	public static final BlockEntityType<ThaumaturgyExperiment2BlockEntity> THAUMATURGY_EXPERIMENT_2_BE = be("thaumaturgy_experiment_2", ThaumaturgyExperiment2BlockEntity::new, THAUMATURGY_EXPERIMENT_2);
 	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
+	public static final EntityType<OrangeMote> ORANGE_MOTE = orangeMote();
 	public static final BlockEntityType<StorageBlockEntity> STORAGE_BE = be("storage", StorageBlockEntity::new, SLOT_CONTAINER, CATALOG_CONTAINER, BARREL_CONTAINER);
 	public static final BlockEntityType<TubeBlockEntity> ITEM_TUBE_BE = be("item_tube", TubeBlockEntity::new, ITEM_TUBE, OPAQUE_ITEM_TUBE);
 	public static final BlockEntityType<ObeliskBlock.HeartEntity> OBELISK_HEART_BE = be("obelisk_heart", ObeliskBlock.HeartEntity::new, OBELISK_HEART);
@@ -194,6 +204,15 @@ public final class ModBlocks {
 	private static EntityType<GatewayResidue> residue() {
 		RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("gateway_residue"));
 		return Registry.register(Registries.ENTITY_TYPE, key, EntityType.Builder.<GatewayResidue>create(GatewayResidue::new, SpawnGroup.MISC).dimensions(0.6f, 1.8f).makeFireImmune().dropsNothing().build(key));
+	}
+
+	private static EntityType<OrangeMote> orangeMote() {
+		RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("orange_mote"));
+		return Registry.register(Registries.ENTITY_TYPE, key, EntityType.Builder.<OrangeMote>create(OrangeMote::new, SpawnGroup.MISC).dimensions(0.8f, 0.8f).maxTrackingRange(10).makeFireImmune().dropsNothing().build(key));
+	}
+
+	private static AbstractBlock.Settings residue(MapColor color) {
+		return AbstractBlock.Settings.create().mapColor(color).sounds(BlockSoundGroup.SCULK_VEIN).breakInstantly().noCollision().nonOpaque().replaceable().dropsNothing().pistonBehavior(PistonBehavior.DESTROY);
 	}
 
 	/** A block that has no item. */

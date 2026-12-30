@@ -127,6 +127,10 @@ public final class Rf {
 	/** Ten minutes. */
 	public static final int RESIDUE_TICKS = 12_000;
 
+	// ---- the second thaumaturgy experiment -------------------------------------------------------------------------
+	/** What it takes to set it off, which is also all it holds. */
+	public static final int THAUMATURGY_2_COST = 100_000;
+
 	// ---- item tubes ------------------------------------------------------------------------------------------------
 	/** Each extracting end moves up to this many items every {@link #TUBE_INTERVAL} ticks. */
 	public static final int TUBE_ITEMS = 8;

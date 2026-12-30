@@ -1196,6 +1196,109 @@ def arcane_top(on):
     return px
 
 
+ORANGE = 0xFF8A1E
+
+
+def volatile_side(on):
+    """The second thaumaturgy experiment: a caged orange spark behind cracked blurite; the cracks light up once it counts down."""
+    def px(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge == 0: return shade(DARK, 1.15)
+        if edge == 1: return shade(BLURITE, 1.15 if x == 1 or y == 1 else .7)
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 1.6: return shade(WHITE if on else ORANGE, 1.3)
+        if r < 3 or (on and r < 3.8): return shade(ORANGE, 1.25 if on else .95)
+        if r < 4.9: return shade(DARK, 1.35 if (x + y) % 2 else 1.1)
+        if x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x < 8 else .75)
+        crack = (x * 3 + y * 5 + (x * y) % 4) % 9 < 2
+        if crack: return shade(ORANGE, 1.35 if on else .55)
+        return shade(BLURITE, .5 + .25 * noise(x, y, 71))
+    return px
+
+
+def volatile_top(on):
+    """Its top: four steel claws holding the spark down."""
+    def px(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge <= 1: return volatile_side(on)(x, y)
+        r = math.hypot(x - 7.5, y - 7.5)
+        if abs(x - y) <= 1 or abs(x + y - 15) <= 1:
+            if r > 3.2: return shade(STEEL, 1.3 if x == y or x + y == 15 else .7)
+        if r < 2: return shade(WHITE if on else ORANGE, 1.3)
+        if r < 4.2: return shade(ORANGE, (1.2 if on else .85) + .2 * noise(x, y, 72))
+        if r < 5.2: return shade(DARK, 1.2)
+        return shade(BLURITE, .5 + .25 * noise(x, y, 73))
+    return px
+
+
+def glitched_residue(x, y):
+    """Bad signal lying on the ground: broken bars of cyan, magenta and black that jump about, as the encoded items do."""
+    frame, y = y // 16, y % 16
+    calm = frame % 5 in (1, 2, 3)
+    band = y // 2
+    slip = round(6 * noise(band * 3 + 1, (0 if calm else frame) * 5 + 3, 17)) - 3
+    n = noise((x - slip) // 3, band + 2, 81)
+    if n < .4: return T
+    if noise(x // 2 + 5, y + frame * 7, 82) > (.96 if calm else .88): return shade(GREEN, 1.2)
+    if noise((x - slip - 1) // 3, band + 2, 81) < .4: return (*rgb(CYAN), 255)
+    if noise((x - slip + 1) // 3, band + 2, 81) < .4: return (*rgb(0xFF3FA4), 255)
+    return shade(0x2A2433, .7 if y % 2 else 1.25)
+
+
+def thaumic_residue(x, y):
+    """Spent magic: smears of violet, blue and orange that slowly run into each other."""
+    frame, y = y // 16, y % 16
+    t = 2 * math.pi * frame / GLITCH_FRAMES
+    u, v = 2 * math.pi * x / 16, 2 * math.pi * y / 16
+    f = math.sin(u + 1.3 * math.sin(v + t)) + math.sin(2 * v - math.sin(u - t)) + .9 * (noise(x, y, 83) - .5)
+    if f < -.35: return T
+    g = math.sin(u - 2 * v + t)
+    return shade(ORANGE if g > .75 else BLURITE_BAR if g < -.45 else VIOLET, 1.35 if f > 1.3 else 1.05 if f > .4 else .65)
+
+
+def big_mote(x, y):
+    """The orange mote, 32 x 32, for the entity: a white heart, a glow that fades and eight rays."""
+    dx, dy = abs(x - 15.5), abs(y - 15.5)
+    r = math.hypot(dx, dy)
+    if r < 3.4: return shade(WHITE, 1.3)
+    if r < 5: return shade(ORANGE, 1.7)
+    if r < 7: return shade(ORANGE, 1.25)
+    if min(dx, dy) < 1.2 and r < 15.6: return (*shade(ORANGE, 1.4)[:3], round(255 * (1 - (r - 7) / 9)))
+    if abs(dx - dy) < 1.2 and r < 11.5: return (*shade(ORANGE, 1.2)[:3], round(230 * (1 - (r - 7) / 5)))
+    if r < 12: return (*shade(ORANGE, 1)[:3], round(150 * (1 - (r - 7) / 5)))
+    return T
+
+
+def blind_spot(x, y):
+    """The cognitohazard's icon, in class E orange: an eye that is all pupil."""
+    rows = """
+................
+................
+.....######.....
+...##......##...
+..#..........#..
+.#....####....#.
+#....######....#
+#...########...#
+#...########...#
+#....######....#
+.#....####....#.
+..#..........#..
+...##......##...
+.....######.....
+................
+................"""
+    return glyph(0xF27A3A, rows)(x, y)
+
+
+def blind_spot_overlay(x, y):
+    """What hides the middle of the screen, 128 x 128: black, with a torn edge that thins out."""
+    r, t = math.hypot(x - 63.5, y - 63.5), math.atan2(y - 63.5, x - 63.5)
+    edge = 56 + 2.5 * math.sin(5 * t + 1) + 2 * math.sin(9 * t) + 1.5 * math.sin(17 * t + 2)
+    k = min(1, max(0, (edge - r) / 9))
+    return (6, 4, 8, round(255 * k * k * (3 - 2 * k))) if k else T
+
+
 # The later generators: the face, and the casing and hub color of the top and bottom.
 GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
@@ -1263,6 +1366,7 @@ ITEMS |= {"linking_tool": linking_tool}
 BLOCKS |= {"item_bridge": bridge_side(CASE, GOLD, "item"), "item_bridge_top": bridge_top(CASE, GOLD), "power_bridge": bridge_side(0xC9B23C, ELECTRONUM, "bolt"), "power_bridge_top": bridge_top(0xC9B23C, ELECTRONUM)}
 BLOCKS |= {f"glyph_experiment_{n}{o}": f(o != "") for n, f in (("side", scribe_side), ("top", scribe_top)) for o in ("", "_on")}
 BLOCKS |= {f"thaumaturgy_experiment_{n}{o}": f(o != "") for n, f in (("side", arcane_side), ("top", arcane_top)) for o in ("", "_on")}
+BLOCKS |= {f"thaumaturgy_experiment_2_{n}{o}": f(o != "") for n, f in (("side", volatile_side), ("top", volatile_top)) for o in ("", "_on")}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
@@ -1333,11 +1437,17 @@ def being(x, y):
     return shade(0x1B2F7C, k, (0, 0, 8))
 
 
-ENTITIES = {"fastfoot": (fastfoot, 128, 64), "type_blue_being": (being, 64, 64)}
+ENTITIES = {"fastfoot": (fastfoot, 128, 64), "type_blue_being": (being, 64, 64), "orange_mote": (big_mote, 32, 32)}
+GUI = {"blind_spot": (blind_spot, 16), "blind_spot_overlay": (blind_spot_overlay, 128)}
+RESIDUE = {"glitched_residue": (glitched_residue, 3), "thaumic_residue": (thaumic_residue, 6)}
 
 
 if __name__ == "__main__":
     for n, (f, w, h) in ENTITIES.items(): save(f"entity/{n}", f, h, w)
+    for n, (f, size) in GUI.items(): save(f"gui/{n}", f, size, size)
+    for n, (f, ticks) in RESIDUE.items():
+        save(f"block/{n}", f, 16 * GLITCH_FRAMES)
+        (TEX / f"block/{n}.png.mcmeta").write_text('{ "animation": { "frametime": %d } }\n' % ticks)
     for n, f in ITEMS.items(): save(f"item/{n}", f)
     for n, f in BLOCKS.items(): save(f"block/{n}", f)
     for n, f in ANIMATED.items():

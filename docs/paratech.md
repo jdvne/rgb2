@@ -312,14 +312,15 @@ changing dimension. Death or a cure ends it. The numbers for this and the next f
 | Grounded | no jumping |
 | Speed Increase | 20% faster, as Speed I |
 | Tunneled | the left and right keys do nothing, as with No Backwards Movement |
+| Blind Spot | a black blot over the middle of the screen, crosshair included, 18% of the screen's height in each direction. From an orange mote only (Thaumaturgy Experiment 2); it has no glyph |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
 - Mobs can have only Overheating and Speed Increase (`Cognitohazard.mobs`), from glyphs too, and keep them until they die. A mob is any `MobEntity`, so no armor stands. Wardens have no eyes for glyphs
   (`#paratech:sees_no_glyphs`), and Overheating doesn't hurt mobs that fire can't. It runs from the mob's own tick (`mixin/MobEntityMixin`), so no list of mobs is kept.
 - **Cures**: getting into a bed (all class F ones, with no need to sleep; never a class E one), Amnesia Worm Essence and amnestics.
-- The fog, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
+- The fog, the blot, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
 
-**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
+**Glyphs** (`memetic/GlyphBlock`), one per hazard but Blind Spot (`Cognitohazard.glyph`), each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
 too, from up to 32 blocks away (20 with the Blindness cognitohazard; the Blindness *effect* keeps out every glyph) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
 glass, plants and water don't. The server looks every 3 ticks. It never searches blocks: glyphs are points of interest (`ModBlocks.GLYPH_POI`), which the world itself keeps a list of, and only
 those in view that would give something new cost any rays (a look takes some 25 microseconds).
@@ -378,6 +379,24 @@ waits for its full count: with a T1 Memetics tool in it, essence becomes Class E
 | Class E Amnestics | T1 Memetics, and 3 Class F Amnestics or 3 Amnesia Worm Essence | every class E and F one | 3 levels |
 
 They work without the levels too: they take what there is, whole levels only (nothing from creative players). They give the bottle back.
+
+## Thaumaturgy Experiment 2
+
+Made on a Reconstitution Table, with T2 Thaumaturgy data: a Complex Machine Core in the middle, Blue Energy Motes in the eight cells round it, Encoded Blurite Ingots in the corners. All of it is in `thaumaturgy/`.
+
+It holds 100,000 RF. Using it when full takes that and 30 experience levels (none in creative) and starts a countdown of 30 seconds, which everyone within 96 blocks reads at the bottom of the screen and hears for about 80.
+Breaking it ends the countdown: the block drops, what was paid is lost. While its chunk isn't running the countdown stands still, and it goes on afterwards.
+
+Then (`Blasts`), within 40 blocks:
+- 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance. A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
+  and so is what chest carts and chest boats hold.
+- 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0).
+- It takes chunk sections from the middle out, for 10 ms a tick, one or two seconds in all; the self test logs the longest tick. What is left to do is saved with the world, and which blocks go is a function of a seed and
+  the place, so a restart in the middle changes nothing. It never loads a chunk: parts of the crater in chunks that aren't loaded are made when they next are.
+- No neighbor hears of it, so nothing floods, falls or pops off: water stands like a wall and sand hangs until something next to it changes. That is what keeps the server alive under an ocean.
+- Three in ten of the empty places on solid ground get **residue**, half of it glitched (4 hearts at every touch, twice a second, past armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player.
+  It stays until it is broken, built over, washed away or loses its ground, and has no item.
+- An **orange mote** (`OrangeMote`) hangs in the middle for an hour of game time, whether or not its chunk is loaded. Nothing can touch it. It gives T3 Thaumaturgy, and looking at it gives Blind Spot by the rules for class E glyphs.
 
 ## Micro-Factory
 
@@ -444,10 +463,11 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 - And: the Drug Machine's speed and tank, how much water a drug takes,
   the hazards' strengths, which mobs see glyphs and which don't mind the heat, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
 
+- Of Thaumaturgy Experiment 2: the blast's radius, how much residue there is and what it does, the mote's look, the Blind Spot's size, that breaking it stops the countdown, and that liquids and sand stay put.
 - And: that full buckets wait when the Placing Machine's empty-bucket slot is full, and that any pickaxe harvests the five metal blocks (as with the Block of Electronum before them).
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|power_bridge|thaumaturgy|thaumaturgy_vault>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "power_bridge", "thaumaturgy", "thaumaturgy_vault");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -328,6 +328,12 @@ public final class Rigs {
 				return List.of(ModItems.tool(AnomalyData.MEMETICS_1), ModItems.tool(AnomalyData.THAUMATURGY_1));
 			}
 			case "thaumaturgy", "thaumaturgy_vault" -> { return BeingCommands.rig(rig, name.equals("thaumaturgy_vault")); }
+			case "thaumaturgy_2" -> {   // its recipe on the left, a charged one on the right
+				rig.clear(1, 6, -4, 4, 4);
+				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "mmmmPmmmmUUUU", AnomalyData.THAUMATURGY_2);
+				rig.machine(4, 1, 0, ModBlocks.THAUMATURGY_EXPERIMENT_2, Rf.THAUMATURGY_2_COST);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.CLASS_E_AMNESTICS, 4));
+			}
 			case "drug" -> {   // class F amnestics, and class E ones from either of two things; a charged bank behind each
 				rig.clear(1, 6, -4, 4, 4);
 				ItemStack none = ItemStack.EMPTY, essence = stack(ModItems.AMNESIA_WORM_ESSENCE, 1), data = ModItems.tool(AnomalyData.MEMETICS_1);
@@ -580,6 +586,9 @@ public final class Rigs {
 			case 'i' -> stack(Items.INK_SAC, count);
 			case 'f' -> stack(Items.FEATHER, count);
 			case 'a' -> stack(Items.BOOK, count);
+			case 'm' -> stack(ModItems.BLUE_ENERGY_MOTE, count);
+			case 'P' -> stack(ModItems.COMPLEX_MACHINE_CORE, count);
+			case 'U' -> named("encoded_blurite_ingot", count);
 			case '2' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, count);
 			case '3' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, count);
 			case '4' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, count);

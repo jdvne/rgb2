@@ -22,6 +22,7 @@ import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlock;
 import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.mob.TypeBlueBeing;
+import org.devines.paratech.thaumaturgy.OrangeMote;
 import org.devines.paratech.world.GatewayResidue;
 import org.jetbrains.annotations.Nullable;
 
@@ -80,6 +81,7 @@ public enum AnomalyData implements StringIdentifiable {
 		if (!entity.isAlive()) return null;
 		if (entity instanceof GatewayResidue) return SPATIAL_2;
 		if (entity instanceof TypeBlueBeing) return THAUMATURGY_2;
+		if (entity instanceof OrangeMote) return THAUMATURGY_3;
 		if (entity.getType().isIn(TIER_3)) return MONSTER_3;
 		if (entity.getType().isIn(TIER_2)) return MONSTER_2;
 		return entity instanceof Monster ? MONSTER_1 : null;

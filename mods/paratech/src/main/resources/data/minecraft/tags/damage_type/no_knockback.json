@@ -1,6 +1,7 @@
 {
   "values": [
     "paratech:overheating",
-    "paratech:sapped"
+    "paratech:sapped",
+    "paratech:glitched"
   ]
 }

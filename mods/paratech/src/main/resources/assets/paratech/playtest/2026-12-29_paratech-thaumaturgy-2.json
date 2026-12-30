@@ -1,0 +1,134 @@
+{
+ "title": "Thaumaturgy Experiment 2",
+ "items": [
+  {
+   "id": "rig",
+   "text": "The table on the left offers Thaumaturgy Experiment 2, made from Blue Energy Motes, a Complex Machine Core and four Encoded Blurite Ingots. The tooltip has Noah's description, 30 levels and 100,000 RF",
+   "setup": "Moves you 128 blocks to open ground, with the recipe on the left and a charged experiment on the right. Don't use that one yet",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all",
+    "tp @s ~ ~ ~128",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig thaumaturgy_2"
+   ],
+   "auto": {
+    "block_near": "paratech:thaumaturgy_experiment_2",
+    "radius": 8
+   }
+  },
+  {
+   "id": "countdown",
+   "text": "Used in survival with 30 levels, it takes them all, lights up and counts down from 30 at the bottom of the screen, beeping faster and higher. Broken before the end, it stops",
+   "setup": "The same on fresh ground, in survival, with 30 levels and an iron pickaxe",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all",
+    "tp @s ~ ~ ~128",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig thaumaturgy_2",
+    "xp set @s 30 levels",
+    "give @s iron_pickaxe",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:thaumaturgy_2"
+   }
+  },
+  {
+   "id": "blast",
+   "text": "A huge ball of the world vanishes from the middle outward in a few seconds, with one long bang and no drops. Scattered blocks are left hanging, residue lies on the ground, and the game stays smooth",
+   "setup": "Moves you 128 blocks to fresh ground and sets one off three blocks ahead in 10 seconds. You are in creative and can't be hurt: fly",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all",
+    "tp @s ~ ~ ~128",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech blast 10"
+   ],
+   "auto": {
+    "signal": "paratech:thaumic_blast"
+   }
+  },
+  {
+   "id": "water",
+   "text": "Where the blast cuts through water, the water that is left stands like a wall: nothing floods or stutters. Placing or breaking a block next to it lets it flow",
+   "setup": "Moves you 128 blocks to fresh ground, digs a pool across the edge of the blast's reach to the east, and sets one off in 10 seconds. You are in creative: fly",
+   "hint": "Is standing water right, or should it pour in?",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all",
+    "tp @s ~ ~ ~128",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "fill ~28 ~-12 ~-18 ~56 ~-1 ~18 minecraft:water",
+    "paratech blast 10"
+   ]
+  },
+  {
+   "id": "residue",
+   "text": "Glitched residue on the left flickers like the encoded items and hurts badly. Thaumic residue on the right swirls and gives one random potion effect after another",
+   "setup": "Moves you 128 blocks to open ground with both kinds on a small floor and a mote behind them. You are in survival, with Regeneration",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all",
+    "tp @s ~ ~ ~128",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech residue",
+    "gamemode survival",
+    "effect give @s minecraft:regeneration 60 3"
+   ],
+   "auto": {
+    "block_near": "paratech:glitched_residue",
+    "radius": 8
+   }
+  },
+  {
+   "id": "mote",
+   "text": "The mote is a bright orange spark. Seeing it gives Blind Spot: a black blot over the crosshair that stays there with F1, F5 and on other screens, with its icon at the top right. A bed doesn't clear it, Class E Amnestics do (look away first)",
+   "setup": "The same, in creative, with amnestics and a bed",
+   "hint": "Is the blot the right size?",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all",
+    "tp @s ~ ~ ~128",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech residue",
+    "give @s paratech:class_e_amnestics 4",
+    "give @s red_bed"
+   ],
+   "auto": {
+    "signal": "paratech:hazard_blind_spot"
+   }
+  },
+  {
+   "id": "data",
+   "text": "The data tool outlines the mote, and records T3 Thaumaturgy from it by sneaking and using it close by",
+   "setup": "The same, with an empty data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all",
+    "tp @s ~ ~ ~128",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech residue",
+    "give @s paratech:anomalous_data_tool"
+   ],
+   "auto": {
+    "signal": "paratech:captured_thaumaturgy_3"
+   }
+  }
+ ]
+}
