@@ -10,11 +10,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ConsumableComponent;
 import net.minecraft.component.type.ConsumableComponents;
 import net.minecraft.component.type.FoodComponent;
-import net.minecraft.component.type.LoreComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.entity.ai.pathing.PathNodeType;
@@ -37,7 +35,6 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.BriarPatchBlock;
@@ -48,7 +45,6 @@ import org.devines.briars.block.ThistleBlock;
 import org.devines.briars.item.BriarBerryItem;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -129,11 +125,9 @@ public final class ModBlocks {
 		Identifier id = Identifier.of(Briars.MOD_ID, "crown_of_thorns");
 		ArmorMaterial material = new ArmorMaterial(Thorns.CROWN_DURABILITY, Map.of(EquipmentType.HELMET, Thorns.CROWN_ARMOR), Thorns.CROWN_ENCHANTABILITY,
 			SoundEvents.ITEM_ARMOR_EQUIP_LEATHER, 0, 0, TagKey.of(RegistryKeys.ITEM, id.withPrefixedPath("repairs_")), RegistryKey.of(EquipmentAssetKeys.REGISTRY_KEY, id));
-		Text strikesBack = Text.translatable("item.briars.crown_of_thorns.lore", Text.translatable("enchantment.minecraft.thorns"),
-			Text.translatable("enchantment.level." + Thorns.CROWN_THORNS_LEVEL)).styled(s -> s.withColor(Formatting.GRAY).withItalic(false));
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
 		return Registry.register(Registries.ITEM, key, new ArmorItem(material, EquipmentType.HELMET,
-			new Item.Settings().registryKey(key).component(DataComponentTypes.LORE, new LoreComponent(List.of(strikesBack)))));
+			new Item.Settings().registryKey(key)));
 	}
 
 	private static Item item(String name, Item.Settings settings) {

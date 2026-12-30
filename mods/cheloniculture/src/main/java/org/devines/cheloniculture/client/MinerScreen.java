@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * Movement buttons, Start and the on/off switch on the left, the chosen task's settings on the right, and one tab per
  * {@link MinerTask} (or {@link FarmerTask}, for a farmer turtle) down the left edge of the window (click to switch while it
- * is idle, hover for what the task does).
+ * is idle, hover for its name).
  */
 public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 	private static final Identifier SLOT = Identifier.ofVanilla("container/slot");
@@ -138,7 +138,7 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 
 	private Item tabIcon(int i) { return farmer ? FarmerTask.values()[i].icon : MinerTask.values()[i].icon; }
 
-	/** Lang key of tab {@code i}: its name, or {@code part} (".info", ".start", ".short"). */
+	/** Lang key of tab {@code i}: its name, or {@code part} (".start"). */
 	private String tabKey(int i, String part) {
 		return farmer ? "farmer.cheloniculture.task." + FarmerTask.values()[i].key + part : key(MinerTask.values()[i], part);
 	}
@@ -225,21 +225,15 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 					: Text.translatable("farmer.cheloniculture.delay", handler.number(MinerScreenHandler.DELAY));
 				ctx.drawText(textRenderer, size, 130 - textRenderer.getWidth(size) / 2, FIELD_Y + 2 + i * FIELD_STEP, 0x404040, false);
 			}
-		} else if (farmer) {
-			List<OrderedText> lines = textRenderer.wrapLines(Text.translatable(tabKey(chosenTab(), ".short")), 78);
-			for (int i = 0; i < Math.min(4, lines.size()); i++) ctx.drawText(textRenderer, lines.get(i), 92, 27 + i * 9, 0x404040, false);
-		} else if (task == MinerTask.QUARRY || task == MinerTask.TUNNEL) {
+		} else if (!farmer && (task == MinerTask.QUARRY || task == MinerTask.TUNNEL)) {
 			String[] names = task == MinerTask.TUNNEL ? TUNNEL_SIZES : SIZES;
 			for (int i = 0; i < 3; i++) {
 				Text size = task == MinerTask.QUARRY && i == 2 && handler.number(i) == 0 ? Text.translatable("miner.cheloniculture.depth", "~")
 					: Text.translatable("miner.cheloniculture." + names[i], handler.number(i));
 				ctx.drawText(textRenderer, size, 130 - textRenderer.getWidth(size) / 2, 29 + i * 15, 0x404040, false);
 			}
-		} else if (task == MinerTask.MOVE) {
+		} else if (!farmer && task == MinerTask.MOVE) {
 			for (int i = 0; i < 3; i++) ctx.drawText(textRenderer, Text.translatable("miner.cheloniculture.coord." + i), 93, 29 + i * 15, 0x404040, false);
-		} else {
-			List<OrderedText> lines = textRenderer.wrapLines(Text.translatable(key(task, ".short")), 78);
-			for (int i = 0; i < Math.min(4, lines.size()); i++) ctx.drawText(textRenderer, lines.get(i), 92, 27 + i * 9, 0x404040, false);
 		}
 		// burn bar right of the fuel slot, like a furnace's flame: how much of the current kelp is left
 		int bx = MinerScreenHandler.FUEL_X + 20, by = MinerScreenHandler.TOOL_Y + 5, bw = 36;
@@ -262,7 +256,8 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 				textRenderer.trimToWidth(line, room - textRenderer.getWidth("…")), Text.literal("…")));
 		boolean rows = sizeButtons.stream().anyMatch(b -> b.visible); // under the -/+ rows it is centered on them, like their numbers
 		int sx = rows ? 130 - textRenderer.getWidth(shown) / 2 : 92;
-		ctx.drawText(textRenderer, shown, sx, field() ? FIELD_Y + 4 * FIELD_STEP + 1 : 72, 0x404040, false);
+		boolean bare = farmer ? !field() : task == MinerTask.BREAKER; // nothing to set: the status goes right under the task's name
+		ctx.drawText(textRenderer, shown, sx, bare ? 29 : field() ? FIELD_Y + 4 * FIELD_STEP + 1 : 72, 0x404040, false);
 	}
 
 	@Override
@@ -295,12 +290,13 @@ public class MinerScreen extends HandledScreen<MinerScreenHandler> {
 		super.render(ctx, mouseX, mouseY, delta);
 		int tab = tabAt(mouseX, mouseY);
 		if (tab >= 0) {
-			List<Text> tip = new ArrayList<>(List.of(Text.translatable(tabKey(tab, "")), Text.translatable(tabKey(tab, ".info")).formatted(Formatting.GRAY)));
+			List<Text> tip = new ArrayList<>(List.of(Text.translatable(tabKey(tab, ""))));
 			if (running() && tab != chosenTab()) tip.add(Text.translatable("miner.cheloniculture.task.busy").formatted(Formatting.RED));
-			ctx.drawOrderedTooltip(textRenderer, tip.stream().flatMap(t -> textRenderer.wrapLines(t, 180).stream()).toList(), mouseX, mouseY);
+			ctx.drawTooltip(textRenderer, tip, mouseX, mouseY);
 		} else if (focusedSlot != null && focusedSlot.id == org.devines.cheloniculture.behavior.MinerState.FUEL_SLOT && !focusedSlot.hasStack()) {
+			int burn = handler.number(MinerScreenHandler.FUEL) / 20;
 			ctx.drawTooltip(textRenderer, List.of(Text.translatable("miner.cheloniculture.fuel"),
-				Text.translatable(farmer ? "farmer.cheloniculture.fuel.tip" : "miner.cheloniculture.fuel.tip", handler.number(MinerScreenHandler.FUEL)).formatted(Formatting.GRAY)), mouseX, mouseY);
+				Text.translatable("miner.cheloniculture.fuel.tip", String.format("%d:%02d", burn / 60, burn % 60)).formatted(Formatting.GRAY)), mouseX, mouseY);
 		} else {
 			drawMouseoverTooltip(ctx, mouseX, mouseY);
 		}

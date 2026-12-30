@@ -11,7 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import org.devines.cheloniculture.Saddles;
@@ -60,7 +59,6 @@ public class TurtleCarrierItem extends Item {
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
 		StoredTurtle t = turtle(stack);
-		if (t == null) tooltip.add(Text.translatable("item.cheloniculture.turtle_carrier.empty").formatted(Formatting.GRAY));
-		else t.describe(tooltip);
+		if (t != null) t.describe(tooltip);
 	}
 }

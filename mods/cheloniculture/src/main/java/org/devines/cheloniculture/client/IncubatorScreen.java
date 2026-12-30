@@ -152,7 +152,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		ctx.fill(cx, cy, cx + CONTENT, cy + CLUTCH_H, EDGE);
 		ctx.fill(cx + 1, cy + 1, cx + CONTENT - 1, cy + CLUTCH_H - 1, CELL);
 		if (eggs <= 0) {
-			text(ctx, Text.translatable("gui.cheloniculture.incubator.empty", IncubatorBlockEntity.ABSORB_RADIUS).getString(), cx + 4, cy + 6, 0xFF7A6753, CONTENT - 8, Align.CENTER, false);
+			text(ctx, Text.translatable("gui.cheloniculture.incubator.empty").getString(), cx + 4, cy + 6, 0xFF7A6753, CONTENT - 8, Align.CENTER, false);
 			return;
 		}
 		ctx.drawItem(EGG, cx + 1, cy + 1);
@@ -234,8 +234,7 @@ public class IncubatorScreen extends HandledScreen<IncubatorScreenHandler> {
 		int idx = focusedSlot == null ? -1 : handler.slots.indexOf(focusedSlot);
 		if (idx >= 0 && idx < handler.machineSlots() && !focusedSlot.hasStack() && handler.getCursorStack().isEmpty()) {
 			String[] keys = {"tags", "", "fuel", "biome", "lamp"}; // by inventory slot
-			String key = "gui.cheloniculture.incubator.tip_" + keys[focusedSlot.getIndex()];
-			ctx.drawTooltip(textRenderer, List.of(Text.translatable(key + ".1"), Text.translatable(key + ".2")), Optional.empty(), mouseX, mouseY);
+			ctx.drawTooltip(textRenderer, Text.translatable("gui.cheloniculture.incubator.slot_" + keys[focusedSlot.getIndex()]), mouseX, mouseY);
 			return;
 		}
 		super.drawMouseoverTooltip(ctx, mouseX, mouseY);

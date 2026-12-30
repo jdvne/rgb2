@@ -19,7 +19,7 @@ public class ChelonicultureClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.INCUBATOR, RenderLayer.getTranslucent()); // glass dome (tinted on the climate tier)
-		// eggs with parents: wild ones keep them secret ("Parents: ???" and a hint to hatch them), bred ones name both
+		// eggs with parents: wild ones keep them secret ("Parents: ???"), bred ones name both
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			org.devines.cheloniculture.Clutch.Parents p = org.devines.cheloniculture.world.NestEggs.parentsOf(stack);
 			if (p == null) return;
@@ -36,8 +36,6 @@ public class ChelonicultureClient implements ClientModInitializer {
 			lines.add(at, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg", who).formatted(net.minecraft.util.Formatting.GRAY));
 			if (p.inheritance() != org.devines.cheloniculture.genetics.Genetics.Inheritance.NORMAL)
 				lines.add(at + 1, net.minecraft.text.Text.translatable(p.inheritance().langKey()).withColor(IncubatorScreen.modifierColor(p.inheritance(), 0xFFFFFFFF)));
-			if (wild) lines.add(at + 1, net.minecraft.text.Text.translatable("tooltip.cheloniculture.nest_egg.hint")
-				.formatted(net.minecraft.util.Formatting.DARK_GRAY, net.minecraft.util.Formatting.ITALIC));
 		});
 		GuardianBeam.register();
 		HandledScreens.register(ModScreens.INCUBATOR, IncubatorScreen::new);

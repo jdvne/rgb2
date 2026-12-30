@@ -51,7 +51,6 @@ public class BiomeSampleItem extends Item {
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
 		Identifier biome = Climate.biomeOf(stack);
-		tooltip.add(biome != null ? Climate.biomeName(biome).copy().formatted(Formatting.AQUA)
-			: Text.translatable("tooltip.cheloniculture.sample_empty").formatted(Formatting.GRAY));
+		if (biome != null) tooltip.add(Climate.biomeName(biome).copy().formatted(Formatting.AQUA));
 	}
 }

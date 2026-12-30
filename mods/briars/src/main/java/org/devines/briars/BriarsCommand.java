@@ -304,6 +304,7 @@ public final class BriarsCommand {
 			check.accept(damageTypes.contains(Briars.BRIAR) && damageTypes.contains(Briars.BRIAR_BERRY), "briar damage types are registered");
 
 			creativeTab(world, check);
+			noDescriptions(world, check);
 
 			// berries: plant their bush, worth nothing, carry their curse
 			for (Briar b : Briar.values()) {
@@ -545,6 +546,18 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 			check.accept(times == wanted, item + " is in the creative tab " + times + " times, not " + wanted);
 		}
 		check.accept(tab.getIcon().isOf(ModBlocks.berry(Briar.BRAMBLE)), "the creative tab has its icon");
+	}
+
+	/** An item says only what it holds: fresh, none of them has a text under its name. How a thing works belongs in docs/ or REI. */
+	private static void noDescriptions(ServerWorld world, BiConsumer<Boolean, String> check) {
+		for (net.minecraft.item.Item item : Registries.ITEM) {
+			if (!Registries.ITEM.getId(item).getNamespace().equals(Briars.MOD_ID)) continue;
+			List<Text> lines = new ArrayList<>();
+			item.appendTooltip(new ItemStack(item), net.minecraft.item.Item.TooltipContext.create(world), lines, net.minecraft.item.tooltip.TooltipType.BASIC);
+			var lore = item.getComponents().get(net.minecraft.component.DataComponentTypes.LORE);
+			if (lore != null) lines.addAll(lore.lines());
+			check.accept(lines.isEmpty(), item + " needs no description, got " + lines);
+		}
 	}
 
 	public static ItemStack craft(ServerWorld world, net.minecraft.item.ItemConvertible... items) {
