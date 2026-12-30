@@ -5,9 +5,11 @@ import net.minecraft.registry.Registry;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
+import org.devines.paratech.bridge.BridgeKind;
 import org.devines.paratech.recipe.ConversionRecipe;
 import org.devines.paratech.screen.AlloyScreenHandler;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
+import org.devines.paratech.screen.BridgeScreenHandler;
 import org.devines.paratech.screen.ConverterScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
 import org.devines.paratech.screen.DrugMachineScreenHandler;
@@ -37,6 +39,8 @@ public final class ModScreens {
 	public static final ScreenHandlerType<WorkScreenHandler> FURNACE_MACHINE = register("furnace_machine", (id, inv) -> new WorkScreenHandler(id, inv, true));
 	public static final ScreenHandlerType<PlacingMachineScreenHandler> PLACING_MACHINE = register("placing_machine", PlacingMachineScreenHandler::new);
 	public static final ScreenHandlerType<DrugMachineScreenHandler> DRUG_MACHINE = register("drug_machine", DrugMachineScreenHandler::new);
+	public static final ScreenHandlerType<BridgeScreenHandler> ITEM_BRIDGE = register("item_bridge", (id, inv) -> new BridgeScreenHandler(id, inv, BridgeKind.ITEM));
+	public static final ScreenHandlerType<BridgeScreenHandler> POWER_BRIDGE = register("power_bridge", (id, inv) -> new BridgeScreenHandler(id, inv, BridgeKind.POWER));
 	public static final ScreenHandlerType<FilterScreenHandler> FILTER = register("tube_filter", FilterScreenHandler::new);
 
 	private static <T extends ScreenHandler> ScreenHandlerType<T> register(String name, ScreenHandlerType.Factory<T> factory) {

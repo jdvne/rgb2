@@ -1,0 +1,99 @@
+{
+  "title": "Quicksand",
+  "items": [
+    {
+      "id": "look",
+      "text": "The quicksand pool can be told from the plain sand to its right on a careful look (darker, slow ripples, the odd bubble), but not at a glance",
+      "setup": "A pool straight ahead and a square of sand beside it",
+      "run": [
+        "gamemode creative",
+        "difficulty easy",
+        "tp @s ~ ~ ~ 0 0",
+        "briars quicksand"
+      ]
+    },
+    {
+      "id": "out",
+      "text": "From the middle, walking to the edge and holding jump against it gets you out in about 15 seconds, unhurt, with no jerking back",
+      "setup": "Puts you in the middle of the pool, in survival",
+      "run": [
+        "gamemode creative",
+        "difficulty easy",
+        "tp @s ~ ~ ~ 0 0",
+        "briars quicksand",
+        "effect clear @s",
+        "effect give @s instant_health 1 5",
+        "gamemode survival",
+        "tp @s ~ ~ ~5"
+      ]
+    },
+    {
+      "id": "struggle",
+      "text": "Jumping or sprinting in the middle takes you under in about 5 seconds; keeping still takes over half a minute",
+      "setup": "Puts you in the middle of the pool, in survival",
+      "run": [
+        "gamemode creative",
+        "difficulty easy",
+        "tp @s ~ ~ ~ 0 0",
+        "briars quicksand",
+        "effect clear @s",
+        "effect give @s instant_health 1 5",
+        "gamemode survival",
+        "tp @s ~ ~ ~5"
+      ]
+    },
+    {
+      "id": "under",
+      "text": "Under it, the screen fills with quicksand, the air bubbles run out in about 5 seconds, then you lose a heart a second and die: swallowed by quicksand",
+      "setup": "Puts you at the bottom of the pool, in survival",
+      "run": [
+        "gamemode creative",
+        "difficulty easy",
+        "tp @s ~ ~ ~ 0 0",
+        "briars quicksand",
+        "effect clear @s",
+        "effect give @s instant_health 1 5",
+        "gamemode survival",
+        "tp @s ~ ~-3 ~5"
+      ],
+      "hint": "Holding jump against the edge still gets you out from here"
+    },
+    {
+      "id": "things",
+      "text": "The pig, the boat and the diamond all sink slowly and smoothly; the diamond ends up at the bottom and can be dug out",
+      "setup": "Drops a pig, a boat and a diamond into the pool",
+      "run": [
+        "gamemode creative",
+        "difficulty easy",
+        "tp @s ~ ~ ~ 0 0",
+        "briars quicksand",
+        "summon pig ~ ~ ~5",
+        "summon oak_boat ~2 ~ ~5",
+        "summon item ~-2 ~ ~5 {Item:{id:\"diamond\",count:1}}"
+      ]
+    },
+    {
+      "id": "rod",
+      "text": "Hooking the pig with the fishing rod and reeling in pulls it up and toward you, and out after a few catches (with a second player: the same for them)",
+      "setup": "A pig in the pool and a fishing rod for you",
+      "run": [
+        "gamemode creative",
+        "difficulty easy",
+        "tp @s ~ ~ ~ 0 0",
+        "briars quicksand",
+        "give @s fishing_rod",
+        "summon pig ~ ~ ~5"
+      ]
+    },
+    {
+      "id": "wild",
+      "text": "A real pool sits level in the jungle floor, with nothing floating, no trees or water cut into, and doesn't look out of place",
+      "setup": "Takes you to the bank of a real pool (generates jungle: may freeze for some seconds)",
+      "run": [
+        "gamemode creative",
+        "briars find quicksand"
+      ],
+      "hint": "For the other two: /briars find quicksand sparse_jungle, and bamboo_jungle"
+    }
+  ]
+}

@@ -42,7 +42,6 @@ import org.devines.paratech.world.LibraryLayout;
 import org.devines.paratech.world.SealedChamber;
 import org.devines.paratech.world.SmallDroneFeature;
 import org.devines.paratech.world.StaircaseLayout;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -51,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -59,8 +58,17 @@ public final class Rigs {
 	static final String[] UPGRADES = {"grgrvrgrgTTTT", "vbvc2cvbvRGGR", "BsGn3nGsBbbbb"};
 	/** The same for the Processing Experiment, the Hyper-Compression Machine and the Material Encoding Machine. */
 	static final String[] PROCESSING = {"XsXsCsXsXvvvv", "IoIMsMIvIbbbb", "odovlvuMuITTI"};
-	/** Perpetual Motion Generators 1 to 4. */
-	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
+	/** The same for the Glyph Experiment, and the data it needs. */
+	private static final String GLYPHS = "hihfdfhihaaaa";
+	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
+	/** The same for the Quantum Coil and what follows from it, and the data each needs. */
+	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DyQyzwwz"};
+	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6};
+	/** Perpetual Motion Generators 1 to 6. */
+	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6);
+
+	/** Where the "generators" rig has the i-th of them. */
+	public static int lane(int i) { return 2 * i + 1 - GENERATORS.size(); }
 
 	/** Build one; returns what to hand the player. */
 	public static List<ItemStack> build(Rig rig, String name) {
@@ -174,11 +182,11 @@ public final class Rigs {
 				GatewayBlockEntity.leaveResidue(rig.world, rig.at(3, 0, 1));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
-			case "generators" -> {   // each of the four in front of its own bank
-				rig.clear(1, 6, -5, 5, 4);
-				for (int i = 0; i < 4; i++) {
-					rig.set(3, 2 * i - 3, 0, GENERATORS.get(i));
-					rig.set(4, 2 * i - 3, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+			case "generators" -> {   // each in front of its own bank
+				rig.clear(1, 6, -7, 7, 4);
+				for (int i = 0; i < GENERATORS.size(); i++) {
+					rig.set(3, lane(i), 0, GENERATORS.get(i));
+					rig.set(4, lane(i), 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
 				}
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
@@ -236,7 +244,7 @@ public final class Rigs {
 				rig.clear(1, 6, -4, 4, 4);
 				for (int i = 0; i < 3; i++) {
 					ReconstitutionTableBlockEntity table = (ReconstitutionTableBlockEntity) rig.machine(4, 2 * i - 2, 0, ModBlocks.RECONSTITUTION_TABLE, 0);
-					lay(table, PROCESSING[i], i == 0 ? null : AnomalyData.PROCESSING_1);
+					if (i == 0) lay(table, PROCESSING[i]); else lay(table, PROCESSING[i], AnomalyData.PROCESSING_1);
 				}
 				return List.of();
 			}
@@ -295,9 +303,36 @@ public final class Rigs {
 			}
 			case "glyph_experiment" -> {   // its recipe on the left, one to use on the right
 				rig.clear(1, 6, -4, 4, 4);
-				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "hihfdfhihaaaa", null);
+				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), GLYPHS, GLYPH_DATA);
 				rig.set(4, 1, 0, ModBlocks.GLYPH_EXPERIMENT);
-				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4));
+				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4), ModItems.tool(AnomalyData.MEMETICS_1), ModItems.tool(AnomalyData.THAUMATURGY_1));
+			}
+			case "quantum_recipes" -> {   // a table each
+				rig.clear(1, 6, -4, 4, 4);
+				for (int i = 0; i < QUANTUM.length; i++) lay((ReconstitutionTableBlockEntity) rig.machine(4, 2 * i - 2, 0, ModBlocks.RECONSTITUTION_TABLE, 0), QUANTUM[i], QUANTUM_DATA[i]);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+			}
+			case "glyph_machine" -> {   // chest -> tube -> reconstitution machine set to glyph experiments -> tube -> chest, a creative generator behind it
+				rig.clear(1, 6, -4, 4, 4);
+				chest(rig, 4, -2, stack(ModItems.BLURITE_INGOT, 12), stack(Items.INK_SAC, 6), stack(Items.FEATHER, 6), stack(Items.DIAMOND, 3), stack(Items.BOOK, 12));
+				rig.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
+				CrafterBlockEntity m = rig.be(4, 0, 0, CrafterBlockEntity.class);
+				m.setStack(m.slotData, ModItems.tool(GLYPH_DATA));
+				for (int i = 0; i < m.cells; i++) m.setPattern(i, ingredient(GLYPHS.charAt(i), 1));
+				chest(rig, 4, 2);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				rig.set(4, 1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, true);
+				extract(rig, 4, 1, true);
+				rig.set(5, 0, 0, ModBlocks.CREATIVE_GENERATOR);
+				return List.of(ModItems.tool(AnomalyData.MEMETICS_1), ModItems.tool(AnomalyData.THAUMATURGY_1));
+			}
+			case "thaumaturgy", "thaumaturgy_vault" -> { return BeingCommands.rig(rig, name.equals("thaumaturgy_vault")); }
+			case "thaumaturgy_2" -> {   // its recipe on the left, a charged one on the right
+				rig.clear(1, 6, -4, 4, 4);
+				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "mmmmPmmmmUUUU", AnomalyData.THAUMATURGY_2);
+				rig.machine(4, 1, 0, ModBlocks.THAUMATURGY_EXPERIMENT_2, Rf.THAUMATURGY_2_COST);
+				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.CLASS_E_AMNESTICS, 4));
 			}
 			case "drug" -> {   // class F amnestics, and class E ones from either of two things; a charged bank behind each
 				rig.clear(1, 6, -4, 4, 4);
@@ -352,6 +387,7 @@ public final class Rigs {
 				rig.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
 				return List.of(stack(ModBlocks.ELECTRONUM_WIRE, 32), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2));
 			}
+			case "item_bridge", "power_bridge" -> { return BridgeSelftest.build(rig, name); }
 			case "library" -> {
 				library(rig, rig.world.getRandom().nextLong());
 				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
@@ -502,10 +538,10 @@ public final class Rigs {
 	public static ItemStack stack(ItemConvertible item, int count) { return new ItemStack(item, count); }
 	private static ItemStack battery() { return org.devines.paratech.power.BatteryItem.setEnergy(stack(ModItems.ELECTRONUM_BATTERY, 1), Rf.BATTERY_MAX); }
 
-	/** Lay a recipe out on a table: its 13 cells, and a tool with this data, if any. */
-	static void lay(ReconstitutionTableBlockEntity table, String cells, @Nullable AnomalyData data) {
+	/** Lay a recipe out on a table: its 13 cells, and a tool with all of this data, if any. */
+	static void lay(ReconstitutionTableBlockEntity table, String cells, AnomalyData... data) {
 		for (int i = 0; i < ReconstitutionTableBlockEntity.CELLS; i++) table.setStack(i, ingredient(cells.charAt(i), 1));
-		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, data == null ? ItemStack.EMPTY : ModItems.tool(data));
+		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, data.length == 0 ? ItemStack.EMPTY : ModItems.tool(data));
 	}
 
 	/** A chest, a tube into a machine, and a tube out of it to a second chest, left to right. */
@@ -550,11 +586,28 @@ public final class Rigs {
 			case 'i' -> stack(Items.INK_SAC, count);
 			case 'f' -> stack(Items.FEATHER, count);
 			case 'a' -> stack(Items.BOOK, count);
+			case 'm' -> stack(ModItems.BLUE_ENERGY_MOTE, count);
+			case 'P' -> stack(ModItems.COMPLEX_MACHINE_CORE, count);
+			case 'U' -> named("encoded_blurite_ingot", count);
 			case '2' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, count);
 			case '3' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, count);
+			case '4' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, count);
+			case 'p' -> named("encoded_copper_ingot", count);
+			case 'q' -> named("hyper_compressed_iron_sheet", count);
+			case '5' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_5, count);
+			case 'D' -> stack(ModItems.DIAMOND_JEWEL, count);
+			case 'Q' -> stack(ModItems.QUANTUM_COIL, count);
+			case 'y' -> named("encoded_gold_ingot", count);
+			case 'z' -> named("hyper_compressed_scrantonum_sheet", count);
+			case 'O' -> named("encoded_obsidian", count);
+			case 'e' -> named("encoded_electronum_ingot", count);
+			case 'w' -> named("hyper_compressed_carbon_steel_sheet", count);
 			default -> ItemStack.EMPTY;
 		};
 	}
+
+	/** The sheets and encoded items have no constants. */
+	static ItemStack named(String item, int count) { return stack(net.minecraft.registry.Registries.ITEM.get(org.devines.paratech.Paratech.id(item)), count); }
 
 	/** Awake or not, it does nothing: only something to record. */
 	private static MobEntity monster(Rig rig, EntityType<? extends MobEntity> type, int f, int r) {
@@ -574,7 +627,7 @@ public final class Rigs {
 		rig.be(f, r, 0, MobSpawnerBlockEntity.class).setEntityType(EntityType.PIG, rig.world.getRandom());
 	}
 
-	private static void chest(Rig rig, int f, int r, ItemStack... stacks) {
+	static void chest(Rig rig, int f, int r, ItemStack... stacks) {
 		rig.set(f, r, 0, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, rig.forward.getOpposite()));
 		for (int i = 0; i < stacks.length; i++) rig.be(f, r, 0, ChestBlockEntity.class).setStack(i, stacks[i]);
 	}

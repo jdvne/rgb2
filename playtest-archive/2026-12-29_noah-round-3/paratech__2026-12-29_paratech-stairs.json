@@ -1,0 +1,67 @@
+{
+ "title": "Paratech staircase for several players",
+ "items": [
+  {
+   "id": "stairs_ahead",
+   "text": "Follow the walker down for two or three turns, close enough to keep it in sight. It never vanishes, jumps, or glides through a floor. Its name, torch and body stay together",
+   "setup": "Moves you 48 blocks to open ground, builds a staircase and puts you on its stairs, with a stand-in for a second player a few steps ahead. It waits when you do",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech walker stop",
+    "tp @s ~ ~ ~48",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig staircase",
+    "effect give @s minecraft:night_vision infinite 0 true",
+    "paratech walker ahead"
+   ],
+   "auto": {
+    "signal": "paratech:stair_copy"
+   }
+  },
+  {
+   "id": "stairs_behind",
+   "text": "Walk down two or three turns and keep looking back at the walker behind you, also while you wait in the doorways. It never vanishes or jumps",
+   "setup": "The same on fresh ground, with the stand-in following you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech walker stop",
+    "tp @s ~ ~ ~48",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig staircase",
+    "effect give @s minecraft:night_vision infinite 0 true",
+    "paratech walker behind"
+   ]
+  },
+  {
+   "id": "stairs_broken",
+   "text": "Follow the walker down one turn. Hold the data tool to see the outlined anomaly in a doorway, and break the wall beside it. The stairs now end at a landing further down, and the walker comes down to it and stays",
+   "setup": "The same on fresh ground, with a data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech walker stop",
+    "tp @s ~ ~ ~48",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig staircase",
+    "effect give @s minecraft:night_vision infinite 0 true",
+    "paratech walker ahead"
+   ]
+  },
+  {
+   "id": "stairs_two",
+   "text": "With a second player (skip if alone): both go in by the door and nobody is put back out. Walk down together for several turns, one close behind the other. Neither sees the other vanish, jump or glide through a floor",
+   "setup": "Moves you 48 blocks to open ground, builds a staircase with its door facing you. Only one of you runs this",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech walker stop",
+    "tp @s ~ ~ ~48",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "effect clear @s minecraft:night_vision",
+    "paratech rig staircase"
+   ]
+  }
+ ]
+}

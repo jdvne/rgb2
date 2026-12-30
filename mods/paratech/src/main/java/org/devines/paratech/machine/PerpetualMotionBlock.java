@@ -5,7 +5,7 @@ import org.devines.paratech.data.AnomalyData;
 
 import java.util.function.Supplier;
 
-/** Perpetual Motion Generators 1 to 4: what each makes, and the data it holds for the next one. */
+/** Perpetual Motion Generators 1 to 6: what each makes, and the data it holds for the next one. */
 public class PerpetualMotionBlock extends PoweredBlock {
 	public final int perTick;
 	public final AnomalyData data;

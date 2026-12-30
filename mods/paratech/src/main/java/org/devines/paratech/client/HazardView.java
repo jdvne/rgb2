@@ -12,6 +12,8 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import org.devines.paratech.Paratech;
 import org.devines.paratech.Tuning;
 import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.Cognitohazards;
@@ -19,18 +21,29 @@ import org.joml.Vector4f;
 
 import java.util.Set;
 
-/** What a player with cognitohazards sees: which ones, as icons at the top right under the status effects (with names in the inventory), and the fog of Blindness. */
+/** What a player with cognitohazards sees: which ones, as icons at the top right under the status effects (with names in the inventory), the fog of Blindness, and the Blind Spot. */
 public final class HazardView {
 	private static final int BOX = 22, TOP = 54;
+	private static final Identifier SPOT = Paratech.id("textures/gui/blind_spot_overlay.png");
 
 	static void register() {
 		HudRenderCallback.EVENT.register((ctx, counter) -> {
 			MinecraftClient client = MinecraftClient.getInstance();
+			if (client.player != null && Cognitohazards.has(client.player, Cognitohazard.BLIND_SPOT)) spot(ctx);
 			if (client.player != null && !inventory(client.currentScreen)) icons(ctx, Cognitohazards.of(client.player));
 		});
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (inventory(screen)) ScreenEvents.afterRender(screen).register((s, ctx, mouseX, mouseY, delta) -> { if (client.player != null) names(client, ctx, Cognitohazards.of(client.player)); });
 		});
+	}
+
+	/** Over the middle of the screen, crosshair and all, in any view and with the rest of the HUD hidden too. */
+	private static void spot(DrawContext ctx) {
+		int size = Math.round(2 * Tuning.HAZARD_SPOT * ctx.getScaledWindowHeight());
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(0, 0, 1_000); // the HUD's layers are 200 apart, the crosshair's among them
+		ctx.drawTexture(RenderLayer::getGuiTextured, SPOT, (ctx.getScaledWindowWidth() - size) / 2, (ctx.getScaledWindowHeight() - size) / 2, 0, 0, size, size, size, size);
+		ctx.getMatrices().pop();
 	}
 
 	private static boolean inventory(Object screen) { return screen instanceof InventoryScreen || screen instanceof CreativeInventoryScreen; }

@@ -191,13 +191,25 @@ final class LibraryChecks {
 		}
 	}
 
+	/** Whether no other structure reaches into the one that starts in this chunk. */
+	private static boolean alone(ServerWorld world, BlockPos start, net.minecraft.world.gen.structure.Structure structure) {
+		BlockBox box = world.getChunk(start).getStructureStart(structure).getBoundingBox();
+		return net.minecraft.util.math.ChunkPos.stream(new net.minecraft.util.math.ChunkPos(box.getMinX() >> 4, box.getMinZ() >> 4), new net.minecraft.util.math.ChunkPos(box.getMaxX() >> 4, box.getMaxZ() >> 4))
+			.flatMap(c -> world.getStructureAccessor().getStructureStarts(c, s -> s != structure).stream()).noneMatch(s -> s.getBoundingBox().intersects(box));
+	}
+
 	/** The nearest real one, made by the world generator, chunk by chunk. */
 	private static void generated(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(Paratech.id("quiet_library"));
 		var biomes = structure.getValidBiomes().stream().map(b -> b.getKey().orElseThrow().getValue().toString()).collect(Collectors.toSet());
 		check.accept(biomes.equals(Set.of("minecraft:birch_forest")), "libraries stand in normal Birch Forests only, got " + biomes);
 		long start = System.nanoTime();
-		BlockPos found = ParatechCommand.locate(world, world.getSpawnPos(), "quiet_library", ParatechCommand.LIBRARY_CELLS);
+		BlockPos found = null;
+		// a vanilla structure, a ruined portal say, can stand right in one: then the next will do
+		for (int[] off : new int[][]{{0, 0}, {3_000, 0}, {0, 3_000}, {-3_000, 0}, {0, -3_000}}) {
+			found = ParatechCommand.locate(world, world.getSpawnPos().add(off[0], 0, off[1]), "quiet_library", ParatechCommand.LIBRARY_CELLS);
+			if (found == null || alone(world, found, structure)) break;
+		}
 		long located = System.nanoTime();
 		check.accept(found != null, "the finder reaches a library");
 		if (found == null) return;
@@ -211,6 +223,7 @@ final class LibraryChecks {
 		var biome = world.getBiomeForNoiseGen(o.getX() >> 2, o.getY() >> 2, o.getZ() >> 2).getKey().orElseThrow().getValue();
 		check.accept(biomes.contains(biome.toString()), "the nearest library is in a Birch Forest, got " + biome);
 		expect(books(world, box), "the nearest library", check);
+		org.devines.packcore.Light.settle(world, piece.toWorld(new BlockPos(0, 1, 4)));
 		int dark = 0;
 		for (int x = -2; x <= 2; x++) for (int z = 1; z <= 8; z++) {
 			BlockPos p = piece.toWorld(new BlockPos(x, 1, z));
@@ -360,6 +373,7 @@ final class LibraryChecks {
 		machine.clear();
 		r.set(4, 1, 0, before);
 		for (int i = 0; i < stacks.length; i++) machine.setStack(i, stacks[i]);
+		org.devines.packcore.Light.settle(r.world, r.at(4, 1, 0));
 		ff(r, 45);
 	}
 

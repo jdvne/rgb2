@@ -20,6 +20,10 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.world.poi.PointOfInterestType;
+import org.devines.paratech.bridge.BridgeBlock;
+import org.devines.paratech.bridge.BridgeKind;
+import org.devines.paratech.bridge.ItemBridgeBlockEntity;
+import org.devines.paratech.bridge.PowerBridgeBlockEntity;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
@@ -53,8 +57,14 @@ import org.devines.paratech.memetic.Cognitohazard;
 import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.memetic.GlyphExperimentBlock;
 import org.devines.paratech.memetic.GlyphExperimentBlockEntity;
+import org.devines.paratech.thaumaturgy.ThaumaturgyExperimentBlock;
+import org.devines.paratech.thaumaturgy.ThaumaturgyExperimentBlockEntity;
 import org.devines.paratech.storage.StorageBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
+import org.devines.paratech.thaumaturgy.OrangeMote;
+import org.devines.paratech.thaumaturgy.ResidueBlock;
+import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2Block;
+import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2BlockEntity;
 import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.tube.TubeBlockEntity;
 import org.devines.paratech.power.ElectronumWireBlock;
@@ -97,14 +107,19 @@ public final class ModBlocks {
 	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block DRUG_MACHINE = register("drug_machine", s -> new DrugMachineBlock(s, () -> ModBlocks.DRUG_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block GLYPH_EXPERIMENT = register("glyph_experiment", s -> new GlyphExperimentBlock(s, () -> ModBlocks.GLYPH_EXPERIMENT_BE), metal(MapColor.BLACK).strength(3.5f).luminance(s -> s.get(GlyphExperimentBlock.LIT) ? 10 : 0));
+	public static final Block THAUMATURGY_EXPERIMENT = register("thaumaturgy_experiment", s -> new ThaumaturgyExperimentBlock(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_BE), metal(MapColor.DARK_AQUA).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperimentBlock.LIT) ? 15 : 0));
 	/** The same block as the breaking machine, around another block entity. */
 	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
 	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), metal(MapColor.YELLOW).strength(3.5f));
+	public static final Block ITEM_BRIDGE = register("item_bridge", s -> new BridgeBlock(s, () -> ModBlocks.ITEM_BRIDGE_BE, BridgeKind.ITEM), metal(MapColor.LIGHT_BLUE).strength(3.5f));
+	public static final Block POWER_BRIDGE = register("power_bridge", s -> new BridgeBlock(s, () -> ModBlocks.POWER_BRIDGE_BE, BridgeKind.POWER), metal(MapColor.YELLOW).strength(3.5f));
 	public static final Block PERPETUAL_MOTION_GENERATOR_1 = motion("perpetual_motion_generator_1", MapColor.STONE_GRAY, Rf.MOTION_PER_TICK, AnomalyData.PERPETUAL_MOTION_2);
 	public static final Block PERPETUAL_MOTION_GENERATOR_2 = motion("perpetual_motion_generator_2", MapColor.IRON_GRAY, Rf.MOTION_2_PER_TICK, AnomalyData.PERPETUAL_MOTION_3);
 	public static final Block PERPETUAL_MOTION_GENERATOR_3 = motion("perpetual_motion_generator_3", MapColor.GOLD, Rf.MOTION_3_PER_TICK, AnomalyData.PERPETUAL_MOTION_4);
 	public static final Block PERPETUAL_MOTION_GENERATOR_4 = motion("perpetual_motion_generator_4", MapColor.BLACK, Rf.MOTION_4_PER_TICK, AnomalyData.PERPETUAL_MOTION_5);
+	public static final Block PERPETUAL_MOTION_GENERATOR_5 = motion("perpetual_motion_generator_5", MapColor.ORANGE, Rf.MOTION_5_PER_TICK, AnomalyData.PERPETUAL_MOTION_6);
+	public static final Block PERPETUAL_MOTION_GENERATOR_6 = motion("perpetual_motion_generator_6", MapColor.DARK_GREEN, Rf.MOTION_6_PER_TICK, AnomalyData.PERPETUAL_MOTION_7);
 	/** For testing: no recipe, and in survival it can be neither broken nor picked up. */
 	public static final Block CREATIVE_GENERATOR = register("creative_generator", s -> new PoweredBlock(s, () -> ModBlocks.CREATIVE_GENERATOR_BE), metal(MapColor.MAGENTA).strength(-1f, 3_600_000f).dropsNothing());
 	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
@@ -130,8 +145,12 @@ public final class ModBlocks {
 	public static final Block SPATIAL_LOOP = Registry.register(Registries.BLOCK, key("spatial_loop"), new SpatialLoopBlock(AbstractBlock.Settings.create()
 		.registryKey(key("spatial_loop")).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
 
-	/** One for each cognitohazard, in the enum's order. Only creative players can break them, or have them as items. */
-	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
+	public static final Block THAUMATURGY_EXPERIMENT_2 = register("thaumaturgy_experiment_2", s -> new ThaumaturgyExperiment2Block(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_2_BE), metal(MapColor.ORANGE).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperiment2Block.LIT) ? 15 : 4));
+	/** What its explosion leaves on the ground. No items. */
+	public static final Block GLITCHED_RESIDUE = bare("glitched_residue", s -> new ResidueBlock(s, true), residue(MapColor.CYAN)), THAUMIC_RESIDUE = bare("thaumic_residue", s -> new ResidueBlock(s, false), residue(MapColor.PURPLE));
+
+	/** One for each cognitohazard that has a glyph, in the enum's order. Only creative players can break them, or have them as items. */
+	public static final List<Block> GLYPHS = Arrays.stream(Cognitohazard.values()).filter(h -> h.glyph).map(h -> register(h.glyphName(), s -> new GlyphBlock(s, h), AbstractBlock.Settings.create().mapColor(MapColor.CLEAR)
 		.sounds(BlockSoundGroup.STONE).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK))).toList();
 
 	/** The glyphs of one class. */
@@ -145,9 +164,11 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> CRAFTING_MACHINE_BE = be("crafting_machine", CrafterBlockEntity::crafting, CRAFTING_MACHINE);
 	public static final BlockEntityType<?> RECONSTITUTION_MACHINE_BE = be("reconstitution_machine", CrafterBlockEntity::reconstitution, RECONSTITUTION_MACHINE);
 	public static final BlockEntityType<?> ELECTRONUM_BATTERY_BANK_BE = be("electronum_battery_bank", BatteryBankBlockEntity::new, ELECTRONUM_BATTERY_BANK);
-	/** All four generators; the name is from when there was one, and saved worlds have it. */
+	public static final BlockEntityType<ItemBridgeBlockEntity> ITEM_BRIDGE_BE = be("item_bridge", ItemBridgeBlockEntity::new, ITEM_BRIDGE);
+	public static final BlockEntityType<PowerBridgeBlockEntity> POWER_BRIDGE_BE = be("power_bridge", PowerBridgeBlockEntity::new, POWER_BRIDGE);
+	/** All the generators; the name is from when there was one, and saved worlds have it. */
 	public static final BlockEntityType<?> PERPETUAL_MOTION_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new,
-		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4);
+		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6);
 	public static final BlockEntityType<?> CREATIVE_GENERATOR_BE = be("creative_generator", CreativeGeneratorBlockEntity::new, CREATIVE_GENERATOR);
 	public static final BlockEntityType<?> ALLOY_MACHINE_BE = be("alloy_machine", AlloyMachineBlockEntity::new, ALLOY_MACHINE);
 	public static final BlockEntityType<?> BREAKING_MACHINE_BE = be("breaking_machine", BreakingMachineBlockEntity::new, BREAKING_MACHINE);
@@ -161,7 +182,10 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> PLACING_MACHINE_BE = be("placing_machine", PlacingMachineBlockEntity::new, PLACING_MACHINE);
 	public static final BlockEntityType<DrugMachineBlockEntity> DRUG_MACHINE_BE = be("drug_machine", DrugMachineBlockEntity::new, DRUG_MACHINE);
 	public static final BlockEntityType<GlyphExperimentBlockEntity> GLYPH_EXPERIMENT_BE = be("glyph_experiment", GlyphExperimentBlockEntity::new, GLYPH_EXPERIMENT);
+	public static final BlockEntityType<ThaumaturgyExperimentBlockEntity> THAUMATURGY_EXPERIMENT_BE = be("thaumaturgy_experiment", ThaumaturgyExperimentBlockEntity::new, THAUMATURGY_EXPERIMENT);
+	public static final BlockEntityType<ThaumaturgyExperiment2BlockEntity> THAUMATURGY_EXPERIMENT_2_BE = be("thaumaturgy_experiment_2", ThaumaturgyExperiment2BlockEntity::new, THAUMATURGY_EXPERIMENT_2);
 	public static final EntityType<GatewayResidue> GATEWAY_RESIDUE = residue();
+	public static final EntityType<OrangeMote> ORANGE_MOTE = orangeMote();
 	public static final BlockEntityType<StorageBlockEntity> STORAGE_BE = be("storage", StorageBlockEntity::new, SLOT_CONTAINER, CATALOG_CONTAINER, BARREL_CONTAINER);
 	public static final BlockEntityType<TubeBlockEntity> ITEM_TUBE_BE = be("item_tube", TubeBlockEntity::new, ITEM_TUBE, OPAQUE_ITEM_TUBE);
 	public static final BlockEntityType<ObeliskBlock.HeartEntity> OBELISK_HEART_BE = be("obelisk_heart", ObeliskBlock.HeartEntity::new, OBELISK_HEART);
@@ -180,6 +204,15 @@ public final class ModBlocks {
 	private static EntityType<GatewayResidue> residue() {
 		RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("gateway_residue"));
 		return Registry.register(Registries.ENTITY_TYPE, key, EntityType.Builder.<GatewayResidue>create(GatewayResidue::new, SpawnGroup.MISC).dimensions(0.6f, 1.8f).makeFireImmune().dropsNothing().build(key));
+	}
+
+	private static EntityType<OrangeMote> orangeMote() {
+		RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("orange_mote"));
+		return Registry.register(Registries.ENTITY_TYPE, key, EntityType.Builder.<OrangeMote>create(OrangeMote::new, SpawnGroup.MISC).dimensions(0.8f, 0.8f).maxTrackingRange(10).makeFireImmune().dropsNothing().build(key));
+	}
+
+	private static AbstractBlock.Settings residue(MapColor color) {
+		return AbstractBlock.Settings.create().mapColor(color).sounds(BlockSoundGroup.SCULK_VEIN).breakInstantly().noCollision().nonOpaque().replaceable().dropsNothing().pistonBehavior(PistonBehavior.DESTROY);
 	}
 
 	/** A block that has no item. */

@@ -9,11 +9,12 @@ the inside of what you build. A briar is a thorny bush that snags you as you go 
 - **Roofs keep it out.** Kudzu climbs walls, builds included, but only spreads under open sky, so the inside of anything
   roofed stays clear. Briars only grow where planted or generated.
 - **No upside.** If something rewards you, it's not a briar. No hunger, no loot worth having, no shortcuts.
-- **Small stakes.** Half hearts, a few seconds of slowness, a lost minute. Nothing that kills a hardcore run by itself.
-- **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`), and the whole mod can be
+- **Small stakes.** Half hearts, a few seconds of slowness, a lost minute. Nothing that kills a hardcore run by itself
+  (quicksand is the exception, by design: see below).
+- **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`, `doQuicksand`), and the whole mod can be
   soft-disabled in `config/packcore.json` like any other.
 
-Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|selftest`.
+Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|quicksand|quicksand [survey]|selftest`.
 
 ## Thistles
 
@@ -93,6 +94,35 @@ killing you until you shear it clean (2 kudzu). Server: `KudzuBed` (timings in `
 later, with rustling anyone nearby can hear, and its bed is left under a shroud. They never make the night skip, so
 it doesn't wait for that. Waking up (a bell, a hit) saves them, `doKudzuSpread false` turns it off, and an ordinary
 wall between bed and kudzu keeps them safe. `/briars bed villager` puts one to bed (at night).
+
+## Quicksand
+
+Pools in all three jungles (jungle, sparse jungle, bamboo jungle), asked for in issue #48: hard to get out of, and deadly
+if you're careless. The one thing in Briars that can kill you by itself, so it is slow, visible and has a way out.
+
+- **Telling it from sand:** darker and wetter, with slow ripples and now and then a bubble. Jungle floors have no other
+  sand. Mobs walk around it, and nothing spawns on it.
+- **Sinking:** wading, your eyes go under after about 16 seconds. Keeping still makes it about 40; sprinting, or jumping with
+  nothing to hold, about 5.
+- **Getting out:** wade to the edge (a block every 3 seconds) and hold jump against it (or against a block somebody put there): you
+  haul yourself up, 0.4 blocks a second, from any depth. Or a friend hooks you with a **fishing rod**: each catch pulls you 0.6
+  blocks toward them and 0.4 up. From the middle of a pool, a calm player is out in about 15 seconds.
+- **Going under:** with your eyes covered your air lasts 5 seconds, then it's a heart a second (`briars:quicksand`, "was swallowed by
+  quicksand"; armor, Water Breathing and Respiration don't help). The undead, golems and water animals don't mind.
+- **Everything sinks:** mobs (they climb out if they bump into the edge), boats and minecarts, with or without riders, and items, which lie at the
+  bottom until dug out or despawned. Flying mobs and projectiles don't.
+- **The block** digs like sand but slower (a shovel helps), and gives nothing without Silk Touch. No bucket, no
+  recipe. It doesn't flow or fall, and kudzu and trees don't grow on it. Like water, it breaks a fall.
+- **Pools** (`world/QuicksandPoolFeature`, about one pool per 10 chunks of sparse jungle and per 20 of the hillier jungle): 5 to 9 blocks across, 3 deep in the middle, 2 at the rim, level with
+  the ground, only in natural earth, with solid blocks at every side and below and a level bank to climb out on. They
+  generate before trees and plants, so those grow around them. A spot that is too steep, wet or hollow gets none.
+- **Off switch:** `/gamerule doQuicksand false`: no new pools, and quicksand still holds you but never hurts.
+- **Code:** `Quicksand` has the rules. Movement runs only on the side that moves the entity (a player's own client, the
+  server for mobs); the server must not slow a player too, or it disagrees with their moves and pulls them back.
+- `/briars quicksand` builds a pool, `/briars find quicksand [biome]` takes you to a real one, and `/briars quicksand
+  survey [chunks]` generates chunks of each jungle and counts pools (slow; also logged).
+
+Ground rules it bends: small stakes (it can kill). It keeps the rest: avoidable, no upside, off switch.
 
 ## Ideas (not built yet)
 

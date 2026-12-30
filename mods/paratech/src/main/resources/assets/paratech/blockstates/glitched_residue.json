@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "paratech:block/glitched_residue"
+      },
+      {
+        "model": "paratech:block/glitched_residue",
+        "y": 90
+      },
+      {
+        "model": "paratech:block/glitched_residue",
+        "y": 180
+      },
+      {
+        "model": "paratech:block/glitched_residue",
+        "y": 270
+      }
+    ]
+  }
+}

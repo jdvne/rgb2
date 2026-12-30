@@ -1,0 +1,19 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "oOo",
+    "owo",
+    "oOo"
+  ],
+  "corners": "eeee",
+  "key": {
+    "o": "paratech:gold_coil",
+    "O": "paratech:encoded_obsidian",
+    "w": "paratech:hyper_compressed_carbon_steel_sheet",
+    "e": "paratech:encoded_electronum_ingot"
+  },
+  "data": "processing_1",
+  "result": {
+    "id": "paratech:quantum_coil"
+  }
+}

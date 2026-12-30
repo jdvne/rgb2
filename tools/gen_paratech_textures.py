@@ -695,6 +695,64 @@ def orbits(x, y):
     return window(case, 1, 1, 14, 14, inner)(x, y)
 
 
+def cradle(x, y):
+    """Generator 5: Newton's cradle in an iron case, copper balls that never lose their swing."""
+    frame, y = y // 16, y % 16
+    t = 2 * math.pi * frame / WHEEL_FRAMES
+    swing = math.sin(t)                                                          # below zero the left ball is out, above it the right one
+    balls = []
+    for i in range(3):
+        a = .5 * (min(0, swing) if i == 0 else max(0, swing) if i == 2 else 0)
+        balls.append((5.5 + 2 * i, 5.5 + 2 * i + 6.5 * math.sin(a), 3 + 6.5 * math.cos(a)))
+    def inner(x, y):
+        if y in (2, 3): return shade(SCRANTONUM, 1.2 if y == 2 else .8, RUST)
+        for _, bx, by in balls:
+            u, v = x - round(bx - .5), y - round(by - .5)
+            if u in (0, 1) and v in (0, 1): return shade(COPPER, (1.6, 1.05, .9, .55)[u + 2 * v])
+        for top, bx, by in balls:
+            if y < by and round(top - .5 + (bx - top) * (y - 3) / (by - 3)) == x: return shade(IRON, .75)
+        if y == 13: return shade(STEEL, .8)
+        return shade(CYAN, 1.3) if frame in (0, 1) and (x, y) in ((11, 8), (12, 7)) or frame in (6, 7) and (x, y) in ((4, 8), (3, 7)) else None
+    def case(x, y):
+        if x in (0, 15) and y in (0, 15): return shade(COPPER, 1.2)
+        return shade(IRON, .5 if x == 15 or y == 15 else 1.2 if x == 0 or y == 0 else .8)
+    return window(case, 1, 1, 14, 14, inner)(x, y)
+
+
+BOARD = 0x1F6B3E
+# Lines on the circuit boards of generator 6: corner points, from where a signal starts to where it ends. Side: in from the left, through the chip, out on the right.
+SIDE_LINES = [[(1, 3), (4, 3), (4, 6), (5, 6)], [(1, 8), (5, 8)], [(1, 12), (3, 12), (3, 10), (5, 10)], [(10, 6), (12, 6), (12, 3), (14, 3)], [(10, 8), (14, 8)], [(10, 10), (11, 10), (11, 12), (14, 12)],
+    [(7, 5), (7, 1)], [(8, 11), (8, 14)]]
+TOP_LINES = [[(7, 5), (7, 3), (3, 3), (3, 7), (5, 7)], [(10, 8), (12, 8), (12, 12), (8, 12), (8, 10)], [(10, 6), (13, 6), (13, 2), (10, 2)], [(5, 9), (2, 9), (2, 13), (5, 13)]]
+
+
+def board(lines, chip, still=False):
+    """Signals running along the lines of a circuit board, a bright head and a fading tail, round and round with nothing driving them."""
+    paths = []
+    for corners in lines:
+        path = [corners[0]]
+        for (x1, y1), (x2, y2) in zip(corners, corners[1:]):
+            for i in range(max(abs(x2 - x1), abs(y2 - y1))): path.append((path[-1][0] + (x2 > x1) - (x2 < x1), path[-1][1] + (y2 > y1) - (y2 < y1)))
+        paths.append(path)
+    x0, y0, x1, y1 = chip
+    def px(x, y):
+        frame, y = y // 16, y % 16
+        if x in (0, 15) or y in (0, 15): return shade(ELECTRONUM, 1.2) if x in (0, 15) and y in (0, 15) else shade(SCRANTONUM, .5 if x == 15 or y == 15 else 1.1 if x == 0 or y == 0 else .8, RUST)
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            if x in (x0, x1) or y in (y0, y1): return shade(DARK, 1.18 if x == x0 or y == y0 else .7)
+            beat = 0 if still else .5 + .5 * math.sin(2 * math.pi * (frame / WHEEL_FRAMES + (x * 3 + y * 5) % 4 / 4))
+            return shade(CYAN, .35 + 1.1 * beat)
+        for n, path in enumerate(paths):
+            if (x, y) not in path: continue
+            if still: return shade(GOLD, .85)
+            loop = WHEEL_FRAMES                                                  # each line is one signal a loop, or two on a long one
+            behind = (frame + n * 5 - path.index((x, y))) % loop
+            return shade(WHITE, 1) if behind == 0 else shade(CYAN, 1.5 - .25 * behind) if behind < 4 else shade(GOLD, .85)
+        if (x, y) in ((2, 5), (13, 10), (5, 13), (10, 2)): return shade(REDSTONE if (frame // 3 + x) % 2 and not still else GREEN, 1.3)   # lamps
+        return shade(BOARD, .85 if noise(x, y, 77) > .75 else 1)
+    return px
+
+
 CREATIVE = 0xC04AD8
 
 
@@ -1018,11 +1076,235 @@ def vial(color, label):
     return px
 
 
+def complex_core(x, y):
+    """The basic core grown up: an electronum coil in a steel frame, with an iron bolt in each corner and a lit contact on each side."""
+    if x in (2, 13) and y in (2, 13): return shade(IRON, 1.3 if x + y < 16 else .9)
+    if (x in (1, 14) and y in (7, 8)) or (y in (1, 14) and x in (7, 8)): return shade(CYAN, 1.3)
+    return boxed(coil(ELECTRONUM), STEEL)(x, y)
+
+
+def quantum_coil(x, y):
+    """A gold coil that is in more than one place: a cyan and a violet double of it to either side, and light along its core."""
+    if 7 <= x <= 8 and y in (0, 1, 14, 15): return shade(CYAN, 1.5 if y in (1, 14) else .9)
+    row, inner = (y - 2) % 4, 2 <= y <= 13
+    if not inner or row == 3: return shade(CYAN, 1.45) if inner and 6 <= x <= 9 else T
+    if 4 <= x <= 11: return shade(GOLD, {0: 1.4, 1: 1, 2: .55}[row] * (.8 if x in (4, 11) else 1))
+    if x in (2, 3): return (*shade(CYAN, 1.2 if row == 0 else .8)[:3], 200 if x == 3 else 110)
+    if x in (12, 13): return (*shade(VIOLET, 1.2 if row == 0 else .8)[:3], 200 if x == 12 else 110)
+    return T
+
+
+def plating(layers, on):
+    """Three plates pressed into one, seen from above and the front: the top one drawn on by {@code on}, the edges of all three below it."""
+    def px(x, y):
+        if not (1 <= x <= 14 and 2 <= y <= 14): return T
+        if y <= 9:
+            if x in (1, 14) or y == 2: return shade(layers[0], .42)
+            return on(x, y) or shade(layers[0], 1.45 if y == 3 or x == 2 else .78 if x == 13 or y == 9 else 1.08 if (x + y) % 6 < 2 else 1)
+        layer, low = divmod(y - 10, 2) if y < 14 else (2, 0)
+        return shade(layers[layer], (.42 if x in (1, 14) else 1 if y < 14 and not low else .6) * (.8 if y == 14 else 1))
+    return px
+
+
+def rivets(x, y):
+    """Durable plating: a raised cross band and a rivet in each quarter."""
+    if x in (4, 11) and y in (4, 8): return shade(WHITE, 1)
+    if (x in (5, 12) and y in (4, 8)) or (x in (4, 11) and y in (5, 9)): return shade(IRON, .55)
+    return shade(STEEL, 1.25 if x == 7 else .8) if x in (7, 8) else None
+
+
+def traces(x, y):
+    """Electronic plating: a chip with copper legs, and lines running off it."""
+    if 6 <= x <= 9 and 5 <= y <= 7: return shade(GREEN, 1.3) if (x, y) == (7, 6) else shade(DARK, 1.15)
+    if y in (4, 8) and x in (6, 9): return shade(COPPER, .8)
+    if (y == 6 and x in (3, 4, 5, 10, 11, 12)) or (x == 4 and y in (4, 5)) or (x == 11 and y in (7, 8)): return shade(COPPER, .75)
+    return None
+
+
+def mote(color):
+    """A speck of light: white in the middle, fading out, with four longer rays and two stray sparks."""
+    def px(x, y):
+        dx, dy = abs(x - 7.5), abs(y - 7.5)
+        r = math.hypot(dx, dy)
+        if r < 1.6: return shade(WHITE, 1.3)
+        if r < 2.9: return shade(color, 1.65)
+        if r < 4.1: return shade(color, 1.2)
+        if min(dx, dy) < 1 and r < 7.6: return (*shade(color, 1.35)[:3], 255 if r < 5.6 else 170)
+        if r < 5.3: return (*shade(color, 1)[:3], 190)
+        if r < 6.3: return (*shade(color, .85)[:3], 90)
+        return shade(color, 1.6) if (x, y) in ((12, 2), (2, 12)) else T
+    return px
+
+
+def bridge_side(frame, glow, mark):
+    """The bridges: an archway of blurite light over a deck, with what crosses it (an item or a bolt) in the middle."""
+    marks = {"item": {6: ".##.", 7: "####", 8: "####", 9: ".##."}, "bolt": {5: "..#.", 6: ".##.", 7: "###.", 8: ".###", 9: ".##.", 10: ".#.."}}[mark]
+    def inner(x, y):
+        if 6 <= x <= 9 and marks.get(y, "....")[x - 6] == "#": return shade(glow, 1.4 if x + y < 15 else .9)
+        if y == 12: return shade(BLURITE_BAR, 1.25 if x % 2 else .8)
+        r = math.hypot(x - 7.5, min(y, 9) - 9)
+        if 4.2 <= r < 5.6 and y < 12: return shade(BLURITE_BAR, 1.3 if x < 8 else .85)
+        return shade(BLURITE, .3) if r < 4.2 and (x + y) % 3 == 0 else None
+    return window(casing(frame, 21, BLURITE_BAR), 1, 1, 14, 14, inner)
+
+
+def bridge_top(frame, glow):
+    """A dish: rings round a lit middle, and four spokes."""
+    base = casing(frame, 22, BLURITE_BAR)
+    def px(x, y):
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 1.6: return shade(glow, 1.35 if x + y < 15 else 1)
+        if r < 2.6: return shade(DARK, .8)
+        if r < 5.8 and (x in (7, 8) or y in (7, 8)): return shade(STEEL, 1.2 if x == 7 or y == 7 else .8)
+        if 3.8 <= r < 4.9: return shade(BLURITE_BAR, 1.2 if x + y < 15 else .85)
+        return shade(DARK, 1) if r < 5.8 else base(x, y)
+    return px
+
+
+def linking_tool(x, y):
+    """A glass tip on a blurite neck, over a two-pronged handle of iron with a coil between the prongs."""
+    if 7 <= x <= 8 and y == 1 or 6 <= x <= 9 and 2 <= y <= 4: return shade(GLASS, 1.4 if x <= 7 and y <= 2 else .6 if x == 9 or y == 4 else 1)
+    if 6 <= x <= 9 and 5 <= y <= 8: return shade(BLURITE_BAR, .45 if x in (6, 9) else 1.3 if x == 7 else .9)
+    if 3 <= x <= 12 and y == 9: return shade(IRON, .5)
+    if x in (3, 4, 5, 10, 11, 12) and 10 <= y <= 14: return shade(IRON, .4 if x in (3, 12) or y == 14 else 1.2 if x in (4, 10) else .75)
+    if 6 <= x <= 9 and 10 <= y <= 12: return shade(ELECTRONUM, 1.2 if y % 2 == 0 else .55)
+    return T
+
+
+def arcane_side(on):
+    """The thaumaturgy experiment: obsidian behind a blurite frame, with a four-pointed star cut into it that burns white-blue when it is active."""
+    def px(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge == 0: return shade(BLURITE, .45)
+        if edge == 1: return shade(BLURITE, 1.2 if x == 1 or y == 1 else .8)
+        dx, dy = abs(x - 7.5), abs(y - 7.5)
+        if dx * dy < 2.9 and dx + dy < 6.1: return shade(WHITE, 1) if on and dx + dy < 2.5 else shade(0x7FB4FF if on else 0x2C3F86, 1.25 - .06 * (dx + dy))
+        if on and dx * dy < 6 and dx + dy < 7.1: return shade(BLURITE, .75)
+        return shade(0x1D1630, .8 + .5 * noise(x, y, 71))
+    return px
+
+
+def arcane_top(on):
+    """Its top: a diamond jewel set in a ring in the obsidian."""
+    def px(x, y):
+        if min(x, y, 15 - x, 15 - y) <= 1: return arcane_side(on)(x, y)
+        d, r = abs(x - 7.5) + abs(y - 7.5), math.hypot(x - 7.5, y - 7.5)
+        if d <= 3: return shade(0xBFE8FF if on else 0x4FA8B8, 1.3 if x + y < 15 else .9)
+        if d <= 4: return shade(0x7FB4FF if on else 0x25506A, 1)
+        if 4.3 < r < 5.6: return shade(0x7FB4FF if on else BLURITE, 1.1 if on else .6)
+        return shade(0x1D1630, .8 + .5 * noise(x, y, 72))
+    return px
+
+
+ORANGE = 0xFF8A1E
+
+
+def volatile_side(on):
+    """The second thaumaturgy experiment: a caged orange spark behind cracked blurite; the cracks light up once it counts down."""
+    def px(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge == 0: return shade(DARK, 1.15)
+        if edge == 1: return shade(BLURITE, 1.15 if x == 1 or y == 1 else .7)
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 1.6: return shade(WHITE if on else ORANGE, 1.3)
+        if r < 3 or (on and r < 3.8): return shade(ORANGE, 1.25 if on else .95)
+        if r < 4.9: return shade(DARK, 1.35 if (x + y) % 2 else 1.1)
+        if x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x < 8 else .75)
+        crack = (x * 3 + y * 5 + (x * y) % 4) % 9 < 2
+        if crack: return shade(ORANGE, 1.35 if on else .55)
+        return shade(BLURITE, .5 + .25 * noise(x, y, 71))
+    return px
+
+
+def volatile_top(on):
+    """Its top: four steel claws holding the spark down."""
+    def px(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge <= 1: return volatile_side(on)(x, y)
+        r = math.hypot(x - 7.5, y - 7.5)
+        if abs(x - y) <= 1 or abs(x + y - 15) <= 1:
+            if r > 3.2: return shade(STEEL, 1.3 if x == y or x + y == 15 else .7)
+        if r < 2: return shade(WHITE if on else ORANGE, 1.3)
+        if r < 4.2: return shade(ORANGE, (1.2 if on else .85) + .2 * noise(x, y, 72))
+        if r < 5.2: return shade(DARK, 1.2)
+        return shade(BLURITE, .5 + .25 * noise(x, y, 73))
+    return px
+
+
+def glitched_residue(x, y):
+    """Bad signal lying on the ground: broken bars of cyan, magenta and black that jump about, as the encoded items do."""
+    frame, y = y // 16, y % 16
+    calm = frame % 5 in (1, 2, 3)
+    band = y // 2
+    slip = round(6 * noise(band * 3 + 1, (0 if calm else frame) * 5 + 3, 17)) - 3
+    n = noise((x - slip) // 3, band + 2, 81)
+    if n < .4: return T
+    if noise(x // 2 + 5, y + frame * 7, 82) > (.96 if calm else .88): return shade(GREEN, 1.2)
+    if noise((x - slip - 1) // 3, band + 2, 81) < .4: return (*rgb(CYAN), 255)
+    if noise((x - slip + 1) // 3, band + 2, 81) < .4: return (*rgb(0xFF3FA4), 255)
+    return shade(0x2A2433, .7 if y % 2 else 1.25)
+
+
+def thaumic_residue(x, y):
+    """Spent magic: smears of violet, blue and orange that slowly run into each other."""
+    frame, y = y // 16, y % 16
+    t = 2 * math.pi * frame / GLITCH_FRAMES
+    u, v = 2 * math.pi * x / 16, 2 * math.pi * y / 16
+    f = math.sin(u + 1.3 * math.sin(v + t)) + math.sin(2 * v - math.sin(u - t)) + .9 * (noise(x, y, 83) - .5)
+    if f < -.35: return T
+    g = math.sin(u - 2 * v + t)
+    return shade(ORANGE if g > .75 else BLURITE_BAR if g < -.45 else VIOLET, 1.35 if f > 1.3 else 1.05 if f > .4 else .65)
+
+
+def big_mote(x, y):
+    """The orange mote, 32 x 32, for the entity: a white heart, a glow that fades and eight rays."""
+    dx, dy = abs(x - 15.5), abs(y - 15.5)
+    r = math.hypot(dx, dy)
+    if r < 3.4: return shade(WHITE, 1.3)
+    if r < 5: return shade(ORANGE, 1.7)
+    if r < 7: return shade(ORANGE, 1.25)
+    if min(dx, dy) < 1.2 and r < 15.6: return (*shade(ORANGE, 1.4)[:3], round(255 * (1 - (r - 7) / 9)))
+    if abs(dx - dy) < 1.2 and r < 11.5: return (*shade(ORANGE, 1.2)[:3], round(230 * (1 - (r - 7) / 5)))
+    if r < 12: return (*shade(ORANGE, 1)[:3], round(150 * (1 - (r - 7) / 5)))
+    return T
+
+
+def blind_spot(x, y):
+    """The cognitohazard's icon, in class E orange: an eye that is all pupil."""
+    rows = """
+................
+................
+.....######.....
+...##......##...
+..#..........#..
+.#....####....#.
+#....######....#
+#...########...#
+#...########...#
+#....######....#
+.#....####....#.
+..#..........#..
+...##......##...
+.....######.....
+................
+................"""
+    return glyph(0xF27A3A, rows)(x, y)
+
+
+def blind_spot_overlay(x, y):
+    """What hides the middle of the screen, 128 x 128: black, with a torn edge that thins out."""
+    r, t = math.hypot(x - 63.5, y - 63.5), math.atan2(y - 63.5, x - 63.5)
+    edge = 56 + 2.5 * math.sin(5 * t + 1) + 2 * math.sin(9 * t) + 1.5 * math.sin(17 * t + 2)
+    k = min(1, max(0, (edge - r) / 9))
+    return (6, 4, 8, round(255 * k * k * (3 - 2 * k))) if k else T
+
+
 # The later generators: the face, and the casing and hub color of the top and bottom.
 GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
     "perpetual_motion_generator_3": (meshed, casing(GOLD, 13, REDSTONE), CYAN),
     "perpetual_motion_generator_4": (orbits, casing(0x4A4650, 15, GOLD), VIOLET),
+    "perpetual_motion_generator_5": (cradle, casing(IRON, 17, COPPER), COPPER),
     "creative_generator": (endless, casing(CREATIVE, 14, WHITE), WHITE),
 }
 ITEMS = {
@@ -1040,6 +1322,8 @@ ITEMS = {
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
 ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6)}
+ITEMS |= {"complex_machine_core": complex_core, "quantum_coil": quantum_coil,
+    "durable_plating": plating([IRON, STEEL, IRON], rivets), "electronic_plating": plating([ELECTRONUM, GOLD, COPPER], traces), "blue_energy_mote": mote(0x3E7BFF)}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],
@@ -1078,12 +1362,19 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front,
 }
+ITEMS |= {"linking_tool": linking_tool}
+BLOCKS |= {"item_bridge": bridge_side(CASE, GOLD, "item"), "item_bridge_top": bridge_top(CASE, GOLD), "power_bridge": bridge_side(0xC9B23C, ELECTRONUM, "bolt"), "power_bridge_top": bridge_top(0xC9B23C, ELECTRONUM)}
 BLOCKS |= {f"glyph_experiment_{n}{o}": f(o != "") for n, f in (("side", scribe_side), ("top", scribe_top)) for o in ("", "_on")}
+BLOCKS |= {f"thaumaturgy_experiment_{n}{o}": f(o != "") for n, f in (("side", arcane_side), ("top", arcane_top)) for o in ("", "_on")}
+BLOCKS |= {f"thaumaturgy_experiment_2_{n}{o}": f(o != "") for n, f in (("side", volatile_side), ("top", volatile_top)) for o in ("", "_on")}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
 ANIMATED = {"processing_experiment_working": experiment("working"), "processing_experiment_source": experiment("source"), "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,
     **{n: face for n, (face, _, _) in GENERATORS.items()}, **{f"{n}_top": stamped(base, c) for n, (_, base, c) in GENERATORS.items()}}
+# generator 6 is a circuit board all over, not a casing with a hub
+ANIMATED |= {"perpetual_motion_generator_6": board(SIDE_LINES, (5, 5, 10, 11)), "perpetual_motion_generator_6_top": board(TOP_LINES, (5, 5, 10, 10))}
+BLOCKS["perpetual_motion_generator_6_bottom"] = board(TOP_LINES, (5, 5, 10, 10), still=True)
 
 # ---- fastfoot ------------------------------------------------------------------------------------------------------
 
@@ -1131,11 +1422,32 @@ def fastfoot(x, y):
     return shade(FUR, k, (6, 0, 0))
 
 
-ENTITIES = {"fastfoot": (fastfoot, 128, 64)}
+# The boxes of client/TypeBlueBeingModel.
+BEING = {"head": (0, 0, 7, 10, 7), "torso": (28, 0, 8, 15, 4), "arm": (0, 19, 3, 24, 3), "leg": (12, 19, 3, 22, 3)}
+
+
+def being(x, y):
+    """Dark blue and smooth all over, with nothing on it: only a faint drift of lighter blue, and hands and feet that fade darker."""
+    at = unwrap(BEING, x, y)
+    if not at: return T
+    part, face, a, b = at
+    k = {"top": 1.12, "front": 1, "back": .92, "left": .86, "right": .86, "bottom": .7}[face]
+    k += .07 * math.sin(b * .55 + a * .9 + 2 * math.sin(b * .23)) + .05 * noise(x, y, 81)
+    if part in ("arm", "leg") and face not in ("top", "bottom"): k *= 1 - .3 * max(0, b - 12) / 12
+    return shade(0x1B2F7C, k, (0, 0, 8))
+
+
+ENTITIES = {"fastfoot": (fastfoot, 128, 64), "type_blue_being": (being, 64, 64), "orange_mote": (big_mote, 32, 32)}
+GUI = {"blind_spot": (blind_spot, 16), "blind_spot_overlay": (blind_spot_overlay, 128)}
+RESIDUE = {"glitched_residue": (glitched_residue, 3), "thaumic_residue": (thaumic_residue, 6)}
 
 
 if __name__ == "__main__":
     for n, (f, w, h) in ENTITIES.items(): save(f"entity/{n}", f, h, w)
+    for n, (f, size) in GUI.items(): save(f"gui/{n}", f, size, size)
+    for n, (f, ticks) in RESIDUE.items():
+        save(f"block/{n}", f, 16 * GLITCH_FRAMES)
+        (TEX / f"block/{n}.png.mcmeta").write_text('{ "animation": { "frametime": %d } }\n' % ticks)
     for n, f in ITEMS.items(): save(f"item/{n}", f)
     for n, f in BLOCKS.items(): save(f"block/{n}", f)
     for n, f in ANIMATED.items():

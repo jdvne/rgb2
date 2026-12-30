@@ -1,0 +1,133 @@
+{
+ "title": "Paratech: Thaumaturgy Experiment and Type Blue Being",
+ "items": [
+  {
+   "id": "being_look",
+   "text": "The Type Blue Being is dark blue, abnormally tall, a featureless humanoid. The second one walks about, chimes like crystal now and then, and leaves you alone",
+   "setup": "Open ground, one that stands still and one that wanders",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all @s",
+    "kill @e[type=paratech:type_blue_being]",
+    "difficulty normal",
+    "time set day",
+    "tp @s ~ ~ ~64",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech being still",
+    "paratech being"
+   ]
+  },
+  {
+   "id": "thaum_start",
+   "text": "Use the experiment in the middle. It takes 30 levels, lights up like glowstone, and a Being comes from a bit away. Click it again: it goes dark and the levels are gone",
+   "setup": "Open ground with an experiment and its recipe on a table. You have 60 levels and are in survival",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all @s",
+    "kill @e[type=paratech:type_blue_being]",
+    "difficulty normal",
+    "time set day",
+    "tp @s ~ ~ ~64",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig thaumaturgy",
+    "give @s minecraft:netherite_sword",
+    "give @s minecraft:netherite_chestplate",
+    "xp set @s 60 levels",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:thaumaturgy_experiment"
+   }
+  },
+  {
+   "id": "thaum_fight",
+   "text": "Use the experiment and stand inside the light blue ring. The Being ignores you until it is inside too, then comes to within a block and saps half a heart twice a second, with blue mist around you, and curses you now and then. Run past the ring: it follows, up to 30 blocks. Kill it: it drops one Blue Energy Mote",
+   "setup": "The same, with a sword",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all @s",
+    "kill @e[type=paratech:type_blue_being]",
+    "difficulty normal",
+    "time set day",
+    "tp @s ~ ~ ~64",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig thaumaturgy",
+    "give @s minecraft:netherite_sword",
+    "give @s minecraft:netherite_chestplate",
+    "xp set @s 60 levels",
+    "gamemode survival"
+   ],
+   "auto": {
+    "signal": "paratech:sapped"
+   }
+  },
+  {
+   "id": "thaum_alone",
+   "text": "Use the experiment, then stand well outside the ring and watch. The Being walks up to it and shuts it down after 10 seconds, then only wanders",
+   "setup": "The same, in creative, where it ignores you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all @s",
+    "kill @e[type=paratech:type_blue_being]",
+    "difficulty normal",
+    "time set day",
+    "tp @s ~ ~ ~64",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig thaumaturgy"
+   ],
+   "auto": {
+    "signal": "paratech:being_shut_down"
+   }
+  },
+  {
+   "id": "thaum_wall",
+   "text": "Go in by the door, close it, use the experiment and wait inside. The Being comes through the wall, not jerkily, and gets to you",
+   "setup": "An experiment in a closed room with windows",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all @s",
+    "kill @e[type=paratech:type_blue_being]",
+    "difficulty normal",
+    "time set day",
+    "tp @s ~ ~ ~64",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "paratech rig thaumaturgy_vault",
+    "give @s minecraft:netherite_sword",
+    "give @s minecraft:netherite_chestplate",
+    "xp set @s 60 levels",
+    "gamemode survival"
+   ]
+  },
+  {
+   "id": "thaum_data",
+   "text": "Sneak and use the data tool on the Being: T2 Thaumaturgy",
+   "setup": "A Being that stands still, and a data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "paratech hazard clear all @s",
+    "kill @e[type=paratech:type_blue_being]",
+    "difficulty normal",
+    "time set day",
+    "tp @s ~ ~ ~64",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "give @s paratech:anomalous_data_tool",
+    "paratech being still"
+   ],
+   "auto": {
+    "signal": "paratech:captured_thaumaturgy_2"
+   }
+  }
+ ]
+}

@@ -70,7 +70,7 @@ public class ParatechTutorials implements TutorialProvider {
 			.expect("the table offers a generator 2", s -> rig(s).be(4, 0, 0, ReconstitutionTableBlockEntity.class).preview().isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_2.asItem()))
 			.scene("generators", s -> build(s, "generators"))
 			.action("run_generators", s -> run(s, 20))
-			.expect("the fourth filled its bank", s -> rig(s).be(4, 3, 0, MachineBlockEntity.class).getEnergy() > 0)
+			.expect("the fourth filled its bank", s -> rig(s).be(4, Rigs.lane(3), 0, MachineBlockEntity.class).getEnergy() > 0)
 			.text("parts")
 			.text("recipes")
 			.register();

@@ -20,6 +20,8 @@ loom {
 		}
 		server {
 			runDir "run-server"
+			// ./dev smoke: a world of its own, and the same dice every run (mods/playtest, Steady)
+			if (project.hasProperty('steady')) { programArgs "--world", "smoke"; vmArg "-Drgb2.steady=true" }
 		}
 	}
 }

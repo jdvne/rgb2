@@ -1,0 +1,21 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "ivi",
+    "gBg",
+    "ivi"
+  ],
+  "corners": "TTTT",
+  "key": {
+    "i": "paratech:hyper_compressed_iron_sheet",
+    "v": "paratech:electronum_coil",
+    "g": "paratech:encoded_gold_ingot",
+    "B": "paratech:blurite_jewel",
+    "T": "paratech:encoded_carbon_steel_ingot"
+  },
+  "data": "spatial_2",
+  "result": {
+    "id": "paratech:item_bridge",
+    "count": 2
+  }
+}

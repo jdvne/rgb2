@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EEE",
+    "GGG",
+    "CCC"
+  ],
+  "key": {
+    "E": "paratech:hyper_compressed_electronum_sheet",
+    "G": "paratech:hyper_compressed_gold_sheet",
+    "C": "paratech:hyper_compressed_copper_sheet"
+  },
+  "result": {
+    "id": "paratech:electronic_plating",
+    "count": 1
+  }
+}

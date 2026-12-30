@@ -1,5 +1,6 @@
 {
   "values": [
-    "minecraft:warden"
+    "minecraft:warden",
+    "paratech:type_blue_being"
   ]
 }

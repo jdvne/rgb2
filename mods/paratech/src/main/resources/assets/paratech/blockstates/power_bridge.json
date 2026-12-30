@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "paratech:block/power_bridge"
+    }
+  }
+}

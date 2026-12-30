@@ -7,7 +7,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.CropBlock;
+import org.devines.packcore.Light;
 import net.minecraft.block.SweetBerryBushBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.entity.passive.TurtleEntity;
@@ -325,8 +327,14 @@ public final class FarmerCommands {
 	/** Steps of its job, ignoring the rest between them; returns the game ticks those steps would take. */
 	private static int run(TurtleEntity t, ServerWorld world, MinerState s, int until, int steps) {
 		int ticks = 0;
+		Light.settle(world, t.getBlockPos()); // crops only go in where there is light
 		for (int i = 0; i < steps && s.phase != until && s.phase != MinerState.IDLE; i++) ticks += Math.max(1, Farmer.work(t, world, s));
 		return ticks;
+	}
+
+	private static void forward(TurtleEntity t, ServerWorld world, int ticks) {
+		Light.settle(world, t.getBlockPos());
+		Farmer.fastForward(t, world, ticks);
 	}
 
 	public static void selftest(ServerWorld world, BlockPos at, BiConsumer<Boolean, String> check) {
@@ -377,49 +385,50 @@ public final class FarmerCommands {
 		player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 		Farmer.press(t, Miner.START);
 		check.accept(s.phase == MinerState.BREAK, "Start puts a stationary farmer on watch");
-		Farmer.fastForward(t, world, 40);
+		forward(t, world, 40);
 		check.accept(world.getBlockState(home).equals(wheat.withAge(5)) && count(world, behind, Items.WHEAT) == 0, "unripe wheat is left alone");
 		world.setBlockState(home, wheat.withAge(7));
-		Farmer.fastForward(t, world, 40);
+		forward(t, world, 40);
 		int wear = s.items.get(0).getDamage();
 		check.accept(world.getBlockState(home).equals(wheat.withAge(0)) && count(world, behind, Items.WHEAT) == 1 && t.getBlockPos().equals(home),
 			"ripe wheat is harvested into the chest and replanted, the farmer staying put: " + world.getBlockState(home) + " " + count(world, behind, Items.WHEAT));
 		check.accept(wear == 0, "harvesting does not touch its hoe (it is only for tilling): " + wear);
-		Farmer.fastForward(t, world, 40);
+		forward(t, world, 40);
 		check.accept(world.getBlockState(home).equals(wheat.withAge(0)) && count(world, behind, Items.WHEAT) == 1, "and the replanted wheat is left to grow");
 		world.setBlockState(home, ((CropBlock) Blocks.CARROTS).withAge(7));
-		Farmer.fastForward(t, world, 40);
+		forward(t, world, 40);
 		check.accept(world.getBlockState(home).equals(((CropBlock) Blocks.CARROTS).withAge(0)) && count(world, behind, Items.CARROT) >= 1,
 			"carrots: it eats one to replant and stores the rest: " + count(world, behind, Items.CARROT));
 		// empty ground: it sows it from what it carries or the chest; bare dirt it tills first, if it holds a hoe
 		int seeds = count(world, behind, Items.WHEAT_SEEDS) + count(world, behind, Items.CARROT);
 		world.setBlockState(home, Blocks.AIR.getDefaultState());
-		Farmer.fastForward(t, world, 20);
+		forward(t, world, 20);
 		check.accept((world.getBlockState(home).equals(wheat.withAge(0)) || world.getBlockState(home).equals(((CropBlock) Blocks.CARROTS).withAge(0)))
 			&& count(world, behind, Items.WHEAT_SEEDS) + count(world, behind, Items.CARROT) == seeds - 1 && s.status == Farmer.WATCHING,
 			"empty farmland under it is sown with a seed from the chest: " + world.getBlockState(home) + " " + seeds);
 		world.setBlockState(home, Blocks.AIR.getDefaultState());
 		world.setBlockState(home.down(), Blocks.DIRT.getDefaultState());
+		HopperBlockEntity.transfer(null, (Inventory) world.getBlockEntity(behind), new ItemStack(Items.WHEAT_SEEDS), null); // an unlucky harvest leaves none for this
 		wear = s.items.get(0).getDamage();
-		Farmer.fastForward(t, world, 20);
+		forward(t, world, 20);
 		check.accept(world.getBlockState(home.down()).isOf(Blocks.FARMLAND) && Harvest.tended(world.getBlockState(home)) && s.items.get(0).getDamage() == wear + 1,
 			"bare dirt is tilled with its hoe and sown: " + world.getBlockState(home.down()) + " " + world.getBlockState(home));
 		ItemStack hoe = s.items.get(0);
 		s.items.set(0, ItemStack.EMPTY);
 		world.setBlockState(home, Blocks.SHORT_GRASS.getDefaultState());
 		world.setBlockState(home.down(), Blocks.GRASS_BLOCK.getDefaultState());
-		Farmer.fastForward(t, world, 20);
+		forward(t, world, 20);
 		check.accept(world.getBlockState(home.down()).isOf(Blocks.GRASS_BLOCK) && world.getBlockState(home).isOf(Blocks.SHORT_GRASS)
 			&& s.status == Farmer.NOT_CROP && s.phase == MinerState.BREAK, "without a hoe it leaves grass alone, says it has no crop and keeps watching");
 		s.items.set(0, hoe);
 		world.setBlockState(home, Blocks.AIR.getDefaultState());
 		world.setBlockState(home.down(), Blocks.STONE.getDefaultState());
-		Farmer.fastForward(t, world, 20);
+		forward(t, world, 20);
 		check.accept(world.getBlockState(home).isAir() && s.status == Farmer.NOT_CROP, "nothing is sown on stone");
 		// berries are picked, not broken; their thorns do not hurt it
 		world.setBlockState(home.down(), Blocks.GRASS_BLOCK.getDefaultState());
 		world.setBlockState(home, Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3));
-		Farmer.fastForward(t, world, 40);
+		forward(t, world, 40);
 		check.accept(world.getBlockState(home).isOf(Blocks.SWEET_BERRY_BUSH) && world.getBlockState(home).get(SweetBerryBushBlock.AGE) == 1 && count(world, behind, Items.SWEET_BERRIES) >= 2,
 			"a ripe sweet berry bush is picked, not broken: " + count(world, behind, Items.SWEET_BERRIES));
 		float health = t.getHealth();
@@ -430,7 +439,7 @@ public final class FarmerCommands {
 			world.setBlockState(home.west(), Blocks.JUNGLE_LOG.getDefaultState());
 			world.setBlockState(home, pepper.getDefaultState().with(VineBlock.WEST, true).with(ripe, true));
 			Item peppercorns = Registries.ITEM.get(Identifier.of("eateverything", "peppercorns"));
-			Farmer.fastForward(t, world, 40);
+			forward(t, world, 40);
 			check.accept(world.getBlockState(home).isOf(pepper) && !world.getBlockState(home).get(ripe) && count(world, behind, peppercorns) >= 1,
 				"a ripe peppercorn vine it stands in is picked, the vine kept: " + count(world, behind, peppercorns));
 		}
@@ -439,10 +448,10 @@ public final class FarmerCommands {
 		((Inventory) world.getBlockEntity(behind)).clear();
 		world.setBlockState(behind, Blocks.AIR.getDefaultState());
 		world.setBlockState(home, wheat.withAge(7));
-		Farmer.fastForward(t, world, 40);
+		forward(t, world, 40);
 		check.accept(s.items.stream().anyMatch(i -> i.isOf(Items.WHEAT)), "with no chest behind, the harvest stays in its slots");
 		world.setBlockState(behind, Blocks.CHEST.getDefaultState());
-		Farmer.fastForward(t, world, 40);
+		forward(t, world, 40);
 		check.accept(s.emptied() && count(world, behind, Items.WHEAT) == 1, "a chest put behind it later takes the harvest");
 		Farmer.press(t, Miner.START);
 		check.accept(s.phase == MinerState.IDLE, "Stop stops it");
@@ -495,9 +504,9 @@ public final class FarmerCommands {
 		check.accept(back.fieldWidth == 3 && back.fieldLength == 4 && back.fieldHeight == 1 && back.delay == 1 && back.wait == 1200 && back.phase == MinerState.WAIT
 			&& back.farmerTask() == FarmerTask.FIELD, "field size, wait and countdown are saved");
 		for (BlockPos p : cells) world.setBlockState(p, Harvest.ripened(world.getBlockState(p)));
-		Farmer.fastForward(t, world, 1199);
+		forward(t, world, 1199);
 		check.accept(s.phase == MinerState.WAIT, "it waits the whole delay");
-		Farmer.fastForward(t, world, 2);
+		forward(t, world, 2);
 		check.accept(s.phase == MinerState.DIG, "then sets off on the next pass");
 		int slow = run(t, world, s, MinerState.WAIT, 2000);
 		boolean replanted = true;
@@ -561,13 +570,15 @@ public final class FarmerCommands {
 		run(t, world, s, MinerState.WAIT, 2000);
 		int sown = 0;
 		java.util.Set<Block> kinds = new java.util.HashSet<>();
+		List<String> missed = new java.util.ArrayList<>();
 		for (BlockPos p : BlockPos.iterate(home.add(-2, 0, 0), home.add(0, 0, 2))) {
 			BlockState crop = world.getBlockState(p);
 			if (Harvest.tended(crop) && world.getBlockState(p.down()).isOf(Blocks.FARMLAND)) { sown++; kinds.add(crop.getBlock()); }
+			else missed.add(p.subtract(home).toShortString() + " " + crop.getBlock() + " on " + world.getBlockState(p.down()).getBlock() + ", light " + world.getBaseLightLevel(p, 0));
 		}
 		int left = seedChest.count(Items.WHEAT_SEEDS) + seedChest.count(Items.CARROT) + seedChest.count(Items.POTATO)
 			+ s.items.stream().filter(Harvest::plantable).mapToInt(ItemStack::getCount).sum();
-		check.accept(sown == 9 && left == 48 - 9, "a pass sows all of bare ground, tilling dirt and grass: " + sown + " of 9, " + left + " seeds left");
+		check.accept(sown == 9 && left == 48 - 9, "a pass sows all of bare ground, tilling dirt and grass: " + sown + " of 9, " + left + " seeds left, phase " + s.phase + ", missed " + missed);
 		check.accept(kinds.size() >= 2, "picking seeds at random: " + kinds);
 		check.accept(s.items.get(0).getDamage() == 6 + 0, "its hoe wears a point per block tilled: " + s.items.get(0).getDamage());
 		t.discard();

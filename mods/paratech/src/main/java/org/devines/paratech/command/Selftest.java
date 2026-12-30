@@ -91,6 +91,7 @@ public final class Selftest {
 			// these two first: entities are only found close to spawn, where chunks stay loaded
 			capture(rig.apply("monsters", 0), check);
 			gateway(rig.apply("gateway", 0), check);
+			TypeBlueSelftest.run(world, check); // over spawn too
 			MachineSelftest.run(world, base.west(30), check);
 			machines(rig, check);
 			motion(rig, check);
@@ -111,6 +112,9 @@ public final class Selftest {
 			AmnesticSelftest.run(world, rig, check);
 			ClassESelftest.run(world, rig, check);
 			GlyphExperimentSelftest.run(world, rig, check);
+			BlastSelftest.run(world, rig, check);
+			MaterialChecks.run(world, rig, check);
+			BridgeSelftest.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -185,6 +189,7 @@ public final class Selftest {
 		// every item of ours can be had: from a recipe, or by mining a drone
 		var made = new java.util.HashSet<Item>(java.util.stream.Stream.concat(tagged(Drones.SHELLS).stream(), tagged(Drones.COMPONENTS).stream()).map(Block::asItem).toList());
 		made.add(ModItems.AMNESIA_WORM); // from dirt
+		made.add(ModItems.BLUE_ENERGY_MOTE); // from a Type Blue Being
 		int ours = 0;
 		for (var r : world.getRecipeManager().values()) {
 			if (!r.id().getValue().getNamespace().equals(Paratech.MOD_ID)) continue;
@@ -301,14 +306,15 @@ public final class Selftest {
 		check.accept(!crafter.getStack(crafter.slotData).isEmpty(), "and keeps its data tool");
 	}
 
-	private static final AnomalyData[] MOTION_DATA = {AnomalyData.PERPETUAL_MOTION_1, AnomalyData.PERPETUAL_MOTION_2, AnomalyData.PERPETUAL_MOTION_3, AnomalyData.PERPETUAL_MOTION_4, AnomalyData.PERPETUAL_MOTION_5};
+	private static final AnomalyData[] MOTION_DATA = {AnomalyData.PERPETUAL_MOTION_1, AnomalyData.PERPETUAL_MOTION_2, AnomalyData.PERPETUAL_MOTION_3, AnomalyData.PERPETUAL_MOTION_4, AnomalyData.PERPETUAL_MOTION_5,
+		AnomalyData.PERPETUAL_MOTION_6, AnomalyData.PERPETUAL_MOTION_7};
 
 	/** Perpetual Motion Generators 2 to 4 and the creative generator. */
 	private static void motion(BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
 		Rig r = rig.apply("generators", 200);
-		int[] rates = {10, 25, 50, 100};
-		for (int i = 0; i < 4; i++) {
-			MachineBlockEntity generator = r.be(3, 2 * i - 3, 0, MachineBlockEntity.class), bank = r.be(4, 2 * i - 3, 0, MachineBlockEntity.class);
+		int[] rates = {10, 25, 50, 100, 250, 500};
+		for (int i = 0; i < Rigs.GENERATORS.size(); i++) {
+			MachineBlockEntity generator = r.be(3, Rigs.lane(i), 0, MachineBlockEntity.class), bank = r.be(4, Rigs.lane(i), 0, MachineBlockEntity.class);
 			check.accept(bank.getEnergy() > 0 && bank.getEnergy() + generator.getEnergy() == 200 * rates[i], "generator " + (i + 1) + " makes " + rates[i] + " RF a tick, got " + (bank.getEnergy() + generator.getEnergy()) + " in 200");
 			check.accept(AnomalyData.of(generator.getCachedState()) == MOTION_DATA[i + 1], "generator " + (i + 1) + " holds " + MOTION_DATA[i + 1]);
 		}
@@ -867,7 +873,7 @@ public final class Selftest {
 		for (Block b : Registries.BLOCK) {
 			if (!Registries.BLOCK.getId(b).getNamespace().equals(Paratech.MOD_ID) || b == ModBlocks.SPATIAL_LOOP || b == ModBlocks.OBELISK_HEART) continue;
 			check.accept(Language.getInstance().hasTranslation(b.getTranslationKey()), "no name for " + b);
-			if (b == ModBlocks.CREATIVE_GENERATOR || b instanceof org.devines.paratech.memetic.GlyphBlock) continue;
+			if (b == ModBlocks.CREATIVE_GENERATOR || b instanceof org.devines.paratech.thaumaturgy.ResidueBlock || b instanceof org.devines.paratech.memetic.GlyphBlock) continue;
 			check.accept(b.getDefaultState().isIn(b == ModBlocks.GATEWAY_EXPERIMENT ? BlockTags.AXE_MINEABLE : BlockTags.PICKAXE_MINEABLE), b + " mines with the right tool");
 			check.accept(b.getLootTableKey().isPresent() && world.getServer().getReloadableRegistries().getLootTable(b.getLootTableKey().get()) != net.minecraft.loot.LootTable.EMPTY, b + " drops nothing");
 		}

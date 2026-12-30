@@ -7,12 +7,14 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.devines.paratech.ModBlocks;
+import org.devines.paratech.mixin.TeleportAccessor;
 import org.devines.paratech.world.StaircaseLayout;
 import org.devines.paratech.world.Stairwell;
 
@@ -136,14 +138,35 @@ final class StairChecks {
 		r.world.spawnEntity(boat);
 		check.accept(!r.world.getOtherEntities(null, boat.getBoundingBox(), e -> e == boat).isEmpty(), "a boat stands where the loop lifts to");
 		FakePlayer player = FakePlayer.get(r.world, new GameProfile(UUID.nameUUIDFromBytes("stairs".getBytes()), "Stairs"));
+		TeleportAccessor teleport = (TeleportAccessor) player.networkHandler;
+		if (teleport.paratech$pendingTeleport() != null) confirm(player); // left from an earlier run
+		step(r, player, in);
+		check.accept(player.getPos().distanceTo(up) < 1e-6, "the loop lifts a player one turn, whoever stands there: from " + in + " to " + player.getPos());
+		boat.discard();
+		// a client some ticks away: until it confirms, the server has the player back in the loop every tick
+		int id = teleport.paratech$teleportId();
+		for (int i = 0; i < 5; i++) step(r, player, in);
+		check.accept(teleport.paratech$teleportId() == id && player.getPos().equals(in), "a player whose client hasn't confirmed the lift isn't lifted again: " + (teleport.paratech$teleportId() - id) + " more");
+		confirm(player);
+		check.accept(teleport.paratech$pendingTeleport() == null && player.getPos().distanceTo(up) < 1e-6, "once the client confirms, they are one turn up: " + player.getPos());
+		step(r, player, in);
+		check.accept(teleport.paratech$teleportId() == id + 1 && player.getPos().distanceTo(up) < 1e-6, "and the next time round the loop lifts them again");
+		confirm(player);
+		check.accept(StairWalker.greeting(player).stream().map(p -> (Object) p.getPacketType()).distinct().count() == 3, "the stand-in for a second player can be sent");
+	}
+
+	/** Put a player there and let the loop's blocks around them act, as a tick does. */
+	private static void step(Rig r, FakePlayer player, Vec3d in) {
 		player.refreshPositionAndAngles(in.x, in.y, in.z, 0, 0);
 		for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(in.add(-1, 0, -1)), BlockPos.ofFloored(in.add(1, 2, 1)))) {
 			BlockState s = r.world.getBlockState(p);
 			if (s.isOf(ModBlocks.SPATIAL_LOOP)) s.onEntityCollision(r.world, p.toImmutable(), player);
 		}
-		check.accept(player.getPos().distanceTo(up) < 1e-6, "the loop lifts a player one turn, whoever stands there: from " + in + " to " + player.getPos());
-		boat.discard();
-		check.accept(StairWalker.greeting(player).stream().map(p -> (Object) p.getPacketType()).distinct().count() == 3, "the stand-in for a second player can be sent");
+	}
+
+	/** What a client answers to its latest teleport. */
+	private static void confirm(FakePlayer player) {
+		player.networkHandler.onTeleportConfirm(new TeleportConfirmC2SPacket(((TeleportAccessor) player.networkHandler).paratech$teleportId()));
 	}
 
 	private StairChecks() {}

@@ -1,0 +1,18 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "mmm",
+    "mpm",
+    "mmm"
+  ],
+  "corners": "eeee",
+  "key": {
+    "m": "paratech:blue_energy_mote",
+    "p": "paratech:complex_machine_core",
+    "e": "paratech:encoded_blurite_ingot"
+  },
+  "data": "thaumaturgy_2",
+  "result": {
+    "id": "paratech:thaumaturgy_experiment_2"
+  }
+}

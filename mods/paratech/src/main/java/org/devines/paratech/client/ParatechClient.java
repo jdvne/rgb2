@@ -3,6 +3,7 @@ package org.devines.paratech.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.minecraft.block.Block;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
@@ -38,6 +39,8 @@ public class ParatechClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.FURNACE_MACHINE, Screens.Work::new);
 		HandledScreens.register(ModScreens.PLACING_MACHINE, Screens.Placing::new);
 		HandledScreens.register(ModScreens.DRUG_MACHINE, Screens.Drug::new);
+		HandledScreens.register(ModScreens.ITEM_BRIDGE, Screens.Bridge::new);
+		HandledScreens.register(ModScreens.POWER_BRIDGE, Screens.Bridge::new);
 		HandledScreens.register(ModScreens.FILTER, Screens.Filter::new);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ITEM_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SPAWNER_GENERATOR, RenderLayer.getCutout());
@@ -46,7 +49,10 @@ public class ParatechClient implements ClientModInitializer {
 		HazardView.register();
 		ModBlocks.GLYPHS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 		EntityRendererRegistry.register(ModBlocks.GATEWAY_RESIDUE, EmptyEntityRenderer::new);
+		EntityRendererRegistry.register(ModBlocks.ORANGE_MOTE, OrangeMoteRenderer::new);
+		for (Block b : new Block[]{ModBlocks.GLITCHED_RESIDUE, ModBlocks.THAUMIC_RESIDUE}) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
 		FastfootRenderer.register();
+		TypeBlueBeingRenderer.register();
 		TubeTrips.register();
 		ObeliskMemory.register();
 		StairCopies.register();

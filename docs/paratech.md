@@ -20,7 +20,7 @@ plain, core, conduit and deepslate embedded. The works are sealed in shell on ev
 
 Crafting parts, all made at a crafting table. **Jewels** (redstone, lapis, diamond, gold, blurite, balance): five of the material in a plus.
 **Scrantonum** and **Netherite Gearbox**: carbon steel ingots in the corners, four matching cogs on the sides. Redstone, gold and diamond
-jewels are used below; the lapis, blurite and balance ones and both of these gearboxes have no use yet.
+jewels are used below, and blurite ones in the bridges; the lapis and balance ones and both of these gearboxes have no use yet.
 
 ## Alloy Furnace and Alloy Machine
 
@@ -46,21 +46,26 @@ lower ones of its kind and does for their recipes.
 | T2 Perpetual Motion | a Perpetual Motion Generator 1 |
 | T3 Perpetual Motion | a Perpetual Motion Generator 2 |
 | T4 Perpetual Motion | a Perpetual Motion Generator 3 |
-| T5 Perpetual Motion | a Perpetual Motion Generator 4 (nothing uses it yet) |
+| T5 Perpetual Motion | a Perpetual Motion Generator 4 |
+| T6 Perpetual Motion | a Perpetual Motion Generator 5 |
+| T7 Perpetual Motion | a Perpetual Motion Generator 6 (nothing uses it yet) |
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
-| T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
+| T2 Spatial | what a Gateway Experiment leaves where it puts someone |
 | T1 Processing | a finished Processing Experiment, while it has power |
-| T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
+| T1 Thaumaturgy | an enchanting table or a brewing stand |
+| T2 Thaumaturgy | a Type Blue Being |
+| T3 Thaumaturgy | the orange mote a Thaumaturgy Experiment 2 leaves (nothing uses it yet) |
 | T1 Memetics | any Class F glyph, or an engraved block of the basalt obelisk |
 | T2 Memetics | any Class E glyph |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
-| T1 Monster | any other hostile mob (nothing uses it yet) |
+| T1 Monster | any other hostile mob |
 | T2 Monster | blaze, enderman, ghast, piglin brute, guardian, shulker, evoker (entity tag `paratech:monster_data_2`; nothing uses it yet) |
 | T3 Monster | ender dragon, wither, warden, elder guardian (`paratech:monster_data_3`; nothing uses it yet) |
 
-The **Reconstitution Table** has a 3x3 grid, four outer corners, and a data slot whose tool is read, not used up.
-Recipes are `paratech:reconstitution` JSON (`pattern`, `corners` as top left, top right, bottom left, bottom right, and `data`, left out where none is needed).
+The **Reconstitution Table** has a 3x3 grid, four outer corners, and a data slot whose tool is read, not used up. A recipe that needs several kinds of data needs them all on that one tool
+(record both, or copy one tool to another); the Reconstitution Machine works the same way.
+Recipes are `paratech:reconstitution` JSON (`pattern`, `corners` as top left, top right, bottom left, bottom right, and `data`: one kind, a list of kinds that are all needed, or left out).
 
 ```
 W . . . .      Perpetual Motion Generator 1: T1 Perpetual Motion
@@ -116,13 +121,36 @@ i . . . T      Material Encoding Machine: T1 Processing
 . C G C .      C electronum coil, G glass, u copper coil, M basic machine core
 . u M u .
 T . . . i
+
+z . . . w      Perpetual Motion Generator 6: T6 Perpetual Motion
+. g Q e .      z, w hyper-compressed scrantonum and carbon steel sheets, g encoded gold, e encoded electronum,
+. D 5 D .      Q quantum coil, D diamond jewel, 5 Generator 5
+. g Q g .
+w . . . z
+
+s . . . s      Perpetual Motion Generator 5: T5 Perpetual Motion
+. c i c .      s steel gearbox, c encoded copper, i hyper-compressed iron sheet, S scrantonum, 4 Generator 4
+. S 4 S .
+. c i c .
+s . . . s
+
+E . . . E      Quantum Coil: T1 Processing (the issue says "Production")
+. o O o .      E encoded electronum, o gold coil, O encoded obsidian, S hyper-compressed carbon steel sheet
+. o S o .
+. o O o .
+E . . . E
 ```
+
+Ingredients for later things, from an ordinary crafting table (rows top to bottom):
+- **Complex Machine Core**: iron ingot, electronum coil, iron ingot; carbon steel cog, basic machine core, carbon steel cog; iron ingot, electronum coil, iron ingot.
+- **Durable Plating**: three iron, three carbon steel, three iron hyper-compressed sheets.
+- **Electronic Plating**: three electronum, three gold, three copper hyper-compressed sheets.
 
 ## Power
 
 RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a second. Banks don't feed banks.
 
-- **Perpetual Motion Generators 1 to 4**: 10, 25, 50 and 100 RF a tick; each stores 200 ticks' worth. One block class and one block entity
+- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust still 2 RF a second. Each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
   carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 2 RF.
@@ -131,6 +159,29 @@ RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a sec
 - **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another.
 - **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
 - `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, 2 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
+
+## Item Bridge, Power Bridge and Linking Tool
+
+Two of a kind, linked, carry items or power through the air (`bridge/`, numbers in `Rf.java`). Both recipes make two and need T2 Spatial data. Click one with the **Linking Tool**, then the other; sneak and
+use to clear the tool.
+
+```
+T . . . T      Item Bridge: T2 Spatial              T . . . T      Power Bridge: T2 Spatial
+. i C i .      T encoded carbon steel ingot,        . E B E .      T encoded carbon steel ingot,
+. G b G .      i hyper-compressed iron sheet,       . C b C .      E encoded electronum ingot,
+. i C i .      C electronum coil, b blurite         . E B E .      B electronum battery, C electronum coil,
+T . . . T      jewel, G encoded gold ingot          T . . . T      b blurite jewel
+```
+
+- **Links** work both ways, one partner each, in the same dimension. Linking a linked bridge again frees its old partner; breaking one frees the other. They are kept in `Bridges`, saved with the
+  dimension and not in the blocks, so both ends agree even while one isn't loaded. Distance is a straight line, to the nearest block.
+- A bridge whose other end isn't loaded waits: nothing is sent, spent or loaded.
+- **Item Bridge**: nine slots in, nine out. The sender pays 10 RF a block for each item, from the 100,000 RF it holds, so 10,000 blocks is the most. Eight items every half second, like a tube.
+- **Power Bridge**: 0.1% lost a block, so 1% every 10, at most 999 blocks (at 1,000 nothing would arrive). It stores nothing: `receive` pushes the power out at the other end at once, by the rules of any push, so banks
+  don't feed banks over it either, and there is no limit but the wires' own. One push crosses each bridge once (`crossed`), so rings of them end.
+- What rounding leaves over (`owed`, thousandths of RF, 10 RF at most) comes out later, so exactly the stated share is lost. `Power.flow()` tells a bridge what kind of push it is in; anything new that calls
+  `receive` from outside `Power.push` must go through `Power.flowing`.
+- `/paratech rig item_bridge` and `power_bridge`; the checks are in `command/BridgeSelftest`.
 
 ## Gateway Experiment
 
@@ -170,7 +221,7 @@ whose defaults are in `Rf.java`).
 - Hyper-Compressed Sheets take four ingots: copper, gold, iron, netherite, electronum, carbon steel, scrantonum, balance.
 - Encoded Ingots take one: copper, iron, gold, electronum, carbon steel, blurite ingot, obsidian, diamond, emerald.
 - The Hyper-Compression Machine runs only with water on one of its six sides: a source, flowing water or a waterlogged block. The water isn't used up.
-- Both keep their progress while they wait for power or water. Nothing uses the sheets and encoded ingots yet.
+- Both keep their progress while they wait for power or water. Iron sheets and most encoded ingots go into the bridges and the Linking Tool.
 
 **Placing Machine**: the Breaking Machine's counterpart, the same block class around `machine/PlacingMachineBlockEntity`: same six facings, redstone and pace (one block a second at most).
 - It places the first of the blocks and buckets in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.
@@ -230,7 +281,8 @@ that, each client draws the others at the nearest copy of where they are (`Stair
 - Only from a lap and a half before the loop down. Above that, and once the loop is broken, everyone is drawn where they are. The one seam left: somebody who has been
   through, turns back and climbs a whole turn past where the loop put them drops out of the sight of a friend still in the last turn, who has not been through.
 - It is drawing only (`client/StairCopies`): others are moved for the length of a frame and back, so name, shadow, light and culling go along. Whoever the loop lifts is put up there at once
-  on other clients instead of gliding. Hits, clicks and sounds, footsteps included, still belong to the real spot.
+  on other clients instead of gliding. A player is lifted once and not again until their client confirms it (`mixin/TeleportAccessor`): lifts sent every tick add up, and somebody not on the host's
+  computer would rise into the sky for good. Hits, clicks and sounds, footsteps included, still belong to the real spot.
 - Alone, `/paratech walker [ahead|behind|stop]` walks a stand-in for a second player through the nearest staircase with you, sent to your client only.
 
 ## Basalt obelisk
@@ -263,14 +315,15 @@ changing dimension. Death or a cure ends it. The numbers for this and the next f
 | Grounded | no jumping |
 | Speed Increase | 20% faster, as Speed I |
 | Tunneled | the left and right keys do nothing, as with No Backwards Movement |
+| Blind Spot | a black blot over the middle of the screen, crosshair included, 18% of the screen's height in each direction. From an orange mote only (Thaumaturgy Experiment 2); it has no glyph |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
 - Mobs can have only Overheating and Speed Increase (`Cognitohazard.mobs`), from glyphs too, and keep them until they die. A mob is any `MobEntity`, so no armor stands. Wardens have no eyes for glyphs
   (`#paratech:sees_no_glyphs`), and Overheating doesn't hurt mobs that fire can't. It runs from the mob's own tick (`mixin/MobEntityMixin`), so no list of mobs is kept.
 - **Cures**: getting into a bed (all class F ones, with no need to sleep; never a class E one), Amnesia Worm Essence and amnestics.
-- The fog, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
+- The fog, the blot, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
 
-**Glyphs** (`memetic/GlyphBlock`), one per hazard, each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
+**Glyphs** (`memetic/GlyphBlock`), one per hazard but Blind Spot (`Cognitohazard.glyph`), each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
 too, from up to 32 blocks away (20 with the Blindness cognitohazard; the Blindness *effect* keeps out every glyph) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
 glass, plants and water don't. The server looks every 3 ticks. It never searches blocks: glyphs are points of interest (`ModBlocks.GLYPH_POI`), which the world itself keeps a list of, and only
 those in view that would give something new cost any rays (a look takes some 25 microseconds).
@@ -288,7 +341,7 @@ Sculk never touches it: it spreads during worldgen into the chunks beside its ow
 
 ### Glyph Experiment
 
-Made on a Reconstitution Table, with no data:
+Made on a Reconstitution Table, with T1 Memetics and T1 Thaumaturgy data on the one tool:
 
 ```
 blurite ingot  ink sac  blurite ingot        corners: books
@@ -330,6 +383,24 @@ waits for its full count: with a T1 Memetics tool in it, essence becomes Class E
 
 They work without the levels too: they take what there is, whole levels only (nothing from creative players). They give the bottle back.
 
+## Thaumaturgy Experiment 2
+
+Made on a Reconstitution Table, with T2 Thaumaturgy data: a Complex Machine Core in the middle, Blue Energy Motes in the eight cells round it, Encoded Blurite Ingots in the corners. All of it is in `thaumaturgy/`.
+
+It holds 100,000 RF. Using it when full takes that and 30 experience levels (none in creative) and starts a countdown of 30 seconds, which everyone within 96 blocks reads at the bottom of the screen and hears for about 80.
+Breaking it ends the countdown: the block drops, what was paid is lost. While its chunk isn't running the countdown stands still, and it goes on afterwards.
+
+Then (`Blasts`), within 40 blocks:
+- 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance. A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
+  and so is what chest carts and chest boats hold.
+- 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0).
+- It takes chunk sections from the middle out, for 10 ms a tick, one or two seconds in all; the self test logs the longest tick. What is left to do is saved with the world, and which blocks go is a function of a seed and
+  the place, so a restart in the middle changes nothing. It never loads a chunk: parts of the crater in chunks that aren't loaded are made when they next are.
+- No neighbor hears of it, so nothing floods, falls or pops off: water stands like a wall and sand hangs until something next to it changes. That is what keeps the server alive under an ocean.
+- Three in ten of the empty places on solid ground get **residue**, half of it glitched (4 hearts at every touch, twice a second, past armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player.
+  It stays until it is broken, built over, washed away or loses its ground, and has no item.
+- An **orange mote** (`OrangeMote`) hangs in the middle for an hour of game time, whether or not its chunk is loaded. Nothing can touch it. It gives T3 Thaumaturgy, and looking at it gives Blind Spot by the rules for class E glyphs.
+
 ## Micro-Factory
 
 An underground room with an iron door, old but whole (`world/MicroFactoryLayout`, a pure function; only the contents vary with the seed). Along one wall is the stock: barrels, a Slot Container and a
@@ -360,21 +431,46 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
   already. `doMobSpawning` stops it. Vanilla's spawn weights can't make anything this rare.
 - `/paratech fastfoot` puts one 40 blocks ahead, `behind` one 25 behind, `still` one without a mind to look at, and `wild` one where the spawner would. The numbers are in `Tuning.java`.
 
+## Thaumaturgy Experiment and the Type Blue Being
+
+```
+bookshelf                              bookshelf
+blurite ingot  obsidian       blurite ingot
+obsidian       diamond jewel  obsidian
+blurite ingot  obsidian       blurite ingot
+bookshelf                              bookshelf        (T1 Thaumaturgy and T1 Monster data)
+```
+
+Use the experiment with 30 levels to activate it (free in creative); use it again to shut it down, which gives nothing back. A click counts only when the button was let go for a second, so that holding
+it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) and sends one Type Blue Being at once, 12 to 18 blocks away, and the next a minute after that one is gone, for as long as it is on.
+- `thaumaturgy/ThaumaturgyExperimentBlockEntity` knows its being only by id. Whenever that one isn't around (dead, despawned, unloaded) the minute runs. A being that comes back after it was replaced finds
+  out and vanishes, so there is never more than one. In Peaceful it sends none.
+- `mob/TypeBlueBeing`: dark blue, featureless, just under three blocks tall, 100 health. It makes for its experiment and ignores players until it is within 10 blocks of the experiment itself; then it takes on the
+  nearest player who is too, and doesn't let go until they are dead, gone, in creative, or 30 blocks from the experiment. With nobody there it shuts the experiment down after 10 seconds within a block of it.
+- Within a block (between the two hitboxes) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every
+  10 seconds: 90% a random harmful effect for 30 seconds, 10% a class F cognitohazard they don't have. Class F ones do nothing to mobs, so those always get an effect.
+- It walks wherever a path goes all the way. If none does, or it gets nowhere for two seconds, it phases: no collisions or gravity, straight at its goal at walking pace, until it can stand and there is a
+  way on foot. If its goal is gone meanwhile, it makes for the nearest place to stand. It is saved phasing, and never moves into a chunk that isn't loaded.
+- Without a running experiment (or from an egg) it wanders, despawns like any monster, and strikes back at whoever hits it. It drops one Blue Energy Mote, always, and holds T2 Thaumaturgy data.
+- Its sounds are vanilla's amethyst and allay, put together in `sounds.json`.
+- `/paratech being` puts one without an experiment ahead of you, `being still` one to look at. `/paratech ff 60` skips the minute. Numbers in `Tuning.java`; checks in `command/TypeBlueSelftest`.
+
 ## Choices made where the design was open
 
 - The Reconstitution Machine's recipe listed itself; it uses a Reconstitution Table there.
 - Coils had no recipe: four ingots in the corners and a stick in the middle.
 - The bank's capacity, machine buffers and craft times are ours.
-- Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
+- Balance cogs, two of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the Drug Machine's speed and tank, how much water a drug takes,
   the hazards' strengths, which mobs see glyphs and which don't mind the heat, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
 
+- Of Thaumaturgy Experiment 2: the blast's radius, how much residue there is and what it does, the mote's look, the Blind Spot's size, that breaking it stops the countdown, and that liquids and sand stay put.
 - And: that full buckets wait when the Placing Machine's empty-bucket slot is full, and that any pickaxe harvests the five metal blocks (as with the Block of Electronum before them).
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyphs_mobs>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `walker [ahead|behind|stop]` (a second player on the stairs), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

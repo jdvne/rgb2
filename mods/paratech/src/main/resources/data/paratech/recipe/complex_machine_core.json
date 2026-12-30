@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IvI",
+    "CMC",
+    "IvI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "v": "paratech:electronum_coil",
+    "C": "paratech:carbon_steel_cog",
+    "M": "paratech:basic_machine_core"
+  },
+  "result": {
+    "id": "paratech:complex_machine_core",
+    "count": 1
+  }
+}

@@ -12,6 +12,7 @@ import org.devines.paratech.mob.ModMobs;
 import org.devines.paratech.power.ElectronumWire;
 import org.devines.paratech.power.Power;
 import org.devines.paratech.recipe.ModRecipes;
+import org.devines.paratech.thaumaturgy.Blasts;
 import org.devines.paratech.tube.TubeShow;
 import org.devines.paratech.world.SealedChamber;
 import org.devines.paratech.world.ModWorld;
@@ -40,6 +41,7 @@ public class Paratech implements ModInitializer {
 		StairWalker.register();
 		SealedChamber.register();
 		Cognitohazards.register();
+		Blasts.register();
 		AmnesiaWorms.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> ParatechCommand.register(dispatcher));
 		LOGGER.info("Paratech loaded");

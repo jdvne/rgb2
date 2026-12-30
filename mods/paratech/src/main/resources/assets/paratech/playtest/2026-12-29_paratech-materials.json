@@ -1,0 +1,92 @@
+{
+ "title": "Paratech ingredients and generators 5 and 6",
+ "items": [
+  {
+   "id": "glyph_two_kinds",
+   "text": "The table offers a Glyph Experiment. With either of the two data tools you hold in its data slot instead, it offers nothing. With one copied onto the other, it offers it again",
+   "setup": "A table with the Glyph Experiment laid out, and two tools with one kind of data each",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig glyph_experiment"
+   ],
+   "hint": "To copy: one tool in each hand, then use"
+  },
+  {
+   "id": "glyph_machine",
+   "text": "The right chest gets three Glyph Experiments, and the machine's data tool is still there",
+   "setup": "A Reconstitution Machine fed by tube, ten seconds in",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig glyph_machine",
+    "paratech ff 10"
+   ]
+  },
+  {
+   "id": "rei_two_kinds",
+   "text": "REI's page for the Glyph Experiment says T1 Memetics + T1 Thaumaturgy on one line that fits the page, and hovering its data tool lists both",
+   "setup": "A Glyph Experiment in hand",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "give @s paratech:glyph_experiment"
+   ],
+   "auto": {
+    "signal": "paratech:rei_reconstitution"
+   },
+   "hint": "Point at it in the inventory and press R"
+  },
+  {
+   "id": "crafts",
+   "text": "A Complex Machine Core, Durable Plating and Electronic Plating can each be crafted, and all three look right",
+   "setup": "A crafting table and the parts, as in the issues",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "setblock ~ ~ ~2 minecraft:crafting_table",
+    "give @s minecraft:iron_ingot 4",
+    "give @s paratech:electronum_coil 2",
+    "give @s paratech:carbon_steel_cog 2",
+    "give @s paratech:basic_machine_core",
+    "give @s paratech:hyper_compressed_iron_sheet 6",
+    "give @s paratech:hyper_compressed_carbon_steel_sheet 3",
+    "give @s paratech:hyper_compressed_electronum_sheet 3",
+    "give @s paratech:hyper_compressed_gold_sheet 3",
+    "give @s paratech:hyper_compressed_copper_sheet 3"
+   ]
+  },
+  {
+   "id": "tables",
+   "text": "The three tables offer a Quantum Coil, a Perpetual Motion Generator 5 and a Perpetual Motion Generator 6",
+   "setup": "Three tables laid out, left to right",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig quantum_recipes"
+   ]
+  },
+  {
+   "id": "generators",
+   "text": "Generator 5 shows a swinging cradle, and Generator 6 signals running along circuit boards on its sides and top. Their screens say 250 and 500 RF per tick",
+   "setup": "All six generators with a bank each, 20 seconds in. 5 and 6 are on the right",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig generators",
+    "paratech ff 20"
+   ]
+  },
+  {
+   "id": "data",
+   "text": "The tool records T6 Perpetual Motion from Generator 5, then T7 from Generator 6",
+   "setup": "The generators and a blank data tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "paratech rig generators"
+   ],
+   "hint": "Sneak and use"
+  }
+ ]
+}

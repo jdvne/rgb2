@@ -7,7 +7,8 @@
 		"ChunkGeneratorAccessor",
 		"CountedSmeltingMixin",
 		"MobEntityMixin",
-		"SpillMixin"
+		"SpillMixin",
+		"TeleportAccessor"
 	],
 	"client": [
 		"client.BackgroundRendererMixin",

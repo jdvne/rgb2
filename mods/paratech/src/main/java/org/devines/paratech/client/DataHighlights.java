@@ -17,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
+import org.devines.paratech.thaumaturgy.OrangeMote;
 import org.devines.paratech.world.GatewayResidue;
 import org.devines.paratech.world.ObeliskBlock;
 
@@ -55,10 +56,10 @@ final class DataHighlights {
 		if (!sources.isEmpty()) PackCore.signal("paratech:highlighted");
 	}
 
-	/** Monsters only once they can be recorded; what a gateway left is found like any other anomaly, from further off. */
+	/** Monsters only once they can be recorded; what a gateway or a blast left is found like any other anomaly, from further off. */
 	private static boolean shown(Entity e) {
 		ClientPlayerEntity player = MinecraftClient.getInstance().player;
-		return player != null && (e instanceof GatewayResidue ? player.getBoundingBox().expand(RANGE, HEIGHT, RANGE).intersects(e.getBoundingBox()) : DataToolItem.inRange(player, e));
+		return player != null && (e instanceof GatewayResidue || e instanceof OrangeMote ? player.getBoundingBox().expand(RANGE, HEIGHT, RANGE).intersects(e.getBoundingBox()) : DataToolItem.inRange(player, e));
 	}
 
 	private static void outline(MatrixStack matrices, VertexConsumer lines, Box box, AnomalyData data) {

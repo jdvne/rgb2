@@ -11,6 +11,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Rf;
+import org.devines.paratech.mob.ModMobs;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -25,7 +26,8 @@ import java.util.Set;
  */
 public final class DataSources {
 	/** Stand-ins for sources that have no item. */
-	private static final Map<AnomalyData, Item> STAND_INS = Map.of(AnomalyData.PERPETUAL_MOTION_1, Items.WATER_BUCKET, AnomalyData.SPATIAL_2, ModBlocks.GATEWAY_EXPERIMENT.asItem());
+	private static final Map<AnomalyData, Item> STAND_INS = Map.of(AnomalyData.PERPETUAL_MOTION_1, Items.WATER_BUCKET, AnomalyData.SPATIAL_2, ModBlocks.GATEWAY_EXPERIMENT.asItem(),
+		AnomalyData.THAUMATURGY_3, ModBlocks.THAUMATURGY_EXPERIMENT_2.asItem());
 
 	public static String key(AnomalyData data) { return "data.paratech." + data.asString() + ".how"; }
 
@@ -42,7 +44,7 @@ public final class DataSources {
 			if (d != null && b.asItem() != Items.AIR) found.get(d).add(b.asItem());
 		}
 		for (EntityType<?> type : Registries.ENTITY_TYPE) {
-			AnomalyData d = type.isIn(AnomalyData.TIER_3) ? AnomalyData.MONSTER_3 : type.isIn(AnomalyData.TIER_2) ? AnomalyData.MONSTER_2 : type.getSpawnGroup() == SpawnGroup.MONSTER ? AnomalyData.MONSTER_1 : null;
+			AnomalyData d = type == ModMobs.TYPE_BLUE_BEING ? AnomalyData.THAUMATURGY_2 : type.isIn(AnomalyData.TIER_3) ? AnomalyData.MONSTER_3 : type.isIn(AnomalyData.TIER_2) ? AnomalyData.MONSTER_2 : type.getSpawnGroup() == SpawnGroup.MONSTER ? AnomalyData.MONSTER_1 : null;
 			SpawnEggItem egg = SpawnEggItem.forEntity(type);
 			if (d != null && egg != null) found.get(d).add(egg);
 		}

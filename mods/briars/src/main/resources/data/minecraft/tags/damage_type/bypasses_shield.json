@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "briars:kudzu"
+    "briars:kudzu",
+    "briars:quicksand"
   ]
 }

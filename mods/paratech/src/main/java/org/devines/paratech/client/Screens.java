@@ -11,8 +11,11 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
+import org.devines.paratech.bridge.BridgeBlockEntity;
+import org.devines.paratech.bridge.BridgeKind;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.ConverterBlockEntity;
@@ -24,6 +27,7 @@ import org.devines.paratech.machine.PlacingMachineBlockEntity;
 import org.devines.paratech.machine.WorkBlockEntity;
 import org.devines.paratech.screen.AlloyScreenHandler;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
+import org.devines.paratech.screen.BridgeScreenHandler;
 import org.devines.paratech.screen.ConverterScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
 import org.devines.paratech.screen.DrugMachineScreenHandler;
@@ -254,6 +258,29 @@ final class Screens {
 			Gui.arrow(ctx, x + 114, y + 36, handler.get(1) / (float) Rf.PLACE_TICKS, Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
 			label(ctx, Text.translatable("gui.paratech.placing." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 75, true);
 			energy(ctx, 10, 17, 52, Rf.PLACER_MAX);
+		}
+	}
+
+	/** Either bridge: whether it is linked, where to, and what that costs. */
+	static final class Bridge extends ParaScreen<BridgeScreenHandler> {
+		Bridge(BridgeScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			boolean item = handler.kind == BridgeKind.ITEM;
+			int y = item ? 89 : 28;
+			if (item) {
+				label(ctx, Text.translatable("gui.paratech.bridge.sends"), BridgeScreenHandler.IN_X + 26, 18, true);
+				label(ctx, Text.translatable("gui.paratech.bridge.arrived"), BridgeScreenHandler.OUT_X + 26, 18, true);
+				energy(ctx, 10, 29, 52, Rf.ITEM_BRIDGE_MAX);
+			}
+			var status = handler.status();
+			label(ctx, Text.translatable("gui.paratech.bridge." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, y, true);
+			if (status == BridgeBlockEntity.Status.UNLINKED) { label(ctx, Text.translatable("gui.paratech.bridge.how"), 88, y + 12, true); return; }
+			BlockPos to = handler.linkedTo();
+			int distance = handler.distance(), loss = BridgeKind.loss(distance);
+			label(ctx, Text.translatable("gui.paratech.bridge.to", to.getX(), to.getY(), to.getZ()), 88, y + 12, true);
+			label(ctx, item ? Text.translatable("gui.paratech.bridge.item_cost", distance, BridgeKind.itemCost(distance)) : Text.translatable("gui.paratech.bridge.power_cost", distance, loss / 10 + "." + loss % 10), 88, y + 24, true);
 		}
 	}
 
