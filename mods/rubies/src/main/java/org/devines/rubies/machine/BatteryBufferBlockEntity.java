@@ -54,8 +54,7 @@ public class BatteryBufferBlockEntity extends MachineBlockEntity implements Copp
 		return energy <= 0 ? 0 : Math.max(1, Math.min(4, (int) Math.ceil(energy * 4.0 / getMaxEnergy())));
 	}
 
-	@Override public boolean canReceiveCopperEnergy() { return energy < getMaxEnergy(); }
-	@Override public void receiveCopperEnergy(int amount) { setEnergy(energy + amount); }
+	@Override public int receiveCopperEnergy(int amount) { return receive(amount); }
 	@Override public boolean isBuffer() { return true; }
 	@Override protected int guiValues() { return 1; }
 

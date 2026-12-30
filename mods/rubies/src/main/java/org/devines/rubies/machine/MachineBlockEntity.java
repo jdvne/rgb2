@@ -30,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
 public abstract class MachineBlockEntity extends BlockEntity implements SidedInventory, NamedScreenHandlerFactory {
 	protected final DefaultedList<ItemStack> items;
 	private final int maxEnergy;
+	/** In RF. */
 	protected int energy;
 	/** Ticks this machine has run, for periodic work. */
 	protected long age;
@@ -66,6 +67,13 @@ public abstract class MachineBlockEntity extends BlockEntity implements SidedInv
 		markDirty();
 		if (wasLive != energy > 0 && world != null && !world.isClient && getCachedState().getBlock() instanceof CopperPowerSource)
 			CopperWire.sourceChanged(world, pos);
+	}
+
+	/** Take up to {@code amount} RF; returns how much fit. */
+	protected int receive(int amount) {
+		int taken = Math.clamp(amount, 0, maxEnergy - energy);
+		if (taken > 0) setEnergy(energy + taken);
+		return taken;
 	}
 
 	/** Values the GUI shows: index 0 is energy, subclasses add more. */
@@ -133,22 +141,26 @@ public abstract class MachineBlockEntity extends BlockEntity implements SidedInv
 
 	@Override
 	public void removeFromCopiedStackNbt(NbtCompound nbt) {
-		nbt.remove("Energy");
+		nbt.remove(ENERGY);
+		nbt.remove(OLD_ENERGY);
 	}
 
 	// ---- saving ---------------------------------------------------------------------------------------------------
 
+	/** Energy in RF; and the key from when it was in SPU, only ever read, so each machine is converted once. */
+	protected static final String ENERGY = "Rf", OLD_ENERGY = "Energy";
+
 	@Override
 	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
 		super.writeNbt(nbt, registries);
-		nbt.putInt("Energy", energy);
+		nbt.putInt(ENERGY, energy);
 		Inventories.writeNbt(nbt, items, registries);
 	}
 
 	@Override
 	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
 		super.readNbt(nbt, registries);
-		energy = Math.clamp(nbt.getInt("Energy"), 0, maxEnergy);
+		energy = Math.clamp(nbt.contains(ENERGY) ? nbt.getInt(ENERGY) : ModComponents.fromOldSpu(nbt.getInt(OLD_ENERGY)), 0, maxEnergy);
 		items.clear();
 		Inventories.readNbt(nbt, items, registries);
 	}

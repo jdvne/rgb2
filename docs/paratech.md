@@ -148,17 +148,17 @@ Ingredients for later things, from an ordinary crafting table (rows top to botto
 
 ## Power
 
-RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a second. Banks don't feed banks.
+RF; 10 RF = 1 SPU, Rubies' unit. A source feeds the machines it touches once a second. Banks don't feed banks.
 
-- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust still 2 RF a second. Each stores 200 ticks' worth. One block class and one block entity
+- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust 200 RF a second to each machine. Each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
-  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 2 RF.
+  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 200 RF.
 - **Spawner Generator**: 100 RF a tick per block that stands in a monster spawner's spawning space (4 sideways, 1 up or down).
   Touching blocks pool their power.
 - **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another.
 - **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
-- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, 2 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
+- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, up to 200 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
 
 ## Item Bridge, Power Bridge and Linking Tool
 

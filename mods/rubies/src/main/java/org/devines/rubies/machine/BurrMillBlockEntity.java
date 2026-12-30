@@ -67,8 +67,7 @@ public class BurrMillBlockEntity extends MachineBlockEntity implements CopperEne
 		return existing.isEmpty() || ItemStack.areItemsAndComponentsEqual(existing, add) && existing.getCount() + add.getCount() <= existing.getMaxCount();
 	}
 
-	@Override public boolean canReceiveCopperEnergy() { return energy < getMaxEnergy(); }
-	@Override public void receiveCopperEnergy(int amount) { setEnergy(energy + amount); }
+	@Override public int receiveCopperEnergy(int amount) { return receive(amount); }
 
 	@Override
 	protected int guiValue(int index) {
