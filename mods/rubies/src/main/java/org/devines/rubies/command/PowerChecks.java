@@ -13,7 +13,6 @@ import net.minecraft.world.chunk.WorldChunk;
 import org.devines.packcore.Power;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.ModItems;
-import org.devines.rubies.Rubies;
 import org.devines.rubies.Spu;
 import org.devines.rubies.item.LithiumBatteryItem;
 import org.devines.rubies.machine.MachineBlockEntity;
@@ -145,9 +144,11 @@ final class PowerChecks {
 
 	/** A generator lighting dust at the edge of the loaded world. */
 	private static void chunkEdge(ServerWorld world, BiConsumer<Boolean, String> check) {
-		ChunkPos home = new ChunkPos(world.getSpawnPos()), far = new ChunkPos(home.x + 90, home.z + 90);
-		WorldChunk chunk = world.getChunk(far.x, far.z);
-		if (world.getChunkManager().getWorldChunk(far.x + 1, far.z) != null) { Rubies.LOGGER.warn("the chunk edge check found no edge"); return; }
+		// the edge that is there: making new land in the middle of a tick upsets the tests that come after this one
+		ChunkPos far = new ChunkPos(world.getSpawnPos());
+		while (world.getChunkManager().getWorldChunk(far.x + 1, far.z) != null) far = new ChunkPos(far.x + 1, far.z);
+		WorldChunk chunk = world.getChunkManager().getWorldChunk(far.x, far.z);
+		if (chunk == null) { check.accept(false, "the chunks at the world spawn are loaded"); return; }
 		BlockPos dust = far.getBlockPos(15, 300, 8), source = dust.west();
 		// through the chunk: World.setBlockState would tell the neighbors, and load them
 		chunk.setBlockState(dust.down(), Blocks.SMOOTH_STONE.getDefaultState(), false);
@@ -159,6 +160,7 @@ final class PowerChecks {
 		gen.fastForward(Spu.PULSE);
 		check.accept(world.getChunkManager().getWorldChunk(far.x + 1, far.z) == null, "neither the glow nor a push loads the chunk past the wire");
 		for (BlockPos p : new BlockPos[]{dust, source, dust.down()}) chunk.setBlockState(p, Blocks.AIR.getDefaultState(), false);
+		CopperWire.flush(world);
 	}
 
 	private PowerChecks() {}
