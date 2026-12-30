@@ -78,7 +78,7 @@ What briars make:
 - **Crown of Thorns** (5 briars, as a helmet): a leather cap's armor and durability, repaired with briars. Strikes back at attackers
   as Thorns II does, by itself, wearing the crown as Thorns wears armor; enchanted with Thorns II or better, that counts instead. About once a minute, at random, it pricks its
   wearer for half a heart, through any armor (`briars:crown_of_thorns`). `CrownOfThorns`; mobs can wear it too. Worn, it is a model of its own
-  (`client/CrownRenderer`): two crossed canes around the head above the eyes, thorns standing up from them, the face clear.
+  (`client/CrownRenderer`): a flat, thorny ring laid out like a helmet but worn higher, above the eyes.
 
 `/briars cactus`, `regrow [ticks]`, `strewn`, `crown`, `crown fight`, `crown prick` set each of these up at once.
 
