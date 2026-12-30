@@ -1,0 +1,9 @@
+Playtest results (~/Library/Application Support/PrismLauncher/instances/Rubies-Guns-Briars-and-Bamboos-Snapshot/minecraft/config/playtest/results.json)
+updated 2026-12-30T01:39:20.921908Z on Minecraft 1.21.4
+build Snapshot 71-d1a6010 (main, d1a6010, Dec 29 19:27)
+
+Paratech staircase for several players: 0 pass, 0 FAIL, 0 skip, 0 pending (0 recorded)
+
+TOTAL: 0 pass, 0 fail, 0 skip
+
+(Items never touched are not recorded; see the checklist JSON for the full list.)

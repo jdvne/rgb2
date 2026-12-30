@@ -1,0 +1,23 @@
+{
+  "updated": "2026-12-30T01:39:20.921908Z",
+  "game": "1.21.4",
+  "build": "Snapshot 71-d1a6010 (main, d1a6010, Dec 29 19:27)",
+  "current": {
+    "list": "",
+    "index": 0
+  },
+  "lists": {
+    "paratech:2026-12-29_paratech-stairs": {
+      "title": "Paratech staircase for several players",
+      "items": {
+        "stairs_ahead": {
+          "text": "Follow the walker down for two or three turns, close enough to keep it in sight. It never vanishes, jumps, or glides through a floor. Its name, torch and body stay together",
+          "state": "pass",
+          "auto": true,
+          "note": "",
+          "time": "2026-12-30T01:39:20.920430Z"
+        }
+      }
+    }
+  }
+}
