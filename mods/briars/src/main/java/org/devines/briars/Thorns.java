@@ -43,6 +43,32 @@ public final class Thorns {
 	/** Spread steps a world-generated kudzu patch takes, and how far from its middle it may reach. */
 	public static final int KUDZU_PATCH_STEPS = 220, KUDZU_PATCH_RADIUS = 7;
 
+	// ---- quicksand (blocks per tick unless it says otherwise) ----
+	/** How fast you sink while wading: your eyes (1.62 up) go under after about 16 s. */
+	public static final double QUICKSAND_SINK = 0.005;
+	/** Times that: keeping still (about 40 s), and sprinting or jumping with nothing to hold (about 5 s). */
+	public static final double QUICKSAND_STILL = 0.4, QUICKSAND_STRUGGLE = 3;
+	/** Hauling yourself up, holding jump against the edge (a mob: just pushing against it). */
+	public static final double QUICKSAND_CLIMB = 0.02;
+	/** Share of your push that moves you sideways: 0.9 comes to about a block every 3 s. */
+	public static final double QUICKSAND_WADE = 0.9;
+	/** The same for boats, items and other things. */
+	public static final double QUICKSAND_THING_SLOW = 0.2;
+	/** Vertical slowing. For things without legs this times gravity (0.04) is how fast they sink. */
+	public static final double QUICKSAND_SLOW_Y = 0.1;
+	/** How far one catch with a fishing rod pulls you: toward the angler, and up (blocks). */
+	public static final double QUICKSAND_HAUL = 0.6, QUICKSAND_HAUL_UP = 0.4;
+	/** Air (of 300) used each tick with your eyes under: 5 s. Then this much damage once a second. */
+	public static final int QUICKSAND_AIR = 3;
+	public static final float QUICKSAND_DAMAGE = 2f;
+	/** A pool's depth in the middle (the rim is one less; 2 is enough to cover your eyes) and its size across the middle, in blocks from it. */
+	public static final int POOL_DEPTH = 3;
+	public static final double POOL_RADIUS_MIN = 2.6, POOL_RADIUS_MAX = 4.2;
+	/** Smallest pool worth making (blocks of surface), and how many blocks of level bank it needs. */
+	public static final int POOL_MIN_COLUMNS = 14, POOL_MIN_EXITS = 5;
+	/** Spots tried for each pool, and how far around (at most 8: a feature may only touch the chunks next to its own). */
+	public static final int POOL_TRIES = 6, POOL_SEARCH = 7;
+
 	private Thorns() {}
 
 	// The kudzu bed (KudzuBed): vanilla skips the night once every sleeper has slept 100 ticks, so all of this fits before that.

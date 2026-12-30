@@ -15,7 +15,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Briars: annoyances with no upside, that stay out of what you build. Briar patches (a thorny bush per climate whose
- * berries only hurt) and kudzu (covers ground, trees and walls under open sky). {@code /gamerule doKudzuSpread false} stops kudzu.
+ * berries only hurt), kudzu (covers ground, trees and walls under open sky) and quicksand (pools in jungles). {@code /gamerule
+ * doKudzuSpread false} stops kudzu, {@code doQuicksand false} makes quicksand harmless.
  */
 public class Briars implements ModInitializer {
 	public static final String MOD_ID = "briars";
@@ -29,12 +30,18 @@ public class Briars implements ModInitializer {
 	/** Being consumed by kudzu in your sleep (the {@link KudzuBed} easter egg). */
 	public static final RegistryKey<DamageType> KUDZU = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "kudzu"));
 
+	/** Smothering under quicksand. */
+	public static final RegistryKey<DamageType> QUICKSAND_DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "quicksand"));
+
 	public static GameRules.Key<GameRules.BooleanRule> KUDZU_SPREADS;
+	/** Off: no new pools generate, and quicksand still holds you but never hurts. */
+	public static GameRules.Key<GameRules.BooleanRule> QUICKSAND;
 
 	@Override
 	public void onInitialize() {
 		if (!PackCore.isEnabled(MOD_ID)) return;
 		KUDZU_SPREADS = GameRuleRegistry.register("doKudzuSpread", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
+		QUICKSAND = GameRuleRegistry.register("doQuicksand", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
 		ModBlocks.register();
 		ModWorld.register();
 		KudzuBed.register();

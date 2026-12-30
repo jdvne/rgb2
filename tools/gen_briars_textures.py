@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate Briars' textures (stdlib only): four stages for each briar bush (cross models), the four berries, the thistle,
-kudzu (cover and sticking-out leaf), and the jams and singed prickly pear.
+kudzu (cover and sticking-out leaf), the jams and singed prickly pear, and quicksand (animated).
 
 Everything is drawn procedurally from the palettes and shapes below with a fixed seed, so re-running gives the same
 PNGs. Kudzu is drawn in grays: the game tints it with the biome's foliage color, like vanilla vines.
@@ -285,6 +285,28 @@ def singed_prickly_pear():
     return c
 
 
+# ---- quicksand --------------------------------------------------------------------------------------------------------
+QUICKSAND = (0x9C8A60, 0xA8966A, 0xB4A276, 0xC0AF84, 0xCDBE94)  # sand's colors, wetter and darker
+
+
+def quicksand(frames=4):
+    """Wet sand: sand's grain, but darker and smeared into slow ripples that drift (an animation strip, frames stacked)."""
+    rng = random.Random(1912)
+    grain = [[rng.uniform(-0.7, 0.7) for _ in range(16)] for _ in range(16)]
+    px = []
+    for f in range(frames):
+        drift = f / frames * math.pi * 2
+        for y in range(16):
+            row = []
+            for x in range(16):
+                # every wave fits 16 pixels a whole number of times, and the drift a whole turn: tiles and loops join up
+                u, v = x / 16 * math.pi * 2, y / 16 * math.pi * 2
+                wave = math.sin(2 * v + 1.3 * math.sin(u + drift) + drift) + 0.5 * math.sin(u - v - drift)
+                row.append(rgba(QUICKSAND[max(0, min(4, round(2 + wave * 0.95 + grain[y][x])))]))
+            px.append(row)
+    return px
+
+
 def main():
     for name, p in BUSHES.items():
         for stage in range(4): bush(name, p, stage, sum(map(ord, name))).save(BLOCK / f"{name}_stage{stage}.png")
@@ -299,6 +321,8 @@ def main():
     jam((0x2A1030, 0x3E1A48, 0x6E3A80)).save(ITEM / "bramble_jam.png")
     jam((0x7A7A28, 0xA4A43C, 0xD6D27A)).save(ITEM / "gooseberry_jam.png")
     singed_prickly_pear().save(ITEM / "singed_prickly_pear.png")
+    sand = quicksand()
+    write_png(BLOCK / "quicksand.png", 16, len(sand), sand)
     print(f"wrote textures under {RES}")
 
 
