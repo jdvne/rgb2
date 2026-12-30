@@ -1,0 +1,14 @@
+{
+  "title": "Briars creative tab",
+  "items": [
+    {
+      "id": "tab",
+      "text": "The creative menu has a Briars tab with a brambleberry icon and 12 items in it: berries, jams and singed pear, thistle, kudzu and mats, quicksand",
+      "setup": "Puts you in creative; press E and look through the tab pages",
+      "run": [
+        "gamemode creative"
+      ],
+      "hint": "Mod tabs are on the later pages: use the arrows above the tabs"
+    }
+  ]
+}

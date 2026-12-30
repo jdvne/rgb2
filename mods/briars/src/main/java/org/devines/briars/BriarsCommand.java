@@ -14,8 +14,10 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.command.CommandManager;
@@ -295,6 +297,8 @@ public final class BriarsCommand {
 			var damageTypes = world.getRegistryManager().getOrThrow(RegistryKeys.DAMAGE_TYPE);
 			check.accept(damageTypes.contains(Briars.BRIAR) && damageTypes.contains(Briars.BRIAR_BERRY), "briar damage types are registered");
 
+			creativeTab(world, check);
+
 			// berries: plant their bush, worth nothing, carry their curse
 			for (Briar b : Briar.values()) {
 				var berry = ModBlocks.berry(b);
@@ -519,6 +523,19 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 		Briars.LOGGER.info(result);
 		src.sendFeedback(() -> Text.literal(result), false);
 		return failures.isEmpty() ? 1 : 0;
+	}
+
+	/** Every Briars item is in the creative tab once, but for {@link ModBlocks#NOT_IN_TAB}. */
+	private static void creativeTab(ServerWorld world, BiConsumer<Boolean, String> check) {
+		var tab = Registries.ITEM_GROUP.getValueOrThrow(ModBlocks.TAB);
+		tab.updateEntries(new ItemGroup.DisplayContext(world.getEnabledFeatures(), true, world.getRegistryManager()));
+		for (var item : Registries.ITEM) {
+			if (!Registries.ITEM.getId(item).getNamespace().equals(Briars.MOD_ID)) continue;
+			long times = tab.getDisplayStacks().stream().filter(s -> s.isOf(item)).count();
+			int wanted = ModBlocks.NOT_IN_TAB.contains(item) ? 0 : 1;
+			check.accept(times == wanted, item + " is in the creative tab " + times + " times, not " + wanted);
+		}
+		check.accept(tab.getIcon().isOf(ModBlocks.berry(Briar.BRAMBLE)), "the creative tab has its icon");
 	}
 
 	private static ItemStack craft(ServerWorld world, net.minecraft.item.ItemConvertible... items) {
