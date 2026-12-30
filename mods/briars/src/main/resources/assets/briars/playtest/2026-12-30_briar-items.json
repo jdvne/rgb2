@@ -1,0 +1,104 @@
+{
+  "title": "Briar items, water and mobs",
+  "items": [
+    {
+      "id": "water",
+      "text": "Kudzu covers the bank and stops at the water's edge: after an hour of growth there is none in the pond. Water poured on kudzu washes it away",
+      "setup": "A pond with kudzu on its bank, an hour of growth run at once, and a water bucket",
+      "run": [
+        "gamemode creative",
+        "briars pond",
+        "briars spread 60",
+        "give @s minecraft:water_bucket"
+      ]
+    },
+    {
+      "id": "mobs",
+      "text": "The cows behind the hedge of briars, thistles and briar patches never walk into it, however long you hold out wheat to them",
+      "setup": "A pen cut in two by a hedge, cows on the far side, and wheat",
+      "run": [
+        "gamemode creative",
+        "briars hedge"
+      ],
+      "hint": "Before, they walked straight through"
+    },
+    {
+      "id": "harvest",
+      "text": "Using an axe on a briar or thistle cuts it down for 1 to 3 briars, without a prick, and wears the axe by one",
+      "setup": "Every briar at every stage, survival mode, and an axe",
+      "run": [
+        "briars patch",
+        "gamemode survival",
+        "give @s minecraft:iron_axe"
+      ],
+      "hint": "Ripe bushes drop their berries too"
+    },
+    {
+      "id": "cactus",
+      "text": "Using an axe on a cactus takes the thorns off just that block: it looks bare and touching it doesn't hurt, while the ones above and below still do",
+      "setup": "Cacti of one to three blocks in front of you, the right one already bare, survival mode, and an axe",
+      "run": [
+        "gamemode survival",
+        "briars cactus"
+      ]
+    },
+    {
+      "id": "regrow",
+      "text": "The bare cactus on the right has its thorns back, and short cacti have grown a block",
+      "setup": "New cacti, then as much time for them as one takes to grow a block",
+      "run": [
+        "briars cactus",
+        "briars regrow"
+      ],
+      "hint": "/briars regrow alone does it for cacti you cut yourself"
+    },
+    {
+      "id": "patch",
+      "text": "Briar patches look like dry, twisted, thorny canes on the ground, one to four pieces to a block, and hurt more to walk over than any plant",
+      "setup": "A row of one to four pieces, a path of full ones, 16 to place, survival mode",
+      "run": [
+        "gamemode survival",
+        "briars strewn"
+      ],
+      "hint": "They lie on any solid top; a lone piece hurts only on its quarter"
+    },
+    {
+      "id": "crown",
+      "text": "The crown of thorns looks right on the head, with thorns sticking out, and now and then hurts the husk that hits you",
+      "setup": "A crown on your head and a husk, survival mode",
+      "run": [
+        "gamemode survival",
+        "briars crown fight"
+      ],
+      "hint": "Look at yourself in third person. It strikes back at about a third of the hits"
+    },
+    {
+      "id": "crown_prick",
+      "text": "The crown pricks you for half a heart, as it does by itself about once a minute",
+      "setup": "The crown on your head, survival mode, and one prick now",
+      "run": [
+        "gamemode survival",
+        "briars crown",
+        "briars crown prick"
+      ]
+    },
+    {
+      "id": "thornproof",
+      "text": "In Thornproof boots nothing on the path hurts, flinches or makes a hurt sound, the cactus at the end included; bushes still slow you",
+      "setup": "A path through everything that pricks, the boots on you, survival mode",
+      "run": [
+        "gamemode survival",
+        "briars thornproof"
+      ],
+      "hint": "/briars thornproof leggings and /briars thornproof without build the same path to compare"
+    },
+    {
+      "id": "tab",
+      "text": "The Briars creative tab has the briar, the briar patch, the crown of thorns and a Thornproof book, and their icons look right",
+      "setup": "Puts you in creative; press E and look through the tab pages",
+      "run": [
+        "gamemode creative"
+      ]
+    }
+  ]
+}

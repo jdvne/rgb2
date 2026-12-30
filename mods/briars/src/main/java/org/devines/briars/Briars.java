@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -29,6 +30,9 @@ public class Briars implements ModInitializer {
 
 	/** The crown of thorns pricking whoever wears it. */
 	public static final RegistryKey<DamageType> CROWN = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "crown_of_thorns"));
+
+	/** On boots or leggings: no harm from anything in the {@code #briars:pricks} damage tag. All in {@code data/briars/enchantment/thornproof.json}. */
+	public static final RegistryKey<Enchantment> THORNPROOF = RegistryKey.of(RegistryKeys.ENCHANTMENT, Identifier.of(MOD_ID, "thornproof"));
 
 	/** Being consumed by kudzu in your sleep (the {@link KudzuBed} easter egg). */
 	public static final RegistryKey<DamageType> KUDZU = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "kudzu"));

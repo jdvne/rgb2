@@ -387,18 +387,19 @@ def crown_worn():
 
 
 def briar_patch():
-    """The flat part: one tangle in each quarter (the block shows one to four), every quarter a little different."""
+    """The flat part: in each quarter (the block shows one to four) a thin cane with a thicker one wound across it, few thorns."""
     c = Canvas()
-    tangles = (  # canes in an 8x8 quarter, then thorns
-        (([(0, 5), (2, 3), (5, 2), (7, 4)], [(1, 1), (3, 4), (6, 6)], [(1, 7), (3, 6), (4, 3), (5, 0)]), ((2, 1), (7, 3), (6, 1), (0, 4), (5, 6), (2, 5))),
-        (([(0, 2), (3, 2), (5, 5), (7, 6)], [(2, 7), (3, 4), (6, 1)], [(0, 5), (4, 6), (6, 3)]), ((2, 1), (6, 4), (7, 2), (1, 6), (4, 2), (3, 6))),
-        (([(1, 0), (2, 3), (5, 4), (7, 7)], [(0, 6), (3, 6), (6, 2), (7, 0)], [(3, 1), (6, 5)]), ((1, 2), (4, 1), (7, 5), (5, 6), (2, 5), (6, 0))),
-        (([(0, 4), (3, 5), (6, 3), (7, 1)], [(1, 1), (4, 2), (5, 6)], [(2, 7), (3, 3), (2, 0)]), ((1, 3), (5, 1), (7, 3), (4, 7), (0, 1), (4, 4))),
+    tangles = (  # in an 8x8 quarter: the thin cane, the thick one over it, thorns (pale ones first)
+        ([(1, 0), (2, 3), (4, 5), (4, 7)], [(0, 5), (1, 3), (4, 2), (6, 3), (7, 5)], ((3, 1), (7, 3), (1, 1), (5, 6))),
+        ([(0, 6), (3, 5), (5, 3), (7, 2)], [(1, 1), (1, 3), (3, 6), (6, 6), (7, 7)], ((2, 2), (5, 5), (6, 1), (0, 5))),
+        ([(6, 0), (5, 2), (2, 3), (0, 2)], [(1, 7), (2, 5), (5, 4), (7, 6)], ((4, 3), (1, 5), (7, 1), (6, 7))),
+        ([(0, 1), (3, 2), (6, 5), (7, 7)], [(1, 6), (3, 5), (4, 2), (6, 0)], ((3, 3), (5, 1), (0, 7), (7, 4))),
     )
-    for (qx, qy), (canes, thorns) in zip(((0, 0), (0, 8), (8, 8), (8, 0)), tangles):
+    for (qx, qy), (thin, thick, thorns) in zip(((0, 0), (0, 8), (8, 8), (8, 0)), tangles):
         q = [[T] * 8 for _ in range(8)]
-        for k, pts in enumerate(canes): strand(q, 8, 8, line(pts), CANE[1:] if k == 0 else CANE[:3])
-        for i, (x, y) in enumerate(thorns): q[y][x] = rgba(THORN[i % 2])
+        for (x, y) in line(thin): q[y][x] = rgba(CANE[1])
+        strand(q, 8, 8, line(thick), (CANE[0], CANE[2], CANE[3]))
+        for i, (x, y) in enumerate(thorns): q[y][x] = rgba(THORN[1] if i < 2 else THORN[0])
         for y in range(8):
             for x in range(8): c.px[qy + y][qx + x] = q[y][x]
     return c

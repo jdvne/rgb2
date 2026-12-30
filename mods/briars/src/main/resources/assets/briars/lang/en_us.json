@@ -72,5 +72,10 @@
   "command.briars.crown.fight": "A crown of thorns on your head, and a husk to hit you",
   "command.briars.crown.prick": "The crown pricks",
   "command.briars.crown.none": "Wear a crown of thorns first: /briars crown",
+  "enchantment.briars.thornproof": "Thornproof",
+  "command.briars.thornproof": "A path through everything that pricks, and one Thornproof piece on you against it",
+  "command.briars.thornproof.without": "The same path, with no Thornproof on you",
+  "command.briars.hedge": "A hedge of everything thorny, cows behind it, and wheat for you to call them with",
+  "command.briars.pond": "Kudzu on the bank of a pond. Run /briars spread [ticks] to fast-forward it",
   "command.briars.strewn": "Briar patches of one to four pieces, left to right, then a path of full ones; 16 more for you"
 }

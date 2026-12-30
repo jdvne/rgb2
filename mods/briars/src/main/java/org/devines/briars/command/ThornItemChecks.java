@@ -7,6 +7,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CactusBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -14,10 +16,14 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.EnchantmentTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -27,6 +33,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.devines.briars.Briar;
+import org.devines.briars.Briars;
 import org.devines.briars.BriarsCommand;
 import org.devines.briars.CactusThorns;
 import org.devines.briars.CrownOfThorns;
@@ -35,12 +42,15 @@ import org.devines.briars.ModBlocks;
 import org.devines.briars.Thorns;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.BriarPatchBlock;
+import org.devines.briars.block.KudzuBlock;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
-/** The self-test's part for harvested briars (issue #61): cutting them, the bald cactus, the briar patch and the crown of thorns. */
+/** The self-test's part for harvested briars (issues #61 and #62): cutting them, the bald cactus, the briar patch, the crown of thorns and Thornproof. */
 public final class ThornItemChecks {
 	public static void run(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
 		FakePlayer player = FakePlayer.get(world);
@@ -53,6 +63,8 @@ public final class ThornItemChecks {
 			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 			patch(world, origin, check);
 			crown(world, origin, check);
+			thornproof(world, origin, check);
+			scenes(world, origin.up(2), check);
 		} finally {
 			player.setStackInHand(Hand.MAIN_HAND, held);
 			for (Entity e : world.getOtherEntities(null, new Box(origin).expand(12))) if (!e.isPlayer()) e.discard();
@@ -60,6 +72,35 @@ public final class ThornItemChecks {
 		check.accept(BriarsCommand.craft(world, ModBlocks.BRIAR, ModBlocks.BRIAR, ModBlocks.BRIAR, ModBlocks.BRIAR, Items.AIR, ModBlocks.BRIAR).isOf(ModBlocks.CROWN_OF_THORNS),
 			"5 briars in a helmet's shape make a crown of thorns");
 		check.accept(BriarsCommand.craft(world, ModBlocks.BRIAR, ModBlocks.BRIAR, ModBlocks.BRIAR).isOf(ModBlocks.BRIAR_PATCH_ITEM), "3 briars in a row make briar patches");
+	}
+
+	/** The /briars commands' setups come out whole: nothing in them falls, breaks or is destroyed as they are built. */
+	private static void scenes(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
+		BlockPos start = origin.south(7); // the scenes are at most 12 deep, toward north
+		ThornItemsCommand.cacti(world, start, Direction.NORTH);
+		int bald = count(world, origin, s -> s.isOf(Blocks.CACTUS) && !s.get(CactusThorns.THORNS)), all = count(world, origin, s -> s.isOf(Blocks.CACTUS));
+		check.accept(all == 8 && bald == 2, "the cactus row has 8 blocks, 2 bald, got " + all + " and " + bald);
+		ThornItemsCommand.gauntlet(world, start, Direction.NORTH);
+		int thorny = count(world, origin, s -> Harvest.isThorny(s) || s.isOf(Blocks.SWEET_BERRY_BUSH) || s.isOf(ModBlocks.BRIAR_PATCH));
+		check.accept(thorny == 7 * 3 + 2, "the Thornproof path has 23 thorny blocks, got " + thorny);
+		ThornItemsCommand.strewn(world, start, Direction.NORTH);
+		int patches = count(world, origin, s -> s.isOf(ModBlocks.BRIAR_PATCH));
+		check.accept(patches == 4 + 18, "22 blocks are strewn with briar patches, got " + patches);
+		ThornItemsCommand.pond(world, start, Direction.NORTH);
+		int water = count(world, origin, s -> s.isOf(Blocks.WATER));
+		KudzuBlock.fastForward(world, origin, 8, 20);
+		check.accept(water == 7 * 11 * 2 && count(world, origin, s -> s.isOf(Blocks.WATER)) == water, "the pond is whole and stays so, had " + water + " blocks of water");
+		ThornItemsCommand.hedge(world, start, Direction.NORTH);
+		int cows = world.getEntitiesByType(EntityType.COW, new Box(origin).expand(8), e -> true).size();
+		check.accept(cows == 3, "the hedge has 3 cows behind it, got " + cows);
+		BriarsCommand.clear(world, origin.down(2), 10);
+		for (BlockPos p : BlockPos.iterate(origin.add(-8, -3, -8), origin.add(8, 6, 8))) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+	}
+
+	private static int count(ServerWorld world, BlockPos origin, Predicate<BlockState> what) {
+		int n = 0;
+		for (BlockPos p : BlockPos.iterate(origin.add(-8, -3, -8), origin.add(8, 6, 8))) if (what.test(world.getBlockState(p))) n++;
+		return n;
 	}
 
 	private static ActionResult use(ServerWorld world, FakePlayer player, BlockPos pos) {
@@ -211,12 +252,52 @@ public final class ThornItemChecks {
 			cow.setHealth(cow.getMaxHealth());
 			cow.timeUntilRegen = 0;
 			husk.getEquippedStack(EquipmentSlot.HEAD).setDamage(0);
-			net.minecraft.enchantment.EnchantmentHelper.onTargetDamaged(world, husk, world.getDamageSources().mobAttack(cow));
+			EnchantmentHelper.onTargetDamaged(world, husk, world.getDamageSources().mobAttack(cow));
 			if (cow.getHealth() < cow.getMaxHealth()) struck++;
 		}
 		int percent = 100 * struck / hits, want = 15 * Thorns.CROWN_THORNS_LEVEL;
 		check.accept(Math.abs(percent - want) <= 15, "a crown strikes back at " + want + "% of attackers, at " + percent + "%");
-		check.accept(cow.getRecentDamageSource() != null && cow.getRecentDamageSource().isOf(net.minecraft.entity.damage.DamageTypes.THORNS), "...with Thorns damage");
+		check.accept(cow.getRecentDamageSource() != null && cow.getRecentDamageSource().isOf(DamageTypes.THORNS), "...with Thorns damage");
+	}
+
+	private static void thornproof(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
+		RegistryEntry<Enchantment> thornproof = CrownOfThorns.enchantment(world, Briars.THORNPROOF);
+		check.accept(thornproof != null, "Thornproof is registered");
+		if (thornproof == null) return;
+		check.accept(thornproof.value().getMaxLevel() == 1, "Thornproof has one level");
+		for (var way : List.of(EnchantmentTags.IN_ENCHANTING_TABLE, EnchantmentTags.TRADEABLE, EnchantmentTags.ON_RANDOM_LOOT))
+			check.accept(thornproof.isIn(way), "Thornproof can be had by " + way.id());
+		for (Item item : List.of(Items.DIAMOND_BOOTS, Items.LEATHER_LEGGINGS, Items.BOOK, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE)) {
+			boolean wanted = item != Items.DIAMOND_HELMET && item != Items.DIAMOND_CHESTPLATE;
+			boolean offered = EnchantmentHelper.getPossibleEntries(20, new ItemStack(item), Stream.of(thornproof)).size() == 1;
+			check.accept(offered == wanted, "an enchanting table " + (wanted ? "offers" : "doesn't offer") + " Thornproof on " + item);
+		}
+
+		var sources = world.getDamageSources();
+		for (Item armor : new Item[] {Items.IRON_BOOTS, Items.IRON_LEGGINGS, null}) {
+			boolean safe = armor != null;
+			String who = safe ? "in Thornproof " + armor : "without Thornproof";
+			for (DamageSource prick : List.of(sources.create(Briars.BRIAR), sources.create(Briars.CROWN), sources.cactus(), sources.sweetBerryBush()))
+				check.accept(proofed(world, origin, armor, thornproof).damage(world, prick, 1) != safe, prick.getName() + (safe ? " does nothing " : " hurts ") + who);
+			for (DamageSource other : List.of(sources.create(Briars.BRIAR_BERRY), sources.generic(), sources.fall()))
+				check.accept(proofed(world, origin, armor, thornproof).damage(world, other, 5), other.getName() + " still hurts " + who);
+			world.setBlockState(origin, ModBlocks.BRIAR_PATCH.getDefaultState().with(BriarPatchBlock.FLOWER_AMOUNT, 4), Block.NOTIFY_LISTENERS);
+			LivingEntity walker = proofed(world, origin, armor, thornproof);
+			walker.move(MovementType.SELF, new Vec3d(0.2, 0, 0));
+			walker.tickBlockCollision();
+			check.accept(walker.getHealth() == walker.getMaxHealth() == safe, "walking over a briar patch " + who + " leaves " + walker.getHealth() + " health");
+			world.setBlockState(origin, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+		}
+	}
+
+	/** A husk wearing {@code armor} with Thornproof, or nothing if null. */
+	private static MobEntity proofed(ServerWorld world, BlockPos origin, Item armor, RegistryEntry<Enchantment> thornproof) {
+		MobEntity husk = mob(world, EntityType.HUSK, origin);
+		if (armor == null) return husk;
+		ItemStack stack = new ItemStack(armor);
+		stack.addEnchantment(thornproof, 1);
+		husk.equipStack(stack.get(DataComponentTypes.EQUIPPABLE).slot(), stack);
+		return husk;
 	}
 
 	/** Runs the crown's ticks for {@code rounds} times {@link Thorns#CROWN_PRICK_CHANCE}; returns how often it pricked. */

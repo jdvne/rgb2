@@ -13,6 +13,8 @@ import net.minecraft.component.type.ConsumableComponent;
 import net.minecraft.component.type.ConsumableComponents;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.component.type.LoreComponent;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
@@ -171,6 +173,8 @@ public final class ModBlocks {
 				e.add(BRIAR); e.add(BRIAR_PATCH_ITEM); e.add(CROWN_OF_THORNS);
 				e.add(KUDZU_ITEM); e.add(KUDZU_MAT_ITEM); e.add(DENSE_KUDZU_MAT_ITEM);
 				e.add(QUICKSAND_ITEM);
+				context.lookup().getOptional(RegistryKeys.ENCHANTMENT).flatMap(all -> all.getOptional(Briars.THORNPROOF))
+					.ifPresent(thornproof -> e.add(EnchantmentHelper.getEnchantedBookWith(new EnchantmentLevelEntry(thornproof, 1))));
 			})
 			.build());
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> {

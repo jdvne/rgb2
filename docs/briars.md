@@ -17,7 +17,7 @@ build. A briar is a thorny bush that snags you as you go by. You can cut its tho
 
 Every item is in the *Briars* creative tab, and in the vanilla tabs where it fits.
 
-Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|quicksand|quicksand [survey]|cactus|regrow [ticks]|strewn|crown [fight|prick]|selftest`.
+Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|quicksand|quicksand [survey]|cactus|regrow [ticks]|strewn|crown [fight|prick]|thornproof [leggings|without]|hedge|pond|selftest`.
 
 ## Thistles
 
@@ -74,6 +74,14 @@ What briars make:
   wearer for half a heart, through any armor (`briars:crown_of_thorns`). `CrownOfThorns`; mobs can wear it too.
 
 `/briars cactus`, `regrow [ticks]`, `strewn`, `crown`, `crown fight`, `crown prick` set each of these up at once.
+
+## Thornproof
+
+An enchantment for boots or leggings (issue #62; one piece is enough, a second adds nothing), one level, from enchanting tables, books,
+loot and librarians like any common one. Nothing that pricks does any harm, sound and flinch included: walking through, picking or breaking
+briars and thistles, briar patches, the crown of thorns' own pricks, the vanilla cactus and sweet berry bush. That list is the damage
+type tag `#briars:pricks`. Bushes still slow you, and eating a thorny berry still hurts. All of it is data: `data/briars/enchantment/thornproof.json`.
+`/briars thornproof [leggings|without]` builds a path through all of them and dresses you for it.
 
 ## Kudzu
 

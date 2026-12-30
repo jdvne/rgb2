@@ -7,12 +7,17 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CactusBlock;
+import net.minecraft.block.MultifaceBlock;
+import net.minecraft.block.SweetBerryBushBlock;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -20,14 +25,24 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import org.devines.briars.Briar;
+import org.devines.briars.Briars;
 import org.devines.briars.CactusThorns;
 import org.devines.briars.CrownOfThorns;
 import org.devines.briars.ModBlocks;
+import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.BriarPatchBlock;
+import org.devines.briars.block.ThistleBlock;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The part of /briars for harvested thorns: {@code cactus} (cacti and an axe), {@code regrow [ticks]} (fast-forwards nearby cacti),
- * {@code crown [fight|prick]} (puts one on you) and {@code strewn} (briar patches to walk over).
+ * {@code crown [fight|prick]} (puts one on you), {@code strewn} (briar patches to walk over),
+ * {@code thornproof [leggings|without]} (a path through everything that pricks, and the armor for it), {@code hedge} (cows that keep out of it) and
+ * {@code pond} (kudzu beside water).
  */
 public final class ThornItemsCommand {
 	public static void add(LiteralArgumentBuilder<ServerCommandSource> briars) {
@@ -54,6 +69,18 @@ public final class ThornItemsCommand {
 			strewn(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
 			player.giveItemStack(new ItemStack(ModBlocks.BRIAR_PATCH_ITEM, 16));
 			return say(c.getSource(), Text.translatable("command.briars.strewn"));
+		})).then(CommandManager.literal("thornproof").executes(c -> thornproof(c.getSource(), Items.IRON_BOOTS, EquipmentSlot.FEET))
+			.then(CommandManager.literal("leggings").executes(c -> thornproof(c.getSource(), Items.IRON_LEGGINGS, EquipmentSlot.LEGS)))
+			.then(CommandManager.literal("without").executes(c -> thornproof(c.getSource(), null, null))))
+		.then(CommandManager.literal("hedge").executes(c -> {
+			ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+			hedge(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
+			player.giveItemStack(new ItemStack(Items.WHEAT));
+			return say(c.getSource(), Text.translatable("command.briars.hedge"));
+		})).then(CommandManager.literal("pond").executes(c -> {
+			ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+			pond(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
+			return say(c.getSource(), Text.translatable("command.briars.pond"));
 		}));
 	}
 
@@ -128,6 +155,72 @@ public final class ThornItemsCommand {
 		for (int i = 1; i <= 4; i++) world.setBlockState(origin.offset(forward, 2).offset(right, i * 2 - 5), patch.with(BriarPatchBlock.FLOWER_AMOUNT, i), Block.NOTIFY_ALL);
 		for (int f = 4; f <= 9; f++) for (int r = -1; r <= 1; r++)
 			world.setBlockState(origin.offset(forward, f).offset(right, r), patch.with(BriarPatchBlock.FLOWER_AMOUNT, 4).with(BriarPatchBlock.FACING, Direction.fromHorizontalQuarterTurns(f + r + 1)), Block.NOTIFY_ALL);
+	}
+
+	/** The gauntlet, with nothing on your legs and feet but one Thornproof piece, or not even that. What you had on goes in your inventory. */
+	private static int thornproof(ServerCommandSource src, @Nullable Item armor, @Nullable EquipmentSlot slot) throws CommandSyntaxException {
+		ServerPlayerEntity player = src.getPlayerOrThrow();
+		RegistryEntry<Enchantment> enchantment = CrownOfThorns.enchantment(src.getWorld(), Briars.THORNPROOF);
+		if (enchantment == null) return 0;
+		for (EquipmentSlot s : List.of(EquipmentSlot.FEET, EquipmentSlot.LEGS)) {
+			ItemStack before = player.getEquippedStack(s).copy();
+			player.equipStack(s, ItemStack.EMPTY);
+			if (!before.isEmpty()) player.getInventory().offerOrDrop(before);
+		}
+		if (armor != null) {
+			ItemStack stack = new ItemStack(armor);
+			stack.addEnchantment(enchantment, 1);
+			player.equipStack(slot, stack);
+		}
+		gauntlet(src.getWorld(), player.getBlockPos(), player.getHorizontalFacing());
+		return say(src, Text.translatable(armor == null ? "command.briars.thornproof.without" : "command.briars.thornproof"));
+	}
+
+	/** One of everything that grows and pricks, full grown, and full briar patches. */
+	private static List<BlockState> thorny() {
+		List<BlockState> all = new ArrayList<>(List.of(ModBlocks.THISTLE.getDefaultState().with(ThistleBlock.AGE, 2)));
+		for (Briar b : Briar.values()) all.add(ModBlocks.bush(b).getDefaultState().with(BriarBushBlock.AGE, 3));
+		all.add(Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3));
+		all.add(ModBlocks.BRIAR_PATCH.getDefaultState().with(BriarPatchBlock.FLOWER_AMOUNT, 4));
+		return all;
+	}
+
+	/** A path three wide with a row of each of {@link #thorny}, and a cactus at the end. */
+	static void gauntlet(ServerWorld world, BlockPos origin, Direction forward) {
+		ground(world, origin, forward, 3, 12, Blocks.GRASS_BLOCK);
+		List<BlockState> rows = thorny();
+		for (int i = 0; i < rows.size(); i++) for (int r = -1; r <= 1; r++)
+			world.setBlockState(origin.offset(forward, i + 2).offset(forward.rotateYClockwise(), r), rows.get(i), Block.NOTIFY_ALL);
+		BlockPos cactus = origin.offset(forward, 11);
+		world.setBlockState(cactus.down(), Blocks.SAND.getDefaultState(), Block.NOTIFY_ALL);
+		for (int y = 0; y < 2; y++) world.setBlockState(cactus.up(y), Blocks.CACTUS.getDefaultState(), Block.NOTIFY_ALL);
+	}
+
+	/** A fenced pen open toward you, a hedge of {@link #thorny} right across it, and three cows behind that. */
+	static void hedge(ServerWorld world, BlockPos origin, Direction forward) {
+		ground(world, origin, forward, 5, 12, Blocks.GRASS_BLOCK);
+		Direction right = forward.rotateYClockwise();
+		for (int f = 1; f <= 12; f++) for (int r = -5; r <= 5; r++)
+			if (f == 12 || Math.abs(r) == 5) world.setBlockState(origin.offset(forward, f).offset(right, r), Blocks.OAK_FENCE.getDefaultState(), Block.NOTIFY_ALL);
+		for (int f = 1; f <= 12; f++) for (int r = -5; r <= 5; r++) { // now that all of it stands, join the fence up
+			BlockPos p = origin.offset(forward, f).offset(right, r);
+			world.setBlockState(p, Block.postProcessState(world.getBlockState(p), world, p), Block.NOTIFY_ALL);
+		}
+		List<BlockState> plants = thorny();
+		for (int r = -4; r <= 4; r++) world.setBlockState(origin.offset(forward, 6).offset(right, r), plants.get((r + 4) % plants.size()), Block.NOTIFY_ALL);
+		for (int r = -2; r <= 2; r += 2) EntityType.COW.spawn(world, origin.offset(forward, 9).offset(right, r), SpawnReason.COMMAND);
+	}
+
+	/** Grass with kudzu and a dense mat on it, and beyond it a pond two deep. */
+	static void pond(ServerWorld world, BlockPos origin, Direction forward) {
+		ground(world, origin, forward, 6, 12, Blocks.GRASS_BLOCK);
+		Direction right = forward.rotateYClockwise();
+		for (int u = -3; u <= -1; u++) for (int f = 4; f <= 12; f++) for (int r = -6; r <= 6; r++) {
+			boolean rim = u == -3 || f == 4 || f == 12 || Math.abs(r) == 6;
+			if (!rim || u < -1) world.setBlockState(origin.offset(forward, f).offset(right, r).up(u), (rim ? Blocks.DIRT : Blocks.WATER).getDefaultState(), Block.NOTIFY_ALL);
+		}
+		for (int r = -4; r <= 4; r += 2) world.setBlockState(origin.offset(forward, 4).offset(right, r), r % 4 == 0
+			? ModBlocks.KUDZU.getDefaultState().with(MultifaceBlock.getProperty(Direction.DOWN), true) : ModBlocks.DENSE_KUDZU_MAT.getDefaultState(), Block.NOTIFY_ALL);
 	}
 
 	private ThornItemsCommand() {}
