@@ -8,7 +8,13 @@ import net.minecraft.util.math.Direction;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Rf;
 
-/** Sends what is in its input slots to the output slots of the bridge it is linked to, and pays for it. Both ends can send. */
+/**
+ * Sends what is in its input slots to the output slots of the bridge it is linked to, and pays for it. Both ends can send.
+ *
+ * <p>Power goes in and never comes out: it is a sink, so nothing takes from it but its partner. The sender pays from its own bank
+ * first, and what that lacks comes straight out of the partner's, for items that were really sent. No power ever moves from one
+ * bank to the other, so none can be made, lost or passed back and forth.
+ */
 public class ItemBridgeBlockEntity extends BridgeBlockEntity {
 	/** Input slots first, then as many output slots. */
 	public static final int INPUTS = 9, SLOTS = 18;
@@ -28,14 +34,16 @@ public class ItemBridgeBlockEntity extends BridgeBlockEntity {
 			ItemStack stack = items.get(i);
 			if (stack.isEmpty()) continue;
 			any = true;
-			int sent = to.take(stack, Math.min(Math.min(left, stack.getCount()), energy / cost));
+			int sent = to.take(stack, Math.min(Math.min(left, stack.getCount()), (energy + to.energy) / cost));
 			if (sent == 0) continue;
 			left -= sent;
 			stack.decrement(sent);
-			setEnergy(energy - sent * cost);
+			int price = sent * cost, own = Math.min(energy, price);
+			setEnergy(energy - own);
+			to.setEnergy(to.energy - (price - own));
 			markDirty();
 		}
-		status = left < Rf.ITEM_BRIDGE_ITEMS ? Status.WORKING : !any ? Status.READY : energy < cost ? Status.POWER : Status.FULL;
+		status = left < Rf.ITEM_BRIDGE_ITEMS ? Status.WORKING : !any ? Status.READY : energy + to.energy < cost ? Status.POWER : Status.FULL;
 	}
 
 	/** Put up to {@code most} of these in the output slots; returns how many fit. The stack itself is left alone. */

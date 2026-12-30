@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -387,7 +387,7 @@ public final class Rigs {
 				rig.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
 				return List.of(stack(ModBlocks.ELECTRONUM_WIRE, 32), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2));
 			}
-			case "item_bridge", "power_bridge" -> { return BridgeSelftest.build(rig, name); }
+			case "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge" -> { return BridgeSelftest.build(rig, name); }
 			case "library" -> {
 				library(rig, rig.world.getRandom().nextLong());
 				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));

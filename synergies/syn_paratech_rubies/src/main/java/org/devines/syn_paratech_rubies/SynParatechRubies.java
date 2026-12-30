@@ -98,6 +98,20 @@ public class SynParatechRubies implements ModInitializer {
 		check.accept(sent == 50 * Spu.WIRE_PER_SECOND && far.getEnergy() > before && (far.getEnergy() - before) * 1_000L + bridge.owed() - owed == sent * 997L, "but a Rubies generator does, " + sent + " gave " + (far.getEnergy() - before));
 	}
 
+	/** A full item bridge on dust, and touching a Rubies buffer: it keeps all it has. */
+	private static void keeps(Rig rig, BiConsumer<Boolean, String> check) {
+		rig.fill(1, 9, -2, 2, 0, 1, net.minecraft.block.Blocks.AIR);
+		MachineBlockEntity bridge = rig.machine(3, 0, 0, org.devines.paratech.ModBlocks.ITEM_BRIDGE, Rf.ITEM_BRIDGE_MAX);
+		rig.set(2, 0, 0, ModBlocks.BATTERY_BUFFER);
+		for (int f : new int[]{4, 5}) rig.set(f, 0, 0, ModBlocks.COPPER_DUST);
+		rig.set(6, 0, 0, ModBlocks.BURR_MILL);
+		CopperWire.flush(rig.world);
+		Rig.fastForward(rig.world, rig.at(4, 0, 0), 6, 100);
+		int buffer = rig.be(2, 0, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy(), mill = rig.be(6, 0, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy();
+		check.accept(bridge.getEnergy() == Rf.ITEM_BRIDGE_MAX && buffer == 0 && mill == 0 && rig.get(4, 0, 0).get(CopperDustBlock.POWER) == 0,
+			"dust and Rubies machines take nothing out of an item bridge, it has " + bridge.getEnergy() + ", they " + buffer + " and " + mill);
+	}
+
 	/** Whatever a source of one mod gives up, a machine of the other gets, however little room or power there is. */
 	private static void exact(Rig rig, BiConsumer<Boolean, String> check) {
 		ServerWorld world = rig.world;
@@ -194,6 +208,7 @@ public class SynParatechRubies implements ModInitializer {
 			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() == Spu.MILL_MAX, "electronum wire from a creative generator fills a burr mill");
 			check.accept(sink.getEnergy() == Rf.ALLOY_MAX, "and an alloy machine at once, got " + sink.getEnergy());
 			bridges(rig, check);
+			keeps(rig, check);
 			exact(rig, check);
 		} finally {
 			rig.fill(0, 10, -2, 2, -1, 1, net.minecraft.block.Blocks.AIR);
