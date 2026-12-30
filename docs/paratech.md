@@ -51,7 +51,7 @@ lower ones of its kind and does for their recipes.
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
 | T1 Processing | a finished Processing Experiment, while it has power |
-| T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
+| T1 Thaumaturgy | an enchanting table or a brewing stand |
 | T1 Memetics | any Class F glyph, or an engraved block of the basalt obelisk |
 | T2 Memetics | any Class E glyph |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
@@ -59,8 +59,9 @@ lower ones of its kind and does for their recipes.
 | T2 Monster | blaze, enderman, ghast, piglin brute, guardian, shulker, evoker (entity tag `paratech:monster_data_2`; nothing uses it yet) |
 | T3 Monster | ender dragon, wither, warden, elder guardian (`paratech:monster_data_3`; nothing uses it yet) |
 
-The **Reconstitution Table** has a 3x3 grid, four outer corners, and a data slot whose tool is read, not used up.
-Recipes are `paratech:reconstitution` JSON (`pattern`, `corners` as top left, top right, bottom left, bottom right, and `data`, left out where none is needed).
+The **Reconstitution Table** has a 3x3 grid, four outer corners, and a data slot whose tool is read, not used up. A recipe that needs several kinds of data needs them all on that one tool
+(record both, or copy one tool to another); the Reconstitution Machine works the same way.
+Recipes are `paratech:reconstitution` JSON (`pattern`, `corners` as top left, top right, bottom left, bottom right, and `data`: one kind, a list of kinds that are all needed, or left out).
 
 ```
 W . . . .      Perpetual Motion Generator 1: T1 Perpetual Motion
@@ -288,7 +289,7 @@ Sculk never touches it: it spreads during worldgen into the chunks beside its ow
 
 ### Glyph Experiment
 
-Made on a Reconstitution Table, with no data:
+Made on a Reconstitution Table, with T1 Memetics and T1 Thaumaturgy data on the one tool:
 
 ```
 blurite ingot  ink sac  blurite ingot        corners: books

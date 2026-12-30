@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -58,6 +58,9 @@ public final class Rigs {
 	static final String[] UPGRADES = {"grgrvrgrgTTTT", "vbvc2cvbvRGGR", "BsGn3nGsBbbbb"};
 	/** The same for the Processing Experiment, the Hyper-Compression Machine and the Material Encoding Machine. */
 	static final String[] PROCESSING = {"XsXsCsXsXvvvv", "IoIMsMIvIbbbb", "odovlvuMuITTI"};
+	/** The same for the Glyph Experiment, and the data it needs. */
+	private static final String GLYPHS = "hihfdfhihaaaa";
+	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
 	/** Perpetual Motion Generators 1 to 4. */
 	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
 
@@ -294,9 +297,24 @@ public final class Rigs {
 			}
 			case "glyph_experiment" -> {   // its recipe on the left, one to use on the right
 				rig.clear(1, 6, -4, 4, 4);
-				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "hihfdfhihaaaa");
+				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), GLYPHS, GLYPH_DATA);
 				rig.set(4, 1, 0, ModBlocks.GLYPH_EXPERIMENT);
-				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4));
+				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4), ModItems.tool(AnomalyData.MEMETICS_1), ModItems.tool(AnomalyData.THAUMATURGY_1));
+			}
+			case "glyph_machine" -> {   // chest -> tube -> reconstitution machine set to glyph experiments -> tube -> chest, a creative generator behind it
+				rig.clear(1, 6, -4, 4, 4);
+				chest(rig, 4, -2, stack(ModItems.BLURITE_INGOT, 12), stack(Items.INK_SAC, 6), stack(Items.FEATHER, 6), stack(Items.DIAMOND, 3), stack(Items.BOOK, 12));
+				rig.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
+				CrafterBlockEntity m = rig.be(4, 0, 0, CrafterBlockEntity.class);
+				m.setStack(m.slotData, ModItems.tool(GLYPH_DATA));
+				for (int i = 0; i < m.cells; i++) m.setPattern(i, ingredient(GLYPHS.charAt(i), 1));
+				chest(rig, 4, 2);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				rig.set(4, 1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, true);
+				extract(rig, 4, 1, true);
+				rig.set(5, 0, 0, ModBlocks.CREATIVE_GENERATOR);
+				return List.of(ModItems.tool(AnomalyData.MEMETICS_1), ModItems.tool(AnomalyData.THAUMATURGY_1));
 			}
 			case "drug" -> {   // class F amnestics, and class E ones from either of two things; a charged bank behind each
 				rig.clear(1, 6, -4, 4, 4);

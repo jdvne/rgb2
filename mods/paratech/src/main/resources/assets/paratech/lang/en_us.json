@@ -398,5 +398,6 @@
   "message.paratech.glyph_experiment.started": "Something is written in the rock below",
   "message.paratech.glyph_experiment.running": "Still writing: %s%% done",
   "command.paratech.glyphs": "Glyphs in loaded chunks within 128 blocks: %s of Class F, %s of Class E",
-  "command.paratech.rig.glyph_experiment": "Left: a Reconstitution Table with the Glyph Experiment's recipe. Right: one to use. It takes 10 levels, or none in creative"
+  "command.paratech.rig.glyph_experiment": "Left: a Reconstitution Table with the Glyph Experiment's recipe. Right: one to use. It takes 10 levels, or none in creative",
+  "command.paratech.rig.glyph_machine": "A Reconstitution Machine making Glyph Experiments from a chest of parts. The data tool in it holds both kinds of data they need; you have two with one kind each"
 }

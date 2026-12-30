@@ -4,19 +4,25 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import org.devines.paratech.ModBlocks;
+import org.devines.paratech.ModItems;
 import org.devines.paratech.Paratech;
 import org.devines.paratech.Tuning;
+import org.devines.paratech.data.AnomalyData;
+import org.devines.paratech.data.DataToolItem;
+import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.memetic.GlyphExperimentBlock;
 import org.devines.paratech.memetic.GlyphExperimentBlockEntity;
 import org.devines.paratech.world.GlyphFeature;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,8 +33,14 @@ import java.util.function.BiFunction;
 final class GlyphExperimentSelftest {
 	static void run(ServerWorld world, BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
 		Rig r = rig.apply("glyph_experiment", 0);
-		ItemStack made = r.be(4, -1, 0, ReconstitutionTableBlockEntity.class).preview();
-		check.accept(made.isOf(ModBlocks.GLYPH_EXPERIMENT.asItem()), "the glyph experiment's recipe needs no data, got " + made);
+		ReconstitutionTableBlockEntity table = r.be(4, -1, 0, ReconstitutionTableBlockEntity.class);
+		ItemStack made = table.preview();
+		check.accept(made.isOf(ModBlocks.GLYPH_EXPERIMENT.asItem()), "the glyph experiment is made with T1 Memetics and T1 Thaumaturgy data, got " + made);
+		for (AnomalyData one : Rigs.GLYPH_DATA) {
+			table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, ModItems.tool(one));
+			check.accept(table.preview().isEmpty(), "and not with " + one + " alone");
+		}
+		machine(rig, check);
 		FakePlayer player = new MemeticSelftest.Patient(world);
 		check.accept(!r.be(4, 1, 0, GlyphExperimentBlockEntity.class).running(), "it does nothing by itself");
 		// over spawn, where there are caves and chunks
@@ -86,6 +98,18 @@ final class GlyphExperimentSelftest {
 		check.accept(machine.running() && player.experienceLevel == 0, "it can be used again, and for nothing in creative");
 		player.getAbilities().creativeMode = false;
 		world.setBlockState(at, Blocks.AIR.getDefaultState());
+	}
+
+	/** The reconstitution machine, supplied by tube: the one tool in it has both kinds of data. */
+	private static void machine(BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
+		Rig r = rig.apply("glyph_machine", 400);
+		CrafterBlockEntity m = r.be(4, 0, 0, CrafterBlockEntity.class);
+		int made = r.be(4, 2, 0, ChestBlockEntity.class).count(ModBlocks.GLYPH_EXPERIMENT.asItem()) + m.getStack(m.slotOutput).getCount();
+		check.accept(made == 3, "a reconstitution machine makes three from a chest of parts, got " + made);
+		check.accept(Arrays.stream(Rigs.GLYPH_DATA).allMatch(d -> DataToolItem.has(m.getStack(m.slotData), d)), "and keeps its tool with both kinds of data");
+		check.accept(!m.canInsert(m.slotData, ModItems.tool(Rigs.GLYPH_DATA), null) && m.isValid(m.slotData, ModItems.tool(Rigs.GLYPH_DATA)), "which only a player puts in");
+		m.setStack(m.slotData, ModItems.tool(AnomalyData.MEMETICS_1));
+		check.accept(m.result().isEmpty(), "with one kind it makes nothing");
 	}
 
 	private static boolean lit(ServerWorld world, BlockPos at) { return world.getBlockState(at).get(GlyphExperimentBlock.LIT); }

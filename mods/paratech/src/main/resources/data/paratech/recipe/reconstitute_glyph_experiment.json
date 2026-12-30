@@ -13,6 +13,10 @@
     "d": "minecraft:diamond",
     "a": "minecraft:book"
   },
+  "data": [
+    "memetics_1",
+    "thaumaturgy_1"
+  ],
   "result": {
     "id": "paratech:glyph_experiment"
   }
