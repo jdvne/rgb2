@@ -315,8 +315,10 @@ that, each client draws the others at the nearest copy of where they are (`Stair
 - Only from a lap and a half before the loop down. Above that, and once the loop is broken, everyone is drawn where they are. The one seam left: somebody who has been
   through, turns back and climbs a whole turn past where the loop put them drops out of the sight of a friend still in the last turn, who has not been through.
 - It is drawing only (`client/StairCopies`): others are moved for the length of a frame and back, so name, shadow, light and culling go along. Whoever the loop lifts is put up there at once
-  on other clients instead of gliding. A player is lifted once and not again until their client confirms it (`mixin/TeleportAccessor`): lifts sent every tick add up, and somebody not on the host's
-  computer would rise into the sky for good. Hits, clicks and sounds, footsteps included, still belong to the real spot.
+  on other clients instead of gliding. Hits, clicks and sounds, footsteps included, still belong to the real spot.
+- No teleport is needed for a lift, so nobody far from the server feels one (`world/StairLift`). The player's own game touches the loop first, moves them up between two ticks (`client/OwnLift`) and says so; the server, which
+  got their step into the loop just before, checks that it has them in an intact loop with room above, and moves them up too before it reads their next step. If the word is false they are put back; if none comes within 10 ticks
+  the server lifts them itself. It never does while a teleport is unconfirmed (`mixin/TeleportAccessor`), and it names a height, not a difference: lifts once added up, and took everyone but the host into the sky.
 - Alone, `/paratech walker [ahead|behind|stop]` walks a stand-in for a second player through the nearest staircase with you, sent to your client only.
 
 ## Basalt obelisk

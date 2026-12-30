@@ -7,14 +7,18 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.mixin.TeleportAccessor;
+import org.devines.paratech.world.BuiltPiece;
+import org.devines.paratech.world.StairLift;
 import org.devines.paratech.world.StaircaseLayout;
 import org.devines.paratech.world.Stairwell;
 
@@ -140,24 +144,101 @@ final class StairChecks {
 		FakePlayer player = FakePlayer.get(r.world, new GameProfile(UUID.nameUUIDFromBytes("stairs".getBytes()), "Stairs"));
 		TeleportAccessor teleport = (TeleportAccessor) player.networkHandler;
 		if (teleport.paratech$pendingTeleport() != null) confirm(player); // left from an earlier run
-		step(r, player, in);
-		check.accept(player.getPos().distanceTo(up) < 1e-6, "the loop lifts a player one turn, whoever stands there: from " + in + " to " + player.getPos());
-		boat.discard();
-		// a client some ticks away: until it confirms, the server has the player back in the loop every tick
+		player.setLoaded(true);
 		int id = teleport.paratech$teleportId();
-		for (int i = 0; i < 5; i++) step(r, player, in);
-		check.accept(teleport.paratech$teleportId() == id && player.getPos().equals(in), "a player whose client hasn't confirmed the lift isn't lifted again: " + (teleport.paratech$teleportId() - id) + " more");
+		step(r, player, in);
+		StairLift.lifted(player);
+		check.accept(player.getPos().distanceTo(up) < 1e-6 && teleport.paratech$teleportId() == id, "the loop lifts a player one turn, whoever stands there, and without a teleport: from " + in + " to " + player.getPos());
+		boat.discard();
+		StairLift.lifted(player);
+		check.accept(player.getPos().distanceTo(up) < 1e-6 && teleport.paratech$pendingTeleport() != null, "saying so again gets nobody higher: they are told where they are, " + player.getPos());
+		StairLift.lifted(player);
+		check.accept(player.getPos().distanceTo(up) < 1e-6 && teleport.paratech$teleportId() == id + 1, "nor while that is unconfirmed");
+		confirm(player);
+
+		// a game that says nothing, some ticks away: until it confirms, the server has the player back in the loop every tick
+		id = teleport.paratech$teleportId();
+		for (int i = 0; i < StairLift.GRACE - 1; i++) { step(r, player, in); StairLift.tick(); }
+		check.accept(teleport.paratech$teleportId() == id && player.getPos().equals(in), "the server gives a player's own game a moment");
+		step(r, player, in);
+		StairLift.tick();
+		check.accept(teleport.paratech$teleportId() == id + 1 && player.getPos().distanceTo(up) < 1e-6, "then it lifts them itself: " + player.getPos());
+		for (int i = 0; i < 3 * StairLift.GRACE; i++) { step(r, player, in); StairLift.tick(); }
+		check.accept(teleport.paratech$teleportId() == id + 1 && player.getPos().equals(in), "a player whose client hasn't confirmed the lift isn't lifted again: " + (teleport.paratech$teleportId() - id) + " in all");
 		confirm(player);
 		check.accept(teleport.paratech$pendingTeleport() == null && player.getPos().distanceTo(up) < 1e-6, "once the client confirms, they are one turn up: " + player.getPos());
+		Vec3d past = feet(player, well.toWorld(Stairwell.spot(Stairwell.LOOP + 5)));
 		step(r, player, in);
-		check.accept(teleport.paratech$teleportId() == id + 1 && player.getPos().distanceTo(up) < 1e-6, "and the next time round the loop lifts them again");
+		player.refreshPositionAndAngles(past.x, past.y, past.z, 0, 0);
+		for (int i = 0; i < StairLift.GRACE; i++) StairLift.tick();
+		check.accept(player.getPos().distanceTo(past.add(0, StaircaseLayout.PERIOD, 0)) < 1e-6, "nobody gets through to the bottom by keeping quiet: " + player.getPos());
 		confirm(player);
+
+		// broken, it lifts nobody
+		BlockPos wall = well.origin();
+		for (BlockPos p : StaircaseLayout.LOOP) r.world.setBlockState(BuiltPiece.place(p, wall, well.rotation()), net.minecraft.block.Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+		step(r, player, in);
+		StairLift.lifted(player);
+		check.accept(player.getPos().equals(in), "without the loop a game's word lifts nobody: " + player.getPos());
+		confirm(player);
+		for (BlockPos p : StaircaseLayout.LOOP) r.world.setBlockState(BuiltPiece.place(p, wall, well.rotation()), ModBlocks.SPATIAL_LOOP.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+		for (int away : new int[]{0, 1, 4, 20}) walk(r, well, player, away, check);
 		check.accept(StairWalker.greeting(player).stream().map(p -> (Object) p.getPacketType()).distinct().count() == 3, "the stand-in for a second player can be sent");
+	}
+
+	/** Where somebody there really has their feet: on the highest step any part of them is over. */
+	private static Vec3d feet(FakePlayer player, Vec3d spot) {
+		for (int i = 0; i < 4 && !player.getWorld().isBlockSpaceEmpty(player, player.getDimensions(player.getPose()).getBoxAt(spot)); i++) spot = spot.add(0, 0.5, 0);
+		return spot;
+	}
+
+	/** Three times through the loop with a game so many ticks away: it lifts itself as {@code client/OwnLift} does, and the server goes along without a single teleport. */
+	private static void walk(Rig r, Stairwell well, FakePlayer player, int away, BiConsumer<Boolean, String> check) {
+		TeleportAccessor teleport = (TeleportAccessor) player.networkHandler;
+		player.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+		Vec3d start = feet(player, well.toWorld(Stairwell.spot(Stairwell.LOOP - 4)));
+		player.refreshPositionAndAngles(start.x, start.y, start.z, 0, 0);
+		player.networkHandler.syncWithPlayerPosition();
+		int id = teleport.paratech$teleportId(), lifts = 0, taken = 0, ticks = 0;
+		// the player as their own game has them, and what that has said but the server hasn't heard yet
+		FakePlayer own = FakePlayer.get(r.world, new GameProfile(UUID.nameUUIDFromBytes("own".getBytes()), "Own"));
+		var onTheWay = new java.util.ArrayDeque<java.util.Map.Entry<Integer, Runnable>>();
+		double at = Stairwell.LOOP - 4;
+		String bad = null;
+		for (; lifts < 3 || !onTheWay.isEmpty(); ticks++) {
+			if (lifts < 3) {
+				Vec3d to = feet(own, well.toWorld(Stairwell.spot(at += 0.25)));
+				own.refreshPositionAndAngles(to.x, to.y, to.z, 0, 0);
+				onTheWay.add(java.util.Map.entry(ticks + away, () -> {
+					player.setWatchedSection(ChunkSectionPos.from(BlockPos.ofFloored(to))); // nobody sends a fake player chunks
+					player.networkHandler.onPlayerMove(new PlayerMoveC2SPacket.PositionAndOnGround(to.x, to.y, to.z, true, false));
+				}));
+				if (StairLift.lifts(own, 0)) {
+					at -= LAP;
+					lifts++;
+					onTheWay.add(java.util.Map.entry(ticks + away, () -> StairLift.lifted(player)));
+				}
+			}
+			while (!onTheWay.isEmpty() && onTheWay.peek().getKey() <= ticks) onTheWay.poll().getValue().run();
+			player.networkHandler.syncWithPlayerPosition();
+			touch(r, player);
+			StairLift.tick();
+			taken = Math.max(taken, teleport.paratech$teleportId() - id);
+			if (ticks > 2_000) { bad = "it never ends"; break; }
+		}
+		Vec3d end = feet(own, well.toWorld(Stairwell.spot(at)));
+		check.accept(bad == null && taken == 0 && player.getPos().distanceTo(end) < 1e-6, "three times round with a game " + away + " ticks away nobody is teleported, and both agree where the player is: " + taken + " teleports, " + player.getPos() + " and " + end);
+		if (teleport.paratech$pendingTeleport() != null) confirm(player);
 	}
 
 	/** Put a player there and let the loop's blocks around them act, as a tick does. */
 	private static void step(Rig r, FakePlayer player, Vec3d in) {
 		player.refreshPositionAndAngles(in.x, in.y, in.z, 0, 0);
+		touch(r, player);
+	}
+
+	private static void touch(Rig r, FakePlayer player) {
+		Vec3d in = player.getPos();
 		for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(in.add(-1, 0, -1)), BlockPos.ofFloored(in.add(1, 2, 1)))) {
 			BlockState s = r.world.getBlockState(p);
 			if (s.isOf(ModBlocks.SPATIAL_LOOP)) s.onEntityCollision(r.world, p.toImmutable(), player);

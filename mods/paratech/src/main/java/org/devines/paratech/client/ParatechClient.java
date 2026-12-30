@@ -59,6 +59,7 @@ public class ParatechClient implements ClientModInitializer {
 		BridgeTrailView.register();
 		ObeliskMemory.register();
 		StairCopies.register();
+		OwnLift.register();
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			Integer energy = stack.get(ModComponents.ENERGY);
 			if (energy != null && !(stack.getItem() instanceof BatteryItem)) lines.add(1, Text.translatable("tooltip.paratech.stored", Power.text(energy)).formatted(Formatting.AQUA));

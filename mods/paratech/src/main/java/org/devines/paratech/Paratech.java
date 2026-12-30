@@ -16,6 +16,7 @@ import org.devines.paratech.recipe.ModRecipes;
 import org.devines.paratech.thaumaturgy.Blasts;
 import org.devines.paratech.tube.TubeShow;
 import org.devines.paratech.world.SealedChamber;
+import org.devines.paratech.world.StairLift;
 import org.devines.paratech.world.ModWorld;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +41,7 @@ public class Paratech implements ModInitializer {
 		Power.CARRIERS.add(new ElectronumWire());
 		TubeShow.register();
 		BridgeTrails.register();
+		StairLift.register();
 		StairWalker.register();
 		SealedChamber.register();
 		Cognitohazards.register();

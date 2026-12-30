@@ -84,8 +84,11 @@ public final class StairCopies {
 	public static void moving(OtherClientPlayerEntity player, Vec3d to) {
 		if (well == null || !well.intact(player.getWorld())) return;
 		Vec3d last = new Vec3d(player.getLerpTargetX(), player.getLerpTargetY(), player.getLerpTargetZ());
-		if (Stairwell.lifted(well.toLocal(last), well.toLocal(to))) Real.of(player).move(StaircaseLayout.PERIOD);
+		if (Stairwell.lifted(well.toLocal(last), well.toLocal(to))) lift(player);
 	}
+
+	/** Up one turn, along with everything the next frame is worked out from. */
+	static void lift(AbstractClientPlayerEntity player) { Real.of(player).move(StaircaseLayout.PERIOD); }
 
 	private StairCopies() {}
 }
