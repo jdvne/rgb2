@@ -1,5 +1,8 @@
 {
   "values": [
-    "briars:briar"
+    {
+      "id": "briars:briar",
+      "required": false
+    }
   ]
 }

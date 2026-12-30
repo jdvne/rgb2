@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "briars"
+      ]
+    }
+  ],
   "feature": "briars:quicksand_pool",
   "placement": [
     {

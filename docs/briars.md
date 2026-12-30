@@ -13,7 +13,8 @@ build. A briar is a thorny bush that snags you as you go by. You can cut its tho
 - **Small stakes.** Half hearts, a few seconds of slowness, a lost minute. Nothing that kills a hardcore run by itself
   (quicksand is the exception, by design: see below).
 - **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`, `doQuicksand`), and the whole mod can be
-  soft-disabled in `config/packcore.json` like any other.
+  soft-disabled in `config/packcore.json` like any other. So that the game still starts then, its worldgen files have a
+  load condition and its entries in vanilla's tags are `"required": false`: do the same with new ones.
 
 Every item is in the *Briars* creative tab, and in the vanilla tabs where it fits.
 

@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "briars"
+      ]
+    }
+  ],
   "type": "minecraft:random_patch",
   "config": {
     "tries": 24,

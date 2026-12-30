@@ -1,10 +1,25 @@
 {
   "replace": false,
   "values": [
-    "briars:kudzu",
-    "briars:thistle",
-    "briars:kudzu_mat",
-    "briars:dense_kudzu_mat",
-    "briars:briar_patch"
+    {
+      "id": "briars:kudzu",
+      "required": false
+    },
+    {
+      "id": "briars:thistle",
+      "required": false
+    },
+    {
+      "id": "briars:kudzu_mat",
+      "required": false
+    },
+    {
+      "id": "briars:dense_kudzu_mat",
+      "required": false
+    },
+    {
+      "id": "briars:briar_patch",
+      "required": false
+    }
   ]
 }
