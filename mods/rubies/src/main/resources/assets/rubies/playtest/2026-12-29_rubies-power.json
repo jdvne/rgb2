@@ -1,0 +1,51 @@
+{
+  "title": "Rubies power",
+  "items": [
+    {
+      "id": "mill",
+      "text": "The mill grinds iron without pausing, and the generator's store still grows",
+      "setup": "Builds a generator with coal wired to a burr mill, and runs it for a minute",
+      "run": [
+        "rubies rig power",
+        "rubies ff 60"
+      ]
+    },
+    {
+      "id": "battery",
+      "text": "The battery in the left generator is full, and the buffer on the right took all of its battery's charge",
+      "setup": "Builds a generator charging a battery and a buffer draining one, and runs them for 15 seconds",
+      "run": [
+        "rubies rig battery",
+        "rubies ff 15"
+      ]
+    },
+    {
+      "id": "glow",
+      "text": "The wire goes dark at once when you break the generator, and glows again when you put it back",
+      "setup": "Builds a charged generator on a long wire and hands you a pickaxe",
+      "run": [
+        "rubies rig range",
+        "give @s minecraft:netherite_pickaxe"
+      ]
+    },
+    {
+      "id": "old_battery",
+      "text": "The battery you were given shows a quarter of a full charge: 50 of 200 SPU",
+      "setup": "Gives you a battery saved the way older versions did",
+      "run": [
+        "give @s rubies:lithium_battery[rubies:energy=50]"
+      ]
+    },
+    {
+      "id": "paratech",
+      "text": "On copper dust, a Perpetual Motion Generator 1 fills the buffer in about a minute and a half",
+      "setup": "Sets a generator, a wire and a buffer in front of you",
+      "run": [
+        "fill ~1 ~-1 ~2 ~6 ~-1 ~2 minecraft:smooth_stone",
+        "setblock ~1 ~ ~2 paratech:perpetual_motion_generator_1",
+        "fill ~2 ~ ~2 ~5 ~ ~2 rubies:copper_dust",
+        "setblock ~6 ~ ~2 rubies:battery_buffer"
+      ]
+    }
+  ]
+}

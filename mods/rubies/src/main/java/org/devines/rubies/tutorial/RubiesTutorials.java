@@ -105,7 +105,7 @@ public class RubiesTutorials implements TutorialProvider {
 			.scene("burr", s -> {
 				machine(s, 0, 0, 2, ModBlocks.MACHINING_TABLE);
 				MachiningTableBlockEntity table = s.blockEntity(0, 0, 2, MachiningTableBlockEntity.class);
-				table.setEnergy(20);
+				table.setEnergy(5 * Spu.TABLE_PER_CRAFT);
 				// the burr, mirrored: top row "I I " drawn as " I I"
 				for (int slot : new int[]{1, 3, 4, 5, 6, 7}) table.setStack(slot, new ItemStack(Items.IRON_INGOT));
 				s.give(new ItemStack(ModItems.LITHIUM_INGOT, 8), new ItemStack(Items.IRON_INGOT, 12));

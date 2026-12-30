@@ -10,14 +10,14 @@ import org.devines.rubies.Spu;
 
 import java.util.List;
 
-/** Portable SPU: charged in a simple generator's battery slot, emptied into a battery buffer. */
+/** Portable power, in RF: charged in a simple generator's battery slot, emptied into a battery buffer. */
 public class LithiumBatteryItem extends Item {
 	public LithiumBatteryItem(Settings settings) {
 		super(settings.maxCount(1));
 	}
 
 	public static int getEnergy(ItemStack stack) {
-		return stack.getOrDefault(ModComponents.ENERGY, 0);
+		return Math.clamp(stack.getOrDefault(ModComponents.ENERGY, 0), 0, Spu.BATTERY_MAX);
 	}
 
 	public static void setEnergy(ItemStack stack, int energy) {

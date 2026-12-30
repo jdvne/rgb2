@@ -7,9 +7,12 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkSection;
+import net.minecraft.world.chunk.WorldChunk;
 import org.devines.rubies.Spu;
 
 import java.util.ArrayDeque;
@@ -32,17 +35,18 @@ import java.util.WeakHashMap;
  *   <li>A dust touches the blocks on its four sides and the block it lies on. Machines it touches join the network.</li>
  *   <li>A source's network starts at the dust touching it (hop 1) and reaches {@link Spu#WIRE_RANGE} hops.</li>
  *   <li>Nothing here loads chunks: dust and machines in unloaded chunks are simply not part of the network.</li>
- *   <li>The glow is recomputed once per network per tick, at the end of the world tick, for whatever changed.</li>
+ *   <li>The glow is recomputed at the end of the world tick around whatever changed: no farther than a source reaches, so
+ *       what a change costs doesn't grow with the network. A chunk that loads counts as a change to the dust in it.</li>
  * </ul>
  */
 public final class CopperWire {
-	/** Networks bigger than this are cut off, so a giant dust field can't stall a tick. */
-	private static final int MAX_NETWORK = 4096;
-	/** Dust whose network needs its glow recomputed, per world (see {@link #flush}). */
+	/** Dust around which the glow needs recomputing, per world (see {@link #flush}). */
 	private static final Map<World, Set<BlockPos>> DIRTY = new WeakHashMap<>();
 
-	private static boolean loaded(BlockView world, BlockPos pos) {
-		return !(world instanceof World w) || w.isPosLoaded(pos);
+	/** Whether the chunk is there to be read. {@code isPosLoaded} is already true for one still on its way, and reading that waits for it. */
+	static boolean loaded(BlockView world, BlockPos pos) {
+		return !(world instanceof World w) || !w.isOutOfHeightLimit(pos)
+			&& w.getChunkManager().getWorldChunk(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ())) != null;
 	}
 
 	public static boolean isDust(BlockView world, BlockPos pos) {
@@ -126,81 +130,82 @@ public final class CopperWire {
 	}
 
 	/**
-	 * Give {@code perSink} SPU to every machine that wants it, nearest first, while {@code budget} lasts. Buffers only
-	 * get energy from non-buffers. Each machine that gets power throws a spark. Returns how much was handed out.
+	 * Offer every machine up to {@code perSink} RF, nearest first, while {@code budget} lasts. Buffers only get energy from
+	 * non-buffers. Each machine that gets power throws a spark. Returns how much was taken, to the last RF.
 	 */
 	public static int push(World world, BlockPos source, int budget, int perSink, boolean fromBuffer) {
 		if (budget <= 0) return 0;
 		int given = 0;
 		for (BlockPos m : reach(world, source).machines()) {
-			if (budget - given < perSink) break;
+			if (given >= budget) break;
 			BlockEntity be = world.getBlockEntity(m);
-			if (!(be instanceof CopperEnergySink sink) || (fromBuffer && sink.isBuffer()) || !sink.canReceiveCopperEnergy()) continue;
-			sink.receiveCopperEnergy(perSink);
-			given += perSink;
+			if (!(be instanceof CopperEnergySink sink) || (fromBuffer && sink.isBuffer())) continue;
+			int taken = sink.receiveCopperEnergy(Math.min(perSink, budget - given));
+			if (taken <= 0) continue;
+			given += taken;
 			if (world instanceof ServerWorld sw) sw.spawnParticles(ParticleTypes.ELECTRIC_SPARK, m.getX() + 0.5, m.getY() + 1.05, m.getZ() + 0.5, 3, 0.25, 0.02, 0.25, 0.02);
 		}
 		return given;
 	}
 
-	/** A source turned live or dead: wake the dust touching it so the wire relights. */
+	/** A source turned live or dead: the wire at it relights. Not a block update, which would load the chunk next door. */
 	public static void sourceChanged(World world, BlockPos source) {
-		world.updateNeighbors(source, world.getBlockState(source).getBlock());
+		for (BlockPos p : dustAround(world, source)) markDirty(world, p);
 	}
 
-	/** Ask for the glow of the network around {@code dust} to be recomputed at the end of this tick. */
+	/** Dust in a chunk was saved with the glow of a moment when more or less of its network was loaded. */
+	public static void chunkLoaded(ServerWorld world, WorldChunk chunk) {
+		ChunkSection[] sections = chunk.getSectionArray();
+		for (int i = 0; i < sections.length; i++) {
+			if (sections[i].isEmpty() || !sections[i].hasAny(s -> s.getBlock() instanceof CopperDustBlock)) continue;
+			BlockPos corner = chunk.getPos().getBlockPos(0, chunk.sectionIndexToCoord(i) << 4, 0);
+			for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++)
+				if (sections[i].getBlockState(x, y, z).getBlock() instanceof CopperDustBlock) markDirty(world, corner.add(x, y, z));
+		}
+	}
+
+	/** Ask for the glow around {@code dust} to be recomputed at the end of this tick. */
 	static void markDirty(World world, BlockPos dust) {
 		if (world.isClient) return;
 		DIRTY.computeIfAbsent(world, w -> new LinkedHashSet<>()).add(dust.toImmutable());
 	}
 
-	/** Recompute the glow of every network marked this tick (once each). Runs at the end of each world tick; tests call it to settle. */
+	/** Recompute the glow around everything marked this tick. Runs at the end of each world tick; tests call it to settle. */
 	public static void flush(World world) {
 		Set<BlockPos> dirty = DIRTY.remove(world);
 		if (dirty == null) return;
-		Set<BlockPos> done = new java.util.HashSet<>();
-		for (BlockPos p : dirty) if (!done.contains(p)) done.addAll(refresh(world, p));
-	}
-
-	/** Recompute the glow of the whole network containing the dust at {@code start}; returns the network. */
-	private static Set<BlockPos> refresh(World world, BlockPos start) {
-		if (world.isClient || !isDust(world, start)) return Set.of();
-		Set<BlockPos> net = new LinkedHashSet<>();
+		// a change can matter to dust a source's reach away, and whatever lights that dust is at most as far again
+		Map<BlockPos, Integer> near = new LinkedHashMap<>();
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-		net.add(start);
-		queue.add(start);
-		while (!queue.isEmpty() && net.size() < MAX_NETWORK) {
-			for (BlockPos n : links(world, queue.poll())) if (net.add(n)) queue.add(n);
+		for (BlockPos p : dirty) if (isDust(world, p) && near.putIfAbsent(p, 0) == null) queue.add(p);
+		while (!queue.isEmpty()) {
+			BlockPos p = queue.poll();
+			int h = near.get(p);
+			if (h < 2 * Spu.WIRE_RANGE) for (BlockPos n : links(world, p)) if (near.putIfAbsent(n, h + 1) == null) queue.add(n);
 		}
-		queue.clear();
 		Map<BlockPos, Integer> power = new HashMap<>();
-		for (BlockPos p : net) {
-			int level = 0;
-			for (BlockPos t : touching(p)) {
-				if (!loaded(world, t)) continue;
-				BlockState s = world.getBlockState(t);
-				if (s.getBlock() instanceof CopperPowerSource src && src.isCopperLive(world, t, s)) { level = Spu.WIRE_RANGE; break; }
-			}
-			power.put(p, level);
-			if (level > 0) queue.add(p);
-		}
+		for (BlockPos p : near.keySet()) if (touchesLiveSource(world, p)) { power.put(p, Spu.WIRE_RANGE); queue.add(p); }
 		while (!queue.isEmpty()) {
 			BlockPos p = queue.poll();
 			int next = power.get(p) - 1;
-			if (next <= 0) continue;
-			for (BlockPos n : links(world, p)) {
-				Integer cur = power.get(n);
-				if (cur != null && cur < next) { power.put(n, next); queue.add(n); }
-			}
+			if (next > 0) for (BlockPos n : links(world, p)) if (near.containsKey(n) && power.putIfAbsent(n, next) == null) queue.add(n);
 		}
-		for (BlockPos p : net) {
-			BlockState s = world.getBlockState(p);
-			int level = Math.min(15, power.get(p));
-			if (s.getBlock() instanceof CopperDustBlock && s.get(CopperDustBlock.POWER) != level) {
-				world.setBlockState(p, s.with(CopperDustBlock.POWER, level), Block.NOTIFY_LISTENERS);
-			}
+		for (var e : near.entrySet()) {
+			if (e.getValue() > Spu.WIRE_RANGE) continue;
+			BlockState s = world.getBlockState(e.getKey());
+			int level = Math.min(15, power.getOrDefault(e.getKey(), 0));
+			// FORCE_STATE: a glow changes nothing for its neighbors, and telling them would load the chunk past the last one
+			if (s.get(CopperDustBlock.POWER) != level) world.setBlockState(e.getKey(), s.with(CopperDustBlock.POWER, level), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 		}
-		return net;
+	}
+
+	private static boolean touchesLiveSource(World world, BlockPos dust) {
+		for (BlockPos t : touching(dust)) {
+			if (!loaded(world, t)) continue;
+			BlockState s = world.getBlockState(t);
+			if (s.getBlock() instanceof CopperPowerSource src && src.isCopperLive(world, t, s)) return true;
+		}
+		return false;
 	}
 
 	private CopperWire() {}

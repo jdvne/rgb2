@@ -28,6 +28,7 @@ public class Rubies implements ModInitializer {
 		ModRecipes.register();
 		ModWorld.register();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_WORLD_TICK.register(org.devines.rubies.power.CopperWire::flush);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register(org.devines.rubies.power.CopperWire::chunkLoaded);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> RubiesCommand.register(dispatcher));
 		LOGGER.info("Rubies loaded");
 	}

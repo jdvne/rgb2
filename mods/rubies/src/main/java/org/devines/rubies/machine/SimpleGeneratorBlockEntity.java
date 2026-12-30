@@ -12,6 +12,7 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.devines.packcore.Power;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.Spu;
 import org.devines.rubies.item.LithiumBatteryItem;
@@ -20,7 +21,7 @@ import org.devines.rubies.screen.SimpleGeneratorScreenHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Burns any furnace fuel into SPU (one per {@link Spu#GENERATOR_TICKS_PER_SPU} burn ticks), pushes it down copper dust
+ * Burns any furnace fuel into power ({@link Spu#GENERATOR_PER_TICK} each burn tick), pushes it down copper dust
  * every second, and charges a lithium battery in its second slot. Stops taking new fuel while full.
  */
 public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
@@ -35,16 +36,14 @@ public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
 	protected void serverTick(World world, BlockPos pos, BlockState state) {
 		boolean wasBurning = burnTime > 0, wasLive = energy > 0;
 
-		if (burnTime > 0 && energy < getMaxEnergy()) { // full: the burn pauses rather than wasting fuel
+		if (burnTime > 0 && hasRoom()) { // full: the burn pauses rather than wasting fuel
 			burnTime--;
-			if (++progress >= Spu.GENERATOR_TICKS_PER_SPU) {
-				progress = 0;
-				energy++;
-			}
+			energy += Spu.GENERATOR_PER_TICK;
+			progress = (progress + 1) % Spu.GENERATOR_TICKS_PER_SPU;
 			markDirty();
 		}
 		ItemStack fuel = items.get(SLOT_FUEL);
-		if (burnTime == 0 && energy < getMaxEnergy() && !fuel.isEmpty()) {
+		if (burnTime == 0 && hasRoom() && !fuel.isEmpty()) {
 			int ticks = world.getFuelRegistry().getFuelTicks(fuel);
 			if (ticks > 0) {
 				burnTime = fuelTime = ticks;
@@ -73,6 +72,9 @@ public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
 		if (wasBurning != burnTime > 0) world.setBlockState(pos, state.with(SimpleGeneratorBlock.LIT, burnTime > 0), Block.NOTIFY_ALL);
 		if (wasLive != energy > 0) CopperWire.sourceChanged(world, pos);
 	}
+
+	/** Room for all that a tick of burning makes. */
+	private boolean hasRoom() { return energy + Spu.GENERATOR_PER_TICK <= getMaxEnergy(); }
 
 	public boolean isBurning() { return burnTime > 0; }
 
@@ -125,5 +127,9 @@ public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
 		burnTime = nbt.getInt("BurnTime");
 		fuelTime = nbt.getInt("FuelTime");
 		progress = nbt.getInt("Progress");
+		if (!nbt.contains(ENERGY)) { // saved in SPU: twenty burn ticks made one, and those burned toward the next one count too
+			energy = Math.clamp(energy + progress * Power.RF_PER_SPU / 20, 0, getMaxEnergy());
+			progress = 0;
+		}
 	}
 }

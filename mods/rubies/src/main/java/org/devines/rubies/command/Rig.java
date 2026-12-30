@@ -60,7 +60,7 @@ final class Rig {
 		return (T) world.getBlockEntity(at(f, r, u));
 	}
 
-	/** Put a machine down with some SPU and items in its slots (slot i gets stacks[i]). */
+	/** Put a machine down with some RF and items in its slots (slot i gets stacks[i]). */
 	<T extends MachineBlockEntity> T machine(int f, int r, int u, Block block, int energy, ItemStack... stacks) {
 		set(f, r, u, block);
 		T be = machine(f, r, u);
