@@ -92,5 +92,29 @@ public final class Tuning {
 	/** Ticks without a loaded chunk after which it leaves the rest. */
 	public static final int EXPERIMENT_PATIENCE = 1_200;
 
+	// ---- the second thaumaturgy experiment -------------------------------------------------------------------------
+	/** Experience levels it takes, and ticks until it goes off. */
+	public static final int THAUMATURGY_2_LEVELS = 30, THAUMATURGY_2_COUNTDOWN = 600;
+	/** Its reach in blocks, and from how far players see the countdown. */
+	public static final int BLAST_RADIUS = 40, BLAST_WARNING = 96;
+	/** Half hearts; and the share of blocks that goes. */
+	public static final float BLAST_DAMAGE = 200;
+	public static final double BLAST_SHARE = 0.95;
+	/** Most time, in nanoseconds, and most chunk sections (16 x 16 x 16 blocks) it takes up in a tick. It always does at least one. */
+	public static final long BLAST_NANOS = 10_000_000;
+	public static final int BLAST_SECTIONS = 8;
+	/** Ticks before it looks again for chunks that weren't loaded. */
+	public static final int BLAST_RETRY = 20;
+	/** Of the empty places on solid ground in the crater, how many get residue: half of it glitched, half thaumic. */
+	public static final double RESIDUE_SHARE = 0.3;
+	/** Half hearts for every touch: twice a second, past armor. */
+	public static final float GLITCHED_DAMAGE = 8;
+	/** Ticks between two effects, and how long each lasts. */
+	public static final int THAUMIC_INTERVAL = 40, THAUMIC_TICKS = 400;
+	/** An hour. */
+	public static final int MOTE_TICKS = 72_000;
+	/** Blind Spot: how far it reaches from the middle of the screen, as a share of the screen's height. */
+	public static final float HAZARD_SPOT = 0.18f;
+
 	private Tuning() {}
 }

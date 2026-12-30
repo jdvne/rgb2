@@ -3,6 +3,7 @@ package org.devines.paratech.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.minecraft.block.Block;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.RenderLayer;
@@ -46,6 +47,8 @@ public class ParatechClient implements ClientModInitializer {
 		HazardView.register();
 		ModBlocks.GLYPHS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 		EntityRendererRegistry.register(ModBlocks.GATEWAY_RESIDUE, EmptyEntityRenderer::new);
+		EntityRendererRegistry.register(ModBlocks.ORANGE_MOTE, OrangeMoteRenderer::new);
+		for (Block b : new Block[]{ModBlocks.GLITCHED_RESIDUE, ModBlocks.THAUMIC_RESIDUE}) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
 		FastfootRenderer.register();
 		TubeTrips.register();
 		ObeliskMemory.register();

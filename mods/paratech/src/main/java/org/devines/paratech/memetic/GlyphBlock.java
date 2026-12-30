@@ -19,6 +19,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -33,6 +34,7 @@ import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.tick.ScheduledTickView;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Tuning;
+import org.devines.paratech.thaumaturgy.OrangeMote;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,7 +59,7 @@ public class GlyphBlock extends HorizontalFacingBlock implements Waterloggable {
 	}
 
 	/**
-	 * The hazards of the glyphs in this creature's view, of those {@code wanted}: in range, not too far from the crosshair, and in
+	 * The hazards of the glyphs (and orange motes) in this creature's view, of those {@code wanted}: in range, not too far from the crosshair, and in
 	 * plain sight. The Blindness effect keeps all of them out; the cognitohazard only those further off. The world keeps a list of glyphs (as points of interest), so this only looks at glyphs, never through all the blocks.
 	 */
 	public static Set<Cognitohazard> seenBy(ServerWorld world, LivingEntity entity, Predicate<Cognitohazard> wanted) {
@@ -76,6 +78,11 @@ public class GlyphBlock extends HorizontalFacingBlock implements Waterloggable {
 			Vec3d side = Vec3d.of(out.rotateYClockwise().getVector()).multiply(0.35);
 			for (Vec3d part : new Vec3d[]{middle, middle.add(side).add(0, 0.35, 0), middle.subtract(side).add(0, 0.35, 0), middle.add(side).add(0, -0.35, 0), middle.subtract(side).add(0, -0.35, 0)})
 				if (clear(world, entity, eye, part)) { seen.add(glyph.hazard); break; }
+		}
+		// an orange mote counts as a glyph with no back
+		if (wanted.test(Cognitohazard.BLIND_SPOT)) for (OrangeMote mote : world.getEntitiesByType(ModBlocks.ORANGE_MOTE, Box.of(eye, 2 * range, 2 * range, 2 * range), m -> true)) {
+			Vec3d middle = mote.getBoundingBox().getCenter(), way = middle.subtract(eye);
+			if (way.length() <= range && way.normalize().dotProduct(look) >= Math.cos(Math.toRadians(Tuning.GLYPH_VIEW)) && clear(world, entity, eye, middle)) seen.add(Cognitohazard.BLIND_SPOT);
 		}
 		return seen;
 	}

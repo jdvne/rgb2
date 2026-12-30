@@ -111,6 +111,7 @@ public final class Selftest {
 			AmnesticSelftest.run(world, rig, check);
 			ClassESelftest.run(world, rig, check);
 			GlyphExperimentSelftest.run(world, rig, check);
+			BlastSelftest.run(world, rig, check);
 			MaterialChecks.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
@@ -869,7 +870,7 @@ public final class Selftest {
 		for (Block b : Registries.BLOCK) {
 			if (!Registries.BLOCK.getId(b).getNamespace().equals(Paratech.MOD_ID) || b == ModBlocks.SPATIAL_LOOP || b == ModBlocks.OBELISK_HEART) continue;
 			check.accept(Language.getInstance().hasTranslation(b.getTranslationKey()), "no name for " + b);
-			if (b == ModBlocks.CREATIVE_GENERATOR || b instanceof org.devines.paratech.memetic.GlyphBlock) continue;
+			if (b == ModBlocks.CREATIVE_GENERATOR || b instanceof org.devines.paratech.thaumaturgy.ResidueBlock || b instanceof org.devines.paratech.memetic.GlyphBlock) continue;
 			check.accept(b.getDefaultState().isIn(b == ModBlocks.GATEWAY_EXPERIMENT ? BlockTags.AXE_MINEABLE : BlockTags.PICKAXE_MINEABLE), b + " mines with the right tool");
 			check.accept(b.getLootTableKey().isPresent() && world.getServer().getReloadableRegistries().getLootTable(b.getLootTableKey().get()) != net.minecraft.loot.LootTable.EMPTY, b + " drops nothing");
 		}

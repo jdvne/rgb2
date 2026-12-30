@@ -25,7 +25,8 @@ import java.util.Set;
  */
 public final class DataSources {
 	/** Stand-ins for sources that have no item. */
-	private static final Map<AnomalyData, Item> STAND_INS = Map.of(AnomalyData.PERPETUAL_MOTION_1, Items.WATER_BUCKET, AnomalyData.SPATIAL_2, ModBlocks.GATEWAY_EXPERIMENT.asItem());
+	private static final Map<AnomalyData, Item> STAND_INS = Map.of(AnomalyData.PERPETUAL_MOTION_1, Items.WATER_BUCKET, AnomalyData.SPATIAL_2, ModBlocks.GATEWAY_EXPERIMENT.asItem(),
+		AnomalyData.THAUMATURGY_3, ModBlocks.THAUMATURGY_EXPERIMENT_2.asItem());
 
 	public static String key(AnomalyData data) { return "data.paratech." + data.asString() + ".how"; }
 

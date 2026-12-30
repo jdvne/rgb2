@@ -398,5 +398,21 @@
   "message.paratech.glyph_experiment.started": "Something is written in the rock below",
   "message.paratech.glyph_experiment.running": "Still writing: %s%% done",
   "command.paratech.glyphs": "Glyphs in loaded chunks within 128 blocks: %s of Class F, %s of Class E",
-  "command.paratech.rig.glyph_experiment": "Left: a Reconstitution Table with the Glyph Experiment's recipe. Right: one to use. It takes 10 levels, or none in creative"
+  "command.paratech.rig.glyph_experiment": "Left: a Reconstitution Table with the Glyph Experiment's recipe. Right: one to use. It takes 10 levels, or none in creative",
+  "block.paratech.thaumaturgy_experiment_2": "Thaumaturgy Experiment 2",
+  "tooltip.paratech.thaumaturgy_experiment_2_1": "An extremely volatile source of magical energy.",
+  "tooltip.paratech.thaumaturgy_experiment_2_2": "This has the capacity to destroy at a massive scale.",
+  "tooltip.paratech.thaumaturgy_experiment_2_cost": "Takes %s experience levels and %s RF",
+  "message.paratech.thaumaturgy_experiment_2": "Thaumaturgy Experiment 2 goes off in %s",
+  "block.paratech.glitched_residue": "Glitched Residue",
+  "block.paratech.thaumic_residue": "Thaumic Residue",
+  "entity.paratech.orange_mote": "Orange Mote",
+  "cognitohazard.paratech.blind_spot": "Blind Spot",
+  "death.attack.paratech.thaumic_blast": "%1$s was unmade by a thaumaturgy experiment",
+  "death.attack.paratech.thaumic_blast.player": "%1$s was unmade by a thaumaturgy experiment while fighting %2$s",
+  "death.attack.paratech.glitched": "%1$s was corrupted by glitched residue",
+  "death.attack.paratech.glitched.player": "%1$s was corrupted by glitched residue while fighting %2$s",
+  "command.paratech.rig.thaumaturgy_2": "Left: a Reconstitution Table with Thaumaturgy Experiment 2's recipe. Right: a charged one. It destroys everything within 40 blocks",
+  "command.paratech.blast": "A Thaumaturgy Experiment 2 at %s, %s, %s goes off in %s seconds",
+  "command.paratech.residue": "An orange mote, with glitched residue below it on the left and thaumic residue on the right"
 }

@@ -1,5 +1,7 @@
 {
   "values": [
-    "paratech:overheating"
+    "paratech:overheating",
+    "paratech:thaumic_blast",
+    "paratech:glitched"
   ]
 }

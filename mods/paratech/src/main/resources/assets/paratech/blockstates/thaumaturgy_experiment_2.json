@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "paratech:block/thaumaturgy_experiment_2"
+    },
+    "lit=true": {
+      "model": "paratech:block/thaumaturgy_experiment_2_on"
+    }
+  }
+}

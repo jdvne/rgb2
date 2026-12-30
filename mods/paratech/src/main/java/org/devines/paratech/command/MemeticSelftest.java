@@ -160,7 +160,7 @@ final class MemeticSelftest {
 
 	private static void glyphs(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
 		ServerWorld world = r.world;
-		check.accept(ModBlocks.glyphs('F').size() == 4 && ModBlocks.GLYPHS.size() == Cognitohazard.values().length, "a glyph for each hazard");
+		check.accept(ModBlocks.glyphs('F').size() == 4 && ModBlocks.GLYPHS.size() == Cognitohazard.values().length - 1, "a glyph for each hazard but the Blind Spot");
 		player.refreshPositionAndAngles(r.at(6, 6, 1), 0, 0);
 		BlockPos stand = MemeticCommands.glyph(r.world, player, h -> true);
 		// a chunk made this very tick has its glyphs, but the world only lists them once the tick is over
