@@ -370,6 +370,7 @@
   "item.paratech.fastfoot_spawn_egg": "Fastfoot Spawn Egg",
   "command.paratech.rig.fastfoot": "A Fastfoot that stands still for you, and a live one behind the wall. Walk round it",
   "command.paratech.rig.fastfoot_swim": "A Fastfoot in a long tank. It is off as soon as it sees you",
+  "command.paratech.rig.fastfoot_pool": "A Fastfoot runs at a pool and swims across. Another floats at the left edge, to look at",
   "command.paratech.fastfoot.ahead": "A Fastfoot is ahead of you, at %s, %s, %s",
   "command.paratech.fastfoot.behind": "A Fastfoot is behind you, at %s, %s, %s. Turn round",
   "command.paratech.fastfoot.still": "A Fastfoot that stands still, at %s, %s, %s",

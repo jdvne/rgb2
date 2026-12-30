@@ -2,6 +2,8 @@ package org.devines.paratech.mob;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -12,6 +14,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -29,13 +32,18 @@ import java.util.List;
  * as fast through water as on land, until it is far enough away to be gone. It is never saved with its chunk.
  *
  * <p>It runs by setting its own velocity, with no pathfinding: every few ticks it looks a few blocks along some headings, and takes the
- * clearest one that leads away.
+ * clearest one that leads away. Over its depth it lies flat and swims, with a lower box ({@link EntityPose#SWIMMING}); where it can stand it wades.
  */
 public class Fastfoot extends PathAwareEntity {
 	/** Turns from straight away it considers, in degrees, the smallest first. */
 	private static final int[] TURNS = {0, 20, -20, 40, -40, 60, -60, 85, -85, 120, -120};
 	/** Blocks it looks ahead, and how far down it is happy to jump. */
 	private static final int LOOK = 8, DROP = 8;
+	/** Its box as it swims, and how deep its underside then is: the back awash, the eyes out. */
+	private static final EntityDimensions SWIMMING = EntityDimensions.changing(1, 1).withEyeHeight(0.85f);
+	public static final double DRAFT = 0.75;
+	/** How far it has lain down to swim, 0 to 1: for the client's model. */
+	private float lean, lastLean;
 	private boolean fleeing;
 	/** Radians: 0 runs toward +x. */
 	private double heading;
@@ -78,9 +86,41 @@ public class Fastfoot extends PathAwareEntity {
 
 	public boolean isSeen() { return players().stream().anyMatch(this::seenBy); }
 
+	/** In water too deep to stand in: two blocks or more. */
+	private boolean outOfDepth() {
+		BlockPos feet = getBlockPos();
+		return isTouchingWater() && water(feet) && (water(feet.down()) || water(feet.up()));
+	}
+
+	private boolean water(BlockPos pos) { return getWorld().getFluidState(pos).isIn(FluidTags.WATER); }
+
+	public boolean swims() { return getPose() == EntityPose.SWIMMING; }
+
+	public float lean(float tickDelta) { return MathHelper.lerp(tickDelta, lastLean, lean); }
+
+	@Override
+	protected EntityDimensions getBaseDimensions(EntityPose pose) { return pose == EntityPose.SWIMMING ? SWIMMING : super.getBaseDimensions(pose); }
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (getWorld().isClient) {
+			lastLean = lean;
+			lean = MathHelper.clamp(lean + (swims() ? 0.25f : -0.25f), 0, 1);
+			if (swims() && getX() != prevX) for (int i = 0; i < 4; i++) getWorld().addParticle(ParticleTypes.SPLASH, getParticleX(1), getY() + DRAFT + 0.1, getParticleZ(1), 0, 0, 0);
+		} else if (outOfDepth()) setPose(EntityPose.SWIMMING);
+		else if (swims() && getWorld().isSpaceEmpty(this, super.getBaseDimensions(EntityPose.STANDING).getBoxAt(getPos()).contract(1e-6))) setPose(EntityPose.STANDING);
+	}
+
+	/** Upward speed in water: over an edge, toward the surface or down from on top of it, or to the bottom where it is shallow. */
+	private double buoyancy() {
+		return horizontalCollision ? 0.5 : outOfDepth() ? MathHelper.clamp((getFluidHeight(FluidTags.WATER) - DRAFT) * 0.5, -0.4, 0.3) : -0.2;
+	}
+
 	@Override
 	protected void mobTick(ServerWorld world) {
 		super.mobTick(world);
+		if (!fleeing && outOfDepth()) setVelocity(getVelocity().x, buoyancy(), getVelocity().z);
 		PlayerEntity near = nearest();
 		if (near == null) return;
 		if (!fleeing && (squaredDistanceTo(near) <= Tuning.FASTFOOT_NEAR * Tuning.FASTFOOT_NEAR || (age + getId()) % Tuning.FASTFOOT_LOOK_INTERVAL == 0 && isSeen())) startle(near);
@@ -109,7 +149,7 @@ public class Fastfoot extends PathAwareEntity {
 		if (horizontalCollision || age % 4 == 0) steer(away(from));
 		double x = Math.cos(heading) * Tuning.FASTFOOT_SPEED, z = Math.sin(heading) * Tuning.FASTFOOT_SPEED, y = getVelocity().y;
 		if (!goesOn(BlockPos.ofFloored(getX() + 2 * x, getY(), getZ() + 2 * z))) { discard(); return; }
-		if (isTouchingWater()) y = horizontalCollision ? 0.5 : getFluidHeight(FluidTags.WATER) > 1.2 ? 0.25 : 0;
+		if (isTouchingWater()) y = buoyancy();
 		else if (isOnGround() && horizontalCollision) y = 0.6;
 		sidewaysSpeed = forwardSpeed = 0;
 		setVelocity(x, y, z);

@@ -11,7 +11,10 @@ import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
 /** Heavy shoulders, no neck, arms to the knees, a crested head and very big feet. The boxes match {@code FASTFOOT} in the texture generator. */
-public class FastfootModel extends EntityModel<LivingEntityRenderState> {
+public class FastfootModel extends EntityModel<FastfootModel.State> {
+	/** {@code lean}: 0 upright, 1 flat in the water. {@link FastfootRenderer} lays the whole model down. */
+	public static class State extends LivingEntityRenderState { public float lean; }
+
 	private final ModelPart body, head, rightArm, leftArm, rightLeg, leftLeg;
 
 	public FastfootModel(ModelPart root) {
@@ -37,7 +40,7 @@ public class FastfootModel extends EntityModel<LivingEntityRenderState> {
 	}
 
 	@Override
-	public void setAngles(LivingEntityRenderState state) {
+	public void setAngles(State state) {
 		super.setAngles(state);
 		float stride = MathHelper.cos(state.limbFrequency * 0.6662f), far = state.limbAmplitudeMultiplier;
 		body.pitch = 0.12f + 0.3f * far;
@@ -50,5 +53,18 @@ public class FastfootModel extends EntityModel<LivingEntityRenderState> {
 		leftArm.pitch = stride * 1.05f * far - body.pitch - sway;
 		rightArm.roll = 0.07f;
 		leftArm.roll = -0.07f;
+		if (state.lean > 0) swim(state);
+	}
+
+	/** A front crawl: each arm goes round, down through the water and back over it, and the feet kick. */
+	private void swim(State state) {
+		float lean = state.lean, stroke = state.limbFrequency * 0.45f + state.age * 0.08f, kick = MathHelper.cos(stroke * 3) * 0.4f;
+		body.pitch *= 1 - lean;
+		body.yaw = MathHelper.sin(stroke) * 0.15f * lean;
+		head.pitch = MathHelper.lerp(lean, head.pitch, -1.1f);
+		rightArm.pitch = MathHelper.lerpAngleRadians(lean, rightArm.pitch, stroke);
+		leftArm.pitch = MathHelper.lerpAngleRadians(lean, leftArm.pitch, stroke + MathHelper.PI);
+		rightLeg.pitch = MathHelper.lerp(lean, rightLeg.pitch, kick);
+		leftLeg.pitch = MathHelper.lerp(lean, leftLeg.pitch, -kick);
 	}
 }

@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -374,6 +374,14 @@ public final class Rigs {
 				rig.clear(1, 28, -4, 4, 6);
 				rig.fill(3, 28, -3, 3, 0, 1, Blocks.GLASS);
 				rig.fill(4, 27, -2, 2, 0, 1, Blocks.WATER);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(5, 0, 0)), rig.forward.getPositiveHorizontalDegrees(), false);
+				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
+			}
+			case "fastfoot_pool" -> {   // ground, a pool three deep level with it, and a shore: one about to run at it, and one floating still at the side
+				rig.clear(1, 56, -7, 7, 6);
+				rig.fill(12, 42, -7, 7, -4, -1, Blocks.SMOOTH_STONE);
+				rig.fill(13, 41, -6, 6, -3, -1, Blocks.WATER);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(16, -5, -1)).add(0, 0.889 - org.devines.paratech.mob.Fastfoot.DRAFT, 0), rig.right.getPositiveHorizontalDegrees(), true);
 				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(5, 0, 0)), rig.forward.getPositiveHorizontalDegrees(), false);
 				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
 			}

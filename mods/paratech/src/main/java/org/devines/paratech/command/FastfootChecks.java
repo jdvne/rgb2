@@ -55,7 +55,7 @@ final class FastfootChecks {
 		return p;
 	}
 
-	static void run(Rig land, Rig pool, BiConsumer<Boolean, String> check) {
+	static void run(Rig land, Rig pool, Rig shore, BiConsumer<Boolean, String> check) {
 		ServerWorld world = land.world;
 		check.accept(DefaultAttributeRegistry.get(ModMobs.FASTFOOT).getBaseValue(EntityAttributes.MAX_HEALTH) == DefaultAttributeRegistry.get(EntityType.WITHER).getBaseValue(EntityAttributes.MAX_HEALTH), "a fastfoot has the Wither's health");
 		check.accept(ModMobs.FASTFOOT.getLootTableKey().isEmpty() && !ModMobs.FASTFOOT.isSaveable(), "it drops nothing, and isn't saved");
@@ -64,6 +64,7 @@ final class FastfootChecks {
 		scared(land, check);
 		double ran = flight(land, 2, check, "on land"), swam = flight(pool, 6, check, "in water");
 		check.accept(ran >= 10 * Tuning.FASTFOOT_SPEED * 0.95 && Math.abs(swam - ran) < 0.5, "it swims as fast as it runs: " + swam + " and " + ran + " blocks in half a second");
+		swims(shore, check);
 		obstacles(land, check);
 		gone(land, check);
 		spots(world, check);
@@ -91,6 +92,40 @@ final class FastfootChecks {
 		double far = f.getPos().subtract(a).horizontalLength();
 		check.accept(f.isFleeing() && f.distanceTo(FakePlayer.get(r.world)) > 14 && Math.abs(f.getPos().subtract(at(r, from, 0, 0)).dotProduct(Vec3d.of(r.right.getVector()))) < 3, where + " it runs straight away, to " + f.getPos().subtract(at(r, 0, 0, 0)));
 		return far;
+	}
+
+	/** From the ground into a pool and out on the far side: in the water, flat, never out of breath, and as fast all the way. */
+	private static void swims(Rig r, BiConsumer<Boolean, String> check) {
+		Watched f = new Watched(r, stand(r, 2, 0, true), true, 5, 0, 0);
+		Vec3d ahead = Vec3d.of(r.forward.getVector());
+		double surface = r.origin.getY() - 1 + 8 / 9.0, slowest = 9, highest = -9, lowest = 9;
+		int wet = 0, flat = 0, air = f.getMaxAir();
+		double far = 5;
+		for (int i = 0; i < 60 && far < 50; i++) {
+			f.ran(1);
+			double now = f.getPos().subtract(at(r, 0, 0, 0)).dotProduct(ahead);
+			if (i > 1) slowest = Math.min(slowest, now - far);
+			far = now;
+			air = Math.min(air, f.getAir());
+			if (far < 18 || far > 40) continue; // once it is in, and before it climbs out
+			wet++;
+			if (f.swims() && f.getHeight() == 1) flat++;
+			highest = Math.max(highest, f.getY() - surface);
+			lowest = Math.min(lowest, f.getY() - surface);
+		}
+		check.accept(wet > 15 && flat == wet, "in deep water it lies flat to swim, got " + flat + " of " + wet + " ticks");
+		check.accept(highest < -0.5 && lowest > -1.2, "it swims in the water, not on it, and doesn't sink: from " + lowest + " to " + highest + " of the surface");
+		check.accept(far >= 50 && f.getY() > r.origin.getY() - 0.5 && !f.swims() && f.getHeight() == 2.8f, "it gets out at the shore and runs on, got to " + far + " at height " + (f.getY() - r.origin.getY()));
+		check.accept(slowest > 0.9 * Tuning.FASTFOOT_SPEED, "in, across and out it never slows down, got " + slowest + " blocks a tick");
+		check.accept(air == f.getMaxAir(), "it breathes as it swims, got " + air);
+
+		// left in the middle of one, it neither sinks nor drowns; and one block of water it wades through on its feet
+		Watched idle = new Watched(r, stand(r, 0, 0, false), true, 27, 0, -3).ran(400);
+		check.accept(!idle.isFleeing() && idle.getAir() == idle.getMaxAir() && idle.getHealth() == idle.getMaxHealth(), "one that strolled in stays afloat, got " + idle.getAir() + " air");
+		r.fill(13, 41, -6, 6, -3, -2, Blocks.SMOOTH_STONE);
+		Watched wades = new Watched(r, stand(r, 10, 0, true), true, 15, 0, -1).ran(10);
+		check.accept(wades.isFleeing() && !wades.swims() && Math.abs(wades.getY() - (r.origin.getY() - 1)) < 0.05, "it wades where it can stand, got height " + (wades.getY() - r.origin.getY() + 1));
+		r.fill(12, 42, -7, 7, -3, -1, Blocks.SMOOTH_STONE);
 	}
 
 	private static void obstacles(Rig r, BiConsumer<Boolean, String> check) {
