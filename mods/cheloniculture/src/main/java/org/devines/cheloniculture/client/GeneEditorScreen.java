@@ -65,14 +65,12 @@ public class GeneEditorScreen extends GenomeScreen {
 		ctx.fill(x, y, x + W, y + H, 0xFF16241C);
 	}
 
-	/** The casing with the gene palette, and the hint under it. */
+	/** The casing with the gene palette. */
 	@Override protected int marginX() { return 6 + 2 * ICON + 12; }
 
 	@Override protected int marginTop() { return 30; }
 
-	@Override protected int marginBottom() { return 18 + 10 * hint().size(); }
-
-	private List<net.minecraft.text.OrderedText> hint() { return textRenderer.wrapLines(Text.translatable("screen.cheloniculture.gene_editor.hint"), W + 60); }
+	@Override protected int marginBottom() { return 14; }
 
 	private int paletteX() { return left() + W + 6; }
 
@@ -172,11 +170,6 @@ public class GeneEditorScreen extends GenomeScreen {
 			ctx.fill(hx - 2, ry - 1, hx + 2, ry + 10, hot ? 0xFFFFF0A0 : 0xFFC4CCD4);
 			ctx.fill(hx - 2, ry - 1, hx + 2, ry, hot ? 0xFFFFFFFF : 0xFFE8EEF4);
 			for (int k = 2; k <= 6; k += 2) ctx.fill(hx - 1, ry + k, hx + 1, ry + k + 1, 0xFF5A626C); // grip lines
-		}
-		int hintY = y + H + 18;
-		for (net.minecraft.text.OrderedText line : hint()) {
-			ctx.drawCenteredTextWithShadow(textRenderer, line, viewWidth() / 2, hintY, 0xFFE0E4E8);
-			hintY += 10;
 		}
 		Trait[] all = Trait.values();
 		int px = paletteX(), py = top();

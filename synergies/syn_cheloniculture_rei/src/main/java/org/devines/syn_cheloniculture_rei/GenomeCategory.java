@@ -48,7 +48,7 @@ final class GenomeCategory implements DisplayCategory<TurtleDisplay> {
 		if (type.productive()) out.add(Widgets.createSlot(new Point(bounds.getMaxX() - 24, y + 2)).entries(ProductionCategory.drops(type)).markOutput());
 		y += 22;
 
-		// The diagram's key letters, spelled out; hover says what is and isn't implemented.
+		// The diagram's key letters, spelled out; hover says what each means.
 		if (!type.markers().isEmpty()) {
 			MutableText line = Text.empty();
 			List<Text> tip = new ArrayList<>();

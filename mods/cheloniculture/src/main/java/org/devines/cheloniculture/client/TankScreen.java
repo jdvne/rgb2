@@ -62,7 +62,7 @@ public class TankScreen extends MachineScreen {
 		ctx.drawText(textRenderer, count, x + backgroundWidth - 8 - textRenderer.getWidth(count), y + 5, MUTED, false);
 
 		var realm = tank.shape() != null ? tank.shape().realm() : org.devines.cheloniculture.automation.NurseryRealm.OVERWORLD;
-		drawRealm(ctx, realm, mouseX, mouseY, "gui.cheloniculture.tank.realm", "gui.cheloniculture.tank.realm.tip", x + backgroundWidth - 8 - textRenderer.getWidth(count));
+		drawRealm(ctx, realm, mouseX, mouseY, "gui.cheloniculture.tank.realm", x + backgroundWidth - 8 - textRenderer.getWidth(count));
 		// the water (lava, end stone) behind the turtle slots
 		box(ctx, left - 3, y + 23, COLS * CW + 6, ROWS * CH + 6, switch (realm) { case OVERWORLD -> 0xFF0B4A63; case NETHER -> 0xFF5A2410; case END -> 0xFF3A3450; });
 		for (int i = 0; i < ROWS * COLS; i++) {
@@ -108,6 +108,6 @@ public class TankScreen extends MachineScreen {
 		var modifier = ModPotions.inheritance(potion.getStack());
 		centered(ctx, Text.translatable(modifier.langKey()), x + 142, y + 137, IncubatorScreen.modifierColor(modifier, MUTED), 172);
 		if (!potion.hasStack() && isPointWithinBounds(potion.x, potion.y, 16, 16, mouseX, mouseY))
-			hover = List.of(Text.translatable("gui.cheloniculture.tank.tip_modifier.1"), Text.translatable("gui.cheloniculture.tank.tip_modifier.2").formatted(Formatting.GRAY));
+			hover = List.of(Text.translatable("gui.cheloniculture.tank.slot_modifier"));
 	}
 }

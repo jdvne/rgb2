@@ -64,7 +64,6 @@
   "block.briars.briar_patch": "Briar Patch",
   "block.briars.dethorned_cactus": "Dethorned Cactus",
   "item.briars.crown_of_thorns": "Crown of Thorns",
-  "item.briars.crown_of_thorns.lore": "Strikes back like %s %s, and pricks its wearer",
   "death.attack.briars.crown_of_thorns": "%1$s wore a crown of thorns to the end",
   "death.attack.briars.crown_of_thorns.player": "%1$s wore a crown of thorns to the end while fighting %2$s",
   "command.briars.cactus": "Cactus one, two and three blocks tall, an axe, and dethorned cactus to place. The one on the right has already lost its thorns. /briars regrow brings thorns back",

@@ -5,7 +5,7 @@ import net.minecraft.item.Items;
 
 /**
  * The jobs a mining turtle can be set to, one tab each in its screen. Saved by ordinal, so add new ones at the end.
- * Lang keys: {@code miner.cheloniculture.task.<key>} (name), {@code .info} (tooltip), {@code .start} (start button).
+ * Lang keys: {@code miner.cheloniculture.task.<key>} (name), {@code .start} (start button).
  */
 public enum MinerTask {
 	/** Dig out a box in front of it and bring the loot home. */

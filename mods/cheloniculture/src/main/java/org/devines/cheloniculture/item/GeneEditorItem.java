@@ -5,15 +5,10 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import org.devines.cheloniculture.Bridge;
 import org.devines.cheloniculture.TurtleHooks;
-
-import java.util.List;
 
 /** Creative only (no recipe): right-click a turtle to edit its gene values and slot genes. The server checks creative + op. */
 public class GeneEditorItem extends Item {
@@ -29,10 +24,5 @@ public class GeneEditorItem extends Item {
 			TurtleHooks.ensureGenome(turtle);
 		}
 		return ActionResult.SUCCESS;
-	}
-
-	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		tooltip.add(Text.translatable("item.cheloniculture.gene_editor.tooltip").formatted(Formatting.GRAY));
 	}
 }

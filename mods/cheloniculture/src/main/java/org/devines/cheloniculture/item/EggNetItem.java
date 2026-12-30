@@ -9,19 +9,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import org.devines.cheloniculture.Clutch;
 import org.devines.cheloniculture.TurtleHooks;
 import org.devines.cheloniculture.world.NestEggs;
-
-import java.util.List;
 
 /**
  * Scoops a turtle egg block up whole, without cracking it: every egg in the block comes back as a turtle egg item, and a
@@ -55,10 +50,5 @@ public class EggNetItem extends Item {
 		TurtleHooks.forgetClutch(world, pos);
 		world.removeBlock(pos, false);
 		return eggs;
-	}
-
-	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		tooltip.add(Text.translatable("item.cheloniculture.egg_net.tooltip").formatted(Formatting.GRAY));
 	}
 }

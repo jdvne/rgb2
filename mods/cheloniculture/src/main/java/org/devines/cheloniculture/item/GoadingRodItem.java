@@ -5,18 +5,15 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import org.devines.cheloniculture.behavior.Combat;
 import org.devines.cheloniculture.behavior.Duel;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -72,10 +69,5 @@ public class GoadingRodItem extends Item {
 
 	private static void say(PlayerEntity player, String key) {
 		player.sendMessage(Text.translatable("message.cheloniculture.duel." + key), true);
-	}
-
-	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		tooltip.add(Text.translatable("item.cheloniculture.goading_rod.tooltip").formatted(Formatting.GRAY));
 	}
 }

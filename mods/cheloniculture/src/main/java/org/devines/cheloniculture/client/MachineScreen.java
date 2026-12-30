@@ -110,10 +110,10 @@ abstract class MachineScreen extends HandledScreen<MachineScreenHandler> {
 	}
 
 	/**
-	 * The dimension a nursery or tank recreates, as an icon and name on the title line right after the title, with a tooltip.
+	 * The dimension a nursery or tank recreates, as an icon and name on the title line right after the title; hovering names it.
 	 * {@code right} is where the next thing on that line starts: if the name would run into it, only the icon is drawn.
 	 */
-	void drawRealm(DrawContext ctx, org.devines.cheloniculture.automation.NurseryRealm realm, int mouseX, int mouseY, String nameKey, String tipKey, int right) {
+	void drawRealm(DrawContext ctx, org.devines.cheloniculture.automation.NurseryRealm realm, int mouseX, int mouseY, String nameKey, int right) {
 		int rx = x + 8 + textRenderer.getWidth(title) + 6;
 		ctx.getMatrices().push();
 		ctx.getMatrices().translate(rx, y + 5, 0);
@@ -124,6 +124,6 @@ abstract class MachineScreen extends HandledScreen<MachineScreenHandler> {
 		boolean named = rx + 10 + textRenderer.getWidth(realmName) + 6 <= right;
 		if (named) ctx.drawText(textRenderer, realmName, rx + 10, y + 5, MUTED, false);
 		if (mouseX >= rx - 2 && mouseX < rx + (named ? 12 + textRenderer.getWidth(realmName) : 10) && mouseY >= y + 3 && mouseY < y + 14)
-			hover = new java.util.ArrayList<>(List.of(Text.translatable(nameKey, realmName), Text.translatable(tipKey).formatted(net.minecraft.util.Formatting.GRAY)));
+			hover = List.of(Text.translatable(nameKey, realmName));
 	}
 }

@@ -1230,6 +1230,18 @@ public final class ChelonicultureCommand {
 			&& !org.devines.cheloniculture.world.NestEggs.Pool.LAB.types().contains(TurtleTypes.CHAOS), "no nether, end or top-tier types in any pool of the Overworld");
 	}
 
+	/** An item says only what it holds: fresh, none of them has a text under its name. How a thing works belongs in docs/ or REI. */
+	private static void noDescriptions(ServerWorld world, java.util.function.BiConsumer<Boolean, String> check) {
+		for (net.minecraft.item.Item item : net.minecraft.registry.Registries.ITEM) {
+			if (!net.minecraft.registry.Registries.ITEM.getId(item).getNamespace().equals(Cheloniculture.MOD_ID)) continue;
+			List<Text> lines = new ArrayList<>();
+			item.appendTooltip(new net.minecraft.item.ItemStack(item), net.minecraft.item.Item.TooltipContext.create(world), lines, net.minecraft.item.tooltip.TooltipType.BASIC);
+			var lore = item.getComponents().get(net.minecraft.component.DataComponentTypes.LORE);
+			if (lore != null) lines.addAll(lore.lines());
+			check.accept(lines.isEmpty(), item + " needs no description, got " + lines);
+		}
+	}
+
 	private static int selftest(CommandContext<ServerCommandSource> c) {
 		List<String> failures = new ArrayList<>();
 		int[] checks = {0};
@@ -1533,6 +1545,7 @@ public final class ChelonicultureCommand {
 		tideGateTest(world, surface.up(24), check);
 		tideAutomationTest(world, surface.up(24), check);
 		FloorChecks.run(world, surface.up(24), check);
+		noDescriptions(world, check);
 
 		// the demo command's setup really works as a chain
 		BlockPos demo = surface.up(24);

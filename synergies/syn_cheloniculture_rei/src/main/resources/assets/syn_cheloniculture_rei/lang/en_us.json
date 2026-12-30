@@ -38,9 +38,9 @@
 	"rei.syn_cheloniculture_rei.jump.zoom": "Zoom",
 	"rei.syn_cheloniculture_rei.marker_tip.production": "P: drops its resource when a baby grows up.",
 	"rei.syn_cheloniculture_rei.marker_tip.size": "S: a visibly different body size.",
-	"rei.syn_cheloniculture_rei.marker_tip.behavior": "B: behaves differently. Not implemented yet.",
-	"rei.syn_cheloniculture_rei.marker_tip.nether": "N: a Nether turtle. No special rules yet.",
-	"rei.syn_cheloniculture_rei.marker_tip.end": "E: an End turtle. No special rules yet.",
+	"rei.syn_cheloniculture_rei.marker_tip.behavior": "B: behaves differently.",
+	"rei.syn_cheloniculture_rei.marker_tip.nether": "N: a Nether turtle.",
+	"rei.syn_cheloniculture_rei.marker_tip.end": "E: an End turtle.",
 	"rei.syn_cheloniculture_rei.category.path": "Path to Turtle",
 	"rei.syn_cheloniculture_rei.jump.goal": "Goal",
 	"rei.syn_cheloniculture_rei.path_summary": "%s: %s turtles to breed, starting from vanilla"
