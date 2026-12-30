@@ -432,5 +432,22 @@
   "command.paratech.glyphs": "Glyphs in loaded chunks within 128 blocks: %s of Class F, %s of Class E",
   "command.paratech.rig.glyph_experiment": "Left: a Reconstitution Table with the Glyph Experiment's recipe. Right: one to use. It takes 10 levels, or none in creative",
   "command.paratech.rig.quantum_recipes": "Tables with a Quantum Coil and Perpetual Motion Generators 5 and 6 laid out, left to right",
-  "command.paratech.rig.glyph_machine": "A Reconstitution Machine making Glyph Experiments from a chest of parts. The data tool in it holds both kinds of data they need; you have two with one kind each"
+  "command.paratech.rig.glyph_machine": "A Reconstitution Machine making Glyph Experiments from a chest of parts. The data tool in it holds both kinds of data they need; you have two with one kind each",
+  "block.paratech.thaumaturgy_experiment": "Thaumaturgy Experiment",
+  "tooltip.paratech.thaumaturgy_experiment_1": "A great magical source of power. Be very careful,",
+  "tooltip.paratech.thaumaturgy_experiment_2": "dangerous entities may want to take this power for their own.",
+  "message.paratech.thaumaturgy_experiment.running": "It is active. Using it again shuts it down, and the experience is lost",
+  "message.paratech.thaumaturgy_experiment.stopped": "It is shut down. The experience is gone",
+  "message.paratech.thaumaturgy_experiment.off": "It is not active",
+  "entity.paratech.type_blue_being": "Type Blue Being",
+  "item.paratech.type_blue_being_spawn_egg": "Type Blue Being Spawn Egg",
+  "subtitles.entity.type_blue_being.ambient": "Type Blue Being chimes",
+  "subtitles.entity.type_blue_being.hurt": "Type Blue Being cracks",
+  "subtitles.entity.type_blue_being.death": "Type Blue Being shatters",
+  "subtitles.entity.type_blue_being.sap": "Type Blue Being saps life",
+  "death.attack.paratech.sapped": "%1$s was sapped of life by %2$s",
+  "command.paratech.being.neutral": "A Type Blue Being without an experiment, at %s, %s, %s",
+  "command.paratech.being.still": "A Type Blue Being that stands still, at %s, %s, %s",
+  "command.paratech.rig.thaumaturgy": "Left: a Reconstitution Table with the Thaumaturgy Experiment's recipe. Middle: one to use. It takes 30 levels, or none in creative",
+  "command.paratech.rig.thaumaturgy_vault": "A Thaumaturgy Experiment in a closed stone room, seen through the glass. Go in by the door and use it"
 }

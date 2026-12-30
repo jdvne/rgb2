@@ -91,6 +91,7 @@ public final class Selftest {
 			// these two first: entities are only found close to spawn, where chunks stay loaded
 			capture(rig.apply("monsters", 0), check);
 			gateway(rig.apply("gateway", 0), check);
+			TypeBlueSelftest.run(world, check); // over spawn too
 			MachineSelftest.run(world, base.west(30), check);
 			machines(rig, check);
 			motion(rig, check);

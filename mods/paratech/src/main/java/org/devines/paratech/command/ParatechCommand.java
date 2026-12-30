@@ -62,7 +62,7 @@ public final class ParatechCommand {
 			.then(CommandManager.literal("find").then(CommandManager.argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(FINDS, b))
 				.executes(c -> find(c, StringArgumentType.getString(c, "what")))))
 			.then(MemeticCommands.hazard()).then(MemeticCommands.worms()).then(MemeticCommands.glyphs())
-			.then(FastfootCommands.fastfoot()).then(StairWalker.command())
+			.then(BeingCommands.being()).then(FastfootCommands.fastfoot()).then(StairWalker.command())
 			.then(CommandManager.literal("selftest").executes(c -> {
 				try { return Selftest.run(c.getSource()); }
 				catch (Throwable e) { Paratech.LOGGER.error("PARATECH_SELFTEST FAIL: threw", e); throw e; }
@@ -97,7 +97,7 @@ public final class ParatechCommand {
 			Rigs.stack(ModBlocks.ALLOY_MACHINE, 1), Rigs.stack(ModBlocks.BREAKING_MACHINE, 1),
 			Rigs.stack(ModItems.GUIDE_TO_HIDE_TANNING, 1), Rigs.stack(ModBlocks.HANDIWORK_MACHINE, 1), Rigs.stack(ModBlocks.FURNACE_MACHINE, 1), Rigs.stack(ModBlocks.PLACING_MACHINE, 1),
 			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, 1),
-			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_5, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_6, 1), Rigs.stack(ModBlocks.HYPER_COMPRESSION_MACHINE, 1), Rigs.stack(ModBlocks.MATERIAL_ENCODING_MACHINE, 1), Rigs.stack(ModBlocks.PROCESSING_EXPERIMENT, 1), Rigs.stack(ModBlocks.DRUG_MACHINE, 1), Rigs.stack(ModBlocks.GLYPH_EXPERIMENT, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64),
+			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_5, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_6, 1), Rigs.stack(ModBlocks.HYPER_COMPRESSION_MACHINE, 1), Rigs.stack(ModBlocks.MATERIAL_ENCODING_MACHINE, 1), Rigs.stack(ModBlocks.PROCESSING_EXPERIMENT, 1), Rigs.stack(ModBlocks.DRUG_MACHINE, 1), Rigs.stack(ModBlocks.GLYPH_EXPERIMENT, 1), Rigs.stack(ModBlocks.THAUMATURGY_EXPERIMENT, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64),
 			Rigs.stack(ModBlocks.ITEM_BRIDGE, 2), Rigs.stack(ModBlocks.POWER_BRIDGE, 2), Rigs.stack(ModItems.LINKING_TOOL, 1)));
 		return 1;
 	}

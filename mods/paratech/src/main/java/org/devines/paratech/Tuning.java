@@ -1,6 +1,6 @@
 package org.devines.paratech;
 
-/** The tunable numbers of cognitohazards, glyphs, amnesia worms, the micro-factory and the fastfoot. {@link Rf} has the rest. */
+/** The tunable numbers of cognitohazards, glyphs, amnesia worms, the micro-factory, the fastfoot and the type blue being. {@link Rf} has the rest. */
 public final class Tuning {
 	// ---- cognitohazards --------------------------------------------------------------------------------------------
 	/** Speed Reduction, as Slowness I. */
@@ -91,6 +91,31 @@ public final class Tuning {
 	public static final float EXPERIMENT_CLASS_E = 0.08f;
 	/** Ticks without a loaded chunk after which it leaves the rest. */
 	public static final int EXPERIMENT_PATIENCE = 1_200;
+
+	// ---- the thaumaturgy experiment and the type blue being -----------------------------------------------------------
+	/** Experience levels it takes. */
+	public static final int THAUMATURGY_LEVELS = 30;
+	/** Blocks away from it a being turns up, and ticks after one died until the next. */
+	public static final double BEING_SPAWN_MIN = 12, BEING_SPAWN_MAX = 18;
+	public static final int BEING_RESPAWN = 1_200;
+	/** An iron golem's; an enderman's; and blocks a tick when it phases, about as fast as it walks. */
+	public static final double BEING_HEALTH = 100, BEING_SPEED = 0.3, BEING_PHASE_SPEED = 0.2;
+	/** Blocks from the experiment within which players are attacked, and at which it lets go of one. */
+	public static final double BEING_GUARD = 10, BEING_KEEP = 30;
+	/** Blocks from itself at which one without an experiment gives up on whoever hit it. */
+	public static final double BEING_GIVE_UP = 32;
+	/** Blocks between it and its target, or the experiment, that count as being there. */
+	public static final double BEING_REACH = 1;
+	/** Half hearts it saps, and ticks between them. */
+	public static final float BEING_SAP = 1;
+	public static final int BEING_SAP_INTERVAL = 10;
+	/** Blocks from which it curses its target, ticks between curses, the chance of a cognitohazard, and ticks a status effect lasts. */
+	public static final double BEING_CURSE_RANGE = 10;
+	public static final int BEING_CURSE_INTERVAL = 200;
+	public static final float BEING_HAZARD_CHANCE = 0.1f;
+	public static final int BEING_EFFECT = 600;
+	/** Ticks beside the experiment until it shuts down. */
+	public static final int BEING_SHUTDOWN = 200;
 
 	private Tuning() {}
 }
