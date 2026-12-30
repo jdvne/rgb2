@@ -1,0 +1,8 @@
+{
+  "type": "cheloniculture:ruin",
+  "kind": "end_nest",
+  "biomes": "#cheloniculture:has_structure/end_nest",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

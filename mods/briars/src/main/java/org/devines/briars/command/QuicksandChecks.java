@@ -39,7 +39,7 @@ public final class QuicksandChecks {
 	private static final int R = 9, DOWN = 7;
 
 	/** A player who moves like one on their own client does (the server never moves real ones). */
-	private static final class Walker extends PlayerEntity {
+	static final class Walker extends PlayerEntity {
 		Walker(ServerWorld world, double x, double y, double z) {
 			super(world, BlockPos.ofFloored(x, y, z), 0, new GameProfile(UUID.randomUUID(), "walker"));
 			refreshPositionAndAngles(x, y, z, 0, 0);

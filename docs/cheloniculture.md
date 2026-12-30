@@ -217,9 +217,23 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
   from the gravel pool (the stone line), and 1-2 in the rim hold flint, nuggets, coal, scutes, now and then an egg.
 - **Nest egg parents** (`world/NestEggs`): each pool weighs every reachable overworld type by `decay^generation` plus a
   bonus for its favorites, capped by generation (beach nests and tide gate ruins: gen <= 4; labs: no greens, gen <= 5;
-  gravel nests: gen <= 4 except the stone line up to ore, gen 7). Nether and end types never come out of the ground. Half the
+  gravel nests: gen <= 4 except the stone line up to ore, gen 7). Nether and End types come only from the two pools of their own nests (next). Half the
   time the father is picked to make a real cross with the mother. Parents get `Genetics.wildNest` genomes: 0-3 random slot
   genes and values scattered wider than a wild turtle's. The selftest logs each pool's odds (`CHELO nest pool`).
+- **Soul Turtle Nest** (`soul_nest`; the Nether, soul sand valleys): the sand nest in soul sand, soul sand layers and 1-2 **suspicious soul sand**, on
+  a level cavern floor with 5 blocks of air over it, above the lava sea. The spot is chosen from noise, before caves are carved and basalt pillars
+  grow, so about one in four finds something in its way and isn't built. Spacing 8 / separation 3.
+- **End Turtle Nest** (`end_nest`; the End's highlands, midlands and barrens, never the main island): the same upside down, hanging under an
+  island from its lowest rock, with at least 6 blocks of island over it. The 1-2 **suspicious crushed end stone** sit in the rock behind the mound:
+  break the mound from below and brush upward, or dig down from above. What is brushed out hangs in the air where it came out (`mixin/BrushableBlockEntityMixin`)
+  instead of dropping into the void. Spacing 6 / separation 2.
+- **Their eggs**: both parents are types of that dimension, so every hatchling is. Odds are the pools' usual `decay^generation`, counted from the
+  dimension's shallowest type, plus a bonus. `soul`: fire 41%, soul sand 23%, netherrack and Nether wood 10% each, lava 9%, nether 3%, wither and blazing 2% each; not
+  quartz, crying, ancient debris or resourceful. `end`: ender and end stone 38% each, chorus 23%; not ancient (one cross from Chaos). They hatch like any clutch of those types: on
+  sand, or in an incubator in that dimension or with a sample of it. On sand in the Nether or the End, where there is no night, an egg takes about 28 hours, as in vanilla.
+- **Blocks of those nests**: none falls. `block/StillBrushableBlock` is vanilla's suspicious block without the fall (broken, it drops nothing);
+  `block/HangingLayerBlock` is the sand layer with `hanging`, set by putting it against a ceiling. End stone -> 1 crushed end stone; layers as for
+  sand (3 -> 6, 2 -> 1). Textures: `tools/gen_nest_textures.py`.
 - **Ruined Cheloniculture Lab** (oceans, sea floor): crumbled copper walls around a broken tank, a broken nursery and an
   incubator (sometimes) joined by snapped tubes, a chest and 1-4 suspicious sand/gravel finds (pearls, tools, climate kits,
   catalyst/stabilizer potions, lab-pool nest eggs). The machines never form on their own. Spacing 28 / separation 6 chunks:
@@ -231,8 +245,9 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
   up so only the pillar tops show; the ring and the opening are full of sand. The machine Tide Gate is not placed in ruins.
 - **Sand Layer**: sand in 1-8 layers like snow (stack by right-clicking; never melts). 3 sand -> 6 layers, 2 layers -> 1 sand.
   Nest mounds slope off in them.
-- Test with `/cheloniculture visit <turtle_nest|gravel_nest|ruined_lab|tide_gate_ruins|buried_tide_gate>` (teleports to the
-  nearest one), `/cheloniculture nesteggs [a b | pool <nest|lab|gravel>]`, `wildclutch <pool>` (a secret clutch into the
+- Test with `/cheloniculture visit <turtle_nest|gravel_nest|ruined_lab|tide_gate_ruins|buried_tide_gate|soul_nest|end_nest>` (teleports to the
+  nearest one, in its own dimension, with a platform under an End nest), `nesthere <turtle_nest|gravel_nest|soul_nest|end_nest>` (builds one beside you, and a brush),
+  `/cheloniculture nesteggs [a b | pool <nest|lab|gravel|soul|end>]`, `wildclutch <pool>` (a secret clutch into the
   incubator next to you), `eggkit` (wild and bred egg items to compare), `/cheloniculture hatch` (egg blocks within 8 hatch now).
 
 ## Items ✅
@@ -330,7 +345,7 @@ A machine recreates one dimension, from what it is built from or given, never fr
   netherrack trip provides.
 - Nether and End turtles only live in a tank of their own dimension (Overworld turtles live in any).
 - Screens: the nursery and tank show the dimension next to the title; a baby or clutch away from home shows ▼ (stunted) or a
-  light blue ✕ ("Not growing"), with a tooltip. Wild and nest eggs never hatch Nether or End types.
+  light blue ✕ ("Not growing"), with a tooltip. Wild eggs never hatch Nether or End types; of the nests, only those in the Nether and the End do.
 - Test: `/cheloniculture nursery [nether|end]`, `/cheloniculture tank <w> <d> [nether|end]`; the Try It Out tutorial
   "Nether and End turtles" builds all three nurseries, a Nether tank and two incubators.
 

@@ -109,6 +109,8 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("visit").then(CommandManager.argument("structure", StringArgumentType.word())
 				.suggests((ctx, b) -> CommandSource.suggestMatching(STRUCTURES, b))
 				.executes(c -> visit(c, StringArgumentType.getString(c, "structure")))))
+			.then(NestCommands.node())
+			.then(CommandManager.literal("worldgen").executes(c -> NestChecks.worldgen(c.getSource())))
 			.then(CommandManager.literal("nesteggs").executes(c -> nestEggs(c, null, null))
 				.then(CommandManager.literal("pool").then(CommandManager.argument("pool", StringArgumentType.word())
 					.suggests((ctx, b) -> CommandSource.suggestMatching(java.util.Arrays.stream(org.devines.cheloniculture.world.NestEggs.Pool.values()).map(org.devines.cheloniculture.world.NestEggs.Pool::asString), b))
@@ -172,18 +174,25 @@ public final class ChelonicultureCommand {
 		return t;
 	}
 
-	private static final List<String> STRUCTURES = List.of("turtle_nest", "gravel_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate");
+	private static final List<String> STRUCTURES = List.of("turtle_nest", "gravel_nest", "ruined_lab", "tide_gate_ruins", "buried_tide_gate", "soul_nest", "end_nest");
 
-	/** Teleports the player to the nearest not-yet-generated structure of that kind (generating it) (underwater ones: just above it, with night vision). */
+	/** Teleports the player to the nearest not-yet-generated structure of that kind (generating it) (underwater ones: just above it, with night vision),
+	 * in whatever dimension it is. Under an End nest it leaves a platform to stand on. */
 	private static int visit(CommandContext<ServerCommandSource> c, String id) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerCommandSource src = c.getSource();
 		net.minecraft.server.network.ServerPlayerEntity player = src.getPlayerOrThrow();
-		ServerWorld world = src.getWorld();
+		ServerWorld world = src.getServer().getWorld(NestCommands.dimension(id));
+		if (world == null) { src.sendError(Text.literal("This server doesn't have the dimension " + id + " is in")); return 0; }
 		var registry = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE);
 		var entry = registry.getEntry(net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, id)).orElse(null);
 		if (entry == null) { src.sendError(Text.literal("Unknown structure: " + id)); return 0; }
 		// skip ones in chunks that already exist (like treasure maps do): those were built by older code, or already found
-		var found = world.getChunkManager().getChunkGenerator().locateStructure(world, net.minecraft.registry.entry.RegistryEntryList.of(entry), player.getBlockPos(), 100, true);
+		var list = net.minecraft.registry.entry.RegistryEntryList.of(entry);
+		BlockPos from = NestCommands.from(world, player);
+		var found = world.getChunkManager().getChunkGenerator().locateStructure(world, list, from, 100, true);
+		// a soul nest can find a cave in its spot and give up: on to the next one
+		for (int i = 0; i < 8 && found != null && NestCommands.givenUp(world, id, found.getFirst(), entry.value()); i++)
+			found = world.getChunkManager().getChunkGenerator().locateStructure(world, list, from, 100, true);
 		if (found == null) { src.sendError(Text.literal("No new " + id + " within 1600 blocks")); return 0; }
 		BlockPos at = found.getFirst();
 		var start = world.getChunk(at).getStructureStart(entry.value()); // generates the chunk
@@ -192,6 +201,13 @@ public final class ChelonicultureCommand {
 		int floor = box.getMinY() + 8; // the piece box reaches 8 below its floor
 		int x = box.getCenter().getX(), z = box.getCenter().getZ();
 		for (BlockPos p : BlockPos.iterate(box.getMinX() >> 4, 0, box.getMinZ() >> 4, box.getMaxX() >> 4, 0, box.getMaxZ() >> 4)) world.getChunk(p.getX(), p.getZ());
+		if (world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
+			var kind = id.equals("end_nest") ? org.devines.cheloniculture.world.RuinStructure.Kind.END_NEST : org.devines.cheloniculture.world.RuinStructure.Kind.SOUL_NEST;
+			NestCommands.arrive(player, world, kind, new BlockPos(box.getMinX(), floor, box.getMinZ()));
+			player.giveItemStack(new net.minecraft.item.ItemStack(net.minecraft.item.Items.BRUSH));
+			src.sendFeedback(() -> Text.literal("Teleported to the " + id + " at " + x + " " + floor + " " + z), false);
+			return 1;
+		}
 		boolean wet = id.equals("ruined_lab") || id.equals("tide_gate_ruins");
 		double y = wet ? floor + 8 : world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z) + 1;
 		// stand off to the north so it is in view, looking at it
@@ -919,6 +935,7 @@ public final class ChelonicultureCommand {
 		// build each kind a few times (rotations and seeds vary) and count what it left
 		var gen = world.getChunkManager().getChunkGenerator();
 		for (var kind : org.devines.cheloniculture.world.RuinStructure.Kind.values()) {
+			if (kind == org.devines.cheloniculture.world.RuinStructure.Kind.SOUL_NEST || kind == org.devines.cheloniculture.world.RuinStructure.Kind.END_NEST) continue; // NestChecks
 			for (int i = 0; i < 4; i++) {
 				var piece = new org.devines.cheloniculture.world.RuinPiece(kind, base, net.minecraft.util.BlockRotation.values()[i], r.nextLong());
 				var box = piece.getBoundingBox();
@@ -1163,11 +1180,13 @@ public final class ChelonicultureCommand {
 		world.setBlockState(eggPos.down(), Blocks.AIR.getDefaultState());
 
 		nestPoolsTest(r, check);
+		NestChecks.run(world, base, check);
 	}
 
 	/** Wild egg parents: random slot genes and values, overworld types only, never past the generation cap. */
 	private static void nestPoolsTest(Random r, java.util.function.BiConsumer<Boolean, String> check) {
 		for (var pool : org.devines.cheloniculture.world.NestEggs.Pool.values()) {
+			if (pool.home != NurseryRealm.OVERWORLD) continue; // NestChecks
 			StringBuilder odds = new StringBuilder();
 			pool.odds().forEach((t, p) -> odds.append(t.id()).append(' ').append(String.format("%.1f%% ", p * 100)));
 			Cheloniculture.LOGGER.info("CHELO nest pool {} mother odds: {}", pool.asString(), odds);
@@ -1183,7 +1202,7 @@ public final class ChelonicultureCommand {
 					TurtleType t = g.turtleType();
 					seen.add(t);
 					int gen = TurtleTypes.generation(t);
-					if (!org.devines.cheloniculture.world.NestEggs.wildEligible(t) || t.has(org.devines.cheloniculture.genetics.Marker.NETHER)
+					if (!org.devines.cheloniculture.world.NestEggs.wildEligible(t, NurseryRealm.OVERWORLD) || t.has(org.devines.cheloniculture.genetics.Marker.NETHER)
 						|| t.has(org.devines.cheloniculture.genetics.Marker.END) || gen > org.devines.cheloniculture.world.NestEggs.MAX_GENERATION) { eligible = false; bad = t.id(); }
 					if (gen >= 2) deep++;
 					if (!g.traits().isEmpty()) withGenes++;
@@ -1208,7 +1227,7 @@ public final class ChelonicultureCommand {
 		for (int i = 0; i < 1000; i++) if (line.contains(org.devines.cheloniculture.world.NestEggs.roll(org.devines.cheloniculture.world.NestEggs.Pool.GRAVEL, r).mother().turtleType())) stoneLine++;
 		check.accept(stoneLine > 300, "gravel pool: mostly the stone line (" + stoneLine + "/1000 mothers)");
 		check.accept(!org.devines.cheloniculture.world.NestEggs.Pool.GRAVEL.types().contains(TurtleTypes.NETHERRACK)
-			&& !org.devines.cheloniculture.world.NestEggs.Pool.LAB.types().contains(TurtleTypes.CHAOS), "no nether, end or top-tier types in any pool");
+			&& !org.devines.cheloniculture.world.NestEggs.Pool.LAB.types().contains(TurtleTypes.CHAOS), "no nether, end or top-tier types in any pool of the Overworld");
 	}
 
 	private static int selftest(CommandContext<ServerCommandSource> c) {
@@ -1624,7 +1643,7 @@ public final class ChelonicultureCommand {
 					for (int i = 0; i < 20000 && hatchery.clutchCount() > 0; i++) IncubatorBlockEntity.tick(world, incPos, world.getBlockState(incPos), hatchery);
 					// the only tube brings eggs in, so they come out on top instead of waiting inside for good
 					stuck += hatchery.waitingCount();
-					for (TurtleEntity baby : world.getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(incPos).expand(2), TurtleEntity::isBaby)) { if (TurtleHooks.genomeOf(baby) != null) kids.add(TurtleHooks.genomeOf(baby)); baby.discard(); } // a wild one that came with the beach has none yet
+					for (TurtleEntity baby : world.getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(incPos).expand(2), TurtleEntity::isBaby)) { kids.add(TurtleHooks.genomeOf(baby)); baby.discard(); }
 				}
 				hatched.put(kind, spread.applyAsDouble(kids));
 

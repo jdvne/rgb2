@@ -14,6 +14,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -39,8 +40,8 @@ import java.util.List;
 
 /**
  * The part of /briars for harvested thorns: {@code cactus} (cacti, an axe and dethorned cactus to place), {@code regrow [ticks]} (fast-forwards nearby cacti),
- * {@code crown [fight|prick]} (puts one on you), {@code strewn} (briar patches to walk over),
- * {@code thornproof [leggings|without]} (a path through everything that pricks, and the armor for it), {@code hedge} (cows that keep out of it) and
+ * {@code crown [fight|prick]} (puts one on you, and on an armor stand), {@code strewn} (briar patches to walk over),
+ * {@code thornproof [leggings|without]} (a path through all the brush, and armor with Bushwhacker for it), {@code hedge} (cows that keep out of it) and
  * {@code pond} (kudzu beside water).
  */
 public final class ThornItemsCommand {
@@ -139,6 +140,11 @@ public final class ThornItemsCommand {
 		}
 		if (!fight) {
 			player.giveItemStack(new ItemStack(ModBlocks.BRIAR, 8));
+			ArmorStandEntity stand = EntityType.ARMOR_STAND.spawn(src.getWorld(), player.getBlockPos().offset(player.getHorizontalFacing(), 2), SpawnReason.COMMAND);
+			if (stand != null) { // facing you, to see how the crown sits
+				stand.setYaw(player.getHorizontalFacing().getOpposite().getPositiveHorizontalDegrees());
+				stand.equipStack(EquipmentSlot.HEAD, new ItemStack(ModBlocks.CROWN_OF_THORNS));
+			}
 			return say(src, Text.translatable("command.briars.crown"));
 		}
 		LivingEntity husk = EntityType.HUSK.spawn(src.getWorld(), player.getBlockPos().offset(player.getHorizontalFacing(), 4), SpawnReason.COMMAND); // doesn't burn by day
@@ -155,10 +161,10 @@ public final class ThornItemsCommand {
 			world.setBlockState(origin.offset(forward, f).offset(right, r), patch.with(BriarPatchBlock.FLOWER_AMOUNT, 4).with(BriarPatchBlock.FACING, Direction.fromHorizontalQuarterTurns(f + r + 1)), Block.NOTIFY_ALL);
 	}
 
-	/** The gauntlet, with nothing on your legs and feet but one Thornproof piece, or not even that. What you had on goes in your inventory. */
+	/** The gauntlet, with nothing on your legs and feet but one Bushwhacker piece, or not even that. What you had on goes in your inventory. */
 	private static int thornproof(ServerCommandSource src, @Nullable Item armor, @Nullable EquipmentSlot slot) throws CommandSyntaxException {
 		ServerPlayerEntity player = src.getPlayerOrThrow();
-		RegistryEntry<Enchantment> enchantment = CrownOfThorns.enchantment(src.getWorld(), Briars.THORNPROOF);
+		RegistryEntry<Enchantment> enchantment = CrownOfThorns.enchantment(src.getWorld(), Briars.BUSHWHACKER);
 		if (enchantment == null) return 0;
 		for (EquipmentSlot s : List.of(EquipmentSlot.FEET, EquipmentSlot.LEGS)) {
 			ItemStack before = player.getEquippedStack(s).copy();
@@ -183,13 +189,24 @@ public final class ThornItemsCommand {
 		return all;
 	}
 
-	/** A path three wide with a row of each of {@link #thorny}, and a cactus at the end. */
+	/** Everything that slows you: {@link #thorny} but for its briar patches, then kudzu, a mat of it and a dense one. */
+	static List<BlockState> brush() {
+		List<BlockState> all = new ArrayList<>(thorny());
+		all.removeLast();
+		all.add(ModBlocks.KUDZU.getDefaultState().with(MultifaceBlock.getProperty(Direction.DOWN), true));
+		all.add(ModBlocks.KUDZU_MAT.getDefaultState());
+		all.add(ModBlocks.DENSE_KUDZU_MAT.getDefaultState());
+		return all;
+	}
+
+	/** A path three wide with a row of briar patches, then one of each of {@link #brush}, and a cactus at the end. */
 	static void gauntlet(ServerWorld world, BlockPos origin, Direction forward) {
-		ground(world, origin, forward, 3, 12, Blocks.GRASS_BLOCK);
-		List<BlockState> rows = thorny();
+		ground(world, origin, forward, 3, 14, Blocks.GRASS_BLOCK);
+		List<BlockState> rows = new ArrayList<>(brush());
+		rows.addFirst(thorny().getLast());
 		for (int i = 0; i < rows.size(); i++) for (int r = -1; r <= 1; r++)
 			world.setBlockState(origin.offset(forward, i + 2).offset(forward.rotateYClockwise(), r), rows.get(i), Block.NOTIFY_ALL);
-		BlockPos cactus = origin.offset(forward, 11);
+		BlockPos cactus = origin.offset(forward, 13);
 		world.setBlockState(cactus.down(), Blocks.SAND.getDefaultState(), Block.NOTIFY_ALL);
 		for (int y = 0; y < 2; y++) world.setBlockState(cactus.up(y), Blocks.CACTUS.getDefaultState(), Block.NOTIFY_ALL);
 	}

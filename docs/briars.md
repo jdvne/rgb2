@@ -77,16 +77,24 @@ What briars make:
   Breaking them by hand pricks. Water washes them away, and kudzu smothers them.
 - **Crown of Thorns** (5 briars, as a helmet): a leather cap's armor and durability, repaired with briars. Strikes back at attackers
   as Thorns II does, by itself, wearing the crown as Thorns wears armor; enchanted with Thorns II or better, that counts instead. About once a minute, at random, it pricks its
-  wearer for half a heart, through any armor (`briars:crown_of_thorns`). `CrownOfThorns`; mobs can wear it too.
+  wearer for half a heart, through any armor (`briars:crown_of_thorns`). `CrownOfThorns`; mobs can wear it too. Worn, it is a model of its own
+  (`client/CrownRenderer`): two crossed canes around the head above the eyes, thorns standing up from them, the face clear.
 
 `/briars cactus`, `regrow [ticks]`, `strewn`, `crown`, `crown fight`, `crown prick` set each of these up at once.
 
-## Thornproof
+## Bushwhacker
 
 An enchantment for boots or leggings (issue #62; one piece is enough, a second adds nothing), one level, from enchanting tables, books,
-loot and librarians like any common one. Nothing that pricks does any harm, sound and flinch included: walking through, picking or breaking
-briars and thistles, briar patches, the crown of thorns' own pricks, the vanilla cactus and sweet berry bush. That list is the damage
-type tag `#briars:pricks`. Bushes still slow you, and eating a thorny berry still hurts. All of it is data: `data/briars/enchantment/thornproof.json`.
+loot and librarians like any common one. You cut through all the brush. It was called Thornproof at first, and its id still is
+`briars:thornproof`, so gear from then has it.
+
+- **Nothing that pricks does any harm**, sound and flinch included: walking through, picking or breaking
+  briars and thistles, briar patches, the crown of thorns' own pricks, the vanilla cactus and sweet berry bush. That list is the damage
+  type tag `#briars:pricks`, and this half is all data: `data/briars/enchantment/thornproof.json`. Eating a thorny berry still hurts.
+- **No brush slows you**: briars, thistles, sweet berry bushes, kudzu and both its mats. That list is the block tag `#briars:brush`; the one test is
+  `Bushwhacker.cutsThrough`, asked by `mixin/EntityMixin` where vanilla slows an entity and by the kudzu blocks themselves. A bush still breaks
+  your fall. Quicksand and cobwebs are not brush.
+
 `/briars thornproof [leggings|without]` builds a path through all of them and dresses you for it.
 
 ## Kudzu

@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "cheloniculture:sand_layer",
-    "cheloniculture:gravel_layer"
+    "cheloniculture:gravel_layer",
+    "cheloniculture:soul_sand_layer",
+    "cheloniculture:suspicious_soul_sand",
+    "cheloniculture:crushed_end_stone",
+    "cheloniculture:crushed_end_stone_layer",
+    "cheloniculture:suspicious_crushed_end_stone"
   ]
 }

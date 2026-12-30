@@ -46,6 +46,8 @@ public class RuinPiece extends StructurePiece {
 	public static final RegistryKey<LootTable> NEST_LOOT = loot("archaeology/turtle_nest");
 	public static final RegistryKey<LootTable> GRAVEL_NEST_LOOT = loot("archaeology/gravel_nest");
 	public static final RegistryKey<LootTable> GRAVEL_FINDS_LOOT = loot("archaeology/gravel_nest_finds");
+	public static final RegistryKey<LootTable> SOUL_NEST_LOOT = loot("archaeology/soul_nest");
+	public static final RegistryKey<LootTable> END_NEST_LOOT = loot("archaeology/end_nest");
 	public static final RegistryKey<LootTable> LAB_DIG_LOOT = loot("archaeology/ruined_lab");
 	public static final RegistryKey<LootTable> LAB_CHEST_LOOT = loot("chests/ruined_lab");
 	public static final RegistryKey<LootTable> GATE_DIG_LOOT = loot("archaeology/tide_gate_ruins");
@@ -100,6 +102,8 @@ public class RuinPiece extends StructurePiece {
 		switch (kind) {
 			case NEST -> nest(c);
 			case GRAVEL_NEST -> gravelNest(c);
+			case SOUL_NEST -> soulNest(c);
+			case END_NEST -> endNest(c);
 			case LAB -> lab(c);
 			case TIDE_GATE -> tideGate(c, false);
 			case BURIED_TIDE_GATE -> tideGate(c, true);
@@ -189,6 +193,66 @@ public class RuinPiece extends StructurePiece {
 			int[] f = rim[(start + i) % rim.length];
 			c.brushable(f[0], 0, f[1], Blocks.SUSPICIOUS_GRAVEL, GRAVEL_FINDS_LOOT, Blocks.STONE);
 		}
+	}
+
+	/** A mound of soul sand on a cavern floor of a soul sand valley, sloping off in soul sand layers, with one or two Nether clutches buried under it. */
+	private void soulNest(Canvas c) {
+		// caves are carved after the spot was chosen, and basalt pillars grown: look again. The neighboring chunk may have built its half already.
+		BlockState above = c.get(2, 1, 2);
+		if (!(above.isAir() || above.isOf(Blocks.SOUL_SAND) && c.get(2, 0, 2).isOf(ModBlocks.SUSPICIOUS_SOUL_SAND))) return;
+		for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) if (hollow(c.get(x, -2, z)) || c.get(x, 0, z).isLiquid() || c.get(x, 1, z).isLiquid()) return;
+		Random r = Random.create(seed);
+		boolean second = r.nextBoolean();
+		int sx = r.nextBoolean() ? 1 : 3;
+		for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) {
+			int ring = Math.max(Math.abs(x - 2), Math.abs(z - 2));
+			if (ring <= 1) { // the bed the eggs are buried in
+				if (hollow(c.get(x, -1, z))) c.set(x, -1, z, Blocks.SOUL_SOIL.getDefaultState());
+				c.set(x, 0, z, Blocks.SOUL_SAND.getDefaultState());
+			}
+			if (hollow(c.get(x, 0, z)) || !c.get(x, 1, z).isAir()) continue;
+			boolean heap = ring <= 1 && (x == 2 || z == 2);
+			if (heap) c.set(x, 1, z, Blocks.SOUL_SAND.getDefaultState());
+			int n = slope(c, x, z, 27);
+			if (n > 0 && c.get(x, heap ? 2 : 1, z).isAir()) c.set(x, heap ? 2 : 1, z, ModBlocks.SOUL_SAND_LAYER.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, n));
+		}
+		c.brushable(2, 0, 2, ModBlocks.SUSPICIOUS_SOUL_SAND, SOUL_NEST_LOOT, Blocks.SOUL_SOIL);
+		if (second) c.brushable(sx, 0, 2, ModBlocks.SUSPICIOUS_SOUL_SAND, SOUL_NEST_LOOT, Blocks.SOUL_SOIL);
+	}
+
+	/**
+	 * The sand nest upside down, under an outer End island: y = 0 is the lowest rock of the island, the clutches sit in it, and the mound of
+	 * crushed end stone hangs below them, sloping off in layers that hang too.
+	 */
+	private void endNest(Canvas c) {
+		BlockState below = c.get(2, -1, 2);
+		if (!(below.isAir() || below.isOf(ModBlocks.CRUSHED_END_STONE))) return;
+		for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) for (int y = 1; y <= 3; y++) if (hollow(c.get(x, y, z))) return; // an island over all of it
+		Random r = Random.create(seed);
+		boolean second = r.nextBoolean();
+		int sx = r.nextBoolean() ? 1 : 3;
+		for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) {
+			int ring = Math.max(Math.abs(x - 2), Math.abs(z - 2));
+			if (ring <= 1) c.set(x, 0, z, ModBlocks.CRUSHED_END_STONE.getDefaultState());
+			if (hollow(c.get(x, 0, z)) || !c.get(x, -1, z).isAir()) continue;
+			boolean heap = ring <= 1 && (x == 2 || z == 2);
+			if (heap) c.set(x, -1, z, ModBlocks.CRUSHED_END_STONE.getDefaultState());
+			int n = slope(c, x, z, 28);
+			if (n > 0 && c.get(x, heap ? -2 : -1, z).isAir()) c.set(x, heap ? -2 : -1, z, ModBlocks.CRUSHED_END_STONE_LAYER.getDefaultState()
+				.with(org.devines.cheloniculture.block.HangingLayerBlock.HANGING, true).with(net.minecraft.block.SnowBlock.LAYERS, n));
+		}
+		c.find(2, 0, 2, ModBlocks.SUSPICIOUS_CRUSHED_END_STONE, END_NEST_LOOT);
+		if (second) c.find(sx, 0, 2, ModBlocks.SUSPICIOUS_CRUSHED_END_STONE, END_NEST_LOOT);
+	}
+
+	private static boolean hollow(BlockState s) { return s.isAir() || s.isLiquid() || s.isReplaceable(); }
+
+	/** How many layers a nest's mound has at (x, z), as the sand nest's: 3-4 on the crown, 1-2 on the arms, 5-6 in the inner corners, 2-3 round the rim. */
+	private static int slope(Canvas c, int x, int z, int salt) {
+		int dx = Math.abs(x - 2), dz = Math.abs(z - 2), more = (int) (c.noise(x, 1, z, salt) * 2);
+		if (dx + dz == 0) return 3 + more;
+		if (dx <= 1 && dz <= 1) return (dx + dz == 1 ? 1 : 5) + more;
+		return dx + dz < 4 ? 2 + more : more; // the rim's own corners, now and then
 	}
 
 	private static BlockState gravelLayers(int n) {
@@ -370,6 +434,9 @@ public class RuinPiece extends StructurePiece {
 		return (n < 0.4f ? Blocks.MOSSY_STONE_BRICKS : n < 0.65f ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).getDefaultState();
 	}
 
+	/** The low corner of its ground layer. */
+	public BlockPos origin() { return origin; }
+
 	/** Where a local position of this piece is in the world. */
 	public BlockPos worldPos(int x, int y, int z) {
 		int w = kind.width, d = kind.depth;
@@ -459,6 +526,13 @@ public class RuinPiece extends StructurePiece {
 			if (!chunkBox.contains(p)) return;
 			BlockState below = world.getBlockState(p.down());
 			if (below.isAir() || below.isLiquid() || below.isReplaceable()) world.setBlockState(p.down(), support.getDefaultState(), Block.NOTIFY_LISTENERS);
+			find(x, y, z, block, loot);
+		}
+
+		/** A suspicious block with a loot table; {@link #brushable} for the kinds that fall. */
+		void find(int x, int y, int z, Block block, RegistryKey<LootTable> loot) {
+			BlockPos p = at(x, y, z);
+			if (!chunkBox.contains(p)) return;
 			world.setBlockState(p, block.getDefaultState(), Block.NOTIFY_LISTENERS);
 			if (world.getBlockEntity(p) instanceof BrushableBlockEntity b) b.setLootTable(loot, (long) (noise(x, y, z, 21) * Long.MAX_VALUE));
 		}

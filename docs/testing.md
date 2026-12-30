@@ -28,7 +28,7 @@ lists each mod's command, marker and time limit.
 ## Where a check goes
 
 1. The mod's self-test (`/<mod> selftest`), if it can be shown on something the test builds itself. Nearly everything can.
-2. Paratech's `command/WorldgenChecks` (`/paratech worldgen`), only if it needs the real world generator: that a structure is found, stands in the right
+2. The mod's `worldgen` command (Paratech's `command/WorldgenChecks`, Cheloniculture's `command/NestChecks`), only if it needs the real world generator: that a structure is found, stands in the right
    ground, comes out whole. Another mod's first such check needs a `worldgen` command of its own and a line in `SUITES`.
 3. The playtest checklist ([playtesting.md](playtesting.md)), if only a player can see it: rendering, GUIs, feel.
 
@@ -43,6 +43,8 @@ moving it to `worldgen`.
   Don't put speed measurements in a self-test.
 - **Dice** come from `world.getRandom()`, `Random.create()` or a fixed seed, never `Math.random()` or `new java.util.Random()`: `Steady` doesn't reach those.
   A check of odds takes enough rolls that any seed passes.
+- **Chunks round spawn** are ready for entities when a suite starts: `Steady` waits for the ones spawn keeps loaded (three chunks each way), which the server doesn't
+  before it says it is done. An entity spawned in a chunk that isn't ready never enters the world until the suite is over, so build near spawn.
 - **Light** is worked out on another thread: call `Light.settle` (packcore) after building and before looking at crops, spawning or growth.
 - **Terrain** is made on other threads too, so its details vary a little even on one seed. In `worldgen`, check what must hold for any terrain, not exact counts,
   and allow for a vanilla structure standing in ours.

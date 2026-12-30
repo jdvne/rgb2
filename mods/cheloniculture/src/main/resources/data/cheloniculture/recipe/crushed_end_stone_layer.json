@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": "cheloniculture:crushed_end_stone"
+  },
+  "result": {
+    "id": "cheloniculture:crushed_end_stone_layer",
+    "count": 6
+  }
+}

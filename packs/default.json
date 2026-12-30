@@ -25,6 +25,7 @@
     "lithium": true,
     "ferrite-core": true,
     "immediatelyfast": true,
+    "lambdynamiclights": true,
     "zoomify": true,
     "yacl": true,
     "fabric-language-kotlin": true

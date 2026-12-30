@@ -23,6 +23,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.Heightmap;
 import org.devines.briars.Briars;
+import org.devines.briars.Bushwhacker;
 import org.devines.briars.ModBlocks;
 import org.devines.briars.Thorns;
 import org.jetbrains.annotations.Nullable;
@@ -165,7 +166,7 @@ public class KudzuBlock extends MultifaceGrowthBlock implements Fertilizable {
 
 	@Override
 	protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-		if (entity instanceof LivingEntity && entity.isOnGround() && hasDirection(state, Direction.DOWN))
+		if (entity instanceof LivingEntity && entity.isOnGround() && hasDirection(state, Direction.DOWN) && !Bushwhacker.cutsThrough(entity, state))
 			entity.setVelocity(entity.getVelocity().multiply(Thorns.KUDZU_SLOW, 1, Thorns.KUDZU_SLOW));
 	}
 

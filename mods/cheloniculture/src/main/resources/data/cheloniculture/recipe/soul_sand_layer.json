@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:soul_sand"
+  },
+  "result": {
+    "id": "cheloniculture:soul_sand_layer",
+    "count": 6
+  }
+}

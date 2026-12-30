@@ -43,6 +43,7 @@ import net.minecraft.util.math.Vec3d;
 import org.devines.briars.Briar;
 import org.devines.briars.Briars;
 import org.devines.briars.BriarsCommand;
+import org.devines.briars.Bushwhacker;
 import org.devines.briars.CrownOfThorns;
 import org.devines.briars.Harvest;
 import org.devines.briars.ModBlocks;
@@ -59,7 +60,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-/** The self-test's part for harvested briars (issues #61 and #62): cutting them, the dethorned cactus, the briar patch, the crown of thorns and Thornproof. */
+/** The self-test's part for harvested briars (issues #61 and #62): cutting them, the dethorned cactus, the briar patch, the crown of thorns and Bushwhacker. */
 public final class ThornItemChecks {
 	public static void run(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
 		FakePlayer player = FakePlayer.get(world);
@@ -72,7 +73,7 @@ public final class ThornItemChecks {
 			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 			patch(world, origin, check);
 			crown(world, origin, check);
-			thornproof(world, origin, check);
+			bushwhacker(world, origin, check);
 			scenes(world, origin.up(2), check);
 		} finally {
 			player.setStackInHand(Hand.MAIN_HAND, held);
@@ -91,7 +92,9 @@ public final class ThornItemChecks {
 		check.accept(cacti == 6 && bald == 2, "the cactus row has 6 cactus and 2 dethorned, got " + cacti + " and " + bald);
 		ThornItemsCommand.gauntlet(world, start, Direction.NORTH);
 		int thorny = count(world, origin, s -> Harvest.isThorny(s) || s.isOf(Blocks.SWEET_BERRY_BUSH) || s.isOf(ModBlocks.BRIAR_PATCH));
-		check.accept(thorny == 7 * 3 + 2, "the Thornproof path has 23 thorny blocks, got " + thorny);
+		check.accept(thorny == 7 * 3 + 2, "the Bushwhacker path has 23 thorny blocks, got " + thorny);
+		int kudzu = count(world, origin, KudzuBlock::isKudzu);
+		check.accept(kudzu == 9, "...and 9 of kudzu, got " + kudzu);
 		ThornItemsCommand.strewn(world, start, Direction.NORTH);
 		int patches = count(world, origin, s -> s.isOf(ModBlocks.BRIAR_PATCH));
 		check.accept(patches == 4 + 18, "22 blocks are strewn with briar patches, got " + patches);
@@ -330,6 +333,7 @@ public final class ThornItemChecks {
 		ItemStack crown = new ItemStack(ModBlocks.CROWN_OF_THORNS);
 		var equippable = crown.get(DataComponentTypes.EQUIPPABLE);
 		check.accept(equippable != null && equippable.slot() == EquipmentSlot.HEAD, "a crown of thorns goes on the head");
+		check.accept(equippable != null && equippable.cameraOverlay().isEmpty(), "a crown of thorns puts nothing over the wearer's view");
 		check.accept(crown.canRepairWith(new ItemStack(ModBlocks.BRIAR)), "briars repair the crown");
 
 		// it pricks: about once in CROWN_PRICK_CHANCE ticks, half a heart, whatever armor there is; and only on a head
@@ -356,42 +360,87 @@ public final class ThornItemChecks {
 		check.accept(cow.getRecentDamageSource() != null && cow.getRecentDamageSource().isOf(DamageTypes.THORNS), "...with Thorns damage");
 	}
 
-	private static void thornproof(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
-		RegistryEntry<Enchantment> thornproof = CrownOfThorns.enchantment(world, Briars.THORNPROOF);
-		check.accept(thornproof != null, "Thornproof is registered");
-		if (thornproof == null) return;
-		check.accept(thornproof.value().getMaxLevel() == 1, "Thornproof has one level");
+	private static void bushwhacker(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
+		RegistryEntry<Enchantment> bushwhacker = CrownOfThorns.enchantment(world, Briars.BUSHWHACKER);
+		check.accept(bushwhacker != null, "Bushwhacker is registered");
+		if (bushwhacker == null) return;
+		check.accept(bushwhacker.value().getMaxLevel() == 1, "Bushwhacker has one level");
 		for (var way : List.of(EnchantmentTags.IN_ENCHANTING_TABLE, EnchantmentTags.TRADEABLE, EnchantmentTags.ON_RANDOM_LOOT))
-			check.accept(thornproof.isIn(way), "Thornproof can be had by " + way.id());
+			check.accept(bushwhacker.isIn(way), "Bushwhacker can be had by " + way.id());
 		for (Item item : List.of(Items.DIAMOND_BOOTS, Items.LEATHER_LEGGINGS, Items.BOOK, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE)) {
 			boolean wanted = item != Items.DIAMOND_HELMET && item != Items.DIAMOND_CHESTPLATE;
-			boolean offered = EnchantmentHelper.getPossibleEntries(20, new ItemStack(item), Stream.of(thornproof)).size() == 1;
-			check.accept(offered == wanted, "an enchanting table " + (wanted ? "offers" : "doesn't offer") + " Thornproof on " + item);
+			boolean offered = EnchantmentHelper.getPossibleEntries(20, new ItemStack(item), Stream.of(bushwhacker)).size() == 1;
+			check.accept(offered == wanted, "an enchanting table " + (wanted ? "offers" : "doesn't offer") + " Bushwhacker on " + item);
 		}
 
 		var sources = world.getDamageSources();
 		for (Item armor : new Item[] {Items.IRON_BOOTS, Items.IRON_LEGGINGS, null}) {
 			boolean safe = armor != null;
-			String who = safe ? "in Thornproof " + armor : "without Thornproof";
+			String who = safe ? "in Bushwhacker " + armor : "without Bushwhacker";
 			for (DamageSource prick : List.of(sources.create(Briars.BRIAR), sources.create(Briars.CROWN), sources.cactus(), sources.sweetBerryBush()))
-				check.accept(proofed(world, origin, armor, thornproof).damage(world, prick, 1) != safe, prick.getName() + (safe ? " does nothing " : " hurts ") + who);
+				check.accept(proofed(world, origin, armor, bushwhacker).damage(world, prick, 1) != safe, prick.getName() + (safe ? " does nothing " : " hurts ") + who);
 			for (DamageSource other : List.of(sources.create(Briars.BRIAR_BERRY), sources.generic(), sources.fall()))
-				check.accept(proofed(world, origin, armor, thornproof).damage(world, other, 5), other.getName() + " still hurts " + who);
+				check.accept(proofed(world, origin, armor, bushwhacker).damage(world, other, 5), other.getName() + " still hurts " + who);
 			world.setBlockState(origin, ModBlocks.BRIAR_PATCH.getDefaultState().with(BriarPatchBlock.FLOWER_AMOUNT, 4), Block.NOTIFY_LISTENERS);
-			LivingEntity walker = proofed(world, origin, armor, thornproof);
+			LivingEntity walker = proofed(world, origin, armor, bushwhacker);
 			walker.move(MovementType.SELF, new Vec3d(0.2, 0, 0));
 			walker.tickBlockCollision();
 			check.accept(walker.getHealth() == walker.getMaxHealth() == safe, "walking over a briar patch " + who + " leaves " + walker.getHealth() + " health");
 			world.setBlockState(origin, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
 		}
+		fullSpeed(world, origin, bushwhacker, check);
 	}
 
-	/** A husk wearing {@code armor} with Thornproof, or nothing if null. */
-	private static MobEntity proofed(ServerWorld world, BlockPos origin, Item armor, RegistryEntry<Enchantment> thornproof) {
+	/** Walking speed through each kind of brush, for a player who moves as on their own client: slower without the enchantment, as on bare ground with it. */
+	private static void fullSpeed(ServerWorld world, BlockPos origin, RegistryEntry<Enchantment> bushwhacker, BiConsumer<Boolean, String> check) {
+		double open = walked(world, origin, Blocks.AIR.getDefaultState(), null, bushwhacker);
+		check.accept(open > 3, "a player walks over 3 blocks in the open in " + WALK_TICKS + " ticks, " + open);
+		for (BlockState brush : ThornItemsCommand.brush()) {
+			check.accept(brush.isIn(Bushwhacker.BRUSH), brush + " is in #briars:brush");
+			double slowed = walked(world, origin, brush, null, bushwhacker);
+			check.accept(slowed < open * 0.95, brush + " slows a player without Bushwhacker, " + slowed + " blocks to " + open + " in the open");
+			for (Item armor : List.of(Items.IRON_BOOTS, Items.IRON_LEGGINGS)) {
+				double free = walked(world, origin, brush, armor, bushwhacker);
+				check.accept(Math.abs(free - open) < open * 0.02, brush + " doesn't slow a player in Bushwhacker " + armor + ", " + free + " blocks to " + open + " in the open");
+			}
+		}
+		for (BlockState other : List.of(Blocks.COBWEB.getDefaultState(), ModBlocks.QUICKSAND.getDefaultState())) {
+			check.accept(!other.isIn(Bushwhacker.BRUSH), other + " isn't brush");
+			double held = walked(world, origin, other, Items.IRON_BOOTS, bushwhacker);
+			check.accept(held < open * 0.5, "Bushwhacker does nothing against " + other + ", " + held + " blocks to " + open);
+		}
+	}
+
+	private static final int WALK_TICKS = 30;
+
+	/** How far a player gets along a strip of {@code through}, wearing {@code armor} with Bushwhacker, or nothing if null. */
+	private static double walked(ServerWorld world, BlockPos origin, BlockState through, Item armor, RegistryEntry<Enchantment> bushwhacker) {
+		List<BlockPos> strip = new ArrayList<>();
+		for (BlockPos p : BlockPos.iterate(origin.add(-1, 0, -4), origin.add(1, 0, 6))) strip.add(p.toImmutable());
+		for (BlockPos p : strip) world.setBlockState(p, through, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		double top = through.isOf(ModBlocks.QUICKSAND) ? 0 : Math.max(0, through.getCollisionShape(world, origin).getMax(Direction.Axis.Y));
+		var walker = new QuicksandChecks.Walker(world, origin.getX() + 0.5, origin.getY() + top, origin.getZ() - 3);
+		if (armor != null) {
+			ItemStack stack = enchanted(armor, bushwhacker);
+			walker.equipStack(stack.get(DataComponentTypes.EQUIPPABLE).slot(), stack);
+		}
+		double from = walker.getZ();
+		walker.walk(1, false, false, WALK_TICKS, i -> false);
+		for (BlockPos p : strip) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		return walker.getZ() - from;
+	}
+
+	private static ItemStack enchanted(Item armor, RegistryEntry<Enchantment> bushwhacker) {
+		ItemStack stack = new ItemStack(armor);
+		stack.addEnchantment(bushwhacker, 1);
+		return stack;
+	}
+
+	/** A husk wearing {@code armor} with Bushwhacker, or nothing if null. */
+	private static MobEntity proofed(ServerWorld world, BlockPos origin, Item armor, RegistryEntry<Enchantment> bushwhacker) {
 		MobEntity husk = mob(world, EntityType.HUSK, origin);
 		if (armor == null) return husk;
-		ItemStack stack = new ItemStack(armor);
-		stack.addEnchantment(thornproof, 1);
+		ItemStack stack = enchanted(armor, bushwhacker);
 		husk.equipStack(stack.get(DataComponentTypes.EQUIPPABLE).slot(), stack);
 		return husk;
 	}

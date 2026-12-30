@@ -19,6 +19,7 @@ public class BriarsClient implements ClientModInitializer {
 		// kudzu takes the biome's foliage color, like vines
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) ->
 			world != null && pos != null ? BiomeColors.getFoliageColor(world, pos) : FoliageColors.DEFAULT, ModBlocks.KUDZU, ModBlocks.KUDZU_MAT, ModBlocks.DENSE_KUDZU_MAT, ModBlocks.KUDZU_SHROUD);
+		CrownRenderer.register();
 		ConsumeOverlay.register();
 	}
 }
