@@ -1,0 +1,20 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "pqp",
+    "S4S",
+    "pqp"
+  ],
+  "corners": "ssss",
+  "key": {
+    "p": "paratech:encoded_copper_ingot",
+    "q": "paratech:hyper_compressed_iron_sheet",
+    "S": "paratech:scrantonum_ingot",
+    "4": "paratech:perpetual_motion_generator_4",
+    "s": "paratech:steel_gearbox"
+  },
+  "data": "perpetual_motion_5",
+  "result": {
+    "id": "paratech:perpetual_motion_generator_5"
+  }
+}

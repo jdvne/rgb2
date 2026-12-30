@@ -695,6 +695,30 @@ def orbits(x, y):
     return window(case, 1, 1, 14, 14, inner)(x, y)
 
 
+def cradle(x, y):
+    """Generator 5: Newton's cradle in an iron case, copper balls that never lose their swing."""
+    frame, y = y // 16, y % 16
+    t = 2 * math.pi * frame / WHEEL_FRAMES
+    swing = math.sin(t)                                                          # below zero the left ball is out, above it the right one
+    balls = []
+    for i in range(3):
+        a = .5 * (min(0, swing) if i == 0 else max(0, swing) if i == 2 else 0)
+        balls.append((5.5 + 2 * i, 5.5 + 2 * i + 6.5 * math.sin(a), 3 + 6.5 * math.cos(a)))
+    def inner(x, y):
+        if y in (2, 3): return shade(SCRANTONUM, 1.2 if y == 2 else .8, RUST)
+        for _, bx, by in balls:
+            u, v = x - round(bx - .5), y - round(by - .5)
+            if u in (0, 1) and v in (0, 1): return shade(COPPER, (1.6, 1.05, .9, .55)[u + 2 * v])
+        for top, bx, by in balls:
+            if y < by and round(top - .5 + (bx - top) * (y - 3) / (by - 3)) == x: return shade(IRON, .75)
+        if y == 13: return shade(STEEL, .8)
+        return shade(CYAN, 1.3) if frame in (0, 1) and (x, y) in ((11, 8), (12, 7)) or frame in (6, 7) and (x, y) in ((4, 8), (3, 7)) else None
+    def case(x, y):
+        if x in (0, 15) and y in (0, 15): return shade(COPPER, 1.2)
+        return shade(IRON, .5 if x == 15 or y == 15 else 1.2 if x == 0 or y == 0 else .8)
+    return window(case, 1, 1, 14, 14, inner)(x, y)
+
+
 CREATIVE = 0xC04AD8
 
 
@@ -1083,6 +1107,7 @@ GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
     "perpetual_motion_generator_3": (meshed, casing(GOLD, 13, REDSTONE), CYAN),
     "perpetual_motion_generator_4": (orbits, casing(0x4A4650, 15, GOLD), VIOLET),
+    "perpetual_motion_generator_5": (cradle, casing(IRON, 17, COPPER), COPPER),
     "creative_generator": (endless, casing(CREATIVE, 14, WHITE), WHITE),
 }
 ITEMS = {

@@ -46,7 +46,8 @@ lower ones of its kind and does for their recipes.
 | T2 Perpetual Motion | a Perpetual Motion Generator 1 |
 | T3 Perpetual Motion | a Perpetual Motion Generator 2 |
 | T4 Perpetual Motion | a Perpetual Motion Generator 3 |
-| T5 Perpetual Motion | a Perpetual Motion Generator 4 (nothing uses it yet) |
+| T5 Perpetual Motion | a Perpetual Motion Generator 4 |
+| T6 Perpetual Motion | a Perpetual Motion Generator 5 |
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
@@ -117,6 +118,12 @@ i . . . T      Material Encoding Machine: T1 Processing
 . C G C .      C electronum coil, G glass, u copper coil, M basic machine core
 . u M u .
 T . . . i
+
+s . . . s      Perpetual Motion Generator 5: T5 Perpetual Motion
+. c i c .      s steel gearbox, c encoded copper, i hyper-compressed iron sheet, S scrantonum, 4 Generator 4
+. S 4 S .
+. c i c .
+s . . . s
 
 E . . . E      Quantum Coil: T1 Processing (the issue says "Production")
 . o O o .      E encoded electronum, o gold coil, O encoded obsidian, S hyper-compressed carbon steel sheet

@@ -18,8 +18,8 @@ public final class Rf {
 	public static final int WIRE_MAX = 4_096;
 
 	// ---- generators ------------------------------------------------------------------------------------------------
-	/** Perpetual Motion Generators 1 to 4. */
-	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100;
+	/** Perpetual Motion Generators 1 to 6. */
+	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100, MOTION_5_PER_TICK = 250, MOTION_6_PER_TICK = 500;
 	/** Each of them stores this many ticks of what it makes. */
 	public static final int MOTION_STORED_TICKS = 200;
 	/** What a creative generator offers every tick: more than six runs of wire and six machines can take, and far from overflowing. */

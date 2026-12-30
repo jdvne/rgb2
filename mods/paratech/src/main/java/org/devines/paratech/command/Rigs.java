@@ -62,10 +62,13 @@ public final class Rigs {
 	private static final String GLYPHS = "hihfdfhihaaaa";
 	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
 	/** The same for the Quantum Coil and what follows from it, and the data each needs. */
-	static final String[] QUANTUM = {"oOoowooOoeeee"};
-	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1};
-	/** Perpetual Motion Generators 1 to 4. */
-	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4);
+	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss"};
+	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5};
+	/** Perpetual Motion Generators 1 to 5. */
+	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5);
+
+	/** Where the "generators" rig has the i-th of them. */
+	public static int lane(int i) { return 2 * i + 1 - GENERATORS.size(); }
 
 	/** Build one; returns what to hand the player. */
 	public static List<ItemStack> build(Rig rig, String name) {
@@ -179,11 +182,11 @@ public final class Rigs {
 				GatewayBlockEntity.leaveResidue(rig.world, rig.at(3, 0, 1));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
-			case "generators" -> {   // each of the four in front of its own bank
-				rig.clear(1, 6, -5, 5, 4);
-				for (int i = 0; i < 4; i++) {
-					rig.set(3, 2 * i - 3, 0, GENERATORS.get(i));
-					rig.set(4, 2 * i - 3, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+			case "generators" -> {   // each in front of its own bank
+				rig.clear(1, 6, -7, 7, 4);
+				for (int i = 0; i < GENERATORS.size(); i++) {
+					rig.set(3, lane(i), 0, GENERATORS.get(i));
+					rig.set(4, lane(i), 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
 				}
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
@@ -577,6 +580,9 @@ public final class Rigs {
 			case 'a' -> stack(Items.BOOK, count);
 			case '2' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, count);
 			case '3' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, count);
+			case '4' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, count);
+			case 'p' -> named("encoded_copper_ingot", count);
+			case 'q' -> named("hyper_compressed_iron_sheet", count);
 			case 'O' -> named("encoded_obsidian", count);
 			case 'e' -> named("encoded_electronum_ingot", count);
 			case 'w' -> named("hyper_compressed_carbon_steel_sheet", count);

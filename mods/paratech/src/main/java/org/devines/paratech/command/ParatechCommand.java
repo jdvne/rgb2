@@ -97,7 +97,7 @@ public final class ParatechCommand {
 			Rigs.stack(ModBlocks.ALLOY_MACHINE, 1), Rigs.stack(ModBlocks.BREAKING_MACHINE, 1),
 			Rigs.stack(ModItems.GUIDE_TO_HIDE_TANNING, 1), Rigs.stack(ModBlocks.HANDIWORK_MACHINE, 1), Rigs.stack(ModBlocks.FURNACE_MACHINE, 1), Rigs.stack(ModBlocks.PLACING_MACHINE, 1),
 			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_2, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_3, 1),
-			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.HYPER_COMPRESSION_MACHINE, 1), Rigs.stack(ModBlocks.MATERIAL_ENCODING_MACHINE, 1), Rigs.stack(ModBlocks.PROCESSING_EXPERIMENT, 1), Rigs.stack(ModBlocks.DRUG_MACHINE, 1), Rigs.stack(ModBlocks.GLYPH_EXPERIMENT, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64)));
+			Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_5, 1), Rigs.stack(ModBlocks.HYPER_COMPRESSION_MACHINE, 1), Rigs.stack(ModBlocks.MATERIAL_ENCODING_MACHINE, 1), Rigs.stack(ModBlocks.PROCESSING_EXPERIMENT, 1), Rigs.stack(ModBlocks.DRUG_MACHINE, 1), Rigs.stack(ModBlocks.GLYPH_EXPERIMENT, 1), Rigs.stack(ModBlocks.CREATIVE_GENERATOR, 1), Rigs.stack(ModBlocks.ELECTRONUM_WIRE, 64)));
 		return 1;
 	}
 

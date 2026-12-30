@@ -8,9 +8,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
+import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
+import org.devines.paratech.machine.MachineBlockEntity;
+import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
 import org.devines.paratech.recipe.GridInput;
 import org.devines.paratech.recipe.ReconstitutionRecipe;
@@ -26,6 +30,7 @@ final class MaterialChecks {
 		data(world, check);
 		crafts(world, check);
 		quantum(rig.apply("quantum_recipes", 0), check);
+		wired(rig.apply("quantum_recipes", 0), check);
 	}
 
 	/** How recipes read the data they need: none, one, or a list, of which a tool must have everything. */
@@ -64,12 +69,25 @@ final class MaterialChecks {
 
 	/** Each table makes its item with the data it has, and nothing without. */
 	private static void quantum(Rig r, BiConsumer<Boolean, String> check) {
-		Item[] made = {ModItems.QUANTUM_COIL};
+		Item[] made = {ModItems.QUANTUM_COIL, ModBlocks.PERPETUAL_MOTION_GENERATOR_5.asItem()};
 		for (int i = 0; i < made.length; i++) {
 			ReconstitutionTableBlockEntity table = r.be(4, 2 * i - 2, 0, ReconstitutionTableBlockEntity.class);
 			check.accept(table.preview().isOf(made[i]) && table.preview().getCount() == 1, made[i] + " is made with " + Rigs.QUANTUM_DATA[i] + ", got " + table.preview());
 			table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, new ItemStack(ModItems.ANOMALOUS_DATA_TOOL));
 			check.accept(table.preview().isEmpty(), "and not without it");
+		}
+	}
+
+	/** The biggest generators at one end of a run of Electronum Wire, a battery bank at the other: all of it arrives. */
+	private static void wired(Rig r, BiConsumer<Boolean, String> check) {
+		for (int i = 4; i < Rigs.GENERATORS.size(); i++) {
+			r.clear(1, 6, -5, 5, 4);
+			r.set(4, -4, 0, Rigs.GENERATORS.get(i));
+			for (int side = -3; side <= 3; side++) r.set(4, side, 0, ModBlocks.ELECTRONUM_WIRE);
+			r.set(4, 4, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+			Rig.fastForward(r.world, r.at(4, 0, 0), 8, 100);
+			int rate = ((PerpetualMotionBlock) Rigs.GENERATORS.get(i)).perTick, bank = r.be(4, 4, 0, MachineBlockEntity.class).getEnergy(), left = r.be(4, -4, 0, MachineBlockEntity.class).getEnergy();
+			check.accept(bank + left == 100 * rate && bank >= (100 - Rf.PULSE) * rate, "wire and a bank take all of generator " + (i + 1) + "'s " + rate + " RF a tick, got " + bank + " and " + left + " left");
 		}
 	}
 

@@ -22,6 +22,7 @@
   "block.paratech.perpetual_motion_generator_2": "Perpetual Motion Generator 2",
   "block.paratech.perpetual_motion_generator_3": "Perpetual Motion Generator 3",
   "block.paratech.perpetual_motion_generator_4": "Perpetual Motion Generator 4",
+  "block.paratech.perpetual_motion_generator_5": "Perpetual Motion Generator 5",
   "block.paratech.creative_generator": "Creative Generator",
   "block.paratech.spawner_generator": "Spawner Generator",
   "block.paratech.spatial_loop": "Spatial Anomaly",
@@ -162,7 +163,7 @@
   "command.paratech.rig.table": "A reconstitution table ready to make a Perpetual Motion Generator 1, and the parts of a Spawner Generator",
   "command.paratech.rig.data": "Four anomalies: flowing water, a spawner, an invisible spatial anomaly and a generator. You have two data tools",
   "command.paratech.rig.power": "A generator beside a battery bank that drains one battery and charges another",
-  "command.paratech.rig.generators": "Perpetual Motion Generators 1 to 4, left to right, each filling its own bank",
+  "command.paratech.rig.generators": "Perpetual Motion Generators 1 to 6, left to right, each filling its own bank",
   "command.paratech.rig.upgrade": "A table ready to make a Perpetual Motion Generator 2, generators 2 and 3 to record from, and the parts of 3 and 4",
   "command.paratech.rig.creative": "A Creative Generator filling seven banks through Electronum Wire",
   "command.paratech.rig.alloy_machine": "An alloy machine making electronum between two charged banks, and ingredients for the other alloys",
@@ -402,6 +403,6 @@
   "message.paratech.glyph_experiment.running": "Still writing: %s%% done",
   "command.paratech.glyphs": "Glyphs in loaded chunks within 128 blocks: %s of Class F, %s of Class E",
   "command.paratech.rig.glyph_experiment": "Left: a Reconstitution Table with the Glyph Experiment's recipe. Right: one to use. It takes 10 levels, or none in creative",
-  "command.paratech.rig.quantum_recipes": "A table with a Quantum Coil laid out",
+  "command.paratech.rig.quantum_recipes": "Tables with a Quantum Coil and a Perpetual Motion Generator 5 laid out, left to right",
   "command.paratech.rig.glyph_machine": "A Reconstitution Machine making Glyph Experiments from a chest of parts. The data tool in it holds both kinds of data they need; you have two with one kind each"
 }
