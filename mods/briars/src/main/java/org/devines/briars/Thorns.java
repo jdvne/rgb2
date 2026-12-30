@@ -38,6 +38,8 @@ public final class Thorns {
 	public static final float DENSE_MAT_SPEED = 0.6f;
 	/** Grass under kudzu or a mat dies into rooted dirt with 1 in this chance per random tick (about every 7 min). */
 	public static final int KUDZU_ROOT_CHANCE = 6;
+	/** Kudzu under water (from before it stopped growing there) dies with 1 in this chance per random tick (about 5 min). */
+	public static final int KUDZU_DROWN_CHANCE = 4;
 	/** Your horizontal speed walking through kudzu that covers the ground. */
 	public static final double KUDZU_SLOW = 0.85;
 	/** Spread steps a world-generated kudzu patch takes, and how far from its middle it may reach. */

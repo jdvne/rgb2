@@ -69,6 +69,10 @@ any side of a block, like glow lichen, tinted with the biome's foliage color.
 - **Smothers** short grass, ferns and other plants you could place a block over.
 - **Only under open sky** (nothing above but air, plants and leaves: `MOTION_BLOCKING_NO_LEAVES` heightmap). Caves,
   overhangs and roofed areas stay clear.
+- **Not into water** (issue #63): it grows along the bank and stops there, and you can't plant it under water either. One rule covers
+  every way it grows (`KudzuBlock.canGrowWithDirection`): spreading, runners, climbing and generated patches. Water that flows into
+  kudzu washes it away, as it does vines. Kudzu already under water in an older world does nothing but die (1 in 4 per random tick,
+  leaving the water; `doKudzuSpread false` keeps it).
 - **Kills grass:** each random tick, kudzu or a mat lying on a grass block roots it into vanilla **rooted dirt** with 1 in 6.
   You see it when you clear the kudzu; grass doesn't spread back onto rooted dirt on its own.
 - **Model:** the flat cover, a second layer a little out from it, and a few small leaves leaning out of it.

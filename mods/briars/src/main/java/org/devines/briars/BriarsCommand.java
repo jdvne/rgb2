@@ -34,6 +34,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.KudzuBlock;
+import org.devines.briars.command.KudzuWaterChecks;
 import org.devines.briars.command.QuicksandChecks;
 import org.devines.briars.command.QuicksandCommand;
 
@@ -491,6 +492,7 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 			check.accept(countAround(world, origin, 10, ModBlocks.KUDZU) + countAround(world, origin, 10, ModBlocks.KUDZU_MAT)
 				+ countAround(world, origin, 10, ModBlocks.DENSE_KUDZU_MAT) == 1 && !KudzuBlock.underSky(world, origin), "kudzu under a roof doesn't spread");
 
+			KudzuWaterChecks.run(world, origin, check);
 			QuicksandChecks.run(world, origin, check);
 
 			// world generation
@@ -558,11 +560,11 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 		return pig;
 	}
 
-	private static void clear(ServerWorld world, BlockPos origin, int r) {
+	public static void clear(ServerWorld world, BlockPos origin, int r) {
 		for (BlockPos p : BlockPos.iterate(origin.add(-r, -1, -r), origin.add(r, 8, r))) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 	}
 
-	private static void floor(ServerWorld world, BlockPos origin, int r, Block block) {
+	public static void floor(ServerWorld world, BlockPos origin, int r, Block block) {
 		for (BlockPos p : BlockPos.iterate(origin.add(-r, -1, -r), origin.add(r, -1, r))) world.setBlockState(p, block.getDefaultState(), Block.NOTIFY_LISTENERS);
 	}
 
