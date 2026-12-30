@@ -125,7 +125,7 @@ T . . . i
 z . . . w      Perpetual Motion Generator 6: T6 Perpetual Motion
 . g Q e .      z, w hyper-compressed scrantonum and carbon steel sheets, g encoded gold, e encoded electronum,
 . D 5 D .      Q quantum coil, D diamond jewel, 5 Generator 5
-. g Q g .
+. e Q g .
 w . . . z
 
 s . . . s      Perpetual Motion Generator 5: T5 Perpetual Motion
@@ -177,12 +177,15 @@ T . . . T      jewel, G encoded gold ingot          T . . . T      b blurite jew
 - **Links** work both ways, one partner each, in the same dimension. Linking a linked bridge again frees its old partner; breaking one frees the other. They are kept in `Bridges`, saved with the
   dimension and not in the blocks, so both ends agree even while one isn't loaded. Distance is a straight line, to the nearest block.
 - A bridge whose other end isn't loaded waits: nothing is sent, spent or loaded.
-- **Item Bridge**: nine slots in, nine out. The sender pays 10 RF a block for each item, from the 100,000 RF it holds, so 10,000 blocks is the most. Eight items every half second, like a tube.
+- **Item Bridge**: nine slots in, nine out. An item costs 10 RF a block, and each bridge holds 100,000 RF, so 10,000 blocks is the most. Eight items every half second, like a tube.
+  - **Power goes in and stays in.** It is a sink like any machine: no bank, wire, dust or machine can take any out. It keeps its charge when broken, as machines do.
+  - **Linked bridges share it**, both ways and for free, so powering one end is enough. The sender pays from its own bank first, and what it lacks for the items it is sending comes straight out of its partner's.
+    Power never moves from one bank to the other, so none is made, lost or passed back and forth. When both together can't pay for one item, nothing moves. If power is short, whoever sends first gets it.
 - **Power Bridge**: 0.1% lost a block, so 1% every 10, at most 999 blocks (at 1,000 nothing would arrive). It stores nothing: `receive` pushes the power out at the other end at once, by the rules of any push, so banks
   don't feed banks over it either, and there is no limit but the wires' own. One push crosses each bridge once (`crossed`), so rings of them end.
 - What rounding leaves over (`owed`, thousandths of RF, 10 RF at most) comes out later, so exactly the stated share is lost. `Power.flow()` tells a bridge what kind of push it is in; anything new that calls
   `receive` from outside `Power.push` must go through `Power.flowing`.
-- `/paratech rig item_bridge` and `power_bridge`; the checks are in `command/BridgeSelftest`.
+- `/paratech rig item_bridge`, `item_bridge_shared` (only one end powered), `item_bridge_empty` (neither), `item_bridge_drain` and `power_bridge`; the checks are in `command/BridgeSelftest`.
 
 ## Gateway Experiment
 
@@ -475,6 +478,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

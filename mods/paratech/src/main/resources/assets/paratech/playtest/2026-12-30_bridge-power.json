@@ -1,0 +1,55 @@
+{
+ "title": "Paratech: Item Bridge power (#53) and Generator 6 recipe (#52)",
+ "items": [
+  {
+   "id": "one_end_powered",
+   "text": "Cobblestone from the near left chest arrives in the far right chest, and dirt from the far left chest arrives in the near right one, though only the far bridge has power. The near bridge's power bar stays empty",
+   "setup": "Two linked Item Bridges, 10 blocks apart, with a full bank on the far one",
+   "hint": "Takes about five seconds",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig item_bridge_shared"
+   ]
+  },
+  {
+   "id": "no_power_out",
+   "text": "The bank and the Alloy Machine touching the full Item Bridge stay empty, and so does the bank at the end of the wire. The bridge still holds 10,000 SPU (100,000 RF)",
+   "setup": "A full Item Bridge with things around it that take power, and ten seconds gone by",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig item_bridge_drain",
+    "paratech ff 10"
+   ]
+  },
+  {
+   "id": "both_empty",
+   "text": "Nothing arrives in either right-hand chest, and both bridges say \"Both are short of power\", inside the edges of the screen",
+   "setup": "The same two bridges, without any power",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig item_bridge_empty"
+   ]
+  },
+  {
+   "id": "generator_6_recipe",
+   "text": "The preview shows a Perpetual Motion Generator 6. Its grid has Encoded Electronum Ingots at the top right and bottom left, and Encoded Gold Ingots at the top left and bottom right; REI shows the same",
+   "setup": "Three Reconstitution Tables; Generator 6 is the one on the right",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig quantum_recipes"
+   ]
+  }
+ ]
+}

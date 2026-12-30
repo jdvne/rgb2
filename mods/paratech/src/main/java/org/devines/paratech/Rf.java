@@ -18,9 +18,9 @@ public final class Rf {
 	public static final int WIRE_MAX = 4_096;
 
 	// ---- bridges ---------------------------------------------------------------------------------------------------
-	/** RF an item costs the sending bridge for each block between the two (a straight line, to the nearest block). */
+	/** RF an item costs for each block between two item bridges (a straight line, to the nearest block). The sender pays, and its partner what the sender lacks. */
 	public static final int ITEM_BRIDGE_PER_BLOCK = 10;
-	/** What an item bridge holds. */
+	/** What an item bridge holds. It never gives any of it out. */
 	public static final int ITEM_BRIDGE_MAX = 100_000;
 	/** So the farthest it can pay for a single item: 10,000 blocks. */
 	public static final int ITEM_BRIDGE_REACH = ITEM_BRIDGE_MAX / ITEM_BRIDGE_PER_BLOCK;
