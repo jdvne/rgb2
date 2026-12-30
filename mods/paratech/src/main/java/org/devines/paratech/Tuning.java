@@ -79,6 +79,9 @@ public final class Tuning {
 	public static final int CHAMBER_GLYPHS = 14;
 	/** Lowest it goes above the bottom of the world, and least ground over it. */
 	public static final int CHAMBER_BOTTOM = 6, CHAMBER_COVER = 8;
+	/** Blocks of solid rock looked for on every side of it, and the most of what was looked at that may be open where no height is all rock. */
+	public static final int CHAMBER_ROCK = 2;
+	public static final double CHAMBER_OPEN = 0.05;
 	/** Ticks its warning stays on screen. */
 	public static final int CHAMBER_WARNING = 120;
 

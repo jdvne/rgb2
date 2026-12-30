@@ -7,6 +7,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.structure.Structure;
@@ -77,12 +78,14 @@ public final class SealedChamber {
 		return visit != null && visit.world == player.getServerWorld() && player.getServerWorld().getTime() - visit.since < Tuning.CHAMBER_WARNING;
 	}
 
-	/** A height at this spot that is in the biome, any of them as likely as the next, and well under the ground; or null. */
+	/** A height at this spot that is in the biome, well under the ground and inside solid rock, any of them as likely as the next; or null. */
 	@Nullable
-	static BlockPos site(Context context, int x, int z, int surface) {
+	static BlockPos site(Context context, BlockRotation rotation, int x, int z, int surface) {
 		List<Integer> heights = new ArrayList<>();
 		for (int y = context.world().getBottomY() + Tuning.CHAMBER_BOTTOM; y <= surface - Tuning.CHAMBER_COVER - ChamberLayout.TOP; y++)
 			if (context.biomePredicate().test(context.biomeSource().getBiome(x >> 2, y >> 2, z >> 2, context.noiseConfig().getMultiNoiseSampler()))) heights.add(y);
+		// the rock last, since it is slow: the finder looks at a lot of places that are nowhere near a Deep Dark
+		if (!heights.isEmpty()) heights = ChamberRock.solid(context, BuiltPiece.room(new BlockPos(x, 0, z), rotation), heights);
 		return heights.isEmpty() ? null : new BlockPos(x, heights.get(context.random().nextInt(heights.size())), z);
 	}
 

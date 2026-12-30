@@ -65,6 +65,7 @@ final class ClassESelftest {
 		layout(check);
 		chamber(rig.apply("sealed_chamber", 0), player, check);
 		natural(world, check);
+		ChamberChecks.run(world, player.getBlockPos(), check);
 	}
 
 	private static void hazards(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
@@ -330,6 +331,7 @@ final class ClassESelftest {
 		check.accept(piece != null, "the world knows its bounds");
 		if (piece == null) return;
 		intact(world, piece, "the nearest chamber", check);
+		ChamberChecks.generated(world, piece, check);
 		// as the placement asks it: getBiome blurs the borders by a few blocks
 		BlockPos o = piece.origin();
 		String biome = world.getBiomeForNoiseGen(o.getX() >> 2, o.getY() >> 2, o.getZ() >> 2).getIdAsString();

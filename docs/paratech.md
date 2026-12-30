@@ -334,10 +334,13 @@ stone and deepslate only, ten times as likely at the bottom of the world as from
 ### Sealed Chamber
 
 A tomb of deepslate bricks in the Deep Dark (`world/ChamberLayout`, a pure function of the seed): walls two blocks thick, no way in, six coffins along the sides and a bigger one in the middle, soul
-lanterns, and 14 class E glyphs with all four kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot, each as likely. Chambers are about twice as common as ancient cities and keep
+lanterns, and 14 class E glyphs with all four kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot with solid rock all round, each as likely. Chambers are about twice as common as ancient cities and keep
 5 chunks from them (`structure_set/sealed_chambers.json`). Whoever gets inside its bounds is told at the bottom of the screen, for 6 seconds: "There are dangerous things in this chamber that cannot be unseen."
 (`world/SealedChamber`); the names of the hazards they get meanwhile wait behind that.
 Sculk never touches it: it spreads during worldgen into the chunks beside its own, bricks included, so every chunk next to a chamber builds it again as its last step (`BuiltPiece.generate`), before any player can be there.
+It stands inside the rock, never in the open (`world/ChamberRock`). The height is chosen from the generator's own noise, caves, water and lava included, on every side of the walls and `CHAMBER_ROCK` blocks out;
+where no height is all rock the best one will do if at most `CHAMBER_OPEN` of what was looked at is open, else there is no chamber (about 1 in 20 fewer than without this). Caves and ravines carved later can't be foreseen,
+nor lakes and geodes, so as the chamber is built it also gets a skin of deepslate (stone higher up), one to three blocks thick, over whatever is still open. Chambers in chunks that already exist stay as they are.
 
 ### Glyph Experiment
 
