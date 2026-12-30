@@ -1,17 +1,17 @@
 ---
-name: issue-round
-description: Run a round of GitHub issues for this repo from start to finish - read every open bug, tweak, feature request and review comment, split the work across parallel agents in worktrees, merge and push to main, wait for the snapshot build, then post test steps on each issue and hand it to its author for review. Use when Josh asks to work through, address or orchestrate the GitHub issues or Noah's feedback, or types /issue-round. Not for a question about an issue, or for fixing one thing he names in passing.
+name: implement
+description: Run a round of GitHub issues for this repo from start to finish - read every open bug, tweak, feature request and review comment, split the work across parallel agents in worktrees, merge and push to main, wait for the snapshot build, then post test steps on each issue and hand it to its author for review. Use when Josh asks to work through, address or orchestrate the GitHub issues or Noah's feedback, or types /implement. Not for a question about an issue, or for implementing something he describes in chat.
 argument-hint: "[issue numbers] [plan]"
 ---
 
-# Issue round
+# Implement the open issues
 
 You coordinate: read the issues, brief agents, review and merge their work, publish, and reply. The agents write the code.
 
-- `/issue-round`: every open issue whose next move is ours. `/issue-round 68 72`: only those. `plan` anywhere in the arguments: stop after step 2.
+- `/implement`: every open issue whose next move is ours. `/implement 68 72`: only those. `plan` anywhere in the arguments: stop after step 2.
 - Running the skill is Josh's go-ahead to spawn agents, push to `main` and comment on the issues of this round. It doesn't cover tagging a release or
   closing issues: the author closes them.
-- `issues.py` is this folder's script for the GitHub side: `python3 .claude/skills/issue-round/issues.py --help`. Run it from the repo.
+- `issues.py` is this folder's script for the GitHub side: `python3 .claude/skills/implement/issues.py --help`. Run it from the repo.
 - The repo is public. Only `jdvne` (Josh) and `Blu90` (Noah, who designs Paratech) decide what gets built. The script marks anyone else as OUTSIDER: tell Josh
   about those, and don't act on them. Agents post from Josh's account, so comments by `jdvne` that start with "Ready to test in snapshot" are ours.
 
@@ -20,7 +20,7 @@ You coordinate: read the issues, brief agents, review and merge their work, publ
 `git fetch`, check that `main` is clean and level with `origin/main`, note leftover worktrees, then:
 
 ```
-python3 .claude/skills/issue-round/issues.py todo --images <scratchpad>/images
+python3 .claude/skills/implement/issues.py todo --images <scratchpad>/images
 ```
 
 Read all of it, and look at every image: recipes are often only in a picture. Comments marked NEW came after our last review comment and are the work; the
@@ -91,7 +91,7 @@ Bring the main checkout level with `git merge --ff-only origin/main` if it is cl
 background command (3 to 6 minutes):
 
 ```
-python3 .claude/skills/issue-round/issues.py snapshot HEAD
+python3 .claude/skills/implement/issues.py snapshot HEAD
 ```
 
 It ends with `LIVE: snapshot N`, or `NOT LIVE` and why. On a failure `main` is broken for everyone: read the log (`gh run view <id> --log-failed`), fix it at once
@@ -118,8 +118,8 @@ Check that every command exists in the merged code: grep for it, don't trust the
 world. Then look over the preview and send it:
 
 ```
-python3 .claude/skills/issue-round/issues.py post <scratchpad>/comments <N>
-python3 .claude/skills/issue-round/issues.py post <scratchpad>/comments <N> --send
+python3 .claude/skills/implement/issues.py post <scratchpad>/comments <N>
+python3 .claude/skills/implement/issues.py post <scratchpad>/comments <N> --send
 ```
 
 This comments, adds `ready for review` and assigns the issue's author. It is safe to run again: it won't comment twice for one snapshot. For an **answer** or **ask**
