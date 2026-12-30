@@ -1,5 +1,9 @@
 package org.devines.packcore;
 
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Locale;
 
 /**
@@ -12,7 +16,7 @@ public final class Power {
 
 	public enum Unit { SPU, RF }
 
-	/** What this player reads power in. On the client only; a server never shows an amount in it. */
+	/** What this player reads power in: loaded and changed in {@code client/PowerSwitch}. A dedicated server always has SPU. */
 	private static volatile Unit shown = Unit.SPU;
 
 	public static Unit shown() { return shown; }
@@ -27,7 +31,7 @@ public final class Power {
 	public static String number(long rf, Unit unit) {
 		if (unit == Unit.RF) return String.format(Locale.ROOT, "%,d", rf);
 		String sign = rf < 0 ? "-" : "";
-		long whole = Math.abs(rf) / RF_PER_SPU, part = Math.abs(rf) % RF_PER_SPU;
+		long whole = Math.abs(rf / RF_PER_SPU), part = Math.abs(rf % RF_PER_SPU);
 		return sign + String.format(Locale.ROOT, "%,d", whole) + (part == 0 ? "" : "." + part);
 	}
 
@@ -35,6 +39,25 @@ public final class Power {
 	public static String text(long rf) { return text(rf, shown); }
 
 	public static String text(long rf, Unit unit) { return number(rf, unit) + " " + unit; }
+
+	// ---- amounts in a Text -----------------------------------------------------------------------------------------
+	private static final String TEXT_KEY = "packcore.power", NUMBER_KEY = "packcore.power.number";
+
+	/**
+	 * {@link #text} for a server to send, or for a text that is kept: it carries the RF, and whoever reads it sees their own
+	 * unit ({@code mixin/TranslatableTextContentMixin}). Use it as an argument of a translated text.
+	 */
+	public static MutableText asText(long rf) { return Text.translatable(TEXT_KEY, rf); }
+
+	/** The same for {@link #number}, as in "20 / 50 SPU". */
+	public static MutableText asNumber(long rf) { return Text.translatable(NUMBER_KEY, rf); }
+
+	/** What a translated text with this key and these arguments says if it is one of those two; otherwise null. */
+	@Nullable
+	public static String read(String key, Object[] args) {
+		if (args.length != 1 || !(args[0] instanceof Number rf)) return null;
+		return key.equals(TEXT_KEY) ? text(rf.longValue()) : key.equals(NUMBER_KEY) ? number(rf.longValue()) : null;
+	}
 
 	private Power() {}
 }

@@ -7,6 +7,7 @@
 	"authors": ["Josh"],
 	"license": "MIT",
 	"environment": "*",
-	"entrypoints": { "main": ["org.devines.packcore.PackCore"] },
+	"entrypoints": { "main": ["org.devines.packcore.PackCore"], "client": ["org.devines.packcore.client.PackCoreClient"] },
+	"mixins": ["packcore.mixins.json"],
 	"depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21" }
 }

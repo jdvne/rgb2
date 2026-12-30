@@ -24,8 +24,9 @@ import java.util.function.Supplier;
  * tutorial.ns.path.&lt;step&gt;          step title
  * tutorial.ns.path.&lt;step&gt;.text     step body (\n for a line break)
  * </pre>
+ * A summary or step body with {@code %s} in it gets those from {@link Builder#with}.
  */
-public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> icon, int order, List<Step> steps) {
+public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> icon, int order, List<Object> args, List<Step> steps) {
 
 	public enum Kind {
 		/** Explanation only. */
@@ -39,9 +40,10 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 	/**
 	 * @param run    server code, null for {@link Kind#TEXT}
 	 * @param survival the player is in survival for this scene, so blocks take time to mine and drop things
+	 * @param args   what fills the {@code %s} in its body
 	 * @param checks selftest-only expectations, run after {@code run} by {@code /tryitout selftest}
 	 */
-	public record Step(String id, Kind kind, Consumer<Scene> run, boolean survival, List<Check> checks) {}
+	public record Step(String id, Kind kind, Consumer<Scene> run, boolean survival, List<Object> args, List<Check> checks) {}
 
 	public record Check(String what, Predicate<Scene> test) {}
 
@@ -49,11 +51,11 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 
 	public Text title() { return Text.translatable(key()); }
 
-	public Text summary() { return Text.translatable(key() + ".summary"); }
+	public Text summary() { return Text.translatable(key() + ".summary", args.toArray()); }
 
 	public Text stepTitle(int i) { return Text.translatable(key() + "." + steps.get(i).id()); }
 
-	public Text stepText(int i) { return Text.translatable(key() + "." + steps.get(i).id() + ".text"); }
+	public Text stepText(int i) { return Text.translatable(key() + "." + steps.get(i).id() + ".text", steps.get(i).args().toArray()); }
 
 	/** Shown only while every mod it covers is installed and not soft-disabled. */
 	public boolean available() { return mods.stream().allMatch(PackCore::isEnabled); }
@@ -63,6 +65,7 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 	public static final class Builder {
 		private final Identifier id;
 		private final List<String> mods = new ArrayList<>();
+		private final List<Object> args = new ArrayList<>();
 		private final List<Step> steps = new ArrayList<>();
 		private Supplier<ItemStack> icon = () -> ItemStack.EMPTY;
 		private int order = 100;
@@ -89,7 +92,16 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 		public Builder survival() {
 			if (steps.isEmpty() || steps.getLast().kind() != Kind.SCENE) throw new IllegalStateException("survival() needs a scene right before it");
 			Step s = steps.removeLast();
-			steps.add(new Step(s.id(), s.kind(), s.run(), true, s.checks()));
+			steps.add(new Step(s.id(), s.kind(), s.run(), true, s.args(), s.checks()));
+			return this;
+		}
+
+		/**
+		 * What fills the {@code %s} in the body of the step added last, or in the summary if there is no step yet. An amount of
+		 * power goes in as {@link org.devines.packcore.Power#asText}, so it reads in the player's unit.
+		 */
+		public Builder with(Object... values) {
+			(steps.isEmpty() ? args : steps.getLast().args()).addAll(List.of(values));
 			return this;
 		}
 
@@ -102,7 +114,7 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 
 		private Builder add(String stepId, Kind kind, Consumer<Scene> run) {
 			if (steps.stream().anyMatch(s -> s.id().equals(stepId))) throw new IllegalArgumentException("Duplicate step " + stepId + " in " + id);
-			steps.add(new Step(stepId, kind, run, false, new ArrayList<>()));
+			steps.add(new Step(stepId, kind, run, false, new ArrayList<>(), new ArrayList<>()));
 			return this;
 		}
 
@@ -110,7 +122,7 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 			if (steps.isEmpty()) throw new IllegalStateException(id + " has no steps");
 			if (steps.stream().anyMatch(s -> s.kind() == Kind.ACTION) && steps.stream().noneMatch(s -> s.kind() == Kind.SCENE))
 				throw new IllegalStateException(id + " has actions but no scene to act on");
-			return new Tutorial(id, mods.isEmpty() ? List.of(id.getNamespace()) : List.copyOf(mods), icon, order, List.copyOf(steps));
+			return new Tutorial(id, mods.isEmpty() ? List.of(id.getNamespace()) : List.copyOf(mods), icon, order, List.copyOf(args), List.copyOf(steps));
 		}
 
 		/** Build and add to {@link TryItOut#register}. */

@@ -5,6 +5,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.devines.packcore.Power;
 import org.devines.rubies.ModComponents;
 import org.devines.rubies.Spu;
 
@@ -32,7 +33,7 @@ public class LithiumBatteryItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		tooltip.add(Text.translatable("tooltip.rubies.spu", getEnergy(stack), Spu.BATTERY_MAX).formatted(Formatting.AQUA));
+		tooltip.add(Text.translatable("tooltip.rubies.spu", Power.asNumber(getEnergy(stack)), Power.asText(Spu.BATTERY_MAX)).formatted(Formatting.AQUA));
 	}
 
 	@Override public boolean isItemBarVisible(ItemStack stack) { return true; }

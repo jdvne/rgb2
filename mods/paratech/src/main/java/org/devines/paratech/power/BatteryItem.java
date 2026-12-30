@@ -23,7 +23,7 @@ public class BatteryItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		tooltip.add(Text.translatable("tooltip.paratech.rf", getEnergy(stack), Rf.BATTERY_MAX).formatted(Formatting.AQUA));
+		tooltip.add(Text.translatable("tooltip.paratech.rf", org.devines.packcore.Power.asNumber(getEnergy(stack)), org.devines.packcore.Power.asText(Rf.BATTERY_MAX)).formatted(Formatting.AQUA));
 	}
 
 	@Override public boolean isItemBarVisible(ItemStack stack) { return true; }

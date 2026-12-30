@@ -12,6 +12,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModScreens;
@@ -58,7 +59,7 @@ public class ParatechClient implements ClientModInitializer {
 		StairCopies.register();
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			Integer energy = stack.get(ModComponents.ENERGY);
-			if (energy != null && !(stack.getItem() instanceof BatteryItem)) lines.add(1, Text.translatable("tooltip.paratech.stored", energy).formatted(Formatting.AQUA));
+			if (energy != null && !(stack.getItem() instanceof BatteryItem)) lines.add(1, Text.translatable("tooltip.paratech.stored", Power.text(energy)).formatted(Formatting.AQUA));
 		});
 	}
 }

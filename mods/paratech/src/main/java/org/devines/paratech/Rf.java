@@ -1,6 +1,6 @@
 package org.devines.paratech;
 
-/** Every tunable number of Paratech in one place. RF and SPU are the same unit; power moves once a second ({@link #PULSE}). */
+/** Every tunable number of Paratech in one place. RF is the small unit of the pack's one kind of power: 1 SPU = 10 RF ({@link org.devines.packcore.Power}), shown in the unit each player chose. Power moves once a second ({@link #PULSE}). */
 public final class Rf {
 	/** Ticks between power moves. */
 	public static final int PULSE = 20;

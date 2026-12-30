@@ -4,6 +4,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
+import org.devines.packcore.Power;
 import org.devines.paratech.Rf;
 import org.devines.paratech.world.Drones;
 import org.devines.paratech.world.GatewayResidue;
@@ -37,8 +38,8 @@ public class ParatechTutorials implements TutorialProvider {
 			.scene("furnace", s -> build(s, "alloy"))
 			.action("run", s -> run(s, 40))
 			.expect("electronum came out", s -> rig(s).be(4, 0, 0, AlloyFurnaceBlockEntity.class).getStack(AlloyFurnaceBlockEntity.SLOT_OUTPUT).isOf(ModItems.ELECTRONUM_INGOT))
-			.scene("machine", s -> build(s, "alloy_machine"))
-			.action("run_machine", s -> run(s, 20))
+			.scene("machine", s -> build(s, "alloy_machine")).with(Power.asText(Rf.ALLOY_PER_TICK), Power.asText(200 * Rf.ALLOY_PER_TICK))
+			.action("run_machine", s -> run(s, 20)).with(Power.asText(200 * Rf.ALLOY_PER_TICK))
 			.expect("the machine made electronum", s -> rig(s).be(4, 0, 0, AlloyMachineBlockEntity.class).getStack(AlloyMachineBlockEntity.SLOT_OUTPUT).isOf(ModItems.ELECTRONUM_INGOT))
 			.text("recipes")
 			.register();
@@ -55,20 +56,23 @@ public class ParatechTutorials implements TutorialProvider {
 
 		start("power", 40, () -> ModBlocks.ELECTRONUM_BATTERY_BANK.asItem())
 			.scene("motion", s -> { build(s, "power"); s.give(Items.IRON_PICKAXE, 1); }).survival() // the bank only drops, charge and all, in survival
+			.with(Power.asText(Rf.MOTION_PER_TICK), Power.asText(Rf.BANK_MAX))
 			.action("run_motion", s -> run(s, 20))
 			.expect("the bank filled", s -> rig(s).be(4, 0, 0, MachineBlockEntity.class).getEnergy() > 0)
-			.scene("spawner", s -> build(s, "spawner"))
+			.scene("spawner", s -> build(s, "spawner")).with(Power.asText(Rf.SPAWNER_PER_TICK))
 			.action("run_spawner", s -> run(s, 20))
 			.expect("the spawner generator filled its bank", s -> rig(s).be(6, 6, 0, MachineBlockEntity.class).getEnergy() > 0)
-			.scene("wire", s -> build(s, "wire"))
+			.scene("wire", s -> build(s, "wire")).with(Power.asText(Rf.WIRE_PER_TICK))
 			.action("run_wire", s -> run(s, 2))
 			.expect("the wire filled the far machine", s -> rig(s).be(4, 4, 0, MachineBlockEntity.class).getEnergy() > 0)
 			.register();
 
 		start("motion", 45, () -> ModBlocks.PERPETUAL_MOTION_GENERATOR_4.asItem())
+			.with(Power.asText(Rf.MOTION_6_PER_TICK))
 			.scene("upgrade", s -> build(s, "upgrade"))
 			.expect("the table offers a generator 2", s -> rig(s).be(4, 0, 0, ReconstitutionTableBlockEntity.class).preview().isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_2.asItem()))
 			.scene("generators", s -> build(s, "generators"))
+			.with(Power.asNumber(Rf.MOTION_PER_TICK), Power.asNumber(Rf.MOTION_2_PER_TICK), Power.asNumber(Rf.MOTION_3_PER_TICK), Power.asNumber(Rf.MOTION_4_PER_TICK), Power.asNumber(Rf.MOTION_5_PER_TICK), Power.asText(Rf.MOTION_6_PER_TICK))
 			.action("run_generators", s -> run(s, 20))
 			.expect("the fourth filled its bank", s -> rig(s).be(4, Rigs.lane(3), 0, MachineBlockEntity.class).getEnergy() > 0)
 			.text("parts")
@@ -76,6 +80,7 @@ public class ParatechTutorials implements TutorialProvider {
 			.register();
 
 		start("machines", 50, () -> ModBlocks.CRAFTING_MACHINE.asItem())
+			.with(Power.asText(Rf.CRAFTER_PER_TICK))
 			.scene("crafting", s -> build(s, "crafting"))
 			.action("run_crafting", s -> run(s, 20))
 			.expect("sticks arrived", s -> rig(s).be(4, 1, 0, ChestBlockEntity.class).count(Items.STICK) > 0)
@@ -88,7 +93,7 @@ public class ParatechTutorials implements TutorialProvider {
 			.register();
 
 		start("breaking", 55, () -> ModBlocks.BREAKING_MACHINE.asItem())
-			.scene("machine", s -> build(s, "breaking"))
+			.scene("machine", s -> build(s, "breaking")).with(Power.asText(Rf.BREAK_COST))
 			.action("run", s -> run(s, 5))
 			.expect("cobblestone reached the chest", s -> rig(s).be(4, -2, 0, ChestBlockEntity.class).count(Items.COBBLESTONE) == 1)
 			.text("rules")
@@ -103,7 +108,7 @@ public class ParatechTutorials implements TutorialProvider {
 			.register();
 
 		start("gateway", 65, () -> ModBlocks.GATEWAY_EXPERIMENT.asItem())
-			.scene("use", s -> build(s, "gateway"))
+			.scene("use", s -> build(s, "gateway")).with(Power.asText(Rf.GATEWAY_COST))
 			.expect("the gateway is charged", s -> rig(s).be(3, 0, 0, MachineBlockEntity.class).getEnergy() == Rf.GATEWAY_COST)
 			.expect("something unseen to record", s -> s.entities(GatewayResidue.class).size() == 1)
 			.text("recipe")

@@ -21,6 +21,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
 import org.devines.paratech.Rf;
 import org.devines.paratech.Tuning;
 import org.devines.paratech.machine.PoweredBlock;
@@ -49,7 +50,7 @@ public class ThaumaturgyExperiment2Block extends PoweredBlock {
 	/** Starts the countdown, if there is power for it and the player has the levels. Says what came of it. */
 	public static Text use(World world, ThaumaturgyExperiment2BlockEntity experiment, PlayerEntity player) {
 		if (experiment.counting()) return experiment.message();
-		if (experiment.getEnergy() < Rf.THAUMATURGY_2_COST) return Text.translatable("message.paratech.gateway_power", experiment.getEnergy(), Rf.THAUMATURGY_2_COST).formatted(Formatting.RED);
+		if (experiment.getEnergy() < Rf.THAUMATURGY_2_COST) return Text.translatable("message.paratech.gateway_power", Power.asNumber(experiment.getEnergy()), Power.asText(Rf.THAUMATURGY_2_COST)).formatted(Formatting.RED);
 		boolean free = player.getAbilities().creativeMode;
 		if (!free && player.experienceLevel < Tuning.THAUMATURGY_2_LEVELS) return Text.translatable("message.paratech.levels", Tuning.THAUMATURGY_2_LEVELS).formatted(Formatting.RED);
 		if (!free) player.addExperienceLevels(-Tuning.THAUMATURGY_2_LEVELS);
@@ -64,6 +65,6 @@ public class ThaumaturgyExperiment2Block extends PoweredBlock {
 	public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
 		tooltip.add(Text.translatable("tooltip.paratech.thaumaturgy_experiment_2_1").formatted(Formatting.RED));
 		tooltip.add(Text.translatable("tooltip.paratech.thaumaturgy_experiment_2_2").formatted(Formatting.RED));
-		tooltip.add(Text.translatable("tooltip.paratech.thaumaturgy_experiment_2_cost", Tuning.THAUMATURGY_2_LEVELS, String.format(java.util.Locale.ROOT, "%,d", Rf.THAUMATURGY_2_COST)).formatted(Formatting.GRAY));
+		tooltip.add(Text.translatable("tooltip.paratech.thaumaturgy_experiment_2_cost", Tuning.THAUMATURGY_2_LEVELS, Power.asText(Rf.THAUMATURGY_2_COST)).formatted(Formatting.GRAY));
 	}
 }

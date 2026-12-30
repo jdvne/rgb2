@@ -88,6 +88,7 @@ public final class Selftest {
 		};
 		try {
 			recipes(world, check);
+			PowerDisplayChecks.run(world, check);
 			// these two first: entities are only found close to spawn, where chunks stay loaded
 			capture(rig.apply("monsters", 0), check);
 			gateway(rig.apply("gateway", 0), check);

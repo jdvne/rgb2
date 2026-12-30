@@ -10,6 +10,7 @@ import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.text.Text;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
@@ -31,7 +32,7 @@ public class DrugCategory implements DisplayCategory<DrugDisplay> {
 		int x = bounds.getCenterX() - 58, y = bounds.y + 32;
 		List<Widget> out = new ArrayList<>(List.of(
 			Widgets.createRecipeBase(bounds),
-			label(bounds, 6, Text.translatable("rei.syn_paratech_rei.time_power", display.ticks / 20, display.ticks * Rf.DRUG_PER_TICK)),
+			label(bounds, 6, Text.translatable("rei.syn_paratech_rei.time_power", display.ticks / 20, Power.asText((long) display.ticks * Rf.DRUG_PER_TICK))),
 			label(bounds, 18, display.data < 0 ? Text.translatable("rei.syn_paratech_rei.needs_none") : Text.translatable("rei.syn_paratech_rei.needs", AnomalyData.values()[display.data].text())),
 			Widgets.createSlot(new Point(x, y)).entries(display.getInputEntries().get(DrugDisplay.FLUID)).markInput(),
 			Widgets.createSlot(new Point(x, y + 36)).entries(display.getInputEntries().get(DrugDisplay.BOTTLE)).markInput(),
