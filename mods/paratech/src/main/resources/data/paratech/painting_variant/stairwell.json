@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "asset_id": "paratech:stairwell",
+  "width": 2,
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.paratech.stairwell.title"
+  },
+  "author": {
+    "color": "gray",
+    "translate": "painting.paratech.stairwell.author"
+  }
+}

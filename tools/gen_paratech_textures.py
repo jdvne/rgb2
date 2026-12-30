@@ -1707,7 +1707,243 @@ GUI = {"blind_spot": (blind_spot, 16), "cognitohazard_blocker": (blocker, 16), "
 RESIDUE = {"glitched_residue": (glitched_residue, 3), "thaumic_residue": (thaumic_residue, 6)}
 
 
+# ---- paintings ------------------------------------------------------------------------------------------------------
+# Scenes in the manner of vanilla's: 16 pixels a block, a one-pixel frame, muted colors and brush marks. Each hints at something in the mod and explains nothing.
+# A scene gives the color (three numbers, 0 to 255) at any point of the picture, in pixels; paint() samples it, smears it and frames it.
+
+def mix(a, b, t):
+    t = min(1, max(0, t))
+    return tuple(p + (q - p) * t for p, q in zip(a, b))
+
+
+def smooth(x, y, s=0):
+    """Noise without edges, 0 to 1: noise() at whole points and a blend between them."""
+    i, j = math.floor(x), math.floor(y)
+    u, v = x - i, y - j
+    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+    n = lambda a, b: noise(a + 50, b + 50, s)
+    return (n(i, j) * (1 - u) + n(i + 1, j) * u) * (1 - v) + (n(i, j + 1) * (1 - u) + n(i + 1, j + 1) * u) * v
+
+
+def paint(w, h, scene, frame, seed=0, rough=.16, wander=.7):
+    """The scene as brush strokes of about two pixels: edges wander a little and the paint is uneven."""
+    def px(x, y):
+        if x in (0, w - 1) or y in (0, h - 1): return shade(frame, (1.15 if y == 0 or x == 0 else .8) * (.88 + .2 * noise(x, y, seed)))
+        c = [0, 0, 0]
+        for i in range(9):
+            sx, sy = x + (i % 3 + .5) / 3, y + (i // 3 + .5) / 3
+            sx, sy = sx + wander * (smooth(sx / 2, sy / 2, seed + 1) - .5), sy + wander * (smooth(sx / 2, sy / 2, seed + 2) - .5)
+            c = [a + b / 9 for a, b in zip(c, scene(sx, sy))]
+        k = 1 + rough * 2 * (smooth(x / 2.6, y / 1.4, seed + 3) - .5) + .07 * (noise(x, y, seed + 4) - .5)
+        return tuple(max(0, min(255, round(v * k / 5) * 5)) for v in c) + (255,)
+    return px
+
+
+def ball(x, y, cx, cy, rx, ry): return math.hypot((x - cx) / rx, (y - cy) / ry)
+
+
+def limb(x, y, a, b, r):
+    """Whether a point is on a stroke from a to b, r wide to each side."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = min(1, max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) < r
+
+
+def stairwell(x, y):
+    """A flight of stairs down to a doorway, and in the doorway a flight of stairs down to a doorway."""
+    u, v, depth = x / 32, y / 32, 0
+    while .33 < u < .67 and .24 < v < .6 and depth < 4: u, v, depth = (u - .33) / .34, (v - .24) / .36, depth + 1
+    if .29 < u < .71 and .19 < v < .6: c = (44, 47, 52)                # the door frame
+    else:
+        t = (v - .6) / .4
+        wide = .21 + .27 * t
+        if t > 0 and abs(u - .5) < wide:
+            step = t ** .62 * 5
+            c = (222, 214, 192) if step % 1 > .68 else mix((58, 60, 66), (140, 138, 130), step % 1 * 1.2)
+        elif v < .19 and abs(u - .5) < .21 + (.19 - v) * 1.6: c = (76, 80, 84)
+        else:
+            c = (128, 128, 122) if u < .5 else (92, 95, 98)
+            if abs(v - .46 - (abs(u - .5) - .21) * .9) < .025: c = (52, 46, 42)   # handrails
+    c = mix(c, (250, 190, 104), .42 * max(0, 1 - ball(u, v, .5, .1, .55, .5)))
+    return mix((8, 10, 16), c, (1, .74, .46, .2, 0)[depth])
+
+
+def hill_drone(x, y):
+    """A dome with a rim, sunk crooked into a green hill, with one leg over the grass. Sheep near it."""
+    ground = 21 - 5 * math.exp(-((x - 38) / 17) ** 2) + 1.2 * math.sin(x / 7)
+    c = mix((116, 142, 160), (226, 206, 168), y / 19)
+    c = mix(c, (238, 228, 204), .7 * max(0, smooth(x / 9, y / 2.6, 5) - .45) * 2)
+    far = 15 + 2.2 * math.sin(x / 9 + 1) + math.sin(x / 3.7)
+    if y > far: c = mix((104, 128, 124), (120, 140, 112), (y - far) / 6)
+    tx, ty = (x - 39) + .22 * (y - 14), (y - 14) - .22 * (x - 39)       # tilted
+    if ty < 4 and ball(tx, ty, 0, 4, 12, 11) < 1:
+        c = mix((206, 188, 148), (74, 66, 60), (tx + 9) / 20 + ty / 40)
+        if abs(tx % 5 - 2.5) < .5: c = mix(c, (50, 44, 44), .55)
+        if ball(tx, ty, -3, -2, 2.2, 1.6) < 1: c = (40, 36, 42)
+    if 3 < ty < 6 and abs(tx) < 14: c = mix((172, 154, 118), (62, 54, 50), (tx + 12) / 26)
+    if limb(x, y, (52, 19), (57, 11), 1.1) or limb(x, y, (57, 11), (61, 21), .9): c = (92, 82, 70) if x < 57 else (66, 58, 54)
+    if y > ground:
+        c = mix((126, 142, 70), (58, 78, 44), (y - ground) / 13)
+        if smooth(x / 1.6, y / 1.1, 8) > .72: c = mix(c, (176, 172, 92), .5)
+        if y < ground + 2.2 and 24 < x < 54: c = mix(c, (70, 56, 40), .6)
+    for sx, sy in ((10, 24), (15, 22.4), (20, 26)):
+        if ball(x, y, sx, sy, 1.9, 1.2) < 1: c = (228, 222, 206)
+        if ball(x, y, sx - 2, sy - .3, .8, .8) < 1: c = (52, 46, 44)
+    return c
+
+
+def picnic(x, y):
+    """A clearing in a forest, three people at a picnic, and behind the trees something black that fills the sky. Nobody looks."""
+    c = mix((196, 206, 196), (232, 224, 190), y / 30)
+    if 13 < x < 37 and y > 3.5:
+        c = mix((62, 62, 70), (34, 34, 42), (x - 13) / 18)
+        if x > 30: c = (26, 26, 33)
+        path = (y + (x - 13) * .3) % 8
+        if path < 1.1: c = mix(c, (104, 102, 108), .7)
+        c = mix(c, (196, 202, 188), max(0, (y - 14) / 40))
+    for i in range(13):
+        tx = i * 4 + 1.6 * noise(i, 3) - 1
+        top = 19 + 5 * noise(i, 9) - (4 if i < 3 or i > 9 else 0)
+        if y > top and abs(x - tx) < (y - top) * .32 + .4 and y < 34: c = mix((62, 92, 60), (34, 58, 46), noise(i, 5) * .8 + (x - tx) / 8)
+    if y > 31 + math.sin(x / 8):
+        c = mix((150, 164, 84), (88, 112, 56), (y - 31) / 16)
+        if smooth(x / 2, y / 1.2, 3) > .75: c = mix(c, (206, 196, 110), .5)
+    if 17 < x + (y - 40) * .6 < 32 and 38 < y < 42.5: c = (206, 96, 78) if (int(x + (y - 40) * .6) // 2 + int(y) // 2) % 2 else (236, 226, 208)
+    for px, face, coat in ((13.5, 1, (76, 92, 134)), (34.5, -1, (164, 124, 62)), (25, 1, (134, 66, 70))):
+        base = 41 if px != 25 else 37.5
+        if ball(x, y, px, base - 1.2, 2.5, 3) < 1 and y < base + 1: c = mix(coat, (30, 28, 34), (x - px) / 6 + .1)
+        if ball(x, y, px + face * .4, base - 5.2, 1.5, 1.6) < 1: c = (222, 180, 146) if (x - px) * face > -.2 and y > base - 5.9 else (78, 54, 40)
+    return c
+
+
+def reading_room(x, y):
+    """Down an aisle of shelves to a lamp on a table. One book is missing."""
+    u, v = (x - 32) / 30, (y - 21) / 30
+    wall, floor = 1 / max(abs(u), 1e-3), (.95 if v > 0 else .75) / max(abs(v), 1e-3)
+    z = min(wall, floor, 5.2)
+    light = .34 + .75 * max(0, 1 - ball(x, y, 32, 23, 27, 22))
+    if z == 5.2:
+        c = (158, 124, 78) if y > 18 else (190, 162, 112)
+        if 28 < x < 36 and 15.5 < y < 20: c = (250, 226, 158)            # a window or a lamp, whichever
+        if limb(x, y, (32, 20), (32, 25), .6): c = (70, 48, 30)
+        return mix((30, 20, 16), c, light + .2)
+    if z == floor and v > 0:
+        c = mix((150, 58, 52), (112, 40, 44), smooth(u * z * 6, z * 5, 4)) if abs(u * z) < .55 else (92, 64, 40)
+    elif z == floor:
+        c = (104, 76, 48) if (z * 2) % 1 < .75 else (62, 42, 28)
+    else:
+        up, along = (v * z + .75) / 1.7 * 5, z * 5.5
+        shelf, book = math.floor(up), math.floor(along * 1.9)
+        c = (128, 92, 54)
+        if (z * 1.15) % 1 > .1 and .16 < up % 1:
+            tall = .22 + .26 * noise(book, shelf, 7)
+            hues = ((122, 48, 42), (62, 84, 66), (54, 66, 98), (150, 116, 60), (92, 58, 78), (178, 158, 120), (84, 60, 42))
+            c = hues[int(noise(book, shelf, 3 if u < 0 else 11) * 7)] if up % 1 > tall else (40, 27, 20)
+            if u > 0 and shelf == 2 and 1.27 < z < 1.42: c = (12, 8, 8)
+        c = mix(c, (24, 16, 14), .25 if u < 0 else .1)
+    return mix((26, 17, 15), c, min(1.05, light + .1 / z))
+
+
+def neighbor(x, y):
+    """Winter, evening, a house with a light on, and a blue figure behind it, taller than its roof."""
+    c = mix((92, 98, 122), (214, 176, 150), y / 10)
+    if y > 9.6 + .7 * math.sin(x / 5): c = mix((206, 206, 212), (142, 148, 172), (y - 10) / 7)
+    if 21.2 < x < 22.9 and 2.8 < y < 11: c = (38, 58, 142) if x < 22 else (24, 38, 104)
+    if ball(x, y, 22, 2.4, .8, 1.1) < 1: c = (52, 76, 164)
+    if limb(x, y, (21, 4.4), (20.2, 9), .42) or limb(x, y, (23, 4.4), (23.8, 9), .42): c = (30, 48, 124)
+    if 7 < x < 13 and 7.5 < y < 11.2: c = (92, 66, 54) if x < 11 else (66, 48, 46)
+    if 5 < y < 8 and abs(x - 10) < (y - 4.6) * 1.35: c = (222, 220, 224) if y < 7 else (120, 104, 104)
+    if 8.2 < x < 9.6 and 8.3 < y < 9.8: c = (250, 204, 98)
+    for tx, top in ((3, 5.6), (28.6, 4.8)):
+        if abs(x - tx) < .35 and top < y < 11.4 or limb(x, y, (tx, top + 2.4), (tx + 1.6, top + .6), .25) or limb(x, y, (tx, top + 3), (tx - 1.5, top + 1.2), .25): c = (62, 54, 62)
+    return c
+
+
+def passerby(x, y):
+    """Something big and shaggy, half out of the picture between the trees, looking back."""
+    c = mix((168, 170, 132), (206, 190, 138), y / 11)
+    if y > 7: c = mix(c, (118, 126, 82), .45 * smooth(x / 2, y / 2, 2) + .2)
+    if y > 11.4 + .5 * math.sin(x / 3): c = mix((150, 128, 76), (92, 82, 52), (y - 11) / 4)
+    for tx, r in ((4, .9), (11.5, .6), (28.5, 1.1)):
+        if abs(x - tx) < r + (y > 11) * .3 and y < 13: c = mix((112, 90, 68), (62, 50, 44), (x - tx + r) / (2 * r))
+    fur, dark = (72, 46, 32), (46, 29, 22)
+    if limb(x, y, (20.4, 8.6), (17.4, 13), .95) or limb(x, y, (20.6, 5), (17.6, 9), .65): c = dark
+    if limb(x, y, (20.8, 8.6), (23.6, 11), .95) or limb(x, y, (23.6, 11), (24.4, 13.2), .7): c = fur
+    if limb(x, y, (20.4, 5), (20.8, 8.6), 1.65): c = mix(fur, dark, (x - 19) / 4)
+    if limb(x, y, (21.2, 5), (24, 8.4), .65): c = fur
+    if ball(x, y, 20, 2.9, 1.35, 1.45) < 1: c = (134, 104, 82) if 18.6 < x < 19.9 and 2.4 < y < 3.7 else fur
+    return c
+
+
+def afterglow(x, y):
+    """An orange light above black ground. The middle of the picture isn't there."""
+    dx, dy = x - 16, y - 14.5
+    r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+    c = mix((255, 214, 140), (206, 96, 40), (r - 6) / 6)
+    c = mix(c, (84, 40, 58), (r - 10) / 9)
+    if math.cos(8 * t) > .88: c = mix(c, (255, 206, 130), max(0, .75 - r / 26))
+    ground = 24.5 + 1.3 * math.sin(x / 3.1) + .6 * math.sin(x / 1.3)
+    if y > ground: c = mix((74, 44, 40), (22, 17, 24), (y - ground) / 4 + abs(dx) / 30)
+    if r < 6.4 + .8 * math.sin(5 * t + 1) + .7 * math.sin(3 * t): c = (8, 6, 10)
+    return c
+
+
+def mill(x, y):
+    """A water wheel on a stone wall, with the stream that turns it running round below and back up to the top."""
+    dx, dy = x - 15, y - 16
+    r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+    c = mix((150, 142, 124), (96, 92, 88), smooth(x / 4, y / 3, 2))
+    row = math.floor(y / 3.4)
+    if y % 3.4 < .6 or (x + row % 2 * 2.8) % 5.6 < .5: c = mix(c, (70, 66, 66), .75)
+    c = mix(c, (52, 48, 52), .45 * max(0, 1 - ball(x, y, 17, 18, 13, 13)) * 2)
+    water = mix((74, 118, 146), (178, 208, 210), smooth(x / 1.2, y / 3, 6) ** 2 * 1.3)
+    if y > 27.5 or x > 26.6 or (y < 4.6 and x > 13): c = water if y > 27.5 or y < 4.6 else mix(water, (214, 226, 222), .25)
+    lit = .45 + (dx + dy) / 24
+    board = ((t / math.tau * 10 + .1) % 1 - .5) / 10 * math.tau * r     # ten wide paddles on the rim
+    spoke = min(abs(dx), abs(dy), abs(dx + dy) / 1.41, abs(dx - dy) / 1.41)
+    if 9 < r < 13.4 and abs(board) < 1.25: c = mix((206, 158, 98), (104, 70, 44), lit)
+    elif 9.6 < r < 11 or r < 9.6 and spoke < .55: c = mix((150, 106, 62), (66, 44, 32), lit)
+    if r < 2: c = (58, 50, 50)
+    return c
+
+
+def turned(x, y):
+    """The back of a picture, leaned against the wall face in: bare canvas, a wooden stretcher, the slack wire, and a glow round the edges."""
+    c = mix((136, 138, 122), (98, 102, 98), y / 26)
+    if y > 25.5: c = mix((122, 88, 58), (72, 50, 38), (y - 25.5) / 6) if (x + y * .4) % 7 > .6 else (62, 44, 34)
+    a, b = x - 16 + .06 * (y - 16), y - 15.6 - .06 * (x - 16)
+    out = max(abs(a) - 10, abs(b) - 11)
+    if out > 0: return mix(mix(c, (40, 34, 34), .35 if a > 0 and b > 0 else 0), (232, 78, 60), .8 - out * .17)
+    if abs(b + 5.4 - 1.5 * (1 - (a / 8) ** 2)) < .35 and abs(a) < 8.6: return (52, 44, 42)   # the wire
+    if abs(a) > 7.8 or abs(b) > 8.8 or abs(b - 2) < .9:
+        lit = mix((190, 142, 86), (120, 82, 48), .5 + (a + b) / 30)
+        return mix(lit, (70, 46, 30), .7) if abs(abs(a) - abs(b) + 1) < .4 and abs(a) > 7.8 else lit
+    return mix((226, 212, 176), (178, 162, 128), .5 + (a + b) / 30 + (.35 if b < -7.6 or a < -6.8 or 2.8 < b < 3.8 else 0))
+
+
+def candle(x, y):
+    """A night light on a sill, and in the window behind it an eye."""
+    c = mix((44, 42, 58), (30, 28, 42), y / 16)
+    if 2.5 < x < 13.5 and 2 < y < 10.5:
+        c = (12, 13, 22)
+        d = ball(x, y, 9.4, 5.6, 2.9, 1.8)
+        if d < 1: c = (206, 122, 62) if d > .45 else (14, 10, 14)
+    if 2 < x < 14 and (1.6 < y < 2.4 or 10 < y < 11) or 1.9 < x < 2.8 and 2 < y < 11 or 13.2 < x < 14.1 and 2 < y < 11: c = (104, 82, 62)
+    if y > 11.6: c = mix((138, 102, 70), (78, 54, 42), (y - 11.6) / 3)
+    if 3.6 < x < 5.6 and 8 < y < 12.4: c = (226, 216, 190)
+    if ball(x, y, 4.6, 6.6, .75, 1.4) < 1: c = (255, 216, 120)
+    return mix(c, (240, 168, 84), .4 * max(0, 1 - ball(x, y, 4.6, 7, 5.5, 5.5)))
+
+
+PAINTINGS = {   # blocks wide and high, scene, frame
+    "stairwell": (2, 2, stairwell, 0x4A4640), "hill_drone": (4, 2, hill_drone, 0x5A3E28), "picnic": (3, 3, picnic, 0x4C3322),
+    "reading_room": (4, 3, reading_room, 0x3A2418), "neighbor": (2, 1, neighbor, 0x3E3A44), "passerby": (2, 1, passerby, 0x6A4A2C),
+    "afterglow": (2, 2, afterglow, 0x2E2226), "mill": (2, 2, mill, 0x5E4028), "turned": (2, 2, turned, 0x4A3626), "candle": (1, 1, candle, 0x3A3028),
+}
+
+
 if __name__ == "__main__":
+    for i, (n, (w, h, scene, frame)) in enumerate(PAINTINGS.items()): save(f"painting/{n}", paint(16 * w, 16 * h, scene, frame, 10 * i, *((.08, .25) if n in ("stairwell", "mill", "turned", "candle") else ())), 16 * h, 16 * w)
     for n, (f, w, h) in ENTITIES.items(): save(f"entity/{n}", f, h, w)
     for n, (color, heavy, tint) in ARMOR.items():
         for layer in ("humanoid", "humanoid_leggings"): save(f"entity/equipment/{layer}/{n}", worn(color, layer != "humanoid", heavy, tint=tint), 32, 64)

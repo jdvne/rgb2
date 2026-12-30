@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "asset_id": "paratech:picnic",
+  "width": 3,
+  "height": 3,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.paratech.picnic.title"
+  },
+  "author": {
+    "color": "gray",
+    "translate": "painting.paratech.picnic.author"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "asset_id": "paratech:afterglow",
+  "width": 2,
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.paratech.afterglow.title"
+  },
+  "author": {
+    "color": "gray",
+    "translate": "painting.paratech.afterglow.author"
+  }
+}

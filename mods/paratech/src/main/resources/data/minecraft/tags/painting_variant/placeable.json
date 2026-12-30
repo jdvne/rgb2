@@ -1,0 +1,45 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "paratech:stairwell",
+      "required": false
+    },
+    {
+      "id": "paratech:hill_drone",
+      "required": false
+    },
+    {
+      "id": "paratech:picnic",
+      "required": false
+    },
+    {
+      "id": "paratech:reading_room",
+      "required": false
+    },
+    {
+      "id": "paratech:neighbor",
+      "required": false
+    },
+    {
+      "id": "paratech:passerby",
+      "required": false
+    },
+    {
+      "id": "paratech:afterglow",
+      "required": false
+    },
+    {
+      "id": "paratech:mill",
+      "required": false
+    },
+    {
+      "id": "paratech:turned",
+      "required": false
+    },
+    {
+      "id": "paratech:candle",
+      "required": false
+    }
+  ]
+}

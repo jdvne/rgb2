@@ -22,6 +22,7 @@ import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.devines.paratech.Armor;
 import org.devines.paratech.ModItems;
@@ -43,6 +44,7 @@ final class ArmorChecks {
 	/** Stands in each set, between iron and diamond to compare, and a set of each to try on. */
 	static List<ItemStack> rig(Rig rig) {
 		rig.clear(1, 6, -4, 4, 4);
+		for (ArmorStandEntity old : rig.world.getEntitiesByClass(ArmorStandEntity.class, new Box(rig.at(4, 0, 0)).expand(0.5, 1, 4), e -> true)) old.discard();   // from the last time
 		List<List<Item>> shown = List.of(IRON, ModItems.CARBON_STEEL_ARMOR, DIAMOND, ModItems.SCRANTONUM_ARMOR);
 		for (int i = 0; i < shown.size(); i++) {
 			ArmorStandEntity stand = EntityType.ARMOR_STAND.create(rig.world, SpawnReason.COMMAND);

@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "asset_id": "paratech:reading_room",
+  "width": 4,
+  "height": 3,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.paratech.reading_room.title"
+  },
+  "author": {
+    "color": "gray",
+    "translate": "painting.paratech.reading_room.author"
+  }
+}
