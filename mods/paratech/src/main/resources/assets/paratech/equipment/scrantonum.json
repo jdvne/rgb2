@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "paratech:scrantonum"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "paratech:scrantonum"
+      }
+    ]
+  }
+}

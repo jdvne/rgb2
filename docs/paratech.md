@@ -43,6 +43,12 @@ Crafted from ingots in vanilla's shapes, mended with the same ingots, and enchan
 | Iron, for comparison | 2, 6, 5, 2 | 0 | x15 | 9 |
 | Carbon Steel | 2, 7, 6, 2 | 1 | x24 | 9 |
 | Diamond, for comparison | 3, 8, 6, 3 | 2 | x33 | 10 |
+| Scrantonum | 3, 8, 6, 3 | 2 | x66 | 10 |
+
+**Scrantonum Armor** also keeps off magic: an eighth of it for each piece, half for a set (`Tuning.SCRANTONUM_WARD`). Magic is the damage type tag `#paratech:magical`: Witches, Evoker fangs, potions of Harming (drunk or
+thrown) and Poison, which all share vanilla's two magic types, a Type Blue Being's sapping, glitched residue and the blast of a Thaumaturgy Experiment 2. All of those pass armor, and the blast and the Being pass Resistance and
+enchantments too, so it isn't done with armor points but in `Armor.ward`, called by `mixin/WardMixin` just before effects and enchantments. Protection takes its usual share of what is left. The blast still does 50 hearts to
+someone in a full set with Protection IV. New magical damage goes in that tag.
 
 `/paratech rig armor` shows the sets on armor stands. The check is `command/ArmorChecks`.
 
@@ -439,7 +445,7 @@ It holds 100,000 RF. Using it when full takes that and 30 experience levels (non
 Breaking it ends the countdown: the block drops, what was paid is lost. While its chunk isn't running the countdown stands still, and it goes on afterwards.
 
 Then (`Blasts`), within 40 blocks:
-- 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance. A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
+- 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance (a set of Scrantonum Armor halves it, which saves nobody with ordinary health). A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
   and so is what chest carts and chest boats hold.
 - 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0).
 - It takes chunk sections from the middle out, for 10 ms a tick, one or two seconds in all; the self test logs the longest tick. What is left to do is saved with the world, and which blocks go is a function of a seed and

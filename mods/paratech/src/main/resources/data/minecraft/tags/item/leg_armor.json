@@ -4,6 +4,10 @@
     {
       "id": "paratech:carbon_steel_leggings",
       "required": false
+    },
+    {
+      "id": "paratech:scrantonum_leggings",
+      "required": false
     }
   ]
 }

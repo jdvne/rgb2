@@ -1662,7 +1662,7 @@ def worn(color, legs, heavy=False, inlay=VIOLET, tint=(0, 0, 0)):
     return px
 
 
-ARMOR = {"carbon_steel": (STEEL, False, (0, 0, 10))}
+ARMOR = {"carbon_steel": (STEEL, False, (0, 0, 10)), "scrantonum": (SCRANTONUM, True, (70, 5, 0))}
 for name, (color, heavy, tint) in ARMOR.items():
     for piece, shape in (SCRANTONUM_ARMOR if heavy else {"helmet": HELMET, "chestplate": CHESTPLATE, "leggings": LEGGINGS, "boots": BOOTS}).items():
         ITEMS[f"{name}_{piece}"] = pixels(shape, color, tint=(30, 8, 4) if heavy else tint)
