@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RecipeEntry;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.PowerChecks;
 import org.devines.paratech.command.Selftest;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
@@ -16,6 +17,7 @@ public class SynParatechRei implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
+		Selftest.EXTRA_CHECKS.add((world, check) -> PowerChecks.language(ReiCommonPlugin.MOD_ID, check));
 		Selftest.EXTRA_CHECKS.add((world, check) -> {
 			var pages = DataDisplay.all();
 			check.accept(pages.stream().map(d -> d.data).toList().equals(Arrays.asList(AnomalyData.values())), "REI has a page for every tier of data");

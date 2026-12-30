@@ -1,6 +1,6 @@
 package org.devines.paratech;
 
-/** Every tunable number of Paratech in one place. RF and SPU are the same unit; power moves once a second ({@link #PULSE}). */
+/** Every tunable number of Paratech in one place. RF is the small unit of the pack's one kind of power: 1 SPU = 10 RF ({@link org.devines.packcore.Power}), shown in the unit each player chose. Power moves once a second ({@link #PULSE}). */
 public final class Rf {
 	/** Ticks between power moves. */
 	public static final int PULSE = 20;
@@ -30,7 +30,7 @@ public final class Rf {
 	public static final int POWER_BRIDGE_LOSS = 1;
 	/** At 1,000 blocks nothing would arrive. */
 	public static final int POWER_BRIDGE_REACH = 1_000 / POWER_BRIDGE_LOSS - 1;
-	/** The most RF on their way in a power bridge, a few of Rubies' helpings of 2. */
+	/** The most RF on their way in a power bridge. It holds the fractions its loss leaves; it doesn't limit what passes through. */
 	public static final int POWER_BRIDGE_HELD = 10;
 
 	// ---- generators ------------------------------------------------------------------------------------------------

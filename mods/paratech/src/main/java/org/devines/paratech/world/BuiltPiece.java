@@ -66,13 +66,13 @@ public class BuiltPiece extends StructurePiece {
 
 	/** The bounds of a sealed chamber itself. */
 	public BlockBox room() { return room(origin, rotation); }
-	private static BlockBox room(BlockPos origin, BlockRotation rotation) {
+	static BlockBox room(BlockPos origin, BlockRotation rotation) {
 		return BlockBox.create(place(new BlockPos(-ChamberLayout.WIDE, 0, -ChamberLayout.LONG), origin, rotation), place(new BlockPos(ChamberLayout.WIDE, ChamberLayout.TOP, ChamberLayout.LONG), origin, rotation));
 	}
 
 	private static BlockBox box(Kind kind, BlockPos origin, BlockRotation rotation) {
-		// a chunk more on every side: see generate
-		if (kind == Kind.SEALED_CHAMBER) { BlockBox room = room(origin, rotation); return new BlockBox(room.getMinX() - 16, room.getMinY(), room.getMinZ() - 16, room.getMaxX() + 16, room.getMaxY(), room.getMaxZ() + 16); }
+		// a chunk more on every side, from the blocks that touch it: see generate
+		if (kind == Kind.SEALED_CHAMBER) { BlockBox room = room(origin, rotation); return new BlockBox(room.getMinX() - 17, room.getMinY(), room.getMinZ() - 17, room.getMaxX() + 17, room.getMaxY(), room.getMaxZ() + 17); }
 		if (kind == Kind.QUIET_LIBRARY) return QuietLibrary.box(origin, rotation);
 		if (kind == Kind.MICRO_FACTORY) return BlockBox.create(place(new BlockPos(-MicroFactoryLayout.WIDE, 0, -1), origin, rotation), place(new BlockPos(MicroFactoryLayout.WIDE, MicroFactoryLayout.ROOF, MicroFactoryLayout.Z1), origin, rotation));
 		int r = ObeliskLayout.RADIUS;
@@ -88,6 +88,7 @@ public class BuiltPiece extends StructurePiece {
 		// of the chamber it can reach (its neighbors too), and whichever comes last leaves it clean
 		if (kind == Kind.SEALED_CHAMBER) chunkBox = new BlockBox(chunkPos.getStartX() - 16, chunkBox.getMinY(), chunkPos.getStartZ() - 16, chunkPos.getEndX() + 16, chunkBox.getMaxY(), chunkPos.getEndZ() + 16);
 		build(world, chunkBox);
+		if (kind == Kind.SEALED_CHAMBER) ChamberRock.cover(world, chunkBox, room(), seed);
 	}
 
 	/** Build the part inside {@code clip}. Also used by the commands and the self test. */
@@ -138,7 +139,7 @@ public class BuiltPiece extends StructurePiece {
 		for (BlockPos p : joined) set(world, clip, toWorld(p), MicroFactoryLayout.at(p, rotation));
 	}
 
-	private static void set(StructureWorldAccess world, BlockBox clip, BlockPos pos, BlockState state) {
+	static void set(StructureWorldAccess world, BlockBox clip, BlockPos pos, BlockState state) {
 		if (clip.contains(pos)) world.setBlockState(pos, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 	}
 }

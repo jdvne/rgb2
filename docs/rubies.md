@@ -5,6 +5,8 @@ Rubies, lithium and a small copper-wire power network: a generator makes **SPU**
 copper dust carries it, and machines spend it. Ported from the standalone 1.21.1 mod (`~/git/devinemod`) into this pack;
 this folder is now its home.
 
+Power is stored and moved in RF, the pack's small unit (1 SPU = 10 RF, `packcore/Power`); amounts here are in SPU, as `Spu.java` writes them (`Power.spu(n)`).
+
 All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.java`.
 
 ## Materials
@@ -30,13 +32,14 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
   goes. It never interacts with vanilla redstone.
 - Powered dust glows (tint), gives light 1 to 4, and throws electric sparks; each machine that receives a push throws a
   spark too.
-- The glow is recomputed once per network at the end of the tick, for networks that changed. Nothing in the network
-  code loads chunks: dust or machines in unloaded chunks are just not connected.
+- The glow is recomputed at the end of the tick around whatever changed, two reaches (30 dust) out, so its cost doesn't grow with
+  the network. Nothing in the network code loads chunks, or tells neighbors about a glow (that would): dust or machines in unloaded
+  chunks are just not connected, and dust in a chunk that loads is worked out again.
 - A dust **touches** the blocks on its four sides and the block under it. Machines it touches join the network.
 - A source's network starts at the dust touching it (hop 1) and reaches **15 hops**. The glow (POWER 15 down to 1) shows
   the reach: dust past 15 stays dark.
-- Once a second a live source gives **2 SPU** to each machine in its network that has room, nearest first, while its
-  own SPU lasts. Machines right next to the source count too. All rates in `Spu.java` are per second; power moves once a
+- Once a second a live source gives up to **20 SPU** to each machine in its network that has room, nearest first, while its
+  own SPU lasts. It pays for exactly what was taken (`CopperEnergySink.receiveCopperEnergy` returns that), down to the last RF. Several sources add up. Machines right next to the source count too. All rates in `Spu.java` are per second; power moves once a
   second (`Spu.PULSE`).
 - Sources: the generator and the battery buffer. Sinks: the burr mill, the machining table and the buffer. Buffers never
   feed other buffers.
@@ -46,16 +49,18 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 
 | Machine | Holds | What it does |
 |---|---|---|
-| Simple Generator | 100 SPU | Burns any furnace fuel (bucket remainders come back). 1 SPU per second of burning (coal = 80 SPU). When full, the burn pauses (no fuel wasted) and resumes once power is drawn. Charges a Lithium Battery in its second slot 5 SPU per second. Lit while burning. The screen: fuel, three flames over an arrow that fills toward the next SPU, battery. |
-| Burr Mill | 100 SPU | Grinds iron, gold or copper ingots into one dust, or raw ore into two, 5 seconds each, 3 SPU charged when a grind completes. Waits below 3 SPU. |
-| Machining Table | 100 SPU | A 4×2 grid. Patterns match anywhere on the grid and mirrored left to right. 2 SPU per craft. Recipes are `rubies:machining` JSON (pattern + key). |
-| Battery Buffer | 500 SPU | Drains a Lithium Battery (5 SPU per second) and pushes onto the wire. Its front shows a 0 to 4 bar gauge. |
+| Simple Generator | 400 SPU | Burns any furnace fuel (bucket remainders come back). 4 SPU per second of burning (coal = 320 SPU). When full, the burn pauses (no fuel wasted) and resumes once power is drawn. Charges a Lithium Battery in its second slot 20 SPU per second. Lit while burning. The screen: fuel, three flames over an arrow that fills toward the next SPU, battery. |
+| Burr Mill | 100 SPU | Grinds iron, gold or copper ingots into one dust, or raw ore into two, 5 seconds each, 10 SPU charged when a grind completes. Waits below 10 SPU. |
+| Machining Table | 100 SPU | A 4×2 grid. Patterns match anywhere on the grid and mirrored left to right. 10 SPU per craft. Recipes are `rubies:machining` JSON (pattern + key). |
+| Battery Buffer | 2,000 SPU | Drains a Lithium Battery (20 SPU per second) and pushes onto the wire. Its front shows a 0 to 4 bar gauge. |
 
-- Lithium Battery: holds 50 SPU, with an item bar and tooltip. Crafted from plates, a lithium ingot and copper dust.
+- Lithium Battery: holds 200 SPU, with an item bar and tooltip. Crafted from plates, a lithium ingot and copper dust.
 - A machine shows a small copper socket, sunk into its casing (a flat overlay on its texture), at the bottom middle of
   each side a copper wire runs into. Dust lying on top of a machine still powers it but shows no socket.
 - Breaking a machine keeps its SPU on the item (`rubies:energy` component, shown as "Stored: N SPU"), and placing it
   back restores the SPU. Items in it drop.
+- **Old saves** counted in SPU. Machines now save `Rf` (the old key, `Energy`, is only read), and the component is saved as `{rf: n}` (a bare
+  number is read as SPU), so everything is converted once, whenever it is next loaded.
 - **Hoppers**:
   - Generator: fuel and batteries go in from the top and sides. Full batteries and non-fuel leftovers (buckets) come out
     the bottom.
@@ -64,7 +69,23 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
   - Table: no hopper access.
 - GUIs are drawn in code (`client/Gui`, `client/MachineScreen`), vanilla style. Empty slots show gray silhouettes
   (`textures/gui/slot_*.png`, generated); the SPU gauge's tooltip is just the number. A starved mill or table pulses
-  its arrow red and shows a red lightning bolt with "Needs N SPU" under it. No other explanation text.
+  its arrow red and shows a red lightning bolt with "Needs N SPU" under it. No other explanation text. The button above the last inventory column switches every power
+  number that player sees between SPU and RF (1 SPU = 10 RF).
+- **REI**: `synergies/syn_rei_rubies` has a Burr Mill and a Machining Table page, filled from every `rubies:grinding` and
+  `rubies:machining` recipe whichever mod adds it, with the time and power. A click on a machine's arrow opens its page, and
+  the + there moves the ingredients in. If a screen's arrow moves, move its click area in `ReiClientPlugin` too.
+
+## Balance
+
+Rubies is the stage before Paratech's free power. In RF, with what each number is measured against:
+
+| | Rubies | Paratech |
+|---|---|---|
+| Generator | 40 a second, 3,200 per coal, 45 coal an hour | Perpetual Motion 1: 200 a second, so five generators; 2: 500 |
+| Wire, to each machine | 200 a second: one Perpetual Motion 1 | Electronum Wire: 500,000 a tick, needed from the second generator on |
+| Battery | 2,000 | 5,000 |
+| Block store | 20,000 | 100,000 |
+| A piece of work | grind or craft 100 (32 per coal) | break or place a block 500, craft 2,000, smelt 5,000, alloy 50,000 (0.16, 0.6, 1.6 and 16 coal) |
 
 ## Changes from the standalone mod
 
@@ -75,8 +96,7 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 - Copper dust is now its own block. It used to be a redstone-wire subclass with a mixin. The glow used to spread only
   horizontally while energy spread in 6 directions; now they share one rule set.
 - Adjacent machines get power through the same wire push instead of a separate direct feed.
-- Retuned: coal makes 80 SPU (was 8), the wire carries 2 SPU/s, batteries charge and drain at 5 SPU/s, every rate is
-  per second, and a full generator pauses its burn. Raw ore grinds into two dust, and dust smelts back into ingots.
+- Retuned: every rate is per second (numbers under "Balance"), and a full generator pauses its burn. Raw ore grinds into two dust, and dust smelts back into ingots.
 - Implemented battery charging (generator) and draining (buffer), which were stubs before. Added battery, buffer, port and new machining table
   textures (`tools/gen_rubies_textures.py`). Downscaled the 256px burr mill textures to 16px.
 - Added tool tags so ores and machines mine at the right speed and need the right tool. Fixed the silk-touch loot predicate.
@@ -88,7 +108,7 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 
 - `/rubies rig <power|range|climb|redstone|battery|hoppers|table>`: build a test setup in front of you.
 - `/rubies ff <seconds>`: run machines within 24 blocks forward. Ticks are interleaved, so wire pushes land mid-run.
-- `/rubies energy <spu>`: set the SPU of machines within 8 blocks.
+- `/rubies energy <spu>`: set the energy, in SPU, of machines within 8 blocks.
 - `/rubies ore [lithium|ruby]`: count that ore in the 7×7 chunks around you and take you to the nearest; if there is none
   (chunks made before the ore existed), it tries fresh terrain 2048, 4096 and 6144 blocks ahead.
 - `/rubies kit`: every machine, a battery, dust and ingots.

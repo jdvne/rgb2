@@ -15,6 +15,7 @@ import org.devines.rubies.ModScreens;
 import org.devines.rubies.item.LithiumBatteryItem;
 import org.devines.rubies.power.CopperDustBlock;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
 
 public class RubiesClient implements ClientModInitializer {
 	@Override
@@ -36,7 +37,7 @@ public class RubiesClient implements ClientModInitializer {
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			Integer energy = stack.get(ModComponents.ENERGY);
 			if (energy != null && !(stack.getItem() instanceof LithiumBatteryItem))
-				lines.add(1, Text.translatable("tooltip.rubies.stored", energy).formatted(Formatting.AQUA));
+				lines.add(1, Text.translatable("tooltip.rubies.stored", Power.text(energy)).formatted(Formatting.AQUA));
 		});
 	}
 }

@@ -14,6 +14,8 @@ the inside of what you build. A briar is a thorny bush that snags you as you go 
 - **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`, `doQuicksand`), and the whole mod can be
   soft-disabled in `config/packcore.json` like any other.
 
+Every item is in the *Briars* creative tab, and in the vanilla tabs where it fits.
+
 Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|quicksand|quicksand [survey]|selftest`.
 
 ## Thistles

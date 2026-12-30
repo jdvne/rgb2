@@ -1,5 +1,6 @@
 package org.devines.briars;
 
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry;
@@ -13,7 +14,9 @@ import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
 import net.minecraft.registry.Registries;
@@ -22,6 +25,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.KudzuBlock;
@@ -31,6 +35,7 @@ import org.devines.briars.item.BriarBerryItem;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /** A bush and a berry per {@link Briar}, thistles, kudzu and its mats, and the few berry foods worth making. */
@@ -85,6 +90,10 @@ public final class ModBlocks {
 	public static final Item SINGED_PRICKLY_PEAR = item("singed_prickly_pear", new Item.Settings()
 		.food(new FoodComponent.Builder().nutrition(3).saturationModifier(0.4f).build()));
 
+	public static final RegistryKey<ItemGroup> TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(Briars.MOD_ID, "briars"));
+	/** Items left out of the creative tab on purpose (none so far). The self-test wants every other Briars item in it. */
+	public static final Set<Item> NOT_IN_TAB = Set.of();
+
 	private static Item jam(String name) {
 		return item(name, new Item.Settings().maxCount(16).useRemainder(Items.GLASS_BOTTLE)
 			.food(new FoodComponent.Builder().nutrition(4).saturationModifier(0.4f).build()));
@@ -123,6 +132,17 @@ public final class ModBlocks {
 		LandPathNodeTypesRegistry.register(THISTLE, PathNodeType.DAMAGE_OTHER, PathNodeType.DANGER_OTHER);
 		// the same type twice: Fabric gives the second one for the block itself too, and mobs would then walk onto it. Vanilla makes the edge DANGER_OTHER
 		LandPathNodeTypesRegistry.register(QUICKSAND, PathNodeType.DAMAGE_OTHER, PathNodeType.DAMAGE_OTHER);
+		Registry.register(Registries.ITEM_GROUP, TAB, FabricItemGroup.builder()
+			.icon(() -> new ItemStack(berry(Briar.BRAMBLE)))
+			.displayName(Text.translatable("itemGroup.briars"))
+			.entries((context, e) -> {
+				BERRIES.values().forEach(e::add);
+				e.add(BRAMBLE_JAM); e.add(GOOSEBERRY_JAM); e.add(SINGED_PRICKLY_PEAR);
+				e.add(THISTLE_ITEM);
+				e.add(KUDZU_ITEM); e.add(KUDZU_MAT_ITEM); e.add(DENSE_KUDZU_MAT_ITEM);
+				e.add(QUICKSAND_ITEM);
+			})
+			.build());
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> {
 			e.addAfter(Items.RED_SANDSTONE, QUICKSAND_ITEM);
 			e.addAfter(Items.SWEET_BERRIES, BERRIES.values().toArray(Item[]::new));

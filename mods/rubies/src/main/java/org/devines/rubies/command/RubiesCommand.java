@@ -30,6 +30,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
+import org.devines.packcore.Power;
 import org.devines.rubies.Rubies;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.ModItems;
@@ -45,6 +46,8 @@ import java.util.List;
  * {@code ./dev smoke} runs.
  */
 public final class RubiesCommand {
+	/** Self-test checks that synergies add. */
+	public static final List<java.util.function.BiConsumer<net.minecraft.server.world.ServerWorld, java.util.function.BiConsumer<Boolean, String>>> EXTRA_CHECKS = new java.util.ArrayList<>();
 	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table");
 	static final List<String> ORES = List.of("lithium", "ruby");
 	private static final SuggestionProvider<ServerCommandSource> RIG_NAMES = (c, b) -> CommandSource.suggestMatching(RIGS, b);
@@ -153,7 +156,7 @@ public final class RubiesCommand {
 			case "table" -> {    // a charged machining table with a mirrored burr already laid out
 				rig.clear(1, 4, -2, 2, 3);
 				ItemStack i = stack(Items.IRON_INGOT, 1);
-				rig.machine(2, 0, 0, ModBlocks.MACHINING_TABLE, 20, none, i.copy(), none, i.copy(), i.copy(), i.copy(), i.copy(), i.copy());
+				rig.machine(2, 0, 0, ModBlocks.MACHINING_TABLE, 5 * Spu.TABLE_PER_CRAFT, none, i.copy(), none, i.copy(), i.copy(), i.copy(), i.copy(), i.copy());
 				if (player != null) give(player, stack(ModItems.LITHIUM_INGOT, 8), stack(Items.IRON_INGOT, 12));
 			}
 			default -> throw new IllegalArgumentException(name);
@@ -179,7 +182,7 @@ public final class RubiesCommand {
 
 	private static int energy(CommandContext<ServerCommandSource> c, int spu) {
 		List<MachineBlockEntity> machines = machinesNear(c.getSource(), 8);
-		for (MachineBlockEntity m : machines) m.setEnergy(spu);
+		for (MachineBlockEntity m : machines) m.setEnergy(Power.spu(spu));
 		say(c.getSource(), "command.rubies.energy", machines.size(), spu);
 		return machines.size();
 	}

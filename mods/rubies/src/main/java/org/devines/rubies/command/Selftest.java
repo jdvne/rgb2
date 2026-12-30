@@ -27,6 +27,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import org.devines.packcore.Power;
 import org.devines.rubies.machine.MachineBlock;
 import org.devines.rubies.Rubies;
 import org.devines.rubies.ModBlocks;
@@ -82,9 +83,12 @@ final class Selftest {
 			batteries(rig.apply(null), check);
 			hopperRules(rig.apply(null), check);
 			drops(rig.apply(null), check);
+			PowerChecks.run(rig.apply(null), check);
 			tableScreen(rig.apply("table"), check);
 			registries(world, check);
+			org.devines.packcore.PowerChecks.language(Rubies.MOD_ID, check);
 			rubyPatch(world, base.south(28), check);
+			for (var extra : RubiesCommand.EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
 				r.wipe(0, 22, -5, 5, 6);
@@ -160,7 +164,7 @@ final class Selftest {
 		handler.onSlotClick(hotbar0, 0, PICKUP, player);
 		for (int slot : new int[]{0, 1, 4, 5}) handler.onSlotClick(slot, 1, PICKUP, player);
 		check.accept(handler.getCursorStack().isEmpty(), "four lithium laid out one by one");
-		check.accept(handler.getSlot(out).getStack().isOf(ModItems.LITHIUM_PLATE), "screen shows a plate for a 2x2 of lithium, got " + handler.getSlot(out).getStack() + " with " + table.getEnergy() + " SPU");
+		check.accept(handler.getSlot(out).getStack().isOf(ModItems.LITHIUM_PLATE), "screen shows a plate for a 2x2 of lithium, got " + handler.getSlot(out).getStack() + " with " + table.getEnergy() + " RF");
 		handler.onSlotClick(out, 0, PICKUP, player);
 		check.accept(handler.getCursorStack().isOf(ModItems.LITHIUM_PLATE) && table.isEmpty(), "taking the plate uses the lithium");
 		handler.setCursorStack(ItemStack.EMPTY);
@@ -271,23 +275,23 @@ final class Selftest {
 
 	private static void machines(Rig r, BiConsumer<Boolean, String> check) {
 		r.clear(1, 12, -3, 3, 3);
-		// generator: coal burns into SPU, lights, and keeps the bucket from lava
+		// generator: coal burns into power, lights, and keeps the bucket from lava
 		SimpleGeneratorBlockEntity gen = r.machine(2, -2, 0, ModBlocks.SIMPLE_GENERATOR, 0, new ItemStack(Items.COAL, 2));
 		gen.fastForward(1);
 		check.accept(gen.isBurning() && r.world.getBlockState(r.at(2, -2, 0)).get(SimpleGeneratorBlock.LIT), "generator lights on coal");
 		check.accept(gen.getStack(0).getCount() == 1, "generator took one coal");
 		gen.fastForward(Spu.GENERATOR_TICKS_PER_SPU);
-		check.accept(gen.getEnergy() == 1, "one SPU per " + Spu.GENERATOR_TICKS_PER_SPU + " burn ticks, got " + gen.getEnergy());
+		check.accept(gen.getEnergy() == Power.spu(1), "one SPU per " + Spu.GENERATOR_TICKS_PER_SPU + " burn ticks, got " + gen.getEnergy());
 		SimpleGeneratorBlockEntity oneCoal = r.machine(10, -2, 0, ModBlocks.SIMPLE_GENERATOR, 0, new ItemStack(Items.COAL, 1));
 		oneCoal.fastForward(1700);
-		check.accept(oneCoal.getEnergy() == 80, "one coal makes 80 SPU, got " + oneCoal.getEnergy());
+		check.accept(oneCoal.getEnergy() == Power.spu(320), "one coal makes 320 SPU, got " + oneCoal.getEnergy());
 		// a nearly full generator pauses its burn once full instead of wasting the coal, and resumes when drained
-		SimpleGeneratorBlockEntity paused = r.machine(8, -2, 0, ModBlocks.SIMPLE_GENERATOR, Spu.GENERATOR_MAX - 1, new ItemStack(Items.COAL, 2));
+		SimpleGeneratorBlockEntity paused = r.machine(8, -2, 0, ModBlocks.SIMPLE_GENERATOR, Spu.GENERATOR_MAX - Power.spu(1), new ItemStack(Items.COAL, 2));
 		paused.fastForward(Spu.GENERATOR_TICKS_PER_SPU * 5);
 		check.accept(paused.getEnergy() == Spu.GENERATOR_MAX && paused.isBurning() && paused.getStack(0).getCount() == 1, "a full generator keeps its burn paused");
 		paused.setEnergy(0);
 		paused.fastForward(Spu.GENERATOR_TICKS_PER_SPU * 5);
-		check.accept(paused.getEnergy() == 5 && paused.getStack(0).getCount() == 1, "drained, it resumes the same coal, got " + paused.getEnergy());
+		check.accept(paused.getEnergy() == Power.spu(5) && paused.getStack(0).getCount() == 1, "drained, it resumes the same coal, got " + paused.getEnergy());
 		SimpleGeneratorBlockEntity lava = r.machine(4, -2, 0, ModBlocks.SIMPLE_GENERATOR, 0, new ItemStack(Items.LAVA_BUCKET));
 		lava.fastForward(1);
 		check.accept(lava.getStack(0).isOf(Items.BUCKET), "lava bucket leaves a bucket");
@@ -295,34 +299,34 @@ final class Selftest {
 		full.fastForward(1);
 		check.accept(!full.isBurning() && full.getStack(0).getCount() == 4, "a full generator takes no fuel");
 
-		// burr mill: one grind per 100 ticks, costs 3; won't start under 3
-		BurrMillBlockEntity mill = r.machine(2, 2, 0, ModBlocks.BURR_MILL, 10, new ItemStack(Items.IRON_INGOT, 2));
+		// burr mill: one grind per 100 ticks; won't start without the power for it
+		BurrMillBlockEntity mill = r.machine(2, 2, 0, ModBlocks.BURR_MILL, Spu.MILL_MAX, new ItemStack(Items.IRON_INGOT, 2));
 		mill.fastForward(Spu.MILL_DEFAULT_TICKS);
 		check.accept(mill.getStack(1).isOf(ModItems.IRON_DUST) && mill.getStack(1).getCount() == 1, "mill made one iron dust");
-		check.accept(mill.getEnergy() == 10 - Spu.MILL_PER_GRIND && mill.getStack(0).getCount() == 1, "mill spent " + Spu.MILL_PER_GRIND + " SPU and one ingot");
+		check.accept(mill.getEnergy() == Spu.MILL_MAX - Spu.MILL_PER_GRIND && mill.getStack(0).getCount() == 1, "mill spent " + Spu.MILL_PER_GRIND + " RF and one ingot");
 		BurrMillBlockEntity weak = r.machine(4, 2, 0, ModBlocks.BURR_MILL, Spu.MILL_PER_GRIND - 1, new ItemStack(Items.IRON_INGOT, 2));
 		weak.fastForward(Spu.MILL_DEFAULT_TICKS * 2);
 		check.accept(weak.getStack(1).isEmpty(), "mill without enough SPU doesn't grind");
-		BurrMillBlockEntity doubler = r.machine(12, 2, 0, ModBlocks.BURR_MILL, 10, new ItemStack(Items.RAW_IRON, 1));
+		BurrMillBlockEntity doubler = r.machine(12, 2, 0, ModBlocks.BURR_MILL, Spu.MILL_MAX, new ItemStack(Items.RAW_IRON, 1));
 		doubler.fastForward(Spu.MILL_DEFAULT_TICKS + 5);
 		check.accept(doubler.getStack(1).isOf(ModItems.IRON_DUST) && doubler.getStack(1).getCount() == 2 && doubler.getStack(0).isEmpty(),
 			"the mill grinds one raw iron into two iron dust, got " + doubler.getStack(1));
 
 		// machining table: preview, craft, cost, empty grid after
 		ItemStack i = new ItemStack(Items.IRON_INGOT);
-		MachiningTableBlockEntity table = r.machine(8, 2, 0, ModBlocks.MACHINING_TABLE, 10, i.copy(), ItemStack.EMPTY, i.copy(), ItemStack.EMPTY, i.copy(), i.copy(), i.copy(), i.copy());
+		MachiningTableBlockEntity table = r.machine(8, 2, 0, ModBlocks.MACHINING_TABLE, Spu.TABLE_MAX, i.copy(), ItemStack.EMPTY, i.copy(), ItemStack.EMPTY, i.copy(), i.copy(), i.copy(), i.copy());
 		check.accept(table.preview().isOf(ModItems.BURR), "table shows a burr");
 		ItemStack made = table.craft();
-		check.accept(made.isOf(ModItems.BURR) && table.getEnergy() == 10 - Spu.TABLE_PER_CRAFT && table.isEmpty(), "table crafted a burr for " + Spu.TABLE_PER_CRAFT + " SPU and used the grid");
+		check.accept(made.isOf(ModItems.BURR) && table.getEnergy() == Spu.TABLE_MAX - Spu.TABLE_PER_CRAFT && table.isEmpty(), "table crafted a burr for " + Spu.TABLE_PER_CRAFT + " RF and used the grid");
 		check.accept(table.craft().isEmpty(), "nothing left to craft");
-		MachiningTableBlockEntity flat = r.machine(10, 2, 0, ModBlocks.MACHINING_TABLE, 1, new ItemStack(ModItems.LITHIUM_INGOT), new ItemStack(ModItems.LITHIUM_INGOT),
+		MachiningTableBlockEntity flat = r.machine(10, 2, 0, ModBlocks.MACHINING_TABLE, Spu.TABLE_PER_CRAFT - 1, new ItemStack(ModItems.LITHIUM_INGOT), new ItemStack(ModItems.LITHIUM_INGOT),
 			ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(ModItems.LITHIUM_INGOT), new ItemStack(ModItems.LITHIUM_INGOT));
 		check.accept(flat.preview().isEmpty(), "table with too little SPU shows nothing");
 		flat.receiveCopperEnergy(5);
 		check.accept(flat.preview().isOf(ModItems.LITHIUM_PLATE), "powering the table shows the plate");
 
 		// direct contact: a generator pushes into the machine beside it
-		r.machine(2, 0, 0, ModBlocks.SIMPLE_GENERATOR, 10);
+		r.machine(2, 0, 0, ModBlocks.SIMPLE_GENERATOR, 2 * Spu.WIRE_PER_SECOND);
 		BurrMillBlockEntity beside = r.machine(3, 0, 0, ModBlocks.BURR_MILL, 0);
 		((MachineBlockEntity) r.machine(2, 0, 0)).fastForward(Spu.PULSE);
 		check.accept(beside.getEnergy() == Spu.WIRE_PER_SECOND, "generator powers a machine touching it");
@@ -330,15 +334,15 @@ final class Selftest {
 
 	private static void batteries(Rig r, BiConsumer<Boolean, String> check) {
 		r.clear(1, 12, -3, 3, 3);
-		SimpleGeneratorBlockEntity gen = r.machine(2, -2, 0, ModBlocks.SIMPLE_GENERATOR, 50, ItemStack.EMPTY, new ItemStack(ModItems.LITHIUM_BATTERY));
+		SimpleGeneratorBlockEntity gen = r.machine(2, -2, 0, ModBlocks.SIMPLE_GENERATOR, 1_000, ItemStack.EMPTY, new ItemStack(ModItems.LITHIUM_BATTERY));
 		gen.fastForward(2 * Spu.PULSE);
-		check.accept(LithiumBatteryItem.getEnergy(gen.getStack(1)) == 2 * Spu.BATTERY_PER_SECOND && gen.getEnergy() == 50 - 2 * Spu.BATTERY_PER_SECOND,
-			"generator charges a battery " + Spu.BATTERY_PER_SECOND + " SPU/s, battery " + LithiumBatteryItem.getEnergy(gen.getStack(1)) + ", generator " + gen.getEnergy());
+		check.accept(LithiumBatteryItem.getEnergy(gen.getStack(1)) == 2 * Spu.BATTERY_PER_SECOND && gen.getEnergy() == 1_000 - 2 * Spu.BATTERY_PER_SECOND,
+			"generator charges a battery " + Spu.BATTERY_PER_SECOND + " RF/s, battery " + LithiumBatteryItem.getEnergy(gen.getStack(1)) + ", generator " + gen.getEnergy());
 
 		BatteryBufferBlockEntity buf = r.machine(2, 2, 0, ModBlocks.BATTERY_BUFFER, 0, LithiumBatteryItem.charged(ModItems.LITHIUM_BATTERY, Spu.BATTERY_MAX));
 		buf.fastForward(2 * Spu.PULSE);
 		check.accept(buf.getEnergy() == 2 * Spu.BATTERY_PER_SECOND && LithiumBatteryItem.getEnergy(buf.getStack(0)) == Spu.BATTERY_MAX - 2 * Spu.BATTERY_PER_SECOND,
-			"buffer drains a battery " + Spu.BATTERY_PER_SECOND + " SPU/s, has " + buf.getEnergy());
+			"buffer drains a battery " + Spu.BATTERY_PER_SECOND + " RF/s, has " + buf.getEnergy());
 		check.accept(r.world.getBlockState(r.at(2, 2, 0)).get(BatteryBufferBlock.CHARGE) == 1, "buffer front shows one bar");
 		buf.setEnergy(Spu.BUFFER_MAX);
 		buf.fastForward(1);
@@ -353,7 +357,7 @@ final class Selftest {
 		check.accept(mill.getEnergy() == Spu.WIRE_PER_SECOND, "buffer powers the mill down the wire");
 		check.accept(other.getEnergy() == 0, "buffer doesn't feed another buffer");
 		// generator -> buffer
-		SimpleGeneratorBlockEntity feeder = r.machine(5, 4, 0, ModBlocks.SIMPLE_GENERATOR, 10);
+		SimpleGeneratorBlockEntity feeder = r.machine(5, 4, 0, ModBlocks.SIMPLE_GENERATOR, 2 * Spu.WIRE_PER_SECOND);
 		feeder.fastForward(Spu.PULSE);
 		check.accept(other.getEnergy() == Spu.WIRE_PER_SECOND, "generator fills a buffer beside it, got " + other.getEnergy());
 	}
@@ -401,10 +405,10 @@ final class Selftest {
 		r.set(2, 0, 0, Blocks.AIR);
 		r.machine(4, 0, 0, ModBlocks.BURR_MILL, 42);
 		List<ItemStack> millDrops = drops(w, r.at(4, 0, 0), pick);
-		check.accept(millDrops.stream().anyMatch(s -> s.isOf(ModBlocks.BURR_MILL.asItem()) && s.getOrDefault(ModComponents.ENERGY, 0) == 42), "a broken mill keeps its 42 SPU: " + millDrops);
+		check.accept(millDrops.stream().anyMatch(s -> s.isOf(ModBlocks.BURR_MILL.asItem()) && s.getOrDefault(ModComponents.ENERGY, 0) == 42), "a broken mill keeps its 42 RF: " + millDrops);
 		BurrMillBlockEntity placed = r.machine(4, 2, 0, ModBlocks.BURR_MILL, 0);
 		placed.readComponents(millDrops.getFirst());
-		check.accept(placed.getEnergy() == 42, "placing it back restores the SPU, got " + placed.getEnergy());
+		check.accept(placed.getEnergy() == 42, "placing it back restores the power, got " + placed.getEnergy());
 		r.set(2, 2, 0, ModBlocks.COPPER_DUST);
 		check.accept(drops(w, r.at(2, 2, 0), ItemStack.EMPTY).stream().anyMatch(s -> s.isOf(ModItems.COPPER_DUST)), "copper dust drops itself");
 	}

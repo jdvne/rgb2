@@ -50,7 +50,7 @@ public class BuiltStructure extends Structure {
 		int x = context.chunkPos().getCenterX(), z = context.chunkPos().getCenterZ();
 		if (kind == Kind.MICRO_FACTORY) return factory(context, new BlockPos(x, 0, z), rotation, seed);
 		int ground = ground(context, x, z, Heightmap.Type.OCEAN_FLOOR_WG);
-		if (kind == Kind.SEALED_CHAMBER) return Optional.ofNullable(SealedChamber.site(context, x, z, ground)).map(at -> new StructurePosition(at, collector -> collector.addPiece(new BuiltPiece(kind, at, rotation, seed))));
+		if (kind == Kind.SEALED_CHAMBER) return Optional.ofNullable(SealedChamber.site(context, rotation, x, z, ground)).map(at -> new StructurePosition(at, collector -> collector.addPiece(new BuiltPiece(kind, at, rotation, seed))));
 		boolean stairs = kind == Kind.PARASPATIAL_STAIRCASE;
 		int r = ObeliskLayout.RADIUS, x0 = stairs ? -1 : -r, x1 = stairs ? 5 : r, z0 = stairs ? -3 : -r, z1 = stairs ? 10 : r, low = ground, high = ground;
 		for (int[] p : new int[][]{{0, 0}, {x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {

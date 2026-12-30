@@ -55,6 +55,8 @@ public void registerTutorials() {
 - A tutorial that needs two mods (a synergy's, declared by the synergy module the same way) lists them with
   `.mods("a", "b")`; it is hidden unless all are enabled.
 - Text goes in the declaring mod's own lang file: `tutorial.<ns>.<path>` (title), `.summary`, `.<step>` and `.<step>.text`.
+- `%s` in a summary or step text is filled by `.with(...)`, called after that step (before the first step for the summary). Never write an
+  amount of power out: pass `Power.asText(rf)`, which reads in the player's own unit.
 - `./dev smoke` runs `/tryitout selftest`: every scene and action runs with a fake player (on a scratch plot above
   overworld spawn), each `expect` is checked, and missing text fails it.
 

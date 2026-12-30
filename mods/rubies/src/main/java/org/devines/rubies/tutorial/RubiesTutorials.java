@@ -8,6 +8,7 @@ import net.minecraft.item.Items;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
+import org.devines.packcore.Power;
 import org.devines.rubies.Rubies;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.ModItems;
@@ -69,6 +70,7 @@ public class RubiesTutorials implements TutorialProvider {
 				s.give(new ItemStack(ModItems.COPPER_DUST, 32), new ItemStack(Items.COAL, 16), new ItemStack(Items.IRON_INGOT, 16),
 					new ItemStack(Items.GOLD_INGOT, 8), new ItemStack(ModBlocks.BURR_MILL), new ItemStack(ModBlocks.SIMPLE_GENERATOR));
 			})
+			.with(Power.asText(Spu.GENERATOR_PER_SECOND), Power.asText(80 * Spu.GENERATOR_PER_SECOND), Power.asText(Spu.WIRE_PER_SECOND), Power.asText(Spu.MILL_PER_GRIND))
 			.expect("the generator has coal", s -> !s.blockEntity(0, 0, 0, SimpleGeneratorBlockEntity.class).getStack(SimpleGeneratorBlockEntity.SLOT_FUEL).isEmpty())
 			.expect("the mill has iron", s -> s.blockEntity(0, 0, 8, BurrMillBlockEntity.class).getStack(BurrMillBlockEntity.SLOT_INPUT).isOf(Items.IRON_INGOT))
 			.action("run", s -> fastForward(s, 60))
@@ -101,11 +103,11 @@ public class RubiesTutorials implements TutorialProvider {
 				&& s.blockEntity(-4, 0, 18, BurrMillBlockEntity.class).getStack(BurrMillBlockEntity.SLOT_OUTPUT).isEmpty())
 			.register();
 
-		Tutorial.builder(id("machining")).mods(Rubies.MOD_ID).order(30).icon(() -> ModBlocks.MACHINING_TABLE)
+		Tutorial.builder(id("machining")).mods(Rubies.MOD_ID).order(30).icon(() -> ModBlocks.MACHINING_TABLE).with(Power.asText(Spu.TABLE_PER_CRAFT))
 			.scene("burr", s -> {
 				machine(s, 0, 0, 2, ModBlocks.MACHINING_TABLE);
 				MachiningTableBlockEntity table = s.blockEntity(0, 0, 2, MachiningTableBlockEntity.class);
-				table.setEnergy(20);
+				table.setEnergy(5 * Spu.TABLE_PER_CRAFT);
 				// the burr, mirrored: top row "I I " drawn as " I I"
 				for (int slot : new int[]{1, 3, 4, 5, 6, 7}) table.setStack(slot, new ItemStack(Items.IRON_INGOT));
 				s.give(new ItemStack(ModItems.LITHIUM_INGOT, 8), new ItemStack(Items.IRON_INGOT, 12));
@@ -114,7 +116,7 @@ public class RubiesTutorials implements TutorialProvider {
 			.text("recipes")
 			.register();
 
-		Tutorial.builder(id("batteries")).mods(Rubies.MOD_ID).order(40).icon(() -> ModItems.LITHIUM_BATTERY)
+		Tutorial.builder(id("batteries")).mods(Rubies.MOD_ID).order(40).icon(() -> ModItems.LITHIUM_BATTERY).with(Power.asText(Spu.BATTERY_MAX))
 			.scene("build", s -> {
 				// left: a full generator charging an empty battery; right: a buffer draining a full battery into a mill
 				machine(s, 3, 0, 1, ModBlocks.SIMPLE_GENERATOR);
@@ -130,6 +132,7 @@ public class RubiesTutorials implements TutorialProvider {
 				s.give(LithiumBatteryItem.charged(ModItems.LITHIUM_BATTERY, Spu.BATTERY_MAX), new ItemStack(ModItems.LITHIUM_BATTERY),
 					new ItemStack(ModBlocks.BATTERY_BUFFER), new ItemStack(ModItems.COPPER_DUST, 16));
 			})
+			.with(Power.asText(Spu.BATTERY_PER_SECOND), Power.asText(Spu.BATTERY_PER_SECOND))
 			.expect("a full battery sits in the buffer", s -> LithiumBatteryItem.getEnergy(
 				s.blockEntity(-3, 0, 1, BatteryBufferBlockEntity.class).getStack(BatteryBufferBlockEntity.SLOT_BATTERY)) > 0)
 			.action("run", s -> fastForward(s, 30))

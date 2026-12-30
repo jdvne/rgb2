@@ -33,7 +33,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Copper dust: a wire that carries SPU, laid like redstone and drawn with redstone's models in copper. It is its own
+ * Copper dust: a wire that carries power, laid like redstone and drawn with redstone's models in copper. It is its own
  * block (not a redstone wire), so it never powers, connects to or reacts to vanilla redstone. POWER is only the glow
  * ({@link CopperWire#flush}); energy itself moves in pushes from sources ({@link CopperWire#push}).
  */
@@ -108,7 +108,7 @@ public class CopperDustBlock extends Block {
 	/** The state with its four connections drawn for where it sits (POWER kept). */
 	private BlockState connected(BlockView world, BlockPos pos, BlockState state) {
 		boolean openAbove = !world.getBlockState(pos.up()).isSolidBlock(world, pos.up());
-		for (Direction d : Direction.Type.HORIZONTAL) state = state.with(PROP.get(d), connection(world, pos, d, openAbove));
+		for (Direction d : Direction.Type.HORIZONTAL) state = state.with(PROP.get(d), connection(world, pos, state, d, openAbove));
 		// a wire with links on one axis only is drawn straight through, like redstone; no links at all is a dot
 		boolean ns = state.get(NORTH).isConnected() || state.get(SOUTH).isConnected();
 		boolean ew = state.get(EAST).isConnected() || state.get(WEST).isConnected();
@@ -122,8 +122,9 @@ public class CopperDustBlock extends Block {
 		return state;
 	}
 
-	private static WireConnection connection(BlockView world, BlockPos pos, Direction dir, boolean openAbove) {
+	private static WireConnection connection(BlockView world, BlockPos pos, BlockState state, Direction dir, boolean openAbove) {
 		BlockPos side = pos.offset(dir);
+		if (!CopperWire.loaded(world, side)) return state.get(PROP.get(dir)); // as it was: never load a chunk to look
 		BlockState s = world.getBlockState(side);
 		if (s.getBlock() instanceof CopperDustBlock || s.getBlock() instanceof CopperConnectable) return WireConnection.SIDE;
 		// the same tests as CopperWire.links, so what's drawn is what's linked

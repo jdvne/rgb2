@@ -148,17 +148,18 @@ Ingredients for later things, from an ordinary crafting table (rows top to botto
 
 ## Power
 
-RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a second. Banks don't feed banks.
+One kind of power for the whole pack, in two unit sizes: 1 SPU = 10 RF. Code, commands and this page use RF; players read SPU unless they click the unit button on a
+powered machine's screen (above the last inventory column), which is remembered on their computer (`config/packcore-client.json`) and changes every number they see. A source feeds the machines it touches once a second. Banks don't feed banks.
 
-- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust still 2 RF a second. Each stores 200 ticks' worth. One block class and one block entity
+- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust 200 RF a second to each machine. Each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
-  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 2 RF.
+  carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 200 RF.
 - **Spawner Generator**: 100 RF a tick per block that stands in a monster spawner's spawning space (4 sideways, 1 up or down).
   Touching blocks pool their power.
 - **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another.
 - **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
-- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, 2 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
+- `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, up to 200 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
 
 ## Item Bridge, Power Bridge and Linking Tool
 
@@ -334,10 +335,13 @@ stone and deepslate only, ten times as likely at the bottom of the world as from
 ### Sealed Chamber
 
 A tomb of deepslate bricks in the Deep Dark (`world/ChamberLayout`, a pure function of the seed): walls two blocks thick, no way in, six coffins along the sides and a bigger one in the middle, soul
-lanterns, and 14 class E glyphs with all four kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot, each as likely. Chambers are about twice as common as ancient cities and keep
+lanterns, and 14 class E glyphs with all four kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot with solid rock all round, each as likely. Chambers are about twice as common as ancient cities and keep
 5 chunks from them (`structure_set/sealed_chambers.json`). Whoever gets inside its bounds is told at the bottom of the screen, for 6 seconds: "There are dangerous things in this chamber that cannot be unseen."
 (`world/SealedChamber`); the names of the hazards they get meanwhile wait behind that.
 Sculk never touches it: it spreads during worldgen into the chunks beside its own, bricks included, so every chunk next to a chamber builds it again as its last step (`BuiltPiece.generate`), before any player can be there.
+It stands inside the rock, never in the open (`world/ChamberRock`). The height is chosen from the generator's own noise, caves, water and lava included, on every side of the walls and `CHAMBER_ROCK` blocks out;
+where no height is all rock the best one will do if at most `CHAMBER_OPEN` of what was looked at is open, else there is no chamber (about 1 in 20 fewer than without this). Caves and ravines carved later can't be foreseen,
+nor lakes and geodes, so as the chamber is built it also gets a skin of deepslate (stone higher up), one to three blocks thick, over whatever is still open. Chambers in chunks that already exist stay as they are.
 
 ### Glyph Experiment
 

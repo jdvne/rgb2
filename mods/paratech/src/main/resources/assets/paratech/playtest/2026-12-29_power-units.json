@@ -1,0 +1,82 @@
+{
+ "title": "Power in SPU or RF",
+ "items": [
+  {
+   "id": "switch",
+   "text": "Open the battery bank. A small button above the last inventory column says SPU, and the bank reads out of 10,000 SPU. Hover the button: it says 1 SPU = 10 RF. Click it: it says RF, the bank reads out of 100,000 RF, and so do the tooltips of the power bar and of the batteries in the slots. Click back to SPU",
+   "setup": "Perpetual Motion Generator 1, a battery bank and batteries",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig power"
+   ]
+  },
+  {
+   "id": "everywhere",
+   "text": "With RF chosen in one machine, every other screen here is in RF already: the generators say 10, 25, 50, 100, 250 and 500 RF per tick. Switch back to SPU on any of them: 1, 2.5, 5, 10, 25 and 50 SPU per tick",
+   "setup": "All six Perpetual Motion Generators, each with a bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig generators"
+   ]
+  },
+  {
+   "id": "rubies_screens",
+   "text": "The generator, burr mill and machining table have the same button in the same place, and it doesn't touch the slots or the red \"Needs\" sign.",
+   "setup": "A Rubies generator, burr mill and machining table, all without power",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "rubies rig power",
+    "rubies energy 0"
+   ]
+  },
+  {
+   "id": "message",
+   "text": "Use the gateway: the message above the hotbar says how much power it lacks, out of 5,000 SPU. Choose RF with the button on the bank beside it, use the gateway again: out of 50,000 RF",
+   "setup": "An empty Gateway Experiment and an empty battery bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "fill ~-3 ~-1 ~2 ~3 ~-1 ~6 minecraft:smooth_stone",
+    "fill ~-3 ~ ~2 ~3 ~2 ~6 minecraft:air",
+    "setblock ~-2 ~ ~4 paratech:gateway_experiment",
+    "setblock ~2 ~ ~4 paratech:electronum_battery_bank"
+   ]
+  },
+  {
+   "id": "remembered",
+   "text": "Choose RF, quit the game completely, start it and open the bank again: still RF. Put it back to SPU afterwards if you like",
+   "setup": "A battery bank",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "setblock ~ ~ ~3 paratech:electronum_battery_bank"
+   ]
+  },
+  {
+   "id": "rei_tutorials",
+   "text": "In REI, the Material Encoding page of the Encoded Blurite Ingot says 5 s and 10,000 SPU. Press H: Paratech's power tutorial says a Generator 1 makes 1 SPU a tick and a bank holds 10,000 SPU. With RF chosen, both say 100,000 RF and 10 RF",
+   "setup": "The ingot in your hotbar and a battery bank to switch at",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "give @s paratech:encoded_blurite_ingot",
+    "setblock ~ ~ ~3 paratech:electronum_battery_bank"
+   ]
+  }
+ ]
+}
