@@ -34,6 +34,18 @@ alloys as fast on 250 RF a tick (50,000 RF an ingot, which is also what it holds
 | Blurite | obsidian + lapis lazuli + redstone |
 | Balance | scrantonum + netherite ingot |
 
+## Armor
+
+Crafted from ingots in vanilla's shapes, mended with the same ingots, and enchanted and trimmed like any other. The materials are in `Armor.java`, the pieces in `ModItems`, textures (worn and not) from `ARMOR` in the texture generator.
+
+| | Helmet, chestplate, leggings, boots | Toughness each | Durability | Enchantability |
+|---|---|---|---|---|
+| Iron, for comparison | 2, 6, 5, 2 | 0 | x15 | 9 |
+| Carbon Steel | 2, 7, 6, 2 | 1 | x24 | 9 |
+| Diamond, for comparison | 3, 8, 6, 3 | 2 | x33 | 10 |
+
+`/paratech rig armor` shows the sets on armor stands. The check is `command/ArmorChecks`.
+
 ## Data and reconstitution
 
 The **Anomalous Data Tool** outlines anomalies near you while held (green: not recorded, gray: recorded). Sneak and use to
@@ -507,6 +519,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

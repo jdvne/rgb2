@@ -2,8 +2,10 @@ package org.devines.paratech;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.block.Block;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.equipment.ArmorMaterial;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -46,9 +48,14 @@ public final class ModItems {
 	/** What a Type Blue Being leaves behind. */
 	public static final Item BLUE_ENERGY_MOTE = part("blue_energy_mote");
 
+	/** Helmet, chestplate, leggings and boots. */
+	public static final List<Item> CARBON_STEEL_ARMOR = armor("carbon_steel", Armor.CARBON_STEEL);
+
 	/** Vanilla has none in 1.21.4. */
 	public static final Item COPPER_NUGGET = part("copper_nugget");
 	public static final Item GUIDE_TO_HIDE_TANNING = register("guide_to_hide_tanning_vol_3", GuideItem::new);
+
+	private static List<Item> armor(String name, ArmorMaterial material) { return Armor.PIECES.stream().map(p -> register(name + "_" + p.getName(), s -> new ArmorItem(material, p, s))).toList(); }
 
 	private static Item part(String name) { return register(name, Item::new); }
 
@@ -77,6 +84,7 @@ public final class ModItems {
 					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE, COMPLEX_MACHINE_CORE,
 					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
 				e.add(DURABLE_PLATING); e.add(ELECTRONIC_PLATING);
+				CARBON_STEEL_ARMOR.forEach(e::add);
 				SHEETS.forEach(e::add); ENCODED.forEach(e::add);
 				e.add(ModBlocks.ALLOY_FURNACE); e.add(ModBlocks.RECONSTITUTION_TABLE);
 				e.add(ANOMALOUS_DATA_TOOL); e.add(tool(AnomalyData.values()));

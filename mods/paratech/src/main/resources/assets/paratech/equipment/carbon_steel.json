@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "paratech:carbon_steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "paratech:carbon_steel"
+      }
+    ]
+  }
+}
