@@ -555,7 +555,7 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 		return world.getRecipeManager().getFirstMatch(net.minecraft.recipe.RecipeType.CRAFTING, in, world).map(r -> r.value().craft(in, world.getRegistryManager())).orElse(ItemStack.EMPTY);
 	}
 
-	private static ItemStack cook(ServerWorld world, net.minecraft.recipe.RecipeType<? extends net.minecraft.recipe.AbstractCookingRecipe> type, net.minecraft.item.Item raw) {
+	public static ItemStack cook(ServerWorld world, net.minecraft.recipe.RecipeType<? extends net.minecraft.recipe.AbstractCookingRecipe> type, net.minecraft.item.Item raw) {
 		var in = new net.minecraft.recipe.input.SingleStackRecipeInput(new ItemStack(raw));
 		return world.getRecipeManager().getFirstMatch(type, in, world).map(r -> r.value().craft(in, world.getRegistryManager())).orElse(ItemStack.EMPTY);
 	}

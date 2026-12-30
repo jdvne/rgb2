@@ -21,19 +21,20 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import org.devines.briars.block.BriarBushBlock;
+import org.devines.briars.block.DethornedCactusBlock;
 import org.devines.briars.block.ThistleBlock;
 import org.devines.packcore.PackCore;
 
 /**
  * Using an axe on something thorny cuts briars off it. A briar bush or thistle is cut down for them (whatever it drops when broken, ripe
- * berries say, still drops); a cactus only loses its thorns ({@link CactusThorns}).
+ * berries say, still drops); a cactus only loses its thorns ({@link DethornedCactusBlock}).
  */
 public final class Harvest {
 	static void register() { UseBlockCallback.EVENT.register(Harvest::use); }
 
 	/** Whether an axe gets briars off it. */
 	public static boolean isThorny(BlockState state) {
-		return state.getBlock() instanceof BriarBushBlock || state.getBlock() instanceof ThistleBlock || state.isOf(Blocks.CACTUS) && state.get(CactusThorns.THORNS);
+		return state.getBlock() instanceof BriarBushBlock || state.getBlock() instanceof ThistleBlock || state.isOf(Blocks.CACTUS);
 	}
 
 	public static ActionResult use(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
@@ -44,7 +45,7 @@ public final class Harvest {
 		if (world instanceof ServerWorld server) {
 			ItemStack briars = new ItemStack(ModBlocks.BRIAR, server.random.nextBetween(Thorns.HARVEST_MIN, Thorns.HARVEST_MAX));
 			if (state.isOf(Blocks.CACTUS)) {
-				CactusThorns.cut(server, pos, state);
+				server.setBlockState(pos, ModBlocks.DETHORNED_CACTUS.getDefaultState(), Block.NOTIFY_ALL); // age 0, whatever the cactus had
 				server.emitGameEvent(player, GameEvent.SHEAR, pos);
 				popOut(server, pos, hit.getSide().getAxis().isHorizontal() ? hit.getSide() : player.getHorizontalFacing().getOpposite(), briars);
 				PackCore.signal("briars:dethorned");

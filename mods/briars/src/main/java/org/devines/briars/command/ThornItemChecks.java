@@ -5,6 +5,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CactusBlock;
+import net.minecraft.block.ComposterBlock;
+import net.minecraft.block.PistonBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.Enchantment;
@@ -16,14 +18,20 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.AutomaticItemPlacementContext;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.RecipeType;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.EnchantmentTags;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -35,7 +43,6 @@ import net.minecraft.util.math.Vec3d;
 import org.devines.briars.Briar;
 import org.devines.briars.Briars;
 import org.devines.briars.BriarsCommand;
-import org.devines.briars.CactusThorns;
 import org.devines.briars.CrownOfThorns;
 import org.devines.briars.Harvest;
 import org.devines.briars.ModBlocks;
@@ -45,12 +52,14 @@ import org.devines.briars.block.BriarPatchBlock;
 import org.devines.briars.block.KudzuBlock;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-/** The self-test's part for harvested briars (issues #61 and #62): cutting them, the bald cactus, the briar patch, the crown of thorns and Thornproof. */
+/** The self-test's part for harvested briars (issues #61 and #62): cutting them, the dethorned cactus, the briar patch, the crown of thorns and Thornproof. */
 public final class ThornItemChecks {
 	public static void run(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
 		FakePlayer player = FakePlayer.get(world);
@@ -78,8 +87,8 @@ public final class ThornItemChecks {
 	private static void scenes(ServerWorld world, BlockPos origin, BiConsumer<Boolean, String> check) {
 		BlockPos start = origin.south(7); // the scenes are at most 12 deep, toward north
 		ThornItemsCommand.cacti(world, start, Direction.NORTH);
-		int bald = count(world, origin, s -> s.isOf(Blocks.CACTUS) && !s.get(CactusThorns.THORNS)), all = count(world, origin, s -> s.isOf(Blocks.CACTUS));
-		check.accept(all == 8 && bald == 2, "the cactus row has 8 blocks, 2 bald, got " + all + " and " + bald);
+		int bald = count(world, origin, s -> s.isOf(ModBlocks.DETHORNED_CACTUS)), cacti = count(world, origin, s -> s.isOf(Blocks.CACTUS));
+		check.accept(cacti == 6 && bald == 2, "the cactus row has 6 cactus and 2 dethorned, got " + cacti + " and " + bald);
 		ThornItemsCommand.gauntlet(world, start, Direction.NORTH);
 		int thorny = count(world, origin, s -> Harvest.isThorny(s) || s.isOf(Blocks.SWEET_BERRY_BUSH) || s.isOf(ModBlocks.BRIAR_PATCH));
 		check.accept(thorny == 7 * 3 + 2, "the Thornproof path has 23 thorny blocks, got " + thorny);
@@ -139,49 +148,136 @@ public final class ThornItemChecks {
 	}
 
 	private static void cactus(ServerWorld world, BlockPos origin, FakePlayer player, BiConsumer<Boolean, String> check) {
-		BlockState thorned = Blocks.CACTUS.getDefaultState(), bald = thorned.with(CactusThorns.THORNS, false);
-		check.accept(thorned.get(CactusThorns.THORNS), "a new cactus has thorns");
-		world.setBlockState(origin.down(), Blocks.SAND.getDefaultState(), Block.NOTIFY_LISTENERS);
-		for (int y = 0; y < 3; y++) world.setBlockState(origin.up(y), thorned.with(CactusBlock.AGE, 9), Block.NOTIFY_LISTENERS);
+		BlockState thorned = Blocks.CACTUS.getDefaultState(), bald = ModBlocks.DETHORNED_CACTUS.getDefaultState();
+		check.accept(thorned.getProperties().size() == 1, "vanilla's cactus is plain: " + thorned);
+		column(world, origin, thorned.with(CactusBlock.AGE, 9), thorned.with(CactusBlock.AGE, 9), thorned.with(CactusBlock.AGE, 9));
 
 		// the middle one loses its thorns, and the others don't
 		BlockPos middle = origin.up();
 		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
-		check.accept(use(world, player, middle).isAccepted() && world.getBlockState(middle).equals(bald), "an axe takes a cactus's thorns off, got " + world.getBlockState(middle));
+		check.accept(use(world, player, middle).isAccepted() && world.getBlockState(middle).equals(bald), "an axe makes a cactus a dethorned one, age 0, got " + world.getBlockState(middle));
 		int briars = take(world, middle, ModBlocks.BRIAR);
 		check.accept(harvestSize(briars) && player.getMainHandStack().getDamage() == 1, "that gives 1 to 3 briars for one use of the axe, gave " + briars);
-		check.accept(use(world, player, middle) == ActionResult.PASS && take(world, middle, ModBlocks.BRIAR) == 0, "a bald cactus has no more to give");
-		check.accept(world.getBlockState(origin).get(CactusThorns.THORNS) && world.getBlockState(origin.up(2)).get(CactusThorns.THORNS), "the cactus above and below keep theirs");
+		check.accept(use(world, player, middle) == ActionResult.PASS && world.getBlockState(middle).equals(bald) && take(world, middle, ModBlocks.BRIAR) == 0
+			&& player.getMainHandStack().getDamage() == 1, "an axe does nothing to a dethorned cactus");
+		check.accept(world.getBlockState(origin).isOf(Blocks.CACTUS) && world.getBlockState(origin.up(2)).isOf(Blocks.CACTUS), "the cactus above and below keep their thorns");
 
 		// touching
-		check.accept(touch(world, middle) == 0 && touch(world, origin) > 0, "a bald cactus doesn't hurt, one with thorns does");
+		check.accept(touch(world, middle) == 0 && touch(world, origin) > 0, "a dethorned cactus doesn't hurt, one with thorns does");
 		ItemEntity item = new ItemEntity(world, middle.getX(), middle.getY(), middle.getZ(), new ItemStack(Items.DIRT));
 		world.getBlockState(middle).onEntityCollision(world, middle, item);
-		check.accept(!item.isRemoved(), "a bald cactus doesn't destroy items");
+		check.accept(!item.isRemoved(), "a dethorned cactus doesn't destroy items");
+		MobEntity cow = mob(world, EntityType.COW, origin.south());
+		world.getPathNodeTypeCache().invalidate(middle); // the game does so itself, but not in a chunk that isn't ticking
+		check.accept(LandPathNodeMaker.getLandNodeType(cow, middle) == PathNodeType.BLOCKED, "mobs take a dethorned cactus for a plain obstacle, "
+			+ LandPathNodeMaker.getLandNodeType(cow, middle));
 
-		// still a cactus
-		for (int y = 0; y < 3; y++) world.setBlockState(origin.up(y), bald, Block.NOTIFY_LISTENERS);
-		check.accept(world.getBlockState(origin.up(2)).canPlaceAt(world, origin.up(2)) && thorned.canPlaceAt(world, origin.up(2)) && thorned.canPlaceAt(world, origin.up(3)),
-			"cactus stands on bald cactus");
-		check.accept(bald.getCollisionShape(world, origin, ShapeContext.absent()).equals(thorned.getCollisionShape(world, origin, ShapeContext.absent())), "a bald cactus is as solid");
-		check.accept(Block.getDroppedStacks(bald, world, origin, null).stream().anyMatch(s -> s.isOf(Items.CACTUS)), "a bald cactus drops a cactus");
+		// otherwise a cactus, to everything that asks
+		check.accept(bald.getCollisionShape(world, origin, ShapeContext.absent()).equals(thorned.getCollisionShape(world, origin, ShapeContext.absent()))
+			&& bald.getOutlineShape(world, origin).equals(thorned.getOutlineShape(world, origin)), "a dethorned cactus has a cactus's shape");
+		check.accept(bald.getHardness(world, origin) == thorned.getHardness(world, origin) && bald.getSoundGroup() == thorned.getSoundGroup()
+			&& bald.getPistonBehavior() == thorned.getPistonBehavior() && bald.isBurnable() == thorned.isBurnable()
+			&& bald.getMapColor(world, origin) == thorned.getMapColor(world, origin), "a dethorned cactus breaks, sounds, burns and is pushed as a cactus");
+		check.accept(thorned.streamTags().allMatch(bald::isIn), "a dethorned cactus has a cactus's block tags");
+		ItemStack one = new ItemStack(ModBlocks.DETHORNED_CACTUS_ITEM);
+		check.accept(new ItemStack(Items.CACTUS).streamTags().allMatch(one::isIn) && one.isIn(ItemTags.CAMEL_FOOD), "a dethorned cactus has a cactus's item tags, camel food too: " + new ItemStack(Items.CACTUS).streamTags().toList() + " " + one.streamTags().toList());
+		check.accept(ComposterBlock.ITEM_TO_LEVEL_INCREASE_CHANCE.getFloat(one.getItem()) == ComposterBlock.ITEM_TO_LEVEL_INCREASE_CHANCE.getFloat(Items.CACTUS),
+			"a dethorned cactus composts as a cactus");
+		check.accept(BriarsCommand.cook(world, RecipeType.SMELTING, one.getItem()).isOf(Items.GREEN_DYE), "a dethorned cactus smelts into green dye");
+		check.accept(bald.getPickStack(world, origin, false).isOf(one.getItem()), "picking a dethorned cactus gives one");
+
+		// every way it can break gives the dethorned item and no other
+		column(world, origin, bald, thorned);
+		world.breakBlock(origin, true, player);
+		dropsOnlyItself(world, origin, "broken by hand", check);
+		world.getBlockState(origin.up()).scheduledTick(world, origin.up(), world.random);
+		check.accept(world.getBlockState(origin.up()).isAir() && take(world, origin.up(), Items.CACTUS) == 1, "the cactus that stood on it falls, as a cactus");
+		column(world, origin, thorned, bald);
+		world.setBlockState(origin, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+		world.getBlockState(origin.up()).scheduledTick(world, origin.up(), world.random);
+		dropsOnlyItself(world, origin.up(), "without support", check);
+		column(world, origin, bald);
 		world.setBlockState(origin.east(), Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
-		check.accept(!bald.canPlaceAt(world, origin), "a block beside it breaks a bald cactus too");
-		world.setBlockState(origin.east(), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+		world.getBlockState(origin).scheduledTick(world, origin, world.random);
+		dropsOnlyItself(world, origin, "with a neighbor", check);
+		column(world, origin, bald);
+		world.setBlockState(origin.east(), Blocks.PISTON.getDefaultState().with(PistonBlock.FACING, Direction.WEST), Block.NOTIFY_LISTENERS);
+		world.setBlockState(origin.east(2), Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+		boolean pushed = world.getBlockState(origin.east()).onSyncedBlockEvent(world, origin.east(), 0, Direction.WEST.getId());
+		check.accept(pushed && !world.getBlockState(origin).isOf(ModBlocks.DETHORNED_CACTUS), "a piston pushes into it");
+		for (BlockPos p : List.of(origin, origin.east(2), origin.east())) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		dropsOnlyItself(world, origin, "pushed by a piston", check);
+
+		// placing it again starts from zero, so breaking and placing never beats waiting: a stone on top keeps the cactus from growing
+		column(world, origin, bald.with(CactusBlock.AGE, CactusBlock.MAX_AGE));
+		world.breakBlock(origin, true, player);
+		check.accept(take(world, origin, one.getItem()) == 1 && place(world, origin) && world.getBlockState(origin).equals(bald), "placed again it is dethorned, and starts over: " + world.getBlockState(origin));
+		int[] cuts = new int[3];
+		for (int way = 0; way < cuts.length; way++) { // 0 waits, 1 breaks and places it every tick, 2 now and then
+			column(world, origin, thorned, Blocks.STONE.getDefaultState());
+			for (int tick = 0; tick < 3 * (CactusBlock.MAX_AGE + 1); tick++) {
+				if (world.getBlockState(origin).isOf(Blocks.CACTUS)) {
+					player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+					use(world, player, origin);
+					if (take(world, origin, ModBlocks.BRIAR) > 0) cuts[way]++;
+				}
+				if (way == 1 || way == 2 && tick % 20 == 7) {
+					world.breakBlock(origin, true, player);
+					place(world, origin);
+				}
+				ticks(world, origin, 1, 1);
+			}
+		}
+		check.accept(cuts[0] == 3 && cuts[1] == 1 && cuts[2] <= cuts[0], "breaking and placing gives no more briars than waiting: " + Arrays.toString(cuts) + " cuts in 48 ticks");
+		take(world, origin, one.getItem());
 
 		// the thorns come back after as many random ticks as a cactus takes to grow a block, wherever it is in the column; growing goes on
 		for (int height = 1; height <= 3; height++) {
-			for (int y = 0; y < 4; y++) world.setBlockState(origin.up(y), y < height ? bald : Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			column(world, origin, Collections.nCopies(height, bald).toArray(BlockState[]::new));
 			ticks(world, origin, height, CactusBlock.MAX_AGE);
-			for (int y = 0; y < height; y++) check.accept(!world.getBlockState(origin.up(y)).get(CactusThorns.THORNS), "no thorns yet one tick early, block " + y + " of " + height);
-			check.accept(!world.getBlockState(origin.up(height)).isOf(Blocks.CACTUS), "nor has it grown, at height " + height);
+			for (int y = 0; y < height; y++) check.accept(world.getBlockState(origin.up(y)).isOf(ModBlocks.DETHORNED_CACTUS), "no thorns yet one tick early, block " + y + " of " + height);
+			check.accept(world.getBlockState(origin.up(height)).isAir(), "nor has it grown, at height " + height);
 			ticks(world, origin, height, 1);
-			for (int y = 0; y < height; y++) check.accept(world.getBlockState(origin.up(y)).equals(thorned), "thorns are back when a cactus would grow, block " + y + " of " + height
+			for (int y = 0; y < height; y++) check.accept(world.getBlockState(origin.up(y)).equals(thorned), "it is a cactus again when one would grow, age 0, block " + y + " of " + height
 				+ ": " + world.getBlockState(origin.up(y)));
-			check.accept(world.getBlockState(origin.up(height)).isOf(Blocks.CACTUS) == height < 3, "a bald cactus grows as any other, from height " + height);
+			check.accept(world.getBlockState(origin.up(height)).isOf(Blocks.CACTUS) == height < 3, "a dethorned cactus grows as any other, from height " + height);
 		}
-		for (int y = 3; y >= 0; y--) world.setBlockState(origin.up(y), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+
+		// any mix is one column: it stands, and its top grows to three high and no further
+		for (int height = 1; height <= 3; height++) for (int mix = 0; mix < 1 << height; mix++) {
+			BlockState[] blocks = new BlockState[height];
+			for (int y = 0; y < height; y++) blocks[y] = (mix >> y & 1) == 0 ? thorned : bald;
+			blocks[height - 1] = blocks[height - 1].with(CactusBlock.AGE, CactusBlock.MAX_AGE);
+			column(world, origin, blocks);
+			boolean stands = thorned.canPlaceAt(world, origin.up(height)) && bald.canPlaceAt(world, origin.up(height));
+			for (int y = 0; y < height; y++) stands &= world.getBlockState(origin.up(y)).canPlaceAt(world, origin.up(y));
+			BlockPos top = origin.up(height - 1);
+			world.getBlockState(top).randomTick(world, top, world.random);
+			boolean grew = world.getBlockState(top.up()).isOf(Blocks.CACTUS);
+			check.accept(stands && grew == height < 3 && world.getBlockState(top).isOf(Blocks.CACTUS), "a mixed column stands and grows to three: " + Arrays.toString(blocks) + ", grew " + grew);
+		}
+		column(world, origin);
 		world.setBlockState(origin.down(), Blocks.GRASS_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+	}
+
+	/** Sand at {@code foot}'s feet and {@code blocks} on it, with air above and beside them. */
+	private static void column(ServerWorld world, BlockPos foot, BlockState... blocks) {
+		for (int y = 4; y >= 0; y--) for (BlockPos p : List.of(foot.up(y), foot.up(y).east()))
+			world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		world.setBlockState(foot.down(), Blocks.SAND.getDefaultState(), Block.NOTIFY_LISTENERS);
+		for (int y = 0; y < blocks.length; y++) world.setBlockState(foot.up(y), blocks[y], Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+	}
+
+	private static void dropsOnlyItself(ServerWorld world, BlockPos pos, String how, BiConsumer<Boolean, String> check) {
+		int itself = take(world, pos, ModBlocks.DETHORNED_CACTUS_ITEM), cactus = take(world, pos, Items.CACTUS), briars = take(world, pos, ModBlocks.BRIAR);
+		check.accept(!world.getBlockState(pos).isOf(ModBlocks.DETHORNED_CACTUS) && itself == 1 && cactus == 0 && briars == 0,
+			"a dethorned cactus " + how + " drops itself: " + itself + ", " + cactus + " cactus, " + briars + " briars");
+	}
+
+	/** Places a dethorned cactus through its item, as a player or a dispenser would. */
+	private static boolean place(ServerWorld world, BlockPos pos) {
+		return ((BlockItem) ModBlocks.DETHORNED_CACTUS_ITEM).place(new AutomaticItemPlacementContext(world, pos, Direction.DOWN,
+			new ItemStack(ModBlocks.DETHORNED_CACTUS_ITEM), Direction.UP)).isAccepted();
 	}
 
 	private static void ticks(ServerWorld world, BlockPos foot, int height, int n) {

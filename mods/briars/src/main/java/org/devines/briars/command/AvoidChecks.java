@@ -60,7 +60,10 @@ public final class AvoidChecks {
 
 	/** What a mob makes of a hedge of {@code plant} right across the floor: the types in, over and beside it, and whether it would walk through. */
 	private static String meets(ServerWorld world, BlockPos origin, MobEntity mob, BlockState plant) {
-		for (int dx = -10; dx <= 10; dx++) world.setBlockState(origin.add(dx, 0, 1), plant, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		for (int dx = -10; dx <= 10; dx++) {
+			world.setBlockState(origin.add(dx, 0, 1), plant, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			world.getPathNodeTypeCache().invalidate(origin.add(dx, 0, 1)); // the game does so itself, but not in a chunk that isn't ticking: this would see the plant before
+		}
 		PathNodeType in = LandPathNodeMaker.getLandNodeType(mob, origin.south()), over = LandPathNodeMaker.getLandNodeType(mob, origin.south().up()),
 			beside = LandPathNodeMaker.getLandNodeType(mob, origin);
 		Path path = mob.getNavigation().findPathTo(origin.south(4), 0);

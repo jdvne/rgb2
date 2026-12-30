@@ -2,10 +2,12 @@ package org.devines.briars;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.DataComponentTypes;
@@ -39,6 +41,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.BriarPatchBlock;
+import org.devines.briars.block.DethornedCactusBlock;
 import org.devines.briars.block.KudzuBlock;
 import org.devines.briars.block.KudzuMatBlock;
 import org.devines.briars.block.ThistleBlock;
@@ -94,6 +97,9 @@ public final class ModBlocks {
 	public static final Block BRIAR_PATCH = block("briar_patch", BriarPatchBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.BROWN)
 		.replaceable().noCollision().strength(0.2f).sounds(BlockSoundGroup.SWEET_BERRY_BUSH).burnable().pistonBehavior(PistonBehavior.DESTROY));
 	public static final Item BRIAR_PATCH_ITEM = blockItem(BRIAR_PATCH);
+	/** What an axe leaves of a cactus, until its thorns are back. */
+	public static final Block DETHORNED_CACTUS = block("dethorned_cactus", DethornedCactusBlock::new, AbstractBlock.Settings.copy(Blocks.CACTUS));
+	public static final Item DETHORNED_CACTUS_ITEM = blockItem(DETHORNED_CACTUS);
 	/** Worn like a helmet. What it does on a head is in {@link CrownOfThorns}. */
 	public static final Item CROWN_OF_THORNS = crown();
 
@@ -163,6 +169,7 @@ public final class ModBlocks {
 		mobsAvoid(THISTLE);
 		mobsAvoid(BRIAR_PATCH);
 		mobsAvoid(QUICKSAND);
+		CompostingChanceRegistry.INSTANCE.add(DETHORNED_CACTUS_ITEM, 0.5f); // as a cactus
 		Registry.register(Registries.ITEM_GROUP, TAB, FabricItemGroup.builder()
 			.icon(() -> new ItemStack(berry(Briar.BRAMBLE)))
 			.displayName(Text.translatable("itemGroup.briars"))
@@ -170,7 +177,7 @@ public final class ModBlocks {
 				BERRIES.values().forEach(e::add);
 				e.add(BRAMBLE_JAM); e.add(GOOSEBERRY_JAM); e.add(SINGED_PRICKLY_PEAR);
 				e.add(THISTLE_ITEM);
-				e.add(BRIAR); e.add(BRIAR_PATCH_ITEM); e.add(CROWN_OF_THORNS);
+				e.add(BRIAR); e.add(BRIAR_PATCH_ITEM); e.add(CROWN_OF_THORNS); e.add(DETHORNED_CACTUS_ITEM);
 				e.add(KUDZU_ITEM); e.add(KUDZU_MAT_ITEM); e.add(DENSE_KUDZU_MAT_ITEM);
 				e.add(QUICKSAND_ITEM);
 				context.lookup().getOptional(RegistryKeys.ENCHANTMENT).flatMap(all -> all.getOptional(Briars.THORNPROOF))
@@ -182,6 +189,7 @@ public final class ModBlocks {
 			e.addAfter(Items.SWEET_BERRIES, BERRIES.values().toArray(Item[]::new));
 			e.addAfter(Items.VINE, KUDZU_ITEM, KUDZU_MAT_ITEM, DENSE_KUDZU_MAT_ITEM);
 			e.addAfter(Items.FERN, THISTLE_ITEM);
+			e.addAfter(Items.CACTUS, DETHORNED_CACTUS_ITEM);
 			e.addAfter(Items.PINK_PETALS, BRIAR_PATCH_ITEM);
 		});
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(Items.STICK, BRIAR));
