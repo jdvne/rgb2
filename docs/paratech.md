@@ -491,6 +491,13 @@ skips no step. One catalog in ten has a single Scrantonum Ingot. No mobs spawn i
 Looking up the Anomalous Data Tool in REI, or any source, opens the Anomalous Data tab: a page for each kind and tier with the things that hold it and a sentence on how to record it. `data/DataSources` finds the
 items by asking `AnomalyData` about every block, and the monster tags; the sentences are `data.paratech.<name>.how`, 140 letters at most. New data gets its page by itself, and the self test fails while it has no sentence.
 
+Two things whose use can't be guessed, Amnesia Worm Essence and the Glyph Experiment, have an information page (`ReiClientPlugin.info`).
+
+## Text in the game
+
+An item says what it holds (charge, data, filter, link) or costs, and nothing when it holds nothing. A machine's screen says why it stands still, and nothing while it works. How things work belongs here or in REI.
+The exceptions are Noah's own descriptions (the Guide and both Thaumaturgy Experiments) and the Gateway Experiment's warning. The self test lists the items that have a text; a new one is added there on purpose.
+
 ## Fastfoot
 
 A big, dark, shaggy walker with long arms and large feet (`mob/Fastfoot`), seen by few. It strolls about on the surface until a player sees it (within 100 blocks, about anywhere on the screen, nothing in between) or

@@ -35,7 +35,6 @@ public class TubeFilterItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		if (list(stack).isEmpty()) tooltip.add(Text.translatable("tooltip.paratech.filter_blank").formatted(Formatting.GRAY));
 		for (Item i : list(stack)) tooltip.add(i.getName().copy().formatted(Formatting.BLUE));
 	}
 }

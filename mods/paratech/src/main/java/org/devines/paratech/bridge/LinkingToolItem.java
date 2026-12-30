@@ -87,7 +87,7 @@ public class LinkingToolItem extends Item {
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
 		First first = stack.get(ModComponents.LINK);
-		if (first == null) { tooltip.add(Text.translatable("tooltip.paratech.link.none").formatted(Formatting.GRAY)); return; }
+		if (first == null) return;
 		BlockPos p = first.at.pos();
 		tooltip.add(Text.translatable("tooltip.paratech.link.first", name(first.kind), p.getX(), p.getY(), p.getZ()).formatted(Formatting.AQUA));
 	}

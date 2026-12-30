@@ -9,8 +9,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
@@ -64,8 +66,11 @@ import org.devines.paratech.world.StaircaseLayout;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** /paratech selftest: what needs no terrain of its own (that is {@link WorldgenChecks}). Builds the rigs high over spawn, runs them, and checks the rules. Prints PARATECH_SELFTEST PASS/FAIL. */
 public final class Selftest {
@@ -885,6 +890,15 @@ public final class Selftest {
 			check.accept(b.getLootTableKey().isPresent() && world.getServer().getReloadableRegistries().getLootTable(b.getLootTableKey().get()) != net.minecraft.loot.LootTable.EMPTY, b + " drops nothing");
 		}
 		for (Item i : Registries.ITEM) if (Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(Language.getInstance().hasTranslation(i.getTranslationKey()), "no name for " + i);
+		// a text under an item's name shows what it holds or costs, or is its designer's own words; how a thing works belongs in docs/ or REI
+		Set<Item> speak = Stream.of(ModItems.GUIDE_TO_HIDE_TANNING, ModItems.ELECTRONUM_BATTERY, ModItems.CLASS_F_AMNESTICS, ModItems.CLASS_E_AMNESTICS, ModBlocks.GATEWAY_EXPERIMENT,
+			ModBlocks.GLYPH_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT_2).map(ItemConvertible::asItem).collect(Collectors.toSet());
+		for (Item i : Registries.ITEM) {
+			if (!Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) continue;
+			List<Text> lines = new ArrayList<>();
+			i.appendTooltip(new ItemStack(i), Item.TooltipContext.create(world), lines, TooltipType.BASIC);
+			check.accept(lines.isEmpty() != speak.contains(i), i + (speak.contains(i) ? " says what it holds or costs" : " needs no description, got " + lines));
+		}
 		// a machine keeps its charge as an item
 		ItemStack bank = new ItemStack(ModBlocks.ELECTRONUM_BATTERY_BANK);
 		bank.set(ModComponents.ENERGY, 1234);

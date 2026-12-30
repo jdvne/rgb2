@@ -6,7 +6,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -14,8 +13,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.Tuning;
-
-import java.util.List;
 
 /** Drunk: half the time it clears one class F cognitohazard; failing that, one time in five, a class E one. It always hurts. */
 public class AmnesiaEssenceItem extends Item {
@@ -37,7 +34,4 @@ public class AmnesiaEssenceItem extends Item {
 			: Text.translatable("message.paratech.essence_cleared", cleared.text()).formatted(Formatting.GREEN), true);
 		PackCore.signal("paratech:essence");
 	}
-
-	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) { tooltip.add(Text.translatable("tooltip.paratech.essence").formatted(Formatting.GRAY)); }
 }

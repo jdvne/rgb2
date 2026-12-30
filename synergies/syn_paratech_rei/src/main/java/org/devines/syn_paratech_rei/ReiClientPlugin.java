@@ -4,12 +4,16 @@ import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.common.util.EntryStacks;
+import me.shedaniel.rei.plugin.client.BuiltinClientPlugin;
 import me.shedaniel.rei.plugin.common.BuiltinPlugin;
+import net.minecraft.item.ItemConvertible;
+import net.minecraft.text.Text;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.Tuning;
 
-/** rei_client entrypoint: the alloying, reconstitution, hyper-compression, material encoding and drug machine pages, and how to get each kind of data. */
+/** rei_client entrypoint: the alloying, reconstitution, hyper-compression, material encoding and drug machine pages, how to get each kind of data, and what two things do that no recipe shows. */
 public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
@@ -26,6 +30,18 @@ public class ReiClientPlugin implements REIClientPlugin {
 
 	@Override
 	public void registerDisplays(DisplayRegistry registry) {
-		if (PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) DataDisplay.all().forEach(registry::add);
+		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
+		DataDisplay.all().forEach(registry::add);
+		info(ModItems.AMNESIA_WORM_ESSENCE, "essence");
+		info(ModBlocks.GLYPH_EXPERIMENT, "glyph_experiment", Tuning.EXPERIMENT_RADIUS, Tuning.EXPERIMENT_TOP);
+	}
+
+	/** An information page, for what can't be guessed and no recipe shows. Items themselves carry no such text. */
+	private static void info(ItemConvertible item, String key, Object... args) {
+		var stack = EntryStacks.of(item);
+		BuiltinClientPlugin.getInstance().registerInformation(stack, stack.getValue().getName(), lines -> {
+			lines.add(Text.translatable("rei.syn_paratech_rei.info." + key, args));
+			return lines;
+		});
 	}
 }

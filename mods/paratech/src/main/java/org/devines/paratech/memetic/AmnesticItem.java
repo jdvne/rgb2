@@ -41,7 +41,6 @@ public class AmnesticItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		tooltip.add(Text.translatable("tooltip.paratech.amnestics_" + Character.toLowerCase(hazardClass)).formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.paratech.amnestics_levels", levels).formatted(Formatting.GRAY));
 	}
 }
