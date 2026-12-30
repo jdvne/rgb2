@@ -12,6 +12,7 @@ import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import org.devines.cheloniculture.ModBlocks;
 import org.devines.cheloniculture.ModItems;
+import org.devines.cheloniculture.automation.ModAutomation;
 import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Trait;
 import org.devines.cheloniculture.ModPotions;
@@ -68,6 +69,7 @@ public class ReiClientPlugin implements REIClientPlugin {
 
 		info(EntryStacks.of(ModBlocks.INCUBATOR_ITEM), "info.incubator", IncubatorBlockEntity.ABSORB_RADIUS,
 			IncubatorBlockEntity.BASE_HATCH_TICKS / 20, IncubatorBlockEntity.BASE_HATCH_TICKS / 40, IncubatorBlockEntity.MAX_CLUTCHES);
+		info(EntryStacks.of(new ItemStack(ModAutomation.NURSERY_FLOOR)), "info.nursery_floor");
 		info(EntryStacks.of(ModPotions.stack(ModPotions.GENE_CATALYST)), "info.catalyst", Genetics.Inheritance.CATALYZED.valueSpread());
 		info(EntryStacks.of(ModPotions.stack(ModPotions.GENETIC_STABILIZER)), "info.stabilizer", Genetics.Inheritance.STABILIZED.valueSpread(),
 			Genetics.Inheritance.STABILIZED.geneWeight());

@@ -1,0 +1,10 @@
+{
+	"replace": false,
+	"values": [
+		"cheloniculture:nursery_dry_floor",
+		"cheloniculture:nursery_wet_floor",
+		"cheloniculture:nursery_soul_floor",
+		"cheloniculture:nursery_lava_floor",
+		"cheloniculture:nursery_end_floor"
+	]
+}

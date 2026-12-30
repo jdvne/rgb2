@@ -21,8 +21,8 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
- * A 2x2x2 cube forms one nursery: two dry and two wet floor blocks below (sand and water, soul sand and lava, or four end
- * stone floors; see {@link NurseryRealm}), three frames and the controller on top.
+ * A 2x2x2 cube forms one nursery: four filled floors below (two sand and two water, two soul sand and
+ * two lava, or four end stone; see {@link NurseryRealm} and {@link FloorFilling}), three frames and the controller on top.
  */
 public class NurseryBlock extends MachineBlock implements net.minecraft.block.Waterloggable {
 	/** Underwater (ruined labs, or built in the sea) the parts hold water like glass panes do, so it renders cleanly. */
@@ -93,23 +93,73 @@ public class NurseryBlock extends MachineBlock implements net.minecraft.block.Wa
 		}
 	}
 
-	/** Loose nursery blocks in the right places? */
-	private static boolean fits(World world, List<BlockPos> cube) {
-		int dry = 0, wet = 0, controllers = 0;
+	/** Click a floor with a filling, or the climate kit, seagrass and so on ({@link NurseryBlockEntity#useItem}). */
+	@Override
+	protected net.minecraft.util.ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, net.minecraft.entity.player.PlayerEntity player,
+			net.minecraft.util.Hand hand, net.minecraft.util.hit.BlockHitResult hit) {
+		net.minecraft.util.ActionResult filled = FloorFilling.use(stack, state, world, pos, player, hand, hit);
+		return filled != null ? filled : super.onUseWithItem(stack, state, world, pos, player, hand, hit);
+	}
+
+	@Override
+	protected net.minecraft.util.ActionResult onUse(BlockState state, World world, BlockPos pos, net.minecraft.entity.player.PlayerEntity player, net.minecraft.util.hit.BlockHitResult hit) {
+		if (!state.get(FORMED) && FloorFilling.passes(player)) return net.minecraft.util.ActionResult.PASS;
+		return super.onUse(state, world, pos, player, hit);
+	}
+
+	@Override
+	protected ItemStack getPickStack(net.minecraft.world.WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+		return FloorFilling.of(this) != null ? new ItemStack(ModAutomation.NURSERY_FLOOR) : super.getPickStack(world, pos, state, includeData);
+	}
+
+	/** Why the loose nursery blocks around here are no nursery yet. */
+	public enum Problem {
+		/** Blocks are missing or in the wrong places. */
+		SHAPE("message.cheloniculture.nursery_loose"),
+		/** Everything stands, but a floor has nothing in it. */
+		EMPTY("message.cheloniculture.nursery_empty_floor"),
+		/** The four fillings don't go together. */
+		MIXED("message.cheloniculture.nursery_mixed");
+
+		private final String key;
+		Problem(String key) { this.key = key; }
+		public net.minecraft.text.Text text() { return net.minecraft.text.Text.translatable(key); }
+	}
+
+	/** What is wrong with the most finished cube around a nursery block; null if one of them is (or would make) a nursery. */
+	public static @org.jetbrains.annotations.Nullable Problem problem(World world, BlockPos pos) {
+		Problem best = Problem.SHAPE;
+		for (BlockPos origin : BlockPos.iterate(pos.add(-1, -1, -1), pos)) {
+			Problem p = check(world, cube(origin.toImmutable()));
+			if (p == null) return null;
+			if (p.ordinal() > best.ordinal()) best = p;
+		}
+		return best;
+	}
+
+	/** Loose nursery blocks in the right places, with fillings that go together? */
+	private static boolean fits(World world, List<BlockPos> cube) { return check(world, cube) == null; }
+
+	private static @org.jetbrains.annotations.Nullable Problem check(World world, List<BlockPos> cube) {
+		int dry = 0, controllers = 0;
+		boolean empty = false, mixed = false;
 		NurseryRealm realm = null;
 		for (int i = 0; i < 8; i++) {
 			BlockState s = world.getBlockState(cube.get(i));
-			if (!(s.getBlock() instanceof NurseryBlock) || s.get(FORMED)) return false;
 			boolean top = (i & 2) != 0;
-			if (top != (s.isOf(ModAutomation.NURSERY_FRAME) || s.isOf(ModAutomation.NURSERY_CONTROLLER))) return false;
+			if (!top && s.isOf(ModAutomation.NURSERY_FLOOR)) { empty = true; continue; }
+			if (!(s.getBlock() instanceof NurseryBlock) || s.get(FORMED)) return Problem.SHAPE;
+			if (top != (s.isOf(ModAutomation.NURSERY_FRAME) || s.isOf(ModAutomation.NURSERY_CONTROLLER))) return Problem.SHAPE;
 			if (s.isOf(ModAutomation.NURSERY_CONTROLLER)) controllers++;
 			if (top) continue;
 			NurseryRealm r = NurseryRealm.of(s.getBlock());
-			if (r == null || realm != null && r != realm) return false; // all four floors from one realm
+			mixed |= realm != null && r != realm; // all four floors from one realm
 			realm = r;
-			if (s.isOf(r.dry())) dry++; else wet++;
+			if (s.isOf(r.dry())) dry++;
 		}
-		return controllers == 1 && (realm == NurseryRealm.END ? dry == 4 : dry == 2 && wet == 2);
+		if (controllers != 1) return Problem.SHAPE;
+		if (empty) return Problem.EMPTY;
+		return mixed || realm != NurseryRealm.END && dry != 2 ? Problem.MIXED : null;
 	}
 
 	@Override
