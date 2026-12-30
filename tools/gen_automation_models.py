@@ -154,6 +154,12 @@ def loose_floor(kind):  # on its own: the material inside a full frame
     cage += [box((x, y, 2), (x + 2, y + 2, 14), "c") for x in (0, 14) for y in (0, 14)]
     return [material(kind, (0.5, 0.5, 0.5), (15.5, 8, 15.5))] + cage
 
+def empty_floor():  # the same frame around an empty tray: a dark drain and a low rim, so it reads as something to fill
+    rim = [box((1, 2, 1), (15, 7, 2), "r"), box((1, 2, 14), (15, 7, 15), "r"), box((1, 2, 2), (2, 7, 14), "r"), box((14, 2, 2), (15, 7, 14), "r")]
+    for e in rim:
+        for face, f in e["faces"].items(): f["uv"] = [1, 9, 15, 14] if face not in ("up", "down") else [1, 9, 15, 10]
+    return [box((1, 0.5, 1), (15, 2, 15), "t")] + rim + loose_frame
+
 NT = {"c": "tank_panel", "g": "nursery_glass"}
 VANILLA = {"s": "minecraft:block/sand", "w": "minecraft:block/water_still"}
 upper = [pane((0, 0, 0.5), (16, 15, 0.5), "north"), pane((0.5, 0, 0), (0.5, 15, 16), "west"),
@@ -162,6 +168,10 @@ upper = [pane((0, 0, 0.5), (16, 15, 0.5), "north"), pane((0.5, 0, 0), (0.5, 15, 
 loose_frame = [box((x, 0, z), (x + 2, 16, z + 2), "c") for x in (0, 14) for z in (0, 14)]
 loose_frame += [box((2, y, z), (14, y + 2, z + 2), "c") for y in (0, 14) for z in (0, 14)]
 loose_frame += [box((x, y, 2), (x + 2, y + 2, 14), "c") for x in (0, 14) for y in (0, 14)]
+# the floor to craft: turns into one of the FLOORS below when something is clicked into it
+model("nursery_floor", {"c": "tank_panel", "t": "nursery_tray", "r": "nursery_tray_rim", "particle": "tank_panel"}, empty_floor())
+write("blockstates/nursery_floor.json", {"variants": {"": {"model": NS + "nursery_floor"}}})
+item("nursery_floor", "nursery_floor")
 ROT = {(0, 0): 0, (1, 0): 90, (1, 1): 180, (0, 1): 270}  # (x, z) of the corner -> turn from north-west
 # ---- climate tier: gold casing, lamp-tinted glass (tint 1), and the sampled biome's substrate -------------------------
 # family (ClimateFamily) -> vanilla block texture; None keeps the basic machine's own

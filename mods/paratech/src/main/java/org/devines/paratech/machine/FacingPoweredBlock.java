@@ -13,7 +13,7 @@ import net.minecraft.util.math.Direction;
 
 import java.util.function.Supplier;
 
-/** The crafting and reconstitution machines: a front that faces whoever placed it. */
+/** A front that faces whoever placed it. */
 public class FacingPoweredBlock extends PoweredBlock {
 	public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
 

@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -62,7 +62,7 @@ public final class Rigs {
 	private static final String GLYPHS = "hihfdfhihaaaa";
 	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
 	/** The same for the Quantum Coil and what follows from it, and the data each needs. */
-	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DyQyzwwz"};
+	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DeQyzwwz"};
 	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6};
 	/** Perpetual Motion Generators 1 to 6. */
 	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6);
@@ -343,6 +343,8 @@ public final class Rigs {
 				for (int r = -2; r <= 2; r += 2) rig.machine(5, r, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
 				return List.of(stack(Items.WATER_BUCKET, 1), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.GLASS_BOTTLE, 16));
 			}
+			case "models" -> { return ModelChecks.rig(rig); }
+			case "models_connected" -> { return ModelChecks.connected(rig); }
 			case "glance" -> {   // one glyph far off, ahead and well to the right: just outside the view of someone looking straight ahead
 				rig.clear(1, 24, -3, 21, 5);
 				rig.fill(25, 25, GLANCE - 1, GLANCE + 1, 0, 3, Blocks.STONE);
@@ -387,7 +389,7 @@ public final class Rigs {
 				rig.set(4, 0, 0, ModBlocks.RECONSTITUTION_MACHINE);
 				return List.of(stack(ModBlocks.ELECTRONUM_WIRE, 32), stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2));
 			}
-			case "item_bridge", "power_bridge" -> { return BridgeSelftest.build(rig, name); }
+			case "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge" -> { return BridgeSelftest.build(rig, name); }
 			case "library" -> {
 				library(rig, rig.world.getRandom().nextLong());
 				return List.of(stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));

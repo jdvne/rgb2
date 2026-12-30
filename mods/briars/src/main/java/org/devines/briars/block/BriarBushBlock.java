@@ -8,6 +8,7 @@ import net.minecraft.block.Fertilizable;
 import net.minecraft.block.PlantBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -39,7 +40,7 @@ import org.devines.packcore.PackCore;
 
 /**
  * A briar: grows like a sweet berry bush (four stages, berries from stage 2), but it is all downside. Walking through a
- * grown one slows you more and hurts more than a berry bush, every animal included; picking berries pricks you, and so
+ * grown one slows you more and hurts more than a berry bush; picking berries pricks you, and so
  * does breaking it with anything but shears, an axe or a sword. The berries are worth nothing (see BriarBerryItem).
  */
 public class BriarBushBlock extends PlantBlock implements Fertilizable {
@@ -97,10 +98,19 @@ public class BriarBushBlock extends PlantBlock implements Fertilizable {
 		scratch(state, world, entity, Thorns.SLOW_XZ, Thorns.SLOW_Y, state.get(AGE) > 0 ? Thorns.WALK_DAMAGE : 0);
 	}
 
+	/** Foxes and bees go through thorns unharmed, as with sweet berry bushes: they are the ones that don't keep out of them. */
+	public static boolean spares(Entity entity) { return entity.getType() == EntityType.FOX || entity.getType() == EntityType.BEE; }
+
 	/** Slows a living thing inside a thorny plant, and hurts it each tick it moves (no damage if {@code damage} is 0). */
 	public static void scratch(BlockState state, World world, Entity entity, double slowXz, double slowY, float damage) {
-		if (!(entity instanceof LivingEntity)) return;
+		if (!(entity instanceof LivingEntity) || spares(entity)) return;
 		entity.slowMovement(state, new Vec3d(slowXz, slowY, slowXz));
+		hurtMoving(world, entity, damage);
+	}
+
+	/** The scratching alone, without the slowing (which would also break a fall). */
+	public static void hurtMoving(World world, Entity entity, float damage) {
+		if (!(entity instanceof LivingEntity) || spares(entity)) return;
 		if (world instanceof ServerWorld server && damage > 0) {
 			Vec3d moved = entity.isControlledByPlayer() ? entity.getMovement() : entity.getLastRenderPos().subtract(entity.getPos());
 			if (Math.abs(moved.x) >= 0.003 || Math.abs(moved.z) >= 0.003) {
@@ -140,11 +150,15 @@ public class BriarBushBlock extends PlantBlock implements Fertilizable {
 
 	@Override
 	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-		if (world instanceof ServerWorld server && !isSafeTool(player.getMainHandStack())) {
-			prick(server, player);
-			PackCore.signal("briars:bare_handed");
-		}
+		prickBareHands(world, player);
 		return super.onBreak(world, pos, state, player);
+	}
+
+	/** Breaking anything thorny pricks you, unless you use a tool for it. */
+	public static void prickBareHands(World world, PlayerEntity player) {
+		if (!(world instanceof ServerWorld server) || isSafeTool(player.getMainHandStack())) return;
+		prick(server, player);
+		PackCore.signal("briars:bare_handed");
 	}
 
 	/** Shears, axes and swords clear briars without getting pricked. */

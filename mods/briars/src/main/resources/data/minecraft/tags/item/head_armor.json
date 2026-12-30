@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "briars:crown_of_thorns",
+      "required": false
+    }
+  ]
+}

@@ -23,6 +23,7 @@
 	"rei.syn_cheloniculture_rei.info.slots": "A turtle has %s gene slots; wild ones are empty. A hatchling draws its slots at random from both parents' slots, empty ones included, never the same gene twice. %s of the time one slot mutates to any gene or to empty.",
 	"rei.syn_cheloniculture_rei.info.values": "Every turtle also has values for Health, Damage, Armor, Fertility, Growth, Speed and %s, limited per type.",
 	"rei.syn_cheloniculture_rei.info.incubator": "Turtles that lay within %s blocks have their eggs absorbed. They hatch after %ss, or %ss while fuel burns. Holds %s clutches.",
+	"rei.syn_cheloniculture_rei.info.nursery_floor": "Place it, then right-click it to fill it. A nursery's four floors take 2 sand and 2 water buckets (Overworld), 2 soul sand and 2 lava buckets (Nether), or 4 end stone (End). Another filling swaps; an empty bucket or a shovel takes it out again.",
 	"rei.syn_cheloniculture_rei.info.catalyst": "Brewed from an Awkward Potion and a Fermented Spider Eye. Goes in a Turtle Tank: the next clutch bred there has its gene values scatter %sx further from the parents. Mutation odds are unchanged.",
 	"rei.syn_cheloniculture_rei.info.stabilizer": "Brewed from an Awkward Potion and an Amethyst Shard. Goes in a Turtle Tank: the next clutch bred there has its gene values scatter only %sx as far from the parents, and a parent's filled gene slot is drawn %sx as readily as an empty one. Mutation odds are unchanged.",
 	"rei.syn_cheloniculture_rei.per_hatchling": "Chance per hatchling",

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "briars:dethorned_cactus",
+      "required": false
+    }
+  ]
+}

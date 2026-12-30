@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "paratech:block/creative_generator"
+    },
+    "facing=east": {
+      "model": "paratech:block/creative_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "paratech:block/creative_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "paratech:block/creative_generator",
+      "y": 270
     }
   }
 }

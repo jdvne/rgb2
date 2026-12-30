@@ -51,6 +51,24 @@ final class BridgeSelftest {
 			Rigs.chest(rig, FAR, 2);
 			rig.set(FAR, 1, 0, ModBlocks.ITEM_TUBE);
 			Rigs.extract(rig, FAR, 1, true);
+		} else if (name.equals("item_bridge_shared") || name.equals("item_bridge_empty")) {   // at each end chest -> tube -> bridge -> tube -> chest; shared: a full bank on the far bridge only
+			for (int f : new int[]{NEAR, FAR}) {
+				Rigs.chest(rig, f, -2, new ItemStack(f == NEAR ? Items.COBBLESTONE : Items.DIRT, 64));
+				Rigs.chest(rig, f, 2);
+				rig.set(f, 0, 0, ModBlocks.ITEM_BRIDGE);
+				for (int side : new int[]{-1, 1}) {
+					rig.set(f, side, 0, ModBlocks.ITEM_TUBE);
+					Rigs.extract(rig, f, side, true);
+				}
+			}
+			if (name.equals("item_bridge_shared")) rig.machine(FAR, 0, 1, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+		} else if (name.equals("item_bridge_drain")) {   // a full bridge with everything that takes power around it
+			rig.machine(NEAR, 0, 0, ModBlocks.ITEM_BRIDGE, Rf.ITEM_BRIDGE_MAX);
+			rig.set(NEAR, -1, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+			rig.set(NEAR, 1, 0, ModBlocks.ALLOY_MACHINE);
+			for (int f = NEAR + 1; f <= NEAR + 3; f++) rig.set(f, 0, 0, ModBlocks.ELECTRONUM_WIRE);
+			rig.set(NEAR + 4, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
+			return List.of(new ItemStack(ModItems.ELECTRONUM_BATTERY));
 		} else {   // bank beside a bridge; ten blocks on, a bridge between a machine and an empty bank
 			rig.machine(NEAR, -1, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
 			rig.set(NEAR, 0, 0, ModBlocks.POWER_BRIDGE);
@@ -68,6 +86,8 @@ final class BridgeSelftest {
 	static void run(ServerWorld world, BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
 		recipes(world, check);
 		items(rig.apply("item_bridge", 0), check);
+		shared(rig.apply("item_bridge_shared", 0), check);
+		drain(rig.apply("item_bridge_drain", 0), check);
 		Rig r = rig.apply("power_bridge", 0);
 		power(r, check);
 		loops(r, check);
@@ -123,6 +143,54 @@ final class BridgeSelftest {
 		Rig.fastForward(r.world, r.at(9, 0, 0), 12, 40);
 		check.accept(a.count(Items.STONE) == 61 && b.count(Items.STONE) == 9 * 64 && a.getEnergy() == 700 && a.status() == BridgeBlockEntity.Status.FULL, "it sends only what fits and pays only for that, " + a.count(Items.STONE) + " left and " + a.getEnergy() + " RF");
 		check.accept(BridgeKind.itemCost(BridgeKind.ITEM.reach) <= Rf.ITEM_BRIDGE_MAX && BridgeKind.distance(BlockPos.ORIGIN, new BlockPos(3, 4, 12)) == 13, "distances are straight lines, and an item can be paid for at the longest");
+	}
+
+	/** One powered end is enough for both, and each RF is paid once. */
+	private static void shared(Rig r, BiConsumer<Boolean, String> check) {
+		ItemBridgeBlockEntity a = r.be(NEAR, 0, 0, ItemBridgeBlockEntity.class), b = r.be(FAR, 0, 0, ItemBridgeBlockEntity.class);
+		MachineBlockEntity bank = r.be(FAR, 0, 1, MachineBlockEntity.class);
+		Rig.fastForward(r.world, r.at(9, 0, 0), 12, 400);
+		int there = r.be(FAR, 2, 0, ChestBlockEntity.class).count(Items.COBBLESTONE), back = r.be(NEAR, 2, 0, ChestBlockEntity.class).count(Items.DIRT);
+		int spent = Rf.BANK_MAX - bank.getEnergy() - a.getEnergy() - b.getEnergy();
+		check.accept(there == 64 && back == 64, "with power at one end, item bridges send both ways, got " + there + " there and " + back + " back");
+		check.accept(spent == 128 * 100 && a.getEnergy() == 0, "and that costs 100 RF an item, no more, got " + spent + " for 128, " + a.getEnergy() + " RF at the unpowered end");
+
+		// by themselves from here
+		for (int f : new int[]{NEAR, FAR}) for (int side : new int[]{-1, 1}) r.set(f, side, 0, Blocks.AIR);
+		r.set(FAR, 0, 1, Blocks.AIR);
+		a.setEnergy(0);
+		b.setEnergy(5_000);
+		Rig.fastForward(r.world, r.at(9, 0, 0), 12, 100);
+		check.accept(a.getEnergy() == 0 && b.getEnergy() == 5_000, "with nothing to send, no power moves, got " + a.getEnergy() + " and " + b.getEnergy());
+
+		a.setStack(0, new ItemStack(Items.STONE, 64));
+		a.setEnergy(250);
+		b.setEnergy(275);
+		Rig.fastForward(r.world, r.at(9, 0, 0), 12, Rf.ITEM_BRIDGE_INTERVAL);
+		check.accept(b.count(Items.STONE) == 5 && a.getEnergy() == 0 && b.getEnergy() == 25, "the sender's own power goes first, then its partner's, to the last whole item: " + b.count(Items.STONE) + " sent, " + a.getEnergy() + " and " + b.getEnergy() + " RF left");
+		Rig.fastForward(r.world, r.at(9, 0, 0), 12, 100);
+		check.accept(b.count(Items.STONE) == 5 && b.getEnergy() == 25 && a.status() == BridgeBlockEntity.Status.POWER, "with too little in both nothing moves, got " + a.status());
+		b.setEnergy(0);
+		Rig.fastForward(r.world, r.at(9, 0, 0), 12, 100);
+		check.accept(a.count(Items.STONE) == 59 && b.count(Items.STONE) == 5 && a.getEnergy() + b.getEnergy() == 0, "with both empty nothing moves");
+
+		// a new bridge in the old one's place is no partner
+		b.clear();
+		r.set(FAR, 0, 0, Blocks.AIR);
+		MachineBlockEntity stranger = r.machine(FAR, 0, 0, ModBlocks.ITEM_BRIDGE, 5_000);
+		Rig.fastForward(r.world, r.at(9, 0, 0), 12, 100);
+		check.accept(a.count(Items.STONE) == 59 && a.getEnergy() == 0 && stranger.getEnergy() == 5_000 && a.status() == BridgeBlockEntity.Status.UNLINKED, "a bridge that isn't linked gives no power, it has " + stranger.getEnergy());
+	}
+
+	/** Nothing beside it or on a wire gets any of its power, though they would take it from a bank. */
+	private static void drain(Rig r, BiConsumer<Boolean, String> check) {
+		MachineBlockEntity bridge = r.be(NEAR, 0, 0, MachineBlockEntity.class), bank = r.be(NEAR, -1, 0, MachineBlockEntity.class), machine = r.be(NEAR, 1, 0, MachineBlockEntity.class), wired = r.be(NEAR + 4, 0, 0, MachineBlockEntity.class);
+		Rig.fastForward(r.world, r.at(6, 0, 0), 6, 200);
+		check.accept(bridge.getEnergy() == Rf.ITEM_BRIDGE_MAX && bank.getEnergy() + machine.getEnergy() + wired.getEnergy() == 0, "nothing takes power out of an item bridge: it has " + bridge.getEnergy() + ", and what is around it " + bank.getEnergy() + ", " + machine.getEnergy() + " and " + wired.getEnergy());
+		check.accept(!bridge.isLive(), "and wires don't take it for a source");
+		r.machine(NEAR, 0, 0, ModBlocks.CREATIVE_GENERATOR, 0);
+		Rig.fastForward(r.world, r.at(6, 0, 0), 6, Rf.PULSE);
+		check.accept(bank.getEnergy() > 0 && machine.getEnergy() > 0 && wired.getEnergy() > 0, "though a generator in its place feeds them all");
 	}
 
 	/** RF in thousandths: what a bank and a bridge hold. */
@@ -248,6 +316,9 @@ final class BridgeSelftest {
 		Rig.fastForward(world, r.at(6, 0, 0), 6, 200);
 		check.accept(Power.flowing(new Power.Flow(false, true), () -> bridge.receive(10_000)) == 0 && !bridge.accepts(false) && bridge.owed() == 0 && sender.count(Items.STONE) == 64 && sender.getEnergy() == Rf.ITEM_BRIDGE_MAX, "then nothing is sent or spent");
 		check.accept(world.getChunkManager().getLoadedChunkCount() == loaded && !world.isPosLoaded(away) && bridge.status() == BridgeBlockEntity.Status.AWAY && sender.status() == BridgeBlockEntity.Status.AWAY, "and its chunk stays unloaded, got " + bridge.status());
+		sender.setEnergy(0);
+		Rig.fastForward(world, r.at(6, 0, 0), 6, 100);
+		check.accept(sender.count(Items.STONE) == 64 && sender.getEnergy() == 0 && !world.isPosLoaded(away), "an end that isn't loaded gives no power, and isn't loaded for it");
 		r.set(3, 0, 0, Blocks.AIR);
 		check.accept(bridges.partner(away) == null, "breaking one end frees the other in its unloaded chunk");
 		sender.clear();

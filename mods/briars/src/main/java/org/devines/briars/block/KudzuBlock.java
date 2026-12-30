@@ -8,7 +8,11 @@ import net.minecraft.block.MultifaceGrower;
 import net.minecraft.block.MultifaceGrowthBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -21,11 +25,12 @@ import net.minecraft.world.Heightmap;
 import org.devines.briars.Briars;
 import org.devines.briars.ModBlocks;
 import org.devines.briars.Thorns;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Kudzu: a leafy cover, like glow lichen, on any side of a block. It climbs anything with a solid face, walls and roofs
  * you built included (not ice or magma: {@code #briars:kudzu_never_grows_on}), smothers grass and small plants, and spreads under open
- * sky ({@link #underSky}) on 1 in {@link Thorns#KUDZU_SPREAD_CHANCE} random ticks. {@code /gamerule doKudzuSpread false} stops it. Walking
+ * sky ({@link #underSky}), never into water, on 1 in {@link Thorns#KUDZU_SPREAD_CHANCE} random ticks. {@code /gamerule doKudzuSpread false} stops it. Walking
  * through kudzu on the ground slows you, and grass it lies on dies into rooted dirt; it burns fast and drops nothing without shears.
  */
 public class KudzuBlock extends MultifaceGrowthBlock implements Fertilizable {
@@ -45,9 +50,10 @@ public class KudzuBlock extends MultifaceGrowthBlock implements Fertilizable {
 		return !state.isIn(ModBlocks.KUDZU_NEVER_GROWS_ON);
 	}
 
+	/** The one test every way of growing or placing kudzu goes through; {@code state} is what is at {@code pos} now. Never into water, or onto more sides under it. */
 	@Override
 	public boolean canGrowWithDirection(BlockView world, BlockState state, BlockPos pos, Direction direction) {
-		return super.canGrowWithDirection(world, state, pos, direction) && covers(world.getBlockState(pos.offset(direction)));
+		return state.getFluidState().isEmpty() && super.canGrowWithDirection(world, state, pos, direction) && covers(world.getBlockState(pos.offset(direction)));
 	}
 
 	@Override
@@ -56,9 +62,32 @@ public class KudzuBlock extends MultifaceGrowthBlock implements Fertilizable {
 	@Override
 	protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
 		if (!world.getGameRules().getBoolean(Briars.KUDZU_SPREADS)) return;
+		if (drowned(state)) {
+			if (random.nextInt(Thorns.KUDZU_DROWN_CHANCE) == 0) world.setBlockState(pos, state.getFluidState().getBlockState(), NOTIFY_ALL);
+			return;
+		}
 		if (random.nextInt(Thorns.KUDZU_ROOT_CHANCE) == 0) rootGround(world, pos);
 		if (random.nextInt(Thorns.KUDZU_THICKEN_CHANCE) == 0 && thicken(world, pos)) return;
 		if (random.nextInt(Thorns.KUDZU_SPREAD_CHANCE) == 0) spread(world, pos, random, Thorns.KUDZU_SPREAD_TRIES);
+	}
+
+	/** Kudzu with water in its block: it can't grow there, but older worlds have some. It does nothing but die, leaving the water. */
+	private static boolean drowned(BlockState state) { return !state.getFluidState().isEmpty(); }
+
+	/** Any water that reaches kudzu washes it away, as it does vines and thin mats, rather than soaking it. */
+	@Override
+	public boolean canFillWithFluid(@Nullable PlayerEntity player, BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
+		return fluid.isIn(FluidTags.WATER);
+	}
+
+	@Override
+	public boolean tryFillWithFluid(WorldAccess world, BlockPos pos, BlockState state, FluidState fluid) {
+		if (!fluid.isIn(FluidTags.WATER)) return false;
+		if (!world.isClient()) {
+			world.setBlockState(pos, fluid.getBlockState(), NOTIFY_ALL);
+			world.scheduleFluidTick(pos, fluid.getFluid(), fluid.getFluid().getTickRate(world));
+		}
+		return true;
 	}
 
 	/** Kudzu lying on the ground (that or a mat at {@code pos}) kills a grass block under it: its roots leave rooted dirt. */
@@ -72,7 +101,7 @@ public class KudzuBlock extends MultifaceGrowthBlock implements Fertilizable {
 	/** Kudzu lying only on the ground builds up into a kudzu mat; returns whether it did. */
 	public static boolean thicken(ServerWorld world, BlockPos pos) {
 		BlockState here = world.getBlockState(pos);
-		if (!here.isOf(ModBlocks.KUDZU) || !hasDirection(here, Direction.DOWN)) return false;
+		if (!here.isOf(ModBlocks.KUDZU) || !hasDirection(here, Direction.DOWN) || drowned(here)) return false;
 		for (Direction d : DIRECTIONS) if (d != Direction.DOWN && hasDirection(here, d)) return false;
 		BlockState mat = KudzuMatBlock.placed(ModBlocks.KUDZU_MAT, world, pos);
 		return mat.canPlaceAt(world, pos) && world.setBlockState(pos, mat, NOTIFY_ALL);
@@ -122,7 +151,7 @@ public class KudzuBlock extends MultifaceGrowthBlock implements Fertilizable {
 		int grew = 0;
 		for (int i = 0; i < tries; i++) {
 			BlockState here = world.getBlockState(pos);
-			if (!here.isOf(this)) break;
+			if (!here.isOf(this) || drowned(here)) break;
 			if (grower.grow(here, world, pos, random).isPresent()) grew++;
 		}
 		return grew;
@@ -145,7 +174,7 @@ public class KudzuBlock extends MultifaceGrowthBlock implements Fertilizable {
 
 	@Override
 	public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
-		return Direction.stream().anyMatch(d -> grower.canGrow(state, world, pos, d.getOpposite()));
+		return !drowned(state) && Direction.stream().anyMatch(d -> grower.canGrow(state, world, pos, d.getOpposite()));
 	}
 
 	@Override

@@ -52,6 +52,9 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 	public int babyCount() { return master().babies.size(); }
 	public int grownCount() { return master().grown.size(); }
 
+	/** No turtles and no items inside: nothing would fall out if it came apart (a climate kit does come back). */
+	public boolean vacant() { return babyCount() == 0 && grownCount() == 0 && isEmpty(); }
+
 	/**
 	 * Read from the world, not {@link #getCachedState()}: the cube forms while its last block is still being placed, and
 	 * that block's entity is then created with the old, loose state.
@@ -254,7 +257,7 @@ public class NurseryBlockEntity extends MachineBlockEntity {
 
 	@Override
 	public Text status() {
-		if (!formed()) return Text.translatable("message.cheloniculture.nursery_loose");
+		if (!formed()) return java.util.Objects.requireNonNullElse(world == null ? null : NurseryBlock.problem(world, pos), NurseryBlock.Problem.SHAPE).text();
 		return Text.translatable("message.cheloniculture.nursery_status", babyCount(), grownCount());
 	}
 

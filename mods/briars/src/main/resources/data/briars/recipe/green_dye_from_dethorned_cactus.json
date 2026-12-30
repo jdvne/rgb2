@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "briars:dethorned_cactus",
+  "result": {
+    "id": "minecraft:green_dye"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

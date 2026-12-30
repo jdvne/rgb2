@@ -34,8 +34,12 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.KudzuBlock;
+import org.devines.briars.command.AvoidChecks;
+import org.devines.briars.command.KudzuWaterChecks;
 import org.devines.briars.command.QuicksandChecks;
 import org.devines.briars.command.QuicksandCommand;
+import org.devines.briars.command.ThornItemChecks;
+import org.devines.briars.command.ThornItemsCommand;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,11 +49,11 @@ import java.util.function.Predicate;
 /**
  * /briars (op only): {@code patch} (every briar at every stage, in front of you), {@code kudzu} (a kudzu plot: grass, a
  * tree, a log pillar and a planks hut, with one patch of kudzu), {@code spread [rounds]} (fast-forwards nearby kudzu),
- * {@code grow} (grows nearby briars to full), {@code quicksand} ({@link QuicksandCommand}), {@code find <bush>|kudzu|quicksand} and {@code selftest}, which {@code ./dev smoke} runs.
+ * {@code grow} (grows nearby briars to full), {@code quicksand} ({@link QuicksandCommand}), harvested thorns ({@link ThornItemsCommand}), {@code find <bush>|kudzu|quicksand} and {@code selftest}, which {@code ./dev smoke} runs.
  */
 public final class BriarsCommand {
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-		dispatcher.register(CommandManager.literal(Briars.MOD_ID).requires(s -> s.hasPermissionLevel(2))
+		var briars = CommandManager.literal(Briars.MOD_ID).requires(s -> s.hasPermissionLevel(2))
 			.then(CommandManager.literal("patch").executes(c -> {
 				ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 				patch(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
@@ -86,7 +90,9 @@ public final class BriarsCommand {
 			}))
 			.then(QuicksandCommand.node())
 			.then(find())
-			.then(CommandManager.literal("selftest").executes(c -> selftest(c.getSource()))));
+			.then(CommandManager.literal("selftest").executes(c -> selftest(c.getSource())));
+		ThornItemsCommand.add(briars);
+		dispatcher.register(briars);
 	}
 
 	/** {@code find <briar>|kudzu}: one literal per briar, named for its bush. */
@@ -491,6 +497,9 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 			check.accept(countAround(world, origin, 10, ModBlocks.KUDZU) + countAround(world, origin, 10, ModBlocks.KUDZU_MAT)
 				+ countAround(world, origin, 10, ModBlocks.DENSE_KUDZU_MAT) == 1 && !KudzuBlock.underSky(world, origin), "kudzu under a roof doesn't spread");
 
+			KudzuWaterChecks.run(world, origin, check);
+			AvoidChecks.run(world, origin, check);
+			ThornItemChecks.run(world, origin, check);
 			QuicksandChecks.run(world, origin, check);
 
 			// world generation
@@ -538,7 +547,7 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 		check.accept(tab.getIcon().isOf(ModBlocks.berry(Briar.BRAMBLE)), "the creative tab has its icon");
 	}
 
-	private static ItemStack craft(ServerWorld world, net.minecraft.item.ItemConvertible... items) {
+	public static ItemStack craft(ServerWorld world, net.minecraft.item.ItemConvertible... items) {
 		List<ItemStack> stacks = new ArrayList<>();
 		for (var i : items) stacks.add(new ItemStack(i));
 		while (stacks.size() < 9) stacks.add(ItemStack.EMPTY);
@@ -546,7 +555,7 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 		return world.getRecipeManager().getFirstMatch(net.minecraft.recipe.RecipeType.CRAFTING, in, world).map(r -> r.value().craft(in, world.getRegistryManager())).orElse(ItemStack.EMPTY);
 	}
 
-	private static ItemStack cook(ServerWorld world, net.minecraft.recipe.RecipeType<? extends net.minecraft.recipe.AbstractCookingRecipe> type, net.minecraft.item.Item raw) {
+	public static ItemStack cook(ServerWorld world, net.minecraft.recipe.RecipeType<? extends net.minecraft.recipe.AbstractCookingRecipe> type, net.minecraft.item.Item raw) {
 		var in = new net.minecraft.recipe.input.SingleStackRecipeInput(new ItemStack(raw));
 		return world.getRecipeManager().getFirstMatch(type, in, world).map(r -> r.value().craft(in, world.getRegistryManager())).orElse(ItemStack.EMPTY);
 	}
@@ -558,11 +567,11 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 		return pig;
 	}
 
-	private static void clear(ServerWorld world, BlockPos origin, int r) {
+	public static void clear(ServerWorld world, BlockPos origin, int r) {
 		for (BlockPos p : BlockPos.iterate(origin.add(-r, -1, -r), origin.add(r, 8, r))) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 	}
 
-	private static void floor(ServerWorld world, BlockPos origin, int r, Block block) {
+	public static void floor(ServerWorld world, BlockPos origin, int r, Block block) {
 		for (BlockPos p : BlockPos.iterate(origin.add(-r, -1, -r), origin.add(r, -1, r))) world.setBlockState(p, block.getDefaultState(), Block.NOTIFY_LISTENERS);
 	}
 

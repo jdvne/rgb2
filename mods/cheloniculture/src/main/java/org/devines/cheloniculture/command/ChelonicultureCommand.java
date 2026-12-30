@@ -105,6 +105,7 @@ public final class ChelonicultureCommand {
 				.then(CommandManager.argument("b", StringArgumentType.word()).suggests(TYPES)
 					.executes(c -> clutch(c, StringArgumentType.getString(c, "a"), StringArgumentType.getString(c, "b"))))))
 			.then(HabitatCommands.node())
+			.then(FloorCommands.node())
 			.then(CommandManager.literal("visit").then(CommandManager.argument("structure", StringArgumentType.word())
 				.suggests((ctx, b) -> CommandSource.suggestMatching(STRUCTURES, b))
 				.executes(c -> visit(c, StringArgumentType.getString(c, "structure")))))
@@ -1356,7 +1357,7 @@ public final class ChelonicultureCommand {
 		check.accept(TurtleHooks.sideFor(180, 1, 0).equals("right"), "yaw 180: viewer to the east is on the turtle's right");
 
 		// 8. recipes all parsed and registered
-		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_dry_floor", "nursery_wet_floor", "nursery_soul_floor", "nursery_lava_floor", "nursery_end_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate", "tide_gate_frame",
+		for (String rid : List.of("tagging_pliers", "genome_scanner", "incubator", "small_tube", "large_tube", "turtle_carrier", "tank_controller", "nursery_floor", "nursery_frame", "nursery_controller", "tank_frame", "tank_glass", "tide_gate", "tide_gate_frame",
 			"obsidian_from_smelting_raw_obsidian", "obsidian_from_blasting_raw_obsidian")) {
 			var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.RECIPE, net.minecraft.util.Identifier.of(Cheloniculture.MOD_ID, rid));
 			check.accept(c.getSource().getServer().getRecipeManager().get(key).isPresent(), "recipe " + rid + " loaded");
@@ -1512,6 +1513,7 @@ public final class ChelonicultureCommand {
 		climateTest(world, surface.up(24), r, check);
 		tideGateTest(world, surface.up(24), check);
 		tideAutomationTest(world, surface.up(24), check);
+		FloorChecks.run(world, surface.up(24), check);
 
 		// the demo command's setup really works as a chain
 		BlockPos demo = surface.up(24);

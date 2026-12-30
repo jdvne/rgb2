@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "tab",
-      "text": "The creative menu has a Briars tab with a brambleberry icon and 12 items in it: berries, jams and singed pear, thistle, kudzu and mats, quicksand",
+      "text": "The creative menu has a Briars tab with a brambleberry icon and 16 items in it: berries, jams and singed pear, thistle, briar, briar patch and crown of thorns, kudzu and mats, quicksand, a Thornproof book",
       "setup": "Puts you in creative; press E and look through the tab pages",
       "run": [
         "gamemode creative"

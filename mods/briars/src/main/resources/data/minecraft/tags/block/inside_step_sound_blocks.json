@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "briars:kudzu"
+    {
+      "id": "briars:kudzu",
+      "required": false
+    }
   ]
 }

@@ -384,22 +384,19 @@ def alloy_top(x, y):
     return casing(CASE, 4, ELECTRONUM)(x, y)
 
 
-def grid_top(corners, glow):
-    """A table top: a 3x3 of sunken cells, and for reconstitution four glowing corner pads."""
-    base = casing(CASE, 2)
-    def px(x, y):
-        if corners and (x in (2, 3, 12, 13)) and (y in (2, 3, 12, 13)): return shade(glow, 1.3 if x in (2, 12) and y in (2, 12) else .8)
-        if 4 <= x <= 11 and 4 <= y <= 11:
-            if x in (4, 11) or y in (4, 11): return shade(CASE, .5)
-            return shade(DARK, 1) if x in (7, 8) or y in (7, 8) else shade(glow if corners else ELECTRONUM, .75)
-        return shade(CASE, 1) if x in (3, 12) and y in (3, 12) else base(x, y)
-    return px
+def grid_top(x, y):
+    """The crafting machine's top: a 3x3 of sunken cells."""
+    if 4 <= x <= 11 and 4 <= y <= 11:
+        if x in (4, 11) or y in (4, 11): return shade(CASE, .5)
+        return shade(DARK, 1) if x in (7, 8) or y in (7, 8) else shade(ELECTRONUM, .75)
+    return shade(CASE, 1) if x in (3, 12) and y in (3, 12) else casing(CASE, 2)(x, y)
 
 
-def machine_front(glow, rec):
-    gear = cog(STEEL if not rec else SCRANTONUM)
+def machine_front(glow):
+    """The crafting machine: a cog in a window over a row of lights."""
+    wheel = cog(STEEL)
     def inner(x, y):
-        p = gear(round((x - 4) * 15 / 7), round((y - 4) * 15 / 7))
+        p = wheel(round((x - 4) * 15 / 7), round((y - 4) * 15 / 7))
         return p if p[3] else None
     base = window(casing(CASE, 3, ELECTRONUM), 3, 3, 12, 12, inner)
     return lambda x, y: shade(glow, 1.3 if x % 2 else .8) if y == 13 and 5 <= x <= 10 else base(x, y)
@@ -450,26 +447,6 @@ def encoder_top(x, y):
         if x in (4, 11) or y in (4, 11): return shade(CASE, .5)
         return shade(DARK, .8) if y % 2 else shade(GREEN, 1 if noise(x, y, 31) > .42 else .3)
     return casing(CASE, 9, GREEN)(x, y)
-
-
-def experiment(stage):
-    """The processing experiment: cogs feeding a well in the middle; a green eye opens there once it holds data."""
-    def px(x, y):
-        frame, y = y // 16, y % 16
-        turn = math.pi / 4 * frame / WHEEL_FRAMES if stage in ("working", "source") else 0
-        def inner(x, y):
-            dx, dy = x - 7.5, y - 7.5
-            r, t = math.hypot(dx, dy), math.atan2(dy, dx)
-            pulse = math.sin(2 * math.pi * frame / WHEEL_FRAMES)
-            if r < 2.6:
-                if stage == "source": return shade(WHITE if r < 1.2 else GREEN, 1.15 + .3 * pulse if r >= 1.2 else 1)
-                if stage == "dormant": return shade(GREEN, .45 if r < 1.2 else .3)
-                if stage == "working": return shade(0xFF9A2E, .9 + .3 * pulse) if r < 1.2 else shade(DARK, .7)
-                return shade(DARK, .7)
-            if r < (6.4 if math.cos(8 * (t - turn)) > 0 else 4.9): return shade(SCRANTONUM if r < 3.9 else IRON, 1.2 if dx + dy < 0 else .7, RUST if r < 3.9 else (0, 0, 0))
-            return shade(STEEL, .55) if (abs(dx) > 4.8 and abs(dy) > 4.8) else None
-        return window(casing(IRON, 16, ELECTRONUM), 1, 1, 14, 14, inner)(x, y)
-    return px
 
 
 LEATHER = 0xC49A66
@@ -589,209 +566,7 @@ def container(kind):
     return steel
 
 
-def bank(x, y):
-    base = window(casing(STEEL, 7, ELECTRONUM), 3, 2, 12, 13, lambda x, y: None if x in (6, 9) else shade(ELECTRONUM, (1.35 if x in (4, 7, 10) else .8) if y not in (4, 11) else .5))
-    return base(x, y)
-
-
 WHEEL_FRAMES = 12
-
-
-def wheel(x, y):
-    """The perpetual motion generator's face, one 16x16 frame under the other: a water wheel turning in its own water."""
-    frame, y = y // 16, y % 16
-    turn = math.pi / 3 * frame / WHEEL_FRAMES                                    # six spokes: a sixth of a turn loops
-    def inner(x, y):
-        r, t = math.hypot(x - 7.5, y - 7.5), math.atan2(y - 7.5, x - 7.5)
-        if r < 1.2: return shade(ELECTRONUM, 1.2)
-        if r < 5.2 and (r > 4 or abs(math.sin(3 * (t - turn))) < .42): return shade(ELECTRONUM, .8 if y > 8 else 1.1)
-        if y < 10 + (1 if (x + frame) % 6 < 3 else 0): return None
-        return shade(0x3D66E8, 1.3 if (x + frame + 3 * y) % 12 < 2 else .9)
-    def stone(x, y): return shade(0x7F7F7F, .55 if x in (0, 15) or y in (0, 15) else 1.15 if noise(x // 2, y // 2, 8) > .7 else .8 if noise(x // 3, y // 2, 1) > .5 else .95)
-    return window(stone, 1, 1, 14, 14, inner)(x, y)
-
-
-def glow_top(x, y):
-    """The generator's top: its hub pulses as it turns."""
-    frame, y = y // 16, y % 16
-    if 5 <= x <= 10 and 5 <= y <= 10: return shade(ELECTRONUM, .5 if x in (5, 10) or y in (5, 10) else 1.1 + .35 * math.sin(2 * math.pi * frame / WHEEL_FRAMES))
-    return stone_top(x, y)
-
-
-def stone_top(x, y):
-    if 5 <= x <= 10 and 5 <= y <= 10: return shade(ELECTRONUM, .5 if x in (5, 10) or y in (5, 10) else 1.1)
-    return shade(0x7F7F7F, .55 if x in (0, 15) or y in (0, 15) else 1.15 if noise(x // 2, y // 2, 8) > .7 else .8 if noise(x // 3, y // 2, 1) > .5 else .95)
-
-
-def stamped(base, color):
-    """A generator's top and bottom: its casing with a hub in the middle, which pulses over the frames."""
-    def px(x, y):
-        frame, y = y // 16, y % 16
-        if 5 <= x <= 10 and 5 <= y <= 10: return shade(color, .5 if x in (5, 10) or y in (5, 10) else 1.1 + .35 * math.sin(2 * math.pi * frame / WHEEL_FRAMES))
-        return base(x, y)
-    return px
-
-
-def overbalanced(x, y):
-    """Generator 2: Bhaskara's wheel in a steel case, redstone weights forever falling outward on one side."""
-    frame, y = y // 16, y % 16
-    turn = 2 * math.pi / 3 * frame / WHEEL_FRAMES                                # six arms, two arms a loop: twice as fast as the first
-    weights = []
-    for i in range(6):
-        t = turn + i * math.pi / 3
-        out = 4.6 if math.cos(t) > -.2 else 3.1                                 # further out on the falling side
-        weights.append((7.5 + out * math.cos(t), 7.5 + out * math.sin(t), t))
-    def inner(x, y):
-        dx, dy = x - 7.5, y - 7.5
-        r = math.hypot(dx, dy)
-        if r < 1.3: return shade(ELECTRONUM, 1.3)
-        for wx, wy, t in weights:
-            if math.hypot(x - wx, y - wy) < 1.05: return shade(REDSTONE, 1.35 if x + y < wx + wy else 1)
-        if r < 5.6 and any(abs(dx * math.sin(t) - dy * math.cos(t)) < .55 and dx * math.cos(t) + dy * math.sin(t) > 0 for _, _, t in weights): return shade(IRON, .8)
-        return shade(IRON, .62) if 5.3 < r < 6.2 else None
-    return window(casing(STEEL, 12, REDSTONE), 1, 1, 14, 14, inner)(x, y)
-
-
-def meshed(x, y):
-    """Generator 3: two cogs driving each other in a golden case, sparks where they meet."""
-    frame, y = y // 16, y % 16
-    turn = 2 * math.pi / 8 * 2 * frame / WHEEL_FRAMES                            # eight teeth, two a loop
-    def gear(x, y, cx, cy, turn, color):
-        dx, dy = x - cx, y - cy
-        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
-        if r < 1: return shade(DARK, .8)
-        if r > (3.9 if math.cos(8 * (t - turn)) > 0 else 2.9): return None
-        return shade(color, 1.25 if dx + dy < 0 else .8) if r > 1.9 else shade(color, .6)
-    def inner(x, y):
-        p = gear(x, y, 5.2, 5.4, turn, ELECTRONUM) or gear(x, y, 9.8, 9.8, math.pi / 8 - turn, STEEL)
-        if p: return p
-        return shade(CYAN, 1.5) if (x, y) in (((9, 5), (10, 4)), ((5, 9), (4, 10)), ((10, 5), (5, 10)))[frame // 2 % 3] else None
-    def case(x, y):
-        if x in (0, 15) and y in (0, 15): return shade(REDSTONE, 1.2)            # the jewels at its corners
-        return shade(GOLD, .55 if x == 15 or y == 15 else 1.2 if x == 0 or y == 0 else .8)
-    return window(case, 1, 1, 14, 14, inner)(x, y)
-
-
-def orbits(x, y):
-    """Generator 4: a white core with three sparks circling it on tilted rings, in black and scrantonum."""
-    frame, y = y // 16, y % 16
-    def inner(x, y):
-        dx, dy = x - 7.5, y - 7.5
-        r = math.hypot(dx, dy)
-        core = 1.9 + .5 * math.sin(2 * math.pi * frame / WHEEL_FRAMES)
-        if r < core: return shade(WHITE, 1)
-        if r < core + 1: return shade(VIOLET, 1.35)
-        ring = None
-        for i in range(3):
-            a = i * math.pi / 3
-            u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
-            t = 2 * math.pi * (frame / WHEEL_FRAMES + i / 3)
-            if math.hypot(u - 5.4 * math.cos(t), v - 2.1 * math.sin(t)) < 1: return shade(ELECTRONUM, 1.4)
-            if abs(math.hypot(u / 5.4, v / 2.1) - 1) < .16: ring = shade(VIOLET, .62)
-        return ring
-    def case(x, y):
-        if x in (0, 15) and y in (0, 15): return shade(GOLD, 1.2)
-        return shade(SCRANTONUM, .5 if x == 15 or y == 15 else 1.15 if x == 0 or y == 0 else .8, RUST)
-    return window(case, 1, 1, 14, 14, inner)(x, y)
-
-
-def cradle(x, y):
-    """Generator 5: Newton's cradle in an iron case, copper balls that never lose their swing."""
-    frame, y = y // 16, y % 16
-    t = 2 * math.pi * frame / WHEEL_FRAMES
-    swing = math.sin(t)                                                          # below zero the left ball is out, above it the right one
-    balls = []
-    for i in range(3):
-        a = .5 * (min(0, swing) if i == 0 else max(0, swing) if i == 2 else 0)
-        balls.append((5.5 + 2 * i, 5.5 + 2 * i + 6.5 * math.sin(a), 3 + 6.5 * math.cos(a)))
-    def inner(x, y):
-        if y in (2, 3): return shade(SCRANTONUM, 1.2 if y == 2 else .8, RUST)
-        for _, bx, by in balls:
-            u, v = x - round(bx - .5), y - round(by - .5)
-            if u in (0, 1) and v in (0, 1): return shade(COPPER, (1.6, 1.05, .9, .55)[u + 2 * v])
-        for top, bx, by in balls:
-            if y < by and round(top - .5 + (bx - top) * (y - 3) / (by - 3)) == x: return shade(IRON, .75)
-        if y == 13: return shade(STEEL, .8)
-        return shade(CYAN, 1.3) if frame in (0, 1) and (x, y) in ((11, 8), (12, 7)) or frame in (6, 7) and (x, y) in ((4, 8), (3, 7)) else None
-    def case(x, y):
-        if x in (0, 15) and y in (0, 15): return shade(COPPER, 1.2)
-        return shade(IRON, .5 if x == 15 or y == 15 else 1.2 if x == 0 or y == 0 else .8)
-    return window(case, 1, 1, 14, 14, inner)(x, y)
-
-
-BOARD = 0x1F6B3E
-# Lines on the circuit boards of generator 6: corner points, from where a signal starts to where it ends. Side: in from the left, through the chip, out on the right.
-SIDE_LINES = [[(1, 3), (4, 3), (4, 6), (5, 6)], [(1, 8), (5, 8)], [(1, 12), (3, 12), (3, 10), (5, 10)], [(10, 6), (12, 6), (12, 3), (14, 3)], [(10, 8), (14, 8)], [(10, 10), (11, 10), (11, 12), (14, 12)],
-    [(7, 5), (7, 1)], [(8, 11), (8, 14)]]
-TOP_LINES = [[(7, 5), (7, 3), (3, 3), (3, 7), (5, 7)], [(10, 8), (12, 8), (12, 12), (8, 12), (8, 10)], [(10, 6), (13, 6), (13, 2), (10, 2)], [(5, 9), (2, 9), (2, 13), (5, 13)]]
-
-
-def board(lines, chip, still=False):
-    """Signals running along the lines of a circuit board, a bright head and a fading tail, round and round with nothing driving them."""
-    paths = []
-    for corners in lines:
-        path = [corners[0]]
-        for (x1, y1), (x2, y2) in zip(corners, corners[1:]):
-            for i in range(max(abs(x2 - x1), abs(y2 - y1))): path.append((path[-1][0] + (x2 > x1) - (x2 < x1), path[-1][1] + (y2 > y1) - (y2 < y1)))
-        paths.append(path)
-    x0, y0, x1, y1 = chip
-    def px(x, y):
-        frame, y = y // 16, y % 16
-        if x in (0, 15) or y in (0, 15): return shade(ELECTRONUM, 1.2) if x in (0, 15) and y in (0, 15) else shade(SCRANTONUM, .5 if x == 15 or y == 15 else 1.1 if x == 0 or y == 0 else .8, RUST)
-        if x0 <= x <= x1 and y0 <= y <= y1:
-            if x in (x0, x1) or y in (y0, y1): return shade(DARK, 1.18 if x == x0 or y == y0 else .7)
-            beat = 0 if still else .5 + .5 * math.sin(2 * math.pi * (frame / WHEEL_FRAMES + (x * 3 + y * 5) % 4 / 4))
-            return shade(CYAN, .35 + 1.1 * beat)
-        for n, path in enumerate(paths):
-            if (x, y) not in path: continue
-            if still: return shade(GOLD, .85)
-            loop = WHEEL_FRAMES                                                  # each line is one signal a loop, or two on a long one
-            behind = (frame + n * 5 - path.index((x, y))) % loop
-            return shade(WHITE, 1) if behind == 0 else shade(CYAN, 1.5 - .25 * behind) if behind < 4 else shade(GOLD, .85)
-        if (x, y) in ((2, 5), (13, 10), (5, 13), (10, 2)): return shade(REDSTONE if (frame // 3 + x) % 2 and not still else GREEN, 1.3)   # lamps
-        return shade(BOARD, .85 if noise(x, y, 77) > .75 else 1)
-    return px
-
-
-CREATIVE = 0xC04AD8
-
-
-def endless(x, y):
-    """The creative generator: a light running round a figure eight, in the purple of blocks nobody is meant to have."""
-    frame, y = y // 16, y % 16
-    path = [(7.5 + 5 * math.sin(a), 7.5 + 2.9 * math.sin(2 * a)) for a in (2 * math.pi * i / 96 for i in range(96))]
-    def inner(x, y):
-        near, i = min((math.hypot(x - px, y - py), i) for i, (px, py) in enumerate(path))
-        if near > .75: return None
-        behind = (frame / WHEEL_FRAMES - i / 96) % 1                            # how long ago the light was here
-        return shade(WHITE, 1) if behind < .1 else shade(CREATIVE, 1.6 - behind)
-    return window(casing(CREATIVE, 14, WHITE), 1, 2, 14, 13, inner)(x, y)
-
-
-def cage(on):
-    def px(x, y):
-        if x in (0, 15) or y in (0, 15): return shade(STEEL, .55)
-        if x in (1, 14) and y in (1, 14): return shade(ELECTRONUM, 1.2)
-        if x in (1, 14) or y in (1, 14) or x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x in (1, 5) or y in (1, 5) else .75)
-        if 6 <= x <= 9 and 6 <= y <= 9: return shade(0xFF6A3A if on else SCRANTONUM, 1.4 if on and x in (7, 8) and y in (7, 8) else .9)
-        return shade(0x7A2A1E, .9) if on else shade(DARK, .9)
-    return px
-
-
-def cage_middle(on):
-    """The cage without its frame, so it runs on from block to block; {@code cage_edge} draws the frame where a generator ends."""
-    def px(x, y):
-        if x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x == 5 or y == 5 else .75)
-        if 6 <= x <= 9 and 6 <= y <= 9: return shade(0xFF6A3A if on else SCRANTONUM, 1.4 if on and x in (7, 8) and y in (7, 8) else .9)
-        return shade(0x7A2A1E, .9) if on else shade(DARK, .9)
-    return px
-
-
-def cage_edge(side):
-    def px(x, y):
-        d = {"top": y, "bottom": 15 - y, "left": x, "right": 15 - x}[side]
-        return shade(STEEL, .45) if d == 0 else shade(ELECTRONUM, 1 if side in ("top", "left") else .7) if d == 1 else shade(STEEL, .7) if d == 2 else T
-    return px
 
 
 def wire(x, y):
@@ -799,27 +574,6 @@ def wire(x, y):
     if x % 8 == 7: return shade(STEEL, .75 if y % 4 else 1.1)
     k = (x + y) % 4
     return shade(ELECTRONUM, (1.25, 1, .8, .55)[k], (0, 0, 0))
-
-
-OAK = 0x9A7848
-
-
-def sigil(x, y):
-    """A druid's ring carved in the end of a log: a circle, a rune of three branches, and wire let into the grooves."""
-    dx, dy = x - 7.5, y - 7.5
-    r = math.hypot(dx, dy)
-    if min(x, y, 15 - x, 15 - y) == 0: return shade(0x5A4326, .8 if noise(x, y, 3) > .5 else 1)
-    if 5.2 <= r < 6.3: return shade(ELECTRONUM, .85) if (x * 3 + y) % 7 == 0 else shade(0x3A2814, 1)
-    rune = abs(dx) < 1 and -4.5 < dy < 5 or abs(abs(dx) - (-dy + 1)) < .8 and -3 < dy < 1.6 or abs(abs(dx) - (dy + .5)) < .8 and 1 < dy < 3.6
-    if r < 5.2 and rune: return shade(0x59C28A, 1.2 if r < 2 else .9)
-    return shade(OAK, 1.1 if int(r * 1.3 + noise(x // 2, y // 2, 4)) % 2 else .92)
-
-
-def sigil_side(x, y):
-    """Bark, with a groove of runes and a wire run round it."""
-    if y in (10, 11): return shade(ELECTRONUM, 1.1 if y == 10 else .7) if x % 5 else shade(STEEL, .8)
-    if y == 13 and x % 4 in (1, 2) or y == 14 and x % 4 == 1: return shade(0x59C28A, .8)
-    return shade(0x6B5030, 1.12 if noise(x, y // 4, 6) > .6 else .74 if noise(x, y // 3, 2) > .7 else .92)
 
 
 BASALT = 0x4A4A52
@@ -1040,30 +794,6 @@ def essence(x, y):
     return shade(0x8CCBEE, .8) if y >= 11 and noise(x, y, 43) > .4 else shade(0x6F7C8C, 1.25 if y == 8 else .75 + .25 * noise(x, y // 2, 42))
 
 
-def scribe_side(on):
-    """The glyph experiment: a dark slate in a blurite frame, with an open eye drawn on it; orange once it is at work."""
-    line = 0xFF8A2A if on else 0x9A9AA2
-    eye = {4: "..####..", 5: ".#....#.", 6: "#..##..#", 7: "#.####.#", 8: "#.####.#", 9: "#..##..#", 10: ".#....#.", 11: "..####.."}
-    def px(x, y):
-        if min(x, y, 15 - x, 15 - y) == 0: return shade(BLURITE, .5)
-        if min(x, y, 15 - x, 15 - y) == 1: return shade(BLURITE, 1.2 if x == 1 or y == 1 else .8)
-        if 4 <= x <= 11 and eye.get(y, "........")[x - 4] == "#": return shade(line, .9 + .25 * noise(x, y, 61))
-        return shade(0x24222E, .85 + .3 * noise(x, y, 60))
-    return px
-
-
-def scribe_top(on):
-    """Its top: a round well of ink with a quill lying across it."""
-    def px(x, y):
-        if min(x, y, 15 - x, 15 - y) <= 1: return scribe_side(on)(x, y)
-        if abs(x + y - 15) <= (1 if x > 8 else 0) and 4 <= x <= 13: return shade(WHITE, 1 if x + y <= 15 else .75) if x > 5 else shade(DARK, 1.5)
-        r = math.hypot(x - 7.5, y - 7.5)
-        if r < 3.4: return shade(0xFF8A2A if on else 0x14121C, .8 + .4 * noise(x, y, 62))
-        if r < 4.6: return shade(STEEL, 1.2 if x + y < 15 else .7)
-        return shade(0x24222E, .85 + .3 * noise(x, y, 63))
-    return px
-
-
 def vial(color, label):
     """Amnestics: a squat medicine bottle of colored liquid with a pale label."""
     def px(x, y):
@@ -1136,31 +866,6 @@ def mote(color):
     return px
 
 
-def bridge_side(frame, glow, mark):
-    """The bridges: an archway of blurite light over a deck, with what crosses it (an item or a bolt) in the middle."""
-    marks = {"item": {6: ".##.", 7: "####", 8: "####", 9: ".##."}, "bolt": {5: "..#.", 6: ".##.", 7: "###.", 8: ".###", 9: ".##.", 10: ".#.."}}[mark]
-    def inner(x, y):
-        if 6 <= x <= 9 and marks.get(y, "....")[x - 6] == "#": return shade(glow, 1.4 if x + y < 15 else .9)
-        if y == 12: return shade(BLURITE_BAR, 1.25 if x % 2 else .8)
-        r = math.hypot(x - 7.5, min(y, 9) - 9)
-        if 4.2 <= r < 5.6 and y < 12: return shade(BLURITE_BAR, 1.3 if x < 8 else .85)
-        return shade(BLURITE, .3) if r < 4.2 and (x + y) % 3 == 0 else None
-    return window(casing(frame, 21, BLURITE_BAR), 1, 1, 14, 14, inner)
-
-
-def bridge_top(frame, glow):
-    """A dish: rings round a lit middle, and four spokes."""
-    base = casing(frame, 22, BLURITE_BAR)
-    def px(x, y):
-        r = math.hypot(x - 7.5, y - 7.5)
-        if r < 1.6: return shade(glow, 1.35 if x + y < 15 else 1)
-        if r < 2.6: return shade(DARK, .8)
-        if r < 5.8 and (x in (7, 8) or y in (7, 8)): return shade(STEEL, 1.2 if x == 7 or y == 7 else .8)
-        if 3.8 <= r < 4.9: return shade(BLURITE_BAR, 1.2 if x + y < 15 else .85)
-        return shade(DARK, 1) if r < 5.8 else base(x, y)
-    return px
-
-
 def linking_tool(x, y):
     """A glass tip on a blurite neck, over a two-pronged handle of iron with a coil between the prongs."""
     if 7 <= x <= 8 and y == 1 or 6 <= x <= 9 and 2 <= y <= 4: return shade(GLASS, 1.4 if x <= 7 and y <= 2 else .6 if x == 9 or y == 4 else 1)
@@ -1169,66 +874,6 @@ def linking_tool(x, y):
     if x in (3, 4, 5, 10, 11, 12) and 10 <= y <= 14: return shade(IRON, .4 if x in (3, 12) or y == 14 else 1.2 if x in (4, 10) else .75)
     if 6 <= x <= 9 and 10 <= y <= 12: return shade(ELECTRONUM, 1.2 if y % 2 == 0 else .55)
     return T
-
-
-def arcane_side(on):
-    """The thaumaturgy experiment: obsidian behind a blurite frame, with a four-pointed star cut into it that burns white-blue when it is active."""
-    def px(x, y):
-        edge = min(x, y, 15 - x, 15 - y)
-        if edge == 0: return shade(BLURITE, .45)
-        if edge == 1: return shade(BLURITE, 1.2 if x == 1 or y == 1 else .8)
-        dx, dy = abs(x - 7.5), abs(y - 7.5)
-        if dx * dy < 2.9 and dx + dy < 6.1: return shade(WHITE, 1) if on and dx + dy < 2.5 else shade(0x7FB4FF if on else 0x2C3F86, 1.25 - .06 * (dx + dy))
-        if on and dx * dy < 6 and dx + dy < 7.1: return shade(BLURITE, .75)
-        return shade(0x1D1630, .8 + .5 * noise(x, y, 71))
-    return px
-
-
-def arcane_top(on):
-    """Its top: a diamond jewel set in a ring in the obsidian."""
-    def px(x, y):
-        if min(x, y, 15 - x, 15 - y) <= 1: return arcane_side(on)(x, y)
-        d, r = abs(x - 7.5) + abs(y - 7.5), math.hypot(x - 7.5, y - 7.5)
-        if d <= 3: return shade(0xBFE8FF if on else 0x4FA8B8, 1.3 if x + y < 15 else .9)
-        if d <= 4: return shade(0x7FB4FF if on else 0x25506A, 1)
-        if 4.3 < r < 5.6: return shade(0x7FB4FF if on else BLURITE, 1.1 if on else .6)
-        return shade(0x1D1630, .8 + .5 * noise(x, y, 72))
-    return px
-
-
-ORANGE = 0xFF8A1E
-
-
-def volatile_side(on):
-    """The second thaumaturgy experiment: a caged orange spark behind cracked blurite; the cracks light up once it counts down."""
-    def px(x, y):
-        edge = min(x, y, 15 - x, 15 - y)
-        if edge == 0: return shade(DARK, 1.15)
-        if edge == 1: return shade(BLURITE, 1.15 if x == 1 or y == 1 else .7)
-        r = math.hypot(x - 7.5, y - 7.5)
-        if r < 1.6: return shade(WHITE if on else ORANGE, 1.3)
-        if r < 3 or (on and r < 3.8): return shade(ORANGE, 1.25 if on else .95)
-        if r < 4.9: return shade(DARK, 1.35 if (x + y) % 2 else 1.1)
-        if x in (5, 10) or y in (5, 10): return shade(STEEL, 1.1 if x < 8 else .75)
-        crack = (x * 3 + y * 5 + (x * y) % 4) % 9 < 2
-        if crack: return shade(ORANGE, 1.35 if on else .55)
-        return shade(BLURITE, .5 + .25 * noise(x, y, 71))
-    return px
-
-
-def volatile_top(on):
-    """Its top: four steel claws holding the spark down."""
-    def px(x, y):
-        edge = min(x, y, 15 - x, 15 - y)
-        if edge <= 1: return volatile_side(on)(x, y)
-        r = math.hypot(x - 7.5, y - 7.5)
-        if abs(x - y) <= 1 or abs(x + y - 15) <= 1:
-            if r > 3.2: return shade(STEEL, 1.3 if x == y or x + y == 15 else .7)
-        if r < 2: return shade(WHITE if on else ORANGE, 1.3)
-        if r < 4.2: return shade(ORANGE, (1.2 if on else .85) + .2 * noise(x, y, 72))
-        if r < 5.2: return shade(DARK, 1.2)
-        return shade(BLURITE, .5 + .25 * noise(x, y, 73))
-    return px
 
 
 def glitched_residue(x, y):
@@ -1299,14 +944,6 @@ def blind_spot_overlay(x, y):
     return (6, 4, 8, round(255 * k * k * (3 - 2 * k))) if k else T
 
 
-# The later generators: the face, and the casing and hub color of the top and bottom.
-GENERATORS = {
-    "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
-    "perpetual_motion_generator_3": (meshed, casing(GOLD, 13, REDSTONE), CYAN),
-    "perpetual_motion_generator_4": (orbits, casing(0x4A4650, 15, GOLD), VIOLET),
-    "perpetual_motion_generator_5": (cradle, casing(IRON, 17, COPPER), COPPER),
-    "creative_generator": (endless, casing(CREATIVE, 14, WHITE), WHITE),
-}
 ITEMS = {
     "scrantonum_ingot": bar(SCRANTONUM, INGOT, (70, 5, 0)), "scrantonum_nugget": bar(SCRANTONUM, NUGGET, (70, 5, 0)),
     "electronum_ingot": bar(ELECTRONUM, INGOT, (40, 0, 0)), "carbon_steel_ingot": bar(STEEL),
@@ -1334,27 +971,19 @@ ENCODED_OVER = {"diamond": glitch_over(GEM_SPANS, 0x4EDDD2, 7), "emerald": glitc
 ITEMS |= {"copper_nugget": bar(COPPER, NUGGET, (30, 0, 10)), "guide_to_hide_tanning_vol_3": guide_book}
 BLOCKS = {
     "drone_shell": tiles("plain"), "drone_shell_ridge": tiles("ridge"), "vented_drone_shell": tiles("vent"), "scorched_drone_shell": tiles("scorched"),
-    "electronum_wire": wire, "gateway_experiment_top": sigil, "gateway_experiment_side": sigil_side,
+    "electronum_wire": wire, 
     "obelisk_basalt": obelisk("plain"), "obelisk_basalt_top": obelisk("top"), "obelisk_glyph": obelisk("glyph"),
     "drone_component": innards("plain"), "drone_component_core": innards("core"), "drone_component_conduit": innards("conduit"),
     "deepslate_embedded_drone_shell": embedded(tiles("plain")), "deepslate_embedded_drone_component": embedded(innards("plain")),
     "electronum_block": metal_block(ELECTRONUM), "carbon_steel_block": metal_block(STEEL), "blurite_block": metal_block(BLURITE_BAR), "scrantonum_block": metal_block(SCRANTONUM), "balance_block": metal_block(WHITE),
     "alloy_furnace_front": furnace_front(False), "alloy_furnace_front_on": furnace_front(True), "alloy_furnace_side": side_plate(CASE, COPPER), "alloy_furnace_top": casing(CASE, 4, COPPER),
-    "reconstitution_table_top": grid_top(True, VIOLET), "reconstitution_table_side": side_plate(0xA9AFB8, COPPER),
-    "crafting_machine_front": machine_front(CYAN, False), "crafting_machine_top": grid_top(False, CYAN),
-    "reconstitution_machine_front": machine_front(VIOLET, True), "reconstitution_machine_top": grid_top(True, VIOLET), "alloy_machine_front": powered_front(False), "alloy_machine_front_on": powered_front(True), "alloy_machine_top": alloy_top,
+    "crafting_machine_front": machine_front(CYAN), "crafting_machine_top": grid_top,
+    "alloy_machine_front": powered_front(False), "alloy_machine_front_on": powered_front(True), "alloy_machine_top": alloy_top,
     "breaking_machine_front": breaker_front,
     "hyper_compression_machine_front": press_front(False), "hyper_compression_machine_front_on": press_front(True), "hyper_compression_machine_top": press_top,
     "material_encoding_machine_front": encoder_front(False), "material_encoding_machine_front_on": encoder_front(True), "material_encoding_machine_top": encoder_top,
-    "processing_experiment": experiment("idle"), "processing_experiment_dormant": experiment("dormant"), "processing_experiment_side": side_plate(IRON, ELECTRONUM), "processing_experiment_top": casing(IRON, 16, ELECTRONUM),
     "machine_side": side_plate(CASE, ELECTRONUM), "machine_bottom": casing(CASE, 8),
     "slot_container": container("slot"), "catalog_container": container("catalog"), "barrel_container": container("barrel"), "container_top": container("wood_top"), "barrel_container_top": container("steel_top"),
-    "electronum_battery_bank": bank, "electronum_battery_bank_top": casing(STEEL, 9, ELECTRONUM),
-    "perpetual_motion_generator_1_bottom": stone_top,
-    **{f"{n}_bottom": stamped(base, c) for n, (_, base, c) in GENERATORS.items()},
-    "spawner_generator": cage(False), "spawner_generator_on": cage(True),
-    "spawner_generator_middle": cage_middle(False), "spawner_generator_middle_on": cage_middle(True),
-    **{f"spawner_generator_edge_{e}": cage_edge(e) for e in ("top", "bottom", "left", "right")},
     "item_tube": tube("glass"), "opaque_item_tube": tube("opaque"), "item_tube_end": tube("end"), "item_tube_extract": tube("extract"), "item_tube_filter": tube("filter"),
 }
 BLOCKS |= {
@@ -1363,18 +992,428 @@ BLOCKS |= {
     "placing_machine_front": placer_front,
 }
 ITEMS |= {"linking_tool": linking_tool}
-BLOCKS |= {"item_bridge": bridge_side(CASE, GOLD, "item"), "item_bridge_top": bridge_top(CASE, GOLD), "power_bridge": bridge_side(0xC9B23C, ELECTRONUM, "bolt"), "power_bridge_top": bridge_top(0xC9B23C, ELECTRONUM)}
-BLOCKS |= {f"glyph_experiment_{n}{o}": f(o != "") for n, f in (("side", scribe_side), ("top", scribe_top)) for o in ("", "_on")}
-BLOCKS |= {f"thaumaturgy_experiment_{n}{o}": f(o != "") for n, f in (("side", arcane_side), ("top", arcane_top)) for o in ("", "_on")}
-BLOCKS |= {f"thaumaturgy_experiment_2_{n}{o}": f(o != "") for n, f in (("side", volatile_side), ("top", volatile_top)) for o in ("", "_on")}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
-ANIMATED = {"processing_experiment_working": experiment("working"), "processing_experiment_source": experiment("source"), "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,
-    **{n: face for n, (face, _, _) in GENERATORS.items()}, **{f"{n}_top": stamped(base, c) for n, (_, base, c) in GENERATORS.items()}}
-# generator 6 is a circuit board all over, not a casing with a hub
-ANIMATED |= {"perpetual_motion_generator_6": board(SIDE_LINES, (5, 5, 10, 11)), "perpetual_motion_generator_6_top": board(TOP_LINES, (5, 5, 10, 10))}
-BLOCKS["perpetual_motion_generator_6_bottom"] = board(TOP_LINES, (5, 5, 10, 10), still=True)
+# ---- blocks you can see into: textures for the models of tools/gen_paratech_models.py --------------------------------
+# A model shows the part of a texture that lies where its box does, so "the middle" below is the middle of the block. Frames y // 16 run under each other.
+
+ORANGE, OBSIDIAN, BOARD, PAPER = 0xFF8A1E, 0x1D1630, 0x1F6B3E, 0xF1E6CB
+
+
+def frames(f):
+    """An animated texture from f(x, y, frame)."""
+    return lambda x, y: f(x, y % 16, y // 16)
+
+
+def wave(frame, at=0.0): return math.sin(2 * math.pi * (frame / WHEEL_FRAMES + at))
+
+
+def rim(color, corner, floor=None, tint=(0, 0, 0)):
+    """A frame two pixels wide with a block of {@code corner} in each corner, and in the middle what lies on its floor."""
+    def px(x, y):
+        i, j = min(x, 15 - x), min(y, 15 - y)
+        if i < 3 and j < 3: return shade(corner, .62 if 0 in (i, j) else .88 if 2 in (i, j) else 1.4)
+        if min(i, j) < 2: return shade(color, .48 if min(i, j) == 0 else (1.25 if y == 1 or x == 1 else .85) * (.9 if noise(x, y, 3) > .8 else 1), tint)
+        return floor(x, y) if floor else shade(DARK, 1.16 if (x + y) % 4 == 0 else 1)
+    return px
+
+
+def stone(x, y):
+    """Cobbles, for the first generator."""
+    n = noise((x + y // 4 * 2) // 4, y // 4, 8)
+    return shade(0x7F7F7F, .55 if (x + y // 4 * 2) % 4 == 3 or y % 4 == 3 else .85 + .35 * n)
+
+
+def winding(x, y, f):
+    """Turns of electronum wire; a pulse runs up them, white at its head."""
+    behind = (y + f * 8 // WHEEL_FRAMES) % 8
+    k = 1.15 if y % 2 == 0 else .62
+    return shade(ELECTRONUM, {0: 1.85, 1: 1.3}.get(behind, k)) if behind < 2 else shade(ELECTRONUM, k if x % 5 else k * .85)
+
+
+def hoop(x, y, f):
+    """The same lying down, seen from the side: the pulse runs round."""
+    return winding(0, x, f)
+
+
+def hoop_top(x, y, f):
+    """And from above: wound across, whichever way the wire goes there."""
+    return winding(0, y if abs(x - 7.5) > abs(y - 7.5) else x, f)
+
+
+def crystal(color, dull=False):
+    """A cut stone: light on its left, dark on its right, and a gleam that passes over it now and then."""
+    def px(x, y, f):
+        k = {4: 1.3, 5: 1.35, 6: 1.5, 7: 1.15, 8: .92, 9: .74, 10: .6, 11: .6}.get(x, 1) * (1.12 if y < 6 else .82 if y > 10 else 1)
+        if (x, y) in ((6, 6), (6, 7), (7, 5)): k = 1.8
+        if dull: return shade(color, k * .8 if k < 1.3 else k * .85)
+        if 0 <= x + y - 2 * f < 2: k = 1.85
+        return shade(color, k)
+    return frames(px) if not dull else lambda x, y: px(x, y, 0)
+
+
+def arcs(x, y, f):
+    """Lightning jumping between the coils above and below the crystal, on both sides of it."""
+    if not 3 <= y <= 12: return T
+    for side in (-1, 1):
+        def at(row): return round(7.5 + side * (3.5 + 1.1 * math.sin((row - 3) / 9 * math.pi) + 1.3 * (noise(row // 2, f // 2, 40 + side) - .5)) - .001)
+        here, before = at(y), at(max(3, y - 1))
+        if min(here, before) <= x <= max(here, before): return shade(WHITE, 1) if noise(y, f // 2, side + 9) > .45 else shade(ELECTRONUM, 1.45)
+    return T
+
+
+def water(x, y, f): return shade(0x3D66E8, 1.35 if (x + f + 3 * y) % 12 < 2 else 1.1 if (x + f + 5 * y) % 7 == 0 else .92)
+
+
+def waterwheel(x, y, f):
+    """Generator 1: six paddles on a rim, dripping."""
+    dx, dy = x - 7.5, y - 7.5
+    r, t, turn = math.hypot(dx, dy), math.atan2(dy, dx), math.pi / 3 * f / WHEEL_FRAMES      # six spokes: a sixth of a turn loops
+    if r < 1.5: return shade(STEEL, 1.2)
+    spoke = abs(math.sin(3 * (t - turn))) * r < 2.2
+    if r < 5.9 and spoke and r > 4.6: return shade(ELECTRONUM, 1.4 if dy < 0 else 1)
+    if 3.6 < r < 5: return shade(ELECTRONUM, 1.15 if dx + dy < 0 else .8)
+    return shade(ELECTRONUM, .75) if r < 4.6 and spoke and r > 1.4 and abs(math.sin(3 * (t - turn))) < .5 else T
+
+
+def weights(f):
+    """Generator 2: where the weights are; twice as fast as the first, two arms a loop."""
+    turn, out = 2 * math.pi / 3 * f / WHEEL_FRAMES, []
+    for i in range(6):
+        t = turn + i * math.pi / 3
+        r = 4.9 if math.cos(t) > -.2 else 3.2                                     # further out on the falling side
+        out.append((8 + r * math.cos(t), 8 + r * math.sin(t), t))
+    return out
+
+
+def overbalanced(x, y, f):
+    """Generator 2: Bhaskara's wheel, iron spokes in a rim."""
+    dx, dy = x - 7.5, y - 7.5
+    r = math.hypot(dx, dy)
+    if r < 1.3: return shade(ELECTRONUM, 1.3)
+    if 5 < r < 6.1: return shade(IRON, 1.05 if dx + dy < 0 else .7)
+    return shade(IRON, .85) if r < 5.3 and any(abs(dx * math.sin(t) - dy * math.cos(t)) < .55 and dx * math.cos(t) + dy * math.sin(t) > 0 for _, _, t in weights(f)) else T
+
+
+def weight(x, y, f):
+    """Its redstone weights, thicker than the wheel."""
+    for wx, wy, _ in weights(f):
+        u, v = x - round(wx - 1), y - round(wy - 1)
+        if u in (0, 1) and v in (0, 1): return shade(REDSTONE, 1.55 if u + v == 0 else 1.15 if u + v == 1 else .85)
+    return T
+
+
+def gear(cx, cy, size, teeth, way, color, start=0.0, hole=0.0):
+    """A cog that turns two teeth a loop; with a {@code hole}, only its rim."""
+    def px(x, y, f):
+        if not (2 <= x <= 13 and 2 <= y <= 13): return T                          # where a frame's bars hide it anyway, and a socket may be
+        dx, dy = x - cx, y - cy
+        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+        if r > (size if math.cos(teeth * (t - start) - way * 4 * math.pi * f / WHEEL_FRAMES) > .1 else size - 1.2) or r < hole: return T
+        if r < 1: return shade(DARK, .8)
+        return shade(color, .6) if r < (1.9 if hole == 0 else hole + 1) else shade(color, 1.3 if dx + dy < 0 else .82)
+    return px
+
+
+def sparks(x, y, f):
+    """Where the cogs of generator 3 meet."""
+    return shade(CYAN, 1.6) if (x, y) in (((7, 7), (9, 6), (5, 10)), ((8, 8), (6, 9), (10, 5)), ((8, 7), (7, 8)))[f // 2 % 3] else T
+
+
+def orbit(at):
+    """Generator 4: a ring with a spark running round it, and a fading tail."""
+    def px(x, y, f):
+        dx, dy = x - 7.5, y - 7.5
+        if not 4.9 < math.hypot(dx, dy) < 6.1: return T
+        behind = (f / WHEEL_FRAMES + at - math.atan2(dy, dx) / (2 * math.pi)) % 1
+        return shade(WHITE, 1) if behind < .07 else shade(ELECTRONUM, 1.4) if behind < .14 else shade(VIOLET, 1.25 - .85 * behind)
+    return px
+
+
+def core(color, heart=WHITE, dull=False):
+    """A glowing lump, brightest in the middle, that swells and fades."""
+    def px(x, y, f):
+        r = max(abs(x - 7.5), abs(y - 7.5))
+        if dull: return shade(color, .55 if r < 2 else .38)
+        beat = .16 * wave(f, noise(x, y, 5) * .3)
+        return shade(heart if r < 1 else color, (1.5 if r < 2 else 1.15 if r < 3 else .95) + beat)
+    return frames(px) if not dull else lambda x, y: px(x, y, 0)
+
+
+def cradle(f):
+    """Generator 5: where each ball's string is tied, and the ball's top left corner. Drawn half a pixel off the middle. No swing reaches the outermost
+    pixel, where a cable's socket may be."""
+    swing, out = wave(f), []                                                      # below zero the left ball is out, above it the right one
+    for i in range(3):
+        a = min(0, swing) if i == 0 else max(0, swing) if i == 2 else 0
+        out.append((4 + 3 * i, 3 + 3 * i + round(2.2 * a), 7 if abs(a) > .6 else 8))
+    return out
+
+
+def balls(x, y, f):
+    for _, bx, by in cradle(f):
+        if 0 <= x - bx < 3 and 0 <= y - by < 3: return shade(COPPER, ((1.35, 1.2, .95), (1.2, 1.7 if x - bx == 0 else 1.05, .8), (.95, .8, .6))[y - by][x - bx])
+    return T
+
+
+def clicks(x, y, f):
+    """The spark where a ball comes home."""
+    return shade(CYAN, 1.5) if f in (0, 1) and (x, y) in ((9, 6), (8, 5), (10, 5)) or f in (6, 7) and (x, y) in ((6, 6), (5, 5), (7, 5)) else T
+
+
+def strings(x, y, f):
+    for top, bx, by in cradle(f):
+        if 2 <= y < by and round(top + (bx + 1 - top) * (y - 2) / (by - 2)) == x: return shade(WHITE, .9)
+    return T
+
+
+# Lines on the circuit boards of generator 6: corner points, from where a signal starts to where it ends.
+LINES = [[(5, 7), (3, 7), (3, 2), (6, 2)], [(7, 5), (7, 3), (12, 3), (12, 5)], [(10, 8), (13, 8), (13, 13), (9, 13)], [(8, 10), (8, 12), (2, 12), (2, 9)]]
+
+
+def board(x, y, f):
+    """Signals running along the lines of a circuit board, a bright head and a fading tail, round and round with nothing driving them."""
+    for n, line in enumerate(LINES):
+        path = [line[0]]
+        for (x1, y1), (x2, y2) in zip(line, line[1:]):
+            for i in range(max(abs(x2 - x1), abs(y2 - y1))): path.append((path[-1][0] + (x2 > x1) - (x2 < x1), path[-1][1] + (y2 > y1) - (y2 < y1)))
+        if (x, y) not in path: continue
+        behind = (f + n * 5 - path.index((x, y))) % WHEEL_FRAMES
+        return shade(WHITE, 1) if behind == 0 else shade(CYAN, 1.5 - .25 * behind) if behind < 4 else shade(GOLD, .9)
+    if (x, y) in ((5, 5), (10, 10), (4, 10), (10, 5)): return shade(REDSTONE if (f // 3 + x) % 2 else GREEN, 1.3)      # lamps
+    return shade(BOARD, .85 if noise(x, y, 77) > .75 else 1.1)
+
+
+def chip(x, y, f):
+    """Its processor: a dark case, contacts round the edge, and lit cells."""
+    e = min(x - 5, y - 5, 10 - x, 10 - y)
+    if e <= 0: return shade(DARK, 1.35 if x == 5 or y == 5 else .9)
+    return shade(CYAN, .75 + .8 * (.5 + .5 * wave(f, (x * 3 + y * 5) % 4 / 4)))
+
+
+def cell(x, y, f):
+    """The battery bank's cells: steel caps, and light rising through electronum."""
+    column = x - 2 if x < 8 else x - 9                                            # five wide, two side by side
+    side = {0: 1.2, 3: .85, 4: .65}.get(column, 1)
+    if y in (1, 2, 13, 14): return shade(STEEL, side * (1.25 if y in (1, 13) else .8))
+    lit = (y + f * 8 // WHEEL_FRAMES) % 8
+    return shade(ELECTRONUM, 1.75 if lit == 0 else 1.4 if lit == 1 else side * (1 if lit < 5 else .85))
+
+
+CREATIVE = 0xC04AD8
+
+
+def endless(x, y, f):
+    """The creative generator: a light running round a figure eight, in the purple of blocks nobody is meant to have."""
+    near, i = min((math.hypot(x - 7.5 - 5 * math.sin(a), y - 7.5 - 3.9 * math.sin(2 * a)), i) for i, a in enumerate(2 * math.pi * i / 96 for i in range(96)))
+    behind = (f / WHEEL_FRAMES - i / 96) % 1                                      # how long ago the light was here
+    return T if near > .85 else shade(WHITE, 1) if behind < .12 else shade(CREATIVE, 1.75 - 1.1 * behind)
+
+
+def obsidian(rune=None, ink=BLURITE):
+    """Obsidian, cracked with violet; {@code rune} says where something is let into it."""
+    def px(x, y):
+        if rune and rune(x, y): return shade(ink, 1.15 if (x + y) % 3 else 1.4)
+        n = noise(x // 2, y, 71)
+        return shade(0x3B2754, 1.15) if n > .88 else shade(OBSIDIAN, .75 + .55 * n)
+    return px
+
+
+def star(x, y):
+    """A star of four points in a ring."""
+    dx, dy = abs(x - 7.5), abs(y - 7.5)
+    return dx * dy < 2.4 and dx + dy < 7 or 5.2 < math.hypot(dx, dy) < 6.2
+
+
+def flare(x, y, f):
+    """The light of a running Thaumaturgy Experiment: long rays up, down and across, short ones between."""
+    dx, dy = abs(x - 7.5), abs(y - 7.5)
+    reach = 7 + wave(f) * 1.1
+    if dx < 1 and dy < reach or dy < 1 and dx < reach - 1.5: return shade(WHITE if dx + dy < 4.5 else 0x9CC8FF, 1.1)
+    return shade(0x7FB4FF, 1.2) if abs(dx - dy) < 1 and dx < 3.6 + wave(f, .5) else T
+
+
+def pages(x, y):
+    """The side of a stack of books: bindings of several colors, and paper between."""
+    row = y % 3
+    if row == 2: return shade(PAPER, .8 if x % 2 else 1)
+    return shade((0x7A3030, 0x2F5A3A, 0x33457F, 0x8A6A2A)[y // 3 % 4], 1.2 if row == 0 else .8)
+
+
+def fractured(on):
+    """The second experiment's shell: blurite plates that can't hold what is inside; orange light shows in the cracks."""
+    def px(x, y, f):
+        if (x * 3 + y * 5 + (x * y) % 4) % 9 < 2: return shade(ORANGE, 1.4 + .35 * wave(f, noise(x, y, 3)) if on else .7)
+        e = min(x, y, 15 - x, 15 - y)
+        return shade(BLURITE, .42 if e == 0 else 1.05 if e == 1 else .5 + .3 * noise(x, y, 71))
+    return frames(px) if on else lambda x, y: px(x, y, 0)
+
+
+def blaze(on):
+    """Tongues of orange licking out of the spark, further when it is about to go."""
+    def px(x, y, f):
+        dx, dy = x - 7.5, y - 7.5
+        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+        reach = (6.2 if on else 4.4) + (1.3 if on else .8) * math.sin(5 * t + 2 * math.pi * f / WHEEL_FRAMES) + .6 * math.sin(3 * t - 4 * math.pi * f / WHEEL_FRAMES)
+        return T if r > reach or r < 2 else shade(ELECTRONUM if on and r < reach - 2 else ORANGE, 1.35 if r < reach - 1 else .95)
+    return px
+
+
+EYE = {5: "..####..", 6: ".#....#.", 7: "#..##..#", 8: "#..##..#", 9: ".#....#.", 10: "..####.."}
+
+
+def eye(on):
+    """A glyph with an open eye, on slate that hangs in the air. At work it burns, and some of it is missing at any moment."""
+    def px(x, y, f):
+        if not (4 <= x <= 11 and EYE.get(y, "........")[x - 4] == "#"): return shade(0x24222E, .85 + .35 * noise(x, y, 61))
+        return shade(ORANGE, 1.8 if noise(x, y, f // 2 * 7) > .8 else 1.25) if on else shade(0x9A9AA2, .9 + .25 * noise(x, y, 61))
+    return frames(px) if on else lambda x, y: px(x, y, 0)
+
+
+def ink(on):
+    """A round well let into a slate desk."""
+    def px(x, y, f):
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 3.6: return shade(ORANGE, 1.1 + .4 * wave(f, r / 5)) if on else shade(0x100E18, 1.6 if x + y == 13 else 1)
+        if r < 4.7: return shade(STEEL, 1.25 if x + y < 15 else .7)
+        e = min(x, y, 15 - x, 15 - y)
+        if e == 0: return shade(BLURITE, .5)
+        if e == 1: return shade(BLURITE, 1.2 if x == 1 or y == 1 else .8)
+        return shade(0x24222E, .85 + .35 * noise(x, y, 60))
+    return frames(px) if on else lambda x, y: px(x, y, 0)
+
+
+def bars(x, y):
+    """The spawner generator's cage: a grid that runs on from block to block."""
+    return shade(STEEL, 1.15 if x == 5 or y == 5 else .8) if x in (5, 10) or y in (5, 10) else T
+
+
+def beam(across):
+    """The cage's frame, the same all along, so it can run on through any number of blocks."""
+    return shade(STEEL, {0: .6, 1: 1.2, 14: .9, 15: .5}.get(across, .8))
+
+
+def ember(on):
+    """What the cage holds: drone metal, on fire while it stands in a spawner's space."""
+    def px(x, y, f):
+        n = noise(x, (y + f * 2) % 24 if on else y, 13)
+        if on: return shade(0xFF6A3A, 1.6 if n > .7 else 1.15) if n > .3 else shade(0xA02A14, 1)
+        return shade(SCRANTONUM, 1.15 if n > .7 else .85 if n > .3 else .6, RUST)
+    return frames(px) if on else lambda x, y: px(x, y, 0)
+
+
+def grid(x, y):
+    """The 3 by 3 the reconstitution machines work on."""
+    if 3 <= x <= 12 and 3 <= y <= 12:
+        if x % 3 == 0 or y % 3 == 0: return shade(STEEL, 1.2 if x in (3, 12) or y in (3, 12) else .85)
+        return shade(VIOLET, .42 if (x + y) % 2 else .5)
+    return casing(0xA9AFB8, 6, COPPER)(x, y)
+
+
+def rebuilt(x, y, f):
+    """Something being put together out of light, a layer at a time, and never finished."""
+    if not (5 <= x <= 10 and 5 <= y <= 10): return T
+    layer, edge = 10 - y, x in (5, 10) or y in (5, 10)
+    scan = f * 8 // WHEEL_FRAMES
+    if layer == scan % 8: return shade(WHITE, 1)
+    return shade(VIOLET, 1.5) if edge else shade(VIOLET, 1.1) if (x + y) % 2 == 0 and layer < scan else T
+
+
+def well(on):
+    """The processing experiment's core: dark, then a spark, then an eye of data."""
+    def px(x, y, f):
+        r = max(abs(x - 7.5), abs(y - 7.5))
+        if on == "source": return shade(WHITE if r < 1 else GREEN, 1.3 + .3 * wave(f, r / 6))
+        if on == "working": return shade(ORANGE if r < 2 else 0x7A2410, 1.2 + .3 * wave(f, noise(x, y, 2)))
+        return shade(GREEN, .5 if r < 2 else .32) if on == "dormant" else shade(DARK, 1.5 if r > 2 else 1)
+    return frames(px) if on in ("source", "working") else lambda x, y: px(x, y, 0)
+
+
+def cogs(way):
+    """Its two rings of teeth, before and behind the core, which turn against each other."""
+    return frames(gear(7.5, 7.5, 6.3, 8, way, SCRANTONUM if way > 0 else IRON, hole=3.6))
+
+
+OAK = 0x9A7848
+
+
+def rings(x, y):
+    """The gateway: a log's end, seen from above."""
+    r = max(abs(x - 7.5), abs(y - 7.5))
+    return shade(0x5A4326, .8 if noise(x, y, 3) > .5 else 1) if r > 7 else shade(OAK, 1.1 if int(r + noise(x // 2, y // 2, 4)) % 2 else .88)
+
+
+def bark(x, y):
+    """Its side: bark, with runes cut into it."""
+    if y in (11, 12) and x % 5 in (1, 3) or y == 13 and x % 5 == 2: return shade(0x59C28A, 1.15)
+    return shade(0x6B5030, 1.12 if noise(x, y // 4, 6) > .6 else .74 if noise(x, y // 3, 2) > .7 else .92)
+
+
+def portal(x, y, f):
+    """What is in the middle of it: green light going round and down."""
+    dx, dy = x - 7.5, y - 7.5
+    r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+    arm = math.sin(2 * t + r * 1.1 - 2 * math.pi * f / WHEEL_FRAMES)
+    return shade(WHITE if r < 1.2 else 0x59E2A0, 1.3 if arm > .5 else .8 if arm > -.3 else .42)
+
+
+def port(color, corner):
+    """A socket: what a cable, a tube or another machine meets. Its rim, ten pixels wide, shows round the end of a tube, and one of eight round a cable;
+    the arms that hold it are in the frame's color. Its other sides are drawn with the frame's own texture."""
+    def px(x, y):
+        r = int(max(abs(x - 7.5), abs(y - 7.5)))
+        if r > 4: return shade(color, 1.2 if 7 in (x, y) else .7) if x in (7, 8) or y in (7, 8) else T
+        lit = x + y < 15
+        if r == 4: return shade(corner, 1.3 if lit else .75)
+        if r == 3: return shade(DARK, 1.2) if abs(x - 7.5) == abs(y - 7.5) else shade(corner, 1.05 if lit else .6)
+        return shade(DARK, 1.1) if r == 2 else shade(ELECTRONUM, 1.3 if lit else .9)
+    return px
+
+
+def pipe(x, y):
+    """What a tube's items go on through: the tube's gray, with a lit seam."""
+    return shade(CYAN, 1.35) if x in (7, 8) or y in (7, 8) else shade(0x737A86, 1.3 if x in (6, 5) or y in (6, 5) else .8)
+
+
+def contact(x, y):
+    """A copper block with the marks of a chisel, for copper dust to run up to."""
+    return shade(0xC0703E, (1.25 if x % 3 == 0 else .72 if x % 3 == 2 else 1) * (1.15 if y % 5 == 0 else .95 if noise(x, y, 21) > .7 else 1))
+
+
+PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
+    "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
+    "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "spawner_generator": (STEEL, ELECTRONUM),
+    "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_table": (STEEL, COPPER), "reconstitution_machine": (CASE, VIOLET)}
+
+# Frames and other parts that keep still.
+BLOCKS |= {
+    "item_bridge_frame": rim(CASE, GOLD), "power_bridge_frame": rim(0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1_frame": stone,
+    "perpetual_motion_generator_2_frame": rim(STEEL, REDSTONE), "perpetual_motion_generator_3_frame": rim(GOLD, REDSTONE), "perpetual_motion_generator_4_frame": rim(0x4A4650, SCRANTONUM),
+    "perpetual_motion_generator_5_frame": rim(0xB8BCC4, COPPER), "perpetual_motion_generator_6_frame": rim(SCRANTONUM, ELECTRONUM, tint=RUST), "electronum_battery_bank_frame": rim(STEEL, ELECTRONUM),
+    "creative_generator_frame": rim(CREATIVE, WHITE), "processing_experiment_frame": rim(0xB8BCC4, ELECTRONUM), "spawner_generator_frame": rim(STEEL, ELECTRONUM),
+    "steel": lambda x, y: shade(STEEL, 1.22 if noise(x, y, 14) > .82 else .82 if noise(x, y, 15) > .85 else 1), "obsidian": obsidian(), "thaumaturgy_experiment_star": obsidian(star, 0x2C4FA8), "thaumaturgy_experiment_books": pages,
+    "thaumaturgy_experiment_crystal": crystal(0x4ECCE4, dull=True), "thaumaturgy_experiment_2_shell": fractured(False), "glyph_experiment_desk": ink(False), "glyph_experiment_eye": eye(False),
+    "spawner_generator_beam": lambda x, y: beam(y), "spawner_generator_post": lambda x, y: beam(x), "spawner_generator_bars": bars, "spawner_generator_core": ember(False), "reconstitution_grid": grid, "processing_experiment_core": well("idle"), "processing_experiment_core_dormant": well("dormant"),
+    "processing_experiment_gear": cogs(1), "processing_experiment_gear_back": cogs(-1),
+    "gateway_experiment_top": rings, "gateway_experiment_side": bark,
+    **{f"{name}_port": port(*colors) for name, colors in PORTS.items()}, "port_pipe": pipe, "port_copper": contact,
+}
+ANIMATED = {
+    "electronum_winding": frames(winding), "electronum_hoop": frames(hoop), "electronum_hoop_top": frames(hoop_top), "blurite_crystal": crystal(BLURITE_BAR), "power_bridge_arcs": frames(arcs),
+    "perpetual_motion_generator_1_water": frames(water), "perpetual_motion_generator_1_wheel": frames(waterwheel), "perpetual_motion_generator_2_wheel": frames(overbalanced), "perpetual_motion_generator_2_weights": frames(weight),
+    "perpetual_motion_generator_3_gear": frames(gear(5, 5, 4.4, 8, 1, ELECTRONUM)), "perpetual_motion_generator_3_gear_2": frames(gear(10, 10, 4.4, 8, -1, STEEL, math.pi / 8)), "perpetual_motion_generator_3_sparks": frames(sparks),
+    "perpetual_motion_generator_4_core": core(VIOLET), **{f"perpetual_motion_generator_4_orbit_{i + 1}": frames(orbit(i / 3)) for i in range(3)},
+    "perpetual_motion_generator_5_balls": frames(balls), "perpetual_motion_generator_5_clicks": frames(clicks), "perpetual_motion_generator_5_strings": frames(strings), "perpetual_motion_generator_6_board": frames(board), "perpetual_motion_generator_6_chip": frames(chip),
+    "electronum_battery_bank_cell": frames(cell), "creative_generator_light": frames(endless),
+    "thaumaturgy_experiment_crystal_on": crystal(0xA8DCFF), "thaumaturgy_experiment_flare": frames(flare), "thaumaturgy_experiment_star_on": frames(lambda x, y, f: shade(0x7FB4FF, 1.35 + .2 * wave(f)) if star(x, y) else obsidian()(x, y)),
+    "thaumaturgy_experiment_2_shell_on": fractured(True), "thaumaturgy_experiment_2_core": core(ORANGE, ELECTRONUM), "thaumaturgy_experiment_2_core_on": core(0xFFC46A), "thaumaturgy_experiment_2_blaze": frames(blaze(False)), "thaumaturgy_experiment_2_blaze_on": frames(blaze(True)),
+    "thaumaturgy_experiment_2_mote": crystal(0x3E7BFF), "glyph_experiment_desk_on": ink(True), "glyph_experiment_eye_on": eye(True), "glyph_experiment_nib": crystal(0x4EDDD2),
+    "spawner_generator_core_on": ember(True), "violet_crystal": crystal(VIOLET), "reconstitution_light": frames(rebuilt),
+    "processing_experiment_core_working": well("working"), "processing_experiment_core_source": well("source"),
+    "processing_experiment_gear_on": cogs(1), "processing_experiment_gear_back_on": cogs(-1),
+    "gateway_experiment_portal": frames(portal), "gateway_experiment_shard": crystal(0x59E2A0),
+}
 
 # ---- fastfoot ------------------------------------------------------------------------------------------------------
 

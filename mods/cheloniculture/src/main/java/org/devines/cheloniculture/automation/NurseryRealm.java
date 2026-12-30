@@ -10,7 +10,7 @@ import org.devines.cheloniculture.genetics.Marker;
 import org.devines.cheloniculture.genetics.TurtleType;
 
 /**
- * Which dimension a nursery recreates, set by what its floors are made of (never by the ground it stands on): sand and
+ * Which dimension a nursery recreates, set by what its floors are filled with ({@link FloorFilling}; never by the ground it stands on): sand and
  * water for the Overworld, soul sand and lava for the Nether, end stone alone for the End. Turtles from that dimension grow
  * normally; Overworld turtles are stunted anywhere else, and Nether and End turtles do not grow at all outside their own.
  */

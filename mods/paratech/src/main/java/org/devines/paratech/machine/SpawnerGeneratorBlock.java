@@ -17,7 +17,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 
 import java.util.function.Supplier;
 
-/** Blocks that touch look like one machine: the frame is drawn only along edges with no neighbor. */
+/** Blocks that touch look like one machine: one cage, its frame only along edges with no neighbor, and what is in it linked up. */
 public class SpawnerGeneratorBlock extends PoweredBlock {
 	/** Standing in a monster spawner's spawning space, so making power. */
 	public static final BooleanProperty ACTIVE = BooleanProperty.of("active");

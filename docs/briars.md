@@ -1,22 +1,24 @@
 # Briars
 
-Annoyances with no upside: things that sting, slow you down and get in the way, but never change how you play or
-the inside of what you build. A briar is a thorny bush that snags you as you go by, and that's the whole mod.
+Annoyances: things that sting, slow you down and get in the way, but never change how you play or the inside of what you
+build. A briar is a thorny bush that snags you as you go by. You can cut its thorns off and make them somebody else's problem.
 
 **Ground rules** (from the group chat: ragebait is fine, but opt-in, and the game itself shouldn't change):
 
 - **Avoidable.** World features stay in their own biomes and you can walk around them. Nothing is forced on you.
 - **Roofs keep it out.** Kudzu climbs walls, builds included, but only spreads under open sky, so the inside of anything
   roofed stays clear. Briars only grow where planted or generated.
-- **No upside.** If something rewards you, it's not a briar. No hunger, no loot worth having, no shortcuts.
+- **Next to no upside.** The plants reward nobody for walking into them: no hunger, no loot worth having, no shortcuts. Since issue #61
+  their thorns can be harvested, but everything made of them is thorny too: it hurts its owner as well, and nothing you need takes a briar.
 - **Small stakes.** Half hearts, a few seconds of slowness, a lost minute. Nothing that kills a hardcore run by itself
   (quicksand is the exception, by design: see below).
 - **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`, `doQuicksand`), and the whole mod can be
-  soft-disabled in `config/packcore.json` like any other.
+  soft-disabled in `config/packcore.json` like any other. So that the game still starts then, its worldgen files have a
+  load condition and its entries in vanilla's tags are `"required": false`: do the same with new ones.
 
 Every item is in the *Briars* creative tab, and in the vanilla tabs where it fits.
 
-Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|quicksand|quicksand [survey]|selftest`.
+Every tunable number is in `Thorns.java`. Debug: `/briars patch|kudzu|spread [rounds]|grow|find <bush>|kudzu|quicksand|quicksand [survey]|cactus|regrow [ticks]|strewn|crown [fight|prick]|thornproof [leggings|without]|hedge|pond|selftest`.
 
 ## Thistles
 
@@ -38,7 +40,9 @@ works) and generates in thick patches (a `random_patch` of mixed stages, about o
 | Gooseberry Thorn | taigas, groves, snowy plains, windswept hills | dirt, grass, podzol | Gooseberries | prick + Nausea 8 s |
 
 - **Walking through** a grown briar (stage 1+): speed × 0.6 (a sweet berry bush is 0.8), 1.5 damage each tick you move.
-  Every animal too (sweet berry bushes spare foxes and bees; briars don't). Mobs path around them.
+- **Mobs** treat briars and thistles, at any stage, exactly as sweet berry bushes (issue #65): they never path through one, would rather not
+  pass right beside one, and don't spawn in one. Foxes and bees, who ignore sweet berry bushes, go through unharmed. One that is
+  pushed or knocked in still gets hurt.
 - **Picking** (use at stage 2-3): 1-2 berries (+1 at stage 3), back to stage 1, and it **pricks** you (1 damage).
 - **Breaking** with anything but shears, an axe or a sword pricks you. Grown bushes drop 2-3 berries (stage 3) or 1-2 (stage 2).
 - **Berries** are 0 hunger, 0 saturation, always edible, and hurt (`briars:briar_berry` damage: "ate something thorny").
@@ -47,6 +51,43 @@ works) and generates in thick patches (a `random_patch` of mixed stages, about o
   craft **Bramble Jam** / **Gooseberry Jam** (4 hunger, bottle back when eaten); a prickly pear cooked in a furnace, smoker
   or campfire singes its spines off into a **Singed Prickly Pear** (3 hunger). Greenbrier berries are seedy and bland: no recipe.
 - Damage is its own type, `briars:briar` ("was torn apart by briars"), no knockback.
+
+## Harvested briars
+
+Issue #61. **Use an axe** on something thorny and you get 1 to 3 **Briars** (the item), for one use of the axe and no prick (`Harvest`).
+
+- **Briar bushes and thistles**, at any stage, are cut down for it. Ripe berries still drop.
+- **The vanilla cactus** only loses its thorns, block by block: it turns into a **Dethorned Cactus** (`block/DethornedCactusBlock`), a block and
+  item of its own that hurts nothing and destroys no items. An axe does nothing to it.
+  - **Its thorns come back** when a cactus would have grown a block: 16 random ticks, about 18 minutes, wherever it is in the column. It is
+    a vanilla cactus again then, at age 0. On that tick it also grows a block if a cactus there would have, so growing isn't lost, only
+    set back to the start by the cut (at most those 18 minutes).
+  - **However it breaks** (by hand, a piston, no support, a block beside it) it drops the dethorned item, and placed again that starts from zero:
+    waiting is the only way to more briars. The self-test plays through it.
+  - **Otherwise it's a cactus**: same shape, sounds, hardness and tags (camels eat it), smelts into green dye, composts as well. The two stand on each
+    other in any mix and count as one column up to three high (`mixin/CactusBlockMixin`, all that is changed about vanilla's).
+  - Mobs don't fear it: to them it's a plain obstacle. There is no potted one.
+  - With the mod soft-disabled it isn't registered, like every other Briars block: it is gone from the chunks loaded meanwhile.
+
+What briars make:
+
+- **Briar Patch** (3 briars in a row make 4): dry, twisted briars strewn on the ground, 1 to 4 pieces to a block, as pink petals, on
+  any solid top. Moving over one does 3 damage (a heart and a half; twice a briar bush), at most twice a second. Only where the pieces lie: you can
+  jump over them, or step past a lone piece. They don't slow you. Mobs keep off them as off the plants; foxes and bees are spared.
+  Breaking them by hand pricks. Water washes them away, and kudzu smothers them.
+- **Crown of Thorns** (5 briars, as a helmet): a leather cap's armor and durability, repaired with briars. Strikes back at attackers
+  as Thorns II does, by itself, wearing the crown as Thorns wears armor; enchanted with Thorns II or better, that counts instead. About once a minute, at random, it pricks its
+  wearer for half a heart, through any armor (`briars:crown_of_thorns`). `CrownOfThorns`; mobs can wear it too.
+
+`/briars cactus`, `regrow [ticks]`, `strewn`, `crown`, `crown fight`, `crown prick` set each of these up at once.
+
+## Thornproof
+
+An enchantment for boots or leggings (issue #62; one piece is enough, a second adds nothing), one level, from enchanting tables, books,
+loot and librarians like any common one. Nothing that pricks does any harm, sound and flinch included: walking through, picking or breaking
+briars and thistles, briar patches, the crown of thorns' own pricks, the vanilla cactus and sweet berry bush. That list is the damage
+type tag `#briars:pricks`. Bushes still slow you, and eating a thorny berry still hurts. All of it is data: `data/briars/enchantment/thornproof.json`.
+`/briars thornproof [leggings|without]` builds a path through all of them and dresses you for it.
 
 ## Kudzu
 
@@ -69,6 +110,10 @@ any side of a block, like glow lichen, tinted with the biome's foliage color.
 - **Smothers** short grass, ferns and other plants you could place a block over.
 - **Only under open sky** (nothing above but air, plants and leaves: `MOTION_BLOCKING_NO_LEAVES` heightmap). Caves,
   overhangs and roofed areas stay clear.
+- **Not into water** (issue #63): it grows along the bank and stops there, and you can't plant it under water either. One rule covers
+  every way it grows (`KudzuBlock.canGrowWithDirection`): spreading, runners, climbing and generated patches. Water that flows into
+  kudzu washes it away, as it does vines. Kudzu already under water in an older world does nothing but die (1 in 4 per random tick,
+  leaving the water; `doKudzuSpread false` keeps it).
 - **Kills grass:** each random tick, kudzu or a mat lying on a grass block roots it into vanilla **rooted dirt** with 1 in 6.
   You see it when you clear the kudzu; grass doesn't spread back onto rooted dirt on its own.
 - **Model:** the flat cover, a second layer a little out from it, and a few small leaves leaning out of it.

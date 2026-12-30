@@ -6,12 +6,7 @@
 			"entries": [
 				{
 					"type": "minecraft:item",
-					"name": "cheloniculture:nursery_lava_floor"
-				}
-			],
-			"conditions": [
-				{
-					"condition": "minecraft:survives_explosion"
+					"name": "cheloniculture:nursery_floor"
 				}
 			]
 		}
