@@ -125,7 +125,7 @@ T . . . i
 z . . . w      Perpetual Motion Generator 6: T6 Perpetual Motion
 . g Q e .      z, w hyper-compressed scrantonum and carbon steel sheets, g encoded gold, e encoded electronum,
 . D 5 D .      Q quantum coil, D diamond jewel, 5 Generator 5
-. g Q g .
+. e Q g .
 w . . . z
 
 s . . . s      Perpetual Motion Generator 5: T5 Perpetual Motion
