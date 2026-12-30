@@ -367,22 +367,20 @@ def crown_item():
 
 
 def crown_worn():
-    """64x32, the armor layout: a wound ring around the head (its four sides are x 0-31, y 8-15) and, on the hat layer
-    half a pixel further out, a looser strand with the thorns. All waves fit the 32 pixels around, so the ring closes."""
-    px = [[T] * 64 for _ in range(32)]
-    head, hat = [[T] * 32 for _ in range(32)], [[T] * 32 for _ in range(32)]
-    around = lambda phase, amp, turns, y=10.5: [(x, round(y + amp * math.sin(2 * math.pi * turns * x / 32 + phase))) for x in range(32)]
-    strand(head, 32, 32, around(0, 1.2, 4), CANE[:3], wrap=True)
-    strand(head, 32, 32, around(math.pi, 1.2, 4), CANE[1:], wrap=True)
-    loose = around(math.pi / 2, 1.2, 3, 11.2)  # its thorns just fit the rows 8 to 15
-    strand(hat, 32, 32, loose, CANE[1:], wrap=True)
-    for i, x in enumerate(range(1, 32, 3)):  # thorns up and down in turn, each a base and a tip, right on the cane
-        d = -1 if i % 2 else 1
-        y = loose[x][1] + (d > 0)  # the cane's dark edge is the pixel below it
-        hat[y + d][x] = rgba(THORN[0])
-        hat[y + 2 * d][x] = rgba(THORN[1])
-    for y in range(8, 16):
-        for x in range(32): px[y][x], px[y][x + 32] = head[y][x], hat[y][x]
+    """32x16, for the model in client/CrownRenderer: on the left the crown's eight cane pieces, 11 long and one thick, each unfolded
+    into a strip 24x2 (its ends, top and bottom above, its four sides below); at x 24 a thorn's foot, and below it its tip."""
+    rng = random.Random(62)
+    px = [[T] * 32 for _ in range(16)]
+    for piece in range(8):
+        y = piece * 2
+        for x in range(24):  # bark: lit from above, with darker joints and the odd light scrape
+            along = (x - 1) % 12
+            joint = (along + piece * 5) % 7 == 0
+            if 1 <= x < 23: px[y][x] = rgba(CANE[0] if joint and x < 12 else CANE[2 + (rng.random() < 0.3)] if x < 12 else CANE[0])
+            px[y + 1][x] = rgba(CANE[0] if joint else CANE[1 + (rng.random() < 0.55)])
+    for x in range(4):  # foot: cane-colored where it grows out, tip: pale
+        px[0][24 + x], px[1][24 + x] = rgba(THORN[0]), rgba(CANE[3])
+        px[2][24 + x], px[3][24 + x], px[4][24 + x] = rgba(THORN[1]), rgba(THORN[1]), rgba(THORN[0])
     return px
 
 
@@ -449,7 +447,7 @@ def main():
     write_png(BLOCK / "quicksand.png", 16, len(sand), sand)
     briar_item().save(ITEM / "briar.png")
     crown_item().save(ITEM / "crown_of_thorns.png")
-    write_png(RES / "entity/equipment/humanoid/crown_of_thorns.png", 64, 32, crown_worn())
+    write_png(RES / "entity/crown_of_thorns.png", 32, 16, crown_worn())
     briar_patch().save(BLOCK / "briar_patch.png")
     briar_patch_cane().save(BLOCK / "briar_patch_cane.png")
     for face in ("side", "top"): write_png(BLOCK / f"dethorned_cactus_{face}.png", 16, 16, dethorned_cactus(face))

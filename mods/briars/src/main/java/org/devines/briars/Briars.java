@@ -31,8 +31,8 @@ public class Briars implements ModInitializer {
 	/** The crown of thorns pricking whoever wears it. */
 	public static final RegistryKey<DamageType> CROWN = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "crown_of_thorns"));
 
-	/** On boots or leggings: no harm from anything in the {@code #briars:pricks} damage tag. All in {@code data/briars/enchantment/thornproof.json}. */
-	public static final RegistryKey<Enchantment> THORNPROOF = RegistryKey.of(RegistryKeys.ENCHANTMENT, Identifier.of(MOD_ID, "thornproof"));
+	/** On boots or leggings: no harm from anything in the {@code #briars:pricks} damage tag, and no slowing ({@link Bushwhacker}). The id is its first name, Thornproof: gear has it. */
+	public static final RegistryKey<Enchantment> BUSHWHACKER = RegistryKey.of(RegistryKeys.ENCHANTMENT, Identifier.of(MOD_ID, "thornproof"));
 
 	/** Being consumed by kudzu in your sleep (the {@link KudzuBed} easter egg). */
 	public static final RegistryKey<DamageType> KUDZU = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "kudzu"));

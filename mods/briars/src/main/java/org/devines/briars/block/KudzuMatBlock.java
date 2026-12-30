@@ -22,6 +22,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import org.devines.briars.Briars;
+import org.devines.briars.Bushwhacker;
 import org.devines.briars.ModBlocks;
 import org.devines.briars.Thorns;
 
@@ -156,7 +157,7 @@ public class KudzuMatBlock extends Block {
 
 	@Override
 	protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-		if (!dense && entity instanceof LivingEntity && entity.isOnGround())
+		if (!dense && entity instanceof LivingEntity && entity.isOnGround() && !Bushwhacker.cutsThrough(entity, state))
 			entity.setVelocity(entity.getVelocity().multiply(Thorns.MAT_SLOW, 1, Thorns.MAT_SLOW));
 	}
 }
