@@ -10,6 +10,7 @@ import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.text.Text;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.recipe.ConversionRecipe;
 
@@ -33,7 +34,7 @@ public class ConversionCategory implements DisplayCategory<ConversionDisplay> {
 		int x = bounds.getCenterX() - 41, y = bounds.y + 17;
 		List<Widget> out = new ArrayList<>(List.of(
 			Widgets.createRecipeBase(bounds),
-			Widgets.createLabel(new Point(bounds.getCenterX(), y - 11), Text.translatable("rei.syn_paratech_rei.time_power", display.ticks / 20, display.ticks * (compression ? ConversionRecipe.Kind.COMPRESSION : ConversionRecipe.Kind.ENCODING).perTick)).noShadow().color(0xFF404040, 0xFFBBBBBB),
+			Widgets.createLabel(new Point(bounds.getCenterX(), y - 11), Text.translatable("rei.syn_paratech_rei.time_power", display.ticks / 20, Power.asText((long) display.ticks * (compression ? ConversionRecipe.Kind.COMPRESSION : ConversionRecipe.Kind.ENCODING).perTick))).noShadow().color(0xFF404040, 0xFFBBBBBB),
 			Widgets.createSlot(new Point(x + 4, y + 1)).entries(display.getInputEntries().get(0)).markInput(),
 			Widgets.createArrow(new Point(x + 27, y)).animationDurationTicks(display.ticks),
 			Widgets.createResultSlotBackground(new Point(x + 61, y + 1)),

@@ -12,6 +12,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import org.devines.packcore.Power;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.bridge.BridgeBlockEntity;
@@ -44,6 +45,8 @@ import org.devines.paratech.screen.WorkScreenHandler;
 final class Screens {
 	static final class Alloy extends ParaScreen<AlloyScreenHandler> {
 		Alloy(AlloyScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override protected boolean powered() { return handler.powered; }
 
 		@Override
 		protected void drawMachine(DrawContext ctx) {
@@ -143,6 +146,8 @@ final class Screens {
 	static final class ReconstitutionTable extends ParaScreen<ReconstitutionTableScreenHandler> {
 		ReconstitutionTable(ReconstitutionTableScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
 
+		@Override protected boolean powered() { return false; }
+
 		@Override
 		protected void drawMachine(DrawContext ctx) {
 			int mid = ReconstitutionTableScreenHandler.GRID_Y + 18;
@@ -185,7 +190,7 @@ final class Screens {
 				Gui.arrow(ctx, x + 91, y + 48, 0, Gui.WORK, Gui.SHADOW);
 				label(ctx, Text.translatable("gui.paratech.drain"), 52, 37, true);
 				label(ctx, Text.translatable("gui.paratech.charge"), 124, 37, true);
-				label(ctx, Text.translatable("tooltip.paratech.rf", handler.get(0), Rf.BANK_MAX), 88, 21, true);
+				label(ctx, Text.translatable("tooltip.paratech.rf", Power.number(handler.get(0)), Power.text(Rf.BANK_MAX)), 88, 21, true);
 				energy(ctx, 10, 17, 52, Rf.BANK_MAX);
 				return;
 			}
@@ -196,7 +201,7 @@ final class Screens {
 				return;
 			}
 			energy(ctx, 10, 17, 52, Math.max(1, handler.get(2)));
-			label(ctx, Text.translatable("gui.paratech.rate", rate), 92, 32, true);
+			label(ctx, Text.translatable("gui.paratech.rate", Power.text(rate)), 92, 32, true);
 			if (rate == 0) label(ctx, Text.translatable("gui.paratech.no_spawner"), 92, 46, true);
 		}
 	}
@@ -208,6 +213,7 @@ final class Screens {
 			if (h.entries > 1) playerInventoryTitleY = -1000; // the catalog's grid leaves no room for the label
 		}
 
+		@Override protected boolean powered() { return false; }
 		@Override protected int ghostFill() { return Gui.SHADOW; }
 
 		@Override
@@ -280,12 +286,13 @@ final class Screens {
 			BlockPos to = handler.linkedTo();
 			int distance = handler.distance(), loss = BridgeKind.loss(distance);
 			label(ctx, Text.translatable("gui.paratech.bridge.to", to.getX(), to.getY(), to.getZ()), 88, y + 12, true);
-			label(ctx, item ? Text.translatable("gui.paratech.bridge.item_cost", distance, BridgeKind.itemCost(distance)) : Text.translatable("gui.paratech.bridge.power_cost", distance, loss / 10 + "." + loss % 10), 88, y + 24, true);
+			label(ctx, item ? Text.translatable("gui.paratech.bridge.item_cost", distance, Power.text(BridgeKind.itemCost(distance))) : Text.translatable("gui.paratech.bridge.power_cost", distance, loss / 10 + "." + loss % 10), 88, y + 24, true);
 		}
 	}
 
 	static final class Filter extends ParaScreen<FilterScreenHandler> {
 		Filter(FilterScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+		@Override protected boolean powered() { return false; }
 		@Override protected void drawMachine(DrawContext ctx) {}
 	}
 

@@ -11,6 +11,8 @@ import net.minecraft.util.Identifier;
 import org.devines.rubies.Rubies;
 import org.devines.rubies.screen.MachineScreenHandler;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
+import org.devines.packcore.client.PowerSwitch;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -40,6 +42,7 @@ public abstract class MachineScreen<T extends MachineScreenHandler> extends Hand
 		super.init();
 		PackCore.signal("rubies:screen:" + Registries.SCREEN_HANDLER.getId(handler.getType()).getPath()); // playtest probe (no-op without the playtest mod)
 		titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
+		addDrawableChild(PowerSwitch.above(x + 8, y + 84));
 	}
 
 	/** Machine-specific parts, relative to the panel at {@link #x}, {@link #y}. */
@@ -49,11 +52,11 @@ public abstract class MachineScreen<T extends MachineScreenHandler> extends Hand
 	@Nullable protected Identifier silhouette(int slot) { return null; }
 
 	/**
-	 * The "not enough power" sign: a red bolt and "Needs N SPU" at (rx, ry) on the panel, centered on {@code rx} when
+	 * The "not enough power" sign: a red bolt and "Needs N SPU" (or RF) at (rx, ry) on the panel, centered on {@code rx} when
 	 * {@code centered}, else starting there. Draw the arrow with {@link Gui#blockedPulse} alongside it.
 	 */
 	protected void noPower(DrawContext ctx, int rx, int ry, int need, boolean centered) {
-		Text text = Text.translatable("gui.rubies.needs", need);
+		Text text = Text.translatable("gui.rubies.needs", Power.text(need));
 		int w = 5 + 3 + textRenderer.getWidth(text), left = x + (centered ? rx - w / 2 : rx);
 		Gui.bolt(ctx, left, y + ry + 1, Gui.BLOCKED);
 		ctx.drawText(textRenderer, text, left + 8, y + ry, Gui.BLOCKED, false);
@@ -82,7 +85,7 @@ public abstract class MachineScreen<T extends MachineScreenHandler> extends Hand
 		drawMouseoverTooltip(ctx, mouseX, mouseY);
 		if (focusedSlot != null) return;
 		if (inside(mouseX, mouseY, x + GAUGE_X - 1, y + GAUGE_Y - 1, GAUGE_W + 2, GAUGE_H + 2))
-			ctx.drawTooltip(textRenderer, Text.translatable("tooltip.rubies.spu", handler.get(0), maxEnergy), mouseX, mouseY);
+			ctx.drawTooltip(textRenderer, Text.translatable("tooltip.rubies.spu", Power.number(handler.get(0)), Power.text(maxEnergy)), mouseX, mouseY);
 		else if (hoverText != null && inside(mouseX, mouseY, hoverX, hoverY, hoverW, hoverH))
 			ctx.drawTooltip(textRenderer, hoverText, mouseX, mouseY);
 	}

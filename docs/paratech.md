@@ -148,7 +148,8 @@ Ingredients for later things, from an ordinary crafting table (rows top to botto
 
 ## Power
 
-RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a second. Banks don't feed banks.
+One kind of power for the whole pack, in two unit sizes: 1 SPU = 10 RF. Code, commands and this page use RF; players read SPU unless they click the unit button on a
+powered machine's screen (above the last inventory column), which is remembered on their computer (`config/packcore-client.json`) and changes every number they see. A source feeds the machines it touches once a second. Banks don't feed banks.
 
 - **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust still 2 RF a second. Each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).

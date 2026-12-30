@@ -117,12 +117,14 @@ final class TryItOutCommand {
 		for (Tutorial t : all) {
 			if (langLoaded) {
 				check.accept(lang.hasTranslation(t.key()) && lang.hasTranslation(t.key() + ".summary"), t.id() + ": title and summary text");
+				check.accept(!t.summary().getString().contains("%s"), t.id() + ": the summary has all its values");
 			}
 			boolean sceneUp = false;
 			for (int i = 0; i < t.steps().size(); i++) {
 				Tutorial.Step step = t.steps().get(i);
 				String name = t.id() + " / " + step.id();
 				if (langLoaded) check.accept(lang.hasTranslation(t.key() + "." + step.id()) && lang.hasTranslation(t.key() + "." + step.id() + ".text"), name + ": text");
+				if (langLoaded) check.accept(!t.stepText(i).getString().contains("%s"), name + ": the text has all its values");
 				if (step.kind() == Tutorial.Kind.TEXT) continue;
 				if (step.kind() == Tutorial.Kind.SCENE) {
 					player.getInventory().clear();

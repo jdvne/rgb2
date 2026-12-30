@@ -18,7 +18,8 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 5. **Tutorials:** player-facing mechanics get a Try It Out tutorial (H in game, any player) in the mod's own `tutorial/` package, registered through the `"tryitout"` entrypoint (not a synergy); see `docs/tryitout.md`. Update it when the mechanic changes; `./dev smoke` runs every scene.
 6. Mod code should start with `if (!PackCore.isEnabled(MOD_ID)) return;`. Data a synergy replaces (e.g. a recipe) takes a `fabric:load_conditions` entry with `fabric:not` + `packcore:mods_enabled` (`ModsEnabledCondition`, respects soft-disable). Recipes name one item per slot (no tags or either/or lists): recipe viewers cycle those, so variants get their own recipe.
 7. Item/block assets use 1.21.4 format: `assets/<id>/items/<name>.json` (item model definition), `models/item/`, `textures/item/`, `lang/en_us.json`. Items need `Item.Settings().registryKey(key)`.
-8. Mappings are Yarn; client-only code must stay out of common classes (client entrypoint classes are fine).
+8. Power is one thing in two units, 1 SPU = 10 RF (packcore `Power`): code holds RF, and each player picks what they see (`client/PowerSwitch`, a button on every powered machine's screen). Never write an amount with its unit in a language file: use `%s` with `Power.text`/`number` where a client draws it that moment, and `Power.asText`/`asNumber` (a `Text`) in anything a server sends or that is kept, tutorials (`.with(...)`) and tooltips included. `PowerChecks.language` in a mod's self-test checks its language file; commands may name RF.
+9. Mappings are Yarn; client-only code must stay out of common classes (client entrypoint classes are fine).
 
 ## Don'ts
 - Don't commit `run*/`, `build/`, `dist/`. Don't edit `*.lock.json` by hand (`./dev lock --update`).

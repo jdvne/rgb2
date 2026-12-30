@@ -64,7 +64,8 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
   - Table: no hopper access.
 - GUIs are drawn in code (`client/Gui`, `client/MachineScreen`), vanilla style. Empty slots show gray silhouettes
   (`textures/gui/slot_*.png`, generated); the SPU gauge's tooltip is just the number. A starved mill or table pulses
-  its arrow red and shows a red lightning bolt with "Needs N SPU" under it. No other explanation text.
+  its arrow red and shows a red lightning bolt with "Needs N SPU" under it. No other explanation text. The button above the last inventory column switches every power
+  number that player sees between SPU and RF (1 SPU = 10 RF).
 
 ## Changes from the standalone mod
 

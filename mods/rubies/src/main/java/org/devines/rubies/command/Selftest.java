@@ -84,6 +84,7 @@ final class Selftest {
 			drops(rig.apply(null), check);
 			tableScreen(rig.apply("table"), check);
 			registries(world, check);
+			org.devines.packcore.PowerChecks.language(Rubies.MOD_ID, check);
 			rubyPatch(world, base.south(28), check);
 		} finally {
 			for (Rig r : built) {

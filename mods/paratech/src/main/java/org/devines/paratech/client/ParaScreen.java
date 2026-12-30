@@ -7,6 +7,8 @@ import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
+import org.devines.packcore.client.PowerSwitch;
 import org.devines.paratech.screen.ParaScreenHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,7 +30,11 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 		super.init();
 		PackCore.signal("paratech:screen:" + Registries.SCREEN_HANDLER.getId(handler.getType()).getPath());
 		titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
+		if (powered()) addDrawableChild(PowerSwitch.above(x + handler.playerX, y + handler.playerY));
 	}
+
+	/** Whether it is a machine that runs on power, makes it or passes it on: those have the {@link PowerSwitch}. */
+	protected boolean powered() { return true; }
 
 	/** Machine parts, relative to the panel at {@link #x}, {@link #y}. */
 	protected abstract void drawMachine(DrawContext ctx);
@@ -38,7 +44,7 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 
 	protected void energy(DrawContext ctx, int rx, int ry, int h, int max) {
 		Gui.gauge(ctx, x + rx, y + ry, 10, h, handler.get(0) / (float) max, Gui.RF);
-		hover(rx - 1, ry - 1, 12, h + 2, Text.translatable("tooltip.paratech.rf", handler.get(0), max));
+		hover(rx - 1, ry - 1, 12, h + 2, Text.translatable("tooltip.paratech.rf", Power.number(handler.get(0)), Power.text(max)));
 	}
 
 	/** Small dark text on the panel. */

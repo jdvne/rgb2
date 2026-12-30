@@ -15,6 +15,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Rf;
 import org.devines.paratech.world.GatewayResidue;
@@ -36,7 +37,7 @@ public class GatewayBlockEntity extends MachineBlockEntity {
 
 	void activate(ServerWorld world, ServerPlayerEntity player) {
 		if (energy < Rf.GATEWAY_COST) {
-			player.sendMessage(Text.translatable("message.paratech.gateway_power", energy, Rf.GATEWAY_COST), true);
+			player.sendMessage(Text.translatable("message.paratech.gateway_power", Power.asNumber(energy), Power.asText(Rf.GATEWAY_COST)), true);
 			return;
 		}
 		setEnergy(energy - Rf.GATEWAY_COST);
