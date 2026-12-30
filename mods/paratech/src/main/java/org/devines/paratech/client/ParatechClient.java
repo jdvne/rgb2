@@ -56,6 +56,7 @@ public class ParatechClient implements ClientModInitializer {
 		FastfootRenderer.register();
 		TypeBlueBeingRenderer.register();
 		TubeTrips.register();
+		BridgeTrailView.register();
 		ObeliskMemory.register();
 		StairCopies.register();
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {

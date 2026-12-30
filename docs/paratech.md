@@ -185,6 +185,8 @@ T . . . T      jewel, G encoded gold ingot          T . . . T      b blurite jew
   don't feed banks over it either, and there is no limit but the wires' own. One push crosses each bridge once (`crossed`), so rings of them end.
 - What rounding leaves over (`owed`, thousandths of RF, 10 RF at most) comes out later, so exactly the stated share is lost. `Power.flow()` tells a bridge what kind of push it is in; anything new that calls
   `receive` from outside `Power.push` must go through `Power.flowing`.
+- **Trails**: with a Linking Tool in either hand, a ribbon shows between linked bridges (blue for items, orange for power) wherever it passes within 64 blocks, and a fainter one from a bridge clicked first to
+  the player. `bridge/BridgeTrails` sends holders the links near them (at most 64, out of `Bridges`, only when they change); `client/BridgeTrailView` draws the part nearby. Walls hide it.
 - `/paratech rig item_bridge`, `item_bridge_shared` (only one end powered), `item_bridge_empty` (neither), `item_bridge_drain` and `power_bridge`; the checks are in `command/BridgeSelftest`.
 
 ## Gateway Experiment

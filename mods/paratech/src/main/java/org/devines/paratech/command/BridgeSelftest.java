@@ -12,6 +12,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.GlobalPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
@@ -19,6 +20,7 @@ import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.bridge.BridgeBlockEntity;
 import org.devines.paratech.bridge.BridgeKind;
+import org.devines.paratech.bridge.BridgeTrails;
 import org.devines.paratech.bridge.Bridges;
 import org.devines.paratech.bridge.ItemBridgeBlockEntity;
 import org.devines.paratech.bridge.LinkingToolItem;
@@ -92,6 +94,7 @@ final class BridgeSelftest {
 		power(r, check);
 		loops(r, check);
 		links(r, check);
+		trails(r, check);
 		unloaded(r, check);
 	}
 
@@ -292,6 +295,38 @@ final class BridgeSelftest {
 		check.accept(bridges.partner(a) == null && r.be(3, 0, 0, BridgeBlockEntity.class).status() == BridgeBlockEntity.Status.UNLINKED, "breaking one end frees the other");
 		r.set(7, 0, 0, ModBlocks.POWER_BRIDGE);
 		check.accept(bridges.partner(a) == null && bridges.partner(c) == null, "and a new one in its place starts unlinked");
+	}
+
+	/** Who is shown which links: only a holder of the tool, only near the line, and with neither end loaded. */
+	private static void trails(Rig r, BiConsumer<Boolean, String> check) {
+		ServerWorld world = r.world;
+		Bridges bridges = Bridges.of(world);
+		var player = new MemeticSelftest.Patient(world);
+		player.setPosition(r.at(6, 0, 0).toCenterPos());
+		BlockPos a = r.at(-300, 5, 0), b = r.at(500, 5, 0), c = r.at(6, 0, 70), d = r.at(6, 0, 80);
+		for (BlockPos p : new BlockPos[]{a, b, c, d}) bridges.placed(p, p == a || p == b ? BridgeKind.ITEM : BridgeKind.POWER);
+		bridges.link(a, b);
+		bridges.link(c, d);
+		int loaded = world.getChunkManager().getLoadedChunkCount();
+		check.accept(BridgeTrails.shownTo(world, player).isEmpty(), "without the linking tool no trails are sent");
+		for (var hand : net.minecraft.util.Hand.values()) {
+			player.setStackInHand(hand, new ItemStack(ModItems.LINKING_TOOL));
+			var seen = BridgeTrails.shownTo(world, player);
+			check.accept(seen.stream().filter(t -> t.kind() == BridgeKind.ITEM && java.util.Set.of(t.a(), t.b()).equals(java.util.Set.of(a, b))).count() == 1, "with it in the " + hand + " a link overhead shows, once, though both ends are far off and unloaded, got " + seen);
+			check.accept(seen.stream().noneMatch(t -> t.a().equals(c) || t.b().equals(c)), "and one 70 blocks away doesn't");
+			check.accept(seen.equals(BridgeTrails.shownTo(world, player)), "the same links come out the same, so they aren't sent again");
+			player.setStackInHand(hand, ItemStack.EMPTY);
+		}
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(ModItems.LINKING_TOOL));
+		bridges.broken(a);
+		check.accept(BridgeTrails.shownTo(world, player).stream().noneMatch(t -> t.a().equals(b) || t.b().equals(b)), "a broken link shows no more");
+		for (int i = 0; i < 2 * BridgeTrails.MAX; i++) { BlockPos p = r.at(6, i % 16 - 8, 20 + i / 16), q = p.add(0, 20, 0); bridges.placed(p, BridgeKind.ITEM); bridges.placed(q, BridgeKind.ITEM); bridges.link(p, q); }
+		check.accept(BridgeTrails.shownTo(world, player).size() == BridgeTrails.MAX, "and never more than " + BridgeTrails.MAX);
+		for (int i = 0; i < 2 * BridgeTrails.MAX; i++) { BlockPos p = r.at(6, i % 16 - 8, 20 + i / 16); bridges.broken(p); bridges.broken(p.add(0, 20, 0)); }
+		for (BlockPos p : new BlockPos[]{b, c, d}) bridges.broken(p);
+		check.accept(world.getChunkManager().getLoadedChunkCount() == loaded, "trails load no chunks");
+		double[] part = BridgeTrails.clip(new Vec3d(0, 0, 0), new Vec3d(10_000, 0, 0), new Vec3d(5_000, 30, 0), 50);
+		check.accept(part != null && Math.abs(part[0] - 0.496) < 1e-9 && Math.abs(part[1] - 0.504) < 1e-9 && BridgeTrails.clip(Vec3d.ZERO, new Vec3d(10, 0, 0), new Vec3d(70, 0, 0), 50) == null, "of a long one only the part nearby is drawn");
 	}
 
 	/** The far end is only written down, in a chunk nobody has loaded. */
