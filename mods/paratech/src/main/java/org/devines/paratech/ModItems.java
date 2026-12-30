@@ -41,6 +41,7 @@ public final class ModItems {
 	public static final Item AMNESIA_WORM = part("amnesia_worm"), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
 	public static final Item CLASS_F_AMNESTICS = register("class_f_amnestics", s -> new AmnesticItem(s, 'F', Tuning.CLASS_F_LEVELS)), CLASS_E_AMNESTICS = register("class_e_amnestics", s -> new AmnesticItem(s, 'E', Tuning.CLASS_E_LEVELS));
 
+	public static final Item DURABLE_PLATING = part("durable_plating"), ELECTRONIC_PLATING = part("electronic_plating");
 	/** What a Type Blue Being leaves behind. */
 	public static final Item BLUE_ENERGY_MOTE = part("blue_energy_mote");
 
@@ -74,6 +75,7 @@ public final class ModItems {
 				for (Item i : new Item[]{IRON_COG, CARBON_STEEL_COG, SCRANTONUM_COG, NETHERITE_COG, BALANCE_COG, COPPER_COIL, GOLD_COIL, ELECTRONUM_COIL, QUANTUM_COIL,
 					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE, COMPLEX_MACHINE_CORE,
 					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
+				e.add(DURABLE_PLATING); e.add(ELECTRONIC_PLATING);
 				SHEETS.forEach(e::add); ENCODED.forEach(e::add);
 				e.add(ModBlocks.ALLOY_FURNACE); e.add(ModBlocks.RECONSTITUTION_TABLE);
 				e.add(ANOMALOUS_DATA_TOOL); e.add(tool(AnomalyData.values()));

@@ -125,6 +125,11 @@ E . . . E      Quantum Coil: T1 Processing (the issue says "Production")
 E . . . E
 ```
 
+Ingredients for later things, from an ordinary crafting table (rows top to bottom):
+- **Complex Machine Core**: iron ingot, electronum coil, iron ingot; carbon steel cog, basic machine core, carbon steel cog; iron ingot, electronum coil, iron ingot.
+- **Durable Plating**: three iron, three carbon steel, three iron hyper-compressed sheets.
+- **Electronic Plating**: three electronum, three gold, three copper hyper-compressed sheets.
+
 ## Power
 
 RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a second. Banks don't feed banks.

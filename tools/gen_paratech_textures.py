@@ -1036,6 +1036,33 @@ def quantum_coil(x, y):
     return T
 
 
+def plating(layers, on):
+    """Three plates pressed into one, seen from above and the front: the top one drawn on by {@code on}, the edges of all three below it."""
+    def px(x, y):
+        if not (1 <= x <= 14 and 2 <= y <= 14): return T
+        if y <= 9:
+            if x in (1, 14) or y == 2: return shade(layers[0], .42)
+            return on(x, y) or shade(layers[0], 1.45 if y == 3 or x == 2 else .78 if x == 13 or y == 9 else 1.08 if (x + y) % 6 < 2 else 1)
+        layer, low = divmod(y - 10, 2) if y < 14 else (2, 0)
+        return shade(layers[layer], (.42 if x in (1, 14) else 1 if y < 14 and not low else .6) * (.8 if y == 14 else 1))
+    return px
+
+
+def rivets(x, y):
+    """Durable plating: a raised cross band and a rivet in each quarter."""
+    if x in (4, 11) and y in (4, 8): return shade(WHITE, 1)
+    if (x in (5, 12) and y in (4, 8)) or (x in (4, 11) and y in (5, 9)): return shade(IRON, .55)
+    return shade(STEEL, 1.25 if x == 7 else .8) if x in (7, 8) else None
+
+
+def traces(x, y):
+    """Electronic plating: a chip with copper legs, and lines running off it."""
+    if 6 <= x <= 9 and 5 <= y <= 7: return shade(GREEN, 1.3) if (x, y) == (7, 6) else shade(DARK, 1.15)
+    if y in (4, 8) and x in (6, 9): return shade(COPPER, .8)
+    if (y == 6 and x in (3, 4, 5, 10, 11, 12)) or (x == 4 and y in (4, 5)) or (x == 11 and y in (7, 8)): return shade(COPPER, .75)
+    return None
+
+
 def mote(color):
     """A speck of light: white in the middle, fading out, with four longer rays and two stray sparks."""
     def px(x, y):
@@ -1073,7 +1100,8 @@ ITEMS = {
         ("electronum", ELECTRONUM, (40, 0, 0)), ("carbon_steel", STEEL, (0, 0, 10)), ("scrantonum", SCRANTONUM, (70, 5, 0)), ("balance", WHITE, (20, 30, 60)))},
 }
 ITEMS |= {"amnesia_worm": bar(0x8CCBEE, WORM, (0, 10, 40)), "amnesia_worm_essence": essence, "class_f_amnestics": vial(0xA9ADB8, 0xF1EFE6), "class_e_amnestics": vial(0xF08A24, 0xF1EFE6)}
-ITEMS |= {"complex_machine_core": complex_core, "quantum_coil": quantum_coil, "blue_energy_mote": mote(0x3E7BFF)}
+ITEMS |= {"complex_machine_core": complex_core, "quantum_coil": quantum_coil,
+    "durable_plating": plating([IRON, STEEL, IRON], rivets), "electronic_plating": plating([ELECTRONUM, GOLD, COPPER], traces), "blue_energy_mote": mote(0x3E7BFF)}
 # Encoded materials: the ordinary item, glitching.
 ENCODED = {
     "copper_ingot": bar(COPPER), "iron_ingot": bar(0xDCDCDC), "gold_ingot": bar(GOLD, INGOT, (40, 0, 0)), "electronum_ingot": ITEMS["electronum_ingot"],

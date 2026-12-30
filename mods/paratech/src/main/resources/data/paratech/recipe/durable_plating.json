@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "SSS",
+    "III"
+  ],
+  "key": {
+    "I": "paratech:hyper_compressed_iron_sheet",
+    "S": "paratech:hyper_compressed_carbon_steel_sheet"
+  },
+  "result": {
+    "id": "paratech:durable_plating",
+    "count": 1
+  }
+}

@@ -51,13 +51,16 @@ final class MaterialChecks {
 	}
 
 	private static void crafts(ServerWorld world, BiConsumer<Boolean, String> check) {
-		Object[] key = {'I', Items.IRON_INGOT, 'v', ModItems.ELECTRONUM_COIL, 'C', ModItems.CARBON_STEEL_COG, 'M', ModItems.BASIC_MACHINE_CORE};
-		Object[] crafts = {"IvICMCIvI", ModItems.COMPLEX_MACHINE_CORE};
+		Object[] key = {'I', Items.IRON_INGOT, 'v', ModItems.ELECTRONUM_COIL, 'C', ModItems.CARBON_STEEL_COG, 'M', ModItems.BASIC_MACHINE_CORE,
+			'i', sheet("iron"), 's', sheet("carbon_steel"), 'e', sheet("electronum"), 'g', sheet("gold"), 'c', sheet("copper")};
+		Object[] crafts = {"IvICMCIvI", ModItems.COMPLEX_MACHINE_CORE, "iiisssiii", ModItems.DURABLE_PLATING, "eeegggccc", ModItems.ELECTRONIC_PLATING};
 		for (int i = 0; i < crafts.length; i += 2) {
 			ItemStack out = Selftest.craft(world, (String) crafts[i], key);
 			check.accept(out.isOf((Item) crafts[i + 1]) && out.getCount() == 1, crafts[i] + " crafts one " + crafts[i + 1] + ", got " + out);
 		}
 	}
+
+	private static Item sheet(String metal) { return Rigs.named("hyper_compressed_" + metal + "_sheet", 1).getItem(); }
 
 	/** Each table makes its item with the data it has, and nothing without. */
 	private static void quantum(Rig r, BiConsumer<Boolean, String> check) {

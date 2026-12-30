@@ -39,6 +39,8 @@
       "paratech:crafting_machine",
       "paratech:diamond_jewel",
       "paratech:drug_machine",
+      "paratech:durable_plating",
+      "paratech:electronic_plating",
       "paratech:electronum_battery",
       "paratech:electronum_battery_bank",
       "paratech:electronum_block",
