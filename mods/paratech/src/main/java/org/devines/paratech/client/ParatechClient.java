@@ -52,7 +52,7 @@ public class ParatechClient implements ClientModInitializer {
 		ModBlocks.GLYPHS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 		EntityRendererRegistry.register(ModBlocks.GATEWAY_RESIDUE, EmptyEntityRenderer::new);
 		EntityRendererRegistry.register(ModBlocks.ORANGE_MOTE, OrangeMoteRenderer::new);
-		for (Block b : new Block[]{ModBlocks.GLITCHED_RESIDUE, ModBlocks.THAUMIC_RESIDUE}) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
+		for (Block b : new Block[]{ModBlocks.GLITCHED_RESIDUE, ModBlocks.THAUMIC_RESIDUE}) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getTranslucent());
 		FastfootRenderer.register();
 		TypeBlueBeingRenderer.register();
 		TubeTrips.register();

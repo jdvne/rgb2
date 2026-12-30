@@ -349,7 +349,7 @@ changing dimension. Death or a cure ends it. The numbers for this and the next f
 | Grounded | no jumping |
 | Speed Increase | 20% faster, as Speed I |
 | Tunneled | the left and right keys do nothing, as with No Backwards Movement |
-| Blind Spot | a black blot over the middle of the screen, crosshair included, 18% of the screen's height in each direction. From an orange mote only (Thaumaturgy Experiment 2); it has no glyph |
+| Blind Spot | a black blot over the middle of the screen, crosshair included, 18% of the screen's height in each direction, in first person only. From an orange mote only (Thaumaturgy Experiment 2); it has no glyph |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
 - Mobs can have only Overheating and Speed Increase (`Cognitohazard.mobs`), from glyphs too, and keep them until they die. A mob is any `MobEntity`, so no armor stands. Wardens have no eyes for glyphs
@@ -424,18 +424,19 @@ They work without the levels too: they take what there is, whole levels only (no
 
 Made on a Reconstitution Table, with T2 Thaumaturgy data: a Complex Machine Core in the middle, Blue Energy Motes in the eight cells round it, Encoded Blurite Ingots in the corners. All of it is in `thaumaturgy/`.
 
-It holds 100,000 RF. Using it when full takes that and 30 experience levels (none in creative) and starts a countdown of 30 seconds, which everyone within 96 blocks reads at the bottom of the screen and hears for about 80.
+It holds 100,000 RF. Using it when full takes that and 30 experience levels (none in creative) and starts a countdown of 7 seconds (a sprinting player gets 39 blocks away in that time), which everyone within 96 blocks reads at the bottom of the screen and hears for about 80.
 Breaking it ends the countdown: the block drops, what was paid is lost. While its chunk isn't running the countdown stands still, and it goes on afterwards.
 
 Then (`Blasts`), within 40 blocks:
 - 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance. A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
   and so is what chest carts and chest boats hold.
-- 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0).
+- 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0), nor anything made of Scrantonum: its block, and all drone
+  shells and components (the block tag `paratech:thaumic_blast_immune`). They shelter nobody behind them.
 - It takes chunk sections from the middle out, for 10 ms a tick, one or two seconds in all; the self test logs the longest tick. What is left to do is saved with the world, and which blocks go is a function of a seed and
   the place, so a restart in the middle changes nothing. It never loads a chunk: parts of the crater in chunks that aren't loaded are made when they next are.
 - No neighbor hears of it, so nothing floods, falls or pops off: water stands like a wall and sand hangs until something next to it changes. That is what keeps the server alive under an ocean.
-- Three in ten of the empty places on solid ground get **residue**, half of it glitched (4 hearts at every touch, twice a second, past armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player.
-  It stays until it is broken, built over, washed away or loses its ground, and has no item.
+- One in 50 of the blocks that go leaves a cloud of **residue** instead of air, half of them glitched (4 hearts at every touch, twice a second, past armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player.
+  A full, see-through block that floats and can be walked through; any part of it counts as touched. What was air before stays air, so the sky over a crater is clear. It stays until it is broken (by hand, at once), built over or washed away, and has no item.
 - An **orange mote** (`OrangeMote`) hangs in the middle for an hour of game time, whether or not its chunk is loaded. Nothing can touch it. It gives T3 Thaumaturgy, and looking at it gives Blind Spot by the rules for class E glyphs.
 
 ## Micro-Factory

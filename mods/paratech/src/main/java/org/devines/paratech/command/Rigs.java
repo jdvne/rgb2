@@ -67,6 +67,10 @@ public final class Rigs {
 	/** Perpetual Motion Generators 1 to 6. */
 	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6);
 
+	/** All that is made of Scrantonum. */
+	static final List<Block> SCRANTONUM = List.of(ModBlocks.SCRANTONUM_BLOCK, ModBlocks.DRONE_SHELL, ModBlocks.DRONE_SHELL_RIDGE, ModBlocks.VENTED_DRONE_SHELL, ModBlocks.SCORCHED_DRONE_SHELL, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_SHELL,
+		ModBlocks.DRONE_COMPONENT, ModBlocks.DRONE_COMPONENT_CORE, ModBlocks.DRONE_COMPONENT_CONDUIT, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_COMPONENT);
+
 	/** Where the "generators" rig has the i-th of them. */
 	public static int lane(int i) { return 2 * i + 1 - GENERATORS.size(); }
 
@@ -332,6 +336,7 @@ public final class Rigs {
 				rig.clear(1, 6, -4, 4, 4);
 				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "mmmmPmmmmUUUU", AnomalyData.THAUMATURGY_2);
 				rig.machine(4, 1, 0, ModBlocks.THAUMATURGY_EXPERIMENT_2, Rf.THAUMATURGY_2_COST);
+				for (int i = 0; i < SCRANTONUM.size(); i++) rig.set(6, i % 5 - 2, i / 5, SCRANTONUM.get(i));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.CLASS_E_AMNESTICS, 4));
 			}
 			case "drug" -> {   // class F amnestics, and class E ones from either of two things; a charged bank behind each
