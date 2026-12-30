@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "ambientocclusion": false, "textures": {"particle": "paratech:block/spawner_generator_frame", "bars": "paratech:block/spawner_generator_bars"}, "elements": [{"from": [0, 0, 1], "to": [16, 16, 1], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#bars"}, "south": {"uv": [16, 0, 0, 16], "texture": "#bars"}}}]}

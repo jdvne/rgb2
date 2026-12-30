@@ -1,0 +1,105 @@
+{
+ "title": "Special block models",
+ "items": [
+  {
+   "id": "overview",
+   "text": "Two rows of blocks you can see into. Each reads at a glance as something special, and nobody would mix up two of them. Look down through the frames: the floor and the blocks behind are drawn, no holes into the world",
+   "setup": "Every block with a new model: steady ones in front, idle and working ones on the shelf behind",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "time set noon",
+    "paratech rig models"
+   ]
+  },
+  {
+   "id": "bridges",
+   "text": "The two on the left in front: the Item Bridge has a tall blue crystal in two coils, the Power Bridge a small one between two coils with lightning round it. Pulses run along the coils",
+   "setup": "The same setup",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "time set noon",
+    "paratech rig models"
+   ]
+  },
+  {
+   "id": "generators",
+   "text": "The next six: a water wheel in water, a wheel with red weights, two cogs that mesh, rings round a white core, a cradle whose outer balls swing in turn, and a chip on a circuit board. All move smoothly, with nothing flickering or tearing",
+   "setup": "The same setup",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "time set noon",
+    "paratech rig models"
+   ]
+  },
+  {
+   "id": "states",
+   "text": "On the shelf, left to right: a cage; then pairs, idle and working, of the Thaumaturgy Experiment, Thaumaturgy Experiment 2 and the Glyph Experiment; four Processing Experiments (dark, orange, dull green, bright green; the cogs turn in the second and fourth); three cages in one with fire in them",
+   "setup": "The same setup",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "time set noon",
+    "paratech rig models"
+   ]
+  },
+  {
+   "id": "night",
+   "text": "At night the crystals, coils, cores and lights are bright in the dark, and the frames around them are not",
+   "setup": "The same setup at night",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig models",
+    "time set midnight"
+   ]
+  },
+  {
+   "id": "join",
+   "text": "Put Spawner Generators beside, above and behind the three on the right: the frame and grid run on without a seam, and what is inside joins up. Break one: the frame closes again",
+   "setup": "The same setup, with Spawner Generators in the first slot",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "time set noon",
+    "paratech rig models"
+   ]
+  },
+  {
+   "id": "facing",
+   "text": "Place each generator from different sides: its wheel, cogs or cradle faces you every time. In the inventory and in your hand they look as good as placed",
+   "setup": "Open ground and the generators",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "fill ~-6 ~-1 ~1 ~6 ~-1 ~12 minecraft:smooth_stone",
+    "fill ~-6 ~ ~1 ~6 ~4 ~12 minecraft:air",
+    "give @s paratech:perpetual_motion_generator_1",
+    "give @s paratech:perpetual_motion_generator_2",
+    "give @s paratech:perpetual_motion_generator_3",
+    "give @s paratech:perpetual_motion_generator_4",
+    "give @s paratech:perpetual_motion_generator_5",
+    "give @s paratech:perpetual_motion_generator_6",
+    "give @s paratech:creative_generator",
+    "give @s paratech:thaumaturgy_experiment",
+    "give @s paratech:reconstitution_table"
+   ]
+  }
+ ]
+}
