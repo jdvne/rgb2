@@ -9,8 +9,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.random.RandomSeed;
 
 /**
- * Makes the self-tests roll the same dice every run. {@code ./dev smoke} starts the server with {@code -Drgb2.steady=true} and
- * sends {@code steady <seed>} before each mod's self-test: from then on every {@code Random.create()} on the server thread (each
+ * Makes the self-tests roll the same dice every run. {@code ./dev smoke} and {@code ./dev worldgen} start the server with {@code -Drgb2.steady=true} and
+ * send {@code steady <seed>} before each mod's self-test: from then on every {@code Random.create()} on the server thread (each
  * entity makes one) draws its seed from a fixed sequence, and the worlds' own randoms and clocks start from fixed values.
  * Without the property there is no command, and nothing changes.
  */

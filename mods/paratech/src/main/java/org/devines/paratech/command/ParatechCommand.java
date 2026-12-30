@@ -5,7 +5,6 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.CommandSource;
 import net.minecraft.item.ItemStack;
@@ -35,7 +34,7 @@ import org.devines.paratech.world.LargeDroneFeature;
 
 import java.util.List;
 
-/** /paratech (op only): test setups, fast-forward, finders, a kit, and the self test that {@code ./dev smoke} runs. */
+/** /paratech (op only): test setups, fast-forward, finders, a kit, and the checks that {@code ./dev smoke} and {@code ./dev worldgen} run. */
 public final class ParatechCommand {
 	private static final List<String> FINDS = List.of("large_drone", "small_drone", "scrap", "staircase", "obelisk", "quiet_library", "glyph", "class_e_glyph", "micro_factory", "sealed_chamber", "fastfoot");
 
@@ -66,6 +65,10 @@ public final class ParatechCommand {
 			.then(CommandManager.literal("selftest").executes(c -> {
 				try { return Selftest.run(c.getSource()); }
 				catch (Throwable e) { Paratech.LOGGER.error("PARATECH_SELFTEST FAIL: threw", e); throw e; }
+			}))
+			.then(CommandManager.literal("worldgen").executes(c -> {
+				try { return WorldgenChecks.run(c.getSource()); }
+				catch (Throwable e) { Paratech.LOGGER.error("PARATECH_WORLDGEN FAIL: threw", e); throw e; }
 			})));
 	}
 

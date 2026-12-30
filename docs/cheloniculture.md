@@ -344,4 +344,4 @@ Fifteen Try It Out tutorials (genetics, breeding, incubator, nests, tank, automa
 
 ## Testing
 
-`./dev smoke` boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `genes <ids…>` (sets the nearest turtle's slots), `info`, `simulate <a> <b> <n>`, `rig llama|climb|oldbarrel|tankpotion|oldincubator` (`command/TurtleRigs`: situations that take long to set up by hand), `selftest`.
+`./dev smoke` ([testing.md](testing.md)) boots a server and runs `/cheloniculture selftest` (genome invariants, inheritance bounds, codec roundtrip, and the egg → hatchling path). Debug commands (op only): `spawn <type>`, `genes <ids…>` (sets the nearest turtle's slots), `info`, `simulate <a> <b> <n>`, `rig llama|climb|oldbarrel|tankpotion|oldincubator` (`command/TurtleRigs`: situations that take long to set up by hand), `selftest`.

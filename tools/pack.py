@@ -149,7 +149,7 @@ def cmd_mrpack(_):
 REPO = os.environ.get("GITHUB_REPOSITORY", "jdvne/rgb2")
 # where friends' instances read the pack from; the Release workflow pushes each tag's pack here
 PACK_URL = f"https://raw.githubusercontent.com/{REPO}/pack/pack.toml"
-# the snapshot channel: CI pushes every main commit that passes smoke here
+# the snapshot channel: CI pushes every main commit that passes smoke and worldgen here
 SNAPSHOT_URL = f"https://raw.githubusercontent.com/{REPO}/pack-snapshot/pack.toml"
 SIDES = {("required", "required"): "both", ("required", "optional"): "both", ("optional", "required"): "both",
          ("optional", "optional"): "both", ("required", "unsupported"): "client", ("optional", "unsupported"): "client",

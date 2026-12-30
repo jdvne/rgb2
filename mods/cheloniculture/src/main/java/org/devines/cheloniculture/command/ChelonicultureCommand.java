@@ -902,7 +902,7 @@ public final class ChelonicultureCommand {
 	}
 
 	// ------------------------------------------------------------------------------------------------------------
-	// Self test: prints "CHELO_SELFTEST PASS" / "CHELO_SELFTEST FAIL" (./dev smoke greps for it).
+	// Self test: prints "CHELO_SELFTEST PASS" / "CHELO_SELFTEST FAIL" (tools/smoke.py waits for it).
 	// ------------------------------------------------------------------------------------------------------------
 
 	private static void structuresTest(ServerWorld world, BlockPos base, Random r, java.util.function.BiConsumer<Boolean, String> check) {

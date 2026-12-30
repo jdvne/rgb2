@@ -139,11 +139,14 @@ public final class Blasts extends PersistentState {
 		if (blasts != null) world.getPersistentStateManager().set(ID, read(blasts.writeNbt(new NbtCompound(), world.getRegistryManager()), world.getRegistryManager()));
 	}
 
-	public static void tick(ServerWorld world) {
+	public static void tick(ServerWorld world) { tick(world, Tuning.BLAST_NANOS); }
+
+	/** For testing, with a budget of its own: with no limit, how many ticks a blast takes doesn't depend on how fast the computer is. */
+	public static void tick(ServerWorld world, long nanos) {
 		if (!active(world)) return;
 		Blasts blasts = world.getPersistentStateManager().get(TYPE, ID);
 		long start = System.nanoTime();
-		for (Blast blast : blasts.all) if (System.nanoTime() - start < Tuning.BLAST_NANOS) blasts.step(world, blast, start);
+		for (Blast blast : blasts.all) if (System.nanoTime() - start < nanos) blasts.step(world, blast, start, nanos);
 		blasts.all.removeIf(blast -> {
 			if (!blast.left.isEmpty()) return false;
 			blasts.markDirty();
@@ -152,12 +155,12 @@ public final class Blasts extends PersistentState {
 		});
 	}
 
-	private void step(ServerWorld world, Blast blast, long start) {
+	private void step(ServerWorld world, Blast blast, long start, long nanos) {
 		if (blast.wait > 0) { blast.wait--; return; }
 		int done = 0;
 		long column = ChunkPos.MARKER;
 		boolean ready = false;
-		for (LongIterator i = blast.left.iterator(); i.hasNext() && done < Tuning.BLAST_SECTIONS && System.nanoTime() - start < Tuning.BLAST_NANOS; ) {
+		for (LongIterator i = blast.left.iterator(); i.hasNext() && done < Tuning.BLAST_SECTIONS && System.nanoTime() - start < nanos; ) {
 			ChunkSectionPos section = ChunkSectionPos.from(i.nextLong());
 			if (section.toChunkPos().toLong() != column) {
 				column = section.toChunkPos().toLong();

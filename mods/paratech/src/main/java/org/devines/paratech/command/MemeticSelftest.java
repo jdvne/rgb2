@@ -14,7 +14,6 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.CraftingInventory;
@@ -82,12 +81,11 @@ final class MemeticSelftest {
 			hazards(world, player, check);
 			glyphs(rig.apply("glyphs", 0), player, check);
 			glance(rig.apply("glance", 0), player, check);
-			scattered(world, check);
+			odds(world.getBottomY(), check);
 			worms(world, player, check);
 			crafted(world, player, check);
 			essence(world, player, check);
 			factory(rig.apply("micro_factory", 200), check);
-			placement(world, check);
 		} finally {
 			for (Cognitohazard h : Cognitohazard.values()) Cognitohazards.clear(player, h);
 			player.getInventory().clear();
@@ -231,9 +229,6 @@ final class MemeticSelftest {
 		Cognitohazards.give(player, Cognitohazard.BLINDNESS);
 		check.accept(seen(r.world, player).isEmpty(), "Blindness hides it");
 		Cognitohazards.clear(player, Cognitohazard.BLINDNESS);
-		long begin = System.nanoTime();
-		for (int i = 0; i < 1_000; i++) seen(r.world, player);
-		Paratech.LOGGER.info("a look for glyphs takes {} us", (System.nanoTime() - begin) / 1_000_000);
 	}
 
 	private static List<BlockPos> glyphsIn(WorldChunk chunk) {
@@ -245,8 +240,8 @@ final class MemeticSelftest {
 		return all;
 	}
 
-	/** Scatters far too many over the chunks round spawn, looks where they went, and takes them away again. */
-	private static void scattered(ServerWorld world, BiConsumer<Boolean, String> check) {
+	/** For {@link WorldgenChecks}. Scatters far too many over the chunks round spawn, looks where they went, and takes them away again. */
+	static void scattered(ServerWorld world, BiConsumer<Boolean, String> check) {
 		int bottom = world.getBottomY(), middle = 0, chunks = 0, natural = 0;
 		double expected = 0;
 		double[] spots = new double[2], made = new double[2], odds = new double[2];
@@ -287,6 +282,9 @@ final class MemeticSelftest {
 		check.accept(covered, "and never near the surface");
 		Paratech.LOGGER.info("glyphs made by the odds of their spots: {} of {} below, {} of {} above", (int) made[0], (int) odds[0], (int) made[1], (int) odds[1]);
 		check.accept(made[0] < 200 || made[1] < 200 || Math.abs(low / high - 1) < 0.35, "glyphs are as much rarer higher up as they should be: " + low + " against " + high);
+	}
+
+	private static void odds(int bottom, BiConsumer<Boolean, String> check) {
 		boolean falls = true;
 		for (int y = bottom; y < 200; y++) falls &= GlyphFeature.chance(y, bottom) >= GlyphFeature.chance(y + 1, bottom) - 1e-9;
 		check.accept(falls && GlyphFeature.chance(bottom, bottom) == Tuning.GLYPH_CHANCE_LOW && GlyphFeature.chance(200, bottom) == Tuning.GLYPH_CHANCE_HIGH && Tuning.GLYPH_CHANCE_LOW > 5 * Tuning.GLYPH_CHANCE_HIGH, "ever fewer glyphs higher up");
@@ -495,7 +493,8 @@ final class MemeticSelftest {
 	}
 
 	/** Where worldgen would put them, for several world seeds, against the ground over every bit of roof. */
-	private static void placement(ServerWorld world, BiConsumer<Boolean, String> check) {
+	/** For {@link WorldgenChecks}: where they go in real ground. */
+	static void placement(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var structures = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
 		var entry = structures.getOrThrow(net.minecraft.registry.RegistryKey.of(RegistryKeys.STRUCTURE, Paratech.id("micro_factory")));
 		var chunks = world.getChunkManager();

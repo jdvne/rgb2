@@ -65,7 +65,7 @@ final class LibraryChecks {
 		layouts(check);
 		library(rig.apply("library", 0), check);
 		PoemChecks.run(rig.apply("library_poems", 0), check);
-		generated(world, check);
+		biomes(world, check);
 		handiwork(rig.apply("handiwork", 600), check);
 		furnace(rig.apply("furnace_machine", 1_700), check);
 		placing(rig.apply("placing", 40), check);
@@ -198,11 +198,15 @@ final class LibraryChecks {
 			.flatMap(c -> world.getStructureAccessor().getStructureStarts(c, s -> s != structure).stream()).noneMatch(s -> s.getBoundingBox().intersects(box));
 	}
 
-	/** The nearest real one, made by the world generator, chunk by chunk. */
-	private static void generated(ServerWorld world, BiConsumer<Boolean, String> check) {
+	private static void biomes(ServerWorld world, BiConsumer<Boolean, String> check) {
+		var biomes = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(Paratech.id("quiet_library")).getValidBiomes().stream().map(b -> b.getKey().orElseThrow().getValue().toString()).collect(Collectors.toSet());
+		check.accept(biomes.equals(Set.of("minecraft:birch_forest")), "libraries stand in normal Birch Forests only, got " + biomes);
+	}
+
+	/** For {@link WorldgenChecks}: the nearest real one, made by the world generator, chunk by chunk. */
+	static void generated(ServerWorld world, BiConsumer<Boolean, String> check) {
 		var structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(Paratech.id("quiet_library"));
 		var biomes = structure.getValidBiomes().stream().map(b -> b.getKey().orElseThrow().getValue().toString()).collect(Collectors.toSet());
-		check.accept(biomes.equals(Set.of("minecraft:birch_forest")), "libraries stand in normal Birch Forests only, got " + biomes);
 		long start = System.nanoTime();
 		BlockPos found = null;
 		// a vanilla structure, a ruined portal say, can stand right in one: then the next will do

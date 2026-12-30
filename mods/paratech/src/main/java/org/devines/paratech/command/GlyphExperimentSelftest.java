@@ -24,7 +24,9 @@ import org.devines.paratech.world.GlyphFeature;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -43,7 +45,7 @@ final class GlyphExperimentSelftest {
 		machine(rig, check);
 		FakePlayer player = new MemeticSelftest.Patient(world);
 		check.accept(!r.be(4, 1, 0, GlyphExperimentBlockEntity.class).running(), "it does nothing by itself");
-		// over spawn, where there are caves and chunks
+		// over spawn, where chunks stay loaded
 		BlockPos at = world.getSpawnPos().withY(245);
 		world.setBlockState(at, ModBlocks.GLYPH_EXPERIMENT.getDefaultState());
 		GlyphExperimentBlockEntity machine = (GlyphExperimentBlockEntity) world.getBlockEntity(at);
@@ -51,6 +53,7 @@ final class GlyphExperimentSelftest {
 		List<ChunkPos> reach = GlyphExperimentBlockEntity.chunks(new ChunkPos(machine.getPos()));
 		check.accept(reach.size() > 150 && reach.getFirst().equals(new ChunkPos(machine.getPos())), "a large circle of chunks, " + reach.size());
 		for (ChunkPos c : reach.subList(0, 45)) world.getChunk(c.x, c.z);
+		Map<BlockPos, BlockState> dug = shafts(world, reach.subList(0, 5));
 		Set<BlockPos> before = new HashSet<>(glyphs(world, reach));
 		int loaded = world.getChunkManager().getLoadedChunkCount();
 
@@ -85,6 +88,7 @@ final class GlyphExperimentSelftest {
 			deep &= p.getY() < 63;
 			world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
 		}
+		dug.forEach((p, was) -> world.setBlockState(p, was, Block.NOTIFY_LISTENERS | Block.FORCE_STATE));
 		Paratech.LOGGER.info("glyph experiment: {} glyphs, {} of class E, {} of them low, in {} ticks", count, e, low, ticks);
 		check.accept(count == machine.made() && e == machine.classE() && count > 10, "it makes glyphs, " + count + " of " + machine.made());
 		check.accept(walls && deep, "only on stone and deepslate, and below y 63");
@@ -98,6 +102,19 @@ final class GlyphExperimentSelftest {
 		check.accept(machine.running() && player.experienceLevel == 0, "it can be used again, and for nothing in creative");
 		player.getAbilities().creativeMode = false;
 		world.setBlockState(at, Blocks.AIR.getDefaultState());
+	}
+
+	/** Narrow shafts through the rock, for glyphs to grow in: a flat world has no caves. Returns what was there. */
+	private static Map<BlockPos, BlockState> shafts(ServerWorld world, List<ChunkPos> chunks) {
+		Map<BlockPos, BlockState> was = new LinkedHashMap<>();
+		for (ChunkPos c : chunks) for (int x = 1; x < 16; x += 2) for (int z = 1; z < 16; z += 2) for (int y = world.getBottomY() + 6; y < 40; y++) {
+			BlockPos p = c.getBlockPos(x, y, z);
+			BlockState there = world.getBlockState(p);
+			if (!GlyphFeature.wall(there)) continue;
+			was.put(p, there);
+			world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		}
+		return was;
 	}
 
 	/** The reconstitution machine, supplied by tube: the one tool in it has both kinds of data. */

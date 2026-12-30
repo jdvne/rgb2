@@ -125,7 +125,7 @@ final class FastfootChecks {
 	}
 
 	/** Where wild ones turn up: on top of the ground, dry, and at the right distance. */
-	private static void spots(ServerWorld world, BiConsumer<Boolean, String> check) {
+	static void spots(ServerWorld world, BiConsumer<Boolean, String> check) {
 		BlockPos around = world.getSpawnPos().withY(0);
 		int found = 0;
 		for (int i = 0; i < 40; i++) {

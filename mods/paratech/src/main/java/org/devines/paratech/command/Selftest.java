@@ -27,6 +27,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
+import org.devines.packcore.Sections;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModItems;
@@ -66,7 +67,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
-/** /paratech selftest: builds the rigs high over spawn, runs them, and checks the rules. Prints PARATECH_SELFTEST PASS/FAIL. */
+/** /paratech selftest: what needs no terrain of its own (that is {@link WorldgenChecks}). Builds the rigs high over spawn, runs them, and checks the rules. Prints PARATECH_SELFTEST PASS/FAIL. */
 public final class Selftest {
 	/** Synergies add their own checks here. */
 	public static final List<BiConsumer<ServerWorld, BiConsumer<Boolean, String>>> EXTRA_CHECKS = new ArrayList<>();
@@ -75,6 +76,7 @@ public final class Selftest {
 		List<String> failures = new ArrayList<>();
 		int[] checks = {0};
 		BiConsumer<Boolean, String> check = (ok, msg) -> { checks[0]++; if (!ok) failures.add(msg); };
+		Sections section = new Sections(Paratech.LOGGER, "paratech", check);
 		ServerWorld world = src.getServer().getOverworld();
 		BlockPos base = world.getSpawnPos().withY(250).add(0, 0, 40);
 		int[] slot = {0};
@@ -87,36 +89,35 @@ public final class Selftest {
 			return r;
 		};
 		try {
-			recipes(world, check);
-			PowerDisplayChecks.run(world, check);
+			section.run("recipes", () -> { recipes(world, check); PowerDisplayChecks.run(world, check); });
 			// these two first: entities are only found close to spawn, where chunks stay loaded
-			capture(rig.apply("monsters", 0), check);
-			gateway(rig.apply("gateway", 0), check);
-			TypeBlueSelftest.run(world, check); // over spawn too
-			MachineSelftest.run(world, base.west(30), check);
-			machines(rig, check);
-			motion(rig, check);
-			alloyMachine(rig.apply("alloy_machine", 400), check);
-			breaking(rig.apply("breaking", 40), check);
-			processing(rig, check);
-			compression(rig.apply("compression", 5 * Rf.COMPRESS_TICKS + 80), check);
-			encoding(rig.apply("encoding", 5 * Rf.ENCODE_TICKS + 80), check);
-			storage(rig, check);
-			LibraryChecks.run(world, rig, check);
-			registries(world, check);
-			staircase(rig.apply("staircase", 0), check);
-			drones(world, rig.apply("drones", 0), check);
-			obelisk(rig.apply("obelisk", 0), check);
-			MemeticSelftest.run(world, rig, check);
-			FastfootChecks.run(rig.apply("fastfoot", 0), rig.apply("fastfoot_swim", 0), check);
-			DataChecks.run(world, check);
-			AmnesticSelftest.run(world, rig, check);
-			ClassESelftest.run(world, rig, check);
-			GlyphExperimentSelftest.run(world, rig, check);
-			BlastSelftest.run(world, rig, check);
-			MaterialChecks.run(world, rig, check);
-			BridgeSelftest.run(world, rig, check);
-			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
+			section.run("capture", () -> capture(rig.apply("monsters", 0), check));
+			section.run("gateway", () -> gateway(rig.apply("gateway", 0), check));
+			section.run("type blue", () -> TypeBlueSelftest.run(world, check)); // over spawn too
+			section.run("spills", () -> MachineSelftest.run(world, base.west(30), check));
+			section.run("machines", () -> machines(rig, check));
+			section.run("motion", () -> motion(rig, check));
+			section.run("alloy machine", () -> alloyMachine(rig.apply("alloy_machine", 400), check));
+			section.run("breaking", () -> breaking(rig.apply("breaking", 40), check));
+			section.run("processing", () -> processing(rig, check));
+			section.run("compression", () -> compression(rig.apply("compression", 5 * Rf.COMPRESS_TICKS + 80), check));
+			section.run("encoding", () -> encoding(rig.apply("encoding", 5 * Rf.ENCODE_TICKS + 80), check));
+			section.run("storage", () -> storage(rig, check));
+			section.run("library", () -> LibraryChecks.run(world, rig, check));
+			section.run("registries", () -> registries(world, check));
+			section.run("staircase", () -> staircase(rig.apply("staircase", 0), check));
+			section.run("drones", () -> drones(world, rig.apply("drones", 0), check));
+			section.run("obelisk", () -> obelisk(rig.apply("obelisk", 0), check));
+			section.run("memetics", () -> MemeticSelftest.run(world, rig, check));
+			section.run("fastfoot", () -> FastfootChecks.run(rig.apply("fastfoot", 0), rig.apply("fastfoot_swim", 0), check));
+			section.run("data", () -> DataChecks.run(world, check));
+			section.run("amnestics", () -> AmnesticSelftest.run(world, rig, check));
+			section.run("class E", () -> ClassESelftest.run(world, rig, check));
+			section.run("glyph experiment", () -> GlyphExperimentSelftest.run(world, rig, check));
+			section.run("blast", () -> BlastSelftest.run(world, rig, check));
+			section.run("materials", () -> MaterialChecks.run(world, rig, check));
+			section.run("bridges", () -> BridgeSelftest.run(world, rig, check));
+			section.run("synergies", () -> { for (var extra : EXTRA_CHECKS) extra.accept(world, check); });
 		} finally {
 			for (Rig r : built) {
 				for (BlockPos p : BlockPos.iterate(r.at(-1, 14, -Rigs.STAIRCASE_DEPTH - 1), r.at(28, -14, ObeliskLayout.TOP))) if (!world.getBlockState(p).isAir()) {
@@ -126,7 +127,12 @@ public final class Selftest {
 				for (Entity e : world.getOtherEntities(null, new Box(r.at(12, 0, 0)).expand(20, 60, 20))) if (!e.isPlayer()) e.discard();
 			}
 		}
-		String result = failures.isEmpty() ? "PARATECH_SELFTEST PASS (" + checks[0] + " checks)" : "PARATECH_SELFTEST FAIL: " + String.join("; ", failures.stream().distinct().limit(12).toList());
+		return report(src, "PARATECH_SELFTEST", failures, checks[0]);
+	}
+
+	/** The line {@code tools/smoke.py} waits for. */
+	static int report(ServerCommandSource src, String marker, List<String> failures, int checks) {
+		String result = failures.isEmpty() ? marker + " PASS (" + checks + " checks)" : marker + " FAIL: " + String.join("; ", failures.stream().distinct().limit(12).toList());
 		Paratech.LOGGER.info(result);
 		src.sendFeedback(() -> Text.literal(result), false);
 		return failures.isEmpty() ? 1 : 0;
@@ -846,10 +852,6 @@ public final class Selftest {
 			else if (id.startsWith("minecraft:")) widest = Math.max(widest, p.getSpacing());
 		}
 		check.accept(ours >= 2 * widest, "obelisks are spaced far wider than any vanilla structure: " + ours + " against " + widest + " chunks");
-		long start = System.nanoTime();
-		BlockPos found = ParatechCommand.locate(world, world.getSpawnPos(), "basalt_obelisk", ParatechCommand.OBELISK_CELLS);
-		Paratech.LOGGER.info("nearest obelisk to spawn: {} ({} ms)", found == null ? "none" : (int) Math.sqrt(found.getSquaredDistance(world.getSpawnPos().withY(found.getY()))) + " blocks", (System.nanoTime() - start) / 1_000_000);
-		check.accept(found != null, "the finder reaches an obelisk");
 	}
 
 	/** Bedrock and drone blocks around the bottom of spawn. */

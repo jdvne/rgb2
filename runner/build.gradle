@@ -19,9 +19,10 @@ loom {
 			if (project.hasProperty('world')) programArgs "--quickPlaySingleplayer", project.property('world')
 		}
 		server {
-			runDir "run-server"
-			// ./dev smoke: a world of its own, and the same dice every run (mods/playtest, Steady)
-			if (project.hasProperty('steady')) { programArgs "--world", "smoke"; vmArg "-Drgb2.steady=true" }
+			// ./dev smoke, ./dev worldgen (tools/smoke.py): a folder of their own, and the same dice every run (mods/playtest, Steady)
+			def kind = project.findProperty('testKind')
+			runDir kind ? "run-${kind}" : "run-server"
+			if (kind) vmArgs "-Drgb2.steady=true", "-D${project.property('testRun')}"
 		}
 	}
 }

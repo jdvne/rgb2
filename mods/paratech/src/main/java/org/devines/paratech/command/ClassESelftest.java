@@ -21,7 +21,6 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.biome.BiomeKeys;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
@@ -37,7 +36,6 @@ import org.devines.paratech.world.ChamberLayout;
 import org.devines.paratech.world.SealedChamber;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -60,12 +58,10 @@ final class ClassESelftest {
 			Rig lanes = rig.apply("glyphs_mobs", 0);
 			mobs(lanes, glyphs, check);
 			weather(lanes, player, check);
-			cost(world);
 		} finally { world.setRainGradient(rain); }
 		layout(check);
 		chamber(rig.apply("sealed_chamber", 0), player, check);
-		natural(world, check);
-		ChamberChecks.run(world, player.getBlockPos(), check);
+		ChamberChecks.skin(world, player.getBlockPos().withY(290), check); // over the rigs
 	}
 
 	private static void hazards(ServerWorld world, FakePlayer player, BiConsumer<Boolean, String> check) {
@@ -239,20 +235,6 @@ final class ClassESelftest {
 		Cognitohazards.clear(player, Cognitohazard.BLINDNESS);
 	}
 
-	/** What 500 mobs, spread over 13 by 13 chunks round spawn, cost: each looks once in a round. */
-	private static void cost(ServerWorld world) {
-		Random random = Random.create(39);
-		List<MobEntity> mobs = new ArrayList<>();
-		for (int i = 0; i < 500; i++) mobs.add(mob(world, EntityType.PIG, world.getSpawnPos().add(random.nextInt(208) - 104, 0, random.nextInt(208) - 104), Direction.SOUTH));
-		long best = Long.MAX_VALUE;
-		for (int i = 0; i < 20; i++) {
-			MobGlyphs.forget(world);
-			long start = System.nanoTime();
-			for (MobEntity mob : mobs) GlyphBlock.seenBy(world, mob, h -> h.mobs);
-			best = Math.min(best, System.nanoTime() - start);
-		}
-		Paratech.LOGGER.info("500 mobs looking for glyphs take {} us a round, {} us a tick", best / 1_000, best / 1_000 / Tuning.GLYPH_INTERVAL_MOBS);
-	}
 
 	/** The same for every seed: sealed, clean, and with all four glyphs. */
 	private static void layout(BiConsumer<Boolean, String> check) {
@@ -320,7 +302,7 @@ final class ClassESelftest {
 	}
 
 	/** The nearest real one, made by the world generator, chunk by chunk. */
-	private static void natural(ServerWorld world, BiConsumer<Boolean, String> check) {
+	static void natural(ServerWorld world, BiConsumer<Boolean, String> check) {
 		long start = System.nanoTime();
 		BlockPos stand = MemeticCommands.chamber(world, world.getSpawnPos());
 		check.accept(stand != null, "a sealed chamber can be found");

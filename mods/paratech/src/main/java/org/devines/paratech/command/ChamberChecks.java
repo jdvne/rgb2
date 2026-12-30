@@ -70,13 +70,8 @@ final class ChamberChecks {
 		return p -> columns.computeIfAbsent(ChunkPos.toLong(p.getX(), p.getZ()), k -> world.getChunkManager().getChunkGenerator().getColumnSample(p.getX(), p.getZ(), world, noise)).getState(p.getY());
 	}
 
-	static void run(ServerWorld world, BlockPos spot, BiConsumer<Boolean, String> check) {
-		skin(world, spot.withY(290), check); // over the rigs
-		sites(world, check);
-	}
-
 	/** One hung in the sky, with a little water and lava against it: the skin closes it in, unevenly, and leaves the chamber alone. */
-	private static void skin(ServerWorld world, BlockPos sky, BiConsumer<Boolean, String> check) {
+	static void skin(ServerWorld world, BlockPos sky, BiConsumer<Boolean, String> check) {
 		BuiltPiece piece = new BuiltPiece(BuiltStructure.Kind.SEALED_CHAMBER, sky, BlockRotation.CLOCKWISE_90, 42);
 		BlockBox room = piece.room(), all = room.expand(ChamberRock.SKIN + 1);
 		piece.build(world, all);
@@ -95,8 +90,8 @@ final class ChamberChecks {
 	}
 
 	/** Where this world and another seed would put them, by the generator's own rules and against its own noise; makes no chunks. */
-	private static void sites(ServerWorld world, BiConsumer<Boolean, String> check) {
-		if (!(world.getChunkManager().getChunkGenerator() instanceof NoiseChunkGenerator generator)) return;
+	static void sites(ServerWorld world, BiConsumer<Boolean, String> check) {
+		if (!(world.getChunkManager().getChunkGenerator() instanceof NoiseChunkGenerator generator)) { check.accept(false, "the sites need a world with real terrain"); return; }
 		long start = System.nanoTime();
 		var chamber = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOrThrow(RegistryKey.of(RegistryKeys.STRUCTURE, Paratech.id("sealed_chamber")));
 		var placement = (RandomSpreadStructurePlacement) world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE_SET).get(Paratech.id("sealed_chambers")).placement();

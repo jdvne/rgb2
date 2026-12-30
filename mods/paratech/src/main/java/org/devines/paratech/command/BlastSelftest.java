@@ -90,7 +90,7 @@ final class BlastSelftest {
 			experiment(world, player, c, check);
 			go(world, c, all, check);
 		} finally {
-			for (int i = 0; i < 9_999 && Blasts.active(world); i++) Blasts.tick(world);
+			for (int i = 0; i < 9_999 && Blasts.active(world); i++) Blasts.tick(world, Long.MAX_VALUE);
 			before.forEach((p, was) -> {
 				if (world.getBlockState(p) != was.state) world.setBlockState(p, was.state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 				if (was.be != null && world.getBlockEntity(p) instanceof BlockEntity be) be.read(was.be, world.getRegistryManager());
@@ -185,15 +185,10 @@ final class BlastSelftest {
 		check.accept(out.getHealth() == 1_000 && golem.isDead(), "and none outside");
 		check.accept(cart.isRemoved() && cart.isEmpty(), "carts go with what is in them");
 
-		long longest = 0, total = 0;
 		int ticks = 0;
 		for (; Blasts.active(world) && ticks < 5_000; ticks++) {
 			if (ticks == 3) Blasts.reload(world);
-			long start = System.nanoTime();
-			Blasts.tick(world);
-			long took = System.nanoTime() - start;
-			longest = Math.max(longest, took);
-			total += took;
+			Blasts.tick(world, Long.MAX_VALUE);
 		}
 		check.accept(!Blasts.active(world) && ticks > 4, "the blocks go over several ticks, through a restart, " + ticks);
 
@@ -229,7 +224,7 @@ final class BlastSelftest {
 		check.accept(world.getChunkManager().getLoadedChunkCount() == chunks, "it loads no chunk");
 		int now = world.getBlockTickScheduler().getTickCount() + world.getFluidTickScheduler().getTickCount();
 		check.accept(now <= waiting, "no water or sand is set moving: " + waiting + " ticks were due before, " + now + " after");
-		Paratech.LOGGER.info("thaumic blast, radius {}: {} of {} blocks gone, {} glitched and {} thaumic residue; {} ticks, the longest {} us, {} ms in all", R, gone, solid, glitched, thaumic, ticks, longest / 1_000, total / 1_000_000);
+		Paratech.LOGGER.info("thaumic blast, radius {}: {} of {} blocks gone, {} glitched and {} thaumic residue; {} ticks", R, gone, solid, glitched, thaumic, ticks);
 	}
 
 	/** Where nothing is loaded it waits, and loads nothing. */
@@ -237,11 +232,11 @@ final class BlastSelftest {
 		BlockPos far = world.getSpawnPos().add(20_000, 0, 0).withY(300);
 		int chunks = world.getChunkManager().getLoadedChunkCount();
 		Blasts.start(world, far, 5);
-		for (int i = 0; i < 100; i++) Blasts.tick(world);
+		for (int i = 0; i < 100; i++) Blasts.tick(world, Long.MAX_VALUE);
 		check.accept(Blasts.active(world) && world.getChunkManager().getLoadedChunkCount() == chunks, "a blast loads no chunk, and waits for those that are missing");
 		ChunkPos home = new ChunkPos(far);
 		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) world.getChunk(home.x + x, home.z + z);
-		for (int i = 0; i < 100; i++) Blasts.tick(world);
+		for (int i = 0; i < 100; i++) Blasts.tick(world, Long.MAX_VALUE);
 		check.accept(!Blasts.active(world), "and goes on once they are there");
 	}
 

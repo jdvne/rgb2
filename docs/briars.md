@@ -55,7 +55,7 @@ any side of a block, like glow lichen, tinted with the biome's foliage color.
 
 - **Spreads, a bit faster than vines:** a kudzu block tries to grow on 1 in 4 random ticks, as often as a vine, but its
   tries mostly succeed (vines mostly fail, and stop at 5 per area). A block gets a random tick about every 68 s at the
-  default `randomTickSpeed`. The self-test logs the pace from one block (`kudzu pace` in the smoke log); a typical run:
+  default `randomTickSpeed`. The self-test logs the pace from one block (`kudzu pace` in `runner/run-smoke/smoke.log`); a typical run:
   ~15 kudzu blocks and mats after 30 ticks each (~35 min of play), ~100 after 60 (~70 min), ~250 after 80 (~90 min).
 - **Builds up:** kudzu lying only on the ground thickens into a **Kudzu Mat** (1 in 8 per random tick: a 3-pixel tangle
   with leaves sticking up, no collision, slows you to × 0.75), then a **Dense Kudzu Mat** (1 in 12 more: looks half a
