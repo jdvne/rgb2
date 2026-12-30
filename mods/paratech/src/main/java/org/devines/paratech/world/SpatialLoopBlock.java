@@ -22,6 +22,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.mixin.TeleportAccessor;
 
 /**
  * Invisible and walk-through. A player who steps in is put {@link StaircaseLayout#PERIOD} blocks higher, where the staircase
@@ -49,6 +50,9 @@ public class SpatialLoopBlock extends Block {
 	@Override
 	protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
 		if (!(entity instanceof ServerPlayerEntity player) || player.isSpectator() || player.hasVehicle()) return;
+		// Until their client confirms a teleport, the server puts the player back here every tick. Lifting them again each time would add up on the
+		// client, and only the latest teleport can be confirmed: over a network they would rise for good.
+		if (((TeleportAccessor) player.networkHandler).paratech$pendingTeleport() != null) return;
 		// one step touches several of these: after the first, the player is no longer here
 		if (!player.getBoundingBox().intersects(new Box(pos))) return;
 		// blocks only: whoever stands up there must not stop the loop

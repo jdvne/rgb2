@@ -1,0 +1,17 @@
+{
+ "title": "Paratech stairs: rising into the sky",
+ "items": [
+  {
+   "id": "no_rising",
+   "text": "With two players, one of them on another computer (not the host): both walk down the stairs for a few minutes and stand still in the last doorway now and then. Nobody ends up above the building (F3: height never climbs by more than 12)",
+   "setup": "An endless staircase, door in front of you. The player who isn't the host has to walk it: alone or as the host it never went wrong",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig staircase"
+   ]
+  }
+ ]
+}

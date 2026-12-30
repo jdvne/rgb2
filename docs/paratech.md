@@ -54,10 +54,12 @@ lower ones of its kind and does for their recipes.
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone |
 | T1 Processing | a finished Processing Experiment, while it has power |
 | T1 Thaumaturgy | an enchanting table or a brewing stand |
+| T2 Thaumaturgy | a Type Blue Being |
+| T3 Thaumaturgy | the orange mote a Thaumaturgy Experiment 2 leaves (nothing uses it yet) |
 | T1 Memetics | any Class F glyph, or an engraved block of the basalt obelisk |
 | T2 Memetics | any Class E glyph |
 | T1 Null | the void: look straight down into it, or be in it (nothing uses it yet) |
-| T1 Monster | any other hostile mob (nothing uses it yet) |
+| T1 Monster | any other hostile mob |
 | T2 Monster | blaze, enderman, ghast, piglin brute, guardian, shulker, evoker (entity tag `paratech:monster_data_2`; nothing uses it yet) |
 | T3 Monster | ender dragon, wither, warden, elder guardian (`paratech:monster_data_3`; nothing uses it yet) |
 
@@ -279,7 +281,8 @@ that, each client draws the others at the nearest copy of where they are (`Stair
 - Only from a lap and a half before the loop down. Above that, and once the loop is broken, everyone is drawn where they are. The one seam left: somebody who has been
   through, turns back and climbs a whole turn past where the loop put them drops out of the sight of a friend still in the last turn, who has not been through.
 - It is drawing only (`client/StairCopies`): others are moved for the length of a frame and back, so name, shadow, light and culling go along. Whoever the loop lifts is put up there at once
-  on other clients instead of gliding. Hits, clicks and sounds, footsteps included, still belong to the real spot.
+  on other clients instead of gliding. A player is lifted once and not again until their client confirms it (`mixin/TeleportAccessor`): lifts sent every tick add up, and somebody not on the host's
+  computer would rise into the sky for good. Hits, clicks and sounds, footsteps included, still belong to the real spot.
 - Alone, `/paratech walker [ahead|behind|stop]` walks a stand-in for a second player through the nearest staircase with you, sent to your client only.
 
 ## Basalt obelisk
