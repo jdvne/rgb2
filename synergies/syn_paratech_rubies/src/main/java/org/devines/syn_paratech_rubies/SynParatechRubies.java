@@ -75,6 +75,37 @@ public class SynParatechRubies implements ModInitializer {
 		check.accept(m.getEnergy() == 2 * Spu.WIRE_PER_SECOND, "dust gives " + rig.get(f, r, 0).getBlock() + " " + Spu.WIRE_PER_SECOND + " RF a second, got " + m.getEnergy() + " in two");
 	}
 
+	/** Dust into a power bridge, and dust from the other end into a mill; then a Rubies buffer at each end. */
+	private static void bridges(Rig rig, BiConsumer<Boolean, String> check) {
+		ServerWorld world = rig.world;
+		rig.fill(1, 9, -2, 2, 0, 1, net.minecraft.block.Blocks.AIR);
+		rig.set(1, 0, 0, org.devines.paratech.ModBlocks.PERPETUAL_MOTION_GENERATOR_1);
+		for (int f : new int[]{2, 7}) rig.set(f, 0, 0, ModBlocks.COPPER_DUST);
+		for (int f : new int[]{3, 6}) rig.set(f, 0, 0, org.devines.paratech.ModBlocks.POWER_BRIDGE);
+		rig.set(8, 0, 0, ModBlocks.BURR_MILL);
+		org.devines.paratech.bridge.Bridges.of(world).link(rig.at(3, 0, 0), rig.at(6, 0, 0));
+		Rig.fastForward(world, rig.at(4, 0, 0), 6, 400);
+		CopperWire.flush(world);
+		int milled = rig.be(8, 0, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy();
+		check.accept(milled > 10 * Spu.WIRE_PER_SECOND && milled <= 20 * Spu.WIRE_PER_SECOND, "dust, power bridge, dust runs a burr mill at dust's rate, got " + milled + " in twenty seconds");
+		check.accept(rig.get(7, 0, 0).get(CopperDustBlock.POWER) > 0, "dust glows where a power bridge gives power");
+
+		rig.fill(1, 9, -2, 2, 0, 1, net.minecraft.block.Blocks.AIR);
+		for (int f : new int[]{3, 6}) rig.set(f, 0, 0, org.devines.paratech.ModBlocks.POWER_BRIDGE);
+		org.devines.paratech.bridge.Bridges.of(world).link(rig.at(3, 0, 0), rig.at(6, 0, 0));
+		for (int f : new int[]{2, 7}) rig.set(f, 0, 0, ModBlocks.BATTERY_BUFFER);
+		org.devines.rubies.machine.MachineBlockEntity far = rig.be(7, 0, 0, org.devines.rubies.machine.MachineBlockEntity.class);
+		int before = far.getEnergy();
+		for (int i = 0; i < 50; i++) CopperWire.push(world, rig.at(2, 0, 0), 100, Spu.WIRE_PER_SECOND, true);
+		check.accept(far.getEnergy() == before, "a Rubies buffer doesn't feed another over a power bridge");
+		var bridge = rig.be(3, 0, 0, org.devines.paratech.bridge.PowerBridgeBlockEntity.class);
+		long owed = bridge.owed();
+		int sent = 0;
+		rig.set(2, 0, 0, net.minecraft.block.Blocks.AIR);
+		for (int i = 0; i < 50; i++) sent += CopperWire.push(world, rig.at(2, 0, 0), Spu.WIRE_PER_SECOND, Spu.WIRE_PER_SECOND, false);
+		check.accept(sent == 100 && far.getEnergy() > before && (far.getEnergy() - before) * 1_000L + bridge.owed() - owed == sent * 997L, "but a Rubies generator does, " + sent + " gave " + (far.getEnergy() - before));
+	}
+
 	/** A perpetual motion generator on six blocks of dust, with a Rubies mill and a battery bank at the far end. */
 	private static void selftest(ServerWorld world, BiConsumer<Boolean, String> check) {
 		Rig rig = new Rig(world, world.getSpawnPos().withY(250).add(0, 0, -40), Direction.SOUTH);
@@ -141,6 +172,7 @@ public class SynParatechRubies implements ModInitializer {
 			Rig.fastForward(world, rig.at(4, 0, 0), 6, 2);
 			check.accept(rig.be(7, 1, 0, org.devines.rubies.machine.MachineBlockEntity.class).getEnergy() == Spu.MILL_MAX, "electronum wire from a creative generator fills a burr mill");
 			check.accept(sink.getEnergy() == Rf.ALLOY_MAX, "and an alloy machine at once, got " + sink.getEnergy());
+			bridges(rig, check);
 		} finally {
 			rig.fill(0, 10, -2, 2, -1, 1, net.minecraft.block.Blocks.AIR);
 		}

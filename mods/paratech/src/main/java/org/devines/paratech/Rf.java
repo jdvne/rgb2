@@ -17,6 +17,22 @@ public final class Rf {
 	/** Longest run a source looks through. */
 	public static final int WIRE_MAX = 4_096;
 
+	// ---- bridges ---------------------------------------------------------------------------------------------------
+	/** RF an item costs the sending bridge for each block between the two (a straight line, to the nearest block). */
+	public static final int ITEM_BRIDGE_PER_BLOCK = 10;
+	/** What an item bridge holds. */
+	public static final int ITEM_BRIDGE_MAX = 100_000;
+	/** So the farthest it can pay for a single item: 10,000 blocks. */
+	public static final int ITEM_BRIDGE_REACH = ITEM_BRIDGE_MAX / ITEM_BRIDGE_PER_BLOCK;
+	/** At most this many items every so many ticks each way, as fast as a tube. */
+	public static final int ITEM_BRIDGE_ITEMS = 8, ITEM_BRIDGE_INTERVAL = 10;
+	/** Thousandths of the power lost for each block between two power bridges: 1% for every 10. */
+	public static final int POWER_BRIDGE_LOSS = 1;
+	/** At 1,000 blocks nothing would arrive. */
+	public static final int POWER_BRIDGE_REACH = 1_000 / POWER_BRIDGE_LOSS - 1;
+	/** The most RF on their way in a power bridge, a few of Rubies' helpings of 2. */
+	public static final int POWER_BRIDGE_HELD = 10;
+
 	// ---- generators ------------------------------------------------------------------------------------------------
 	/** Perpetual Motion Generators 1 to 6. */
 	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100, MOTION_5_PER_TICK = 250, MOTION_6_PER_TICK = 500;

@@ -1,0 +1,71 @@
+{
+ "title": "Paratech bridges",
+ "items": [
+  {
+   "id": "item_bridge",
+   "text": "Cobblestone goes from the left chest into the near Item Bridge and arrives in the far chest. Right-click both bridges: each says it is linked, where to, and \"10 blocks: 100 RF an item\"",
+   "setup": "A chest, a powered Item Bridge, and its partner 10 blocks on",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig item_bridge"
+   ]
+  },
+  {
+   "id": "item_bridge_back",
+   "text": "Give the far bridge power (sneak to put the Creative Generator on top of it) and put any item in its left slots by hand: it comes out in the near bridge's right slots",
+   "setup": "The same setup; links work both ways",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig item_bridge"
+   ]
+  },
+  {
+   "id": "power_bridge",
+   "text": "The Alloy Machine by the far bridge is full, and the empty bank there stays empty. The bridges' screens say \"10 blocks: 1.0% lost\"",
+   "setup": "A full bank beside a Power Bridge, its partner 10 blocks on",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "paratech rig power_bridge"
+   ]
+  },
+  {
+   "id": "linking",
+   "text": "Click one bridge with the Linking Tool, then the other: green message, and both screens show the other's place. Click one again, then sneak and use the tool: it is cleared (see its tooltip). Break one bridge: the other says Not linked",
+   "setup": "Two Power Bridges that aren't linked, and a tool",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "fill ~-6 ~-1 ~2 ~6 ~-1 ~8 minecraft:smooth_stone",
+    "fill ~-6 ~ ~2 ~6 ~2 ~8 minecraft:air",
+    "setblock ~-3 ~ ~5 paratech:power_bridge",
+    "setblock ~3 ~ ~5 paratech:power_bridge",
+    "give @s paratech:linking_tool"
+   ]
+  },
+  {
+   "id": "bridge_recipes",
+   "text": "In REI, look up how to make both bridges and the Linking Tool: the bridges come two at a time and need T2 Spatial data",
+   "setup": "The three items in your hotbar",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "weather clear",
+    "effect clear @s",
+    "give @s paratech:item_bridge",
+    "give @s paratech:power_bridge",
+    "give @s paratech:linking_tool"
+   ]
+  }
+ ]
+}

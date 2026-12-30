@@ -1136,6 +1136,41 @@ def mote(color):
     return px
 
 
+def bridge_side(frame, glow, mark):
+    """The bridges: an archway of blurite light over a deck, with what crosses it (an item or a bolt) in the middle."""
+    marks = {"item": {6: ".##.", 7: "####", 8: "####", 9: ".##."}, "bolt": {5: "..#.", 6: ".##.", 7: "###.", 8: ".###", 9: ".##.", 10: ".#.."}}[mark]
+    def inner(x, y):
+        if 6 <= x <= 9 and marks.get(y, "....")[x - 6] == "#": return shade(glow, 1.4 if x + y < 15 else .9)
+        if y == 12: return shade(BLURITE_BAR, 1.25 if x % 2 else .8)
+        r = math.hypot(x - 7.5, min(y, 9) - 9)
+        if 4.2 <= r < 5.6 and y < 12: return shade(BLURITE_BAR, 1.3 if x < 8 else .85)
+        return shade(BLURITE, .3) if r < 4.2 and (x + y) % 3 == 0 else None
+    return window(casing(frame, 21, BLURITE_BAR), 1, 1, 14, 14, inner)
+
+
+def bridge_top(frame, glow):
+    """A dish: rings round a lit middle, and four spokes."""
+    base = casing(frame, 22, BLURITE_BAR)
+    def px(x, y):
+        r = math.hypot(x - 7.5, y - 7.5)
+        if r < 1.6: return shade(glow, 1.35 if x + y < 15 else 1)
+        if r < 2.6: return shade(DARK, .8)
+        if r < 5.8 and (x in (7, 8) or y in (7, 8)): return shade(STEEL, 1.2 if x == 7 or y == 7 else .8)
+        if 3.8 <= r < 4.9: return shade(BLURITE_BAR, 1.2 if x + y < 15 else .85)
+        return shade(DARK, 1) if r < 5.8 else base(x, y)
+    return px
+
+
+def linking_tool(x, y):
+    """A glass tip on a blurite neck, over a two-pronged handle of iron with a coil between the prongs."""
+    if 7 <= x <= 8 and y == 1 or 6 <= x <= 9 and 2 <= y <= 4: return shade(GLASS, 1.4 if x <= 7 and y <= 2 else .6 if x == 9 or y == 4 else 1)
+    if 6 <= x <= 9 and 5 <= y <= 8: return shade(BLURITE_BAR, .45 if x in (6, 9) else 1.3 if x == 7 else .9)
+    if 3 <= x <= 12 and y == 9: return shade(IRON, .5)
+    if x in (3, 4, 5, 10, 11, 12) and 10 <= y <= 14: return shade(IRON, .4 if x in (3, 12) or y == 14 else 1.2 if x in (4, 10) else .75)
+    if 6 <= x <= 9 and 10 <= y <= 12: return shade(ELECTRONUM, 1.2 if y % 2 == 0 else .55)
+    return T
+
+
 # The later generators: the face, and the casing and hub color of the top and bottom.
 GENERATORS = {
     "perpetual_motion_generator_2": (overbalanced, casing(STEEL, 12, REDSTONE), REDSTONE),
@@ -1199,6 +1234,8 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front,
 }
+ITEMS |= {"linking_tool": linking_tool}
+BLOCKS |= {"item_bridge": bridge_side(CASE, GOLD, "item"), "item_bridge_top": bridge_top(CASE, GOLD), "power_bridge": bridge_side(0xC9B23C, ELECTRONUM, "bolt"), "power_bridge_top": bridge_top(0xC9B23C, ELECTRONUM)}
 BLOCKS |= {f"glyph_experiment_{n}{o}": f(o != "") for n, f in (("side", scribe_side), ("top", scribe_top)) for o in ("", "_on")}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}

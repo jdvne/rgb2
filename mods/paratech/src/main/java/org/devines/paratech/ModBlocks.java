@@ -20,6 +20,10 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.world.poi.PointOfInterestType;
+import org.devines.paratech.bridge.BridgeBlock;
+import org.devines.paratech.bridge.BridgeKind;
+import org.devines.paratech.bridge.ItemBridgeBlockEntity;
+import org.devines.paratech.bridge.PowerBridgeBlockEntity;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
@@ -101,6 +105,8 @@ public final class ModBlocks {
 	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
 	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), metal(MapColor.YELLOW).strength(3.5f));
+	public static final Block ITEM_BRIDGE = register("item_bridge", s -> new BridgeBlock(s, () -> ModBlocks.ITEM_BRIDGE_BE, BridgeKind.ITEM), metal(MapColor.LIGHT_BLUE).strength(3.5f));
+	public static final Block POWER_BRIDGE = register("power_bridge", s -> new BridgeBlock(s, () -> ModBlocks.POWER_BRIDGE_BE, BridgeKind.POWER), metal(MapColor.YELLOW).strength(3.5f));
 	public static final Block PERPETUAL_MOTION_GENERATOR_1 = motion("perpetual_motion_generator_1", MapColor.STONE_GRAY, Rf.MOTION_PER_TICK, AnomalyData.PERPETUAL_MOTION_2);
 	public static final Block PERPETUAL_MOTION_GENERATOR_2 = motion("perpetual_motion_generator_2", MapColor.IRON_GRAY, Rf.MOTION_2_PER_TICK, AnomalyData.PERPETUAL_MOTION_3);
 	public static final Block PERPETUAL_MOTION_GENERATOR_3 = motion("perpetual_motion_generator_3", MapColor.GOLD, Rf.MOTION_3_PER_TICK, AnomalyData.PERPETUAL_MOTION_4);
@@ -147,6 +153,8 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> CRAFTING_MACHINE_BE = be("crafting_machine", CrafterBlockEntity::crafting, CRAFTING_MACHINE);
 	public static final BlockEntityType<?> RECONSTITUTION_MACHINE_BE = be("reconstitution_machine", CrafterBlockEntity::reconstitution, RECONSTITUTION_MACHINE);
 	public static final BlockEntityType<?> ELECTRONUM_BATTERY_BANK_BE = be("electronum_battery_bank", BatteryBankBlockEntity::new, ELECTRONUM_BATTERY_BANK);
+	public static final BlockEntityType<ItemBridgeBlockEntity> ITEM_BRIDGE_BE = be("item_bridge", ItemBridgeBlockEntity::new, ITEM_BRIDGE);
+	public static final BlockEntityType<PowerBridgeBlockEntity> POWER_BRIDGE_BE = be("power_bridge", PowerBridgeBlockEntity::new, POWER_BRIDGE);
 	/** All the generators; the name is from when there was one, and saved worlds have it. */
 	public static final BlockEntityType<?> PERPETUAL_MOTION_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new,
 		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6);

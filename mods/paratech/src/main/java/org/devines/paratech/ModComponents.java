@@ -7,6 +7,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
+import org.devines.paratech.bridge.LinkingToolItem;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.Processed;
 
@@ -25,6 +26,10 @@ public final class ModComponents {
 	/** The items a tube filter lets through. */
 	public static final ComponentType<List<Item>> FILTER = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("filter"),
 		ComponentType.<List<Item>>builder().codec(Registries.ITEM.getCodec().listOf()).packetCodec(PacketCodecs.registryValue(RegistryKeys.ITEM).collect(PacketCodecs.toList())).build());
+
+	/** The bridge a linking tool was used on first. */
+	public static final ComponentType<LinkingToolItem.First> LINK = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("link"),
+		ComponentType.<LinkingToolItem.First>builder().codec(LinkingToolItem.First.CODEC).packetCodec(LinkingToolItem.First.PACKET_CODEC).build());
 
 	/** No longer used: worms from before their clock was hidden still have it, and lose it on a player or the ground. Without it those stacks would fail to load. */
 	public static final ComponentType<Integer> WORM_AGE = Registry.register(Registries.DATA_COMPONENT_TYPE, Paratech.id("worm_age"),
