@@ -719,6 +719,40 @@ def cradle(x, y):
     return window(case, 1, 1, 14, 14, inner)(x, y)
 
 
+BOARD = 0x1F6B3E
+# Lines on the circuit boards of generator 6: corner points, from where a signal starts to where it ends. Side: in from the left, through the chip, out on the right.
+SIDE_LINES = [[(1, 3), (4, 3), (4, 6), (5, 6)], [(1, 8), (5, 8)], [(1, 12), (3, 12), (3, 10), (5, 10)], [(10, 6), (12, 6), (12, 3), (14, 3)], [(10, 8), (14, 8)], [(10, 10), (11, 10), (11, 12), (14, 12)],
+    [(7, 5), (7, 1)], [(8, 11), (8, 14)]]
+TOP_LINES = [[(7, 5), (7, 3), (3, 3), (3, 7), (5, 7)], [(10, 8), (12, 8), (12, 12), (8, 12), (8, 10)], [(10, 6), (13, 6), (13, 2), (10, 2)], [(5, 9), (2, 9), (2, 13), (5, 13)]]
+
+
+def board(lines, chip, still=False):
+    """Signals running along the lines of a circuit board, a bright head and a fading tail, round and round with nothing driving them."""
+    paths = []
+    for corners in lines:
+        path = [corners[0]]
+        for (x1, y1), (x2, y2) in zip(corners, corners[1:]):
+            for i in range(max(abs(x2 - x1), abs(y2 - y1))): path.append((path[-1][0] + (x2 > x1) - (x2 < x1), path[-1][1] + (y2 > y1) - (y2 < y1)))
+        paths.append(path)
+    x0, y0, x1, y1 = chip
+    def px(x, y):
+        frame, y = y // 16, y % 16
+        if x in (0, 15) or y in (0, 15): return shade(ELECTRONUM, 1.2) if x in (0, 15) and y in (0, 15) else shade(SCRANTONUM, .5 if x == 15 or y == 15 else 1.1 if x == 0 or y == 0 else .8, RUST)
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            if x in (x0, x1) or y in (y0, y1): return shade(DARK, 1.18 if x == x0 or y == y0 else .7)
+            beat = 0 if still else .5 + .5 * math.sin(2 * math.pi * (frame / WHEEL_FRAMES + (x * 3 + y * 5) % 4 / 4))
+            return shade(CYAN, .35 + 1.1 * beat)
+        for n, path in enumerate(paths):
+            if (x, y) not in path: continue
+            if still: return shade(GOLD, .85)
+            loop = WHEEL_FRAMES                                                  # each line is one signal a loop, or two on a long one
+            behind = (frame + n * 5 - path.index((x, y))) % loop
+            return shade(WHITE, 1) if behind == 0 else shade(CYAN, 1.5 - .25 * behind) if behind < 4 else shade(GOLD, .85)
+        if (x, y) in ((2, 5), (13, 10), (5, 13), (10, 2)): return shade(REDSTONE if (frame // 3 + x) % 2 and not still else GREEN, 1.3)   # lamps
+        return shade(BOARD, .85 if noise(x, y, 77) > .75 else 1)
+    return px
+
+
 CREATIVE = 0xC04AD8
 
 
@@ -1171,6 +1205,9 @@ BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
 ANIMATED = {"processing_experiment_working": experiment("working"), "processing_experiment_source": experiment("source"), "perpetual_motion_generator_1": wheel, "perpetual_motion_generator_1_top": glow_top,
     **{n: face for n, (face, _, _) in GENERATORS.items()}, **{f"{n}_top": stamped(base, c) for n, (_, base, c) in GENERATORS.items()}}
+# generator 6 is a circuit board all over, not a casing with a hub
+ANIMATED |= {"perpetual_motion_generator_6": board(SIDE_LINES, (5, 5, 10, 11)), "perpetual_motion_generator_6_top": board(TOP_LINES, (5, 5, 10, 10))}
+BLOCKS["perpetual_motion_generator_6_bottom"] = board(TOP_LINES, (5, 5, 10, 10), still=True)
 
 # ---- fastfoot ------------------------------------------------------------------------------------------------------
 

@@ -106,6 +106,7 @@ public final class ModBlocks {
 	public static final Block PERPETUAL_MOTION_GENERATOR_3 = motion("perpetual_motion_generator_3", MapColor.GOLD, Rf.MOTION_3_PER_TICK, AnomalyData.PERPETUAL_MOTION_4);
 	public static final Block PERPETUAL_MOTION_GENERATOR_4 = motion("perpetual_motion_generator_4", MapColor.BLACK, Rf.MOTION_4_PER_TICK, AnomalyData.PERPETUAL_MOTION_5);
 	public static final Block PERPETUAL_MOTION_GENERATOR_5 = motion("perpetual_motion_generator_5", MapColor.ORANGE, Rf.MOTION_5_PER_TICK, AnomalyData.PERPETUAL_MOTION_6);
+	public static final Block PERPETUAL_MOTION_GENERATOR_6 = motion("perpetual_motion_generator_6", MapColor.DARK_GREEN, Rf.MOTION_6_PER_TICK, AnomalyData.PERPETUAL_MOTION_7);
 	/** For testing: no recipe, and in survival it can be neither broken nor picked up. */
 	public static final Block CREATIVE_GENERATOR = register("creative_generator", s -> new PoweredBlock(s, () -> ModBlocks.CREATIVE_GENERATOR_BE), metal(MapColor.MAGENTA).strength(-1f, 3_600_000f).dropsNothing());
 	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
@@ -148,7 +149,7 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> ELECTRONUM_BATTERY_BANK_BE = be("electronum_battery_bank", BatteryBankBlockEntity::new, ELECTRONUM_BATTERY_BANK);
 	/** All the generators; the name is from when there was one, and saved worlds have it. */
 	public static final BlockEntityType<?> PERPETUAL_MOTION_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new,
-		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5);
+		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6);
 	public static final BlockEntityType<?> CREATIVE_GENERATOR_BE = be("creative_generator", CreativeGeneratorBlockEntity::new, CREATIVE_GENERATOR);
 	public static final BlockEntityType<?> ALLOY_MACHINE_BE = be("alloy_machine", AlloyMachineBlockEntity::new, ALLOY_MACHINE);
 	public static final BlockEntityType<?> BREAKING_MACHINE_BE = be("breaking_machine", BreakingMachineBlockEntity::new, BREAKING_MACHINE);

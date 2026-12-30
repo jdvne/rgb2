@@ -62,10 +62,10 @@ public final class Rigs {
 	private static final String GLYPHS = "hihfdfhihaaaa";
 	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
 	/** The same for the Quantum Coil and what follows from it, and the data each needs. */
-	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss"};
-	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5};
-	/** Perpetual Motion Generators 1 to 5. */
-	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5);
+	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DyQyzwwz"};
+	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6};
+	/** Perpetual Motion Generators 1 to 6. */
+	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6);
 
 	/** Where the "generators" rig has the i-th of them. */
 	public static int lane(int i) { return 2 * i + 1 - GENERATORS.size(); }
@@ -583,6 +583,11 @@ public final class Rigs {
 			case '4' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_4, count);
 			case 'p' -> named("encoded_copper_ingot", count);
 			case 'q' -> named("hyper_compressed_iron_sheet", count);
+			case '5' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_5, count);
+			case 'D' -> stack(ModItems.DIAMOND_JEWEL, count);
+			case 'Q' -> stack(ModItems.QUANTUM_COIL, count);
+			case 'y' -> named("encoded_gold_ingot", count);
+			case 'z' -> named("hyper_compressed_scrantonum_sheet", count);
 			case 'O' -> named("encoded_obsidian", count);
 			case 'e' -> named("encoded_electronum_ingot", count);
 			case 'w' -> named("hyper_compressed_carbon_steel_sheet", count);

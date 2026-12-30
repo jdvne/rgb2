@@ -48,6 +48,7 @@ lower ones of its kind and does for their recipes.
 | T4 Perpetual Motion | a Perpetual Motion Generator 3 |
 | T5 Perpetual Motion | a Perpetual Motion Generator 4 |
 | T6 Perpetual Motion | a Perpetual Motion Generator 5 |
+| T7 Perpetual Motion | a Perpetual Motion Generator 6 (nothing uses it yet) |
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
@@ -119,6 +120,12 @@ i . . . T      Material Encoding Machine: T1 Processing
 . u M u .
 T . . . i
 
+z . . . w      Perpetual Motion Generator 6: T6 Perpetual Motion
+. g Q e .      z, w hyper-compressed scrantonum and carbon steel sheets, g encoded gold, e encoded electronum,
+. D 5 D .      Q quantum coil, D diamond jewel, 5 Generator 5
+. g Q g .
+w . . . z
+
 s . . . s      Perpetual Motion Generator 5: T5 Perpetual Motion
 . c i c .      s steel gearbox, c encoded copper, i hyper-compressed iron sheet, S scrantonum, 4 Generator 4
 . S 4 S .
@@ -141,7 +148,7 @@ Ingredients for later things, from an ordinary crafting table (rows top to botto
 
 RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a second. Banks don't feed banks.
 
-- **Perpetual Motion Generators 1 to 4**: 10, 25, 50 and 100 RF a tick; each stores 200 ticks' worth. One block class and one block entity
+- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust still 2 RF a second. Each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
   carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 2 RF.

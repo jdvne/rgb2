@@ -1,0 +1,22 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "yQe",
+    "D5D",
+    "yQy"
+  ],
+  "corners": "zwwz",
+  "key": {
+    "y": "paratech:encoded_gold_ingot",
+    "Q": "paratech:quantum_coil",
+    "e": "paratech:encoded_electronum_ingot",
+    "D": "paratech:diamond_jewel",
+    "5": "paratech:perpetual_motion_generator_5",
+    "z": "paratech:hyper_compressed_scrantonum_sheet",
+    "w": "paratech:hyper_compressed_carbon_steel_sheet"
+  },
+  "data": "perpetual_motion_6",
+  "result": {
+    "id": "paratech:perpetual_motion_generator_6"
+  }
+}

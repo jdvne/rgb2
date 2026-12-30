@@ -81,7 +81,7 @@ public final class ModItems {
 				e.add(ANOMALOUS_DATA_TOOL); e.add(tool(AnomalyData.values()));
 				e.add(ModBlocks.CRAFTING_MACHINE); e.add(ModBlocks.RECONSTITUTION_MACHINE); e.add(ModBlocks.ALLOY_MACHINE); e.add(ModBlocks.BREAKING_MACHINE);
 				e.add(ModBlocks.HYPER_COMPRESSION_MACHINE); e.add(ModBlocks.MATERIAL_ENCODING_MACHINE); e.add(ModBlocks.PROCESSING_EXPERIMENT);
-				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_2); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_3); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_4); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_5);
+				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_2); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_3); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_4); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_5); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_6);
 				e.add(ModBlocks.CREATIVE_GENERATOR); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
 				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_WIRE);
 				e.add(COPPER_NUGGET); e.add(GUIDE_TO_HIDE_TANNING);
