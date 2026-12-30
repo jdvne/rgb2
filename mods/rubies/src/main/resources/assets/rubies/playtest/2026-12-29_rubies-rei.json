@@ -1,0 +1,83 @@
+{
+ "title": "Rubies recipes in REI",
+ "items": [
+  {
+   "id": "burr_page",
+   "text": "REI's recipe for the Burr is a Machining Table page: the 4 by 2 grid with the iron laid out, \"Instant\" with a power cost above it, and \"Also works mirrored\" below. Nothing overlaps or runs over the edge",
+   "setup": "A Burr in your hand",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "give @s rubies:burr"
+   ],
+   "hint": "Point at it in the inventory and press R",
+   "auto": {
+    "signal": "rubies:rei_machining"
+   }
+  },
+  {
+   "id": "plate_page",
+   "text": "The Lithium Plate's page shows a 2 by 2 square and says \"Works anywhere on the grid\"",
+   "setup": "A Lithium Plate in your hand",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "give @s rubies:lithium_plate"
+   ],
+   "hint": "Point at it in the inventory and press R"
+  },
+  {
+   "id": "mill_page",
+   "text": "REI's uses of the Burr Mill are its recipes, with an animated arrow and the seconds and power over it. Mustard Powder and Black Pepper from Eat Everything are among them",
+   "setup": "A Burr Mill in your hand",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "give @s rubies:burr_mill"
+   ],
+   "hint": "Point at it in the inventory and press U",
+   "auto": {
+    "signal": "rubies:rei_grinding"
+   }
+  },
+  {
+   "id": "table_plus",
+   "text": "In the table's screen, clicking the arrow opens the Machining Table page. The + on the Lithium Plate lays four ingots out and the plate shows as the result; with shift it lays out as many as you have",
+   "setup": "A powered machining table two blocks ahead (take the iron out first), and lithium and iron on you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "rubies rig table"
+   ]
+  },
+  {
+   "id": "mill_plus",
+   "text": "In the mill's screen, clicking the arrow opens the Burr Mill page, and the + on Iron Dust puts an ingot in the mill, which grinds it",
+   "setup": "A generator with coal wired to a mill and a table, half a minute in, and iron ingots on you",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "rubies rig power",
+    "rubies ff 30",
+    "give @s minecraft:iron_ingot 16"
+   ]
+  },
+  {
+   "id": "joined",
+   "text": "On a client that joined someone else's game, both pages are there with the same recipes",
+   "setup": "A Burr and a Burr Mill. Do this one on a friend's world or the dev server",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "spreadplayers ~ ~ 0 1 false @s",
+    "give @s rubies:burr",
+    "give @s rubies:burr_mill"
+   ]
+  }
+ ]
+}

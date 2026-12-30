@@ -26,7 +26,7 @@ Press **H** (or `/tryitout`) for tutorials grouped by mod. Each step either expl
 
 ### What's in the pack
 - **Ours:** Cheloniculture, Rubies, Eat Everything, Briars, Paratech, Try It Out, Pack Core (shared library), plus the synergies that join them
-- **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages, Rubies' burr mill recipes and Paratech's machine recipes
+- **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages, Rubies' burr mill and machining table recipes and Paratech's machine recipes
 - **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
 - **OptiFine-style extras:** Iris (shader support), Sodium Extra (video settings, FPS/coords overlays), Zoomify (zoom key)
 - **Multiplayer:** Essential (invite friends, no server needed)

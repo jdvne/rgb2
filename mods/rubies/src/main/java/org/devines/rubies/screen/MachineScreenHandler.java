@@ -33,6 +33,8 @@ public abstract class MachineScreenHandler extends ScreenHandler {
 		machineSlots++;
 		return addSlot(new Slot(inv, index, x, y) {
 			@Override public boolean canInsert(ItemStack stack) { return inv.isValid(index, stack); }
+			/** Vanilla asks canInsert of whatever is in the slot; an empty one must say yes, or REI's + refuses to fill it. */
+			@Override public boolean canTakePartial(PlayerEntity player) { return !hasStack() || super.canTakePartial(player); }
 		});
 	}
 

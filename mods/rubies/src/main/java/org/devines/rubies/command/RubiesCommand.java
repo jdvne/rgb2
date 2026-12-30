@@ -45,6 +45,8 @@ import java.util.List;
  * {@code ./dev smoke} runs.
  */
 public final class RubiesCommand {
+	/** Self-test checks that synergies add. */
+	public static final List<java.util.function.BiConsumer<net.minecraft.server.world.ServerWorld, java.util.function.BiConsumer<Boolean, String>>> EXTRA_CHECKS = new java.util.ArrayList<>();
 	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table");
 	static final List<String> ORES = List.of("lithium", "ruby");
 	private static final SuggestionProvider<ServerCommandSource> RIG_NAMES = (c, b) -> CommandSource.suggestMatching(RIGS, b);
