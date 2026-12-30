@@ -49,5 +49,14 @@
   "death.attack.briars.kudzu.player": "%1$s was consumed by kudzu in their sleep",
   "command.briars.bed": "A bed with kudzu growing beside it. Sleep in it at night, in survival, if you dare",
   "command.briars.bed.clean": "A bed with nothing growing near it, for comparison",
-  "command.briars.bed.villager": "The bed belongs to the villager beside it. It only sleeps at night"
+  "command.briars.bed.villager": "The bed belongs to the villager beside it. It only sleeps at night",
+  "block.briars.quicksand": "Quicksand",
+  "death.attack.briars.quicksand": "%1$s was swallowed by quicksand",
+  "death.attack.briars.quicksand.player": "%1$s was swallowed by quicksand while fighting %2$s",
+  "gamerule.doQuicksand": "Deadly quicksand",
+  "gamerule.doQuicksand.description": "Whether quicksand smothers whoever goes under, and whether new jungle chunks get pools of it. When off, it still holds you.",
+  "command.briars.quicksand": "A quicksand pool, 3 deep, with plain sand to its right to compare. Its middle is 5 blocks ahead of where you stood",
+  "command.briars.find.quicksand": "A quicksand pool at %s in %s (looked through %s chunks)",
+  "command.briars.find.quicksand.none": "No quicksand pool in %s chunks of %s",
+  "command.briars.quicksand.survey": "%s: %s pools in %s chunks, one every %s; %s to %s blocks; %s open sides"
 }

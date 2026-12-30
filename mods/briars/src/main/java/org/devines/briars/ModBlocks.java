@@ -72,6 +72,12 @@ public final class ModBlocks {
 		.pistonBehavior(PistonBehavior.DESTROY));
 	public static final Item THISTLE_ITEM = blockItem(THISTLE);
 
+	/** Full and opaque to look at, but nothing stands on it. {@code solid}: water doesn't wash into it. */
+	public static final Block QUICKSAND = block("quicksand", org.devines.briars.block.QuicksandBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.PALE_YELLOW)
+		.strength(1f).sounds(BlockSoundGroup.MUD).solid().solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> true)
+		.allowsSpawning((s, w, p, type) -> false));
+	public static final Item QUICKSAND_ITEM = blockItem(QUICKSAND);
+
 	// Berries that people really do prepare: blackberry and gooseberry jam, and prickly pears with the spines singed off.
 	// (Greenbrier berries are seedy and bland; nobody bothers.)
 	public static final Item BRAMBLE_JAM = jam("bramble_jam");
@@ -115,7 +121,10 @@ public final class ModBlocks {
 		fire.add(KUDZU_SHROUD, 15, 100);
 		fire.add(THISTLE, 60, 100);
 		LandPathNodeTypesRegistry.register(THISTLE, PathNodeType.DAMAGE_OTHER, PathNodeType.DANGER_OTHER);
+		// the same type twice: Fabric gives the second one for the block itself too, and mobs would then walk onto it. Vanilla makes the edge DANGER_OTHER
+		LandPathNodeTypesRegistry.register(QUICKSAND, PathNodeType.DAMAGE_OTHER, PathNodeType.DAMAGE_OTHER);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> {
+			e.addAfter(Items.RED_SANDSTONE, QUICKSAND_ITEM);
 			e.addAfter(Items.SWEET_BERRIES, BERRIES.values().toArray(Item[]::new));
 			e.addAfter(Items.VINE, KUDZU_ITEM, KUDZU_MAT_ITEM, DENSE_KUDZU_MAT_ITEM);
 			e.addAfter(Items.FERN, THISTLE_ITEM);

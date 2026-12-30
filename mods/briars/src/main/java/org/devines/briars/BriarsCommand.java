@@ -32,6 +32,8 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.KudzuBlock;
+import org.devines.briars.command.QuicksandChecks;
+import org.devines.briars.command.QuicksandCommand;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +43,7 @@ import java.util.function.Predicate;
 /**
  * /briars (op only): {@code patch} (every briar at every stage, in front of you), {@code kudzu} (a kudzu plot: grass, a
  * tree, a log pillar and a planks hut, with one patch of kudzu), {@code spread [rounds]} (fast-forwards nearby kudzu),
- * {@code grow} (grows nearby briars to full), {@code find <bush>|kudzu} and {@code selftest}, which {@code ./dev smoke} runs.
+ * {@code grow} (grows nearby briars to full), {@code quicksand} ({@link QuicksandCommand}), {@code find <bush>|kudzu|quicksand} and {@code selftest}, which {@code ./dev smoke} runs.
  */
 public final class BriarsCommand {
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -80,6 +82,7 @@ public final class BriarsCommand {
 				c.getSource().sendFeedback(() -> Text.translatable("command.briars.grow", n), false);
 				return 1;
 			}))
+			.then(QuicksandCommand.node())
 			.then(find())
 			.then(CommandManager.literal("selftest").executes(c -> selftest(c.getSource()))));
 	}
@@ -89,6 +92,7 @@ public final class BriarsCommand {
 		var find = CommandManager.literal("find");
 		for (Briar briar : Briar.values())
 			find.then(CommandManager.literal(briar.bush).executes(c -> find(c.getSource(), b -> briar.biomes.stream().anyMatch(b::matchesKey))));
+		find.then(QuicksandCommand.find());
 		return find.then(CommandManager.literal("kudzu").executes(c -> find(c.getSource(), b -> ModWorld.KUDZU_BIOMES.stream().anyMatch(b::matchesKey))));
 	}
 
@@ -482,6 +486,8 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 			for (int round = 0; round < 20; round++) world.getBlockState(origin).randomTick(world, origin, world.getRandom());
 			check.accept(countAround(world, origin, 10, ModBlocks.KUDZU) + countAround(world, origin, 10, ModBlocks.KUDZU_MAT)
 				+ countAround(world, origin, 10, ModBlocks.DENSE_KUDZU_MAT) == 1 && !KudzuBlock.underSky(world, origin), "kudzu under a roof doesn't spread");
+
+			QuicksandChecks.run(world, origin, check);
 
 			// world generation
 			for (Briar b : Briar.values()) {
