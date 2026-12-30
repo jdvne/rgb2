@@ -12,6 +12,8 @@ import org.devines.packcore.client.PowerSwitch;
 import org.devines.paratech.screen.ParaScreenHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
+
 /** A code-drawn panel with a frame per slot, sized by its handler. Subclasses draw their parts in {@link #drawMachine}. */
 abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> {
 	private int mouseX, mouseY;
@@ -45,6 +47,11 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 	protected void energy(DrawContext ctx, int rx, int ry, int h, int max) {
 		Gui.gauge(ctx, x + rx, y + ry, 10, h, handler.get(0) / (float) max, Gui.RF);
 		hover(rx - 1, ry - 1, 12, h + 2, Text.translatable("tooltip.paratech.rf", Power.number(handler.get(0)), Power.text(max)));
+	}
+
+	/** Why the machine stands still. That it works, or has nothing to work on, its arrow and slots show: no text for those. */
+	protected void trouble(DrawContext ctx, String machine, Enum<?> status, int rx, int ry, Object... args) {
+		if (!status.name().equals("WORKING")) label(ctx, Text.translatable("gui.paratech." + machine + "." + status.name().toLowerCase(Locale.ROOT), args), rx, ry, true);
 	}
 
 	/** Small dark text on the panel. */

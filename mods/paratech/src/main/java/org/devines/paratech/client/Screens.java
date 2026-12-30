@@ -66,7 +66,7 @@ final class Screens {
 			var status = BreakingMachineBlockEntity.Status.values()[Math.floorMod(handler.get(3), BreakingMachineBlockEntity.Status.values().length)];
 			boolean blocked = status == BreakingMachineBlockEntity.Status.POWER || status == BreakingMachineBlockEntity.Status.FULL;
 			Gui.arrow(ctx, x + 60, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
-			label(ctx, Text.translatable("gui.paratech.breaking." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 75, true);
+			trouble(ctx, "breaking", status, 88, 75);
 			energy(ctx, 10, 17, 52, Rf.BREAKER_MAX);
 		}
 	}
@@ -79,7 +79,7 @@ final class Screens {
 			var status = ConverterBlockEntity.Status.values()[Math.floorMod(handler.get(3), ConverterBlockEntity.Status.values().length)];
 			boolean blocked = status == ConverterBlockEntity.Status.FULL || status == ConverterBlockEntity.Status.WATER || status == ConverterBlockEntity.Status.POWER;
 			Gui.arrow(ctx, x + 82, y + 30, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
-			label(ctx, Text.translatable("gui.paratech.converter." + status.name().toLowerCase(java.util.Locale.ROOT), handler.get(4)), 93, 56, true);
+			if (status != ConverterBlockEntity.Status.NOTHING) trouble(ctx, "converter", status, 93, 56, handler.get(4));
 			energy(ctx, 10, 17, 52, handler.kind.maxEnergy);
 		}
 	}
@@ -125,7 +125,7 @@ final class Screens {
 			var status = all[Math.floorMod(handler.get(3), all.length)];
 			boolean blocked = status != DrugMachineBlockEntity.Status.NOTHING && status != DrugMachineBlockEntity.Status.WORKING;
 			Gui.arrow(ctx, x + 102, y + 33, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
-			label(ctx, Text.translatable("gui.paratech.drug." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 76, true);
+			trouble(ctx, "drug", status, 88, 76);
 			energy(ctx, 10, 17, 52, Rf.DRUG_MAX);
 			FluidVariant fluid = FluidVariant.of(Registries.FLUID.get(handler.get(5)));
 			Gui.gauge(ctx, x + 28, y + 17, 12, 52, handler.get(4) / (float) Rf.DRUG_TANK, fluid.isBlank() ? 0 : 0xFF000000 | FluidVariantRendering.getColor(fluid));
@@ -242,7 +242,7 @@ final class Screens {
 			var status = WorkBlockEntity.Status.values()[Math.floorMod(handler.get(3), WorkBlockEntity.Status.values().length)];
 			boolean blocked = status == WorkBlockEntity.Status.POWER || status == WorkBlockEntity.Status.FULL;
 			Gui.arrow(ctx, x + 79, y + 30, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
-			label(ctx, Text.translatable((handler.furnace ? "gui.paratech.smelting." : "gui.paratech.handiwork.") + status.name().toLowerCase(java.util.Locale.ROOT)), 92, 57, true);
+			if (status != WorkBlockEntity.Status.NOTHING) trouble(ctx, handler.furnace ? "smelting" : "handiwork", status, 92, 57);
 			energy(ctx, 10, 17, 52, handler.furnace ? Rf.FURNACE_MAX : Rf.HANDIWORK_MAX);
 		}
 
@@ -262,12 +262,12 @@ final class Screens {
 			var status = PlacingMachineBlockEntity.Status.values()[Math.floorMod(handler.get(2), PlacingMachineBlockEntity.Status.values().length)];
 			boolean blocked = status == PlacingMachineBlockEntity.Status.POWER || status == PlacingMachineBlockEntity.Status.REFUSED || status == PlacingMachineBlockEntity.Status.BUCKETS;
 			Gui.arrow(ctx, x + 114, y + 36, handler.get(1) / (float) Rf.PLACE_TICKS, Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
-			label(ctx, Text.translatable("gui.paratech.placing." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, 75, true);
+			if (status != PlacingMachineBlockEntity.Status.NOTHING) trouble(ctx, "placing", status, 88, 75);
 			energy(ctx, 10, 17, 52, Rf.PLACER_MAX);
 		}
 	}
 
-	/** Either bridge: whether it is linked, where to, and what that costs. */
+	/** Either bridge: where it is linked to, what that costs, and what keeps it from working. */
 	static final class Bridge extends ParaScreen<BridgeScreenHandler> {
 		Bridge(BridgeScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
 
@@ -281,12 +281,12 @@ final class Screens {
 				energy(ctx, 10, 29, 52, Rf.ITEM_BRIDGE_MAX);
 			}
 			var status = handler.status();
-			label(ctx, Text.translatable("gui.paratech.bridge." + status.name().toLowerCase(java.util.Locale.ROOT)), 88, y, true);
-			if (status == BridgeBlockEntity.Status.UNLINKED) { label(ctx, Text.translatable("gui.paratech.bridge.how"), 88, y + 12, true); return; }
+			if (status == BridgeBlockEntity.Status.UNLINKED) { trouble(ctx, "bridge", status, 88, y); return; }
 			BlockPos to = handler.linkedTo();
 			int distance = handler.distance(), loss = BridgeKind.loss(distance);
-			label(ctx, Text.translatable("gui.paratech.bridge.to", to.getX(), to.getY(), to.getZ()), 88, y + 12, true);
-			label(ctx, item ? Text.translatable("gui.paratech.bridge.item_cost", distance, Power.text(BridgeKind.itemCost(distance))) : Text.translatable("gui.paratech.bridge.power_cost", distance, loss / 10 + "." + loss % 10), 88, y + 24, true);
+			label(ctx, Text.translatable("gui.paratech.bridge.to", to.getX(), to.getY(), to.getZ()), 88, y, true);
+			label(ctx, item ? Text.translatable("gui.paratech.bridge.item_cost", distance, Power.text(BridgeKind.itemCost(distance))) : Text.translatable("gui.paratech.bridge.power_cost", distance, loss / 10 + "." + loss % 10), 88, y + 12, true);
+			if (status != BridgeBlockEntity.Status.READY) trouble(ctx, "bridge", status, 88, y + 24);
 		}
 	}
 

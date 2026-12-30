@@ -20,6 +20,7 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 7. Item/block assets use 1.21.4 format: `assets/<id>/items/<name>.json` (item model definition), `models/item/`, `textures/item/`, `lang/en_us.json`. Items need `Item.Settings().registryKey(key)`.
 8. Power is one thing in two units, 1 SPU = 10 RF (packcore `Power`): code holds RF, and each player picks what they see (`client/PowerSwitch`, a button on every powered machine's screen). Never write an amount with its unit in a language file: use `%s` with `Power.text`/`number` where a client draws it that moment, and `Power.asText`/`asNumber` (a `Text`) in anything a server sends or that is kept, tutorials (`.with(...)`) and tooltips included. `PowerChecks.language` in a mod's self-test checks its language file; commands may name RF.
 9. Mappings are Yarn; client-only code must stay out of common classes (client entrypoint classes are fine).
+10. No description text in the game (tooltips, screens, action bar) unless an issue asks for it: show only a state, a value, a cost, or why something is stopped, in a few words. How a thing works goes in `docs/`, or on an REI information page if its use can't be guessed.
 
 ## Don'ts
 - Don't commit `run*/`, `build/`, `dist/`. Don't edit `*.lock.json` by hand (`./dev lock --update`).

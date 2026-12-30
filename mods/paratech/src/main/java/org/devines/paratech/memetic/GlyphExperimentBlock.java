@@ -47,19 +47,20 @@ public class GlyphExperimentBlock extends MachineBlock {
 
 	/** Starts it, if it isn't running and the player has the levels. Says what came of it. */
 	public static Text use(World world, GlyphExperimentBlockEntity experiment, PlayerEntity player) {
-		if (experiment.running()) return Text.translatable("message.paratech.glyph_experiment.running", experiment.percent()).formatted(Formatting.GRAY);
+		if (experiment.running()) return writing(experiment);
 		boolean free = player.getAbilities().creativeMode;
 		if (!free && player.experienceLevel < Tuning.EXPERIMENT_LEVELS) return Text.translatable("message.paratech.levels", Tuning.EXPERIMENT_LEVELS).formatted(Formatting.RED);
 		if (!free) player.addExperienceLevels(-Tuning.EXPERIMENT_LEVELS);
 		experiment.start();
 		world.playSound(null, experiment.getPos(), SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.BLOCKS, 1, 0.6f);
 		PackCore.signal("paratech:glyph_experiment");
-		return Text.translatable("message.paratech.glyph_experiment.started").formatted(Formatting.GOLD);
+		return writing(experiment);
 	}
+
+	private static Text writing(GlyphExperimentBlockEntity experiment) { return Text.translatable("message.paratech.glyph_experiment.running", experiment.percent()).formatted(Formatting.GOLD); }
 
 	@Override
 	public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
-		tooltip.add(Text.translatable("tooltip.paratech.glyph_experiment").formatted(Formatting.GRAY));
 		tooltip.add(Text.translatable("tooltip.paratech.levels", Tuning.EXPERIMENT_LEVELS).formatted(Formatting.GRAY));
 	}
 }

@@ -23,6 +23,7 @@ public final class PowerSwitch extends PressableWidget {
 
 	private PowerSwitch(int x, int y) {
 		super(x, y, W, H, Text.empty());
+		setTooltip(Tooltip.of(Text.translatable("gui.packcore.power_rate", Power.RF_PER_SPU)));
 		label();
 	}
 
@@ -33,11 +34,7 @@ public final class PowerSwitch extends PressableWidget {
 
 	private static Power.Unit other() { return Power.shown() == Power.Unit.SPU ? Power.Unit.RF : Power.Unit.SPU; }
 
-	private void label() {
-		setMessage(Text.literal(Power.shown().name()));
-		setTooltip(Tooltip.of(Text.translatable("gui.packcore.power_unit", Power.shown().name(), other().name()).append("\n")
-			.append(Text.translatable("gui.packcore.power_rate", Power.RF_PER_SPU))));
-	}
+	private void label() { setMessage(Text.literal(Power.shown().name())); }
 
 	@Override
 	public void onPress() {

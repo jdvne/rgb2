@@ -98,7 +98,6 @@ public class DataToolItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		if (data(stack).isEmpty()) tooltip.add(Text.translatable("tooltip.paratech.no_data").formatted(Formatting.GRAY));
 		for (AnomalyData d : data(stack)) tooltip.add(d.text().formatted(Formatting.AQUA));
 	}
 }

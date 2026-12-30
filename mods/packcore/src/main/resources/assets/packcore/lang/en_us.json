@@ -1,4 +1,3 @@
 {
-  "gui.packcore.power_unit": "Power is shown in %s. Click for %s.",
-  "gui.packcore.power_rate": "1 SPU = %s RF: the same power in a bigger and a smaller unit. Only the numbers you see change."
+  "gui.packcore.power_rate": "1 SPU = %s RF"
 }
