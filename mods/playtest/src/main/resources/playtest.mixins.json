@@ -3,7 +3,9 @@
 	"package": "org.devines.playtest.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"RandomSeedMixin"
+		"RandomSeedMixin",
+		"ServerEntityManagerAccessor",
+		"ServerWorldAccessor"
 	],
 	"client": [
 		"WindowTitleMixin"

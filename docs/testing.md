@@ -43,6 +43,8 @@ moving it to `worldgen`.
   Don't put speed measurements in a self-test.
 - **Dice** come from `world.getRandom()`, `Random.create()` or a fixed seed, never `Math.random()` or `new java.util.Random()`: `Steady` doesn't reach those.
   A check of odds takes enough rolls that any seed passes.
+- **Chunks round spawn** are ready for entities when a suite starts: `Steady` waits for the ones spawn keeps loaded (three chunks each way), which the server doesn't
+  before it says it is done. An entity spawned in a chunk that isn't ready never enters the world until the suite is over, so build near spawn.
 - **Light** is worked out on another thread: call `Light.settle` (packcore) after building and before looking at crops, spawning or growth.
 - **Terrain** is made on other threads too, so its details vary a little even on one seed. In `worldgen`, check what must hold for any terrain, not exact counts,
   and allow for a vanilla structure standing in ours.
