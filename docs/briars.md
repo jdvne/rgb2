@@ -38,7 +38,9 @@ works) and generates in thick patches (a `random_patch` of mixed stages, about o
 | Gooseberry Thorn | taigas, groves, snowy plains, windswept hills | dirt, grass, podzol | Gooseberries | prick + Nausea 8 s |
 
 - **Walking through** a grown briar (stage 1+): speed × 0.6 (a sweet berry bush is 0.8), 1.5 damage each tick you move.
-  Every animal too (sweet berry bushes spare foxes and bees; briars don't). Mobs path around them.
+- **Mobs** treat briars and thistles, at any stage, exactly as sweet berry bushes (issue #65): they never path through one, would rather not
+  pass right beside one, and don't spawn in one. Foxes and bees, who ignore sweet berry bushes, go through unharmed. One that is
+  pushed or knocked in still gets hurt.
 - **Picking** (use at stage 2-3): 1-2 berries (+1 at stage 3), back to stage 1, and it **pricks** you (1 damage).
 - **Breaking** with anything but shears, an axe or a sword pricks you. Grown bushes drop 2-3 berries (stage 3) or 1-2 (stage 2).
 - **Berries** are 0 hunger, 0 saturation, always edible, and hurt (`briars:briar_berry` damage: "ate something thorny").

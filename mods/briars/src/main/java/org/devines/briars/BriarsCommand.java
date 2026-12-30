@@ -34,6 +34,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import org.devines.briars.block.BriarBushBlock;
 import org.devines.briars.block.KudzuBlock;
+import org.devines.briars.command.AvoidChecks;
 import org.devines.briars.command.KudzuWaterChecks;
 import org.devines.briars.command.QuicksandChecks;
 import org.devines.briars.command.QuicksandCommand;
@@ -493,6 +494,7 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 				+ countAround(world, origin, 10, ModBlocks.DENSE_KUDZU_MAT) == 1 && !KudzuBlock.underSky(world, origin), "kudzu under a roof doesn't spread");
 
 			KudzuWaterChecks.run(world, origin, check);
+			AvoidChecks.run(world, origin, check);
 			QuicksandChecks.run(world, origin, check);
 
 			// world generation

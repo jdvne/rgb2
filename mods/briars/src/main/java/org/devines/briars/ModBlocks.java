@@ -121,17 +121,15 @@ public final class ModBlocks {
 		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
 		for (Block bush : BUSHES.values()) {
 			fire.add(bush, 60, 100);
-			// mobs walk around briars, as around sweet berry bushes and cactus
-			LandPathNodeTypesRegistry.register(bush, PathNodeType.DAMAGE_OTHER, PathNodeType.DANGER_OTHER);
+			mobsAvoid(bush);
 		}
 		fire.add(KUDZU, 15, 100);
 		fire.add(KUDZU_MAT, 15, 100);
 		fire.add(DENSE_KUDZU_MAT, 15, 100);
 		fire.add(KUDZU_SHROUD, 15, 100);
 		fire.add(THISTLE, 60, 100);
-		LandPathNodeTypesRegistry.register(THISTLE, PathNodeType.DAMAGE_OTHER, PathNodeType.DANGER_OTHER);
-		// the same type twice: Fabric gives the second one for the block itself too, and mobs would then walk onto it. Vanilla makes the edge DANGER_OTHER
-		LandPathNodeTypesRegistry.register(QUICKSAND, PathNodeType.DAMAGE_OTHER, PathNodeType.DAMAGE_OTHER);
+		mobsAvoid(THISTLE);
+		mobsAvoid(QUICKSAND);
 		Registry.register(Registries.ITEM_GROUP, TAB, FabricItemGroup.builder()
 			.icon(() -> new ItemStack(berry(Briar.BRAMBLE)))
 			.displayName(Text.translatable("itemGroup.briars"))
@@ -150,6 +148,15 @@ public final class ModBlocks {
 			e.addAfter(Items.FERN, THISTLE_ITEM);
 		});
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(e -> e.addAfter(Items.SWEET_BERRIES, BRAMBLE_JAM, GOOSEBERRY_JAM, SINGED_PRICKLY_PEAR));
+	}
+
+	/**
+	 * Mobs keep out of {@code block} and prefer not to pass right by it, as with sweet berry bushes and cactus. The same type twice: in this
+	 * version Fabric gives the second one for the block itself too, so DANGER_OTHER there (as its docs say) would let mobs walk through.
+	 * Vanilla works out DANGER_OTHER for the blocks beside it by itself.
+	 */
+	private static void mobsAvoid(Block block) {
+		LandPathNodeTypesRegistry.register(block, PathNodeType.DAMAGE_OTHER, PathNodeType.DAMAGE_OTHER);
 	}
 
 	private ModBlocks() {}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "briars:bramble",
+    "briars:greenbrier",
+    "briars:prickly_pear_cactus",
+    "briars:gooseberry_thorn",
+    "briars:thistle"
+  ]
+}
