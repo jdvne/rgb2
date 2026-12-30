@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "cheloniculture:crushed_end_stone_layer",
+    "cheloniculture:crushed_end_stone_layer"
+  ],
+  "result": {
+    "id": "cheloniculture:crushed_end_stone",
+    "count": 1
+  }
+}

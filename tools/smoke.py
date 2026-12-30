@@ -24,6 +24,7 @@ SUITES = {
         ("tryitout", "TRYITOUT_SELFTEST", "tryitout selftest", 120),
     ],
     "worldgen": [
+        ("cheloniculture", "CHELO_WORLDGEN", "cheloniculture worldgen", 120),
         ("paratech", "PARATECH_WORLDGEN", "paratech worldgen", 300),
     ],
 }

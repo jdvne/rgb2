@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "hanging=false,layers=1": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height2"
+    },
+    "hanging=true,layers=1": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height2",
+      "x": 180,
+      "uvlock": true
+    },
+    "hanging=false,layers=2": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height4"
+    },
+    "hanging=true,layers=2": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height4",
+      "x": 180,
+      "uvlock": true
+    },
+    "hanging=false,layers=3": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height6"
+    },
+    "hanging=true,layers=3": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height6",
+      "x": 180,
+      "uvlock": true
+    },
+    "hanging=false,layers=4": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height8"
+    },
+    "hanging=true,layers=4": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height8",
+      "x": 180,
+      "uvlock": true
+    },
+    "hanging=false,layers=5": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height10"
+    },
+    "hanging=true,layers=5": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height10",
+      "x": 180,
+      "uvlock": true
+    },
+    "hanging=false,layers=6": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height12"
+    },
+    "hanging=true,layers=6": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height12",
+      "x": 180,
+      "uvlock": true
+    },
+    "hanging=false,layers=7": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height14"
+    },
+    "hanging=true,layers=7": {
+      "model": "cheloniculture:block/crushed_end_stone_layer_height14",
+      "x": 180,
+      "uvlock": true
+    },
+    "hanging=false,layers=8": {
+      "model": "cheloniculture:block/crushed_end_stone"
+    },
+    "hanging=true,layers=8": {
+      "model": "cheloniculture:block/crushed_end_stone"
+    }
+  }
+}

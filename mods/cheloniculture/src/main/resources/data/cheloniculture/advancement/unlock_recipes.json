@@ -13,6 +13,9 @@
     "recipes": [
       "cheloniculture:biome_sample",
       "cheloniculture:blaze_rod",
+      "cheloniculture:crushed_end_stone",
+      "cheloniculture:crushed_end_stone_from_layers",
+      "cheloniculture:crushed_end_stone_layer",
       "cheloniculture:egg_net",
       "cheloniculture:ender_pearl",
       "cheloniculture:genome_scanner",
@@ -32,6 +35,8 @@
       "cheloniculture:sand_from_layers",
       "cheloniculture:sand_layer",
       "cheloniculture:small_tube",
+      "cheloniculture:soul_sand_from_layers",
+      "cheloniculture:soul_sand_layer",
       "cheloniculture:tagging_pliers",
       "cheloniculture:tank_controller",
       "cheloniculture:tank_frame",

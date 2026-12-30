@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "dusted=0": {
+      "model": "cheloniculture:block/suspicious_crushed_end_stone_0"
+    },
+    "dusted=1": {
+      "model": "cheloniculture:block/suspicious_crushed_end_stone_1"
+    },
+    "dusted=2": {
+      "model": "cheloniculture:block/suspicious_crushed_end_stone_2"
+    },
+    "dusted=3": {
+      "model": "cheloniculture:block/suspicious_crushed_end_stone_3"
+    }
+  }
+}

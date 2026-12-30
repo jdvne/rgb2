@@ -13,9 +13,9 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.random.Random;
 import org.devines.cheloniculture.Clutch;
 import org.devines.cheloniculture.ModComponents;
+import org.devines.cheloniculture.automation.NurseryRealm;
 import org.devines.cheloniculture.block.IncubatorClutch;
 import org.devines.cheloniculture.genetics.Genetics;
-import org.devines.cheloniculture.genetics.Marker;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.jetbrains.annotations.Nullable;
@@ -30,12 +30,13 @@ import java.util.Map;
  * <p>
  * Each pool weighs every reachable overworld type by how deep it sits in the breeding tree ({@link TurtleTypes#generation}):
  * {@code decay^generation}, plus a flat bonus for the pool's own favorites, never past the pool's deepest generation
- * (only its favorites may go deeper, up to {@link #MAX_GENERATION}). Nether and end types never come out of the ground. The mother is rolled
+ * (only its favorites may go deeper, up to {@link #MAX_GENERATION}). Nether and End types come only from the two pools of their own
+ * dimension's nests, which hold nothing else. The mother is rolled
  * from the pool; half the time the father is a partner she has a real cross with (so the clutch can hatch something new),
  * otherwise he is rolled on his own.
  */
 public final class NestEggs {
-	/** No wild egg ever has a parent deeper in the tree than this (ore, for the gravel nest's stone line; never the top tiers). */
+	/** No wild egg of the Overworld ever has a parent deeper in the tree than this (ore, for the gravel nest's stone line; never the top tiers). */
 	public static final int MAX_GENERATION = 7;
 	/** Chance the father is picked to make a real cross with the mother. */
 	public static final double CROSS_CHANCE = 0.5;
@@ -47,12 +48,22 @@ public final class NestEggs {
 		LAB(1, 5, 0.6, Map.of()),
 		/** Gravel nests on stony shores: the stone line (hard, industrial, dirt, gravel, stone, ore) on top of the usual. */
 		GRAVEL(0, 4, 0.5, Map.of(TurtleTypes.HARD, 1.0, TurtleTypes.INDUSTRIAL, 0.8, TurtleTypes.DIRT, 0.6,
-			TurtleTypes.GRAVEL, 1.2, TurtleTypes.STONE, 0.6, TurtleTypes.ORE, 0.25));
+			TurtleTypes.GRAVEL, 1.2, TurtleTypes.STONE, 0.6, TurtleTypes.ORE, 0.25)),
+		/**
+		 * Soul sand valley nests: Nether types only, mostly fire and the soul sand, netherrack and Nether wood around them. Capped before
+		 * quartz, crying and ancient debris, and before resourceful, one cross from the top of the tree.
+		 */
+		SOUL(NurseryRealm.NETHER, 10, 0.6, Map.of(TurtleTypes.SOUL_SAND, 0.5, TurtleTypes.NETHERRACK, 0.2, TurtleTypes.NETHER_WOOD, 0.2), List.of()),
+		/** Nests under the outer End islands: End types only. Not ancient, one cross from the top of the tree. */
+		END(NurseryRealm.END, 12, 0.6, Map.of(TurtleTypes.END_STONE, 0.4), List.of(TurtleTypes.ANCIENT));
 
 		public static final Codec<Pool> CODEC = StringIdentifiable.createCodec(Pool::values);
 		final int minGeneration, maxGeneration;
 		final double decay;
 		final Map<TurtleType, Double> bonus;
+		/** The dimension its types come from. Outside the Overworld the odds count from its shallowest type, as all of them sit deep in the tree. */
+		public final NurseryRealm home;
+		private final List<TurtleType> never;
 		private List<Map.Entry<TurtleType, Double>> weights; // built on first use, once every type is registered
 
 		Pool(int minGeneration, int maxGeneration, double decay, Map<TurtleType, Double> bonus) {
@@ -60,17 +71,33 @@ public final class NestEggs {
 			this.maxGeneration = maxGeneration;
 			this.decay = decay;
 			this.bonus = bonus;
+			this.home = NurseryRealm.OVERWORLD;
+			this.never = List.of();
 		}
+
+		Pool(NurseryRealm home, int maxGeneration, double decay, Map<TurtleType, Double> bonus, List<TurtleType> never) {
+			this.minGeneration = 0;
+			this.maxGeneration = maxGeneration;
+			this.decay = decay;
+			this.bonus = bonus;
+			this.home = home;
+			this.never = never;
+		}
+
+		/** No parent from this pool is deeper in the tree than this. */
+		public int deepest() { return home == NurseryRealm.OVERWORLD ? MAX_GENERATION : maxGeneration; }
 
 		/** Every type this pool can roll, with its weight. */
 		public synchronized List<Map.Entry<TurtleType, Double>> weights() {
 			if (weights == null) {
 				List<Map.Entry<TurtleType, Double>> w = new java.util.ArrayList<>();
+				int from = home == NurseryRealm.OVERWORLD ? 0
+					: TurtleTypes.all().stream().filter(t -> wildEligible(t, home)).mapToInt(TurtleTypes::generation).min().orElse(0);
 				for (TurtleType t : TurtleTypes.all()) {
 					int gen = TurtleTypes.generation(t);
-					int cap = bonus.containsKey(t) ? MAX_GENERATION : maxGeneration;
-					if (!wildEligible(t) || gen < minGeneration || gen > cap) continue;
-					w.add(Map.entry(t, Math.pow(decay, gen) + bonus.getOrDefault(t, 0.0)));
+					int cap = bonus.containsKey(t) ? deepest() : maxGeneration;
+					if (!wildEligible(t, home) || never.contains(t) || gen < minGeneration || gen > cap) continue;
+					w.add(Map.entry(t, Math.pow(decay, gen - from) + bonus.getOrDefault(t, 0.0)));
 				}
 				weights = List.copyOf(w);
 			}
@@ -103,9 +130,9 @@ public final class NestEggs {
 		@Override public String asString() { return name().toLowerCase(java.util.Locale.ROOT); }
 	}
 
-	/** Reachable by breeding, and of the overworld: no nether or end type is ever dug up. */
-	public static boolean wildEligible(TurtleType t) {
-		return (t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0) && !t.has(Marker.NETHER) && !t.has(Marker.END);
+	/** Reachable by breeding, and of this dimension: Nether and End types are only ever dug up there. */
+	public static boolean wildEligible(TurtleType t, NurseryRealm home) {
+		return (t == TurtleTypes.GREEN || TurtleTypes.generation(t) > 0) && NurseryRealm.home(t) == home;
 	}
 
 	private static TurtleType pick(List<Map.Entry<TurtleType, Double>> weights, Random random) {

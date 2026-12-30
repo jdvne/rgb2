@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/snow_height8",
+  "textures": {
+    "particle": "cheloniculture:block/crushed_end_stone",
+    "texture": "cheloniculture:block/crushed_end_stone"
+  }
+}
