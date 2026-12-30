@@ -1063,18 +1063,16 @@ def arcs(x, y, f):
     return T
 
 
-def water(x, y, f): return shade(0x3D66E8, 1.35 if (x + f + 3 * y) % 12 < 2 else 1.1 if (x + f + 5 * y) % 7 == 0 else .92)
-
-
 def waterwheel(x, y, f):
-    """Generator 1: six paddles on a rim, dripping."""
+    """Generator 1: six paddles on a rim. The angle grows from right to down, so it turns clockwise as drawn."""
     dx, dy = x - 7.5, y - 7.5
-    r, t, turn = math.hypot(dx, dy), math.atan2(dy, dx), math.pi / 3 * f / WHEEL_FRAMES      # six spokes: a sixth of a turn loops
+    r, turn = math.hypot(dx, dy), math.pi / 3 * f / WHEEL_FRAMES                  # six spokes: a sixth of a turn loops
     if r < 1.5: return shade(STEEL, 1.2)
-    spoke = abs(math.sin(3 * (t - turn))) * r < 2.2
-    if r < 5.9 and spoke and r > 4.6: return shade(ELECTRONUM, 1.4 if dy < 0 else 1)
-    if 3.6 < r < 5: return shade(ELECTRONUM, 1.15 if dx + dy < 0 else .8)
-    return shade(ELECTRONUM, .75) if r < 4.6 and spoke and r > 1.4 and abs(math.sin(3 * (t - turn))) < .5 else T
+    if r > 6.6 or not (2 <= x <= 13 and 2 <= y <= 13): return T
+    arms = [(dx * math.cos(t) + dy * math.sin(t), abs(dx * math.sin(t) - dy * math.cos(t))) for t in (turn + i * math.pi / 3 for i in range(6))]
+    if r > 4.5: return shade(ELECTRONUM, 1.4 if dy < 0 else 1.05) if any(out > 0 and off < .95 for out, off in arms) else T
+    if r > 3.4: return shade(ELECTRONUM, .95 if dx + dy < 0 else .68)
+    return shade(ELECTRONUM, .52) if any(out > 0 and off < .6 for out, off in arms) else T
 
 
 def weights(f):
@@ -1384,7 +1382,7 @@ def contact(x, y):
 PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
     "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
     "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "spawner_generator": (STEEL, ELECTRONUM),
-    "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_table": (STEEL, COPPER), "reconstitution_machine": (CASE, VIOLET)}
+    "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_machine": (CASE, VIOLET)}
 
 # Frames and other parts that keep still.
 BLOCKS |= {
@@ -1401,7 +1399,7 @@ BLOCKS |= {
 }
 ANIMATED = {
     "electronum_winding": frames(winding), "electronum_hoop": frames(hoop), "electronum_hoop_top": frames(hoop_top), "blurite_crystal": crystal(BLURITE_BAR), "power_bridge_arcs": frames(arcs),
-    "perpetual_motion_generator_1_water": frames(water), "perpetual_motion_generator_1_wheel": frames(waterwheel), "perpetual_motion_generator_2_wheel": frames(overbalanced), "perpetual_motion_generator_2_weights": frames(weight),
+    "perpetual_motion_generator_1_wheel": frames(waterwheel), "perpetual_motion_generator_2_wheel": frames(overbalanced), "perpetual_motion_generator_2_weights": frames(weight),
     "perpetual_motion_generator_3_gear": frames(gear(5, 5, 4.4, 8, 1, ELECTRONUM)), "perpetual_motion_generator_3_gear_2": frames(gear(10, 10, 4.4, 8, -1, STEEL, math.pi / 8)), "perpetual_motion_generator_3_sparks": frames(sparks),
     "perpetual_motion_generator_4_core": core(VIOLET), **{f"perpetual_motion_generator_4_orbit_{i + 1}": frames(orbit(i / 3)) for i in range(3)},
     "perpetual_motion_generator_5_balls": frames(balls), "perpetual_motion_generator_5_clicks": frames(clicks), "perpetual_motion_generator_5_strings": frames(strings), "perpetual_motion_generator_6_board": frames(board), "perpetual_motion_generator_6_chip": frames(chip),

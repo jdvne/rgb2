@@ -165,10 +165,24 @@ model("power_bridge", "power_bridge_frame", frame() + stone("crystal", 5, (1, 1)
        box((2, 14.2, 7), (7, 15, 9), "steel"), box((9, 14.2, 7), (14, 15, 9), "steel"), box((7, 14.2, 2), (9, 15, 14), "steel"), plane("z", 8, (2, 4), (14, 12), "arcs", 15), plane("x", 8, (4, 2), (12, 14), "arcs", 15)],
     frame="power_bridge_frame", crystal="blurite_crystal", coil="electronum_winding", top="electronum_hoop_top", steel="steel", arcs="power_bridge_arcs")
 
+def stream(a, b, runs=False):
+    """Vanilla's flowing water, in the color of the biome (tint 1: client/ParatechClient, and the item model; 0 would color the bits that fly off, too). Its picture runs down its v axis and is
+    two blocks wide. It falls down the sides; one that {@code runs} goes east along the top and the two sides beside it."""
+    out = box(a, b, "water", ("north", "south", "west", "east", "up"))
+    for side, face in out["faces"].items():
+        turn = {"up": 270, "south": 270, "north": 90}.get(side, 0) if runs else 0
+        u1, v1, u2, v2 = face["uv"]
+        if turn: u1, v1, u2, v2 = v1, a[0], v2, b[0]                               # v goes with x, whichever way the side is seen
+        face |= {"uv": [n / 2 for n in (u1, v1, u2, v2)], "tintindex": 1} | ({"rotation": turn} if turn else {})
+    return out
+
+
+# The first one's wheel turns clockwise, seen from its front (north): its west side goes down and its bottom goes east. So the water falls on the
+# paddles in the west, and runs off to the east under the wheel. The front turns with the block, and all of it with that.
 # On one stand, at the back, so nothing is in the way of the wheel.
 AXLE = [box((7, 7, 4), (9, 9, 14), "steel"), box((7, 1, 13), (9, 7, 14), "steel")]
-model("perpetual_motion_generator_1", "perpetual_motion_generator_1_frame", frame() + AXLE + [box((2, 1, 2), (14, 5, 14), "water", ("north", "south", "west", "east", "up"))] + extrude("perpetual_motion_generator_1_wheel", "wheel", 6, 10),
-    frame="perpetual_motion_generator_1_frame", steel="steel", water="perpetual_motion_generator_1_water", wheel="perpetual_motion_generator_1_wheel")
+model("perpetual_motion_generator_1", "perpetual_motion_generator_1_frame", frame() + AXLE + [stream((2, 1, 2), (14, 4, 14), runs=True), stream((2, 4, 5), (4, 14, 11))] + extrude("perpetual_motion_generator_1_wheel", "wheel", 6, 10),
+    frame="perpetual_motion_generator_1_frame", steel="steel", water="minecraft:block/water_flow", wheel="perpetual_motion_generator_1_wheel")
 model("perpetual_motion_generator_2", "perpetual_motion_generator_2_frame", frame() + AXLE + extrude("perpetual_motion_generator_2_wheel", "wheel", 7, 9) + extrude("perpetual_motion_generator_2_weights", "weights", 5, 11, 9),
     frame="perpetual_motion_generator_2_frame", steel="steel", wheel="perpetual_motion_generator_2_wheel", weights="perpetual_motion_generator_2_weights")
 model("perpetual_motion_generator_3", "perpetual_motion_generator_3_frame", frame() + [box((10, 10, 4), (12, 12, 14), "steel"), box((5, 5, 4), (7, 7, 14), "steel")]
@@ -414,10 +428,6 @@ def post(side, half):
 
 dip = [L(6.5, 6, 2, 9.5, 7.6, 4.1), L(6.5, 2, 3, 9.5, 6, 4.1)]
 joints("gateway_experiment", "gateway_experiment_side", {"level": dip, "up": [L(7, 7, 2, 9, 9, 8)]}, socket=post, dust={"level": [L(6.5, 6, 0, 9.5, 7.6, 4.1), L(6.5, 2, 3, 9.5, 6, 4.1)]}, lid=None, post="blurite_crystal")
-# Nothing here takes power. A tube ends in a board on the table's edge, on a stand over the light, or under the shelf.
-joints("reconstitution_table", "minecraft:block/copper_block", None, {"level": [P(6, 10, 2, 10, 11, 5)], "down": [P(6, 6, 3, 10, 10, 7)]},
-    socket=lambda side, half: [B("plate", 3, 3, -.25, 13, 13, 2)] + ([B("edge", x, z, 2, x + 1, z + 1, 6) for x in (3, 12) for z in (3, 12)] if side == "up" else []))
-
 
 def missing():
     """What a block state, item or model of the mod names that isn't there, and block textures that nothing names."""

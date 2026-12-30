@@ -3,10 +3,12 @@ package org.devines.paratech.command;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ConnectingBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Properties;
+import net.minecraft.state.property.Property;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -20,6 +22,8 @@ import org.devines.paratech.machine.ProcessingExperimentBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlock.Stage;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.SpawnerGeneratorBlock;
+import org.devines.paratech.tube.TubeBlock;
+import org.devines.paratech.tube.TubeEnd;
 
 import java.util.HashSet;
 import java.util.List;
@@ -97,7 +101,7 @@ final class ModelChecks {
 	private static int r(int i) { return STEP * (i % PER_ROW) - 10; }
 	private static int u(int i) { return 2 * row(i); }
 
-	/** Each with something on five sides: cables on the left, on top and below, a tube behind, dust on the right. Last, a generator right beside a bank, and two spawner generators in one with cables. */
+	/** Each with something on five sides: cables on the left, on top and below, a tube behind, dust on the right. Last, a generator right beside a bank, two spawner generators in one with cables, and a reconstitution table that nothing joins. */
 	static List<ItemStack> connected(Rig rig) {
 		rig.clear(1, 14, -12, 14, 8);
 		int count = Joints.BLOCKS.size();
@@ -118,6 +122,12 @@ final class ModelChecks {
 		for (int i = 0; i < 2; i++) rig.set(f(last), r(last) + i, u(last), ModBlocks.SPAWNER_GENERATOR);
 		for (int side : new int[]{-1, 2}) rig.set(f(last), r(last) + side, u(last), ModBlocks.ELECTRONUM_WIRE);
 		rig.set(f(last), r(last) + 1, u(last) + 1, ModBlocks.ELECTRONUM_WIRE);
+		int table = count + 2;
+		rig.set(f(table), r(table), u(table), ModBlocks.RECONSTITUTION_TABLE);
+		rig.set(f(table) + 1, r(table), u(table), ModBlocks.ITEM_TUBE);
+		rig.set(f(table), r(table), u(table) + 1, ModBlocks.OPAQUE_ITEM_TUBE);
+		rig.set(f(table), r(table) - 1, u(table), ModBlocks.ELECTRONUM_WIRE);
+		if (Registries.BLOCK.containsId(DUST)) rig.set(f(table), r(table) + 1, u(table), Registries.BLOCK.get(DUST));
 		return List.of(new ItemStack(ModBlocks.ELECTRONUM_WIRE, 64), new ItemStack(ModBlocks.ITEM_TUBE, 64), new ItemStack(Registries.ITEM.get(DUST), 64), new ItemStack(ModBlocks.SPAWNER_GENERATOR, 16));
 	}
 
@@ -155,6 +165,24 @@ final class ModelChecks {
 		side = r(n + 1);
 		check.accept(joint(r, f, side, u, r.right) == null && joint(r, f, side, u, left) == Joints.Kind.CABLE && joint(r, f, side + 1, u, r.right) == Joints.Kind.CABLE && joint(r, f, side + 1, u, Direction.UP) == Joints.Kind.CABLE,
 			"spawner generators in one cage have sockets on the outside only");
+		alone(r, f(n + 2), r(n + 2), u(n + 2), check);
+	}
+
+	/** The reconstitution table is for hands: nothing joins it, or ends at it. */
+	private static void alone(Rig r, int f, int side, int u, BiConsumer<Boolean, String> check) {
+		Direction front = r.forward.getOpposite(), left = r.right.getOpposite();
+		check.accept(r.get(f, side, u).isOf(ModBlocks.RECONSTITUTION_TABLE), "the connected rig has a reconstitution table");
+		for (Direction d : Direction.values()) check.accept(joint(r, f, side, u, d) == null, "a reconstitution table has no socket " + d.asString());
+		check.accept(r.get(f + 1, side, u).get(TubeBlock.ENDS.get(front)) == TubeEnd.NONE && r.get(f, side, u + 1).get(TubeBlock.ENDS.get(Direction.DOWN)) == TubeEnd.NONE, "tubes don't join a reconstitution table");
+		check.accept(!r.get(f, side - 1, u).get(ConnectingBlock.FACING_PROPERTIES.get(r.right)), "nor does electronum wire");
+		for (Property<?> p : r.get(f, side + 1, u).getProperties()) if (p.getName().equals(left.asString())) check.accept(r.get(f, side + 1, u).get(p).toString().equals("none"), "nor does copper dust");
+		// tubes put there before that was so let go when anything beside them changes, whichever way they went
+		for (TubeEnd was : new TubeEnd[]{TubeEnd.INSERT, TubeEnd.EXTRACT}) {
+			r.world.setBlockState(r.at(f + 1, side, u), r.get(f + 1, side, u).with(TubeBlock.ENDS.get(front), was), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			check.accept(joint(r, f, side, u, r.forward) == null, "an old tube's end shows no socket either");
+			r.set(f + 1, side, u + 1, was == TubeEnd.INSERT ? Blocks.STONE : Blocks.AIR);
+			check.accept(r.get(f + 1, side, u).get(TubeBlock.ENDS.get(front)) == TubeEnd.NONE, "a tube from an old world lets go of the table, was " + was);
+		}
 	}
 
 	private ModelChecks() {}

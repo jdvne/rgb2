@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.EmptyEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
@@ -45,6 +47,8 @@ public class ParatechClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.FILTER, Screens.Filter::new);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ITEM_TUBE, RenderLayer.getTranslucent());
 		ModBlocks.OPENWORK.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
+		// only the water of the first one is tinted; index 0 is what the bits of a broken block ask for
+		ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> tint != 1 ? -1 : world != null && pos != null ? BiomeColors.getWaterColor(world, pos) : 0x3F76E4, ModBlocks.PERPETUAL_MOTION_GENERATOR_1);
 		JointModel.register();
 		BlockEntityRendererFactories.register(ModBlocks.STORAGE_BE, ContainerRenderer::new);
 		DataHighlights.register();
