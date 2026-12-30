@@ -37,6 +37,7 @@ public final class ModItems {
 	public static final List<Item> ENCODED = Stream.of("copper_ingot", "iron_ingot", "gold_ingot", "electronum_ingot", "carbon_steel_ingot", "blurite_ingot", "obsidian", "diamond", "emerald").map(n -> part("encoded_" + n)).toList();
 	public static final Item ELECTRONUM_BATTERY = register("electronum_battery", BatteryItem::new);
 	public static final Item TUBE_FILTER = register("tube_filter", TubeFilterItem::new);
+	public static final Item LINKING_TOOL = register("linking_tool", s -> new org.devines.paratech.bridge.LinkingToolItem(s.maxCount(1)));
 	public static final Item ANOMALOUS_DATA_TOOL = register("anomalous_data_tool", DataToolItem::new);
 	public static final Item AMNESIA_WORM = part("amnesia_worm"), AMNESIA_WORM_ESSENCE = register("amnesia_worm_essence", AmnesiaEssenceItem::new);
 	public static final Item CLASS_F_AMNESTICS = register("class_f_amnestics", s -> new AmnesticItem(s, 'F', Tuning.CLASS_F_LEVELS)), CLASS_E_AMNESTICS = register("class_e_amnestics", s -> new AmnesticItem(s, 'E', Tuning.CLASS_E_LEVELS));
@@ -83,6 +84,7 @@ public final class ModItems {
 				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
+				e.add(ModBlocks.ITEM_BRIDGE); e.add(ModBlocks.POWER_BRIDGE); e.add(LINKING_TOOL);
 				e.add(AMNESIA_WORM); e.add(AMNESIA_WORM_ESSENCE); e.add(ModBlocks.DRUG_MACHINE); e.add(ModBlocks.GLYPH_EXPERIMENT); e.add(CLASS_F_AMNESTICS); e.add(CLASS_E_AMNESTICS); ModBlocks.GLYPHS.forEach(e::add);
 				e.add(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG);
 			}).build());

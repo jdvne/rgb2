@@ -38,6 +38,8 @@ public class ParatechClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.FURNACE_MACHINE, Screens.Work::new);
 		HandledScreens.register(ModScreens.PLACING_MACHINE, Screens.Placing::new);
 		HandledScreens.register(ModScreens.DRUG_MACHINE, Screens.Drug::new);
+		HandledScreens.register(ModScreens.ITEM_BRIDGE, Screens.Bridge::new);
+		HandledScreens.register(ModScreens.POWER_BRIDGE, Screens.Bridge::new);
 		HandledScreens.register(ModScreens.FILTER, Screens.Filter::new);
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ITEM_TUBE, RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SPAWNER_GENERATOR, RenderLayer.getCutout());

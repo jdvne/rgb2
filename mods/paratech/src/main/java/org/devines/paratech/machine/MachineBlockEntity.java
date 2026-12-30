@@ -60,6 +60,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements SidedInv
 	/** Whether it takes power at all from this kind of source (it may still be full). */
 	public boolean accepts(boolean fromBuffer) { return role == Role.SINK || role == Role.BUFFER && !fromBuffer; }
 
+	/** Whether it has room for some from a source that isn't a buffer; the Rubies synergy asks before it gives a helping. */
+	public boolean hungry() { return accepts(false) && energy < maxEnergy; }
+
 	/** Take up to {@code amount} RF; returns how much fit. */
 	public int receive(int amount) {
 		int taken = Math.min(amount, maxEnergy - energy);

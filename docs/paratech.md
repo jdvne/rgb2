@@ -20,7 +20,7 @@ plain, core, conduit and deepslate embedded. The works are sealed in shell on ev
 
 Crafting parts, all made at a crafting table. **Jewels** (redstone, lapis, diamond, gold, blurite, balance): five of the material in a plus.
 **Scrantonum** and **Netherite Gearbox**: carbon steel ingots in the corners, four matching cogs on the sides. Redstone, gold and diamond
-jewels are used below; the lapis, blurite and balance ones and both of these gearboxes have no use yet.
+jewels are used below, and blurite ones in the bridges; the lapis and balance ones and both of these gearboxes have no use yet.
 
 ## Alloy Furnace and Alloy Machine
 
@@ -49,7 +49,7 @@ lower ones of its kind and does for their recipes.
 | T5 Perpetual Motion | a Perpetual Motion Generator 4 (nothing uses it yet) |
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
-| T2 Spatial | what a Gateway Experiment leaves where it puts someone (nothing uses it yet) |
+| T2 Spatial | what a Gateway Experiment leaves where it puts someone |
 | T1 Processing | a finished Processing Experiment, while it has power |
 | T1 Thaumaturgy | an enchanting table or a brewing stand (nothing uses it yet) |
 | T1 Memetics | any Class F glyph, or an engraved block of the basalt obelisk |
@@ -132,6 +132,29 @@ RF; with Rubies, 1 RF = 1 SPU. A source feeds the machines it touches once a sec
 - **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
 - `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, 2 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
 
+## Item Bridge, Power Bridge and Linking Tool
+
+Two of a kind, linked, carry items or power through the air (`bridge/`, numbers in `Rf.java`). Both recipes make two and need T2 Spatial data. Click one with the **Linking Tool**, then the other; sneak and
+use to clear the tool.
+
+```
+T . . . T      Item Bridge: T2 Spatial              T . . . T      Power Bridge: T2 Spatial
+. i C i .      T encoded carbon steel ingot,        . E B E .      T encoded carbon steel ingot,
+. G b G .      i hyper-compressed iron sheet,       . C b C .      E encoded electronum ingot,
+. i C i .      C electronum coil, b blurite         . E B E .      B electronum battery, C electronum coil,
+T . . . T      jewel, G encoded gold ingot          T . . . T      b blurite jewel
+```
+
+- **Links** work both ways, one partner each, in the same dimension. Linking a linked bridge again frees its old partner; breaking one frees the other. They are kept in `Bridges`, saved with the
+  dimension and not in the blocks, so both ends agree even while one isn't loaded. Distance is a straight line, to the nearest block.
+- A bridge whose other end isn't loaded waits: nothing is sent, spent or loaded.
+- **Item Bridge**: nine slots in, nine out. The sender pays 10 RF a block for each item, from the 100,000 RF it holds, so 10,000 blocks is the most. Eight items every half second, like a tube.
+- **Power Bridge**: 0.1% lost a block, so 1% every 10, at most 999 blocks (at 1,000 nothing would arrive). It stores nothing: `receive` pushes the power out at the other end at once, by the rules of any push, so banks
+  don't feed banks over it either, and there is no limit but the wires' own. One push crosses each bridge once (`crossed`), so rings of them end.
+- What rounding leaves over (`owed`, thousandths of RF, 10 RF at most) comes out later, so exactly the stated share is lost. `Power.flow()` tells a bridge what kind of push it is in; anything new that calls
+  `receive` from outside `Power.push` must go through `Power.flowing`.
+- `/paratech rig item_bridge` and `power_bridge`; the checks are in `command/BridgeSelftest`.
+
 ## Gateway Experiment
 
 A half block. Use it, and for 50,000 RF (all it stores) it puts the player at a random spot in its own chunk, from above the bedrock layers to
@@ -170,7 +193,7 @@ whose defaults are in `Rf.java`).
 - Hyper-Compressed Sheets take four ingots: copper, gold, iron, netherite, electronum, carbon steel, scrantonum, balance.
 - Encoded Ingots take one: copper, iron, gold, electronum, carbon steel, blurite ingot, obsidian, diamond, emerald.
 - The Hyper-Compression Machine runs only with water on one of its six sides: a source, flowing water or a waterlogged block. The water isn't used up.
-- Both keep their progress while they wait for power or water. Nothing uses the sheets and encoded ingots yet.
+- Both keep their progress while they wait for power or water. Iron sheets and most encoded ingots go into the bridges and the Linking Tool.
 
 **Placing Machine**: the Breaking Machine's counterpart, the same block class around `machine/PlacingMachineBlockEntity`: same six facings, redstone and pace (one block a second at most).
 - It places the first of the blocks and buckets in its nine slots that can go in front of it, for 500 RF. When nothing can, it spends nothing.
@@ -365,7 +388,7 @@ running, whichever comes first. The Wither's health, no drops, no experience, no
 - The Reconstitution Machine's recipe listed itself; it uses a Reconstitution Table there.
 - Coils had no recipe: four ingots in the corners and a stick in the middle.
 - The bank's capacity, machine buffers and craft times are ours.
-- Balance cogs, three of the jewels and the two higher gearboxes have no use yet; they await later tiers.
+- Balance cogs, two of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the Drug Machine's speed and tank, how much water a drug takes,

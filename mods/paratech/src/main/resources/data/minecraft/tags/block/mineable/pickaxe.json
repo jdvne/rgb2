@@ -40,6 +40,8 @@
     "paratech:placing_machine",
     "paratech:spawner_generator",
     "paratech:electronum_wire",
+    "paratech:item_bridge",
+    "paratech:power_bridge",
     "paratech:obelisk_basalt",
     "paratech:obelisk_glyph",
     "paratech:obelisk_basalt_stairs",

@@ -1,0 +1,21 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "ebe",
+    "vBv",
+    "ebe"
+  ],
+  "corners": "TTTT",
+  "key": {
+    "e": "paratech:encoded_electronum_ingot",
+    "b": "paratech:electronum_battery",
+    "v": "paratech:electronum_coil",
+    "B": "paratech:blurite_jewel",
+    "T": "paratech:encoded_carbon_steel_ingot"
+  },
+  "data": "spatial_2",
+  "result": {
+    "id": "paratech:power_bridge",
+    "count": 2
+  }
+}

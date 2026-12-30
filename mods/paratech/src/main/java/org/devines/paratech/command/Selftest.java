@@ -111,6 +111,7 @@ public final class Selftest {
 			AmnesticSelftest.run(world, rig, check);
 			ClassESelftest.run(world, rig, check);
 			GlyphExperimentSelftest.run(world, rig, check);
+			BridgeSelftest.run(world, rig, check);
 			for (var extra : EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {

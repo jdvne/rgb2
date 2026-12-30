@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    " B ",
+    "IvI"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "B": "paratech:encoded_blurite_ingot",
+    "I": "paratech:encoded_iron_ingot",
+    "v": "paratech:electronum_coil"
+  },
+  "result": {
+    "id": "paratech:linking_tool",
+    "count": 1
+  }
+}

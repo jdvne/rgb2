@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class MachineBlockEntityMixin implements CopperEnergySink {
 	private MachineBlockEntity self() { return (MachineBlockEntity) (Object) this; }
 
-	@Override public boolean canReceiveCopperEnergy() { return self().accepts(false) && self().getEnergy() < self().getMaxEnergy(); }
+	@Override public boolean canReceiveCopperEnergy() { return self().hungry(); }
 	@Override public void receiveCopperEnergy(int amount) { self().receive(amount); }
 	@Override public boolean isBuffer() { return self().role() == MachineBlockEntity.Role.BUFFER; }
 }
