@@ -1,0 +1,98 @@
+{
+  "title": "Nursery floors",
+  "items": [
+    {
+      "id": "look",
+      "text": "Six floors in a row: the first is clearly an empty tray, the others clearly hold sand, water, soul sand, glowing lava and end stone",
+      "setup": "Places an empty floor and the five filled ones in a row ahead of you",
+      "run": [
+        "cheloniculture floors row"
+      ]
+    },
+    {
+      "id": "tooltip",
+      "text": "The Nursery Floor's tooltip says to right-click it to fill it, and names what each dimension takes",
+      "setup": "Gives you 8 Nursery Floors",
+      "run": [
+        "give @s cheloniculture:nursery_floor 8"
+      ],
+      "hint": "Press E and hover over it"
+    },
+    {
+      "id": "fill",
+      "text": "Filling the four floors with 2 sand and 2 water makes the nursery on the last click; each sand is used up and each bucket comes back empty",
+      "setup": "Puts you in survival in front of a nursery with unfilled floors, with every filling in your inventory",
+      "run": [
+        "gamemode survival",
+        "clear @s",
+        "cheloniculture floors empty"
+      ]
+    },
+    {
+      "id": "hint",
+      "text": "An unfinished nursery clicked with an empty hand says its floors are empty and what to click them with",
+      "setup": "Builds a nursery with unfilled floors",
+      "run": [
+        "cheloniculture floors empty"
+      ]
+    },
+    {
+      "id": "swap",
+      "text": "Swapping a loose floor from sand to lava gives the sand back; an empty bucket then takes the lava out, and nothing pours onto the ground",
+      "setup": "Puts you in survival in front of a nursery with unfilled floors, with every filling and a shovel",
+      "run": [
+        "gamemode survival",
+        "clear @s",
+        "cheloniculture floors empty"
+      ]
+    },
+    {
+      "id": "break",
+      "text": "A broken sand floor drops a Nursery Floor and a sand; a broken water or lava floor drops only the floor and leaves no fluid behind",
+      "setup": "Puts you in survival with a pickaxe in front of a row of floors",
+      "run": [
+        "gamemode survival",
+        "clear @s",
+        "give @s minecraft:iron_pickaxe",
+        "cheloniculture floors row"
+      ]
+    },
+    {
+      "id": "formed",
+      "text": "On a finished nursery, sand or a water bucket opens the screen; soul sand on a floor takes it apart, and with 2 soul sand and 2 lava in the floors it is a Nether nursery",
+      "setup": "Puts you in survival in front of an empty Overworld nursery, with every filling",
+      "run": [
+        "gamemode survival",
+        "clear @s",
+        "cheloniculture floors full"
+      ]
+    },
+    {
+      "id": "busy",
+      "text": "A nursery with babies in it does not change its floor for soul sand: it says to take the turtles out first",
+      "setup": "Builds a nursery with three babies and gives you soul sand",
+      "run": [
+        "cheloniculture nursery",
+        "give @s minecraft:soul_sand 4"
+      ]
+    },
+    {
+      "id": "old",
+      "text": "The old floors turned into 20 Nursery Floors, 4 sand, 4 soul sand and 4 end stone",
+      "setup": "Empties your inventory and gives you 4 of each floor from before",
+      "run": [
+        "clear @s",
+        "cheloniculture floors old"
+      ]
+    },
+    {
+      "id": "menu",
+      "text": "The recipe viewer and the creative tab show only one nursery floor",
+      "setup": "Puts you in creative",
+      "run": [
+        "gamemode creative"
+      ],
+      "hint": "Press E and type: nursery"
+    }
+  ]
+}

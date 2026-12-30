@@ -606,7 +606,7 @@ public class ChelonicultureTutorials implements TutorialProvider {
 					for (NurseryRealm home : NurseryRealm.values())
 						n.receive(Cargo.of(StoredTurtle.of(wild(s, ChelonicultureCommand.realmType(home)).withBred(true), true)));
 				}
-				s.give(new ItemStack(ModAutomation.NURSERY_SOUL, 4), new ItemStack(ModAutomation.NURSERY_LAVA, 4), new ItemStack(ModAutomation.NURSERY_END, 8));
+				s.give(new ItemStack(ModAutomation.NURSERY_FLOOR, 8), new ItemStack(Items.SOUL_SAND, 4), new ItemStack(Items.LAVA_BUCKET), new ItemStack(Items.LAVA_BUCKET), new ItemStack(Items.END_STONE, 8));
 			})
 			.expect("an Overworld, a Nether and an End nursery, each with one baby from every dimension", s -> {
 				for (NurseryRealm realm : NurseryRealm.values()) {

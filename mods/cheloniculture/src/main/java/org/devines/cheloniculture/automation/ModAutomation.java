@@ -32,13 +32,15 @@ public final class ModAutomation {
 	public static final Block TANK = register("tank_controller", s -> new TankParts.Machine(s, TankBlockEntity::new, () -> ModAutomation.TANK_BE), clear());
 	public static final Block TANK_FRAME = register("tank_frame", TankParts.Frame::new, metal().nonOpaque());
 	public static final Block TANK_GLASS = register("tank_glass", TankParts.Glass::new, clear());
-	public static final Block NURSERY_DRY = nursery("nursery_dry_floor");
-	public static final Block NURSERY_WET = nursery("nursery_wet_floor");
+	/** The floor to craft: empty until something is clicked into it, which makes it one of the five below ({@link FloorFilling}). */
+	public static final Block NURSERY_FLOOR = register("nursery_floor", NurseryFloorBlock::new, metal().nonOpaque());
+	public static final Block NURSERY_DRY = filledFloor("nursery_dry_floor", false);
+	public static final Block NURSERY_WET = filledFloor("nursery_wet_floor", false);
 	/** Nether nursery floors: soul sand, and a pool of lava ({@link NurseryRealm}). */
-	public static final Block NURSERY_SOUL = nursery("nursery_soul_floor");
-	public static final Block NURSERY_LAVA = nursery("nursery_lava_floor", true);
+	public static final Block NURSERY_SOUL = filledFloor("nursery_soul_floor", false);
+	public static final Block NURSERY_LAVA = filledFloor("nursery_lava_floor", true);
 	/** End nursery floor: end stone, in all four floor places. */
-	public static final Block NURSERY_END = nursery("nursery_end_floor");
+	public static final Block NURSERY_END = filledFloor("nursery_end_floor", false);
 	public static final Block NURSERY_FRAME = nursery("nursery_frame");
 	/** Takes the place of one of the four frames: a nursery needs exactly one. */
 	public static final Block NURSERY_CONTROLLER = nursery("nursery_controller");
@@ -59,11 +61,19 @@ public final class ModAutomation {
 
 	static { TidePortal.registerPoi(TIDE_PORTAL); }
 
-	private static Block nursery(String name) { return nursery(name, false); }
+	private static Block nursery(String name) { return register(name, ModAutomation::nurseryBlock, nurserySettings(false)); }
 
-	private static Block nursery(String name, boolean lava) {
-		return register(name, s -> new NurseryBlock(s, NurseryBlockEntity::new, () -> ModAutomation.NURSERY_BE),
-			metal().nonOpaque().luminance(s -> lava ? 12 : s.get(Climate.CLIMATE) ? Climate.LUMINANCE : 0));
+	/** A floor with something in it. Its item is only for stacks from old worlds ({@link OldFloorItem}), so it is not in {@link #ITEMS}. */
+	private static Block filledFloor(String name, boolean lava) {
+		Block block = registerBlock(name, ModAutomation::nurseryBlock, nurserySettings(lava));
+		registerItem(name, s -> new OldFloorItem(block, s));
+		return block;
+	}
+
+	private static NurseryBlock nurseryBlock(AbstractBlock.Settings s) { return new NurseryBlock(s, NurseryBlockEntity::new, () -> ModAutomation.NURSERY_BE); }
+
+	private static AbstractBlock.Settings nurserySettings(boolean lava) {
+		return metal().nonOpaque().luminance(s -> lava ? 12 : s.get(Climate.CLIMATE) ? Climate.LUMINANCE : 0);
 	}
 
 	private static AbstractBlock.Settings glass() {
@@ -85,11 +95,14 @@ public final class ModAutomation {
 	}
 
 	private static Block register(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
-		Identifier id = Identifier.of(Cheloniculture.MOD_ID, name);
 		Block block = registerBlock(name, factory, settings);
-		RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
-		ITEMS.add(Registry.register(Registries.ITEM, itemKey, new BlockItem(block, new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey())));
+		ITEMS.add(registerItem(name, s -> new BlockItem(block, s)));
 		return block;
+	}
+
+	private static Item registerItem(String name, Function<Item.Settings, Item> factory) {
+		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Cheloniculture.MOD_ID, name));
+		return Registry.register(Registries.ITEM, key, factory.apply(new Item.Settings().registryKey(key).useBlockPrefixedTranslationKey()));
 	}
 
 	private static <T extends net.minecraft.block.entity.BlockEntity> BlockEntityType<T> blockEntity(String name, FabricBlockEntityTypeBuilder.Factory<T> factory, Block... blocks) {

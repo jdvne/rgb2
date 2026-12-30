@@ -6,12 +6,16 @@
 			"entries": [
 				{
 					"type": "minecraft:item",
-					"name": "cheloniculture:nursery_end_floor"
+					"name": "cheloniculture:nursery_floor"
 				}
-			],
-			"conditions": [
+			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
 				{
-					"condition": "minecraft:survives_explosion"
+					"type": "minecraft:item",
+					"name": "minecraft:end_stone"
 				}
 			]
 		}

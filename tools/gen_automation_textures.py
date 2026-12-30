@@ -56,6 +56,13 @@ def access_panel_back(pal):
         return c(pal["body"])
     return px
 
+def nursery_tray(x, y):                                     # an empty nursery floor: a dark drain, slots across it
+    if x in (0, 1, 14, 15) or y in (0, 1, 14, 15): return c(TEAL["rim"])
+    if y % 3 == 1 and 3 <= x <= 12 and x not in (7, 8): return c(0x10262A)
+    return c(0x2E5A5F) if y % 3 == 2 else c(TEAL["dark"])
+
+def nursery_tray_rim(x, y): return c(0x5C9CA2) if y <= 9 else c(TEAL["rim"]) if y <= 12 else c(0x2E5A5F)
+
 def nursery_glass(x, y): return c(0xCFE9EE) if glint(x, y) else T
 
 def frame(inner):
@@ -157,6 +164,8 @@ write_png(B / "tank_glass.png", tank_glass)
 write_png(B / "tank_glass_formed.png", tank_glass_formed)
 write_png(B / "tank_frame.png", corner)
 write_png(B / "nursery_glass.png", nursery_glass)
+write_png(B / "nursery_tray.png", nursery_tray)
+write_png(B / "nursery_tray_rim.png", nursery_tray_rim)
 write_png(B / "tube.png", tube)
 write_png(B / "tank_panel.png", panel)
 write_png(B / "automation_casing.png", frame(casing))
