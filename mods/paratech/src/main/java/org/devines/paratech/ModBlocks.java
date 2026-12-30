@@ -92,28 +92,28 @@ public final class ModBlocks {
 	public static final Block BALANCE_BLOCK = register("balance_block", Block::new, metal(MapColor.WHITE).strength(5f, 6f));
 
 	public static final Block ALLOY_FURNACE = register("alloy_furnace", s -> new AlloyFurnaceBlock(s, () -> ModBlocks.ALLOY_FURNACE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
-	public static final Block RECONSTITUTION_TABLE = register("reconstitution_table", s -> new MachineBlock(s, () -> ModBlocks.RECONSTITUTION_TABLE_BE), metal(MapColor.IRON_GRAY).strength(3.5f));
+	public static final Block RECONSTITUTION_TABLE = register("reconstitution_table", s -> new MachineBlock(s, () -> ModBlocks.RECONSTITUTION_TABLE_BE), open(MapColor.IRON_GRAY).strength(3.5f));
 	public static final Block CRAFTING_MACHINE = register("crafting_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.CRAFTING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
-	public static final Block RECONSTITUTION_MACHINE = register("reconstitution_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.RECONSTITUTION_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
+	public static final Block RECONSTITUTION_MACHINE = register("reconstitution_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.RECONSTITUTION_MACHINE_BE), open(MapColor.GRAY).strength(3.5f));
 
 	public static final Block ALLOY_MACHINE = register("alloy_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.ALLOY_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block BREAKING_MACHINE = register("breaking_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.BREAKING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
 	public static final Block HYPER_COMPRESSION_MACHINE = register("hyper_compression_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HYPER_COMPRESSION_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block MATERIAL_ENCODING_MACHINE = register("material_encoding_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.MATERIAL_ENCODING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
-	public static final Block PROCESSING_EXPERIMENT = register("processing_experiment", s -> new ProcessingExperimentBlock(s, () -> ModBlocks.PROCESSING_EXPERIMENT_BE), metal(MapColor.IRON_GRAY).strength(3.5f)
+	public static final Block PROCESSING_EXPERIMENT = register("processing_experiment", s -> new ProcessingExperimentBlock(s, () -> ModBlocks.PROCESSING_EXPERIMENT_BE), open(MapColor.IRON_GRAY).strength(3.5f)
 		.luminance(s -> switch (s.get(ProcessingExperimentBlock.STAGE)) { case SOURCE -> 11; case WORKING -> 5; default -> 0; }));
 	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block DRUG_MACHINE = register("drug_machine", s -> new DrugMachineBlock(s, () -> ModBlocks.DRUG_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
-	public static final Block GLYPH_EXPERIMENT = register("glyph_experiment", s -> new GlyphExperimentBlock(s, () -> ModBlocks.GLYPH_EXPERIMENT_BE), metal(MapColor.BLACK).strength(3.5f).luminance(s -> s.get(GlyphExperimentBlock.LIT) ? 10 : 0));
-	public static final Block THAUMATURGY_EXPERIMENT = register("thaumaturgy_experiment", s -> new ThaumaturgyExperimentBlock(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_BE), metal(MapColor.DARK_AQUA).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperimentBlock.LIT) ? 15 : 0));
+	public static final Block GLYPH_EXPERIMENT = register("glyph_experiment", s -> new GlyphExperimentBlock(s, () -> ModBlocks.GLYPH_EXPERIMENT_BE), open(MapColor.BLACK).strength(3.5f).luminance(s -> s.get(GlyphExperimentBlock.LIT) ? 10 : 0));
+	public static final Block THAUMATURGY_EXPERIMENT = register("thaumaturgy_experiment", s -> new ThaumaturgyExperimentBlock(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_BE), open(MapColor.DARK_AQUA).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperimentBlock.LIT) ? 15 : 0));
 	/** The same block as the breaking machine, around another block entity. */
 	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
-	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), metal(MapColor.YELLOW).strength(3.5f));
-	public static final Block ITEM_BRIDGE = register("item_bridge", s -> new BridgeBlock(s, () -> ModBlocks.ITEM_BRIDGE_BE, BridgeKind.ITEM), metal(MapColor.LIGHT_BLUE).strength(3.5f));
-	public static final Block POWER_BRIDGE = register("power_bridge", s -> new BridgeBlock(s, () -> ModBlocks.POWER_BRIDGE_BE, BridgeKind.POWER), metal(MapColor.YELLOW).strength(3.5f));
+	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), open(MapColor.YELLOW).strength(3.5f));
+	public static final Block ITEM_BRIDGE = register("item_bridge", s -> new BridgeBlock(s, () -> ModBlocks.ITEM_BRIDGE_BE, BridgeKind.ITEM), open(MapColor.LIGHT_BLUE).strength(3.5f));
+	public static final Block POWER_BRIDGE = register("power_bridge", s -> new BridgeBlock(s, () -> ModBlocks.POWER_BRIDGE_BE, BridgeKind.POWER), open(MapColor.YELLOW).strength(3.5f));
 	public static final Block PERPETUAL_MOTION_GENERATOR_1 = motion("perpetual_motion_generator_1", MapColor.STONE_GRAY, Rf.MOTION_PER_TICK, AnomalyData.PERPETUAL_MOTION_2);
 	public static final Block PERPETUAL_MOTION_GENERATOR_2 = motion("perpetual_motion_generator_2", MapColor.IRON_GRAY, Rf.MOTION_2_PER_TICK, AnomalyData.PERPETUAL_MOTION_3);
 	public static final Block PERPETUAL_MOTION_GENERATOR_3 = motion("perpetual_motion_generator_3", MapColor.GOLD, Rf.MOTION_3_PER_TICK, AnomalyData.PERPETUAL_MOTION_4);
@@ -121,8 +121,8 @@ public final class ModBlocks {
 	public static final Block PERPETUAL_MOTION_GENERATOR_5 = motion("perpetual_motion_generator_5", MapColor.ORANGE, Rf.MOTION_5_PER_TICK, AnomalyData.PERPETUAL_MOTION_6);
 	public static final Block PERPETUAL_MOTION_GENERATOR_6 = motion("perpetual_motion_generator_6", MapColor.DARK_GREEN, Rf.MOTION_6_PER_TICK, AnomalyData.PERPETUAL_MOTION_7);
 	/** For testing: no recipe, and in survival it can be neither broken nor picked up. */
-	public static final Block CREATIVE_GENERATOR = register("creative_generator", s -> new PoweredBlock(s, () -> ModBlocks.CREATIVE_GENERATOR_BE), metal(MapColor.MAGENTA).strength(-1f, 3_600_000f).dropsNothing());
-	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
+	public static final Block CREATIVE_GENERATOR = register("creative_generator", s -> new FacingPoweredBlock(s, () -> ModBlocks.CREATIVE_GENERATOR_BE), open(MapColor.MAGENTA).strength(-1f, 3_600_000f).dropsNothing());
+	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), open(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
 
 	public static final Block GATEWAY_EXPERIMENT = register("gateway_experiment", s -> new GatewayBlock(s, () -> ModBlocks.GATEWAY_EXPERIMENT_BE), AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).sounds(BlockSoundGroup.WOOD).strength(2.5f).nonOpaque());
 
@@ -145,7 +145,7 @@ public final class ModBlocks {
 	public static final Block SPATIAL_LOOP = Registry.register(Registries.BLOCK, key("spatial_loop"), new SpatialLoopBlock(AbstractBlock.Settings.create()
 		.registryKey(key("spatial_loop")).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
 
-	public static final Block THAUMATURGY_EXPERIMENT_2 = register("thaumaturgy_experiment_2", s -> new ThaumaturgyExperiment2Block(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_2_BE), metal(MapColor.ORANGE).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperiment2Block.LIT) ? 15 : 4));
+	public static final Block THAUMATURGY_EXPERIMENT_2 = register("thaumaturgy_experiment_2", s -> new ThaumaturgyExperiment2Block(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_2_BE), open(MapColor.ORANGE).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperiment2Block.LIT) ? 15 : 4));
 	/** What its explosion leaves on the ground. No items. */
 	public static final Block GLITCHED_RESIDUE = bare("glitched_residue", s -> new ResidueBlock(s, true), residue(MapColor.CYAN)), THAUMIC_RESIDUE = bare("thaumic_residue", s -> new ResidueBlock(s, false), residue(MapColor.PURPLE));
 
@@ -158,6 +158,11 @@ public final class ModBlocks {
 
 	/** Makes the world keep a list of where glyphs are, so that nobody has to search for them. */
 	public static final PointOfInterestType GLYPH_POI = PointOfInterestHelper.register(Paratech.id("glyph"), 0, 1, GLYPHS.toArray(Block[]::new));
+
+	/** What is special enough to be seen into: a frame or a stand around something that glows or turns, not a painted cube (tools/gen_paratech_models.py). Never opaque. */
+	public static final List<Block> OPENWORK = List.of(ITEM_BRIDGE, POWER_BRIDGE, PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4,
+		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, ELECTRONUM_BATTERY_BANK, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
+		THAUMATURGY_EXPERIMENT, THAUMATURGY_EXPERIMENT_2, GLYPH_EXPERIMENT, PROCESSING_EXPERIMENT, SPAWNER_GENERATOR);
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
 	public static final BlockEntityType<?> RECONSTITUTION_TABLE_BE = be("reconstitution_table", ReconstitutionTableBlockEntity::new, RECONSTITUTION_TABLE);
@@ -192,12 +197,15 @@ public final class ModBlocks {
 
 	private static AbstractBlock.Settings metal(MapColor color) { return AbstractBlock.Settings.create().mapColor(color).sounds(BlockSoundGroup.METAL).requiresTool(); }
 
+	/** One of {@link #OPENWORK}: light and sight go through, but it stays a solid cube to redstone, wires, torches, mobs and whoever is stuck in it, as those go by its shape. */
+	private static AbstractBlock.Settings open(MapColor color) { return metal(color).nonOpaque(); }
+
 	private static AbstractBlock.Settings shell() { return metal(MapColor.PALE_YELLOW).strength(SHELL, 1200f); }
 	private static AbstractBlock.Settings component() { return metal(MapColor.BROWN).strength(6f, 600f); }
 	/** Not opaque, so the ground behind it is still drawn while it goes unnoticed; clear on maps. */
 	private static AbstractBlock.Settings unnoticed() { return AbstractBlock.Settings.create().mapColor(MapColor.CLEAR).sounds(BlockSoundGroup.BASALT).requiresTool().strength(1.5f, 6f).nonOpaque(); }
 
-	private static Block motion(String name, MapColor color, int perTick, AnomalyData data) { return register(name, s -> new PerpetualMotionBlock(s, () -> ModBlocks.PERPETUAL_MOTION_BE, perTick, data), metal(color).strength(3.5f)); }
+	private static Block motion(String name, MapColor color, int perTick, AnomalyData data) { return register(name, s -> new PerpetualMotionBlock(s, () -> ModBlocks.PERPETUAL_MOTION_BE, perTick, data), open(color).strength(3.5f)); }
 
 	private static RegistryKey<Block> key(String name) { return RegistryKey.of(RegistryKeys.BLOCK, Paratech.id(name)); }
 

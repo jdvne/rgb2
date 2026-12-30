@@ -204,6 +204,30 @@ Takes in 100 iron, 10 carbon steel and 1 scrantonum cog, one a second, then work
   cogs in it (`MachineBlockEntity.dropsItems`). A world that should start with a finished one sets the block entity's `Processed` NBT.
 - `/paratech ff 220` on `/paratech rig processing` skips the wait.
 
+## Blocks you can see into
+
+What is rare, magical or anomalous isn't a painted cube but a model with openings, with what makes it special glowing or turning inside (`ModBlocks.OPENWORK`):
+
+| Block | Inside |
+|---|---|
+| Item Bridge, Power Bridge | a tall blurite crystal in two coils; a small one between two coils and their lightning |
+| Perpetual Motion Generators 1 to 6 | a water wheel in water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board |
+| Electronum Battery Bank, Creative Generator | four cells with light rising in them; an endless figure eight |
+| Thaumaturgy Experiment | an obsidian altar on books; the diamond jewel between its horns burns like a star while it runs |
+| Thaumaturgy Experiment 2 | an orange spark under four claws, ringed by motes; it flares and the base cracks open during the countdown |
+| Glyph Experiment | a slate with an eye on every side over a desk of ink, orange at work |
+| Processing Experiment | a core between two rings of teeth: dark, orange (working), dull green (done, no power), bright green (a source) |
+| Gateway Experiment | a ring of log round a pool of green light |
+| Reconstitution Table and Machine | something being rebuilt out of light between violet crystals |
+| Spawner Generator | a cage, one for all that touch, with a lump of drone metal in each block, linked up, on fire while it works |
+
+- Everything else stays a plain cube: ordinary machines (furnaces, crafting, breaking, placing, compression, encoding, handiwork, drugs) and containers.
+- Models and block states come from `tools/gen_paratech_models.py`, their textures from `tools/gen_paratech_textures.py`. Run both. The first also reports anything a model names that isn't there, and block textures nothing uses.
+- No block entity renderers: what moves is an animated texture, and `extrude` makes such a picture solid, edges included. What glows has `light_emission`.
+- They aren't opaque, so light passes through them (one level is lost). Otherwise they are solid cubes as before, for redstone, torches, mobs, suffocation and hits. The Gateway is half a block, as before.
+- The generators face whoever places them; those in old worlds face north. The bridges and the bank look the same with or without power: no block state says which it is.
+- `/paratech rig models` has them all, idle and working. The check is `command/ModelChecks`.
+
 ## Machines
 
 **Crafting Machine** and **Reconstitution Machine**: click items into the recipe side, then supply stock by hand, hopper or tube.

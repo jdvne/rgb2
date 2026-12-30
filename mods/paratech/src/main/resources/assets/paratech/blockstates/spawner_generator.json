@@ -10,6 +10,66 @@
     },
     {
       "when": {
+        "north": "true",
+        "active": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "active": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "active": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "active": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "active": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "active": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
         "active": "true"
       },
       "apply": {
@@ -18,18 +78,62 @@
     },
     {
       "when": {
-        "down": "false"
+        "north": "true",
+        "active": "true"
       },
       "apply": {
-        "model": "paratech:block/spawner_generator_edge_down"
+        "model": "paratech:block/spawner_generator_link_on"
       }
     },
     {
       "when": {
-        "up": "false"
+        "down": "true",
+        "active": "true"
       },
       "apply": {
-        "model": "paratech:block/spawner_generator_edge_up"
+        "model": "paratech:block/spawner_generator_link_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "active": "true"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link_on",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "active": "true"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "active": "true"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "active": "true"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_link_on",
+        "x": 180,
+        "y": 90
       }
     },
     {
@@ -37,7 +141,16 @@
         "north": "false"
       },
       "apply": {
-        "model": "paratech:block/spawner_generator_edge_north"
+        "model": "paratech:block/spawner_generator_bars"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_bars",
+        "x": 90
       }
     },
     {
@@ -45,15 +158,17 @@
         "south": "false"
       },
       "apply": {
-        "model": "paratech:block/spawner_generator_edge_south"
+        "model": "paratech:block/spawner_generator_bars",
+        "x": 180
       }
     },
     {
       "when": {
-        "west": "false"
+        "up": "false"
       },
       "apply": {
-        "model": "paratech:block/spawner_generator_edge_west"
+        "model": "paratech:block/spawner_generator_bars",
+        "x": 270
       }
     },
     {
@@ -61,7 +176,228 @@
         "east": "false"
       },
       "apply": {
-        "model": "paratech:block/spawner_generator_edge_east"
+        "model": "paratech:block/spawner_generator_bars",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_bars",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "up": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "up": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_corner",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_beam",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_post"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_post",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_post",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "paratech:block/spawner_generator_post",
+        "y": 270
       }
     }
   ]
