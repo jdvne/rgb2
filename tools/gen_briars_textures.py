@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """Generate Briars' textures (stdlib only): four stages for each briar bush (cross models), the four berries, the thistle,
-kudzu (cover and sticking-out leaf), the jams and singed prickly pear, and quicksand (animated).
+kudzu (cover and sticking-out leaf), the jams and singed prickly pear, quicksand (animated), and what briars are made into:
+the briar, the crown of thorns (item and worn), the briar patch, and the cactus without its thorns.
 
 Everything is drawn procedurally from the palettes and shapes below with a fixed seed, so re-running gives the same
-PNGs. Kudzu is drawn in grays: the game tints it with the biome's foliage color, like vanilla vines.
+PNGs; only the dethorned cactus starts from vanilla's (it needs the Minecraft jar Loom downloads). Kudzu is drawn in grays: the game tints it with the biome's foliage color, like vanilla vines.
 Edit here and re-run; don't hand-edit the PNGs.
 
     python3 tools/gen_briars_textures.py
 """
-import math, random, sys
+import glob, math, random, sys, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_item_textures import write_png  # noqa: E402
+from gen_item_textures import read_png, write_png  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "mods/briars/src/main/resources/assets/briars/textures"
@@ -307,6 +308,128 @@ def quicksand(frames=4):
     return px
 
 
+# ---- the briar and what it makes ----------------------------------------------------------------------------------------
+CANE = (0x2E1C12, 0x4C3220, 0x6E4A2C, 0x94693E)  # dried canes, dark to light
+THORN = (0xB89C6C, 0xE6D6AC)
+
+
+def strand(px, w, h, pts, shades, thorns=(), wrap=False):
+    """A cane through `pts`, one pixel each, over a darker edge below it; `thorns` is (index, dx, dy) for each thorn."""
+    def put(x, y, c, over=True):
+        if wrap: x %= w
+        if 0 <= x < w and 0 <= y < h and (over or px[y][x][3] == 0): px[y][x] = rgba(c)
+    for (x, y) in pts: put(x, y + 1, shades[0], over=False)
+    for i, (x, y) in enumerate(pts): put(x, y, shades[2] if i % 5 in (1, 2) else shades[1])
+    for (i, dx, dy) in thorns:
+        x, y = pts[i % len(pts)]
+        put(x + dx, y + dy, THORN[1])
+
+
+def line(points):
+    """Pixels along a polyline, each once."""
+    out = []
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        n = max(abs(bx - ax), abs(by - ay), 1)
+        for i in range(n + 1):
+            q = (round(ax + (bx - ax) * i / n), round(ay + (by - ay) * i / n))
+            if q not in out: out.append(q)
+    return out
+
+
+def briar_item():
+    """A thorny cane, bent and thicker than a stick, with a thin one wound around it."""
+    c = Canvas()
+    cane = line([(2, 12), (5, 10), (8, 7), (10, 5), (12, 2)])
+    for dx, dy, k in ((1, 1, 0), (1, 0, 1), (0, 1, 1), (0, 0, 2)):  # all of the dark edge first, the lit one last
+        for (x, y) in cane: c.put(x + dx, y + dy, CANE[k])
+    for (x, y) in cane[1::3]: c.put(x, y, CANE[3])
+    for (x, y) in line([(2, 9), (4, 9), (5, 11), (7, 11), (9, 9)]) + line([(8, 6), (7, 4), (9, 3)]): c.put(x, y, CANE[1])
+    for (x, y, dx, dy) in ((3, 10, -1, -1), (6, 8, -1, -1), (9, 5, 0, -1), (11, 2, -1, -1), (4, 13, 0, 1), (8, 10, 1, 1), (11, 6, 1, 0), (13, 4, 1, 0)):
+        c.put(x, y, THORN[0]); c.put(x + dx, y + dy, THORN[1])
+    return c
+
+
+def crown_item():
+    """The crown seen a little from above: a ring of two canes wound around each other, thorns all around."""
+    c = Canvas()
+    for back in (True, False):  # the far side of the ring first, darker
+        for i in range(120):
+            a = i / 120 * 2 * math.pi
+            if (math.sin(a) < 0) != back: continue
+            for k in (0, 1):
+                wob = 0.8 * math.sin(a * 5 + k * math.pi)
+                lit = 0 if back else 1
+                c.put(7.5 + (5.6 + wob * 0.3) * math.cos(a), 8.6 + 3.0 * math.sin(a) + wob, CANE[lit + (k if math.cos(a * 5) > 0 else 1 - k) + (1 if lit and k and wob < -0.5 else 0)])
+    for (x, y, dx, dy) in ((1, 8, -1, -1), (3, 12, -1, 1), (6, 13, 0, 1), (9, 13, 0, 1), (12, 12, 1, 1), (14, 8, 1, -1), (3, 5, -1, -1), (6, 5, 0, -1), (10, 5, 0, -1),
+                           (12, 6, 1, -1), (5, 10, 0, -1), (8, 11, 0, -1), (11, 10, 0, -1)):
+        c.put(x, y, THORN[0]); c.put(x + dx, y + dy, THORN[1])
+    return c
+
+
+def crown_worn():
+    """64x32, the armor layout: a wound ring around the head (its four sides are x 0-31, y 8-15) and, on the hat layer
+    half a pixel further out, a looser strand with the thorns. All waves fit the 32 pixels around, so the ring closes."""
+    px = [[T] * 64 for _ in range(32)]
+    head, hat = [[T] * 32 for _ in range(32)], [[T] * 32 for _ in range(32)]
+    around = lambda phase, amp, turns, y=10.5: [(x, round(y + amp * math.sin(2 * math.pi * turns * x / 32 + phase))) for x in range(32)]
+    strand(head, 32, 32, around(0, 1.2, 4), CANE[:3], wrap=True)
+    strand(head, 32, 32, around(math.pi, 1.2, 4), CANE[1:], wrap=True)
+    loose = around(math.pi / 2, 1.2, 3, 11.2)  # its thorns just fit the rows 8 to 15
+    strand(hat, 32, 32, loose, CANE[1:], wrap=True)
+    for i, x in enumerate(range(1, 32, 3)):  # thorns up and down in turn, each a base and a tip, right on the cane
+        d = -1 if i % 2 else 1
+        y = loose[x][1] + (d > 0)  # the cane's dark edge is the pixel below it
+        hat[y + d][x] = rgba(THORN[0])
+        hat[y + 2 * d][x] = rgba(THORN[1])
+    for y in range(8, 16):
+        for x in range(32): px[y][x], px[y][x + 32] = head[y][x], hat[y][x]
+    return px
+
+
+def briar_patch():
+    """The flat part: one tangle in each quarter (the block shows one to four), every quarter a little different."""
+    c = Canvas()
+    tangles = (  # canes in an 8x8 quarter, then thorns
+        (([(0, 5), (2, 3), (5, 2), (7, 4)], [(1, 1), (3, 4), (6, 6)], [(1, 7), (3, 6), (4, 3), (5, 0)]), ((2, 1), (7, 3), (6, 1), (0, 4), (5, 6), (2, 5))),
+        (([(0, 2), (3, 2), (5, 5), (7, 6)], [(2, 7), (3, 4), (6, 1)], [(0, 5), (4, 6), (6, 3)]), ((2, 1), (6, 4), (7, 2), (1, 6), (4, 2), (3, 6))),
+        (([(1, 0), (2, 3), (5, 4), (7, 7)], [(0, 6), (3, 6), (6, 2), (7, 0)], [(3, 1), (6, 5)]), ((1, 2), (4, 1), (7, 5), (5, 6), (2, 5), (6, 0))),
+        (([(0, 4), (3, 5), (6, 3), (7, 1)], [(1, 1), (4, 2), (5, 6)], [(2, 7), (3, 3), (2, 0)]), ((1, 3), (5, 1), (7, 3), (4, 7), (0, 1), (4, 4))),
+    )
+    for (qx, qy), (canes, thorns) in zip(((0, 0), (0, 8), (8, 8), (8, 0)), tangles):
+        q = [[T] * 8 for _ in range(8)]
+        for k, pts in enumerate(canes): strand(q, 8, 8, line(pts), CANE[1:] if k == 0 else CANE[:3])
+        for i, (x, y) in enumerate(thorns): q[y][x] = rgba(THORN[i % 2])
+        for y in range(8):
+            for x in range(8): c.px[qy + y][qx + x] = q[y][x]
+    return c
+
+
+def briar_patch_cane():
+    """The canes that arch up out of it: four strips 8 wide and 4 high, side by side in twos, the ground at the bottom of each."""
+    c = Canvas()
+    for i, (pts, thorns) in enumerate((
+        ([(0, 3), (1, 1), (3, 0), (5, 1), (7, 3)], ((1, 0), (4, 1), (6, 1))), ([(1, 3), (2, 2), (4, 1), (6, 2), (7, 3)], ((3, 0), (5, 0), (2, 3))),
+        ([(0, 3), (2, 2), (4, 0), (6, 1), (6, 3)], ((2, 1), (5, 2), (7, 1))), ([(0, 2), (2, 1), (4, 2), (5, 3)], ((1, 0), (3, 0), (5, 2))))):
+        ox, oy = (i % 2) * 8, (i // 2) * 4
+        for j, (x, y) in enumerate(line(pts)): c.put(ox + x, oy + y, CANE[2] if j % 3 else CANE[1])
+        for j, (x, y) in enumerate(thorns): c.put(ox + x, oy + y, THORN[j % 2])
+    return c
+
+
+def dethorned_cactus(face):
+    """Vanilla's cactus with each thorn cut off: the ones past the edge gone, the others a dull scar in the green."""
+    jars = glob.glob(str(ROOT / ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/minecraft-merged-*-v2.jar")) \
+        + glob.glob(str(Path.home() / ".gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/*/*-v2.jar"))
+    if not jars: sys.exit("Minecraft jar not found; run ./dev smoke once first")
+    _, _, px = read_png(zipfile.ZipFile(jars[0]).read(f"assets/minecraft/textures/block/cactus_{face}.png"))
+    out = [list(row) for row in px]
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[y][x]
+            if a and b > 0x50: out[y][x] = T if x in (0, 15) else rgba(0x7A9440 if x not in (1, 14) else 0x39581A)
+    return out
+
+
 def main():
     for name, p in BUSHES.items():
         for stage in range(4): bush(name, p, stage, sum(map(ord, name))).save(BLOCK / f"{name}_stage{stage}.png")
@@ -323,6 +446,12 @@ def main():
     singed_prickly_pear().save(ITEM / "singed_prickly_pear.png")
     sand = quicksand()
     write_png(BLOCK / "quicksand.png", 16, len(sand), sand)
+    briar_item().save(ITEM / "briar.png")
+    crown_item().save(ITEM / "crown_of_thorns.png")
+    write_png(RES / "entity/equipment/humanoid/crown_of_thorns.png", 64, 32, crown_worn())
+    briar_patch().save(BLOCK / "briar_patch.png")
+    briar_patch_cane().save(BLOCK / "briar_patch_cane.png")
+    for face in ("side", "top"): write_png(BLOCK / f"dethorned_cactus_{face}.png", 16, 16, dethorned_cactus(face))
     print(f"wrote textures under {RES}")
 
 

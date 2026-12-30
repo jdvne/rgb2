@@ -1,0 +1,126 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "briars:block/briar_patch",
+    "flat": "briars:block/briar_patch",
+    "canes": "briars:block/briar_patch_cane"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.25,
+        8
+      ],
+      "to": [
+        8,
+        0.25,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#flat"
+        },
+        "down": {
+          "uv": [
+            0,
+            16,
+            8,
+            8
+          ],
+          "texture": "#flat"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        8,
+        4,
+        12
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          4,
+          0,
+          12
+        ]
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ],
+          "texture": "#canes"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ],
+          "texture": "#canes"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        8
+      ],
+      "to": [
+        4,
+        4,
+        16
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          4,
+          0,
+          12
+        ]
+      },
+      "shade": false,
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ],
+          "texture": "#canes"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ],
+          "texture": "#canes"
+        }
+      }
+    }
+  ]
+}

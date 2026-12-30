@@ -38,6 +38,8 @@ import org.devines.briars.command.AvoidChecks;
 import org.devines.briars.command.KudzuWaterChecks;
 import org.devines.briars.command.QuicksandChecks;
 import org.devines.briars.command.QuicksandCommand;
+import org.devines.briars.command.ThornItemChecks;
+import org.devines.briars.command.ThornItemsCommand;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,11 +49,11 @@ import java.util.function.Predicate;
 /**
  * /briars (op only): {@code patch} (every briar at every stage, in front of you), {@code kudzu} (a kudzu plot: grass, a
  * tree, a log pillar and a planks hut, with one patch of kudzu), {@code spread [rounds]} (fast-forwards nearby kudzu),
- * {@code grow} (grows nearby briars to full), {@code quicksand} ({@link QuicksandCommand}), {@code find <bush>|kudzu|quicksand} and {@code selftest}, which {@code ./dev smoke} runs.
+ * {@code grow} (grows nearby briars to full), {@code quicksand} ({@link QuicksandCommand}), harvested thorns ({@link ThornItemsCommand}), {@code find <bush>|kudzu|quicksand} and {@code selftest}, which {@code ./dev smoke} runs.
  */
 public final class BriarsCommand {
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-		dispatcher.register(CommandManager.literal(Briars.MOD_ID).requires(s -> s.hasPermissionLevel(2))
+		var briars = CommandManager.literal(Briars.MOD_ID).requires(s -> s.hasPermissionLevel(2))
 			.then(CommandManager.literal("patch").executes(c -> {
 				ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 				patch(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
@@ -88,7 +90,9 @@ public final class BriarsCommand {
 			}))
 			.then(QuicksandCommand.node())
 			.then(find())
-			.then(CommandManager.literal("selftest").executes(c -> selftest(c.getSource()))));
+			.then(CommandManager.literal("selftest").executes(c -> selftest(c.getSource())));
+		ThornItemsCommand.add(briars);
+		dispatcher.register(briars);
 	}
 
 	/** {@code find <briar>|kudzu}: one literal per briar, named for its bush. */
@@ -495,6 +499,7 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 
 			KudzuWaterChecks.run(world, origin, check);
 			AvoidChecks.run(world, origin, check);
+			ThornItemChecks.run(world, origin, check);
 			QuicksandChecks.run(world, origin, check);
 
 			// world generation
@@ -542,7 +547,7 @@ check.accept(KudzuBlock.covers(Blocks.GRASS_BLOCK.getDefaultState()) && KudzuBlo
 		check.accept(tab.getIcon().isOf(ModBlocks.berry(Briar.BRAMBLE)), "the creative tab has its icon");
 	}
 
-	private static ItemStack craft(ServerWorld world, net.minecraft.item.ItemConvertible... items) {
+	public static ItemStack craft(ServerWorld world, net.minecraft.item.ItemConvertible... items) {
 		List<ItemStack> stacks = new ArrayList<>();
 		for (var i : items) stacks.add(new ItemStack(i));
 		while (stacks.size() < 9) stacks.add(ItemStack.EMPTY);

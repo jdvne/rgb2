@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "thorns=true": {
+      "model": "minecraft:block/cactus"
+    },
+    "thorns=false": {
+      "model": "briars:block/dethorned_cactus"
+    }
+  }
+}

@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Briars: annoyances with no upside, that stay out of what you build. Briar patches (a thorny bush per climate whose
+ * Briars: annoyances that stay out of what you build, and a few thorny things to make of them. Briar patches (a thorny bush per climate whose
  * berries only hurt), kudzu (covers ground, trees and walls under open sky) and quicksand (pools in jungles). {@code /gamerule
  * doKudzuSpread false} stops kudzu, {@code doQuicksand false} makes quicksand harmless.
  */
@@ -26,6 +26,9 @@ public class Briars implements ModInitializer {
 	public static final RegistryKey<DamageType> BRIAR = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "briar"));
 	/** Eating a briar berry. */
 	public static final RegistryKey<DamageType> BRIAR_BERRY = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "briar_berry"));
+
+	/** The crown of thorns pricking whoever wears it. */
+	public static final RegistryKey<DamageType> CROWN = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "crown_of_thorns"));
 
 	/** Being consumed by kudzu in your sleep (the {@link KudzuBed} easter egg). */
 	public static final RegistryKey<DamageType> KUDZU = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "kudzu"));
@@ -43,6 +46,7 @@ public class Briars implements ModInitializer {
 		KUDZU_SPREADS = GameRuleRegistry.register("doKudzuSpread", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
 		QUICKSAND = GameRuleRegistry.register("doQuicksand", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
 		ModBlocks.register();
+		Harvest.register();
 		ModWorld.register();
 		KudzuBed.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> BriarsCommand.register(dispatcher));

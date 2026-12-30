@@ -105,6 +105,12 @@ public class BriarBushBlock extends PlantBlock implements Fertilizable {
 	public static void scratch(BlockState state, World world, Entity entity, double slowXz, double slowY, float damage) {
 		if (!(entity instanceof LivingEntity) || spares(entity)) return;
 		entity.slowMovement(state, new Vec3d(slowXz, slowY, slowXz));
+		hurtMoving(world, entity, damage);
+	}
+
+	/** The scratching alone, without the slowing (which would also break a fall). */
+	public static void hurtMoving(World world, Entity entity, float damage) {
+		if (!(entity instanceof LivingEntity) || spares(entity)) return;
 		if (world instanceof ServerWorld server && damage > 0) {
 			Vec3d moved = entity.isControlledByPlayer() ? entity.getMovement() : entity.getLastRenderPos().subtract(entity.getPos());
 			if (Math.abs(moved.x) >= 0.003 || Math.abs(moved.z) >= 0.003) {
@@ -144,11 +150,15 @@ public class BriarBushBlock extends PlantBlock implements Fertilizable {
 
 	@Override
 	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-		if (world instanceof ServerWorld server && !isSafeTool(player.getMainHandStack())) {
-			prick(server, player);
-			PackCore.signal("briars:bare_handed");
-		}
+		prickBareHands(world, player);
 		return super.onBreak(world, pos, state, player);
+	}
+
+	/** Breaking anything thorny pricks you, unless you use a tool for it. */
+	public static void prickBareHands(World world, PlayerEntity player) {
+		if (!(world instanceof ServerWorld server) || isSafeTool(player.getMainHandStack())) return;
+		prick(server, player);
+		PackCore.signal("briars:bare_handed");
 	}
 
 	/** Shears, axes and swords clear briars without getting pricked. */

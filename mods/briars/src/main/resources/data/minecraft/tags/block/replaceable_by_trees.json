@@ -4,6 +4,7 @@
     "briars:kudzu",
     "briars:thistle",
     "briars:kudzu_mat",
-    "briars:dense_kudzu_mat"
+    "briars:dense_kudzu_mat",
+    "briars:briar_patch"
   ]
 }

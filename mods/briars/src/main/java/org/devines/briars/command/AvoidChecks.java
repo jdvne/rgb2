@@ -16,6 +16,7 @@ import org.devines.briars.BriarsCommand;
 import org.devines.briars.ModBlocks;
 import org.devines.briars.Thorns;
 import org.devines.briars.block.BriarBushBlock;
+import org.devines.briars.block.BriarPatchBlock;
 import org.devines.briars.block.ThistleBlock;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ public final class AvoidChecks {
 			for (Briar b : Briar.values()) thorny.add(ModBlocks.bush(b).getDefaultState().with(BriarBushBlock.AGE, age));
 			thorny.add(ModBlocks.THISTLE.getDefaultState().with(ThistleBlock.AGE, age));
 		}
+		for (int pieces = 1; pieces <= 4; pieces++) thorny.add(ModBlocks.BRIAR_PATCH.getDefaultState().with(BriarPatchBlock.FLOWER_AMOUNT, pieces));
 		BriarsCommand.clear(world, origin, 14); // nothing left to walk around the hedge on
 		BriarsCommand.floor(world, origin, 10, Blocks.GRASS_BLOCK);
 		for (EntityType<? extends MobEntity> type : List.of(EntityType.COW, EntityType.ZOMBIE)) {
