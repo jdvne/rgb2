@@ -1107,6 +1107,7 @@ def weight(x, y, f):
 def gear(cx, cy, size, teeth, way, color, start=0.0, hole=0.0):
     """A cog that turns two teeth a loop; with a {@code hole}, only its rim."""
     def px(x, y, f):
+        if not (2 <= x <= 13 and 2 <= y <= 13): return T                          # where a frame's bars hide it anyway, and a socket may be
         dx, dy = x - cx, y - cy
         r, t = math.hypot(dx, dy), math.atan2(dy, dx)
         if r > (size if math.cos(teeth * (t - start) - way * 4 * math.pi * f / WHEEL_FRAMES) > .1 else size - 1.2) or r < hole: return T
@@ -1141,11 +1142,12 @@ def core(color, heart=WHITE, dull=False):
 
 
 def cradle(f):
-    """Generator 5: where each ball's string is tied, and the ball's top left corner. Drawn half a pixel off the middle."""
+    """Generator 5: where each ball's string is tied, and the ball's top left corner. Drawn half a pixel off the middle. No swing reaches the outermost
+    pixel, where a cable's socket may be."""
     swing, out = wave(f), []                                                      # below zero the left ball is out, above it the right one
     for i in range(3):
-        a = .52 * (min(0, swing) if i == 0 else max(0, swing) if i == 2 else 0)
-        out.append((4 + 3 * i, round(3 + 3 * i + 7 * math.sin(a)), round(1 + 7 * math.cos(a))))
+        a = min(0, swing) if i == 0 else max(0, swing) if i == 2 else 0
+        out.append((4 + 3 * i, 3 + 3 * i + round(2.2 * a), 7 if abs(a) > .6 else 8))
     return out
 
 
@@ -1204,7 +1206,7 @@ CREATIVE = 0xC04AD8
 
 def endless(x, y, f):
     """The creative generator: a light running round a figure eight, in the purple of blocks nobody is meant to have."""
-    near, i = min((math.hypot(x - 7.5 - 6 * math.sin(a), y - 7.5 - 3.9 * math.sin(2 * a)), i) for i, a in enumerate(2 * math.pi * i / 96 for i in range(96)))
+    near, i = min((math.hypot(x - 7.5 - 5 * math.sin(a), y - 7.5 - 3.9 * math.sin(2 * a)), i) for i, a in enumerate(2 * math.pi * i / 96 for i in range(96)))
     behind = (f / WHEEL_FRAMES - i / 96) % 1                                      # how long ago the light was here
     return T if near > .85 else shade(WHITE, 1) if behind < .12 else shade(CREATIVE, 1.75 - 1.1 * behind)
 
@@ -1356,6 +1358,34 @@ def portal(x, y, f):
     return shade(WHITE if r < 1.2 else 0x59E2A0, 1.3 if arm > .5 else .8 if arm > -.3 else .42)
 
 
+def port(color, corner):
+    """A socket: what a cable, a tube or another machine meets. Its rim, ten pixels wide, shows round the end of a tube, and one of eight round a cable;
+    the arms that hold it are in the frame's color. Its other sides are drawn with the frame's own texture."""
+    def px(x, y):
+        r = int(max(abs(x - 7.5), abs(y - 7.5)))
+        if r > 4: return shade(color, 1.2 if 7 in (x, y) else .7) if x in (7, 8) or y in (7, 8) else T
+        lit = x + y < 15
+        if r == 4: return shade(corner, 1.3 if lit else .75)
+        if r == 3: return shade(DARK, 1.2) if abs(x - 7.5) == abs(y - 7.5) else shade(corner, 1.05 if lit else .6)
+        return shade(DARK, 1.1) if r == 2 else shade(ELECTRONUM, 1.3 if lit else .9)
+    return px
+
+
+def pipe(x, y):
+    """What a tube's items go on through: the tube's gray, with a lit seam."""
+    return shade(CYAN, 1.35) if x in (7, 8) or y in (7, 8) else shade(0x737A86, 1.3 if x in (6, 5) or y in (6, 5) else .8)
+
+
+def contact(x, y):
+    """A copper block with the marks of a chisel, for copper dust to run up to."""
+    return shade(0xC0703E, (1.25 if x % 3 == 0 else .72 if x % 3 == 2 else 1) * (1.15 if y % 5 == 0 else .95 if noise(x, y, 21) > .7 else 1))
+
+
+PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
+    "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
+    "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "spawner_generator": (STEEL, ELECTRONUM),
+    "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_table": (STEEL, COPPER), "reconstitution_machine": (CASE, VIOLET)}
+
 # Frames and other parts that keep still.
 BLOCKS |= {
     "item_bridge_frame": rim(CASE, GOLD), "power_bridge_frame": rim(0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1_frame": stone,
@@ -1367,6 +1397,7 @@ BLOCKS |= {
     "spawner_generator_beam": lambda x, y: beam(y), "spawner_generator_post": lambda x, y: beam(x), "spawner_generator_bars": bars, "spawner_generator_core": ember(False), "reconstitution_grid": grid, "processing_experiment_core": well("idle"), "processing_experiment_core_dormant": well("dormant"),
     "processing_experiment_gear": cogs(1), "processing_experiment_gear_back": cogs(-1),
     "gateway_experiment_top": rings, "gateway_experiment_side": bark,
+    **{f"{name}_port": port(*colors) for name, colors in PORTS.items()}, "port_pipe": pipe, "port_copper": contact,
 }
 ANIMATED = {
     "electronum_winding": frames(winding), "electronum_hoop": frames(hoop), "electronum_hoop_top": frames(hoop_top), "blurite_crystal": crystal(BLURITE_BAR), "power_bridge_arcs": frames(arcs),
