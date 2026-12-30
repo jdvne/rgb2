@@ -1,0 +1,30 @@
+{
+ "title": "Paratech: sealed chambers in the rock (#60)",
+ "items": [
+  {
+   "id": "chamber_in_rock",
+   "text": "Fly out through the walls, up, down and to all sides: the chamber is buried. No brick wall shows in a cave, over lava or in water. Where a cave comes close there is plain, uneven rock over it",
+   "setup": "Puts you inside the nearest sealed chamber in new land, in spectator mode with night vision",
+   "hint": "Land made before this build keeps its old chambers; this goes 20,000 blocks away first. Press the key again for another one, further on",
+   "run": [
+    "effect clear @s",
+    "tp @s ~20000 100 ~",
+    "paratech find sealed_chamber",
+    "gamemode spectator",
+    "effect give @s minecraft:night_vision infinite 0 true"
+   ]
+  },
+  {
+   "id": "chamber_as_before",
+   "text": "Inside nothing has changed: no way in, seven coffins, soul lanterns, glyphs on the walls, and the warning at the bottom of the screen on the way in",
+   "setup": "The nearest chamber, in creative with a pickaxe",
+   "run": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "give @s minecraft:netherite_pickaxe",
+    "paratech find sealed_chamber"
+   ]
+  }
+ ]
+}
