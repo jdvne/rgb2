@@ -1622,7 +1622,7 @@ public final class ChelonicultureCommand {
 					for (int i = 0; i < 20000 && hatchery.clutchCount() > 0; i++) IncubatorBlockEntity.tick(world, incPos, world.getBlockState(incPos), hatchery);
 					// the only tube brings eggs in, so they come out on top instead of waiting inside for good
 					stuck += hatchery.waitingCount();
-					for (TurtleEntity baby : world.getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(incPos).expand(2), TurtleEntity::isBaby)) { kids.add(TurtleHooks.genomeOf(baby)); baby.discard(); }
+					for (TurtleEntity baby : world.getEntitiesByClass(TurtleEntity.class, new net.minecraft.util.math.Box(incPos).expand(2), TurtleEntity::isBaby)) { if (TurtleHooks.genomeOf(baby) != null) kids.add(TurtleHooks.genomeOf(baby)); baby.discard(); } // a wild one that came with the beach has none yet
 				}
 				hatched.put(kind, spread.applyAsDouble(kids));
 

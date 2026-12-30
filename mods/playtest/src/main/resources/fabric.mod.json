@@ -6,8 +6,8 @@
 	"description": "In-game playtest checklist: pass/fail items, auto-checks, setup commands, results file. In dev and snapshot builds, never in a release.",
 	"authors": ["Josh"],
 	"license": "MIT",
-	"environment": "client",
+	"environment": "*",
 	"mixins": ["playtest.mixins.json"],
-	"entrypoints": { "client": ["org.devines.playtest.PlaytestClient"] },
+	"entrypoints": { "main": ["org.devines.playtest.steady.Steady"], "client": ["org.devines.playtest.PlaytestClient"] },
 	"depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*", "packcore": "*" }
 }
