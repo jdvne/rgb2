@@ -3,13 +3,16 @@
 	"id": "syn_rei_rubies",
 	"version": "${version}",
 	"name": "Synergy: Rubies + REI",
-	"description": "Burr mill recipes in Roughly Enough Items.",
+	"description": "Burr mill and machining table recipes in Roughly Enough Items.",
 	"authors": [
 		"Josh"
 	],
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"org.devines.syn_rei_rubies.SynReiRubies"
+		],
 		"rei_common": [
 			"org.devines.syn_rei_rubies.ReiCommonPlugin"
 		],

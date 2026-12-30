@@ -85,6 +85,7 @@ final class Selftest {
 			tableScreen(rig.apply("table"), check);
 			registries(world, check);
 			rubyPatch(world, base.south(28), check);
+			for (var extra : RubiesCommand.EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
 				r.wipe(0, 22, -5, 5, 6);
