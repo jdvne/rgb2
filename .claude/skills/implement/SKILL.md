@@ -17,7 +17,7 @@ You coordinate: read the issues, brief agents, review and merge their work, publ
 
 ## 1. Read
 
-`git fetch`, check that `main` is clean and level with `origin/main`, note leftover worktrees, then:
+`git fetch`, check that `main` is clean and level with `origin/main`, run `issues.py clean` (it only lists) to see leftover worktrees, then:
 
 ```
 python3 .claude/skills/implement/issues.py todo --images <scratchpad>/images
@@ -36,8 +36,13 @@ Group by the files touched, not by issue count: usually one agent per mod, two i
 ones that change the same registry, rig or generator heavily, go to one agent in order. Something that touches every mod (a text sweep) runs last, alone, on the
 merged result. **At most three agents at once** (16 GB Mac; each runs Gradle and a server); queue the rest. Check free disk with `df -h .`.
 
-Show Josh a short table of agents and issues, plus the choices you made for them, and go on without waiting (with `plan`, stop here). Then mark the ones being
-built: `issues.py start <numbers>`.
+Show Josh a short table of agents and issues, plus the choices you made for them, and go on without waiting (with `plan`, stop here).
+
+Then, before any agent starts, claim every issue of the round, queued ones too: `issues.py start <numbers>`. That labels them `in progress`, so that Josh, Noah and
+other sessions can see that a session is on them. It skips one that is already in progress, which is another session's: leave it out. If that claim looks dead (hours
+old, and `ListAgents` shows no session on it), ask Josh, then `issues.py stop <number>` and start it again. Issues that join later get claimed too.
+
+The label must always be true. `post` takes it off in step 6; `issues.py stop <numbers>` does for an issue that is dropped, waits for an answer or only got one.
 
 ## 3. Brief the agents
 
@@ -76,7 +81,7 @@ Conflicts are usually two additions to one list (rigs, recipe counts, registries
 models if two agents changed one generator, and run `./dev build` if there were conflicts or files that both sides touched. No smoke run on the merged result: CI
 does that, and a failure there keeps the snapshot from testers.
 
-Before publishing, run `issues.py todo` again. New feedback on an issue of this round goes to its agent. A small new issue can join if agents are still
+Before publishing, look again: `issues.py todo <this round's numbers>` for new feedback, which goes to that issue's agent, and `issues.py todo` for new issues. A small new issue can join if agents are still
 running; otherwise name it for the next round.
 
 ## 5. Publish
@@ -122,13 +127,26 @@ python3 .claude/skills/implement/issues.py post <scratchpad>/comments <N>
 python3 .claude/skills/implement/issues.py post <scratchpad>/comments <N> --send
 ```
 
-This comments, adds `ready for review` and assigns the issue's author. It is safe to run again: it won't comment twice for one snapshot. For an **answer** or **ask**
-issue, comment by hand with `gh issue comment` and assign whoever has to reply, without the label.
+This comments, swaps `in progress` for `ready for review` and assigns the issue's author. It is safe to run again: it won't comment twice for one snapshot. For an **answer** or **ask**
+issue, comment by hand with `gh issue comment` and assign whoever has to reply, without the `ready for review` label.
 
 ## 7. Clean up and report
 
-Remove this round's worktrees and branches, and only this round's, once merged: `git worktree remove <path>`, then `git branch -d <branch>` (not `-D`: if it refuses,
-something wasn't merged). Leave other sessions' worktrees alone.
+Leave nothing of the round behind. Each worktree is over 200 MB on a disk that is nearly full. Keep a list of the worktrees you make, and once their work is on
+`main` and the snapshot is live (a failed build may still need them), remove them by folder name, the integration worktree included:
+
+```
+python3 .claude/skills/implement/issues.py clean agent-<id> agent-<id> round-<date>
+```
+
+It removes the worktree and its branch, but keeps and names one with uncommitted changes, commits that aren't on `origin/main`, or a process still running in it.
+Sort those out (commit and merge, or ask Josh before dropping work); never force one. Stop any background command of yours that is still running, and
+delete the images and comment drafts from the scratchpad.
+
+No issue of the round may still say `in progress`: check with `gh issue list --state all --label "in progress"`, and `stop` what is left.
+
+Do all this when a round ends early too: `stop` its issues, remove what is merged, and tell Josh which branches hold unfinished work. Other sessions may have worktrees that look
+finished but aren't, so name only your own. If the list shows leftovers from an earlier round, tell Josh and remove them on his yes.
 
 Tell Josh: the snapshot number; which issues wait for whom; what to check first, above all what only a running game shows (rendering, screens, old worlds);
-what was left out and why; and issues that came in meanwhile.
+what was left out and why; issues that came in meanwhile; and anything the clean-up had to keep.

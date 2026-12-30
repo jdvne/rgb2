@@ -113,4 +113,4 @@ attach that file to the issue, or just comment.
 The tester's list is always
 [open, `ready for review`, assigned to them](https://github.com/jdvne/rgb2/issues?q=is%3Aopen+label%3A%22ready+for+review%22+assignee%3A%40me).
 If it's good, they close the issue. If not, they comment what's wrong and assign it back to Josh, who (or an agent) takes the
-label off, fixes it and starts again at 1. A new idea gets a new issue.
+label off, fixes it and starts again at 1. `in progress` means that a Claude session (`/implement`) is working on it right now. A new idea gets a new issue.
