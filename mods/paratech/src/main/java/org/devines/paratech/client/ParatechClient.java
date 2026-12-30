@@ -52,12 +52,14 @@ public class ParatechClient implements ClientModInitializer {
 		ModBlocks.GLYPHS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 		EntityRendererRegistry.register(ModBlocks.GATEWAY_RESIDUE, EmptyEntityRenderer::new);
 		EntityRendererRegistry.register(ModBlocks.ORANGE_MOTE, OrangeMoteRenderer::new);
-		for (Block b : new Block[]{ModBlocks.GLITCHED_RESIDUE, ModBlocks.THAUMIC_RESIDUE}) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
+		for (Block b : new Block[]{ModBlocks.GLITCHED_RESIDUE, ModBlocks.THAUMIC_RESIDUE}) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getTranslucent());
 		FastfootRenderer.register();
 		TypeBlueBeingRenderer.register();
 		TubeTrips.register();
+		BridgeTrailView.register();
 		ObeliskMemory.register();
 		StairCopies.register();
+		OwnLift.register();
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			Integer energy = stack.get(ModComponents.ENERGY);
 			if (energy != null && !(stack.getItem() instanceof BatteryItem)) lines.add(1, Text.translatable("tooltip.paratech.stored", Power.text(energy)).formatted(Formatting.AQUA));

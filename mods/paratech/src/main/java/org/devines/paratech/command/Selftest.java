@@ -109,7 +109,7 @@ public final class Selftest {
 			section.run("drones", () -> drones(world, rig.apply("drones", 0), check));
 			section.run("obelisk", () -> obelisk(rig.apply("obelisk", 0), check));
 			section.run("memetics", () -> MemeticSelftest.run(world, rig, check));
-			section.run("fastfoot", () -> FastfootChecks.run(rig.apply("fastfoot", 0), rig.apply("fastfoot_swim", 0), check));
+			section.run("fastfoot", () -> FastfootChecks.run(rig.apply("fastfoot", 0), rig.apply("fastfoot_swim", 0), rig.apply("fastfoot_pool", 0), check));
 			section.run("data", () -> DataChecks.run(world, check));
 			section.run("amnestics", () -> AmnesticSelftest.run(world, rig, check));
 			section.run("class E", () -> ClassESelftest.run(world, rig, check));

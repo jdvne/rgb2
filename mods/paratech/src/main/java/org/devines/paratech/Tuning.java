@@ -107,14 +107,14 @@ public final class Tuning {
 	public static final double BEING_GUARD = 10, BEING_KEEP = 30;
 	/** Blocks from itself at which one without an experiment gives up on whoever hit it. */
 	public static final double BEING_GIVE_UP = 32;
-	/** Blocks between it and its target, or the experiment, that count as being there. */
-	public static final double BEING_REACH = 1;
+	/** Blocks between it and its target from which it saps, walls or not; and between it and the experiment that count as being beside it. */
+	public static final double BEING_REACH = 3, BEING_BESIDE = 1;
 	/** Half hearts it saps, and ticks between them. */
 	public static final float BEING_SAP = 1;
 	public static final int BEING_SAP_INTERVAL = 10;
 	/** Blocks from which it curses its target, ticks between curses, the chance of a cognitohazard, and ticks a status effect lasts. */
 	public static final double BEING_CURSE_RANGE = 10;
-	public static final int BEING_CURSE_INTERVAL = 200;
+	public static final int BEING_CURSE_INTERVAL = 100;
 	public static final float BEING_HAZARD_CHANCE = 0.1f;
 	public static final int BEING_EFFECT = 600;
 	/** Ticks beside the experiment until it shuts down. */
@@ -122,7 +122,7 @@ public final class Tuning {
 
 	// ---- the second thaumaturgy experiment -------------------------------------------------------------------------
 	/** Experience levels it takes, and ticks until it goes off. */
-	public static final int THAUMATURGY_2_LEVELS = 30, THAUMATURGY_2_COUNTDOWN = 600;
+	public static final int THAUMATURGY_2_LEVELS = 30, THAUMATURGY_2_COUNTDOWN = 140;
 	/** Its reach in blocks, and from how far players see the countdown. */
 	public static final int BLAST_RADIUS = 40, BLAST_WARNING = 96;
 	/** Half hearts; and the share of blocks that goes. */
@@ -133,8 +133,8 @@ public final class Tuning {
 	public static final int BLAST_SECTIONS = 8;
 	/** Ticks before it looks again for chunks that weren't loaded. */
 	public static final int BLAST_RETRY = 20;
-	/** Of the empty places on solid ground in the crater, how many get residue: half of it glitched, half thaumic. */
-	public static final double RESIDUE_SHARE = 0.3;
+	/** Of the places a blast empties, how many get a cloud of residue instead of air: half of them glitched, half thaumic. One in 50 is some 5,000 of them deep in rock, half that at the surface. */
+	public static final double RESIDUE_SHARE = 0.02;
 	/** Half hearts for every touch: twice a second, past armor. */
 	public static final float GLITCHED_DAMAGE = 8;
 	/** Ticks between two effects, and how long each lasts. */

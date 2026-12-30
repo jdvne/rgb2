@@ -20,6 +20,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -27,7 +28,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.PersistentState;
@@ -50,6 +50,9 @@ public final class Blasts extends PersistentState {
 	private static final Type<Blasts> TYPE = new Type<>(Blasts::new, Blasts::read, null);
 	private static final String ID = "paratech_blasts";
 	private static final RegistryKey<DamageType> DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Paratech.id("thaumic_blast"));
+
+	/** Blocks it leaves alone: everything made of Scrantonum. */
+	public static final TagKey<Block> IMMUNE = TagKey.of(RegistryKeys.BLOCK, Paratech.id("thaumic_blast_immune"));
 
 	/** One of them; {@code left} has its chunk sections, column by column, each from the bottom up. */
 	private static final class Blast {
@@ -186,29 +189,24 @@ public final class Blasts extends PersistentState {
 	private static void clear(ServerWorld world, Blast blast, ChunkSectionPos section) {
 		WorldChunk chunk = world.getChunkManager().getWorldChunk(section.getX(), section.getZ());
 		BlockPos c = blast.center;
-		BlockPos.Mutable pos = new BlockPos.Mutable(), under = new BlockPos.Mutable();
+		BlockPos.Mutable pos = new BlockPos.Mutable();
 		int bottom = Math.max(section.getMinY(), world.getBottomY());
 		for (int y = bottom; y <= section.getMaxY(); y++) for (int z = section.getMinZ(); z <= section.getMaxZ(); z++) for (int x = section.getMinX(); x <= section.getMaxX(); x++) {
 			int dx = x - c.getX(), dy = y - c.getY(), dz = z - c.getZ();
 			if (dx * dx + dy * dy + dz * dz > blast.radius * blast.radius) continue;
 			BlockState was = chunk.getBlockState(pos.set(x, y, z));
-			if (!was.isAir()) {
-				if (was.getHardness(world, pos) < 0 || roll(blast.seed, pos) >= Tuning.BLAST_SHARE) continue;
-				blast.removed++;
-			}
-			// the block below has had its turn: sections and rows go from the bottom up
-			BlockState now = residue(world, chunk, blast.seed, pos, under);
+			if (was.isAir() || was.getHardness(world, pos) < 0 || was.isIn(IMMUNE) || roll(blast.seed, pos) >= Tuning.BLAST_SHARE) continue;
+			blast.removed++;
+			BlockState now = residue(blast.seed, pos);
 			if (was != now) replace(world, chunk, pos.toImmutable(), was, now);
 		}
 		world.spawnParticles(ParticleTypes.EXPLOSION, true, false, section.getMinX() + 8, section.getMinY() + 8, section.getMinZ() + 8, 4, 5, 5, 5, 0);
 	}
 
-	/** What an empty place gets: mostly air, or residue on top of something solid. */
-	private static BlockState residue(ServerWorld world, WorldChunk chunk, long seed, BlockPos pos, BlockPos.Mutable under) {
+	/** What is there instead: mostly air, or a cloud of residue. */
+	private static BlockState residue(long seed, BlockPos pos) {
 		double roll = roll(~seed, pos);
 		if (roll >= Tuning.RESIDUE_SHARE) return Blocks.AIR.getDefaultState();
-		BlockState floor = chunk.getBlockState(under.set(pos, Direction.DOWN));
-		if (floor.isAir() || !floor.isSideSolidFullSquare(world, under, Direction.UP)) return Blocks.AIR.getDefaultState();
 		return (roll < Tuning.RESIDUE_SHARE / 2 ? ModBlocks.GLITCHED_RESIDUE : ModBlocks.THAUMIC_RESIDUE).getDefaultState();
 	}
 

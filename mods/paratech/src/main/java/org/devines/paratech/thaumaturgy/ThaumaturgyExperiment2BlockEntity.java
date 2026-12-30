@@ -40,7 +40,7 @@ public class ThaumaturgyExperiment2BlockEntity extends MachineBlockEntity implem
 	/** Seconds left, for the bottom of the screen. */
 	public Text message() {
 		int seconds = (fuse + 19) / 20;
-		return Text.translatable("message.paratech.thaumaturgy_experiment_2", seconds).formatted(seconds <= 10 ? Formatting.RED : Formatting.GOLD);
+		return Text.translatable("message.paratech.thaumaturgy_experiment_2", seconds).formatted(seconds <= 3 ? Formatting.RED : Formatting.GOLD);
 	}
 
 	@Override
@@ -56,7 +56,7 @@ public class ThaumaturgyExperiment2BlockEntity extends MachineBlockEntity implem
 		double x = pos.getX() + 0.5, y = pos.getY() + 0.5, z = pos.getZ() + 0.5;
 		float gone = 1 - Math.min(1, fuse / (float) Tuning.THAUMATURGY_2_COUNTDOWN);
 		if (fuse % (fuse > 200 ? 20 : fuse > 60 ? 10 : 4) == 0) world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), SoundCategory.BLOCKS, 5, 0.6f + 1.4f * gone);
-		if (fuse % 80 == 0) world.playSound(null, pos, SoundEvents.BLOCK_BEACON_AMBIENT, SoundCategory.BLOCKS, 5, 0.5f + gone);
+		if (fuse % 40 == 0) world.playSound(null, pos, SoundEvents.BLOCK_BEACON_AMBIENT, SoundCategory.BLOCKS, 5, 0.5f + gone);
 		if (fuse % 20 == 0) for (ServerPlayerEntity player : world.getPlayers(p -> p.squaredDistanceTo(x, y, z) <= Tuning.BLAST_WARNING * Tuning.BLAST_WARNING)) player.sendMessage(message(), true);
 		world.spawnParticles(ParticleTypes.REVERSE_PORTAL, true, false, x, y + 0.6, z, 2 + (int) (10 * gone), 0.2, 0.4, 0.2, 0.05 + 0.4 * gone);
 		if (fuse % 4 == 0) world.spawnParticles(ParticleTypes.FLAME, true, false, x, y + 1 + 3 * gone, z, 3 + (int) (12 * gone), 0.1 + gone, 0.1 + gone, 0.1 + gone, 0.02);
@@ -73,7 +73,7 @@ public class ThaumaturgyExperiment2BlockEntity extends MachineBlockEntity implem
 	@Override
 	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
 		super.readNbt(nbt, registries);
-		fuse = nbt.getInt("Fuse");
+		fuse = Math.min(nbt.getInt("Fuse"), Tuning.THAUMATURGY_2_COUNTDOWN); // it was 30 seconds once
 	}
 
 	@Override public void removeFromCopiedStackNbt(NbtCompound nbt) { super.removeFromCopiedStackNbt(nbt); nbt.remove("Fuse"); }

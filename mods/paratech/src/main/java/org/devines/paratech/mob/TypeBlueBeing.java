@@ -57,7 +57,7 @@ import java.util.Set;
 public class TypeBlueBeing extends HostileEntity {
 	private static final RegistryKey<DamageType> SAPPED = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Paratech.id("sapped"));
 	private static final ParticleEffect MIST = new DustParticleEffect(0x3E7BFF, 2.5f), THIN_MIST = new DustParticleEffect(0x9CC4FF, 1.5f);
-	/** It stops this near to its goal. */
+	/** It stops this near to its goal: well within its reach, so that a step back doesn't get anyone out of it. */
 	private static final double CLOSE = 0.5;
 	/** Ticks between looks for a path, and without getting anywhere before it phases after all. */
 	private static final int REPATH = 10, PATIENCE = 40;
@@ -140,7 +140,7 @@ public class TypeBlueBeing extends HostileEntity {
 			if (p != null) setTarget(p);
 		}
 		harm(world, getTarget());
-		if (!active || getTarget() != null || gap(getBoundingBox(), new Box(home)) > Tuning.BEING_REACH) beside = 0;
+		if (!active || getTarget() != null || gap(getBoundingBox(), new Box(home)) > Tuning.BEING_BESIDE) beside = 0;
 		else if (++beside >= Tuning.BEING_SHUTDOWN) {
 			beside = 0;
 			experiment.deactivate(world);
@@ -218,7 +218,7 @@ public class TypeBlueBeing extends HostileEntity {
 				go(target.getBoundingBox(), Set.of(target.getBlockPos()), 1, 1.5);
 			} else if (experiment() != null) { // not active: that is a tick behind, and one just loaded in a wall must not leave it
 				getLookControl().lookAt(home.toCenterPos());
-				go(new Box(home), besideHome(), 0, Tuning.BEING_REACH);
+				go(new Box(home), besideHome(), 0, Tuning.BEING_BESIDE);
 			} else if (phasing) settle();
 		}
 	}

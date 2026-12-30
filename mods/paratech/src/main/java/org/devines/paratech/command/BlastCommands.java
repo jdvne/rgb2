@@ -32,14 +32,14 @@ final class BlastCommands {
 		return 1;
 	}
 
-	/** /paratech residue: just what a blast leaves, on a floor ahead. */
+	/** /paratech residue: just what a blast leaves, over a floor ahead: a bank of each cloud, and one by itself. */
 	static LiteralArgumentBuilder<ServerCommandSource> residue() {
 		return CommandManager.literal("residue").executes(c -> {
 			Rig rig = rig(c);
 			rig.clear(2, 8, -4, 4, 5);
-			for (int f = 4; f <= 6; f++) for (int r = 1; r <= 3; r++) {
-				rig.world.setBlockState(rig.at(f, -r, 0), ModBlocks.GLITCHED_RESIDUE.getDefaultState(), Block.NOTIFY_LISTENERS);
-				rig.world.setBlockState(rig.at(f, r, 0), ModBlocks.THAUMIC_RESIDUE.getDefaultState(), Block.NOTIFY_LISTENERS);
+			for (int[] at : new int[][]{{4, 2, 1}, {5, 2, 1}, {5, 3, 1}, {5, 3, 2}, {6, 3, 1}, {7, 1, 0}}) {
+				rig.world.setBlockState(rig.at(at[0], -at[1], at[2]), ModBlocks.GLITCHED_RESIDUE.getDefaultState(), Block.NOTIFY_LISTENERS);
+				rig.world.setBlockState(rig.at(at[0], at[1], at[2]), ModBlocks.THAUMIC_RESIDUE.getDefaultState(), Block.NOTIFY_LISTENERS);
 			}
 			OrangeMote.spawn(rig.world, rig.at(7, 0, 2));
 			c.getSource().sendFeedback(() -> Text.translatable("command.paratech.residue"), false);

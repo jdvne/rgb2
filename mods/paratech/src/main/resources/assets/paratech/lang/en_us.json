@@ -370,6 +370,7 @@
   "item.paratech.fastfoot_spawn_egg": "Fastfoot Spawn Egg",
   "command.paratech.rig.fastfoot": "A Fastfoot that stands still for you, and a live one behind the wall. Walk round it",
   "command.paratech.rig.fastfoot_swim": "A Fastfoot in a long tank. It is off as soon as it sees you",
+  "command.paratech.rig.fastfoot_pool": "A Fastfoot runs at a pool and swims across. Another floats at the left edge, to look at",
   "command.paratech.fastfoot.ahead": "A Fastfoot is ahead of you, at %s, %s, %s",
   "command.paratech.fastfoot.behind": "A Fastfoot is behind you, at %s, %s, %s. Turn round",
   "command.paratech.fastfoot.still": "A Fastfoot that stands still, at %s, %s, %s",
@@ -466,7 +467,7 @@
   "death.attack.paratech.thaumic_blast.player": "%1$s was unmade by a thaumaturgy experiment while fighting %2$s",
   "death.attack.paratech.glitched": "%1$s was corrupted by glitched residue",
   "death.attack.paratech.glitched.player": "%1$s was corrupted by glitched residue while fighting %2$s",
-  "command.paratech.rig.thaumaturgy_2": "Left: a Reconstitution Table with Thaumaturgy Experiment 2's recipe. Right: a charged one. It destroys everything within 40 blocks",
+  "command.paratech.rig.thaumaturgy_2": "Left: a Reconstitution Table with Thaumaturgy Experiment 2's recipe. Right: a charged one. It destroys everything within 40 blocks, but not the Scrantonum blocks behind it",
   "command.paratech.blast": "A Thaumaturgy Experiment 2 at %s, %s, %s goes off in %s seconds",
-  "command.paratech.residue": "An orange mote, with glitched residue below it on the left and thaumic residue on the right"
+  "command.paratech.residue": "An orange mote, with clouds of glitched residue on the left and of thaumic residue on the right"
 }

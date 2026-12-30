@@ -6,11 +6,15 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.PersistentState;
 import org.devines.paratech.Paratech;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -57,6 +61,19 @@ public final class Bridges extends PersistentState {
 	public BlockPos partner(BlockPos pos) {
 		Node node = nodes.get(pos);
 		return node == null ? null : node.partner;
+	}
+
+	/** The links whose line passes within {@code range} of a point, each once: the nearest {@code max} of them, always in the same order. */
+	List<BridgeTrails.Trail> near(Vec3d point, double range, int max) {
+		record Found(BridgeTrails.Trail trail, double off) {}
+		List<Found> found = new ArrayList<>();
+		nodes.forEach((pos, node) -> {
+			if (node.partner == null || pos.asLong() > node.partner.asLong()) return;
+			Vec3d a = pos.toCenterPos(), way = node.partner.toCenterPos().subtract(a);
+			double off = a.add(way.multiply(Math.clamp(point.subtract(a).dotProduct(way) / way.lengthSquared(), 0, 1))).squaredDistanceTo(point);
+			if (off < range * range) found.add(new Found(new BridgeTrails.Trail(pos, node.partner, node.kind), off));
+		});
+		return found.stream().sorted(Comparator.comparingDouble(Found::off)).limit(max).map(Found::trail).sorted(Comparator.comparingLong(t -> t.a().asLong())).toList();
 	}
 
 	/** Join two; whatever either was linked to before is left without a partner. */

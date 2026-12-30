@@ -185,6 +185,8 @@ T . . . T      jewel, G encoded gold ingot          T . . . T      b blurite jew
   don't feed banks over it either, and there is no limit but the wires' own. One push crosses each bridge once (`crossed`), so rings of them end.
 - What rounding leaves over (`owed`, thousandths of RF, 10 RF at most) comes out later, so exactly the stated share is lost. `Power.flow()` tells a bridge what kind of push it is in; anything new that calls
   `receive` from outside `Power.push` must go through `Power.flowing`.
+- **Trails**: with a Linking Tool in either hand, a ribbon shows between linked bridges (blue for items, orange for power) wherever it passes within 64 blocks, and a fainter one from a bridge clicked first to
+  the player. `bridge/BridgeTrails` sends holders the links near them (at most 64, out of `Bridges`, only when they change); `client/BridgeTrailView` draws the part nearby. Walls hide it.
 - `/paratech rig item_bridge`, `item_bridge_shared` (only one end powered), `item_bridge_empty` (neither), `item_bridge_drain` and `power_bridge`; the checks are in `command/BridgeSelftest`.
 
 ## Gateway Experiment
@@ -313,8 +315,10 @@ that, each client draws the others at the nearest copy of where they are (`Stair
 - Only from a lap and a half before the loop down. Above that, and once the loop is broken, everyone is drawn where they are. The one seam left: somebody who has been
   through, turns back and climbs a whole turn past where the loop put them drops out of the sight of a friend still in the last turn, who has not been through.
 - It is drawing only (`client/StairCopies`): others are moved for the length of a frame and back, so name, shadow, light and culling go along. Whoever the loop lifts is put up there at once
-  on other clients instead of gliding. A player is lifted once and not again until their client confirms it (`mixin/TeleportAccessor`): lifts sent every tick add up, and somebody not on the host's
-  computer would rise into the sky for good. Hits, clicks and sounds, footsteps included, still belong to the real spot.
+  on other clients instead of gliding. Hits, clicks and sounds, footsteps included, still belong to the real spot.
+- No teleport is needed for a lift, so nobody far from the server feels one (`world/StairLift`). The player's own game touches the loop first, moves them up between two ticks (`client/OwnLift`) and says so; the server, which
+  got their step into the loop just before, checks that it has them in an intact loop with room above, and moves them up too before it reads their next step. If the word is false they are put back; if none comes within 10 ticks
+  the server lifts them itself. It never does while a teleport is unconfirmed (`mixin/TeleportAccessor`), and it names a height, not a difference: lifts once added up, and took everyone but the host into the sky.
 - Alone, `/paratech walker [ahead|behind|stop]` walks a stand-in for a second player through the nearest staircase with you, sent to your client only.
 
 ## Basalt obelisk
@@ -347,7 +351,7 @@ changing dimension. Death or a cure ends it. The numbers for this and the next f
 | Grounded | no jumping |
 | Speed Increase | 20% faster, as Speed I |
 | Tunneled | the left and right keys do nothing, as with No Backwards Movement |
-| Blind Spot | a black blot over the middle of the screen, crosshair included, 18% of the screen's height in each direction. From an orange mote only (Thaumaturgy Experiment 2); it has no glyph |
+| Blind Spot | a black blot over the middle of the screen, crosshair included, 18% of the screen's height in each direction, in first person only. From an orange mote only (Thaumaturgy Experiment 2); it has no glyph |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
 - Mobs can have only Overheating and Speed Increase (`Cognitohazard.mobs`), from glyphs too, and keep them until they die. A mob is any `MobEntity`, so no armor stands. Wardens have no eyes for glyphs
@@ -422,18 +426,19 @@ They work without the levels too: they take what there is, whole levels only (no
 
 Made on a Reconstitution Table, with T2 Thaumaturgy data: a Complex Machine Core in the middle, Blue Energy Motes in the eight cells round it, Encoded Blurite Ingots in the corners. All of it is in `thaumaturgy/`.
 
-It holds 100,000 RF. Using it when full takes that and 30 experience levels (none in creative) and starts a countdown of 30 seconds, which everyone within 96 blocks reads at the bottom of the screen and hears for about 80.
+It holds 100,000 RF. Using it when full takes that and 30 experience levels (none in creative) and starts a countdown of 7 seconds (a sprinting player gets 39 blocks away in that time), which everyone within 96 blocks reads at the bottom of the screen and hears for about 80.
 Breaking it ends the countdown: the block drops, what was paid is lost. While its chunk isn't running the countdown stands still, and it goes on afterwards.
 
 Then (`Blasts`), within 40 blocks:
 - 100 hearts of damage at once to everything any part of which is inside, past armor, enchantments and Resistance. A totem still helps, and creative players aren't hurt. Items lying about, item frames and paintings are gone,
   and so is what chest carts and chest boats hold.
-- 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0).
+- 95% of the blocks go, each with the same odds, liquids too, with no drops. A block entity is removed before its block, so containers have nothing to spill. Nothing unbreakable goes (hardness below 0), nor anything made of Scrantonum: its block, and all drone
+  shells and components (the block tag `paratech:thaumic_blast_immune`). They shelter nobody behind them.
 - It takes chunk sections from the middle out, for 10 ms a tick, one or two seconds in all; the self test logs the longest tick. What is left to do is saved with the world, and which blocks go is a function of a seed and
   the place, so a restart in the middle changes nothing. It never loads a chunk: parts of the crater in chunks that aren't loaded are made when they next are.
 - No neighbor hears of it, so nothing floods, falls or pops off: water stands like a wall and sand hangs until something next to it changes. That is what keeps the server alive under an ocean.
-- Three in ten of the empty places on solid ground get **residue**, half of it glitched (4 hearts at every touch, twice a second, past armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player.
-  It stays until it is broken, built over, washed away or loses its ground, and has no item.
+- One in 50 of the blocks that go leaves a cloud of **residue** instead of air, half of them glitched (4 hearts at every touch, twice a second, past armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player.
+  A full, see-through block that floats and can be walked through; any part of it counts as touched. What was air before stays air, so the sky over a crater is clear. It stays until it is broken (by hand, at once), built over or washed away, and has no item.
 - An **orange mote** (`OrangeMote`) hangs in the middle for an hour of game time, whether or not its chunk is loaded. Nothing can touch it. It gives T3 Thaumaturgy, and looking at it gives Blind Spot by the rules for class E glyphs.
 
 ## Micro-Factory
@@ -462,6 +467,7 @@ comes within 15 blocks, or something hurts it. From then on it runs at 20 blocks
 running, whichever comes first. The Wither's health, no drops, no experience, no fall damage, no data. It is never saved with its chunk.
 - It runs by setting its own velocity. There is no pathfinding: every 4 ticks it looks 8 blocks along a few headings and takes the clearest that leads away. Whether anyone sees it is
   checked every 5 ticks, by the angle first and with a ray only then. None of it loads chunks.
+- In water two or more deep it takes the swimming pose: a box one block tall, its back awash and its eyes out, and the model laid flat in a front crawl. In one block of water it wades.
 - `mob/FastfootSpawner`: once a minute each player in the Overworld has a chance of 1 in 300, about once in five hours, of one turning up 48 to 96 blocks away on dry ground, out of sight, if there is none
   already. `doMobSpawning` stops it. Vanilla's spawn weights can't make anything this rare.
 - `/paratech fastfoot` puts one 40 blocks ahead, `behind` one 25 behind, `still` one without a mind to look at, and `wild` one where the spawner would. The numbers are in `Tuning.java`.
@@ -482,8 +488,8 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
   out and vanishes, so there is never more than one. In Peaceful it sends none.
 - `mob/TypeBlueBeing`: dark blue, featureless, just under three blocks tall, 100 health. It makes for its experiment and ignores players until it is within 10 blocks of the experiment itself; then it takes on the
   nearest player who is too, and doesn't let go until they are dead, gone, in creative, or 30 blocks from the experiment. With nobody there it shuts the experiment down after 10 seconds within a block of it.
-- Within a block (between the two hitboxes) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every
-  10 seconds: 90% a random harmful effect for 30 seconds, 10% a class F cognitohazard they don't have. Class F ones do nothing to mobs, so those always get an effect.
+- Within 3 blocks (between the two hitboxes, walls or not) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every
+  5 seconds: 90% a random harmful effect for 30 seconds, 10% a class F cognitohazard they don't have. Class F ones do nothing to mobs, so those always get an effect.
 - It walks wherever a path goes all the way. If none does, or it gets nowhere for two seconds, it phases: no collisions or gravity, straight at its goal at walking pace, until it can stand and there is a
   way on foot. If its goal is gone meanwhile, it makes for the nearest place to stand. It is saved phasing, and never moves into a chunk that isn't loaded.
 - Without a running experiment (or from an egg) it wanders, despawns like any monster, and strikes back at whoever hits it. It drops one Blue Energy Mote, always, and holds T2 Thaumaturgy data.
@@ -506,6 +512,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

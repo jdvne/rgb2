@@ -26,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShapes;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Paratech;
@@ -114,16 +115,20 @@ final class BlastSelftest {
 		check.accept(!machine.counting() && player.experienceLevel == 29 && machine.getEnergy() == 100_000, "nor 29 levels");
 		player.experienceLevel = 31;
 		ThaumaturgyExperiment2Block.use(world, machine, player);
-		check.accept(machine.fuse() == 600 && player.experienceLevel == 1 && machine.getEnergy() == 0 && world.getBlockState(c).get(ThaumaturgyExperiment2Block.LIT), "for 30 levels and all of its charge it counts down from 30 seconds, " + machine.fuse());
+		check.accept(machine.fuse() == 7 * 20 && player.experienceLevel == 1 && machine.getEnergy() == 0 && world.getBlockState(c).get(ThaumaturgyExperiment2Block.LIT), "for 30 levels and all of its charge it counts down from 7 seconds, " + machine.fuse());
 		player.experienceLevel = 40;
 		machine.setEnergy(Rf.THAUMATURGY_2_COST);
 		ThaumaturgyExperiment2Block.use(world, machine, player);
-		check.accept(machine.fuse() == 600 && player.experienceLevel == 40, "once at a time");
+		check.accept(machine.fuse() == 140 && player.experienceLevel == 40, "once at a time");
 		player.experienceLevel = 0;
 		for (int i = 0; i < 100; i++) machine.serverTick(world);
 		var back = new ThaumaturgyExperiment2BlockEntity(c, machine.getCachedState());
 		back.read(machine.createNbt(world.getRegistryManager()), world.getRegistryManager());
-		check.accept(back.fuse() == 500 && machine.fuse() == 500, "it goes on from there after a restart, " + back.fuse());
+		check.accept(back.fuse() == 40 && machine.fuse() == 40, "it goes on from there after a restart, " + back.fuse());
+		NbtCompound old = machine.createNbt(world.getRegistryManager());
+		old.putInt("Fuse", 500);
+		back.read(old, world.getRegistryManager());
+		check.accept(back.fuse() == 140, "one saved when it was 30 seconds has 7 left at most, " + back.fuse());
 		world.setBlockState(c, Blocks.STONE.getDefaultState());
 		check.accept(!Blasts.active(world), "broken, it never goes off");
 		world.setBlockState(c, ModBlocks.THAUMATURGY_EXPERIMENT_2.getDefaultState());
@@ -159,6 +164,10 @@ final class BlastSelftest {
 		Block[] firm = {Blocks.BEDROCK, Blocks.BARRIER, Blocks.END_PORTAL_FRAME, Blocks.COMMAND_BLOCK, ModBlocks.CREATIVE_GENERATOR, ModBlocks.GLYPHS.getFirst()};
 		for (int k = 0; k < firm.length; k++) for (int i = 0; i < 20; i++) world.setBlockState(c.add(i - 10, 14, k * 2 - 6), firm[k].getDefaultState(), flags);
 
+		for (int k = 0; k < Rigs.SCRANTONUM.size(); k++) for (int i = 0; i < 20; i++) world.setBlockState(c.add(i - 10, 12, k * 2 - 9), Rigs.SCRANTONUM.get(k).getDefaultState(), flags);
+		// and a cave
+		for (BlockPos p : BlockPos.iterate(c.add(-12, -12, -12), c.add(12, -2, 12))) world.setBlockState(p, Blocks.AIR.getDefaultState(), flags);
+
 		MobEntity armored = mob(world, EntityType.HUSK, c.add(3, 0, 0)), edge = mob(world, EntityType.HUSK, c.add(R - 1, 0, 0)), out = mob(world, EntityType.HUSK, c.add(0, 0, R + 2)), golem = mob(world, EntityType.IRON_GOLEM, c.add(-3, 0, 0));
 		var wears = new net.minecraft.item.Item[]{Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS};
 		var where = new net.minecraft.entity.EquipmentSlot[]{net.minecraft.entity.EquipmentSlot.HEAD, net.minecraft.entity.EquipmentSlot.CHEST, net.minecraft.entity.EquipmentSlot.LEGS, net.minecraft.entity.EquipmentSlot.FEET};
@@ -192,7 +201,7 @@ final class BlastSelftest {
 		}
 		check.accept(!Blasts.active(world) && ticks > 4, "the blocks go over several ticks, through a restart, " + ticks);
 
-		int solid = 0, gone = 0, firmGone = 0, outside = 0, glitched = 0, thaumic = 0, loose = 0, left = 0, bedrock = 0;
+		int solid = 0, gone = 0, firmGone = 0, outside = 0, glitched = 0, thaumic = 0, loose = 0, left = 0, bedrock = 0, scrantonum = 0;
 		int[] in = new int[8], cut = new int[8], shellIn = new int[2], shellCut = new int[2];
 		for (var e : was.entrySet()) {
 			BlockPos p = e.getKey();
@@ -201,11 +210,12 @@ final class BlastSelftest {
 			boolean residue = now.isOf(ModBlocks.GLITCHED_RESIDUE) || now.isOf(ModBlocks.THAUMIC_RESIDUE);
 			if (residue) {
 				if (now.isOf(ModBlocks.GLITCHED_RESIDUE)) glitched++; else thaumic++;
-				if (!now.canPlaceAt(world, p)) loose++;
+				if (old.isAir()) loose++;
 			}
 			if (now.hasBlockEntity() != (world.getBlockEntity(p) != null)) left++;
 			if (old.isAir()) continue;
 			if (old.getHardness(world, p) < 0) { if (old.isOf(Blocks.BEDROCK)) bedrock++; if (now != old) firmGone++; continue; }
+			if (Rigs.SCRANTONUM.contains(old.getBlock())) { if (now == old) scrantonum++; continue; }
 			boolean out95 = now != old;
 			int part = (p.getX() > c.getX() ? 1 : 0) + (p.getY() > c.getY() ? 2 : 0) + (p.getZ() > c.getZ() ? 4 : 0), shell = distance(p, c) > R * 0.8 ? 1 : 0;
 			solid++; in[part]++; shellIn[shell]++;
@@ -217,7 +227,10 @@ final class BlastSelftest {
 		for (int i = 0; i < 2; i++) check.accept(shellIn[i] < 2_000 || Math.abs(shellCut[i] / (double) shellIn[i] - 0.95) < 0.025, "and as many far out as near: " + shellCut[i] + " of " + shellIn[i]);
 		check.accept(firmGone == 0 && bedrock > 20, "nothing unbreakable goes, " + firmGone + " did; " + bedrock + " bedrock");
 		check.accept(outside == 0, "nothing beyond its reach changes, " + outside + " did");
-		check.accept(glitched > 50 && thaumic > 50 && loose == 0, "both kinds of residue lie about, all on solid ground: " + glitched + " glitched, " + thaumic + " thaumic, " + loose + " loose");
+		check.accept(scrantonum == 200, "every block made of Scrantonum stays, got " + scrantonum + " of 200");
+		double clouds = (glitched + thaumic) / (double) gone;
+		check.accept(clouds > 0.017 && clouds < 0.023 && Math.abs(glitched - thaumic) < 0.15 * (glitched + thaumic), "clouds of residue take the place of one block in 50, half of each kind: " + glitched + " glitched and " + thaumic + " thaumic of " + gone);
+		check.accept(loose == 0, "and none of what was air before, got " + loose);
 		check.accept(left == 0, "no block entity stays behind, " + left);
 		var spilled = world.getEntitiesByClass(ItemEntity.class, all, i -> !loot.contains(i) && (i.getStack().isOf(Items.DIAMOND) || i.getStack().isOf(Items.WRITTEN_BOOK) || i.getStack().getItem() instanceof net.minecraft.item.BlockItem));
 		check.accept(spilled.isEmpty(), "no block or container drops anything, got " + spilled.stream().map(ItemEntity::getStack).toList());
@@ -275,14 +288,27 @@ final class BlastSelftest {
 		player.clearStatusEffects();
 		player.setHealth(player.getMaxHealth());
 
-		// walked onto, not just past or over
-		for (BlockState film : new BlockState[]{glitched, thaumic}) {
-			world.setBlockState(at, film);
-			check.accept(world.getBlockState(at).isOf(film.getBlock()), "residue lies on the ground");
-			world.setBlockState(at.down(), Blocks.AIR.getDefaultState());
-			check.accept(world.getBlockState(at).isAir(), "and goes with it");
-			world.setBlockState(at.down(), Blocks.SMOOTH_STONE.getDefaultState());
+		// a whole cube of it, hanging in the air
+		BlockPos high = r.at(2, 0, 2);
+		for (BlockState cloud : new BlockState[]{glitched, thaumic}) {
+			world.setBlockState(high, cloud);
+			world.setBlockState(high.up(), Blocks.STONE.getDefaultState());
+			world.setBlockState(high.up(), Blocks.AIR.getDefaultState());
+			check.accept(world.getBlockState(high) == cloud, "residue floats, whatever changes around it");
+			check.accept(cloud.getCollisionShape(world, high).isEmpty() && Block.isShapeFullCube(cloud.getOutlineShape(world, high)) && !cloud.isOpaqueFullCube() && cloud.getOpacity() == 0 && !cloud.shouldSuffocate(world, high) && cloud.calcBlockBreakingDelta(player, world, high) >= 1, "one can walk through it, light passes, and a hand clears it");
+			check.accept(cloud.isSideInvisible(cloud, net.minecraft.util.math.Direction.UP) && !cloud.isSideInvisible(cloud == glitched ? thaumic : glitched, net.minecraft.util.math.Direction.UP), "clouds of a kind run together");
+			if (cloud == glitched) for (double[] off : new double[][]{{0, 0.9, 0}, {0.75, 0.3, 0}, {0, -1.7, 0}, {1.4, 0, 0}, {0, 1.1, 0}}) {
+				player.refreshPositionAndAngles(high.getX() + 0.5 + off[0], high.getY() + off[1], high.getZ() + 0.5, 0, 0);
+				player.setHealth(20);
+				player.timeUntilRegen = 0;
+				player.age += 1_000;
+				boolean touches = player.getBoundingBox().intersects(new Box(high));
+				for (BlockPos p : BlockPos.iterate(player.getBoundingBox().contract(1e-5))) if (world.getBlockState(p) == cloud && VoxelShapes.matchesAnywhere(cloud.getInsideCollisionShape(world, p).offset(p.getX(), p.getY(), p.getZ()), VoxelShapes.cuboid(player.getBoundingBox()), net.minecraft.util.function.BooleanBiFunction.AND)) cloud.onEntityCollision(world, p, player);
+				check.accept(player.getHealth() < 20 == touches, "any part of it counts as touched, at " + off[0] + ", " + off[1]);
+			}
+			world.setBlockState(high, Blocks.AIR.getDefaultState());
 		}
+		player.setHealth(player.getMaxHealth());
 		check.accept(ModBlocks.GLITCHED_RESIDUE.asItem() == Items.AIR && ModBlocks.THAUMIC_RESIDUE.asItem() == Items.AIR, "nobody can pick it up");
 	}
 

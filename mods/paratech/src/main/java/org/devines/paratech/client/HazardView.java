@@ -29,7 +29,7 @@ public final class HazardView {
 	static void register() {
 		HudRenderCallback.EVENT.register((ctx, counter) -> {
 			MinecraftClient client = MinecraftClient.getInstance();
-			if (client.player != null && Cognitohazards.has(client.player, Cognitohazard.BLIND_SPOT)) spot(ctx);
+			if (client.player != null && client.options.getPerspective().isFirstPerson() && Cognitohazards.has(client.player, Cognitohazard.BLIND_SPOT)) spot(ctx);
 			if (client.player != null && !inventory(client.currentScreen)) icons(ctx, Cognitohazards.of(client.player));
 		});
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -37,7 +37,7 @@ public final class HazardView {
 		});
 	}
 
-	/** Over the middle of the screen, crosshair and all, in any view and with the rest of the HUD hidden too. */
+	/** Over the middle of the screen, crosshair and all, and with the rest of the HUD hidden too. In first person only: from outside there is no eye to be blind. */
 	private static void spot(DrawContext ctx) {
 		int size = Math.round(2 * Tuning.HAZARD_SPOT * ctx.getScaledWindowHeight());
 		ctx.getMatrices().push();

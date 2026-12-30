@@ -876,29 +876,37 @@ def linking_tool(x, y):
     return T
 
 
+def billow(x, y, t):
+    """A cloud's thickness, 0 to 1: soft swells that repeat every 16 pixels and drift round once in 2 pi."""
+    u, v = 2 * math.pi * x / 16, 2 * math.pi * y / 16
+    f = math.sin(u + 1.3 * math.sin(v + t)) + math.sin(2 * v - math.sin(u - t)) + .7 * math.sin(2 * u + v + 2 * math.sin(v - t))
+    return min(1, max(0, .5 + f / 5))
+
+
 def glitched_residue(x, y):
-    """Bad signal lying on the ground: broken bars of cyan, magenta and black that jump about, as the encoded items do."""
+    """A cloud of bad signal: dark teal haze, crossed by broken bars of cyan, magenta and black that jump about, as the encoded items do."""
     frame, y = y // 16, y % 16
     calm = frame % 5 in (1, 2, 3)
     band = y // 2
     slip = round(6 * noise(band * 3 + 1, (0 if calm else frame) * 5 + 3, 17)) - 3
-    n = noise((x - slip) // 3, band + 2, 81)
-    if n < .4: return T
-    if noise(x // 2 + 5, y + frame * 7, 82) > (.96 if calm else .88): return shade(GREEN, 1.2)
-    if noise((x - slip - 1) // 3, band + 2, 81) < .4: return (*rgb(CYAN), 255)
-    if noise((x - slip + 1) // 3, band + 2, 81) < .4: return (*rgb(0xFF3FA4), 255)
-    return shade(0x2A2433, .7 if y % 2 else 1.25)
+    at = lambda dx: noise((x - slip - dx) % 16 // 3, band + 2, 81)
+    thick = billow(x - slip, y, 2 * math.pi * frame / GLITCH_FRAMES)
+    haze = (*shade(CYAN, .35 + .5 * thick)[:3], int(70 + 90 * thick))
+    if noise(x // 2 + 5, y + frame * 7, 82) > (.97 if calm else .9): return (*shade(GREEN, 1.2)[:3], 220)
+    if at(0) < .72: return haze
+    if at(1) < .72: return (*rgb(CYAN), 210)
+    if at(-1) < .72: return (*rgb(0xFF3FA4), 210)
+    return (*shade(0x2A2433, .7 if y % 2 else 1.25)[:3], 190)
 
 
 def thaumic_residue(x, y):
-    """Spent magic: smears of violet, blue and orange that slowly run into each other."""
+    """A cloud of spent magic: billows of violet, with blue and orange slowly running through them."""
     frame, y = y // 16, y % 16
     t = 2 * math.pi * frame / GLITCH_FRAMES
-    u, v = 2 * math.pi * x / 16, 2 * math.pi * y / 16
-    f = math.sin(u + 1.3 * math.sin(v + t)) + math.sin(2 * v - math.sin(u - t)) + .9 * (noise(x, y, 83) - .5)
-    if f < -.35: return T
-    g = math.sin(u - 2 * v + t)
-    return shade(ORANGE if g > .75 else BLURITE_BAR if g < -.45 else VIOLET, 1.35 if f > 1.3 else 1.05 if f > .4 else .65)
+    thick = billow(x, y, t) + .08 * (noise(x, y, 83) - .5)
+    g = math.sin(2 * math.pi * (x - 2 * y) / 16 + t)
+    color = ORANGE if g > .8 and thick > .5 else BLURITE_BAR if g < -.45 else VIOLET
+    return (*shade(color, .75 + .8 * thick)[:3], int(75 + 125 * thick))
 
 
 def big_mote(x, y):

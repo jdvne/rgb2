@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -66,6 +66,10 @@ public final class Rigs {
 	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6};
 	/** Perpetual Motion Generators 1 to 6. */
 	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6);
+
+	/** All that is made of Scrantonum. */
+	static final List<Block> SCRANTONUM = List.of(ModBlocks.SCRANTONUM_BLOCK, ModBlocks.DRONE_SHELL, ModBlocks.DRONE_SHELL_RIDGE, ModBlocks.VENTED_DRONE_SHELL, ModBlocks.SCORCHED_DRONE_SHELL, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_SHELL,
+		ModBlocks.DRONE_COMPONENT, ModBlocks.DRONE_COMPONENT_CORE, ModBlocks.DRONE_COMPONENT_CONDUIT, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_COMPONENT);
 
 	/** Where the "generators" rig has the i-th of them. */
 	public static int lane(int i) { return 2 * i + 1 - GENERATORS.size(); }
@@ -332,6 +336,7 @@ public final class Rigs {
 				rig.clear(1, 6, -4, 4, 4);
 				lay((ReconstitutionTableBlockEntity) rig.machine(4, -1, 0, ModBlocks.RECONSTITUTION_TABLE, 0), "mmmmPmmmmUUUU", AnomalyData.THAUMATURGY_2);
 				rig.machine(4, 1, 0, ModBlocks.THAUMATURGY_EXPERIMENT_2, Rf.THAUMATURGY_2_COST);
+				for (int i = 0; i < SCRANTONUM.size(); i++) rig.set(6, i % 5 - 2, i / 5, SCRANTONUM.get(i));
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(ModItems.CLASS_E_AMNESTICS, 4));
 			}
 			case "drug" -> {   // class F amnestics, and class E ones from either of two things; a charged bank behind each
@@ -374,6 +379,14 @@ public final class Rigs {
 				rig.clear(1, 28, -4, 4, 6);
 				rig.fill(3, 28, -3, 3, 0, 1, Blocks.GLASS);
 				rig.fill(4, 27, -2, 2, 0, 1, Blocks.WATER);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(5, 0, 0)), rig.forward.getPositiveHorizontalDegrees(), false);
+				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
+			}
+			case "fastfoot_pool" -> {   // ground, a pool three deep level with it, and a shore: one about to run at it, and one floating still at the side
+				rig.clear(1, 56, -7, 7, 6);
+				rig.fill(12, 42, -7, 7, -4, -1, Blocks.SMOOTH_STONE);
+				rig.fill(13, 41, -6, 6, -3, -1, Blocks.WATER);
+				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(16, -5, -1)).add(0, 0.889 - org.devines.paratech.mob.Fastfoot.DRAFT, 0), rig.right.getPositiveHorizontalDegrees(), true);
 				FastfootCommands.at(rig.world, Vec3d.ofBottomCenter(rig.at(5, 0, 0)), rig.forward.getPositiveHorizontalDegrees(), false);
 				return List.of(stack(org.devines.paratech.mob.ModMobs.FASTFOOT_SPAWN_EGG, 4));
 			}
