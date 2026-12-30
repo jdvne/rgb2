@@ -149,6 +149,7 @@ final class TryItOutCommand {
 				}
 			}
 		}
+		player.changeGameMode(GameMode.SURVIVAL); // as every other mod's self-test expects its player
 		Sandbox.clear(world, origin);
 		// deeper than the plot: there is no bedrock under it up here, so what a scene sinks into the ground can go further down
 		for (BlockPos p : BlockPos.iterate(origin.add(-Sandbox.RADIUS, -12, -Sandbox.RADIUS), origin.add(Sandbox.RADIUS, -1, Sandbox.RADIUS)))

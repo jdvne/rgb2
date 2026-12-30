@@ -30,7 +30,7 @@ public final class Rf {
 	public static final int POWER_BRIDGE_LOSS = 1;
 	/** At 1,000 blocks nothing would arrive. */
 	public static final int POWER_BRIDGE_REACH = 1_000 / POWER_BRIDGE_LOSS - 1;
-	/** The most RF on their way in a power bridge, a few of Rubies' helpings of 2. */
+	/** The most RF on their way in a power bridge. It holds the fractions its loss leaves; it doesn't limit what passes through. */
 	public static final int POWER_BRIDGE_HELD = 10;
 
 	// ---- generators ------------------------------------------------------------------------------------------------
