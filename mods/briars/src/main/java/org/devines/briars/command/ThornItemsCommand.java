@@ -27,7 +27,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.devines.briars.Briar;
 import org.devines.briars.Briars;
-import org.devines.briars.CactusThorns;
 import org.devines.briars.CrownOfThorns;
 import org.devines.briars.ModBlocks;
 import org.devines.briars.block.BriarBushBlock;
@@ -39,7 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The part of /briars for harvested thorns: {@code cactus} (cacti and an axe), {@code regrow [ticks]} (fast-forwards nearby cacti),
+ * The part of /briars for harvested thorns: {@code cactus} (cacti, an axe and dethorned cactus to place), {@code regrow [ticks]} (fast-forwards nearby cacti),
  * {@code crown [fight|prick]} (puts one on you), {@code strewn} (briar patches to walk over),
  * {@code thornproof [leggings|without]} (a path through everything that pricks, and the armor for it), {@code hedge} (cows that keep out of it) and
  * {@code pond} (kudzu beside water).
@@ -50,6 +49,7 @@ public final class ThornItemsCommand {
 			ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 			cacti(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing());
 			player.giveItemStack(new ItemStack(Items.IRON_AXE));
+			player.giveItemStack(new ItemStack(ModBlocks.DETHORNED_CACTUS_ITEM, 4));
 			return say(c.getSource(), Text.translatable("command.briars.cactus"));
 		})).then(CommandManager.literal("regrow").executes(c -> regrow(c.getSource(), CactusBlock.MAX_AGE + 1))
 			.then(CommandManager.argument("ticks", IntegerArgumentType.integer(1, 500)).executes(c -> regrow(c.getSource(), IntegerArgumentType.getInteger(c, "ticks")))))
@@ -96,14 +96,14 @@ public final class ThornItemsCommand {
 			world.setBlockState(origin.offset(forward, f).offset(right, r).up(u), (u < 0 ? floor : Blocks.AIR).getDefaultState(), Block.NOTIFY_ALL);
 	}
 
-	/** On sand, four ahead, from left to right: cacti one, two and three high, and one of two without thorns. */
+	/** On sand, four ahead, from left to right: cacti one, two and three high, and a dethorned one of two. */
 	static void cacti(ServerWorld world, BlockPos origin, Direction forward) {
 		ground(world, origin, forward, 4, 6, Blocks.SMOOTH_SANDSTONE);
 		int[] heights = {1, 2, 3, 2};
 		for (int i = 0; i < heights.length; i++) {
 			BlockPos foot = origin.offset(forward, 4).offset(forward.rotateYClockwise(), i * 2 - 3);
 			world.setBlockState(foot.down(), Blocks.SAND.getDefaultState(), Block.NOTIFY_ALL);
-			for (int y = 0; y < heights[i]; y++) world.setBlockState(foot.up(y), Blocks.CACTUS.getDefaultState().with(CactusThorns.THORNS, i < 3), Block.NOTIFY_ALL);
+			for (int y = 0; y < heights[i]; y++) world.setBlockState(foot.up(y), (i < 3 ? Blocks.CACTUS : ModBlocks.DETHORNED_CACTUS).getDefaultState(), Block.NOTIFY_ALL);
 		}
 	}
 
@@ -111,11 +111,9 @@ public final class ThornItemsCommand {
 		ServerWorld world = src.getWorld();
 		BlockPos center = BlockPos.ofFloored(src.getPosition());
 		int cacti = fastForward(world, center, 16, ticks), bald = 0;
-		for (BlockPos p : BlockPos.iterate(center.add(-16, -8, -16), center.add(16, 8, 16))) if (isBald(world.getBlockState(p))) bald++;
+		for (BlockPos p : BlockPos.iterate(center.add(-16, -8, -16), center.add(16, 8, 16))) if (world.getBlockState(p).isOf(ModBlocks.DETHORNED_CACTUS)) bald++;
 		return say(src, Text.translatable("command.briars.regrow", ticks, cacti, bald));
 	}
-
-	private static boolean isBald(BlockState state) { return state.isOf(Blocks.CACTUS) && !state.get(CactusThorns.THORNS); }
 
 	/** Gives every cactus block around {@code ticks} random ticks, as the world would; returns how many blocks there were. */
 	static int fastForward(ServerWorld world, BlockPos center, int radius, int ticks) {
@@ -124,7 +122,7 @@ public final class ThornItemsCommand {
 			n = 0;
 			for (BlockPos p : BlockPos.iterate(center.add(-radius, -8, -radius), center.add(radius, 8, radius))) {
 				BlockState s = world.getBlockState(p);
-				if (!s.isOf(Blocks.CACTUS)) continue;
+				if (!s.isOf(Blocks.CACTUS) && !s.isOf(ModBlocks.DETHORNED_CACTUS)) continue;
 				s.randomTick(world, p.toImmutable(), world.getRandom());
 				n++;
 			}

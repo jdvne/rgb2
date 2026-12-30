@@ -57,12 +57,17 @@ works) and generates in thick patches (a `random_patch` of mixed stages, about o
 Issue #61. **Use an axe** on something thorny and you get 1 to 3 **Briars** (the item), for one use of the axe and no prick (`Harvest`).
 
 - **Briar bushes and thistles**, at any stage, are cut down for it. Ripe berries still drop.
-- **The vanilla cactus** only loses its thorns, block by block: it looks bare and doesn't hurt (nor destroy items). It is still the same
-  block with one more property, `thorns` (`CactusThorns`, `mixin/CactusBlockMixin`), so it grows, stands, breaks and drops as ever, with and without thorns
-  mixed in one column. Its thorns come back when a cactus would have grown a block: 16 random ticks, about 18 minutes. The same
-  counter (`age`) serves for both, so cutting also sets that block's growth back to the start. Mobs still walk around it.
-  The property is there even if the mod is soft-disabled: a bald cactus then hurts as any other, and still gets its thorns back. Without
-  the mod at all the game drops the property and every cactus is a plain one.
+- **The vanilla cactus** only loses its thorns, block by block: it turns into a **Dethorned Cactus** (`block/DethornedCactusBlock`), a block and
+  item of its own that hurts nothing and destroys no items. An axe does nothing to it.
+  - **Its thorns come back** when a cactus would have grown a block: 16 random ticks, about 18 minutes, wherever it is in the column. It is
+    a vanilla cactus again then, at age 0. On that tick it also grows a block if a cactus there would have, so growing isn't lost, only
+    set back to the start by the cut (at most those 18 minutes).
+  - **However it breaks** (by hand, a piston, no support, a block beside it) it drops the dethorned item, and placed again that starts from zero:
+    waiting is the only way to more briars. The self-test plays through it.
+  - **Otherwise it's a cactus**: same shape, sounds, hardness and tags (camels eat it), smelts into green dye, composts as well. The two stand on each
+    other in any mix and count as one column up to three high (`mixin/CactusBlockMixin`, all that is changed about vanilla's).
+  - Mobs don't fear it: to them it's a plain obstacle. There is no potted one.
+  - With the mod soft-disabled it isn't registered, like every other Briars block: it is gone from the chunks loaded meanwhile.
 
 What briars make:
 
