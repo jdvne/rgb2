@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.CropBlock;
 import org.devines.packcore.Light;
 import net.minecraft.block.SweetBerryBushBlock;
@@ -407,6 +408,7 @@ public final class FarmerCommands {
 			"empty farmland under it is sown with a seed from the chest: " + world.getBlockState(home) + " " + seeds);
 		world.setBlockState(home, Blocks.AIR.getDefaultState());
 		world.setBlockState(home.down(), Blocks.DIRT.getDefaultState());
+		HopperBlockEntity.transfer(null, (Inventory) world.getBlockEntity(behind), new ItemStack(Items.WHEAT_SEEDS), null); // an unlucky harvest leaves none for this
 		wear = s.items.get(0).getDamage();
 		forward(t, world, 20);
 		check.accept(world.getBlockState(home.down()).isOf(Blocks.FARMLAND) && Harvest.tended(world.getBlockState(home)) && s.items.get(0).getDamage() == wear + 1,

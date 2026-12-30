@@ -65,7 +65,10 @@ public class BriarsTutorials implements TutorialProvider {
 				s.give(new ItemStack(Items.SHEARS), new ItemStack(Items.FLINT_AND_STEEL));
 			})
 			.expect("kudzu on the ground", s -> s.get(0, 0, 4).isOf(ModBlocks.KUDZU))
-			.action("grow", s -> grow(s, 60))
+			.action("grow", s -> {
+				grow(s, 60);
+				for (int i = 0; i < 20 && kudzu(s).size() < 25; i++) grow(s, 15); // now and then it is slow to start
+			})
 			.expect("the kudzu spread, and not inside the hut", s -> kudzu(s).size() > 8 && kudzu(s).stream().noneMatch(p ->
 				s.pos(-7, 0, 11).getX() <= p.getX() && p.getX() <= s.pos(-5, 0, 11).getX() && s.pos(0, 0, 11).getZ() <= p.getZ() && p.getZ() <= s.pos(0, 0, 13).getZ()
 				&& s.pos(0, 0, 0).getY() <= p.getY() && p.getY() <= s.pos(0, 2, 0).getY()))

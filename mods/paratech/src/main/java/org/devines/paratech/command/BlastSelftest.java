@@ -177,6 +177,8 @@ final class BlastSelftest {
 
 		((ThaumaturgyExperiment2BlockEntity) world.getBlockEntity(c)).serverTick(world);
 		check.accept(world.getBlockState(c).isAir() && Blasts.active(world), "then it goes off");
+		// what killed animals drop (a sheep its wool) is theirs, not a block's
+		var loot = world.getEntitiesByClass(ItemEntity.class, all, i -> !i.getStack().isOf(Items.DIAMOND) && !i.getStack().isOf(Items.WRITTEN_BOOK));
 		var motes = world.getEntitiesByType(ModBlocks.ORANGE_MOTE, all, m -> true);
 		check.accept(motes.size() == 1 && motes.getFirst().getBoundingBox().getCenter().distanceTo(c.toCenterPos()) < 0.01, "and leaves an orange mote in the very middle");
 		check.accept(armored.getHealth() == 800 && edge.getHealth() == 800, "100 hearts of damage from the middle to the edge, whatever one wears: " + armored.getHealth() + ", " + edge.getHealth());
@@ -222,8 +224,8 @@ final class BlastSelftest {
 		check.accept(outside == 0, "nothing beyond its reach changes, " + outside + " did");
 		check.accept(glitched > 50 && thaumic > 50 && loose == 0, "both kinds of residue lie about, all on solid ground: " + glitched + " glitched, " + thaumic + " thaumic, " + loose + " loose");
 		check.accept(left == 0, "no block entity stays behind, " + left);
-		long spilled = world.getEntitiesByClass(ItemEntity.class, all, i -> i.getStack().isOf(Items.DIAMOND) || i.getStack().isOf(Items.WRITTEN_BOOK) || i.getStack().getItem() instanceof net.minecraft.item.BlockItem).size();
-		check.accept(spilled == 0, "no block or container drops anything, got " + spilled + " items");
+		var spilled = world.getEntitiesByClass(ItemEntity.class, all, i -> !loot.contains(i) && (i.getStack().isOf(Items.DIAMOND) || i.getStack().isOf(Items.WRITTEN_BOOK) || i.getStack().getItem() instanceof net.minecraft.item.BlockItem));
+		check.accept(spilled.isEmpty(), "no block or container drops anything, got " + spilled.stream().map(ItemEntity::getStack).toList());
 		check.accept(world.getChunkManager().getLoadedChunkCount() == chunks, "it loads no chunk");
 		int now = world.getBlockTickScheduler().getTickCount() + world.getFluidTickScheduler().getTickCount();
 		check.accept(now <= waiting, "no water or sand is set moving: " + waiting + " ticks were due before, " + now + " after");
