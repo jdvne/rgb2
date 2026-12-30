@@ -355,17 +355,27 @@ final class TypeBlueSelftest {
 		float before = p.getHealth();
 		for (int i = 0; i < 200 && in < 100; i++) {
 			ran(b, 1);
-			boolean near = TypeBlueBeing.gap(b.getBoundingBox(), p.getBoundingBox()) <= 1;
+			boolean near = TypeBlueBeing.gap(b.getBoundingBox(), p.getBoundingBox()) <= Tuning.BEING_REACH;
 			if (b.isSapping()) in++;
 			if (in == 0) check.accept(p.getHealth() == before, "it takes nothing from further away");
 			if (in == 9) check.accept(p.getHealth() == before, "nor in the first half second");
 			if (in == 10) check.accept(p.getHealth() == before - 1, "then a hit point, armor or not, got " + p.getHealth());
-			if (b.isSapping()) check.accept(near || TypeBlueBeing.gap(b.getBoundingBox(), p.getBoundingBox()) < 1.4, "only within a block");
+			if (b.isSapping()) check.accept(near || TypeBlueBeing.gap(b.getBoundingBox(), p.getBoundingBox()) < Tuning.BEING_REACH + 0.4, "only within three blocks");
 		}
 		check.accept(in == 100 && p.getHealth() == before - 10, "ten in five seconds, got " + (before - p.getHealth()) + " in " + in + " ticks");
 		check.accept(!b.isPhasing(), "and it walked up to them");
+		for (double gap : new double[]{2.9, 3.1}) for (boolean wall : new boolean[]{false, true}) {
+			move(p, 5);
+			b.setPhasing(false);
+			move(b, 5 + (p.getWidth() + b.getWidth()) / 2 + gap);
+			if (wall) r.fill(BeingCommands.MIDDLE + 6, BeingCommands.MIDDLE + 6, -3, 3, 0, 4, Blocks.STONE);
+			b.setTarget(p);
+			ran(b, 1);
+			check.accept(b.isSapping() == gap < 3, "it reaches three blocks, " + (wall ? "wall or not" : "in the open") + ", and no further: " + gap);
+			if (wall) r.fill(BeingCommands.MIDDLE + 6, BeingCommands.MIDDLE + 6, -3, 3, 0, 4, Blocks.AIR);
+		}
 		p.getInventory().clear();
-		p.clearStatusEffects();
+		clean(p);
 
 		// anyone it attacks, not only players
 		LivingEntity cow = EntityType.COW.create(world, SpawnReason.COMMAND);
@@ -389,10 +399,10 @@ final class TypeBlueSelftest {
 		ran(b, 1);
 		check.accept(p.getStatusEffects().size() + Cognitohazards.of(p).size() == 1, "one from under 10");
 		clean(p);
-		for (int i = 0; i < Tuning.BEING_CURSE_INTERVAL - 1; i++) ran(b, 1);
+		for (int i = 0; i < 5 * 20 - 1; i++) ran(b, 1);
 		boolean early = !p.getStatusEffects().isEmpty() || !Cognitohazards.of(p).isEmpty();
 		ran(b, 1);
-		check.accept(!early && p.getStatusEffects().size() + Cognitohazards.of(p).size() == 1, "and the next after " + Tuning.BEING_CURSE_INTERVAL + " ticks");
+		check.accept(!early && p.getStatusEffects().size() + Cognitohazards.of(p).size() == 1, "and the next after five seconds");
 
 		int hazards = 0, rolls = 4_000;
 		Set<Object> kinds = new HashSet<>();

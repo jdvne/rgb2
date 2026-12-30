@@ -483,8 +483,8 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
   out and vanishes, so there is never more than one. In Peaceful it sends none.
 - `mob/TypeBlueBeing`: dark blue, featureless, just under three blocks tall, 100 health. It makes for its experiment and ignores players until it is within 10 blocks of the experiment itself; then it takes on the
   nearest player who is too, and doesn't let go until they are dead, gone, in creative, or 30 blocks from the experiment. With nobody there it shuts the experiment down after 10 seconds within a block of it.
-- Within a block (between the two hitboxes) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every
-  10 seconds: 90% a random harmful effect for 30 seconds, 10% a class F cognitohazard they don't have. Class F ones do nothing to mobs, so those always get an effect.
+- Within 3 blocks (between the two hitboxes, walls or not) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every
+  5 seconds: 90% a random harmful effect for 30 seconds, 10% a class F cognitohazard they don't have. Class F ones do nothing to mobs, so those always get an effect.
 - It walks wherever a path goes all the way. If none does, or it gets nowhere for two seconds, it phases: no collisions or gravity, straight at its goal at walking pace, until it can stand and there is a
   way on foot. If its goal is gone meanwhile, it makes for the nearest place to stand. It is saved phasing, and never moves into a chunk that isn't loaded.
 - Without a running experiment (or from an egg) it wanders, despawns like any monster, and strikes back at whoever hits it. It drops one Blue Energy Mote, always, and holds T2 Thaumaturgy data.

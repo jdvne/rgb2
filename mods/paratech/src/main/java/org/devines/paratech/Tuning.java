@@ -107,14 +107,14 @@ public final class Tuning {
 	public static final double BEING_GUARD = 10, BEING_KEEP = 30;
 	/** Blocks from itself at which one without an experiment gives up on whoever hit it. */
 	public static final double BEING_GIVE_UP = 32;
-	/** Blocks between it and its target, or the experiment, that count as being there. */
-	public static final double BEING_REACH = 1;
+	/** Blocks between it and its target from which it saps, walls or not; and between it and the experiment that count as being beside it. */
+	public static final double BEING_REACH = 3, BEING_BESIDE = 1;
 	/** Half hearts it saps, and ticks between them. */
 	public static final float BEING_SAP = 1;
 	public static final int BEING_SAP_INTERVAL = 10;
 	/** Blocks from which it curses its target, ticks between curses, the chance of a cognitohazard, and ticks a status effect lasts. */
 	public static final double BEING_CURSE_RANGE = 10;
-	public static final int BEING_CURSE_INTERVAL = 200;
+	public static final int BEING_CURSE_INTERVAL = 100;
 	public static final float BEING_HAZARD_CHANCE = 0.1f;
 	public static final int BEING_EFFECT = 600;
 	/** Ticks beside the experiment until it shuts down. */
