@@ -486,5 +486,6 @@
   "death.attack.paratech.glitched.player": "%1$s was corrupted by glitched residue while fighting %2$s",
   "command.paratech.rig.thaumaturgy_2": "Left: a Reconstitution Table with Thaumaturgy Experiment 2's recipe. Right: a charged one. It destroys everything within 40 blocks, but not the Scrantonum blocks behind it",
   "command.paratech.blast": "A Thaumaturgy Experiment 2 at %s, %s, %s goes off in %s seconds",
-  "command.paratech.residue": "An orange mote, with clouds of glitched residue on the left and of thaumic residue on the right"
+  "command.paratech.residue": "An orange mote, with clouds of glitched residue on the left and of thaumic residue on the right",
+  "command.paratech.residue.fade": "No orange mote is left here. %s of %s clouds faded, as in %s minutes"
 }

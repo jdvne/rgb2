@@ -138,8 +138,15 @@ public final class Tuning {
 	public static final int BLAST_SECTIONS = 8;
 	/** Ticks before it looks again for chunks that weren't loaded. */
 	public static final int BLAST_RETRY = 20;
-	/** Of the places a blast empties, how many get a cloud of residue instead of air: half of them glitched, half thaumic. One in 50 is some 5,000 of them deep in rock, half that at the surface. */
-	public static final double RESIDUE_SHARE = 0.02;
+	/**
+	 * Of all places in a blast's reach that are empty after it, how many get a cloud of residue: half of them glitched, half thaumic. That is up to 9,000 of them, and whoever goes straight
+	 * to the middle without looking meets five on foot and seven flying.
+	 */
+	public static final double RESIDUE_SHARE = 1 / 30.0;
+	/** None this near the middle, so the mote can be seen and reached. */
+	public static final int RESIDUE_CLEAR = 3;
+	/** Once the mote is gone, one in this many of a cloud's random ticks (every 68 seconds or so) ends it: half of them go in 7 minutes, all but one in a hundred in 47. */
+	public static final int RESIDUE_FADE = 9;
 	/** Half hearts for every touch: twice a second, past armor. */
 	public static final float GLITCHED_DAMAGE = 8;
 	/** Ticks between two effects, and how long each lasts. */
