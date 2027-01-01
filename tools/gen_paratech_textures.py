@@ -354,6 +354,23 @@ def metal_block(color, tint=(0, 0, 0)):
     return px
 
 
+def gearbox_frame(frame, big, small, rivet):
+    """Beams round a case of cogs: a big one in the middle, and quarters of smaller ones that reach into its teeth from the corners."""
+    def wheel(x, y, cx, cy, size, teeth, start, color):
+        dx, dy = x - cx, y - cy
+        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+        if r > (size if math.cos(teeth * t + start) > 0 else size - 1.1): return None
+        return shade(DARK, .7) if r < 1.2 else shade(color, .62) if r < 2.3 else shade(color, 1.3 if dx + dy < -1 else .78 if dx + dy > 1 else 1)
+    def px(x, y):
+        i, j = min(x, 15 - x), min(y, 15 - y)
+        if i < 3 and j < 3: return shade(rivet, 1.3) if (i, j) == (1, 1) else shade(frame, .45 if 0 in (i, j) else .7)
+        if min(i, j) == 0: return shade(frame, .5)
+        if min(i, j) == 1: return shade(frame, 1.35 if x == 1 or y == 1 else .8)
+        if min(i, j) == 2: return shade(frame, .42 if x == 2 or y == 2 else 1.05)
+        return wheel(x, y, 7.5, 7.5, 4.9, 8, math.pi, big) or wheel(min(x, 15 - x), min(y, 15 - y), 2.6, 2.6, 2.9, 8, 0, small) or shade(DARK, .85)
+    return px
+
+
 def furnace_front(lit):
     def fire(x, y):
         if not lit: return shade(DARK, .8) if y < 11 else shade(0x3A2A22, 1)
@@ -1018,6 +1035,7 @@ BLOCKS = {
     "drone_component": innards("plain"), "drone_component_core": innards("core"), "drone_component_conduit": innards("conduit"),
     "deepslate_embedded_drone_shell": embedded(tiles("plain")), "deepslate_embedded_drone_component": embedded(innards("plain")),
     "electronum_block": metal_block(ELECTRONUM), "carbon_steel_block": metal_block(STEEL), "blurite_block": metal_block(BLURITE_BAR), "scrantonum_block": metal_block(SCRANTONUM), "balance_block": metal_block(WHITE),
+    "iron_gearbox_frame": gearbox_frame(IRON, 0xB8B8BC, 0x8A8A8A, 0x8A8A8A), "steel_gearbox_frame": gearbox_frame(STEEL, 0x98A0AC, 0x5A606C, ELECTRONUM),
     "alloy_furnace_front": furnace_front(False), "alloy_furnace_front_on": furnace_front(True), "alloy_furnace_side": side_plate(CASE, COPPER), "alloy_furnace_top": casing(CASE, 4, COPPER),
     "crafting_machine_front": machine_front(CYAN), "crafting_machine_top": grid_top,
     "alloy_machine_front": powered_front(False), "alloy_machine_front_on": powered_front(True), "alloy_machine_top": alloy_top,

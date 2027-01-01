@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EGE",
+    "GSG",
+    "EGE"
+  ],
+  "key": {
+    "E": "paratech:encoded_carbon_steel_ingot",
+    "G": "paratech:steel_gearbox",
+    "S": "paratech:hyper_compressed_carbon_steel_sheet"
+  },
+  "result": {
+    "id": "paratech:steel_gearbox_frame",
+    "count": 1
+  }
+}

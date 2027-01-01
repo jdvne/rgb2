@@ -3,6 +3,8 @@ package org.devines.paratech.command;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -30,6 +32,7 @@ final class MaterialChecks {
 		data(world, check);
 		crafts(world, check);
 		quantum(rig.apply("quantum_recipes", 0), check);
+		frames(rig.apply("gearbox_frames", 0), check);
 		wired(rig.apply("quantum_recipes", 0), check);
 	}
 
@@ -57,11 +60,23 @@ final class MaterialChecks {
 
 	private static void crafts(ServerWorld world, BiConsumer<Boolean, String> check) {
 		Object[] key = {'I', Items.IRON_INGOT, 'v', ModItems.ELECTRONUM_COIL, 'C', ModItems.CARBON_STEEL_COG, 'M', ModItems.BASIC_MACHINE_CORE,
-			'i', sheet("iron"), 's', sheet("carbon_steel"), 'e', sheet("electronum"), 'g', sheet("gold"), 'c', sheet("copper")};
-		Object[] crafts = {"IvICMCIvI", ModItems.COMPLEX_MACHINE_CORE, "iiisssiii", ModItems.DURABLE_PLATING, "eeegggccc", ModItems.ELECTRONIC_PLATING};
+			'i', sheet("iron"), 's', sheet("carbon_steel"), 'e', sheet("electronum"), 'g', sheet("gold"), 'c', sheet("copper"),
+			'x', Rigs.named("encoded_iron_ingot", 1).getItem(), 'y', Rigs.named("encoded_carbon_steel_ingot", 1).getItem(), 'b', ModItems.IRON_GEARBOX, 'B', ModItems.STEEL_GEARBOX};
+		Object[] crafts = {"IvICMCIvI", ModItems.COMPLEX_MACHINE_CORE, "iiisssiii", ModItems.DURABLE_PLATING, "eeegggccc", ModItems.ELECTRONIC_PLATING,
+			"xbxbibxbx", ModBlocks.IRON_GEARBOX_FRAME.asItem(), "yByBsByBy", ModBlocks.STEEL_GEARBOX_FRAME.asItem()};
 		for (int i = 0; i < crafts.length; i += 2) {
 			ItemStack out = Selftest.craft(world, (String) crafts[i], key);
 			check.accept(out.isOf((Item) crafts[i + 1]) && out.getCount() == 1, crafts[i] + " crafts one " + crafts[i + 1] + ", got " + out);
+		}
+	}
+
+	/** Ordinary blocks to stand or build with: dug with any pickaxe, and not by hand. */
+	private static void frames(Rig r, BiConsumer<Boolean, String> check) {
+		for (int side : new int[]{-2, 2}) {
+			BlockState frame = r.get(4, side, 0);
+			check.accept(frame.isOf(side < 0 ? ModBlocks.IRON_GEARBOX_FRAME : ModBlocks.STEEL_GEARBOX_FRAME) && frame.isOpaqueFullCube() && frame.isToolRequired() && new ItemStack(Items.WOODEN_PICKAXE).isSuitableFor(frame), frame + " is a full block that takes a pickaxe");
+			var drops = Block.getDroppedStacks(frame, r.world, r.at(4, side, 0), null, null, new ItemStack(Items.WOODEN_PICKAXE));
+			check.accept(drops.size() == 1 && drops.getFirst().isOf(frame.getBlock().asItem()) && drops.getFirst().getCount() == 1, frame + " drops itself, got " + drops);
 		}
 	}
 

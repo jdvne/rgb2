@@ -52,6 +52,8 @@
       "paratech:blurite_block",
       "paratech:scrantonum_block",
       "paratech:balance_block",
+      "paratech:iron_gearbox_frame",
+      "paratech:steel_gearbox_frame",
       "paratech:electronum_coil",
       "paratech:electronum_ingots_from_block",
       "paratech:carbon_steel_ingots_from_block",

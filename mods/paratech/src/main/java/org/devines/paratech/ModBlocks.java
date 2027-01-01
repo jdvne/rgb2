@@ -91,6 +91,9 @@ public final class ModBlocks {
 	public static final Block SCRANTONUM_BLOCK = register("scrantonum_block", Block::new, metal(MapColor.PALE_YELLOW).strength(5f, 6f));
 	public static final Block BALANCE_BLOCK = register("balance_block", Block::new, metal(MapColor.WHITE).strength(5f, 6f));
 
+	/** Ingredients that can be built with. */
+	public static final Block IRON_GEARBOX_FRAME = register("iron_gearbox_frame", Block::new, metal(MapColor.IRON_GRAY).strength(5f, 6f)), STEEL_GEARBOX_FRAME = register("steel_gearbox_frame", Block::new, metal(MapColor.GRAY).strength(5f, 6f));
+
 	public static final Block ALLOY_FURNACE = register("alloy_furnace", s -> new AlloyFurnaceBlock(s, () -> ModBlocks.ALLOY_FURNACE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block RECONSTITUTION_TABLE = register("reconstitution_table", s -> new MachineBlock(s, () -> ModBlocks.RECONSTITUTION_TABLE_BE), open(MapColor.IRON_GRAY).strength(3.5f));
 	public static final Block CRAFTING_MACHINE = register("crafting_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.CRAFTING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));

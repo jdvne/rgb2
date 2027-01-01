@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "blocker", "paintings");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "blocker", "paintings", "gearbox_frames");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -324,6 +324,13 @@ public final class Rigs {
 				rig.clear(1, 6, -6, 6, 4);
 				for (int i = 0; i < QUANTUM.length; i++) lay((ReconstitutionTableBlockEntity) rig.machine(4, table(i), 0, ModBlocks.RECONSTITUTION_TABLE, 0), QUANTUM[i], QUANTUM_DATA[i]);
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
+			}
+			case "gearbox_frames" -> {   // both of them, a crafting table, and what two of each are made of
+				rig.clear(1, 6, -3, 3, 4);
+				rig.set(4, 0, 0, Blocks.CRAFTING_TABLE);
+				rig.set(4, -2, 0, ModBlocks.IRON_GEARBOX_FRAME);
+				rig.set(4, 2, 0, ModBlocks.STEEL_GEARBOX_FRAME);
+				return List.of(named("encoded_iron_ingot", 8), stack(ModItems.IRON_GEARBOX, 8), named("hyper_compressed_iron_sheet", 2), named("encoded_carbon_steel_ingot", 8), stack(ModItems.STEEL_GEARBOX, 8), named("hyper_compressed_carbon_steel_sheet", 2));
 			}
 			case "glyph_machine" -> {   // chest -> tube -> reconstitution machine set to glyph experiments -> tube -> chest, a creative generator behind it
 				rig.clear(1, 6, -4, 4, 4);
