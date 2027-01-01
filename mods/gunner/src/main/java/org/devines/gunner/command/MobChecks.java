@@ -139,6 +139,10 @@ final class MobChecks {
 			h.tryEquip(world, new ItemStack(worse));
 			check.accept(Gun.of(h.getMainHandStack()) == Gun.PISTOL, "but never a gun for " + worse);
 		}
+		MobEntity piglin = Rigs.mob(EntityType.PIGLIN, world, here.add(3, 0, 0), Direction.WEST);
+		piglin.setCanPickUpLoot(true);
+		piglin.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+		check.accept(piglin.canGather(world, GunItem.loaded(Gun.PISTOL)) && !piglin.tryEquip(world, GunItem.loaded(Gun.PISTOL)).isEmpty() && Gun.of(piglin.getMainHandStack()) == Gun.PISTOL, "a piglin leaves even gold for a gun");
 		clear();
 		floor(6, Blocks.AIR);
 	}
