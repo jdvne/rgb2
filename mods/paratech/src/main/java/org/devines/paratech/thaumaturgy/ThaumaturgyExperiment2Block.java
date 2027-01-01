@@ -22,6 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
 import org.devines.packcore.Power;
+import org.devines.paratech.Feat;
 import org.devines.paratech.Rf;
 import org.devines.paratech.Tuning;
 import org.devines.paratech.machine.PoweredBlock;
@@ -58,6 +59,7 @@ public class ThaumaturgyExperiment2Block extends PoweredBlock {
 		experiment.start(Tuning.THAUMATURGY_2_COUNTDOWN);
 		world.playSound(null, experiment.getPos(), SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.BLOCKS, 2, 0.6f);
 		PackCore.signal("paratech:thaumaturgy_2");
+		Feat.THAUMATURGY_2_STARTED.by(player);
 		return experiment.message();
 	}
 

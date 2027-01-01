@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "parent": "paratech:root",
+  "display": {
+    "icon": {
+      "id": "paratech:blindness_glyph"
+    },
+    "title": {
+      "translate": "advancements.paratech.death_perception.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.death_perception.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "paratech:event",
+      "conditions": {
+        "event": "hazard_seen"
+      }
+    }
+  }
+}

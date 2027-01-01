@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "parent": "paratech:unfriendly_visit",
+  "display": {
+    "icon": {
+      "id": "paratech:thaumaturgy_experiment_2"
+    },
+    "title": {
+      "translate": "advancements.paratech.accidents_happen.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.accidents_happen.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "paratech:event",
+      "conditions": {
+        "event": "thaumaturgy_2_started"
+      }
+    }
+  }
+}

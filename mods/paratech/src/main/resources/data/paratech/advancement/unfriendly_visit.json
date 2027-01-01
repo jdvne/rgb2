@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "parent": "paratech:yeah_science",
+  "display": {
+    "icon": {
+      "id": "paratech:thaumaturgy_experiment"
+    },
+    "title": {
+      "translate": "advancements.paratech.unfriendly_visit.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.unfriendly_visit.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "paratech:event",
+      "conditions": {
+        "event": "thaumaturgy_started"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "display": {
+    "icon": {
+      "id": "paratech:drone_component_core"
+    },
+    "title": {
+      "translate": "advancements.paratech.root.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.root.description"
+    },
+    "background": "paratech:textures/block/obelisk_basalt.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "paratech:event",
+      "conditions": {
+        "event": "drone_scrap_broken"
+      }
+    }
+  }
+}

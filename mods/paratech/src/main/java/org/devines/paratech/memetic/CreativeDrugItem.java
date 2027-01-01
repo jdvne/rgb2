@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
+import org.devines.paratech.Feat;
 
 import java.util.function.Consumer;
 
@@ -31,6 +32,7 @@ public class CreativeDrugItem extends Item {
 	/** Creative Amnestics: every cognitohazard of every class, those still to come included. */
 	public static void forget(PlayerEntity player) {
 		boolean cleared = Cognitohazards.clearAll(player) > 0;
+		if (cleared) Feat.HAZARD_CLEARED.by(player);
 		player.sendMessage(Text.translatable(cleared ? "message.paratech.amnestics" : "message.paratech.amnestics_nothing").formatted(cleared ? Formatting.GREEN : Formatting.GRAY), true);
 	}
 

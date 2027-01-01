@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "parent": "paratech:perpetuity",
+  "display": {
+    "icon": {
+      "id": "paratech:processing_experiment"
+    },
+    "title": {
+      "translate": "advancements.paratech.naturally_occurring_gears.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.naturally_occurring_gears.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "paratech:event",
+      "conditions": {
+        "event": "processing_powered"
+      }
+    }
+  }
+}

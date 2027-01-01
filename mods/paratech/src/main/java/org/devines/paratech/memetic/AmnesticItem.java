@@ -12,6 +12,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.Feat;
 
 import java.util.List;
 
@@ -32,6 +33,7 @@ public class AmnesticItem extends Item {
 		if (world.isClient) return left;
 		int cleared = Cognitohazards.clearUpTo(user, hazardClass);
 		if (user instanceof PlayerEntity player) {
+			if (cleared > 0) Feat.HAZARD_CLEARED.by(player);
 			if (!player.getAbilities().creativeMode) player.addExperienceLevels(-Math.min(levels, player.experienceLevel)); // never below 0: that would take the progress to the next level too
 			player.sendMessage(Text.translatable(cleared > 0 ? "message.paratech.amnestics" : "message.paratech.amnestics_nothing").formatted(cleared > 0 ? Formatting.GREEN : Formatting.GRAY), true);
 		}

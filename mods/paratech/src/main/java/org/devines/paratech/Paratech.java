@@ -39,6 +39,7 @@ public class Paratech implements ModInitializer {
 		ModScreens.register();
 		ModRecipes.register();
 		ModWorld.register();
+		Feat.register();
 		Power.CARRIERS.add(new ElectronumWire());
 		TubeShow.register();
 		BridgeTrails.register();
