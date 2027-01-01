@@ -11,6 +11,7 @@ public class GunnerClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		if (!Gunner.enabled()) return;
 		EntityRendererRegistry.register(ModItems.GRENADE, FlyingItemEntityRenderer::new);
+		DoglinRenderer.register();
 		GunControl.register();
 		ShotView.register();
 		GunHud.register();

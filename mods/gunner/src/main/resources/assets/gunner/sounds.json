@@ -134,5 +134,66 @@
     "sounds": [
       "gunner:grenade/throw"
     ]
+  },
+  "entity.doglin.ambient": {
+    "subtitle": "subtitles.gunner.entity.doglin.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity.wolf.pant",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.doglin.bark": {
+    "subtitle": "subtitles.gunner.entity.doglin.bark",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.ambient",
+        "type": "event",
+        "pitch": 0.68,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.doglin.howl": {
+    "subtitle": "subtitles.gunner.entity.doglin.howl",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.howl",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.doglin.hurt": {
+    "subtitle": "subtitles.gunner.entity.doglin.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.68,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.doglin.death": {
+    "subtitle": "subtitles.gunner.entity.doglin.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.death",
+        "type": "event",
+        "pitch": 0.68,
+        "volume": 1
+      }
+    ]
   }
 }

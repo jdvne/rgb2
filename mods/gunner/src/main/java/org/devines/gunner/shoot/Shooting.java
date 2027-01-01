@@ -59,7 +59,10 @@ public final class Shooting {
 	/** Not looking through a scope. */
 	public static final float UNSCOPED = -1;
 
-	/** A mob's shot at a target's chest, from its main hand, up to {@code inaccuracy} degrees off on top of the gun's own spread. */
+	/** What a mob's shot does to a player. */
+	public static float softened(float damage) { return Math.min(Tuning.MOB_DAMAGE_MOST, damage * Tuning.MOB_DAMAGE); }
+
+	/** A shot at a target's chest, from its main hand, up to {@code inaccuracy} degrees off on top of the gun's own spread. */
 	public static Result fireAt(LivingEntity shooter, ItemStack gun, Entity target, float inaccuracy) {
 		return fire(shooter, gun, Hand.MAIN_HAND, target.getBoundingBox().getCenter().subtract(shooter.getEyePos()), Gun.of(gun).stats.spread() + inaccuracy, UNSCOPED);
 	}
@@ -67,7 +70,7 @@ public final class Shooting {
 	/**
 	 * @param aim    which way, of any length
 	 * @param spread how many degrees off that a bullet may go
-	 * @param charge 0 to 1 through a scope, where heads count; {@link #UNSCOPED} otherwise
+	 * @param charge 0 to 1 through a scope, where heads count if it is a player's shot; {@link #UNSCOPED} otherwise
 	 */
 	public static Result fire(LivingEntity shooter, ItemStack stack, Hand hand, Vec3d aim, float spread, float charge) {
 		ServerWorld world = (ServerWorld) shooter.getWorld();
@@ -92,7 +95,7 @@ public final class Shooting {
 			if (block) to = wall.getPos();
 			List<Crossing> crossed = new ArrayList<>();
 			for (Target t : targets) {
-				Crossing c = t.cross(from, to, charge >= 0);
+				Crossing c = t.cross(from, to, charge >= 0 && shooter instanceof PlayerEntity);
 				if (c != null) crossed.add(c);
 			}
 			crossed.sort((a, b) -> Double.compare(a.distance, b.distance));
@@ -178,7 +181,8 @@ public final class Shooting {
 
 	private static List<Target> targets(ServerWorld world, LivingEntity shooter, Box around, int rewind) {
 		List<Target> out = new ArrayList<>();
-		for (Entity e : world.getOtherEntities(shooter, around, e -> e.canHit() && !e.isSpectator() && !(e instanceof AbstractDecorationEntity) && !e.isConnectedThroughVehicle(shooter))) {
+		for (Entity e : world.getOtherEntities(shooter, around, e -> e.canHit() && !e.isSpectator() && !(e instanceof AbstractDecorationEntity) && !e.isConnectedThroughVehicle(shooter)
+			&& (shooter instanceof PlayerEntity || !shooter.isTeammate(e)))) { // Doglins shoot past each other
 			Vec3d back = Rewind.back(world, e, rewind);
 			Box head = Hitbox.head(e);
 			out.add(new Target(e, Hitbox.body(e).offset(back), head == null ? null : head.offset(back)));
@@ -203,7 +207,8 @@ public final class Shooting {
 		LivingEntity body = target instanceof LivingEntity l ? l : target instanceof EnderDragonPart part ? part.owner : null;
 		float before = body == null ? 0 : body.getHealth() + body.getAbsorptionAmount();
 		boolean wasAlive = body != null && body.isAlive();
-		if (!target.damage(world, new GunDamage(world, shooter, stack, wound.head), wound.damage)) return null;
+		float damage = shooter instanceof PlayerEntity || !(target instanceof PlayerEntity) ? wound.damage : softened(wound.damage);
+		if (!target.damage(world, new GunDamage(world, shooter, stack, wound.head), damage)) return null;
 		if (body == null) return new Struck(target, wound.pellets, wound.head, wound.damage, target.isRemoved());
 		// a small hit doesn't push: many of them in a row would pin whoever they hit
 		if (wound.damage >= Tuning.KNOCKBACK_FROM && body == target) {

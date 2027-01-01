@@ -4,14 +4,18 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.util.Identifier;
 import org.devines.gunner.command.GunnerCommand;
+import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.net.Net;
 import org.devines.gunner.shoot.Rewind;
 import org.devines.gunner.shoot.Trigger;
+import org.devines.gunner.wave.Waves;
+import org.devines.gunner.world.ModStructures;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.world.LibraryPoems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Gunner: lead, guns and what they fire. Design: docs/gunner.md; numbers: {@link Tuning}. */
+/** Gunner: lead, guns and what they fire, and the Doglins. Design: docs/gunner.md; numbers: {@link Tuning}. */
 public class Gunner implements ModInitializer {
 	public static final String MOD_ID = "gunner";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -29,13 +33,17 @@ public class Gunner implements ModInitializer {
 		}
 		ModData.register();
 		ModBlocks.register();
+		ModMobs.register();
 		ModItems.register();
 		ModSounds.register();
 		ModWorld.register();
+		ModStructures.register();
+		LibraryPoems.MORE.add("book.gunner.poems.outpost");
 		Enchants.register();
 		Net.register();
 		Trigger.register();
 		Rewind.register();
+		Waves.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> GunnerCommand.register(dispatcher));
 		LOGGER.info("Gunner loaded");
 	}
