@@ -57,7 +57,7 @@ final class ArmorChecks {
 		List<ItemStack> given = new ArrayList<>();
 		ModItems.CARBON_STEEL_ARMOR.forEach(i -> given.add(new ItemStack(i)));
 		ModItems.SCRANTONUM_ARMOR.forEach(i -> given.add(new ItemStack(i)));
-		for (Item egg : new Item[]{Items.WITCH_SPAWN_EGG, Items.EVOKER_SPAWN_EGG, ModMobs.TYPE_BLUE_BEING_SPAWN_EGG}) given.add(new ItemStack(egg));
+		for (Item egg : new Item[]{Items.WARDEN_SPAWN_EGG, Items.WITCH_SPAWN_EGG, Items.EVOKER_SPAWN_EGG, ModMobs.TYPE_BLUE_BEING_SPAWN_EGG}) given.add(new ItemStack(egg));
 		return given;
 	}
 
@@ -117,6 +117,8 @@ final class ArmorChecks {
 			magic.put("a potion drunk", world.getDamageSources().magic());
 			magic.put("a witch's potion", world.getDamageSources().indirectMagic(witch, witch));
 			magic.put("evoker fangs", world.getDamageSources().indirectMagic(fangs, EntityType.EVOKER.create(world, SpawnReason.COMMAND)));
+			var warden = EntityType.WARDEN.create(world, SpawnReason.COMMAND);
+			magic.put("a warden's sonic boom", world.getDamageSources().sonicBoom(warden));
 			magic.put("a Type Blue Being", ours(world, "sapped", being));
 			magic.put("a thaumic blast", ours(world, "thaumic_blast", null));
 			magic.put("glitched residue", ours(world, "glitched", null));
@@ -129,7 +131,7 @@ final class ArmorChecks {
 				float before = hurt(world, player, source, 100, DIAMOND, 4), both = hurt(world, player, source, 100, ours, 4);
 				check.accept(near(both, before / 2) && (source.isIn(DamageTypeTags.BYPASSES_ENCHANTMENTS) || source.isIn(DamageTypeTags.BYPASSES_EFFECTS) ? before == bare : near(before, bare * 9 / 25)), "Protection IV works as in diamond, and the set halves the rest of " + what + ": " + before + ", " + both);
 			});
-			for (DamageSource source : new DamageSource[]{world.getDamageSources().mobAttack(witch), world.getDamageSources().onFire(), world.getDamageSources().sonicBoom(witch), world.getDamageSources().fall()})
+			for (DamageSource source : new DamageSource[]{world.getDamageSources().mobAttack(witch), world.getDamageSources().onFire(), world.getDamageSources().mobAttack(warden), world.getDamageSources().fall()})
 				check.accept(hurt(world, player, source, 100, ours, 0) == hurt(world, player, source, 100, DIAMOND, 0), "against " + source.getName() + " it is as good as diamond");
 
 			float blast = hurt(world, player, ours(world, "thaumic_blast", null), Tuning.BLAST_DAMAGE, ours, 4);

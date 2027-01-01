@@ -46,7 +46,7 @@ Crafted from ingots in vanilla's shapes, mended with the same ingots, and enchan
 | Scrantonum | 3, 8, 6, 3 | 2 | x66 | 10 |
 
 **Scrantonum Armor** also keeps off magic: an eighth of it for each piece, half for a set (`Tuning.SCRANTONUM_WARD`). Magic is the damage type tag `#paratech:magical`: Witches, Evoker fangs, potions of Harming (drunk or
-thrown) and Poison, which all share vanilla's two magic types, a Type Blue Being's sapping, glitched residue and the blast of a Thaumaturgy Experiment 2. All of those pass armor, and the blast and the Being pass Resistance and
+thrown) and Poison, which all share vanilla's two magic types, the Warden's sonic boom (not its blows), a Type Blue Being's sapping, glitched residue and the blast of a Thaumaturgy Experiment 2. All of those pass armor, and the blast and the Being pass Resistance and
 enchantments too, so it isn't done with armor points but in `Armor.ward`, called by `mixin/WardMixin` just before effects and enchantments. Protection takes its usual share of what is left. The blast still does 50 hearts to
 someone in a full set with Protection IV. New magical damage goes in that tag.
 

@@ -2,6 +2,7 @@
   "values": [
     "minecraft:magic",
     "minecraft:indirect_magic",
+    "minecraft:sonic_boom",
     "paratech:sapped",
     "paratech:thaumic_blast",
     "paratech:glitched"
