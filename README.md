@@ -2,7 +2,7 @@
 
 <h1 align="center">Rubies, Guns, Briars, and Bamboos</h1>
 
-Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, lithium and copper-wire power), **Eat Everything** (every animal drops food, plus coleslaw), **Briars** (thorny annoyances, and a few things to make of the thorns), **Paratech** (anomalous machines, power and storage, designed by Noah) and **Try It Out** (in-game tutorials for all of them).
+Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, lithium and copper-wire power), **Eat Everything** (every animal drops food, plus coleslaw), **Briars** (thorny annoyances, and a few things to make of the thorns), **Paratech** (anomalous machines, power and storage, designed by Noah), **Gunner** (lead, guns and grenades) and **Try It Out** (in-game tutorials).
 
 New to the pack? Press **H** in game: Try It Out builds a working example of each mechanic in a sandbox for you to play with, then puts you back where you were.
 
@@ -21,12 +21,15 @@ Annoyances, mostly without an upside. **Thistles** grow everywhere and **briar p
 ### Paratech (anomalies, machines, automation)
 Designed by Noah (Blu90). Salvage **Scrantonum** from dead **drones**, record anomalies with the **Anomalous Data Tool**, and rebuild them at a **Reconstitution Table** into things physics doesn't allow, starting with generators that run on nothing. Their power runs **machines** that craft, smelt, alloy, break and place blocks and turn metals into stranger materials, all joined up by **item tubes**, filters and bulk **containers**. Out in the world are odd places to find, from quiet libraries to buried factories, and glyphs in deep caves that you'd rather not look at. Details: [docs/paratech.md](docs/paratech.md). Op-only: `/paratech rig <name>`, `ff`, `energy`, `data`, `hazard`, `kit`, `find`, `selftest`.
 
+### Gunner (lead, guns, grenades)
+Needs Rubies and Paratech. Mine **lead**, machine gun parts from carbon steel at the machining table, and craft them into eleven guns, from a pistol to a sniper rifle that charges and hits heads through its scope. Left click fires, right click looks through the scope, **R** reloads (all can be rebound). Hold a pistol, revolver or judge shotgun in each hand to fire both. Netherite silencers, frag and impact grenades (which break no blocks), and enchantments: Bottomless Clip, Shattering and Heavy Recoil beside Power, Piercing, Unbreaking and Mending. Details: [docs/gunner.md](docs/gunner.md). Op-only: `/gunner rig <name>`, `kit`, `numbers`, `hear`, `ore`, `armed`, `selftest`.
+
 ### Try It Out
 Press **H** (or `/tryitout`) for tutorials grouped by mod. Each step either explains, builds a working scene in your own plot of a sandbox dimension (creative, or survival where there is something to mine), or acts on it (fast-forward, add turtles). Leaving the sandbox restores your position, inventory, XP and health, so nothing made there comes out. **J** moves to the next step. Details: [docs/tryitout.md](docs/tryitout.md).
 
 ### What's in the pack
-- **Ours:** Cheloniculture, Rubies, Eat Everything, Briars, Paratech, Try It Out, Pack Core (shared library), plus the synergies that join them
-- **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages, Rubies' burr mill and machining table recipes and Paratech's machine recipes
+- **Ours:** Cheloniculture, Rubies, Eat Everything, Briars, Paratech, Gunner, Try It Out, Pack Core (shared library), plus the synergies that join them
+- **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages, Rubies' burr mill and machining table recipes (Gunner's parts too), Paratech's machine recipes and Gunner's silencers
 - **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
 - **OptiFine-style extras:** Iris (shader support), Sodium Extra (video settings, FPS/coords overlays), LambDynamicLights (a torch in the hand, or lying on the ground, lights what is around it), Zoomify (zoom key)
 - **Multiplayer:** Essential (invite friends, no server needed)
@@ -83,7 +86,7 @@ Requirements: JDK 21 (installed), Python 3, Prism Launcher. Everything goes thro
 
 ### Mods, synergies, enable/disable
 
-- **Mod** = `mods/<id>/` (folder name = mod id). Depends on `packcore`.
+- **Mod** = `mods/<id>/` (folder name = mod id). Depends on `packcore`, and sometimes on others of ours (Gunner on Rubies and Paratech): without them in the pack it is off too.
 - **Enable/disable (hard):** `packs/default.json` → `"mods": { "cheloniculture": true }`. Disabled mods aren't compiled into the dev runner or shipped in the `.mrpack`. Use `PACK=other ./dev client` with another `packs/other.json` for alternate packs.
 - **Enable/disable (soft, in-game config):** add the id to `config/packcore.json` → `"disabled": [...]`; mods check `PackCore.isEnabled(id)` at startup.
 - **Synergies:** `synergies/syn_<a>_<b>/` is a normal Fabric mod that `depends` on both mods. It's auto-included exactly when both are enabled, so cross-mod code (shared recipes, mixed mechanics) never loads without its partners. For a one-liner inside a single mod use `PackCore.ifEnabled("other_mod", () -> ...)`. Try It Out tutorials are not synergies: each mod declares its own through the `tryitout` entrypoint ([docs/tryitout.md](docs/tryitout.md)).

@@ -4,6 +4,7 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 
 ## Layout
 - `mods/<id>/` – a mod (folder name == mod id == Gradle project name). `mods/packcore` is the shared library (always included).
+  A mod may build on others of ours (Gunner on Rubies and Paratech): name them in its `fabric.mod.json` and Gradle `dependencies`, and it is off in a pack without them.
 - `synergies/syn_<a>_<b>/` – glue modules depending on both mods; auto-enabled when all their local deps are enabled. A side can be a Modrinth mod (`./dev new-synergy cheloniculture rei:roughlyenoughitems`): it is listed in `custom."rgb2:external"` and the synergy needs that slug on in the pack. External jars the dev client needs go in the synergy's `ext.devRuntimeMods`, versions read from the lock file. Synergies are for content that needs both mods; a mod that others plug into (Try It Out) uses a Fabric custom entrypoint instead, so each mod carries its own part.
 - `packs/<name>.json` – manifest: which local mods (`mods`) and Modrinth mods (`external`) ship. `packs/<name>.lock.json` pins externals.
 - `runner/` – Gradle project that runs a client/server with all enabled projects and stages jars (`stagePack`). Root `build.gradle` computes the enabled set.
@@ -79,3 +80,11 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 - New magical damage goes in `#paratech:magical` (Scrantonum Armor, `Armor.ward`). Every gain or loss of a cognitohazard goes through `Cognitohazards.change`, where the blocker stops it. A new painting: a scene in `PAINTINGS` in the texture generator, a variant JSON, the `placeable` tag, title and author, and a spot in `command/PaintingChecks`.
 - Self-test: `command/Selftest` (its parts run through `Sections`); `command/WorldgenChecks` has what needs real terrain (`./dev worldgen`).
 - `command/Rigs` builds every test setup, shared by `/paratech rig`, `tutorial/ParatechTutorials` and `command/Selftest`; change a mechanic's rig and all three follow. Textures from `tools/gen_paratech_textures.py`.
+
+## Gunner notes
+- `docs/gunner.md`. Needs Rubies and Paratech: ask `Gunner.enabled()`, not `PackCore.isEnabled`, and its data files' load condition names all three. Every tunable number is in `Tuning.java`; new guns go at the end of the `Gun` enum and need stats, boxes in `tools/gen_gunner_models.py`, a shot in `tools/gen_gunner_sounds.py`, a recipe and a line in `#gunner:guns`.
+- Anything that shoots calls `shoot/Shooting` (any `LivingEntity`, no rounds, no wear). `shoot/Trigger` is a player's side: rate, rounds, reloading, charge, counted in its own ticks, so tests call `Trigger.tick`. The client sends only "fire": aim is the look the server knows. `client/GunControl` predicts by the same rules; change both together.
+- Bullets deal one blow a target a shot (`gunner:bullet`, in `bypasses_cooldown`), never load chunks and never break blocks.
+- `client/GunKey` may share a button with a vanilla key (`mixin/client/KeyBindingMixin`). The scope is vanilla's spyglass view: `client/Scope` makes `isUsingSpyglass` true.
+- Models, textures and sounds are generated (`tools/gen_gunner_{models,textures,sounds}.py`); look at `--preview` after changing a model.
+- Test setups: `command/Rigs`; self-test: `command/Selftest`; natural lead: `command/WorldgenChecks`.
