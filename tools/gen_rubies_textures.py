@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the Rubies textures the artist hasn't drawn yet (stdlib only): the lithium battery item and the battery
-buffer block (casing, top, and a front whose charge bars light up with the `charge` blockstate, 0-4), ruby dust
-(iron dust recolored) and ruby ore (gem chips set into vanilla stone and deepslate).
+buffer block (casing, top, and a front whose charge bars light up with the `charge` blockstate, 0-4), ruby, sapphire
+and lithium dust (iron dust recolored) and ruby and sapphire ore (gem chips set into vanilla stone and deepslate).
 
     python3 tools/gen_rubies_textures.py [--sheet out.png]    # sheet needs ImageMagick
 
@@ -251,9 +251,10 @@ def silhouettes():
         print("wrote", name)
 
 
-# rubies: one ramp from the outline to the glint, shared by the ore chips and the dust (the ruby and raw ruby items
+# gems: one ramp each from the outline to the glint, shared by the ore chips and the dust (the gems and their raw lumps
 # come from tools/gen_item_textures.py)
 RUBY = {"O": 0x4A0A1E, "d": 0x6A0E26, "g": 0x84122E, "m": 0xC22848, "M": 0xE03A5A, "H": 0xF0627A, "s": 0xFFC8D0}  # raw ruby's ramp
+SAPPHIRE = {"O": 0x11104C, "d": 0x1A1A6C, "g": 0x2A2CA4, "m": 0x3A42D6, "M": 0x5664F2, "H": 0x98A4FF, "s": 0xE6EAFF}  # raw sapphire's
 
 # ore chips: (x, y) of each chip's top-left and its shape; O is the dark rim the stone shows around a set gem
 CHIP_SHAPES = {
@@ -261,22 +262,32 @@ CHIP_SHAPES = {
     "mid": ["Hm.", "MgO", ".O."],
     "dot": ["Hd", "dO"],
 }
-CHIPS = [(2, 2, "big"), (10, 3, "mid"), (6, 8, "big"), (12, 10, "dot"), (1, 11, "mid"), (11, 13, "dot")]
+RUBY_CHIPS = [(2, 2, "big"), (10, 3, "mid"), (6, 8, "big"), (12, 10, "dot"), (1, 11, "mid"), (11, 13, "dot")]
+
+# sapphires sit as six-sided crystals, upright or lying, where rubies are round
+CHIP_SHAPES |= {
+    "tall": [".H.", "sMm", "HMg", "Mmg", "mgd", ".O."],
+    "flat": [".HHM.", "sMmgO", ".dOO."],
+    "chip": ["sm", "gO"],
+}
+SAPPHIRE_CHIPS = [(3, 1, "tall"), (9, 3, "flat"), (1, 9, "flat"), (9, 8, "tall"), (13, 12, "chip"), (5, 13, "chip"), (14, 7, "chip")]
 
 
-def ore(base):
-    """Vanilla stone or deepslate with ruby chips pressed into it."""
+def ore(base, chips, ramp):
+    """Vanilla stone or deepslate with gem chips pressed into it."""
     grid = [[base[y][x] for x in range(16)] for y in range(16)]
-    for cx, cy, shape in CHIPS:
+    for cx, cy, shape in chips:
         for dy, row in enumerate(CHIP_SHAPES[shape]):
             for dx, ch in enumerate(row):
-                if ch != "." and 0 <= cx + dx < 16 and 0 <= cy + dy < 16: grid[cy + dy][cx + dx] = c(RUBY[ch])
+                if ch != "." and 0 <= cx + dx < 16 and 0 <= cy + dy < 16: grid[cy + dy][cx + dx] = c(ramp[ch])
     return lambda x, y: grid[y][x]
 
 
-def recolor(px):
-    """Map an item's brightness onto the ruby ramp (dark outline to glint), keeping its alpha."""
-    ramp = [RUBY[k] for k in "OdgmMHs"]
+LITHIUM = [0x2E2F48, 0x4B4D6E, 0x6F7399, 0x989DC4, 0xBCC2E6, 0xDDE1F8, 0xFFFFFF]  # raw lithium's violet-gray
+
+
+def recolor(px, ramp):
+    """Map an item's brightness onto a ramp (dark outline to glint), keeping its alpha."""
     lum = [0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] for row in px for p in row if p[3] > 0]
     lo, hi = min(lum), max(lum)
     def f(x, y):
@@ -287,16 +298,19 @@ def recolor(px):
     return f
 
 
-def rubies():
+def dusts_and_ores():
     import glob, zipfile
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from gen_item_textures import read_png
     jar = glob.glob(str(ROOT / ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/minecraft-merged-*-v2.jar"))
     if not jar: sys.exit("Minecraft jar not found; run ./gradlew :cheloniculture:genSources once first")
     z = zipfile.ZipFile(jar[0])
-    out = {"item/ruby_dust.png": recolor(read_png((TEX / "item/iron_dust.png").read_bytes())[2])}
-    for name, base in (("ruby_ore", "stone"), ("deepslate_ruby_ore", "deepslate")):
-        out[f"block/{name}.png"] = ore(read_png(z.read(f"assets/minecraft/textures/block/{base}.png"))[2])
+    iron_dust = read_png((TEX / "item/iron_dust.png").read_bytes())[2]
+    out = {"item/ruby_dust.png": recolor(iron_dust, [RUBY[k] for k in "OdgmMHs"]), "item/sapphire_dust.png": recolor(iron_dust, [SAPPHIRE[k] for k in "OdgmMHs"]),
+           "item/lithium_dust.png": recolor(iron_dust, LITHIUM)}
+    for gem, chips, ramp in (("ruby", RUBY_CHIPS, RUBY), ("sapphire", SAPPHIRE_CHIPS, SAPPHIRE)):
+        for prefix, base in (("", "stone"), ("deepslate_", "deepslate")):
+            out[f"block/{prefix}{gem}_ore.png"] = ore(read_png(z.read(f"assets/minecraft/textures/block/{base}.png"))[2], chips, ramp)
     for name, px in out.items():
         write_png(TEX / name, px)
         print("wrote", name)
@@ -308,7 +322,7 @@ if __name__ == "__main__":
         write_png(TEX / name, px)
         print("wrote", name)
     silhouettes()
-    made = rubies()
+    made = dusts_and_ores()
     if "--sheet" in sys.argv:
         out = sys.argv[sys.argv.index("--sheet") + 1]
         subprocess.run(["magick", *[str(TEX / n) for n in [*FILES, *made]], "+append", "-filter", "point", "-resize", "1600%", out], check=True)

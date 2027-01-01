@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "rubies:sapphire",
+  "result": {
+    "id": "rubies:sapphire_dust",
+    "count": 1
+  },
+  "grind_time": 100
+}

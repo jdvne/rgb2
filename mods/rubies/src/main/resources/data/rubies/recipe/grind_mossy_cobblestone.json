@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:mossy_cobblestone",
+  "result": {
+    "id": "minecraft:gravel"
+  },
+  "grind_time": 100
+}

@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:gravel",
+  "result": {
+    "id": "minecraft:sand"
+  },
+  "grind_time": 100
+}

@@ -28,7 +28,7 @@ lists each mod's command, marker and time limit.
 ## Where a check goes
 
 1. The mod's self-test (`/<mod> selftest`), if it can be shown on something the test builds itself. Nearly everything can.
-2. The mod's `worldgen` command (Paratech's `command/WorldgenChecks`, Cheloniculture's `command/NestChecks`), only if it needs the real world generator: that a structure is found, stands in the right
+2. The mod's `worldgen` command (Paratech's `command/WorldgenChecks`, Cheloniculture's `command/NestChecks`, Rubies' `command/OreChecks`), only if it needs the real world generator: that a structure is found, stands in the right
    ground, comes out whole. Another mod's first such check needs a `worldgen` command of its own and a line in `SUITES`.
 3. The playtest checklist ([playtesting.md](playtesting.md)), if only a player can see it: rendering, GUIs, feel.
 

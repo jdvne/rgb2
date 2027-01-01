@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "syn_cheloniculture_rubies",
+        "cheloniculture",
+        "rubies"
+      ]
+    }
+  ],
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:end_stone",
+  "result": {
+    "id": "cheloniculture:crushed_end_stone"
+  },
+  "grind_time": 100
+}

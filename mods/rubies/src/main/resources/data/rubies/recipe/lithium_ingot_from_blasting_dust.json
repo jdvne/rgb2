@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "lithium_ingot",
+  "ingredient": "rubies:lithium_dust",
+  "result": {
+    "id": "rubies:lithium_ingot"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}
