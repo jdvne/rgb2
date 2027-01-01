@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:stone",
+  "result": {
+    "id": "minecraft:cobblestone"
+  },
+  "grind_time": 100
+}

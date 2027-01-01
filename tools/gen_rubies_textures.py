@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the Rubies textures the artist hasn't drawn yet (stdlib only): the lithium battery item and the battery
-buffer block (casing, top, and a front whose charge bars light up with the `charge` blockstate, 0-4), ruby dust
-(iron dust recolored) and ruby ore (gem chips set into vanilla stone and deepslate).
+buffer block (casing, top, and a front whose charge bars light up with the `charge` blockstate, 0-4), ruby and
+lithium dust (iron dust recolored) and ruby ore (gem chips set into vanilla stone and deepslate).
 
     python3 tools/gen_rubies_textures.py [--sheet out.png]    # sheet needs ImageMagick
 
@@ -274,9 +274,11 @@ def ore(base):
     return lambda x, y: grid[y][x]
 
 
-def recolor(px):
-    """Map an item's brightness onto the ruby ramp (dark outline to glint), keeping its alpha."""
-    ramp = [RUBY[k] for k in "OdgmMHs"]
+LITHIUM = [0x2E2F48, 0x4B4D6E, 0x6F7399, 0x989DC4, 0xBCC2E6, 0xDDE1F8, 0xFFFFFF]  # raw lithium's violet-gray
+
+
+def recolor(px, ramp):
+    """Map an item's brightness onto a ramp (dark outline to glint), keeping its alpha."""
     lum = [0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] for row in px for p in row if p[3] > 0]
     lo, hi = min(lum), max(lum)
     def f(x, y):
@@ -287,14 +289,15 @@ def recolor(px):
     return f
 
 
-def rubies():
+def dusts_and_ores():
     import glob, zipfile
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from gen_item_textures import read_png
     jar = glob.glob(str(ROOT / ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/minecraft-merged-*-v2.jar"))
     if not jar: sys.exit("Minecraft jar not found; run ./gradlew :cheloniculture:genSources once first")
     z = zipfile.ZipFile(jar[0])
-    out = {"item/ruby_dust.png": recolor(read_png((TEX / "item/iron_dust.png").read_bytes())[2])}
+    iron_dust = read_png((TEX / "item/iron_dust.png").read_bytes())[2]
+    out = {"item/ruby_dust.png": recolor(iron_dust, [RUBY[k] for k in "OdgmMHs"]), "item/lithium_dust.png": recolor(iron_dust, LITHIUM)}
     for name, base in (("ruby_ore", "stone"), ("deepslate_ruby_ore", "deepslate")):
         out[f"block/{name}.png"] = ore(read_png(z.read(f"assets/minecraft/textures/block/{base}.png"))[2])
     for name, px in out.items():
@@ -308,7 +311,7 @@ if __name__ == "__main__":
         write_png(TEX / name, px)
         print("wrote", name)
     silhouettes()
-    made = rubies()
+    made = dusts_and_ores()
     if "--sheet" in sys.argv:
         out = sys.argv[sys.argv.index("--sheet") + 1]
         subprocess.run(["magick", *[str(TEX / n) for n in [*FILES, *made]], "+append", "-filter", "point", "-resize", "1600%", out], check=True)

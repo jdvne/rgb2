@@ -75,6 +75,8 @@ final class Selftest {
 		};
 		try {
 			recipes(world, check);
+			grindingRig(rig.apply("grinding"), check);
+			noFreeMatter(world, check);
 			everyRigBuilds(rig, check);
 			glowAndRange(rig.apply("range"), check);
 			climbing(rig.apply("climb"), check);
@@ -119,17 +121,22 @@ final class Selftest {
 		check.accept(grind(world, Items.IRON_INGOT).isOf(ModItems.IRON_DUST), "iron ingot grinds to iron dust");
 		check.accept(grind(world, Items.GOLD_INGOT).isOf(ModItems.GOLD_DUST), "gold ingot grinds to gold dust");
 		check.accept(grind(world, Items.COPPER_INGOT).isOf(ModItems.COPPER_DUST), "copper ingot grinds to copper dust");
-		check.accept(grind(world, Items.DIRT).isEmpty(), "dirt doesn't grind");
+		check.accept(grind(world, Items.SAND).isEmpty(), "sand doesn't grind");
+		for (Item[] step : new Item[][]{{Items.STONE, Items.COBBLESTONE}, {Items.COBBLESTONE, Items.GRAVEL}, {Items.GRAVEL, Items.SAND}, {Items.DEEPSLATE, Items.COBBLED_DEEPSLATE},
+			{Items.COBBLED_DEEPSLATE, Items.GRAVEL}, {Items.MOSSY_COBBLESTONE, Items.GRAVEL}, {Items.DIRT, Items.CLAY}}) {
+			ItemStack out = grind(world, step[0]);
+			check.accept(out.isOf(step[1]) && out.getCount() == 1, step[0] + " grinds into one " + step[1] + ", got " + out);
+		}
 		check.accept(grind(world, ModItems.RUBY).isOf(ModItems.RUBY_DUST), "a ruby grinds to ruby dust");
 		ItemStack rawRuby = grind(world, ModItems.RAW_RUBY);
 		check.accept(rawRuby.isOf(ModItems.RUBY_DUST) && rawRuby.getCount() == 2, "raw ruby grinds into two ruby dust, got " + rawRuby);
-		for (Item[] raw : new Item[][]{{Items.RAW_IRON, ModItems.IRON_DUST}, {Items.RAW_GOLD, ModItems.GOLD_DUST}, {Items.RAW_COPPER, ModItems.COPPER_DUST}}) {
+		for (Item[] raw : new Item[][]{{Items.RAW_IRON, ModItems.IRON_DUST}, {Items.RAW_GOLD, ModItems.GOLD_DUST}, {Items.RAW_COPPER, ModItems.COPPER_DUST}, {ModItems.RAW_LITHIUM, ModItems.LITHIUM_DUST}}) {
 			ItemStack out = grind(world, raw[0]);
 			check.accept(out.isOf(raw[1]) && out.getCount() == 2, raw[0] + " grinds into two " + raw[1] + ", got " + out);
 		}
-		for (Item[] dust : new Item[][]{{ModItems.IRON_DUST, Items.IRON_INGOT}, {ModItems.GOLD_DUST, Items.GOLD_INGOT}, {ModItems.COPPER_DUST, Items.COPPER_INGOT}})
+		for (Item[] dust : new Item[][]{{ModItems.IRON_DUST, Items.IRON_INGOT}, {ModItems.GOLD_DUST, Items.GOLD_INGOT}, {ModItems.COPPER_DUST, Items.COPPER_INGOT}, {ModItems.LITHIUM_DUST, ModItems.LITHIUM_INGOT}})
 			for (var type : List.of(net.minecraft.recipe.RecipeType.SMELTING, net.minecraft.recipe.RecipeType.BLASTING))
-				check.accept(cook(world, type, dust[0]).isOf(dust[1]), dust[0] + " cooks back into " + dust[1] + " (" + type + ")");
+				check.accept(cook(world, type, dust[0]).isOf(dust[1]), dust[0] + " cooks into " + dust[1] + " (" + type + ")");
 		Item I = Items.IRON_INGOT, L = ModItems.LITHIUM_INGOT;
 		check.accept(machine(world, I, null, I, null, I, I, I, I).isOf(ModItems.BURR), "burr pattern crafts a burr");
 		check.accept(machine(world, null, I, null, I, I, I, I, I).isOf(ModItems.BURR), "mirrored burr pattern crafts a burr");
@@ -141,9 +148,69 @@ final class Selftest {
 		check.accept(machine(world, I, null, I, null, I, I, I, null).isEmpty(), "an incomplete burr makes nothing");
 	}
 
+	/** Every mill of the grinding rig turns its 8 into what the recipe says, on what it was charged with. */
+	private static void grindingRig(Rig r, BiConsumer<Boolean, String> check) {
+		int mills = 0;
+		for (int f = 2; f <= 4; f += 2) for (int rr = -4; rr <= 4; rr += 2) {
+			if (!(r.world.getBlockEntity(r.at(f, rr, 0)) instanceof BurrMillBlockEntity mill)) continue;
+			mills++;
+			ItemStack in = mill.getStack(0).copy(), one = grind(r.world, in.getItem());
+			mill.fastForward(8 * Spu.MILL_DEFAULT_TICKS);
+			ItemStack out = mill.getStack(1);
+			check.accept(in.getCount() == 8 && mill.getStack(0).isEmpty() && out.isOf(one.getItem()) && out.getCount() == 8 * one.getCount() && mill.getEnergy() == Spu.MILL_MAX - 8 * Spu.MILL_PER_GRIND,
+				"a mill grinds 8 " + in.getItem() + " into " + 8 * one.getCount() + " " + one.getItem() + ", got " + out + " with " + mill.getEnergy() + " RF left");
+		}
+		long expected = RubiesCommand.GRINDS.stream().filter(i -> RubiesCommand.grinds(r.world, i)).count();
+		check.accept(mills == expected && mills >= RubiesCommand.GRINDS.size() - 1, "the grinding rig has a mill for each thing it lists, got " + mills);
+	}
+
+	/** What an item can be worked into, and how many one of it makes. */
+	private record Step(Item to, double gain) {}
+
+	/**
+	 * Nothing that grinds can be turned back into more of itself: follows every burr mill, cooking, stonecutting and crafting recipe that takes
+	 * one kind of item, whichever mod adds it. Recipes that mix items are left out.
+	 */
+	private static void noFreeMatter(ServerWorld world, BiConsumer<Boolean, String> check) {
+		java.util.Map<Item, List<Step>> steps = new java.util.HashMap<>();
+		java.util.Set<Item> ground = new java.util.LinkedHashSet<>();
+		var display = net.minecraft.recipe.display.SlotDisplayContexts.createParameters(world);
+		for (var entry : world.getRecipeManager().values()) {
+			var recipe = entry.value();
+			List<net.minecraft.recipe.Ingredient> in;
+			ItemStack out;
+			if (recipe instanceof org.devines.rubies.recipe.GrindingRecipe g) { in = List.of(g.ingredient()); out = g.result(); }
+			else if (recipe instanceof net.minecraft.recipe.SingleStackRecipe s) { in = List.of(s.ingredient()); out = s.craft(new SingleStackRecipeInput(ItemStack.EMPTY), world.getRegistryManager()); }
+			else if (recipe instanceof net.minecraft.recipe.ShapedRecipe || recipe instanceof net.minecraft.recipe.ShapelessRecipe) {
+				in = recipe.getIngredientPlacement().getIngredients();
+				out = recipe.getDisplays().getFirst().result().getFirst(display);
+			} else continue;
+			if (in.isEmpty() || out.isEmpty()) continue;
+			for (var item : in.getFirst().getMatchingItems().toList()) {
+				if (!in.stream().allMatch(i -> i.test(new ItemStack(item.value())))) continue;
+				steps.computeIfAbsent(item.value(), i -> new ArrayList<>()).add(new Step(out.getItem(), out.getCount() / (double) in.size()));
+				if (recipe instanceof org.devines.rubies.recipe.GrindingRecipe) ground.add(item.value());
+			}
+		}
+		check.accept(ground.contains(Items.STONE) && steps.values().stream().mapToInt(List::size).sum() > 500, "the recipes to follow were found");
+		for (Item start : ground) {
+			java.util.Map<Item, Double> most = new java.util.HashMap<>(java.util.Map.of(start, 1.0));
+			List<Item> next = List.of(start);
+			for (int round = 0; round < 12 && !next.isEmpty(); round++) {
+				java.util.Set<Item> better = new java.util.LinkedHashSet<>();
+				for (Item from : next) for (Step step : steps.getOrDefault(from, List.of())) {
+					double made = most.get(from) * step.gain;
+					if (made > most.getOrDefault(step.to, 0.0) + 1e-9) { most.put(step.to, made); better.add(step.to); }
+				}
+				next = List.copyOf(better);
+			}
+			check.accept(most.get(start) < 1 + 1e-6, "one " + start + " can't be worked into more than one " + start + ", got " + most.get(start));
+		}
+	}
+
 	private static void everyRigBuilds(java.util.function.Function<String, Rig> rig, BiConsumer<Boolean, String> check) {
 		for (String name : RubiesCommand.RIGS) {
-			if (List.of("range", "climb", "redstone").contains(name)) continue; // built by their own checks
+			if (List.of("range", "climb", "redstone", "grinding").contains(name)) continue; // built by their own checks
 			try { rig.apply(name); check.accept(true, ""); }
 			catch (RuntimeException e) { Rubies.LOGGER.error("rig {} threw", name, e); check.accept(false, "rig " + name + " threw " + e); }
 		}
@@ -366,7 +433,7 @@ final class Selftest {
 		r.clear(1, 6, -2, 2, 3);
 		BurrMillBlockEntity mill = r.machine(2, 0, 0, ModBlocks.BURR_MILL, 0);
 		check.accept(mill.canInsert(0, new ItemStack(Items.IRON_INGOT), Direction.UP), "hoppers put ingots into the mill");
-		check.accept(!mill.canInsert(0, new ItemStack(Items.DIRT), Direction.UP), "hoppers can't put dirt into the mill");
+		check.accept(!mill.canInsert(0, new ItemStack(Items.SAND), Direction.UP), "hoppers can't put sand into the mill");
 		check.accept(Arrays.equals(mill.getAvailableSlots(Direction.DOWN), new int[]{BurrMillBlockEntity.SLOT_OUTPUT}), "hoppers take dust from the mill's bottom");
 		SimpleGeneratorBlockEntity gen = r.machine(4, 0, 0, ModBlocks.SIMPLE_GENERATOR, 0);
 		check.accept(gen.canInsert(0, new ItemStack(Items.COAL), Direction.UP) && !gen.canInsert(0, new ItemStack(Items.DIRT), Direction.UP), "generator takes fuel only");

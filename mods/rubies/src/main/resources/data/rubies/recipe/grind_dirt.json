@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:dirt",
+  "result": {
+    "id": "minecraft:clay"
+  },
+  "grind_time": 100
+}

@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "minecraft:deepslate",
+  "result": {
+    "id": "minecraft:cobbled_deepslate"
+  },
+  "grind_time": 100
+}

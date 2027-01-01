@@ -1,0 +1,9 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "rubies:raw_lithium",
+  "result": {
+    "id": "rubies:lithium_dust",
+    "count": 2
+  },
+  "grind_time": 100
+}

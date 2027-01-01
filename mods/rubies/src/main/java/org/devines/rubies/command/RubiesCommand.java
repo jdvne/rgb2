@@ -19,6 +19,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,6 +38,7 @@ import org.devines.rubies.ModItems;
 import org.devines.rubies.Spu;
 import org.devines.rubies.item.LithiumBatteryItem;
 import org.devines.rubies.machine.MachineBlockEntity;
+import org.devines.rubies.recipe.ModRecipes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +50,10 @@ import java.util.List;
 public final class RubiesCommand {
 	/** Self-test checks that synergies add. */
 	public static final List<java.util.function.BiConsumer<net.minecraft.server.world.ServerWorld, java.util.function.BiConsumer<Boolean, String>>> EXTRA_CHECKS = new java.util.ArrayList<>();
-	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table");
+	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table", "grinding");
+	/** What the grinding rig shows, two rows of five from the left. End stone grinds only with Cheloniculture. */
+	static final List<Item> GRINDS = List.of(Items.STONE, Items.COBBLESTONE, Items.GRAVEL, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE,
+		Items.MOSSY_COBBLESTONE, Items.DIRT, ModItems.RAW_LITHIUM, Items.END_STONE);
 	static final List<String> ORES = List.of("lithium", "ruby");
 	private static final SuggestionProvider<ServerCommandSource> RIG_NAMES = (c, b) -> CommandSource.suggestMatching(RIGS, b);
 
@@ -159,6 +164,15 @@ public final class RubiesCommand {
 				rig.machine(2, 0, 0, ModBlocks.MACHINING_TABLE, 5 * Spu.TABLE_PER_CRAFT, none, i.copy(), none, i.copy(), i.copy(), i.copy(), i.copy(), i.copy());
 				if (player != null) give(player, stack(ModItems.LITHIUM_INGOT, 8), stack(Items.IRON_INGOT, 12));
 			}
+			case "grinding" -> { // a charged mill for everything that isn't an ingot or an old ore, whatever mod or synergy grinds it
+				rig.clear(1, 5, -5, 5, 3);
+				int at = 0;
+				for (Item in : GRINDS) {
+					if (!grinds(rig.world, in)) continue;
+					rig.machine(2 + at / 5 * 2, at % 5 * 2 - 4, 0, ModBlocks.BURR_MILL, Spu.MILL_MAX, stack(in, 8));
+					at++;
+				}
+			}
 			default -> throw new IllegalArgumentException(name);
 		}
 	}
@@ -253,6 +267,10 @@ public final class RubiesCommand {
 	}
 
 	// ---- helpers shared with the self test ------------------------------------------------------------------------
+
+	static boolean grinds(ServerWorld world, Item in) {
+		return world.getRecipeManager().getFirstMatch(ModRecipes.GRINDING, new SingleStackRecipeInput(stack(in, 1)), world).isPresent();
+	}
 
 	static boolean redstoneLit(ServerWorld world, BlockPos lamp) {
 		BlockState s = world.getBlockState(lamp);

@@ -26,6 +26,8 @@ public final class ModItems {
 	public static final Item COPPER_DUST = register("copper_dust", s -> new BlockItem(ModBlocks.COPPER_DUST, s), new Item.Settings());
 	public static final Item IRON_DUST = register("iron_dust", Item::new, new Item.Settings());
 	public static final Item GOLD_DUST = register("gold_dust", Item::new, new Item.Settings());
+	/** Ground from raw lithium, two at a time; smelts into an ingot. */
+	public static final Item LITHIUM_DUST = register("lithium_dust", Item::new, new Item.Settings());
 	public static final Item BURR = register("burr", Item::new, new Item.Settings());
 	// ---- rubies ----
 	/** Dropped by ruby ore (and found by brushing Cheloniculture's nests and labs); smelts into a ruby. */
@@ -48,7 +50,7 @@ public final class ModItems {
 				e.add(ModBlocks.RUBY_ORE); e.add(ModBlocks.DEEPSLATE_RUBY_ORE); e.add(RAW_RUBY); e.add(RUBY); e.add(RUBY_DUST);
 				e.add(ModBlocks.LITHIUM_ORE); e.add(ModBlocks.DEEPSLATE_LITHIUM_ORE);
 				e.add(RAW_LITHIUM); e.add(LITHIUM_INGOT); e.add(LITHIUM_PLATE);
-				e.add(COPPER_DUST); e.add(IRON_DUST); e.add(GOLD_DUST); e.add(BURR);
+				e.add(COPPER_DUST); e.add(IRON_DUST); e.add(GOLD_DUST); e.add(LITHIUM_DUST); e.add(BURR);
 				e.add(LITHIUM_BATTERY); e.add(LithiumBatteryItem.charged(LITHIUM_BATTERY, Spu.BATTERY_MAX));
 				e.add(ModBlocks.SIMPLE_GENERATOR); e.add(ModBlocks.MACHINING_TABLE); e.add(ModBlocks.BURR_MILL); e.add(ModBlocks.BATTERY_BUFFER);
 			})
@@ -58,7 +60,7 @@ public final class ModItems {
 			e.addAfter(Items.RAW_GOLD, RAW_LITHIUM);
 			e.addAfter(Items.RAW_GOLD, RAW_RUBY);
 			e.addAfter(Items.EMERALD, RUBY, RUBY_DUST);
-			e.addAfter(Items.GOLD_INGOT, LITHIUM_INGOT, LITHIUM_PLATE, IRON_DUST, GOLD_DUST, COPPER_DUST, BURR);
+			e.addAfter(Items.GOLD_INGOT, LITHIUM_INGOT, LITHIUM_PLATE, IRON_DUST, GOLD_DUST, COPPER_DUST, LITHIUM_DUST, BURR);
 		});
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(e -> e.add(COPPER_DUST));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(e -> {
