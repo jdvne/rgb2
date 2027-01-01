@@ -50,6 +50,9 @@ public enum AnomalyData implements StringIdentifiable {
 
 	@Override public String asString() { return name().toLowerCase(Locale.ROOT); }
 
+	/** What it is data of, whatever the tier. */
+	public String kind() { return kind; }
+
 	/** Whether this does for {@code other}: the same kind, and at least its tier. */
 	public boolean covers(AnomalyData other) { return kind.equals(other.kind) && tier >= other.tier; }
 

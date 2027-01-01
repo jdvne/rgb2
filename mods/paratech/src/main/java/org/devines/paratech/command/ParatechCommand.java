@@ -22,6 +22,10 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.WorldChunk;
+import org.devines.paratech.ModComponents;
+import org.devines.paratech.data.DataToolLook;
+import org.devines.paratech.bridge.LinkingToolItem;
+import org.devines.paratech.bridge.BridgeKind;
 import org.devines.paratech.GuideItem;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
@@ -51,7 +55,8 @@ public final class ParatechCommand {
 				})))
 			.then(CommandManager.literal("energy").then(CommandManager.argument("rf", IntegerArgumentType.integer(0, 100_000))
 				.executes(c -> energy(c.getSource(), IntegerArgumentType.getInteger(c, "rf")))))
-			.then(CommandManager.literal("data").executes(c -> { give(c.getSource().getPlayerOrThrow(), List.of(ModItems.tool(AnomalyData.values()))); return 1; }))
+			.then(CommandManager.literal("data").executes(c -> { give(c.getSource().getPlayerOrThrow(), List.of(ModItems.tool(AnomalyData.values()))); return 1; })
+				.then(CommandManager.literal("stages").executes(ParatechCommand::stages)))
 			.then(CommandManager.literal("read").executes(c -> {
 				GuideItem.HURRIED.add(c.getSource().getPlayerOrThrow().getUuid());
 				say(c.getSource(), "command.paratech.read");
@@ -90,6 +95,19 @@ public final class ParatechCommand {
 			if (src.getWorld().getBlockEntity(p) instanceof MachineBlockEntity m && m.role() != MachineBlockEntity.Role.NONE) { m.setEnergy(rf); n++; }
 		say(src, "command.paratech.energy", n, rf);
 		return n;
+	}
+
+	/** A data tool at each stage of its look, and the Linking Tool with and without a bridge chosen. */
+	private static int stages(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		List<ItemStack> tools = new java.util.ArrayList<>();
+		for (int stage = 0; stage <= DataToolLook.STAGES; stage++) tools.add(ModItems.tool(DataToolLook.example(stage).toArray(AnomalyData[]::new)));
+		ItemStack pending = new ItemStack(ModItems.LINKING_TOOL);
+		pending.set(ModComponents.LINK, new LinkingToolItem.First(net.minecraft.util.math.GlobalPos.create(player.getWorld().getRegistryKey(), player.getBlockPos()), BridgeKind.ITEM));
+		tools.add(new ItemStack(ModItems.LINKING_TOOL));
+		tools.add(pending);
+		give(player, tools);
+		return 1;
 	}
 
 	private static int kit(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
