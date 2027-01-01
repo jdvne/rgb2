@@ -149,7 +149,9 @@ public final class Tuning {
 	/** No block of one is nearer than this to x 0, z 0. How many there are is in the structure set, as vanilla's Pillager Outposts. */
 	public static final int OUTPOST_DISTANCE = 2000;
 	/** The most the ground may rise or fall under one. */
-	public static final int OUTPOST_SLOPE = 9;
+	public static final int OUTPOST_SLOPE = 14;
+	/** And how many of the 25 places looked at under one may be water. */
+	public static final int OUTPOST_WET = 8;
 	/** More Doglins turn up by day while there are fewer than this many within {@link #OUTPOST_NEAR} blocks. */
 	public static final int OUTPOST_MOST = 10, OUTPOST_NEAR = 40;
 	/** How far its Doglins wander from where they were posted. */

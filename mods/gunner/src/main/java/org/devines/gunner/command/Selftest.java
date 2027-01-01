@@ -119,6 +119,7 @@ final class Selftest {
 				Map.entry("rate of fire", this::rate), Map.entry("reloading", this::reloading), Map.entry("scope", this::scope), Map.entry("akimbo", this::akimbo), Map.entry("silencer", this::silencer),
 				Map.entry("enchantments", this::enchantments), Map.entry("heavy recoil", this::recoil), Map.entry("grenades", this::grenades), Map.entry("mobs", this::mobs), Map.entry("first gun", this::firstGun),
 				Map.entry("armed mobs", () -> new MobChecks(world, player, here, check).armed()), Map.entry("armed mobs fighting", () -> new MobChecks(world, player, here, check).fights()), Map.entry("doglins", () -> new MobChecks(world, player, here, check).doglins()),
+				Map.entry("outposts", () -> new OutpostChecks(world, here, check).run()),
 				Map.entry("grunt waves", () -> new WaveChecks(world, player, here, check).run()),
 				Map.entry("recipes", this::recipes), Map.entry("lead", this::lead), Map.entry("loot", this::loot), Map.entry("rigs", this::rigs), Map.entry("names and models", this::assets)))
 				section.run(part.getKey(), () -> {

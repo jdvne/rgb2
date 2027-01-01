@@ -80,6 +80,55 @@ From the table, books and villagers. Vanilla's **Power** (8% damage a level), **
 | Shattering | 4 | Ignores 15% of armor a level. |
 | Heavy Recoil | 3 | A shot pushes the shooter back. Fast guns fired downward lift you; no push goes past 0.7 blocks a tick, and a fall it stops doesn't hurt. |
 
+## Mobs with guns
+
+Once the **nearest player** has had a gun, 1 in 100 of these spawns with one. They need no ammunition, and babies never have one.
+
+| Mob | Guns |
+|---|---|
+| Skeleton, Stray, Bogged | Sniper Rifle, Hunting Rifle |
+| Wither Skeleton | AK Rifle, Shotgun |
+| Zombie, Husk, Zombie Villager | Pistol, Revolver, Shotgun |
+| Drowned | Pistol, Judge Shotgun |
+| Piglin | AK Rifle, Submachine Gun, Clip Shotgun |
+| Zombified Piglin | AK Rifle, Revolver, Shotgun |
+
+- **Drops**: killed by a player, 1 time in 100, whatever Looting says, with less than a tenth of its durability. A gun a mob *picked up* always drops, as it was (vanilla's rule).
+- **Picking up**: a mob that can pick things up takes any gun over any other weapon, and never gives a gun up for one. `mobGriefing` off stops that, as in vanilla.
+- **How they fight** (`mob/GunGoal`, numbers in `Tuning.Use`): they keep their distance, take aim, fire a burst and wait. Aiming makes a click; a sniper's is loud and shows a red beam for over two
+  seconds. Breaking the line of sight makes them start over, and their aim lags behind whoever runs across it. On Hard they aim faster and straighter.
+- **Damage**: half a player's to players and at most 10 a shot, before difficulty and armor; no headshots. Other mobs take all of it, and a stray bullet starts a fight as an arrow does.
+- Neutral mobs stay neutral: a gun changes how they fight, not whom.
+
+## Doglins
+
+To a dog what a piglin is to a pig: a grunt in one of three outfits, with 20 health and always a gun, any of the eleven. They hunt players, skeletons and wither skeletons (strays and bogged too), by day and night, and
+shoot past each other. They always drop some of what their gun fires, and the gun 1 time in 10 if a player killed them, a quarter to three quarters worn. They never spawn in the wild: only at Outposts and in Grunt Waves. Spawn egg in the creative tab.
+
+Model and texture: `client/DoglinModel` and `tools/gen_gunner_doglin.py` (the same boxes in both; `--preview doglin.png` draws all three). Sounds are vanilla's wolf, deeper, in `sounds.json`.
+
+## Outposts
+
+In every land biome of the Overworld, as far apart and as often as Pillager Outposts (the same placement with a salt of its own, and away from villages too), but no part within 2,000 blocks of x 0, z 0. Sites mostly in water or
+on ground that rises more than 14 blocks are passed over. `/locate structure gunner:outpost` finds them. Three kinds: a **radio** mast, a **checkpoint** across a road, and a supply **depot**.
+
+Eight Doglins live there, one of them up a watchtower, and never despawn. By day more turn up, while fewer than 10 are within 40 blocks; those despawn as usual. Nothing else hostile spawns inside. One crate has a worn gun and ammunition, maybe
+grenades or parts; three or more have ammunition and food.
+
+`world/OutpostLayout` is a pure function of kind and seed; `world/OutpostPiece` builds it, fills the ground under it and puts the garrison in, chunk by chunk.
+
+## Grunt Waves
+
+From a player's first gun on, a band of Doglins comes for them every 20 days of their own time in the Overworld. The clock stands still in the Nether and the End, offline, dead, in Creative, Spectator and Peaceful; a night slept through
+counts as the time it skips. It is saved with the player, through death.
+
+- **Warning**: 2 minutes before, a howl and a message, then barking from the side they will come from, closer and more often, with messages at 1 minute and 20 seconds. Sleep can't skip it.
+- **How many**: 2, then one more each wave, at most 12. The first three waves have only pistols, revolvers, submachine guns and shotguns.
+- **Together**: players within 64 blocks share one wave, the size of the furthest along plus 2 for each other player, and all their clocks start over.
+- **Where from** (`wave/WaveSpots`): 28 to 52 blocks off on natural ground (`#gunner:wave_ground`), out of sight if nearer than 40. A player deep underground is attacked through dark caves, 16 to 40 blocks off, sooner ones that lead to
+  them. Never in an unloaded chunk or on a built floor. With nowhere to come from (at sea, say) they look for a minute, then that wave passes by, and the next is no bigger.
+- They track the player for 3 minutes, then stay where they are and don't despawn, until three more waves have come; so at most 36 are left over for each player.
+
 ## For other code
 
 - `Shooting.fire(shooter, stack, hand, aim, spread, charge)` and `Shooting.fireAt(shooter, stack, target, inaccuracy)` fire one shot by any `LivingEntity`. They use no rounds, don't
@@ -94,10 +143,12 @@ From the table, books and villagers. Vanilla's **Power** (8% damage a level), **
 
 `tools/gen_gunner_models.py` makes the gun models (boxes, with the grip always in the same place, which the display transforms are worked out from) and their materials;
 `--preview build/guns` draws each as the inventory, your own hands, other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures.
-`tools/gen_gunner_sounds.py` synthesizes every sound and writes `sounds.json`; it needs GStreamer or oggenc, and the `.ogg` files are committed.
+`tools/gen_gunner_sounds.py` synthesizes every sound but the Doglins' and writes `sounds.json`; it needs GStreamer or oggenc, and the `.ogg` files are committed.
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|makers|models` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
+`doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;
+`wave in <seconds>` sets that (150 or more for the whole warning), `wave now` and `wave size <n>` skip the warning.
 `armed [forget]` shows whether you, and anyone, had a gun. `selftest`, `worldgen`.

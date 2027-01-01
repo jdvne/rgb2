@@ -13,7 +13,12 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import org.devines.gunner.Arsenal;
@@ -25,6 +30,10 @@ import org.devines.gunner.item.GunItem;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.shoot.Shooting;
 import org.devines.gunner.wave.Waves;
+import org.devines.gunner.world.ModStructures;
+import org.devines.gunner.world.OutpostLayout;
+import org.devines.gunner.world.OutpostLayout.Variant;
+import org.devines.gunner.world.OutpostPiece;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -43,6 +52,8 @@ public final class GunnerCommand {
 				.then(argument("distance", IntegerArgumentType.integer(2, 160)).executes(c -> hear(c, false)).then(literal("silenced").executes(c -> hear(c, true))))))
 			.then(literal("armed").executes(c -> armed(c, false)).then(literal("forget").executes(c -> armed(c, true))))
 			.then(literal("ore").executes(GunnerCommand::ore))
+			.then(literal("outpost").then(argument("variant", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Variant.values()).map(Variant::asString), b)).executes(GunnerCommand::outpost)))
+			.then(literal("find").then(literal("outpost").executes(GunnerCommand::find)))
 			.then(literal("doglin").executes(GunnerCommand::doglin))
 			.then(literal("wave").executes(c -> wave(c, false))
 				.then(literal("now").executes(c -> attack(c, 0)))
@@ -95,6 +106,39 @@ public final class GunnerCommand {
 		if (forget) Arsenal.forget(player);
 		c.getSource().sendFeedback(() -> Text.translatable("command.gunner.armed", Arsenal.hasHadGun(player), Arsenal.anyoneHasHadGun(player.server)), false);
 		return Arsenal.hasHadGun(player) ? 1 : 0;
+	}
+
+	/** One of them, garrison and crates and all, ahead of you, its gate toward you. */
+	private static int outpost(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		String name = StringArgumentType.getString(c, "variant");
+		Variant variant = Arrays.stream(Variant.values()).filter(v -> v.asString().equals(name)).findFirst().orElse(null);
+		if (variant == null) { c.getSource().sendError(Text.literal("No such outpost: " + name)); return 0; }
+		Direction ahead = player.getHorizontalFacing();
+		BlockRotation turn = switch (ahead) { case SOUTH -> BlockRotation.CLOCKWISE_180; case EAST -> BlockRotation.CLOCKWISE_90; case WEST -> BlockRotation.COUNTERCLOCKWISE_90; default -> BlockRotation.NONE; };
+		OutpostPiece piece = new OutpostPiece(variant, player.getBlockPos().down().offset(ahead, OutpostLayout.WIDE + 12), turn, player.getRandom().nextLong());
+		piece.build(player.getServerWorld(), BlockBox.infinite());
+		return 1;
+	}
+
+	/** To the gate of the nearest, or rather to a spot outside it. */
+	private static int find(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		ServerWorld world = player.getServerWorld();
+		BlockPos at = nearestOutpost(world, player.getBlockPos());
+		if (at == null) { c.getSource().sendError(Text.translatable("command.gunner.outpost.none")); return 0; }
+		int away = (int) Math.sqrt(at.getSquaredDistance(player.getPos())), x = at.getX() + OutpostLayout.WIDE + 20;
+		world.getChunk(x >> 4, at.getZ() >> 4);
+		int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, at.getZ());
+		player.requestTeleport(x + 0.5, y, at.getZ() + 0.5);
+		c.getSource().sendFeedback(() -> Text.translatable("command.gunner.outpost", at.getX(), y, at.getZ(), away), false);
+		return 1;
+	}
+
+	@Nullable static BlockPos nearestOutpost(ServerWorld world, BlockPos from) {
+		var entry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOrThrow(ModStructures.OUTPOST_KEY);
+		var found = world.getChunkManager().getChunkGenerator().locateStructure(world, RegistryEntryList.of(entry), from, 100, false);
+		return found == null ? null : found.getFirst();
 	}
 
 	/** A Doglin ten blocks ahead, left alone until it sees you. */

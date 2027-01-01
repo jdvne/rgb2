@@ -9,7 +9,9 @@ import org.devines.gunner.net.Net;
 import org.devines.gunner.shoot.Rewind;
 import org.devines.gunner.shoot.Trigger;
 import org.devines.gunner.wave.Waves;
+import org.devines.gunner.world.ModStructures;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.world.LibraryPoems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,6 +37,8 @@ public class Gunner implements ModInitializer {
 		ModItems.register();
 		ModSounds.register();
 		ModWorld.register();
+		ModStructures.register();
+		LibraryPoems.MORE.add("book.gunner.poems.outpost");
 		Enchants.register();
 		Net.register();
 		Trigger.register();

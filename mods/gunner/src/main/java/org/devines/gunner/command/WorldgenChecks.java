@@ -10,12 +10,14 @@ import org.devines.packcore.Sections;
 import java.util.ArrayList;
 import java.util.List;
 
-/** /gunner worldgen: that real terrain has lead in it, run by {@code ./dev worldgen}. Prints GUNNER_WORLDGEN PASS/FAIL. */
+/** /gunner worldgen: that real terrain has lead in it, and Outposts on it, run by {@code ./dev worldgen}. Prints GUNNER_WORLDGEN PASS/FAIL. */
 final class WorldgenChecks {
 	static int run(ServerCommandSource src) {
 		List<String> failures = new ArrayList<>();
 		int[] checks = {0};
-		new Sections(Gunner.LOGGER, "gunner worldgen", (ok, msg) -> { checks[0]++; if (!ok) failures.add(msg); }).run("lead", () -> {
+		Sections sections = new Sections(Gunner.LOGGER, "gunner worldgen", (ok, msg) -> { checks[0]++; if (!ok) failures.add(msg); });
+		sections.run("outposts", () -> OutpostChecks.worldgen(src.getServer().getOverworld(), (ok, msg) -> { checks[0]++; if (!ok) failures.add(msg); }));
+		sections.run("lead", () -> {
 			ServerWorld world = src.getServer().getOverworld();
 			ChunkPos spawn = new ChunkPos(world.getSpawnPos());
 			int[] stone = {0}, deep = {0}, highest = {Integer.MIN_VALUE};

@@ -36,18 +36,18 @@ final class PoemChecks {
 		BuiltPiece piece = Rigs.library(r, bare);
 		check.accept(r.world.getBlockEntity(piece.toWorld(LibraryLayout.DESK)) instanceof LecternBlockEntity l && l.getBook().isEmpty(), "the other lecterns are empty");
 
-		for (int i = 0; i <= LibraryPoems.SUBJECTS.size(); i++) {
+		for (int i = 0; i < LibraryPoems.pages(); i++) {
 			String text = Language.getInstance().get(LibraryPoems.page(i), "");
 			String[] lines = text.split("\n");
 			check.accept(!text.isBlank() && lines.length <= 14 && IntStream.range(0, lines.length).allMatch(n -> lines[n].length() <= 22), "poem " + i + " is there and fits on its page");
 		}
-		check.accept(!Language.getInstance().hasTranslation(LibraryPoems.page(LibraryPoems.SUBJECTS.size() + 1)), "every poem written is in the book");
+		check.accept(!Language.getInstance().hasTranslation("book.paratech.poems." + (LibraryPoems.SUBJECTS.size() + 1)), "every poem written is in the book");
 	}
 
 	private static boolean shown(Rig r, BlockPos desk) {
 		if (!r.world.getBlockState(desk).get(LecternBlock.HAS_BOOK) || !(r.world.getBlockEntity(desk) instanceof LecternBlockEntity lectern)) return false;
 		var content = lectern.getBook().get(DataComponentTypes.WRITTEN_BOOK_CONTENT);
-		return content != null && content.pages().size() == LibraryPoems.SUBJECTS.size() + 1;
+		return content != null && content.pages().size() == LibraryPoems.pages();
 	}
 
 	private PoemChecks() {}

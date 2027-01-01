@@ -79,11 +79,11 @@
   "message.gunner.wave.2": "They are almost here",
   "container.gunner.ammo_crate": "Ammunition Crate",
   "container.gunner.weapon_crate": "Weapon Crate",
-  "book.gunner.poems.outpost": "VII.\n\nA mast above the trees,\na fire in a drum,\nand every ear goes up\na mile before you come.\n\nThey guard it well by day.\nThey could not tell you why.\nThe radio says stay.\nThey stay. The crates are dry.",
+  "book.gunner.poems.outpost": "VII.\n\nSomebody barks\nat the dark and the\ndark barks back.\n\nA fire in a drum.\nA mast that hums.\nEvery ear goes up\na mile before\nyou come.\n\nAsk what they guard.\nThey have forgotten.",
   "command.gunner.wave": "Wave %s in %s seconds, %s Doglins. Running: %s",
   "command.gunner.wave.came": "%s Doglins",
   "command.gunner.wave.nowhere": "Nowhere for them to come from",
   "command.gunner.wave.unarmed": "You have never had a gun",
-  "command.gunner.outpost": "Outpost (%s) at %s %s %s, %s blocks away",
+  "command.gunner.outpost": "Outpost at %s %s %s, %s blocks away",
   "command.gunner.outpost.none": "No Outpost found"
 }
