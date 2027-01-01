@@ -92,26 +92,26 @@ def cushion_ruby():
     return [[(*(((c >> 16) & 255, (c >> 8) & 255, c & 255)), 255) if (c := shade(x, y)) is not None else (0, 0, 0, 0) for x in range(16)] for y in range(16)]
 
 
-# a brilliant seen from the side, flat on top and pointed below, so it isn't just a blue ruby
+# an oval cut seen from above, lying on its side (vanilla's diamond stands): a light table in a ring of soft facets
 SAPPHIRE = """
 ................
 ................
-...OOOOOOOOOO...
-..OsHHMMMMHmmO..
-.OsHHMHssHMmmgO.
-OsHHMHssHHHMmmgO
-OddddddddddddddO
-OsHHHgHHMMMgmmgO
-.OHHMgHMMMmgmgO.
-..OHMMgHMMgmgO..
-...OHMgHMmggO...
-....OHMgMgmO....
-.....OMgmgO.....
-......OmgO......
-.......OO.......
+.....OOOOOO.....
+...OOHMMMMmOO...
+..OHHMMMMMmmmO..
+.OHHMhhhhhHmmgO.
+OMMMhsshhhHHmmmO
+OMMMhshhhHHHmmmO
+OMMMhhhhHHHHmmmO
+OmMMhhhHHHHMmmgO
+.OmmmHHHHHMgggO.
+..OmmggggggddO..
+...OOggggggOO...
+.....OOOOOO.....
+................
 ................
 """.split()
-SAPPHIRE_COLORS = {"O": 0x11104C, "d": 0x1E1F7E, "g": 0x2A2CA4, "m": 0x3A42D6, "M": 0x5664F2, "H": 0x8E9CFF, "s": 0xE6EAFF}
+SAPPHIRE_COLORS = {"O": 0x11104C, "d": 0x1E1F7E, "g": 0x2A2CA4, "m": 0x3A42D6, "M": 0x5664F2, "H": 0x8E9CFF, "h": 0xAEB8FF, "s": 0xF4F6FF}
 
 
 def cut_sapphire():
@@ -139,7 +139,7 @@ def main():
     write_png(RUBIES_OUT / "ruby.png", 16, 16, cushion_ruby())
     print("wrote ruby.png (cushion cut)")
     write_png(RUBIES_OUT / "sapphire.png", 16, 16, cut_sapphire())
-    print("wrote sapphire.png (brilliant, from the side)")
+    print("wrote sapphire.png (oval cut)")
     if "--sheet" in sys.argv:
         dest = sys.argv[sys.argv.index("--sheet") + 1]
         files = [str(RUBIES_OUT / "raw_ruby.png"), str(RUBIES_OUT / "ruby.png"), str(RUBIES_OUT / "raw_sapphire.png"), str(RUBIES_OUT / "sapphire.png"), str(OUT / "raw_obsidian.png")]
