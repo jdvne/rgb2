@@ -1,5 +1,5 @@
-"""The family of handheld instruments: Genome Scanner, Anomalous Data Tool, Linking Tool. All three have the same grip, running to the bottom
-left as on any tool, and a head of their own. Each picture is px(x, y, frame) -> RGBA; gen_tool_textures.py and gen_paratech_textures.py save them.
+"""The family of handheld instruments: Genome Scanner, Anomalous Data Tool, Linking Tool. The two scanners are upright devices with a
+screen, laid out as their recipes are; the Linking Tool has a grip to the bottom left, as on any tool. Steel and outlines are the same on all. Each picture is px(x, y, frame) -> RGBA; gen_tool_textures.py and gen_paratech_textures.py save them.
 Look at the result: python3 tools/handhelds_sheet.py <out.png> [out.gif]."""
 import math
 
@@ -20,10 +20,6 @@ def lit(c, k): return mix((16, 14, 26), c, k) if k <= 1 else mix(c, (255, 255, 2
 def solid(c): return (*c, 255)
 
 
-def edge(x, y, cx, cy, r):
-    """Whether this pixel is the last one inside a disk."""
-    return any(math.hypot(x + i - cx, y + j - cy) > r for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-
 
 def turn(f): return 2 * math.pi * f / FRAMES
 
@@ -32,7 +28,7 @@ def pulse(f, at=0.0): return .5 + .5 * math.sin(turn(f) + at)
 
 
 def grip(x, y, band):
-    """The handle they share: dark steel, a colored band that says whose it is."""
+    """A handle of dark steel with a colored band."""
     along, across = x + 15 - y, x + y - 15
     if not (0 <= along <= 10 and abs(across) <= 2): return None
     if along <= 1 or abs(across) == 2: return solid(OUTLINE) if along >= 1 else None
@@ -40,83 +36,88 @@ def grip(x, y, band):
     return solid(lit(STEEL, (1.3, .9, .55)[across + 1] * (.72 if along in (4, 5) else 1)))
 
 
-# ---- Genome Scanner: a turtle whose shell is the screen ---------------------------------------------------------------
+# ---- Genome Scanner: an upright handset, laid out as its recipe ------------------------------------------------------
+# Iron down both sides, the screen at the top, copper in the middle, a redstone button at the bottom. Of the turtle there is the
+# shell green over the screen and at its corners, and a tiny one on the copper.
 
-SHELL, SKIN = (64, 138, 62), (126, 190, 92)
-
-
-LIMBS = {(13, 2): 1.1, (14, 2): .9, (13, 1): 1.25, (14, 1): 1.1, (12, 3): .85, (12, 2): 1.1, (13, 3): .75,                # head, to the top right
-         (6, 1): 1.2, (7, 1): 1.1, (7, 2): .9, (6, 2): 1, (14, 8): 1.1, (14, 9): .9, (13, 8): 1, (13, 9): .8,   # front flippers
-         (2, 6): 1.1, (2, 7): .95, (3, 6): 1, (3, 7): .85, (8, 13): .85, (9, 13): .75, (8, 12): .9, (9, 12): .8}   # back flippers
+IRON, COPPER, REDSTONE, SHELL = (200, 202, 206), (214, 116, 76), (226, 38, 28), (70, 150, 68)
+SKIN = (150, 214, 104)
+TURTLE = {(6, 10): (SHELL, .8), (7, 10): (SHELL, .9), (8, 10): (SHELL, .65), (5, 11): (SHELL, .6), (6, 11): (SHELL, .5), (7, 11): (SHELL, .55), (8, 11): (SHELL, .45),
+          (9, 11): (SKIN, .9), (10, 11): (SKIN, 1.1), (5, 12): (SKIN, .8), (8, 12): (SKIN, .8)}
 
 
 def scanner(x, y, f):
-    dx, dy = x - 8, y - 7
-    r = math.hypot(dx, dy)
-    if r <= 3.05:
+    if not 2 <= x <= 13 or (x in (2, 13) and y in (0, 15)): return T
+    if x in (2, 13) or y in (0, 15): return solid(OUTLINE)
+    if 4 <= x <= 11 and 2 <= y <= 8:
+        if (x in (4, 11)) and (y in (2, 8)): return solid(lit(SHELL, 1.1 if y == 2 else .7))
         # the double helix, turning
-        twist = f / FRAMES * 2 * math.pi + dy * .75
-        a, b = round(2 * math.sin(twist)), round(-2 * math.sin(twist))
-        if dx == a or dx == b:
-            near = (dx == a) == (math.cos(twist) > 0) or a == b
-            return solid((196, 255, 170) if near else (30, 122, 92))
-        return solid((9, 32, 32))
-    if r <= 4.75: return solid(lit(SHELL, .42 if edge(x, y, 8, 7, 4.75) else 1.4 if dx + dy < -2 else .74 if dx + dy > 2 else 1.02))
-    if (x, y) in LIMBS: return solid((18, 24, 20) if (x, y) in ((12, 2), (13, 3)) else lit(SKIN, LIMBS[x, y]))
-    g = grip(x, y, SHELL)
-    if g: return g
-    return solid((24, 52, 30)) if any((x + i, y + j) in LIMBS for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))) else T
+        twist = turn(f) + x * .5
+        a, b = round(5 + 2 * math.sin(twist)), round(5 - 2 * math.sin(twist))
+        if y in (a, b): return solid((196, 255, 170) if a == b or (y == a) == (math.cos(twist) > 0) else (28, 112, 86))
+        return solid((8, 30, 30))
+    if 4 <= x <= 11 and y == 1: return solid(lit(SHELL, 1.25))
+    if 4 <= x <= 11 and 10 <= y <= 12: return solid(lit(*TURTLE[x, y]) if (x, y) in TURTLE else lit(COPPER, 1.25 if y == 10 else .72 if y == 12 else 1))
+    if x in (7, 8) and y == 14: return solid(mix(lit(REDSTONE, .75), (255, 120, 96), pulse(f)))
+    return solid(lit(IRON, 1.5 if x == 3 or y == 1 else .62 if x == 12 or y == 14 else .78 if y == 9 else .9))
 
 
-# ---- Anomalous Data Tool: a core in a ring of Scrantonum -------------------------------------------------------------
-# Three layers that never cover each other: the body, the ring's eight lights (kinds of data) and the core (all of it).
+# ---- Anomalous Data Tool: a wide display on a grip, laid out as its recipe ---------------------------------------------
+# Glass all across the top, Scrantonum between electronum under it, a steel grip. Three layers that never cover each other: the
+# body, the eight lights round the display (kinds of data) and the core on the display (all of it).
 
-CX, CY = 9.5, 5.5
-LIGHTS = [(9, 1), (12, 2), (13, 5), (12, 8), (10, 9), (7, 8), (6, 5), (7, 2)]
+LIGHTS = [(3, 2), (6, 2), (9, 2), (12, 2), (12, 8), (9, 8), (6, 8), (3, 8)]
 STAGES = 5
 
 
-def _core(x, y): return math.hypot(x - CX, y - CY) <= 2.95
+def _display(x, y): return 3 <= x <= 12 and 3 <= y <= 7
 
 
 def data_body(x, y, f):
-    if (x, y) in LIGHTS or _core(x, y): return T
-    dx, dy = x - CX, y - CY
-    r = math.hypot(dx, dy)
-    if r <= 3.3: return solid((30, 24, 28))
-    if r <= 5.75:
-        if edge(x, y, CX, CY, 5.75): return solid(lit(SCRANTONUM, .36))
-        return solid(mix(lit(SCRANTONUM, 1.3 if dx + dy < -2.5 else .68 if dx + dy > 2.5 else 1), (122, 52, 22), .28 if (x * 7 + y * 5) % 4 == 0 else 0))
-    return grip(x, y, SCRANTONUM) or T
+    if (x, y) in LIGHTS or _display(x, y): return T
+    if 1 <= x <= 14 and 1 <= y <= 9:
+        if x in (1, 14) and y in (1, 9): return T
+        if x in (1, 14) or y in (1, 9): return solid(OUTLINE)
+        return solid(mix(lit(SCRANTONUM, .95 if x == 2 or y == 2 else .6), (122, 52, 22), .25 if (x * 7 + y * 5) % 4 == 0 else 0))
+    if 4 <= x <= 11 and 10 <= y <= 11:
+        if x in (4, 11): return solid(OUTLINE)
+        return solid(lit(AMBER, 1.2 if x == 5 else .8) if x in (5, 10) else lit(SCRANTONUM, (1.2 if x < 8 else .9) * (1 if y == 10 else .8)))
+    if 5 <= x <= 10 and 12 <= y <= 15:
+        if x in (5, 10) or y == 15: return solid(OUTLINE)
+        return solid(lit(IRON, 1.1 if x == 6 else .6) if x in (6, 9) else lit(STEEL, .62 if y == 13 else .9))
+    return T
 
 
 def data_lights(on):
     def px(x, y, f):
         if (x, y) not in LIGHTS: return T
         i = LIGHTS.index((x, y))
-        return solid(lit(AMBER, 1 + .45 * max(0, math.cos(turn(f) - i * math.pi / 4)))) if i < on else solid((58, 44, 34))
+        return solid(lit(AMBER, 1 + .45 * max(0, math.cos(turn(f) - i * math.pi / 4)))) if i < on else solid((48, 36, 30))
     return px
 
 
 def data_core(stage):
-    """0 asleep, 1 an ember, 2 awake, 3 something circles in it, 4 a storm, 5 too much for the ring."""
+    """0 off, 1 a beat on a line, 2 a wave, 3 something turns in there, 4 a storm, 5 too much for the display."""
     def px(x, y, f):
-        dx, dy = x - CX, y - CY
+        dx, dy = (x - 7.5) / 1.7, y - 5
         r, angle = math.hypot(dx, dy), math.atan2(dy, dx)
-        if not _core(x, y):
-            if stage < 5 or r <= 5.75 or grip(x, y, STEEL): return T
-            ray = math.cos(4 * angle - turn(f)) # flares licking over the ring, going round
-            if r < 7.3 and ray > .55: return (*mix((255, 90, 220), (255, 244, 190), (ray - .55) * 2), 255 if r < 6.7 else 170)
-            return T
-        if stage == 0: return solid((92, 96, 112) if (x, y) in ((8, 4), (9, 3)) else (44, 44, 56) if r < 2 else (34, 32, 42))
+        if not _display(x, y):
+            if stage < 5 or data_body(x, y, f)[3] or (x, y) in LIGHTS or y > 11: return T
+            ray = math.cos(4 * angle - turn(f)) # flares licking round the casing
+            return (*mix((255, 90, 220), (255, 244, 190), (ray - .3) * 1.5), 255) if ray > .3 and (x in (0, 1, 14, 15) or y in (0, 1) or x in (2, 13) and y == 10) else T
+        if stage == 0: return solid((84, 90, 108) if x + y in (8, 9) and y < 6 else (30, 31, 42))
         if stage == 1:
-            ember = mix((22, 92, 56), (110, 255, 150), pulse(f))
-            return solid(ember if r < 1 else mix((20, 44, 36), ember, .35) if r < 2 else (22, 34, 34))
-        if stage == 2: return solid(mix(mix((214, 255, 246), (34, 196, 200), r / 2.2), (12, 74, 96), max(0, r - 1.5 - .6 * pulse(f)) * .8))
-        swirl = .5 + .5 * math.cos((1 if stage == 3 else 2) * angle - (1 if stage == 3 else 2) * turn(f) + r * (1.1 if stage == 3 else 1.5))
-        if stage == 3: return solid((226, 244, 255) if r < 1 else mix((26, 44, 142), (120, 196, 255), swirl ** 2))
-        if stage == 4: return solid((255, 236, 255) if r < 1 else mix((74, 14, 128), (244, 128, 255), swirl ** 1.5))
-        return solid((255, 255, 255) if r < 1.6 else mix((255, 110, 214), (255, 240, 150), swirl))
+            at = (x - 3 - f * 10 / FRAMES) % 10 # how long ago the beat passed here
+            top, bottom = {1: (3, 5), 2: (5, 7)}.get(int(at), (5, 5))
+            return solid(mix((30, 120, 70), (160, 255, 180), 1 - at / 5) if top <= y <= bottom else (10, 26, 24))
+        if stage == 2:
+            wave = 5 + 1.9 * math.sin(turn(f) + (x - 3) * 2 * math.pi / 10)
+            off = abs(y - wave)
+            return solid((224, 255, 252) if off <= .5 else mix((40, 200, 208), (10, 62, 84), (off - .5) / 1.8))
+        swirl = .5 + .5 * math.cos((1 if stage == 3 else 2) * (angle - turn(f)) + r * (1.1 if stage == 3 else 1.5))
+        if stage == 3: return solid((232, 246, 255) if math.hypot(x - 7.5, dy) < 1.2 else mix((18, 34, 126), (116, 196, 255), swirl ** 2))
+        if stage == 4: return solid((255, 236, 255) if math.hypot(x - 7.5, dy) < 1.2 else mix((70, 12, 124), (248, 132, 255), swirl ** 1.5))
+        return solid((255, 255, 255) if r < 1.8 else mix((255, 110, 214), (255, 240, 150), swirl))
     return px
 
 

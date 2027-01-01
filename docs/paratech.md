@@ -75,9 +75,10 @@ record; monsters only from 5 blocks away (`Rf.CAPTURE_RANGE`, eyes to hitbox) an
 lower ones of its kind and does for their recipes.
 
 The tool shows what is on it (`data/DataToolLook`, worked out from whatever kinds and tiers `AnomalyData` has; the client's item model property is `client/DataToolProperty`). Each
-kind lights one of the eight lights in its ring. The core goes by the highest tier of each kind, added up, as a share of all there is: asleep (nothing), a green ember (anything),
-cyan (20%), a blue swirl (40%), a violet storm (70%), and white-hot with flares over the ring (everything, so a new tier puts a full tool back to violet). `/paratech data stages`
+kind lights one of the eight lights round its display. What the display shows (the "core") goes by the highest tier of each kind, added up, as a share of all there is: off (nothing), a green
+beat on a line (anything), a cyan wave (20%), a blue swirl (40%), a violet storm (70%), and white-hot with flares round the casing (everything, so a new tier puts a full tool back to violet). `/paratech data stages`
 gives one of each, and both looks of the Linking Tool. It, the Linking Tool and Cheloniculture's Genome Scanner are one family, drawn in `tools/handhelds.py`.
+The two scanners are devices with a screen, laid out as their recipes are: here a wide display, Scrantonum between electronum under it, and a grip of iron and steel.
 
 | Data | Source |
 |---|---|
