@@ -121,6 +121,7 @@ public final class ModBlocks {
 	public static final Block PERPETUAL_MOTION_GENERATOR_5 = motion("perpetual_motion_generator_5", MapColor.ORANGE, Rf.MOTION_5_PER_TICK, AnomalyData.PERPETUAL_MOTION_6);
 	public static final Block PERPETUAL_MOTION_GENERATOR_6 = motion("perpetual_motion_generator_6", MapColor.DARK_GREEN, Rf.MOTION_6_PER_TICK, AnomalyData.PERPETUAL_MOTION_7);
 	public static final Block PERPETUAL_MOTION_GENERATOR_7 = motion("perpetual_motion_generator_7", MapColor.BRIGHT_RED, Rf.MOTION_7_PER_TICK, AnomalyData.PERPETUAL_MOTION_8);
+	public static final Block PERPETUAL_MOTION_GENERATOR_8 = motion("perpetual_motion_generator_8", MapColor.SPRUCE_BROWN, Rf.MOTION_8_PER_TICK, AnomalyData.PERPETUAL_MOTION_9);
 	/** For testing: no recipe, and in survival it can be neither broken nor picked up. */
 	public static final Block CREATIVE_GENERATOR = register("creative_generator", s -> new FacingPoweredBlock(s, () -> ModBlocks.CREATIVE_GENERATOR_BE), open(MapColor.MAGENTA).strength(-1f, 3_600_000f).dropsNothing());
 	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), open(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
@@ -162,7 +163,7 @@ public final class ModBlocks {
 
 	/** What is special enough to be seen into: a frame or a stand around something that glows or turns, not a painted cube (tools/gen_paratech_models.py). Never opaque. */
 	public static final List<Block> OPENWORK = List.of(ITEM_BRIDGE, POWER_BRIDGE, PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4,
-		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, ELECTRONUM_BATTERY_BANK, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
+		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, PERPETUAL_MOTION_GENERATOR_8, ELECTRONUM_BATTERY_BANK, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
 		THAUMATURGY_EXPERIMENT, THAUMATURGY_EXPERIMENT_2, GLYPH_EXPERIMENT, PROCESSING_EXPERIMENT, SPAWNER_GENERATOR);
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
@@ -174,7 +175,7 @@ public final class ModBlocks {
 	public static final BlockEntityType<PowerBridgeBlockEntity> POWER_BRIDGE_BE = be("power_bridge", PowerBridgeBlockEntity::new, POWER_BRIDGE);
 	/** All the generators; the name is from when there was one, and saved worlds have it. */
 	public static final BlockEntityType<?> PERPETUAL_MOTION_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new,
-		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7);
+		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, PERPETUAL_MOTION_GENERATOR_8);
 	public static final BlockEntityType<?> CREATIVE_GENERATOR_BE = be("creative_generator", CreativeGeneratorBlockEntity::new, CREATIVE_GENERATOR);
 	public static final BlockEntityType<?> ALLOY_MACHINE_BE = be("alloy_machine", AlloyMachineBlockEntity::new, ALLOY_MACHINE);
 	public static final BlockEntityType<?> BREAKING_MACHINE_BE = be("breaking_machine", BreakingMachineBlockEntity::new, BREAKING_MACHINE);

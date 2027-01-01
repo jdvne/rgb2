@@ -68,11 +68,11 @@ public class ParatechTutorials implements TutorialProvider {
 			.register();
 
 		start("motion", 45, () -> ModBlocks.PERPETUAL_MOTION_GENERATOR_4.asItem())
-			.with(Power.asText(Rf.MOTION_7_PER_TICK))
+			.with(Power.asText(Rf.MOTION_8_PER_TICK))
 			.scene("upgrade", s -> build(s, "upgrade"))
 			.expect("the table offers a generator 2", s -> rig(s).be(4, 0, 0, ReconstitutionTableBlockEntity.class).preview().isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_2.asItem()))
 			.scene("generators", s -> build(s, "generators"))
-			.with(Power.asNumber(Rf.MOTION_PER_TICK), Power.asNumber(Rf.MOTION_2_PER_TICK), Power.asNumber(Rf.MOTION_3_PER_TICK), Power.asNumber(Rf.MOTION_4_PER_TICK), Power.asNumber(Rf.MOTION_5_PER_TICK), Power.asNumber(Rf.MOTION_6_PER_TICK), Power.asText(Rf.MOTION_7_PER_TICK))
+			.with(Power.asNumber(Rf.MOTION_PER_TICK), Power.asNumber(Rf.MOTION_2_PER_TICK), Power.asNumber(Rf.MOTION_3_PER_TICK), Power.asNumber(Rf.MOTION_4_PER_TICK), Power.asNumber(Rf.MOTION_5_PER_TICK), Power.asNumber(Rf.MOTION_6_PER_TICK), Power.asNumber(Rf.MOTION_7_PER_TICK), Power.asText(Rf.MOTION_8_PER_TICK))
 			.action("run_generators", s -> run(s, 20))
 			.expect("the fourth filled its bank", s -> rig(s).be(4, Rigs.lane(3), 0, MachineBlockEntity.class).getEnergy() > 0)
 			.text("parts")

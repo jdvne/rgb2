@@ -34,8 +34,8 @@ public final class Rf {
 	public static final int POWER_BRIDGE_HELD = 10;
 
 	// ---- generators ------------------------------------------------------------------------------------------------
-	/** Perpetual Motion Generators 1 to 7. */
-	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100, MOTION_5_PER_TICK = 250, MOTION_6_PER_TICK = 500, MOTION_7_PER_TICK = 1_000;
+	/** Perpetual Motion Generators 1 to 8. */
+	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100, MOTION_5_PER_TICK = 250, MOTION_6_PER_TICK = 500, MOTION_7_PER_TICK = 1_000, MOTION_8_PER_TICK = 2_500;
 	/** Each of them stores this many ticks of what it makes. */
 	public static final int MOTION_STORED_TICKS = 200;
 	/** What a creative generator offers every tick: more than six runs of wire and six machines can take, and far from overflowing. */

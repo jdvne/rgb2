@@ -41,7 +41,7 @@ import java.util.function.BiConsumer;
 final class ModelChecks {
 	/** In front, those that always look alike; behind them and one up, those with states: idle on the left of each pair, at work on the right. */
 	private static final List<Block> STEADY = List.of(ModBlocks.ITEM_BRIDGE, ModBlocks.POWER_BRIDGE, ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3,
-		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.CREATIVE_GENERATOR,
+		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7, ModBlocks.PERPETUAL_MOTION_GENERATOR_8, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.CREATIVE_GENERATOR,
 		ModBlocks.GATEWAY_EXPERIMENT, ModBlocks.RECONSTITUTION_TABLE, ModBlocks.RECONSTITUTION_MACHINE);
 	private static final List<Block> LIT = List.of(ModBlocks.THAUMATURGY_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT_2, ModBlocks.GLYPH_EXPERIMENT);
 	private static final int FRONT = 4, BACK = 7, PROCESSING = 3, SPAWNER = 11;
@@ -182,7 +182,7 @@ final class ModelChecks {
 		r.set(f, side, u, ModBlocks.ELECTRONUM_BATTERY_BANK);
 		check.accept(joint(r, f, side, u, r.right) == null, "two banks aren't, as no power passes");
 		r.set(f, side, u, ModBlocks.PERPETUAL_MOTION_GENERATOR_1);
-		side = r(n + 1);
+		f = f(n + 1); side = r(n + 1); u = u(n + 1);
 		check.accept(joint(r, f, side, u, r.right) == null && joint(r, f, side, u, left) == Joints.Kind.CABLE && joint(r, f, side + 1, u, r.right) == Joints.Kind.CABLE && joint(r, f, side + 1, u, Direction.UP) == Joints.Kind.CABLE,
 			"spawner generators in one cage have sockets on the outside only");
 		alone(r, f(n + 2), r(n + 2), u(n + 2), check);

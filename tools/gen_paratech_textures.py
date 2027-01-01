@@ -1265,6 +1265,39 @@ def charge(x, y, f):
     return shade((0xFFF3B0, ELECTRONUM, ORANGE, ORANGE, 0xC8401A, 0x8A3018, 0x5A2A20, 0x40302E)[f] if f < 8 else 0x332E32, 1 + .2 * noise(x, y, 34))
 
 
+HEAT = (0x3A2226, 0x6E1F1A, 0xB8321A, 0xF0641C, 0xFFA62E, 0xFFDF6A, 0xFFF8D8)
+
+
+def heat(k): return shade(HEAT[max(0, min(6, int(7 * k)))], 1)
+
+
+def furnace_heart(x, y, f):
+    """Generator 8: a lump of stuff too hot to have a color, with darker clots drifting over it."""
+    t = 2 * math.pi * f / WHEEL_FRAMES
+    return heat(.8 + .16 * math.sin(1.1 * x + .7 * y + t) + .14 * math.sin(1.3 * y - .9 * x - t) + .1 * noise(x, y, 35))
+
+
+def element(x, y, f):
+    """Its heating elements: heat climbs them in waves, from dull red to yellow."""
+    k = .5 + .5 * math.sin(2 * math.pi * ((y - 2) / 12 + f / WHEEL_FRAMES))
+    return heat(.2 + .62 * k - (.1 if x in (4, 12) else 0)) if y % 3 else shade(NETHERITE, .7)
+
+
+def haze(x, y, f):
+    """Hot air and sparks going up on both sides of it."""
+    for i, (at, start) in enumerate(((3, 0), (4, 5), (11, 8), (11, 2))):
+        row = (start - f) % 12 + 2
+        if x == at + (1 if noise(row // 2, i, 36) > .6 else 0) and 0 <= (y - row) % 12 < 3: return heat(.86 - .17 * ((y - row) % 12))
+    return T
+
+
+def slag(x, y, f):
+    """Lava under it, crusted over and torn open."""
+    t = 2 * math.pi * f / WHEEL_FRAMES
+    k = .5 + .28 * math.sin(.9 * x + math.sin(.8 * y) * 1.6 + t) + .24 * math.sin(.8 * y - .5 * x + 2 * math.sin(t))
+    return heat(.16 + .1 * noise(x, y, 37)) if k < .42 else heat(.35 + .5 * k)
+
+
 def cell(x, y, f):
     """The battery bank's cells: steel caps, and light rising through electronum."""
     column = x - 2 if x < 8 else x - 9                                            # five wide, two side by side
@@ -1456,7 +1489,7 @@ def contact(x, y):
 
 PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
     "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
-    "perpetual_motion_generator_7": (TNT, STEEL),
+    "perpetual_motion_generator_7": (TNT, STEEL), "perpetual_motion_generator_8": (NETHERITE, ORANGE),
     "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "spawner_generator": (STEEL, ELECTRONUM),
     "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_machine": (CASE, VIOLET)}
 
@@ -1465,7 +1498,7 @@ BLOCKS |= {
     "item_bridge_frame": rim(CASE, GOLD), "power_bridge_frame": rim(0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1_frame": stone,
     "perpetual_motion_generator_2_frame": rim(STEEL, REDSTONE), "perpetual_motion_generator_3_frame": rim(GOLD, REDSTONE), "perpetual_motion_generator_4_frame": rim(0x4A4650, SCRANTONUM),
     "perpetual_motion_generator_5_frame": rim(0xB8BCC4, COPPER), "perpetual_motion_generator_6_frame": rim(SCRANTONUM, ELECTRONUM, tint=RUST), "perpetual_motion_generator_7_frame": rim(TNT, STEEL),
-    "electronum_battery_bank_frame": rim(STEEL, ELECTRONUM),
+    "perpetual_motion_generator_8_frame": rim(NETHERITE, ORANGE), "electronum_battery_bank_frame": rim(STEEL, ELECTRONUM),
     "creative_generator_frame": rim(CREATIVE, WHITE), "processing_experiment_frame": rim(0xB8BCC4, ELECTRONUM), "spawner_generator_frame": rim(STEEL, ELECTRONUM),
     "steel": lambda x, y: shade(STEEL, 1.22 if noise(x, y, 14) > .82 else .82 if noise(x, y, 15) > .85 else 1), "obsidian": obsidian(), "thaumaturgy_experiment_star": obsidian(star, 0x2C4FA8), "thaumaturgy_experiment_books": pages,
     "thaumaturgy_experiment_crystal": crystal(0x4ECCE4, dull=True), "thaumaturgy_experiment_2_shell": fractured(False), "glyph_experiment_desk": ink(False), "glyph_experiment_eye": eye(False),
@@ -1481,6 +1514,7 @@ ANIMATED = {
     "perpetual_motion_generator_4_core": core(VIOLET), **{f"perpetual_motion_generator_4_orbit_{i + 1}": frames(orbit(i / 3)) for i in range(3)},
     "perpetual_motion_generator_5_balls": frames(balls), "perpetual_motion_generator_5_clicks": frames(clicks), "perpetual_motion_generator_5_strings": frames(strings), "perpetual_motion_generator_6_board": frames(board), "perpetual_motion_generator_6_chip": frames(chip),
     "perpetual_motion_generator_7_blast": frames(blast(0)), "perpetual_motion_generator_7_burst": frames(blast(1)), "perpetual_motion_generator_7_spark": frames(spark), "perpetual_motion_generator_7_shock": frames(shock), "perpetual_motion_generator_7_charge": frames(charge),
+    "perpetual_motion_generator_8_core": frames(furnace_heart), "perpetual_motion_generator_8_element": frames(element), "perpetual_motion_generator_8_haze": frames(haze), "perpetual_motion_generator_8_slag": frames(slag),
     "electronum_battery_bank_cell": frames(cell), "creative_generator_light": frames(endless),
     "thaumaturgy_experiment_crystal_on": crystal(0xA8DCFF), "thaumaturgy_experiment_flare": frames(flare), "thaumaturgy_experiment_star_on": frames(lambda x, y, f: shade(0x7FB4FF, 1.35 + .2 * wave(f)) if star(x, y) else obsidian()(x, y)),
     "thaumaturgy_experiment_2_shell_on": fractured(True), "thaumaturgy_experiment_2_core": core(ORANGE, ELECTRONUM), "thaumaturgy_experiment_2_core_on": core(0xFFC46A), "thaumaturgy_experiment_2_blaze": frames(blaze(False)), "thaumaturgy_experiment_2_blaze_on": frames(blaze(True)),

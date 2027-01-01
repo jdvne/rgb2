@@ -31,7 +31,7 @@ import java.util.Locale;
 
 /** Everything the anomalous data tool can record, and what it is recorded from. A higher tier stands in for the lower ones of its kind. */
 public enum AnomalyData implements StringIdentifiable {
-	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, PERPETUAL_MOTION_3, PERPETUAL_MOTION_4, PERPETUAL_MOTION_5, PERPETUAL_MOTION_6, PERPETUAL_MOTION_7, PERPETUAL_MOTION_8, FORMATION_1, SPATIAL_1, SPATIAL_2, PROCESSING_1, THAUMATURGY_1, THAUMATURGY_2, THAUMATURGY_3, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3, MEMETICS_1, MEMETICS_2;
+	PERPETUAL_MOTION_1, PERPETUAL_MOTION_2, PERPETUAL_MOTION_3, PERPETUAL_MOTION_4, PERPETUAL_MOTION_5, PERPETUAL_MOTION_6, PERPETUAL_MOTION_7, PERPETUAL_MOTION_8, PERPETUAL_MOTION_9, FORMATION_1, SPATIAL_1, SPATIAL_2, PROCESSING_1, THAUMATURGY_1, THAUMATURGY_2, THAUMATURGY_3, NULL_1, MONSTER_1, MONSTER_2, MONSTER_3, MEMETICS_1, MEMETICS_2;
 
 	public static final Codec<AnomalyData> CODEC = StringIdentifiable.createCodec(AnomalyData::values);
 	public static final PacketCodec<io.netty.buffer.ByteBuf, AnomalyData> PACKET_CODEC = PacketCodecs.VAR_INT.xmap(i -> values()[Math.floorMod(i, values().length)], AnomalyData::ordinal);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "paratech:block/perpetual_motion_generator_8"
+    },
+    "facing=east": {
+      "model": "paratech:block/perpetual_motion_generator_8",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "paratech:block/perpetual_motion_generator_8",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "paratech:block/perpetual_motion_generator_8",
+      "y": 270
+    }
+  }
+}
