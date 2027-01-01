@@ -19,6 +19,8 @@ import org.devines.paratech.machine.ProcessingExperiment2Block;
 import org.devines.paratech.machine.ProcessingExperiment2Block.Stage;
 import org.devines.paratech.machine.ProcessingExperiment2Block.Used;
 import org.devines.paratech.machine.ProcessingExperiment2BlockEntity;
+import org.devines.paratech.machine.ProcessingExperiment2BlockEntity.Result;
+import org.devines.paratech.machine.ProcessingExperiment2BlockEntity.Shown;
 import org.devines.paratech.machine.ProcessingExperiment2BlockEntity.Status;
 import org.devines.paratech.machine.ProcessingStructure;
 
@@ -114,12 +116,55 @@ final class Processing2Checks {
 		return r.get(4, 0, 1);
 	}
 
+	/** What players' games are told: little, seldom, and what came out only once it has. */
+	private static void shown(Rig r, ProcessingExperiment2BlockEntity be, Mekhanite mekhanite, BiConsumer<Boolean, String> check) {
+		put(r, be, Blocks.AIR.getDefaultState(), 0);
+		int sent = 0;
+		Shown last = be.shown();
+		for (int i = 1; i <= 400; i++) {
+			be.setEnergy(Rf.PROCESSING_2_COST / 400 * i);
+			Rig.fastForward(r.world, r.at(4, 0, 0), 2, 1);
+			if (!be.shown().equals(last)) sent++;
+			last = be.shown();
+		}
+		check.accept(sent == ProcessingExperiment2BlockEntity.FILL_STEPS && last.fill() == ProcessingExperiment2BlockEntity.FILL_STEPS && last.began() == -1, "filling up is sent in " + ProcessingExperiment2BlockEntity.FILL_STEPS + " steps, got " + sent + " and " + last);
+
+		Block right = mekhanite.answer(r.world.getServer()), wrong = Mekhanite.POOL.stream().filter(b -> b != right).findFirst().orElseThrow();
+		Block[] in = {right, wrong, Blocks.DIRT};
+		Result[] out = {Result.MEKHANITE, Result.SCRAP, Result.NOTHING};
+		Result before = last.result();
+		for (int k = 0; k < in.length; k++) {
+			put(r, be, Blocks.AIR.getDefaultState(), 0);
+			be.setEnergy(Rf.PROCESSING_2_COST);
+			r.world.setBlockState(r.at(4, 0, 1), in[k].getDefaultState());
+			Rig.fastForward(r.world, r.at(4, 0, 0), 2, 1); // it sees the block
+			sent = 0;
+			last = be.shown();
+			boolean early = false;
+			for (int i = 0; i < 2 * Rf.PROCESSING_2_TICKS; i++) {
+				Rig.fastForward(r.world, r.at(4, 0, 0), 2, 1);
+				Shown now = be.shown();
+				if (!now.equals(last)) sent++;
+				if (now.began() >= 0 && now.result() != before) early = true;
+				last = now;
+			}
+			check.accept(sent == 2 && !early && last.equals(new Shown(0, -1, out[k], r.world.getTime())), in[k] + " is sent as begun and as done, and what came out only then, got " + sent + " and " + last);
+			before = last.result();
+		}
+		Set<String> keys = be.toInitialChunkDataNbt(r.world.getRegistryManager()).getKeys();
+		check.accept(keys.equals(Set.of("Fill", "Began", "Result", "Finished")), "nothing else is sent, got " + keys);
+		ProcessingExperiment2BlockEntity copy = new ProcessingExperiment2BlockEntity(be.getPos(), be.getCachedState());
+		copy.read(be.toInitialChunkDataNbt(r.world.getRegistryManager()), r.world.getRegistryManager());
+		check.accept(copy.shown().equals(be.shown()), "a player's game reads back what was sent, got " + copy.shown());
+	}
+
 	private static void working(Rig r, Mekhanite mekhanite, BiConsumer<Boolean, String> check) {
 		ServerWorld world = r.world;
 		ProcessingExperiment2BlockEntity be = r.be(4, 0, 0, ProcessingExperiment2BlockEntity.class);
 		Rig.fastForward(world, r.at(4, 0, 0), 2, 2 * Rf.PROCESSING_2_TICKS);
 		check.accept(stage(r) == Stage.CHARGED && be.getEnergy() == Rf.PROCESSING_2_COST && r.get(4, 0, 1).isAir() && be.status() == Status.EMPTY, "powered from below, it fills up and waits for a block, got " + stage(r) + " with " + be.getEnergy());
 		r.set(4, 0, -1, Blocks.SMOOTH_STONE); // from here on power is given by hand
+		shown(r, be, mekhanite, check);
 
 		for (int round = 0; round < 3; round++) {
 			mekhanite.setMade(round);

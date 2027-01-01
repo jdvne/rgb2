@@ -242,6 +242,125 @@ for stage in ("", "_formed", "_charged"):
         + ring("loop", 5.5, 1.5, 3, 5, 12 if lively else 0) + ring("loop", 5.5, 1.5, 11, 13, 12 if lively else 0) + [box((5, 5, 5), (11, 11, 11), "block", glow={"_formed": 9, "_charged": 15}.get(stage, 0))],
         frame="processing_experiment_2_frame", steel="steel", loop="processing_experiment_2_loop" + lively, block="processing_experiment_2_block" + stage)
 
+# ---- the hull round Processing Experiment 2's structure ----------------------------------------------------------------
+# One side, three blocks square, drawn by client/HullRenderer over the real blocks for each of the six. In the pixels of that side: a to the right, b down (0 to 48),
+# d outward from the blocks. Models may not be as big as that, so these are half size. No face may lie on a block's border outside, where a neighbor's own face would flicker with it.
+# What is more than 48 wide goes round an edge of the cube, and its flat ends there are in a box of their own: two sides have them, and HullMesh draws one.
+
+PANEL = {"front": "north", "right": "west", "left": "east", "up": "up", "down": "down"}
+
+
+def slab(a1, b1, a2, b2, d1, d2, tex, faces=("front", "left", "right", "up", "down"), angle=0, uv=None, size=16, turn=0, glow=0, lie=None):
+    """A box on a side. {@code uv}: where in the texture its front begins; {@code size}: of the texture; {@code turn}: the front's picture, by 90 degrees."""
+    u, v = uv or (0, 0)
+    w, h, deep = a2 - a1, b2 - b1, d2 - d1
+    k = 16 / size
+    fit = lambda *r: [x * k for x in r]
+    of = {"front": fit(u, v, u + (h if turn % 2 else w), v + (w if turn % 2 else h)), "left": fit(u, v, u + deep, v + h), "right": fit(u, v, u + deep, v + h), "up": fit(u, v, u + w, v + deep), "down": fit(u, v, u + w, v + deep)}
+    out = {"from": [20 - a2 / 2, 20 - b2 / 2, 8 - d2 / 2], "to": [20 - a1 / 2, 20 - b1 / 2, 8 - d1 / 2], "faces": {PANEL[f]: {"uv": of[f], "texture": "#" + tex} | ({"rotation": 90 * turn} if turn and f == "front" else {}) for f in faces}}
+    if angle: out["rotation"] = {"origin": [8, 8, 8], "axis": "z", "angle": angle}
+    return lit(out, glow)
+
+
+def round_about(r1, r2, half, d1, d2, tex, angles, faces=("front", "up", "down"), **more):
+    """Boxes that lie across the way from the middle, at r1 to r2 from it, at each of these angles in all four quarters. Down in the texture is toward the middle."""
+    out = []
+    swap = {"up": "right", "down": "left", "left": "up", "right": "down", "front": "front"}
+    for angle in angles:
+        for q in range(4):
+            lo, hi = (24 - r2, 24 - r1) if q in (0, 3) else (24 + r1, 24 + r2)
+            if q % 2 == 0: out.append(slab(24 - half, lo, 24 + half, hi, d1, d2, tex, faces, angle, turn=q, **more))
+            else: out.append(slab(lo, 24 - half, hi, 24 + half, d1, d2, tex, tuple(swap[f] for f in faces), angle, turn=q, **more))
+    return out
+
+
+def quarters(f):
+    """f(span) in all four corners: span(a1, b1, a2, b2) gives a box there, and which of its sides look to the middle."""
+    out = []
+    for fa in (0, 1):
+        for fb in (0, 1):
+            def at(a1, b1, a2, b2, fa=fa, fb=fb): return ((48 - a2, 48 - a1) if fa else (a1, a2)) + ((48 - b2, 48 - b1) if fb else (b1, b2))
+            out += f(lambda *r: (lambda q: (q[0], q[2], q[1], q[3]))(at(*r)), "left" if fa else "right", "up" if fb else "down")
+    return out
+
+
+def corner(span, across, along):
+    """One brace: a cast block over the corner of the cube, an arm along both edges, and bolts."""
+    out = [slab(*span(-2.5, -2.5, 11, 11), 0, 2.5, "brace", ("front",)), slab(*span(-2.5, 0, 11, 11), 0, 2.5, "brace", (across,)), slab(*span(0, -2.5, 11, 11), 0, 2.5, "brace", (along,)),
+        slab(*span(0, -2.5, 11, 0), 0, 2.5, "brace", (across,)), slab(*span(-2.5, 0, 0, 11), 0, 2.5, "brace", (along,)),
+        slab(*span(11, -2, 14.7, 6.5), 0, 2, "brace", ("front",)), slab(*span(11, 0, 14.7, 6.5), 0, 2, "brace", (across, along)), slab(*span(11, -2, 14.7, 0), 0, 2, "brace", (across,)),
+        slab(*span(-2, 11, 6.5, 14.7), 0, 2, "brace", ("front",)), slab(*span(0, 11, 6.5, 14.7), 0, 2, "brace", (across, along)), slab(*span(-2, 11, 0, 14.7), 0, 2, "brace", (along,))]
+    for a, b, d, w in ((3.1, 3.1, 2.5, 3), (11.9, 2, 2, 2), (2, 11.9, 2, 2)): out.append(slab(*span(a, b, a + w, b + w), d, d + .9, "bolt"))
+    return out
+
+
+EVEN, ODD, DIAGONAL = (0, 45), (-22.5, 22.5), (45,)
+
+
+def side(coil):
+    """What every side has: beams along the edges, braces over the corners, the coil with its clamps, and a conduit to each neighbor's coil."""
+    r1, r2 = coil
+    out = quarters(corner)
+    for q in range(4):                                                            # beams from brace to brace
+        a1, b1, a2, b2 = ((11, -1.5, 37, 3.5), (44.5, 11, 49.5, 37), (11, 44.5, 37, 49.5), (-1.5, 11, 3.5, 37))[q]
+        out.append(slab(a1, b1, a2, b2, 0, 1.5, "beam", ("front", ("down", "left", "up", "right")[q]), turn=q))
+    for odd, angles in ((0, EVEN), (.3, ODD)):
+        out += round_about(r1, r2, 3.6, 0, 3.4 + odd, "coil", angles, ("front", "up", "down") + (("left", "right") if odd else ()))
+        out += round_about(r1 + 1.1, r2 - 1.1, 3.25, 3.4, 4.6 + odd, "coil", angles, ("front", "up", "down") + (("left", "right") if odd else ()), uv=(.35, 1.1))
+    out += round_about(r1 - .8, r2 + .9, 1.5, 0, 5.7, "clamp", DIAGONAL, ("front", "left", "right", "up", "down")) + round_about(r2 - .2, 24.5, 2.4, 0, 1.8, "clamp", DIAGONAL, ("front", "left", "right"))
+    out += round_about((r1 + r2) / 2 - 1, (r1 + r2) / 2 + 1, 1, 5.7, 6.4, "bolt", DIAGONAL, ("front", "left", "right", "up", "down"))
+    out += round_about(r2 - .5, 26.4, 3.1, 0, 2.4, "clamp", (0,), ("front",)) + round_about(r2 - .5, 24, 3.1, 0, 2.4, "clamp", (0,), ("left", "right")) + round_about(24, 26.4, 3.1, 0, 2.4, "clamp", (0,), ("left", "right"))
+    out += round_about(r2 + .35, 26.7, .9, 2.4, 2.7, "light", (0,), ("front",), glow=15) + round_about(r2 + .3, r2 + 1.3, 3.95, .3, 1, "light", EVEN, ("front", "up"), glow=15) + round_about(r2 + .3, r2 + 1.3, 3.95, .3, 1.1, "light", ODD, ("front", "up"), glow=15)
+    return out
+
+
+def plate(hole=0):
+    """The ground of it, in one piece or round a hole."""
+    i, o = 24 - hole, 24 + hole
+    return [slab(a, b, c, e, 0, .3, "plate", ("front",), uv=(a, b), size=48) for a, b, c, e in (((0, 0, 48, i), (0, o, 48, 48), (0, i, i, o), (o, i, 48, o)) if hole else ((0, 0, 48, 48),))]
+
+
+def wheel(name, tex, d1, d2):
+    """A gear cut from its picture, with an edge wherever there is nothing beside a pixel but not to its axle."""
+    f, n = art.HULLS[name]
+    on = lambda x, y: 0 <= x < n and 0 <= y < n and bool(f(x, y)[3]) or 14 <= x < 18 and 14 <= y < 18
+    cells = [(x, y) for x in range(n) for y in range(n) if on(x, y)]
+    x1, x2, y1, y2 = min(x for x, _ in cells), max(x for x, _ in cells) + 1, min(y for _, y in cells), max(y for _, y in cells) + 1
+    out = [slab(x1 + 8, y1 + 8, x2 + 8, y2 + 8, d1, d2, tex, ("front",), uv=(x1, y1), size=n)]
+    for face, dx, dy in (("up", 0, -1), ("down", 0, 1), ("left", -1, 0), ("right", 1, 0)):
+        edge = {c for c in cells if not on(c[0] + dx, c[1] + dy)}
+        while edge:
+            x, y = min(edge); k = 0
+            step = (1, 0) if dy else (0, 1)
+            while (x + step[0] * k, y + step[1] * k) in edge: edge.discard((x + step[0] * k, y + step[1] * k)); k += 1
+            w, h = (k, 1) if dy else (1, k)
+            e = slab(x + 8, y + 8, x + 8 + w, y + 8 + h, d1, d2, tex, (face,), size=n)
+            e["faces"][PANEL[face]]["uv"] = [v * 16 / n for v in (x, y, x + w, y + h)]
+            out.append(e)
+    return out
+
+
+def hull(name, boxes, **textures):
+    used = {"brace": "processing_hull_brace", "beam": "processing_hull_beam", "coil": "processing_hull_coil", "bolt": "processing_hull_bolt", "clamp": "processing_hull_clamp", "light": "processing_hull_light",
+        "plate": "processing_hull_plate", "frame": "processing_hull_frame", "lining": "processing_hull_lining", "feed": "processing_hull_feed", "gear": "processing_hull_gear", "pinion": "processing_hull_pinion", "copper": "processing_hull_copper"} | textures
+    named = {f["texture"][1:] for b in boxes for f in b["faces"].values()}
+    MODELS["hull/" + name] = {"ambientocclusion": False, "textures": {k: f"paratech:block/{v}" for k, v in used.items() if k in named} | {"particle": "paratech:block/processing_hull_copper"}, "elements": boxes}
+
+
+CLOSED, WIDE, HOLE = (13, 18), (14.3, 18.3), 7.85
+hull("shut", plate() + side(CLOSED) + [slab(19.6, 19.6, 28.4, 28.4, .3, 1.1, "clamp")])
+# The opening: a deep frame, and its walls all the way in past the trapdoor, where the real blocks' own begin.
+hull("open", plate(HOLE) + side(WIDE) + [slab(14, 14, 34, 24 - HOLE, 0, 5.2, "frame", ("front", "up", "left", "right")), slab(14, 24 + HOLE, 34, 34, 0, 5.2, "frame", ("front", "down", "left", "right"), turn=2),
+       slab(14, 24 - HOLE, 24 - HOLE, 24 + HOLE, 0, 5.2, "frame", ("front", "left"), turn=3), slab(24 + HOLE, 24 - HOLE, 34, 24 + HOLE, 0, 5.2, "frame", ("front", "right"), turn=1)]
+    + [slab(24 - HOLE, 24 - HOLE, 24 + HOLE, 24 - HOLE + .15, -16, 5.2, "lining", ("down",)), slab(24 - HOLE, 24 + HOLE - .15, 24 + HOLE, 24 + HOLE, -16, 5.2, "lining", ("up",)),
+       slab(24 - HOLE, 24 - HOLE, 24 - HOLE + .15, 24 + HOLE, -16, 5.2, "lining", ("right",)), slab(24 + HOLE - .15, 24 - HOLE, 24 + HOLE, 24 + HOLE, -16, 5.2, "lining", ("left",))]
+    + quarters(lambda span, *_: [slab(*span(14.6, 14.6, 16.9, 16.9), 5.2, 6, "bolt")]), plate="processing_hull_plate_open")
+# Underneath: a low collar with arrows that point to where the power goes in.
+hull("feed", plate(HOLE) + side(WIDE) + round_about(HOLE, 11.9, 7.85, 0, 2.6, "feed", (0,), ("front", "left", "right", "up", "down")), plate="processing_hull_plate_open")
+# What turns: a big wheel and a small one on the same axle, which goes right through both.
+hull("gears", wheel("processing_hull_gear", "gear", 1.5, 3.2) + wheel("processing_hull_pinion", "pinion", 3.2, 4.9) + [slab(22, 22, 26, 26, 1.1, 6, "clamp"), slab(23, 23, 25, 25, 6, 6.6, "bolt")])
+
+
 for stage, turning in (("", ""), ("_working", "_on"), ("_dormant", ""), ("_source", "_on")):
     model("processing_experiment" + stage, "processing_experiment_frame", frame() + extrude("processing_experiment_gear" + turning, "gear", 2.5, 4.5) + extrude("processing_experiment_gear_back" + turning, "back", 11.5, 13.5)
         + [box((5, 5, 5), (11, 11, 11), "core", glow={"_working": 13, "_source": 15, "_dormant": 5}.get(stage, 0)), box((7, 1, 7), (9, 5, 9), "steel"), box((7, 11, 7), (9, 14, 9), "steel")],
@@ -471,8 +590,8 @@ def missing():
     for kind in ("blockstates", "items"):
         for file in sorted((OUT / kind).glob("*.json")):
             for id in names(json.loads(file.read_text())): visit(id, file.stem)
-    for id in MODELS:                                                                         # these are named in client/JointModel, by the same rule
-        if id.startswith("joint/"): visit(f"paratech:block/{id}", "joints")
+    for id in MODELS:                                                                         # these are named in client/JointModel, by the same rule, and client/HullRenderer
+        if "/" in id: visit(f"paratech:block/{id}", "joints and hulls")
     for file in (OUT / "textures/block").glob("*.png"):
         if f"paratech:block/{file.stem}" not in textures: out.append(f"unused texture block/{file.stem}")
     for file in (OUT / "models/block").rglob("*.json"):
@@ -481,7 +600,7 @@ def missing():
 
 
 def main():
-    (OUT / "models/block/joint").mkdir(exist_ok=True)
+    for sub in ("joint", "hull"): (OUT / f"models/block/{sub}").mkdir(exist_ok=True)
     for name, m in MODELS.items():
         (OUT / f"models/block/{name}.json").write_text(json.dumps(m, separators=(", ", ": ")) + "\n")
     write = lambda name, state: (OUT / f"blockstates/{name}.json").write_text(json.dumps(state, indent=2) + "\n")

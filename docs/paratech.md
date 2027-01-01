@@ -280,8 +280,15 @@ C C C    C T C    C C C
 - Using it on its own shows a blueprint to that player only: phantom blocks where something is missing, red outlines round what is in the way (`machine/Blueprints`, `client/BlueprintView`). Using it again says how many blocks are
   wrong and takes the blueprint away. Once all is right, using it takes the structure into use.
 - The trapdoor can be on any of the four sides and in any position. Weathered and waxed copper counts. A block may already be in the middle.
-- Nothing is replaced: the blocks stay, and `client/HullRenderer` draws the finished look just outside them while the experiment's state is `formed` or `charged`. It looks at the structure every tick and is `loose`
+- Nothing is replaced: the blocks stay, and `client/HullRenderer` draws the finished look over them while the experiment's state is `formed` or `charged`. It looks at the structure every tick and is `loose`
   again as soon as a part is missing; its charge stays.
+- The finished look: a copper coil on every side, braces over the corners, gears on an axle in the closed sides, a deep frame round the opening, and below a collar with arrows to where the power goes in. It stands out 2 to 7
+  pixels, into whatever is right beside it. The 16 lamps round each coil are a gauge of its power, and the gears turn faster as it fills. At work there are arcs from coil to coil and a glow in the middle; then a wave of gold
+  (Mekhanite), torn rings in cyan and magenta (scrap) or a pale ring that falls in on itself (nothing).
+  - Shapes are `models/block/hull/` from `tools/gen_paratech_models.py`, at half size as a model can't be that big. `client/HullMesh` keeps and draws them, leaves out what a full block hides, and has one of two sides draw what is on
+    their edge. `client/HullMotion` adds up the gears' angle; `client/HullSparks` has the light, a function of time and state. These three are plain math, without the game.
+  - Players' games know only `ProcessingExperiment2BlockEntity.Shown`: power in eighths, when the work began, what came out last and when. What comes out is sent once it has, never before.
+  - From 72 blocks away only the faces that look outward are drawn, and from 64 no arcs.
 - Built, it takes power from below (the only side that isn't walled in) and holds 100,000 RF. With that and a block in the middle it works for three seconds, uses up all of it, and the block becomes one of three things:
   - a **Block of Mekhanite**, if it is the right one of 15: coal, copper, iron, gold, emerald, redstone, lapis, diamond, netherite, quartz, electronum, carbon steel, blurite, scrantonum, balance;
   - **Encoded Scrap**, if it is another of those;
