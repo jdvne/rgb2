@@ -20,6 +20,7 @@ import org.devines.paratech.bridge.BridgeKind;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.ConverterBlockEntity;
+import org.devines.paratech.machine.DamageMachineBlockEntity;
 import org.devines.paratech.machine.DrugMachineBlockEntity;
 import org.devines.paratech.machine.Processed;
 import org.devines.paratech.machine.ProcessingExperimentBlock;
@@ -31,6 +32,7 @@ import org.devines.paratech.screen.BreakingMachineScreenHandler;
 import org.devines.paratech.screen.BridgeScreenHandler;
 import org.devines.paratech.screen.ConverterScreenHandler;
 import org.devines.paratech.screen.CrafterScreenHandler;
+import org.devines.paratech.screen.DamageMachineScreenHandler;
 import org.devines.paratech.screen.DrugMachineScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
@@ -68,6 +70,28 @@ final class Screens {
 			Gui.arrow(ctx, x + 60, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
 			trouble(ctx, "breaking", status, 88, 75);
 			energy(ctx, 10, 17, 52, Rf.BREAKER_MAX);
+		}
+	}
+
+	static final class Damage extends ParaScreen<DamageMachineScreenHandler> {
+		private ExperienceButton take;
+
+		Damage(DamageMachineScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void init() {
+			super.init();
+			take = addDrawableChild(new ExperienceButton(x + 28, y + 56, 66, () -> client.interactionManager.clickButton(handler.syncId, DamageMachineScreenHandler.TAKE_EXPERIENCE)));
+		}
+
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			var status = DamageMachineBlockEntity.Status.values()[Math.floorMod(handler.get(3), DamageMachineBlockEntity.Status.values().length)];
+			boolean blocked = status == DamageMachineBlockEntity.Status.POWER || status == DamageMachineBlockEntity.Status.FULL;
+			take.show(handler.get(4));
+			Gui.arrow(ctx, x + 50, y + 28, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			trouble(ctx, "damage", status, 88, 75);
+			energy(ctx, 10, 17, 52, Rf.DAMAGE_MAX);
 		}
 	}
 

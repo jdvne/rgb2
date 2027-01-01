@@ -34,6 +34,8 @@ import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.ConverterBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.CreativeGeneratorBlockEntity;
+import org.devines.paratech.machine.DamageMachineBlock;
+import org.devines.paratech.machine.DamageMachineBlockEntity;
 import org.devines.paratech.machine.DrugMachineBlock;
 import org.devines.paratech.machine.DrugMachineBlockEntity;
 import org.devines.paratech.machine.FacingPoweredBlock;
@@ -114,6 +116,8 @@ public final class ModBlocks {
 	/** The same block as the breaking machine, around another block entity. */
 	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
+	public static final Block DAMAGE_MACHINE = register("damage_machine", s -> new DamageMachineBlock(s, () -> ModBlocks.DAMAGE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
+
 	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), open(MapColor.YELLOW).strength(3.5f));
 	public static final Block ITEM_BRIDGE = register("item_bridge", s -> new BridgeBlock(s, () -> ModBlocks.ITEM_BRIDGE_BE, BridgeKind.ITEM), open(MapColor.LIGHT_BLUE).strength(3.5f));
 	public static final Block POWER_BRIDGE = register("power_bridge", s -> new BridgeBlock(s, () -> ModBlocks.POWER_BRIDGE_BE, BridgeKind.POWER), open(MapColor.YELLOW).strength(3.5f));
@@ -190,6 +194,7 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> HANDIWORK_MACHINE_BE = be("handiwork_machine", HandiworkMachineBlockEntity::new, HANDIWORK_MACHINE);
 	public static final BlockEntityType<?> FURNACE_MACHINE_BE = be("furnace_machine", FurnaceMachineBlockEntity::new, FURNACE_MACHINE);
 	public static final BlockEntityType<?> PLACING_MACHINE_BE = be("placing_machine", PlacingMachineBlockEntity::new, PLACING_MACHINE);
+	public static final BlockEntityType<DamageMachineBlockEntity> DAMAGE_MACHINE_BE = be("damage_machine", DamageMachineBlockEntity::new, DAMAGE_MACHINE);
 	public static final BlockEntityType<DrugMachineBlockEntity> DRUG_MACHINE_BE = be("drug_machine", DrugMachineBlockEntity::new, DRUG_MACHINE);
 	public static final BlockEntityType<GlyphExperimentBlockEntity> GLYPH_EXPERIMENT_BE = be("glyph_experiment", GlyphExperimentBlockEntity::new, GLYPH_EXPERIMENT);
 	public static final BlockEntityType<ThaumaturgyExperimentBlockEntity> THAUMATURGY_EXPERIMENT_BE = be("thaumaturgy_experiment", ThaumaturgyExperimentBlockEntity::new, THAUMATURGY_EXPERIMENT);

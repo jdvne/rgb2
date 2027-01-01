@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "gdg",
+    "cMc",
+    "gdg"
+  ],
+  "key": {
+    "g": "paratech:hyper_compressed_gold_sheet",
+    "d": "paratech:encoded_diamond",
+    "c": "paratech:copper_coil",
+    "M": "paratech:complex_machine_core"
+  },
+  "result": {
+    "id": "paratech:damage_machine",
+    "count": 1
+  }
+}

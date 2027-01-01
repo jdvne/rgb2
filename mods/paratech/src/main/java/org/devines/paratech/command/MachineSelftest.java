@@ -1,5 +1,6 @@
 package org.devines.paratech.command;
 
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -11,9 +12,17 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.JukeboxBlockEntity;
 import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.BeeEntity;
+import net.minecraft.entity.passive.DonkeyEntity;
+import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.SalmonEntity;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -31,9 +40,11 @@ import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
+import org.devines.paratech.machine.DamageMachineBlockEntity;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.machine.PlacingMachineBlockEntity;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
+import org.devines.paratech.mixin.KillerAccessor;
 import org.devines.paratech.storage.StorageBlockEntity;
 
 import java.util.Collections;
@@ -53,6 +64,9 @@ final class MachineSelftest {
 			Rigs.build(r, "placing_buckets");
 			Rig.fastForward(world, r.at(5, 0, 0), 10, 120);
 			buckets(r, check);
+			tidy(r);
+			Rigs.build(r, "damage");
+			damage(r, check);
 		} finally { tidy(r); }
 	}
 
@@ -219,6 +233,91 @@ final class MachineSelftest {
 		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 45);
 		check.accept(r.get(4, 1, 0).isOf(after) && machine.count(Items.BUCKET) == (used ? 1 : 0) && machine.count(bucket) == (used ? 0 : 1) && Rf.PLACER_MAX - machine.getEnergy() == (used ? Rf.PLACE_COST : 0),
 			bucket + " onto " + there + ": " + r.get(4, 1, 0) + " with " + machine.getStack(0) + " and " + machine.count(Items.BUCKET) + " empty");
+	}
+
+	// ---- damage ---------------------------------------------------------------------------------------------------------
+
+	private static List<MobEntity> mobs(Rig r) { return r.world.getEntitiesByClass(MobEntity.class, new Box(r.at(4, 1, 0)), e -> e.isAlive()); }
+	private static int orbs(Rig r) { return r.world.getEntitiesByClass(ExperienceOrbEntity.class, new Box(r.at(4, 1, 0)).expand(4), e -> true).stream().mapToInt(ExperienceOrbEntity::getExperienceAmount).sum(); }
+
+	/** So many seconds of it. Time doesn't pass for the mobs here, so their moment of safety after a blow is ended by hand. */
+	private static void blows(Rig r, int count) {
+		for (int i = 0; i < count; i++) {
+			mobs(r).forEach(m -> m.timeUntilRegen = 0);
+			Rig.fastForward(r.world, r.at(5, 0, 0), 10, Rf.DAMAGE_TICKS);
+		}
+	}
+
+	private static void damage(Rig r, BiConsumer<Boolean, String> check) {
+		DamageMachineBlockEntity machine = r.be(4, 0, 0, DamageMachineBlockEntity.class);
+		ChestBlockEntity chest = r.be(4, -2, 0, ChestBlockEntity.class);
+		machine.setEnergy(Rf.DAMAGE_COST);
+		int before = energy(r);
+		mobs(r).forEach(m -> m.timeUntilRegen = 0);
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, 1);
+		List<MobEntity> hurt = mobs(r).stream().filter(m -> m.getHealth() < m.getMaxHealth()).toList();
+		check.accept(hurt.size() == 1 && hurt.getFirst().getHealth() == 10 && energy(r) == before - Rf.DAMAGE_COST, "one blow takes ten points from one mob and 500 RF, got " + hurt.size() + " hurt");
+		check.accept(hurt.stream().allMatch(m -> m.getAttacker() == null && ((KillerAccessor) m).paratech$attackingPlayer() == null), "a mob that lives blames nobody");
+		Rig.fastForward(r.world, r.at(5, 0, 0), 10, Rf.DAMAGE_TICKS - 1);
+		check.accept(energy(r) == before - Rf.DAMAGE_COST, "the next comes a second later");
+		blows(r, 14);
+		int rods = chest.count(Items.BLAZE_ROD) + machine.count(Items.BLAZE_ROD);
+		check.accept(mobs(r).isEmpty() && energy(r) == before - 12 * Rf.DAMAGE_COST, "six blazes take twelve blows, got " + mobs(r).size() + " left and " + (before - energy(r)) + " RF used");
+		check.accept(rods > 0 && rods <= 6 && machine.experience() == 60 && lying(r).isEmpty() && orbs(r) == 0, "they drop rods and 10 experience each, as for a player, all of it kept, got " + rods + " and " + machine.experience() + ", with " + lying(r).size() + " and " + orbs(r) + " outside");
+
+		FakePlayer player = FakePlayer.get(r.world);
+		int had = player.totalExperience;
+		machine.takeExperience(player);
+		machine.takeExperience(player);
+		check.accept(player.totalExperience == had + 60 && machine.experience() == 0, "a player takes the experience once");
+
+		// neither pets nor armor stands, for nothing
+		r.set(4, -1, 0, Blocks.AIR);
+		machine.clear();
+		WolfEntity wolf = (WolfEntity) Rigs.monster(r, EntityType.WOLF, 4, 1);
+		wolf.setTamed(true, true);
+		HorseEntity horse = (HorseEntity) Rigs.monster(r, EntityType.HORSE, 4, 1);
+		horse.setTame(true);
+		ArmorStandEntity stand = EntityType.ARMOR_STAND.create(r.world, SpawnReason.COMMAND);
+		stand.refreshPositionAndAngles(wolf.getX(), wolf.getY(), wolf.getZ(), 0, 0);
+		r.world.spawnEntity(stand);
+		int now = energy(r);
+		blows(r, 3);
+		check.accept(wolf.getHealth() == wolf.getMaxHealth() && horse.getHealth() == horse.getMaxHealth() && stand.isAlive() && energy(r) == now && machine.status() == DamageMachineBlockEntity.Status.NOTHING, "it leaves pets and armor stands alone, got " + machine.status());
+		wolf.discard();
+		horse.discard();
+		stand.discard();
+
+		// no blow without a free slot; what one slot can't hold lies where the mob was
+		DonkeyEntity donkey = (DonkeyEntity) Rigs.monster(r, EntityType.DONKEY, 4, 1);
+		donkey.getStackReference(499).set(new ItemStack(Items.CHEST));
+		donkey.getStackReference(500).set(new ItemStack(Items.EMERALD, 7));
+		donkey.setHealth(1);
+		for (int i = 0; i < machine.size(); i++) machine.setStack(i, new ItemStack(Items.DIRT, 64));
+		now = energy(r);
+		blows(r, 2);
+		check.accept(donkey.isAlive() && energy(r) == now && machine.status() == DamageMachineBlockEntity.Status.FULL, "it waits for a free slot, got " + machine.status());
+		machine.setStack(0, ItemStack.EMPTY);
+		blows(r, 1);
+		int kept = machine.count(Items.EMERALD) + machine.count(Items.CHEST), out = lying(r, Items.EMERALD) + lying(r, Items.CHEST);
+		check.accept(!donkey.isAlive() && kept + out == 8 && out > 0 && !machine.getStack(0).isEmpty(), "what doesn't fit isn't lost, got " + kept + " kept and " + out + " outside");
+
+		// its power, a signal, and breaking it
+		machine.clear();
+		r.set(5, 0, 0, Blocks.AIR);
+		machine.setEnergy(Rf.DAMAGE_COST - 1);
+		MobEntity pig = Rigs.monster(r, EntityType.PIG, 4, 1);
+		blows(r, 2);
+		check.accept(pig.getHealth() == pig.getMaxHealth() && machine.status() == DamageMachineBlockEntity.Status.POWER, "499 RF is not enough, got " + machine.status());
+		machine.setEnergy(Rf.DAMAGE_MAX);
+		r.set(5, 0, 0, Blocks.REDSTONE_BLOCK);
+		blows(r, 2);
+		check.accept(pig.getHealth() == pig.getMaxHealth() && machine.status() == DamageMachineBlockEntity.Status.REDSTONE, "redstone stops it, got " + machine.status());
+		r.set(5, 0, 0, Blocks.AIR);
+		blows(r, 1);
+		int held = machine.experience(), lay = orbs(r);
+		r.world.breakBlock(r.at(4, 0, 0), true);
+		check.accept(!pig.isAlive() && held > 0 && orbs(r) == lay + held, "broken, it lets out its experience, got " + (orbs(r) - lay) + " of " + held);
 	}
 
 	private MachineSelftest() {}

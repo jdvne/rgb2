@@ -9,6 +9,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CampfireBlockEntity;
 import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -24,17 +25,41 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Taking a block away and catching what it throws out. Every container spills in its own way as its block goes, always by
+ * Taking a block away, or killing something, and catching what it throws out. Every container spills in its own way as its block goes, always by
  * spawning item entities, so {@code SpillMixin} hands those over here instead of putting them in the world.
  */
 public final class Spills {
+	/** Where items go while something is being broken or killed, or null. */
 	@Nullable private static List<ItemStack> caught;
+	/** The same for experience: {@code {points}}. */
+	private static int @Nullable [] experience;
 
-	/** For the mixin: true if the entity was an item and has been caught. */
+	/** What a creature left. */
+	public record Left(List<ItemStack> items, int experience) {}
+
+	/** For the mixin: true if the entity was an item or an orb and has been caught. */
 	public static boolean take(ServerWorld world, Entity entity) {
+		if (entity instanceof ExperienceOrbEntity orb) return take(world, orb.getExperienceAmount());
 		if (caught == null || !(entity instanceof ItemEntity item) || !world.getServer().isOnThread()) return false;
 		if (!item.getStack().isEmpty()) caught.add(item.getStack().copy());
 		return true;
+	}
+
+	/** For the mixin: true if this experience has been caught. */
+	public static boolean take(ServerWorld world, int points) {
+		if (experience == null || !world.getServer().isOnThread()) return false;
+		experience[0] += points;
+		return true;
+	}
+
+	/** Do something to a creature and catch whatever it drops in the process, all of which comes out at the moment it dies. */
+	static Left during(Runnable blow) {
+		List<ItemStack> items = new ArrayList<>();
+		int[] points = {0};
+		caught = items;
+		experience = points;
+		try { blow.run(); } finally { caught = null; experience = null; }
+		return new Left(items, points[0]);
 	}
 
 	/** Break the block as {@code World.breakBlock} without drops would, and return what was in it. What its neighbors then drop stays in the world. */

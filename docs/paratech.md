@@ -263,7 +263,7 @@ What is rare, magical or anomalous isn't a painted cube but a model with opening
 | Reconstitution Table and Machine | something being rebuilt out of light between violet crystals |
 | Spawner Generator | a cage, one for all that touch, with a lump of drone metal in each block, linked up, on fire while it works |
 
-- Everything else stays a plain cube: ordinary machines (furnaces, crafting, breaking, placing, compression, encoding, handiwork, drugs) and containers.
+- Everything else stays a plain cube: ordinary machines (furnaces, crafting, breaking, placing, damage, compression, encoding, handiwork, drugs) and containers.
 - Models and block states come from `tools/gen_paratech_models.py`, their textures from `tools/gen_paratech_textures.py`. Run both. The first also reports anything a model names that isn't there, and block textures nothing uses.
 - No block entity renderers: what moves is an animated texture, and `extrude` makes such a picture solid, edges included. What glows has `light_emission`.
 - They aren't opaque, so light passes through them (one level is lost). Otherwise they are solid cubes as before, for redstone, torches, mobs, suffocation and hits. The Gateway is half a block, as before.
@@ -288,6 +288,21 @@ Each stock slot takes only its cell's item, shown faded when it is out; slots wi
   where the block was. `Spills.contents` is the forecast for that; a container it doesn't know breaks without the wait, and still loses nothing.
 - A redstone signal stops it, and a jukebox in front is one while its song plays.
 - Six facings; the front faces whoever places it.
+
+**Damage Machine**: hurts one mob in the block in front of it for 10 points, 500 RF a blow, one blow a second at most, and keeps what the mobs it kills drop: items in nine slots
+(hands, hoppers, tubes), experience in a store of its own.
+```
+hyper-compressed gold sheet  encoded diamond       hyper-compressed gold sheet
+copper coil                  complex machine core  copper coil
+hyper-compressed gold sheet  encoded diamond       hyper-compressed gold sheet
+```
+- Six facings and redstone as for the Breaking Machine. The nearest mob that can be hurt is hit; a blow that does nothing (invulnerable, or only just hurt by something else) is free. Armor counts.
+- It hits every mob, villagers and bosses too, but no tamed animals, players or armor stands.
+- A kill counts as a player's for the drops and nothing else: `machine/Executioner` is a fake player that the mob believes it was last hurt by, for the length of the blow. The blow itself has no attacker,
+  so nothing gets angry, and no statistic, advancement or enchantment (Looting) is involved.
+- `machine/Spills` catches items and orbs as the mob dies. It strikes only while one of the nine slots is free; what still doesn't fit falls where the mob was.
+  What comes out after the moment of death stays outside: an Ender Dragon's experience, the small slimes.
+- The button on its screen gives all the experience to whoever clicks it. Broken, the machine lets it out.
 
 **Hyper-Compression Machine** and **Material Encoding Machine**: one material in, one item out. A sheet takes 30 seconds at 200 RF a tick (120,000 RF, more than
 a battery bank holds; the machine holds 40,000), an encoded item 5 seconds at 1,000 RF a tick (100,000 RF, which is also what the machine holds). Both are
@@ -557,6 +572,7 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 - The bank's capacity, machine buffers and craft times are ours.
 - Balance cogs, two of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
+- Whom the Damage Machine hits, that it waits for a free slot, and its button for the experience, too.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the Drug Machine's speed and tank, how much water a drug takes,
   the hazards' strengths, which mobs see glyphs and which don't mind the heat, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
@@ -566,6 +582,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|gearbox_frames|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|gearbox_frames|damage|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

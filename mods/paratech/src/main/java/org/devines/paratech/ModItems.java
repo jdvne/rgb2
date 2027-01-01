@@ -97,7 +97,7 @@ public final class ModItems {
 				e.add(ModBlocks.CREATIVE_GENERATOR); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
 				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_WIRE);
 				e.add(COPPER_NUGGET); e.add(GUIDE_TO_HIDE_TANNING);
-				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE);
+				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE); e.add(ModBlocks.DAMAGE_MACHINE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);
 				e.add(ModBlocks.ITEM_TUBE); e.add(ModBlocks.OPAQUE_ITEM_TUBE); e.add(TUBE_FILTER);
 				e.add(ModBlocks.ITEM_BRIDGE); e.add(ModBlocks.POWER_BRIDGE); e.add(LINKING_TOOL);

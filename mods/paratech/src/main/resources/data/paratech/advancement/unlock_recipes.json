@@ -38,6 +38,7 @@
       "paratech:catalog_container",
       "paratech:complex_machine_core",
       "paratech:copper_coil",
+      "paratech:damage_machine",
       "paratech:copper_ingot_from_nuggets",
       "paratech:copper_nuggets_from_ingot",
       "paratech:crafting_machine",

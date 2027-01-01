@@ -6,6 +6,8 @@
 		"BucketFluidAccessor",
 		"ChunkGeneratorAccessor",
 		"CountedSmeltingMixin",
+		"ExperienceSpillMixin",
+		"KillerAccessor",
 		"MobEntityMixin",
 		"SpillMixin",
 		"TeleportAccessor",

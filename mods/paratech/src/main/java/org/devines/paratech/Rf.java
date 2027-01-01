@@ -67,6 +67,11 @@ public final class Rf {
 	public static final int PLACER_MAX = 10_000;
 	/** Ticks a block, the breaking machine's fastest; and before one that couldn't place anything tries again. */
 	public static final int PLACE_TICKS = 20, PLACE_RETRY_TICKS = 20;
+	/** What one blow of a damage machine costs, and the ticks between two. */
+	public static final int DAMAGE_COST = 500, DAMAGE_TICKS = 20;
+	public static final int DAMAGE_MAX = 10_000;
+	/** Half of a player's health. Armor and resistance count, as for any blow. */
+	public static final float DAMAGE = 10;
 	/** At furnace speed, so 5,000 RF for an item of 200 ticks. It holds two of those. */
 	public static final int FURNACE_PER_TICK = 25;
 	public static final int FURNACE_MAX = 10_000;

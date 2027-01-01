@@ -50,7 +50,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "blocker", "paintings", "gearbox_frames");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "blocker", "paintings", "gearbox_frames", "damage");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -484,6 +484,17 @@ public final class Rigs {
 				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
 				return List.of(stack(Items.CHEST, 2), stack(Items.DIAMOND, 5), packed(), stack(Items.SPAWNER, 1), stack(Items.BEE_NEST, 1), stack(ModBlocks.BARREL_CONTAINER, 1), charged());
 			}
+			case "damage" -> {   // a damage machine facing a glass cage of six blazes, a charged bank behind it, and a tube that takes the drops to a chest
+				rig.clear(1, 6, -4, 4, 5);
+				chest(rig, 4, -2);
+				rig.set(4, 0, 0, ModBlocks.DAMAGE_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right));
+				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);
+				extract(rig, 4, -1, false);
+				for (int[] g : new int[][]{{3, 1, 0}, {5, 1, 0}, {4, 2, 0}, {3, 1, 1}, {5, 1, 1}, {4, 2, 1}, {4, 0, 1}, {4, 1, 2}}) rig.set(g[0], g[1], g[2], Blocks.GLASS);
+				for (int i = 0; i < 6; i++) monster(rig, EntityType.BLAZE, 4, 1);
+				return List.of(stack(Items.PIG_SPAWN_EGG, 8), stack(Items.ZOMBIE_SPAWN_EGG, 8), stack(Items.WOLF_SPAWN_EGG, 1), stack(Items.BONE, 16), stack(Items.ARMOR_STAND, 1), stack(Items.LEVER, 1));
+			}
 			case "placing_buckets" -> {   // chest of buckets -> tube -> machine facing a glass basin; the empties go by tube to the chest behind
 				rig.clear(1, 7, -4, 5, 4);
 				chest(rig, 4, -2, stack(Items.WATER_BUCKET, 1), stack(Items.WATER_BUCKET, 1), stack(Items.SALMON_BUCKET, 1));
@@ -649,7 +660,7 @@ public final class Rigs {
 	static ItemStack named(String item, int count) { return stack(net.minecraft.registry.Registries.ITEM.get(org.devines.paratech.Paratech.id(item)), count); }
 
 	/** Awake or not, it does nothing: only something to record. */
-	private static MobEntity monster(Rig rig, EntityType<? extends MobEntity> type, int f, int r) {
+	static MobEntity monster(Rig rig, EntityType<? extends MobEntity> type, int f, int r) {
 		BlockPos at = rig.at(f, r, 0);
 		MobEntity mob = type.create(rig.world, SpawnReason.COMMAND);
 		mob.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rig.forward.getOpposite().getPositiveHorizontalDegrees(), 0);

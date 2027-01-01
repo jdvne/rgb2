@@ -565,6 +565,17 @@ def placer_front(x, y):
     return window(casing(CASE, 3, REDSTONE), 1, 1, 14, 14, inner)(x, y)
 
 
+def spikes_front(x, y):
+    """The damage machine: nine spikes on a plate, the middle one tipped with diamond, and what has run down between them."""
+    def inner(x, y):
+        i, j = (x - 2) % 4, (y - 2) % 4
+        tip = 0x5DECE0 if 6 <= x <= 9 and 6 <= y <= 9 else 0xE8ECF2
+        if i in (1, 2) and j in (1, 2): return shade(tip, 1.45 if i + j == 2 else 1.05 if i + j == 3 else .8)
+        if i + j in (0, 6) or abs(i - j) == 3: return shade(0x9E1B16, 1.05 if noise(x, y, 41) > .5 else .6) if y > 4 and noise(x, 1, 42) > .35 else shade(DARK, 1)
+        return shade(STEEL, 1.3 if j == 0 else 1.05 if i == 0 else .72 if i == 3 else .5)
+    return window(casing(CASE, 3, GOLD), 1, 1, 14, 14, inner)(x, y)
+
+
 def side_plate(color, stripe):
     base = casing(color, 5)
     return lambda x, y: shade(stripe, 1.2 if y == 7 else .7) if y in (7, 8) and 2 <= x <= 13 else base(x, y)
@@ -1049,7 +1060,7 @@ BLOCKS = {
 BLOCKS |= {
     "handiwork_machine_front": handiwork_front(False), "handiwork_machine_front_on": handiwork_front(True), "handiwork_machine_top": handiwork_top,
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
-    "placing_machine_front": placer_front,
+    "placing_machine_front": placer_front, "damage_machine_front": spikes_front,
 }
 ITEMS |= {"linking_tool": linking_tool}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
