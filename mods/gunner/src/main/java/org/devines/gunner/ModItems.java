@@ -23,6 +23,7 @@ import net.minecraft.text.Text;
 import org.devines.gunner.item.GrenadeEntity;
 import org.devines.gunner.item.GrenadeItem;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.recipe.SilencerRecipe;
 
 import java.util.Collections;
@@ -85,6 +86,7 @@ public final class ModItems {
 				e.add(ModBlocks.LEAD_ORE); e.add(ModBlocks.DEEPSLATE_LEAD_ORE);
 				for (Item i : new Item[]{RAW_LEAD, LEAD_INGOT, LEAD_NUGGET, LEAD_DUST}) e.add(i);
 				e.add(ModBlocks.LEAD_BLOCK);
+				e.add(ModMobs.DOGLIN_SPAWN_EGG);
 			}).build());
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> e.addAfter(Items.DEEPSLATE_COPPER_ORE, ModBlocks.LEAD_ORE, ModBlocks.DEEPSLATE_LEAD_ORE));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> {
@@ -92,6 +94,7 @@ public final class ModItems {
 			e.addAfter(Items.COPPER_INGOT, LEAD_INGOT, LEAD_DUST);
 			e.addAfter(Items.IRON_NUGGET, LEAD_NUGGET);
 		});
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(e -> e.add(ModMobs.DOGLIN_SPAWN_EGG));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> {
 			GUNS.values().forEach(e::add);
 			AMMO.values().forEach(e::add);

@@ -15,6 +15,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.HuskEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -56,6 +57,8 @@ import org.devines.gunner.ModWorld;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GrenadeEntity;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.mob.Doglin;
+import org.devines.gunner.mob.MobGuns;
 import org.devines.gunner.shoot.Shooting;
 import org.devines.gunner.shoot.Trigger;
 import org.devines.packcore.Sections;
@@ -115,6 +118,8 @@ final class Selftest {
 			for (var part : List.<Map.Entry<String, Runnable>>of(Map.entry("damage", this::damage), Map.entry("walls", this::walls), Map.entry("heads", this::heads), Map.entry("pellets and spread", this::spread),
 				Map.entry("rate of fire", this::rate), Map.entry("reloading", this::reloading), Map.entry("scope", this::scope), Map.entry("akimbo", this::akimbo), Map.entry("silencer", this::silencer),
 				Map.entry("enchantments", this::enchantments), Map.entry("heavy recoil", this::recoil), Map.entry("grenades", this::grenades), Map.entry("mobs", this::mobs), Map.entry("first gun", this::firstGun),
+				Map.entry("armed mobs", () -> new MobChecks(world, player, here, check).armed()), Map.entry("armed mobs fighting", () -> new MobChecks(world, player, here, check).fights()), Map.entry("doglins", () -> new MobChecks(world, player, here, check).doglins()),
+				Map.entry("grunt waves", () -> new WaveChecks(world, player, here, check).run()),
 				Map.entry("recipes", this::recipes), Map.entry("lead", this::lead), Map.entry("loot", this::loot), Map.entry("rigs", this::rigs), Map.entry("names and models", this::assets)))
 				section.run(part.getKey(), () -> {
 					try { ready(); part.getValue().run(); }
@@ -590,7 +595,11 @@ final class Selftest {
 			try {
 				Rigs.build(player, name);
 				int got = world.getEntitiesByType(EntityType.HUSK, new Box(here).expand(80, 12, 12), e -> true).size();
-				check.accept(husks.getOrDefault(name, -1) == got, "the " + name + " rig has " + husks.get(name) + " targets, got " + got);
+				if (name.startsWith("armed_")) {
+					var armed = world.getEntitiesByClass(MobEntity.class, new Box(here).expand(80, 12, 12), e -> true);
+					check.accept(armed.size() == 1 && MobGuns.suiting(armed.getFirst().getType()).contains(Gun.of(armed.getFirst().getMainHandStack())), "the " + name + " rig has one, with a gun that suits it, got " + armed);
+				} else if (name.equals("doglins")) check.accept(world.getEntitiesByClass(Doglin.class, new Box(here).expand(80, 12, 12), e -> true).size() == 3, "the doglins rig has three");
+				else check.accept(husks.getOrDefault(name, -1) == got, "the " + name + " rig has " + husks.get(name) + " targets, got " + got);
 				if (name.equals("models")) check.accept(world.getEntitiesByType(EntityType.ITEM_FRAME, new Box(here).expand(12), e -> Gun.of(e.getHeldItemStack()) != null).size() == Gun.values().length, "and every gun in a frame");
 				check.accept(!player.getInventory().isEmpty() || name.equals("models"), "the " + name + " rig gives something");
 			} finally {
@@ -622,6 +631,7 @@ final class Selftest {
 			if (m.has("model")) models.add(m.get("model").getAsString());
 			else for (String on : List.of("on_true", "on_false")) models.add(m.getAsJsonObject(on).get("model").getAsString());
 			for (String model : models) {
+				if (model.startsWith("minecraft:")) continue;
 				JsonObject found = json("models/" + model.replace("gunner:", "") + ".json");
 				check.accept(found != null, model + " exists");
 				if (found != null) for (var t : found.getAsJsonObject("textures").entrySet())
@@ -631,10 +641,12 @@ final class Selftest {
 		for (var e : Registries.SOUND_EVENT.getIds()) {
 			if (!e.getNamespace().equals(Gunner.MOD_ID)) continue;
 			JsonObject s = sounds.getAsJsonObject(e.getPath());
-			check.accept(s != null && Selftest.class.getResource("/assets/gunner/sounds/" + s.getAsJsonArray("sounds").get(0).getAsString().replace("gunner:", "") + ".ogg") != null, e + " has a sound");
+			if (s != null) for (var sound : s.getAsJsonArray("sounds")) // either a file of ours or, for a Doglin, one of vanilla's events
+				check.accept(sound.isJsonObject() ? sound.getAsJsonObject().get("name").getAsString().startsWith("minecraft:entity.wolf.") : Selftest.class.getResource("/assets/gunner/sounds/" + sound.getAsString().replace("gunner:", "") + ".ogg") != null, e + " has a sound");
+			check.accept(s != null, e + " is in sounds.json");
 			if (s != null && s.has("subtitle")) check.accept(lang.has(s.get("subtitle").getAsString()), e + " has a subtitle");
 		}
-		for (String key : List.of("entity.gunner.grenade", "enchantment.gunner.bottomless_clip", "enchantment.gunner.shattering", "enchantment.gunner.heavy_recoil", "death.attack.gunner.bullet", "death.attack.gunner.bullet.item",
+		for (String key : List.of("entity.gunner.grenade", "entity.gunner.doglin", "message.gunner.wave.0", "message.gunner.wave.1", "message.gunner.wave.2", "container.gunner.ammo_crate", "container.gunner.weapon_crate", "book.gunner.poems.outpost", "enchantment.gunner.bottomless_clip", "enchantment.gunner.shattering", "enchantment.gunner.heavy_recoil", "death.attack.gunner.bullet", "death.attack.gunner.bullet.item",
 			"death.attack.gunner.bullet.player", "death.attack.gunner.grenade", "death.attack.gunner.grenade.player", "death.attack.gunner.headshot", "key.gunner.fire", "key.gunner.scope", "key.gunner.reload", "key.categories.gunner", "itemGroup.gunner"))
 			check.accept(lang.has(key), key + " is in the language file");
 	}

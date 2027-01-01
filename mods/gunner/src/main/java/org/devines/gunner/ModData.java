@@ -14,6 +14,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Unit;
 import net.minecraft.util.dynamic.Codecs;
+import org.devines.gunner.wave.Waves;
 
 /** What is kept on items, players and worlds, and the kinds of damage. */
 public final class ModData {
@@ -26,6 +27,8 @@ public final class ModData {
 
 	/** On a player, for good: the Overworld's time when they first had a gun ({@link Arsenal}). On the Overworld: when anybody first had. */
 	public static final AttachmentType<Long> ARMED_SINCE = AttachmentRegistry.create(Gunner.id("armed_since"), b -> b.persistent(Codec.LONG).copyOnDeath());
+	/** A player's Grunt Waves: how many there were and how long ago the last was. */
+	public static final AttachmentType<Waves.Clock> WAVES = AttachmentRegistry.create(Gunner.id("waves"), b -> b.persistent(Waves.Clock.CODEC).copyOnDeath());
 	/** Looking through a scope, so that others see it raised. */
 	public static final AttachmentType<Boolean> SCOPED = AttachmentRegistry.create(Gunner.id("scoped"), b -> b.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
 

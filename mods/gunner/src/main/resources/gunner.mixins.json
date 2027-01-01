@@ -3,7 +3,14 @@
 	"package": "org.devines.gunner.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"FloatingTicksAccessor"
+		"BrainMeleeMixin",
+		"BrainRangeMixin",
+		"FloatingTicksAccessor",
+		"GunGoalMixin",
+		"MobGunMixin",
+		"PiglinGunMixin",
+		"SkeletonGunMixin",
+		"SpawnGunMixin"
 	],
 	"client": [
 		"client.ArmPoseMixin",
@@ -11,6 +18,7 @@
 		"client.BipedStateFillMixin",
 		"client.HeldGunMixin",
 		"client.KeyBindingMixin",
+		"client.MobPoseMixin",
 		"client.ScopeFovMixin",
 		"client.ScopeLookMixin",
 		"client.ScopeMixin",

@@ -139,6 +139,10 @@ def encode(name, samples, work):
     subprocess.run(cmd, check=True)
 
 
+# a Doglin is vanilla's wolf, deeper
+DOGLIN = {"ambient": [("growl", .7, .6), ("pant", .75, .6)], "bark": [("ambient", .68, 1)], "howl": [("howl", .8, 1)], "hurt": [("hurt", .68, 1)], "death": [("death", .68, 1)]}
+
+
 def main():
     with tempfile.TemporaryDirectory() as work:
         made = sounds()
@@ -148,6 +152,8 @@ def main():
         event = name.replace("/", ".")
         subtitle = "shot" if name.startswith("shot/") else event
         events[event] = {**({} if name in ("hit", "headshot") else {"subtitle": f"subtitles.gunner.{subtitle}"}), "sounds": [f"gunner:{name}"]}
+    for name, wolf in DOGLIN.items():
+        events[f"entity.doglin.{name}"] = {"subtitle": f"subtitles.gunner.entity.doglin.{name}", "sounds": [{"name": f"minecraft:entity.wolf.{w}", "type": "event", "pitch": pitch, "volume": volume} for w, pitch, volume in wolf]}
     (ASSETS / "sounds.json").write_text(json.dumps(events, indent=2) + "\n")
     print("wrote", len(made), "sounds")
 

@@ -22,7 +22,9 @@ import org.devines.gunner.Gunner;
 import org.devines.gunner.ModBlocks;
 import org.devines.gunner.ModItems;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.Tuning;
 import org.devines.gunner.shoot.Shooting;
+import org.devines.gunner.wave.Waves;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -41,6 +43,11 @@ public final class GunnerCommand {
 				.then(argument("distance", IntegerArgumentType.integer(2, 160)).executes(c -> hear(c, false)).then(literal("silenced").executes(c -> hear(c, true))))))
 			.then(literal("armed").executes(c -> armed(c, false)).then(literal("forget").executes(c -> armed(c, true))))
 			.then(literal("ore").executes(GunnerCommand::ore))
+			.then(literal("doglin").executes(GunnerCommand::doglin))
+			.then(literal("wave").executes(c -> wave(c, false))
+				.then(literal("now").executes(c -> attack(c, 0)))
+				.then(literal("size").then(argument("count", IntegerArgumentType.integer(1, Tuning.WAVE_MOST)).executes(c -> attack(c, IntegerArgumentType.getInteger(c, "count")))))
+				.then(literal("in").then(argument("seconds", IntegerArgumentType.integer(0, Tuning.WAVE_EVERY / 20)).executes(c -> wave(c, true)))))
 			.then(literal("selftest").executes(c -> {
 				try { return Selftest.run(c.getSource()); }
 				catch (Throwable e) { Gunner.LOGGER.error("GUNNER_SELFTEST FAIL: threw", e); throw e; }
@@ -88,6 +95,30 @@ public final class GunnerCommand {
 		if (forget) Arsenal.forget(player);
 		c.getSource().sendFeedback(() -> Text.translatable("command.gunner.armed", Arsenal.hasHadGun(player), Arsenal.anyoneHasHadGun(player.server)), false);
 		return Arsenal.hasHadGun(player) ? 1 : 0;
+	}
+
+	/** A Doglin ten blocks ahead, left alone until it sees you. */
+	private static int doglin(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		Rigs.doglin(player.getServerWorld(), player.getBlockPos().offset(player.getHorizontalFacing(), 10), player.getHorizontalFacing().getOpposite());
+		return 1;
+	}
+
+	/** When your next wave is due, or make it due in so many seconds. */
+	private static int wave(CommandContext<ServerCommandSource> c, boolean set) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		if (set) Waves.set(player, new Waves.Clock(Waves.fought(player), Tuning.WAVE_EVERY - 20 * IntegerArgumentType.getInteger(c, "seconds")));
+		if (!Arsenal.hasHadGun(player)) { c.getSource().sendError(Text.translatable("command.gunner.wave.unarmed")); return 0; }
+		Waves.Clock clock = Waves.clock(player);
+		c.getSource().sendFeedback(() -> Text.translatable("command.gunner.wave", clock.fought() + 1, clock.left() / 20, Waves.size(Waves.company(player)), Waves.runs(player)), false);
+		return 1;
+	}
+
+	private static int attack(CommandContext<ServerCommandSource> c, int size) throws CommandSyntaxException {
+		int came = Waves.attack(c.getSource().getPlayerOrThrow(), size).size();
+		if (came == 0) c.getSource().sendError(Text.translatable("command.gunner.wave.nowhere"));
+		else c.getSource().sendFeedback(() -> Text.translatable("command.gunner.wave.came", came), false);
+		return came;
 	}
 
 	/** To the nearest lead within three chunks, in a little pocket of air. Chunks older than Gunner have none. */

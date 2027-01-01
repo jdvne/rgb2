@@ -1,5 +1,7 @@
 package org.devines.gunner;
 
+import net.minecraft.world.Difficulty;
+
 /** Every tunable number in Gunner. Damage is in half hearts, times in ticks (20 a second), angles in degrees, distances in blocks. */
 public final class Tuning {
 	/**
@@ -92,6 +94,92 @@ public final class Tuning {
 
 	/** The hit sound: the harder the hit, the deeper. Its pitch for a scratch, and from {@link #HIT_HARD} damage on. */
 	public static final float HIT_HIGH = 1.6f, HIT_LOW = 0.6f, HIT_HARD = 24;
+
+	// ---- mobs with guns -------------------------------------------------------------------------------------------------------
+
+	/**
+	 * How a mob uses a gun.
+	 *
+	 * @param keep  the distance it likes to fight at
+	 * @param reach and the most it fires from
+	 * @param aim   how long it takes aim before each burst, which is the warning
+	 * @param burst shots in a row
+	 * @param rest  and how long it waits after them
+	 */
+	public record Use(int keep, int reach, int aim, int burst, int rest) {}
+
+	//                                              keep reach aim burst rest
+	static final Use PISTOL_USE = new Use(            10, 24, 14,  3, 30);
+	static final Use SMG_USE = new Use(                9, 20, 14,  6, 36);
+	static final Use ASSAULT_RIFLE_USE = new Use(     16, 32, 18,  4, 36);
+	static final Use SNIPER_RIFLE_USE = new Use(      28, 56, 46,  1, 60);
+	static final Use HUNTING_RIFLE_USE = new Use(     22, 44, 28,  1, 46);
+	static final Use SHOTGUN_USE = new Use(            6, 14, 18,  1, 34);
+	static final Use AK_RIFLE_USE = new Use(          16, 32, 18,  4, 40);
+	static final Use CLIP_SHOTGUN_USE = new Use(       6, 14, 18,  2, 46);
+	static final Use JUDGE_SHOTGUN_USE = new Use(      6, 12, 16,  2, 40);
+	static final Use LIGHT_MACHINE_GUN_USE = new Use( 16, 32, 26, 10, 60);
+	static final Use REVOLVER_USE = new Use(          10, 24, 18,  2, 36);
+
+	/** Chance for a mob to spawn with a gun, once the nearest player has had one; for it to drop that; and the most that is then left of the gun. */
+	public static final float MOB_GUN = 0.01f, MOB_GUN_DROP = 0.01f, MOB_GUN_LEFT = 0.1f;
+	/** What a mob's shot does to a player, as a share of a player's shot, and the most, before difficulty (half as much again on Hard) and armor. Other mobs take all of it. */
+	public static final float MOB_DAMAGE = 0.5f, MOB_DAMAGE_MOST = 10;
+	/** How many degrees off a mob may fire on top of its gun's spread; a hunting rifle half that, a sniper rifle a quarter. By difficulty from Peaceful to Hard; at other mobs, {@code MOB_SPREAD_MOBS} of it. */
+	public static final float MOB_SPREAD_MOBS = 0.4f;
+	static final float[] MOB_SPREAD = {6, 6, 4, 2.5f};
+	/** And how long it aims, as a share of what the table says. */
+	static final float[] MOB_AIM = {1.3f, 1.3f, 1, 0.8f};
+	/** How much of the way to where its target is now a mob's aim moves in a tick: whoever runs across its line is missed. */
+	public static final double MOB_TRACKING = 0.3;
+
+	public static float mobSpread(Gun gun, Difficulty d, boolean atPlayer) { return gun.stats.spread() + MOB_SPREAD[d.getId()] * (atPlayer ? 1 : MOB_SPREAD_MOBS) * (gun == Gun.SNIPER_RIFLE ? 0.25f : gun == Gun.HUNTING_RIFLE ? 0.5f : 1); }
+
+	public static int mobAim(Gun gun, Difficulty d) { return Math.round(gun.use.aim() * MOB_AIM[d.getId()]); }
+
+	// ---- Doglins --------------------------------------------------------------------------------------------------------------
+
+	/** As much as a player has. */
+	public static final double DOGLIN_HEALTH = 20, DOGLIN_SPEED = 0.28, DOGLIN_SIGHT = 40;
+	/** Chance to drop its gun to a player, and what is left of it then, from and to. Its ammunition is in the loot table. */
+	public static final float DOGLIN_GUN_DROP = 0.1f, DOGLIN_GUN_LEAST = 0.25f, DOGLIN_GUN_MOST = 0.75f;
+
+	// ---- Outposts -------------------------------------------------------------------------------------------------------------
+
+	/** No block of one is nearer than this to x 0, z 0. How many there are is in the structure set, as vanilla's Pillager Outposts. */
+	public static final int OUTPOST_DISTANCE = 2000;
+	/** The most the ground may rise or fall under one. */
+	public static final int OUTPOST_SLOPE = 9;
+	/** More Doglins turn up by day while there are fewer than this many within {@link #OUTPOST_NEAR} blocks. */
+	public static final int OUTPOST_MOST = 10, OUTPOST_NEAR = 40;
+	/** How far its Doglins wander from where they were posted. */
+	public static final int OUTPOST_BEAT = 14;
+
+	// ---- Grunt Waves ----------------------------------------------------------------------------------------------------------
+
+	/** Ticks of a player's own time in the Overworld between two waves: 20 days. */
+	public static final int WAVE_EVERY = 20 * 24_000;
+	/** When each warning comes, in ticks before the attack, and how often Doglins bark from then on. */
+	public static final int[] WAVE_WARNINGS = {2_400, 1_200, 400}, WAVE_BARKS = {220, 110, 45};
+	/** Doglins in the first wave, how many more in each after it, for each further player who is attacked together, and the most. */
+	public static final int WAVE_FIRST = 2, WAVE_GROWTH = 1, WAVE_COMPANY = 2, WAVE_MOST = 12;
+	/** Players this near to the one whose wave it is share it. */
+	public static final int WAVE_SHARED = 64;
+	/** Up to this wave they have only pistols, revolvers, submachine guns and shotguns. */
+	public static final int WAVE_GREEN = 3;
+	/** They come from this far off in the open; a spot nearer than {@code WAVE_UNSEEN} has to be out of sight. */
+	public static final int WAVE_NEAR = 28, WAVE_FAR = 52, WAVE_UNSEEN = 40;
+	/** The same in caves, where there is less room, and how far up or down. */
+	public static final int WAVE_CAVE_NEAR = 16, WAVE_CAVE_FAR = 40, WAVE_CAVE_HEIGHT = 14;
+	/** Looking for a spot this often, for this long; then the wave passes by. */
+	public static final int WAVE_RETRY = 100, WAVE_GIVE_UP = 1_200;
+	/** How long they track the player down before they settle where they are. */
+	public static final int WAVE_HUNT = 3_600;
+	/** Doglins left over from this many waves ago may despawn, so that they never pile up without end. */
+	public static final int WAVE_KEPT = 3;
+
+	/** How many come in a player's nth wave, from 1. */
+	public static int waveSize(int wave) { return Math.min(WAVE_MOST, WAVE_FIRST + WAVE_GROWTH * (wave - 1)); }
 
 	/** Even steps in pitch for each doubling of the damage, as an ear hears them. */
 	public static float hitPitch(float damage) {

@@ -20,6 +20,11 @@ public final class ModSounds {
 	public static final RegistryEntry<SoundEvent> HIT = sound("hit"), HEADSHOT = sound("headshot");
 	public static final RegistryEntry<SoundEvent> THROW = sound("grenade.throw"), BOUNCE = sound("grenade.bounce");
 
+	/** Vanilla's wolf, deeper: made in sounds.json. */
+	public static final SoundEvent DOGLIN_AMBIENT = doglin("ambient"), DOGLIN_BARK = doglin("bark"), DOGLIN_HOWL = doglin("howl"), DOGLIN_HURT = doglin("hurt"), DOGLIN_DEATH = doglin("death");
+
+	private static SoundEvent doglin(String name) { return sound("entity.doglin." + name).value(); }
+
 	private static Map<Gun, RegistryEntry<SoundEvent>> shots() {
 		Map<Gun, RegistryEntry<SoundEvent>> out = new EnumMap<>(Gun.class);
 		for (Gun g : Gun.values()) out.put(g, sound("shot." + g.id));

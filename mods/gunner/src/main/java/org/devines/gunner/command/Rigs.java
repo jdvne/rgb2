@@ -9,16 +9,22 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.HuskEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PiglinEntity;
+import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.devines.gunner.Ammo;
@@ -26,13 +32,17 @@ import org.devines.gunner.Gun;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.ModItems;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.mob.Doglin;
+import org.devines.gunner.mob.MobGuns;
+import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.shoot.Shooting;
 
 import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "makers", "models");
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "makers", "models", "doglins",
+		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton");
 	static final float HEALTH = 200;
 
 	private final ServerWorld world;
@@ -138,7 +148,24 @@ final class Rigs {
 					i++;
 				}
 			}
-			default -> throw new IllegalArgumentException(name);
+			case "doglins" -> { // three of them, and as many skeletons, both kinds, on the far side of a pen
+				lane(34, 7);
+				for (int f = 5; f <= 33; f++) for (int s = -7; s <= 7; s++) if (f == 5 || f == 33 || Math.abs(s) == 7) for (int y = 0; y <= 3; y++) set(f, s, y, Blocks.GLASS);
+				for (int i = -1; i <= 1; i++) {
+					doglin(world, at(8, 4 * i, 0), ahead);
+					mob(i == 0 ? EntityType.WITHER_SKELETON : EntityType.SKELETON, at(29, 4 * i, 0), ahead.getOpposite());
+				}
+				give(GunItem.loaded(Gun.AK_RIFLE));
+				ammo();
+			}
+			default -> { // armed_<mob>
+				lane(34, 7);
+				EntityType<?> type = Registries.ENTITY_TYPE.get(Identifier.ofVanilla(name.substring("armed_".length())));
+				if (MobGuns.suiting(type).isEmpty()) throw new IllegalArgumentException(name);
+				armed(world, type, at(18, 0, 0), ahead.getOpposite());
+				for (int s = -7; s <= 7; s += 7) for (int y = 0; y < 2; y++) set(9, s, y, Blocks.HAY_BLOCK);
+				give(GunItem.loaded(Gun.PISTOL), new ItemStack(Ammo.PISTOL.item(), 64), new ItemStack(Items.SHIELD));
+			}
 		}
 	}
 
@@ -177,6 +204,37 @@ final class Rigs {
 		h.setBodyYaw(yaw);
 		world.spawnEntity(h);
 		return h;
+	}
+
+	/** One with what vanilla gives it, a helmet against the sun, and no wish to turn into something else here. */
+	static MobEntity mob(EntityType<?> type, ServerWorld world, BlockPos pos, Direction facing) {
+		MobEntity m = (MobEntity) type.create(world, SpawnReason.COMMAND);
+		m.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, facing.getPositiveHorizontalDegrees(), 0);
+		m.initialize(world, world.getLocalDifficulty(pos), SpawnReason.COMMAND, null);
+		if (m instanceof ZombieEntity z) z.setBaby(false);
+		if (m instanceof PiglinEntity p) { p.setBaby(false); p.setImmuneToZombification(true); }
+		m.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+		m.setPersistent();
+		world.spawnEntity(m);
+		return m;
+	}
+
+	private void mob(EntityType<?> type, BlockPos pos, Direction facing) { mob(type, world, pos, facing); }
+
+	/** One with a gun that suits it. */
+	static MobEntity armed(ServerWorld world, EntityType<?> type, BlockPos pos, Direction facing) {
+		MobEntity m = mob(type, world, pos, facing);
+		MobGuns.arm(m, Util.getRandom(MobGuns.suiting(type), world.getRandom()));
+		return m;
+	}
+
+	static Doglin doglin(ServerWorld world, BlockPos pos, Direction facing) {
+		Doglin d = ModMobs.DOGLIN.create(world, SpawnReason.COMMAND);
+		d.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, facing.getPositiveHorizontalDegrees(), 0);
+		d.initialize(world, world.getLocalDifficulty(pos), SpawnReason.COMMAND, null);
+		d.setPersistent();
+		world.spawnEntity(d);
+		return d;
 	}
 
 	static ItemStack enchanted(ServerWorld world, Gun gun, RegistryKey<Enchantment> enchantment, int level) {
