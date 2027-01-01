@@ -11,6 +11,7 @@ import net.minecraft.util.collection.DefaultedList;
 import org.devines.cheloniculture.behavior.Duel;
 import org.devines.cheloniculture.behavior.Pack;
 import org.devines.cheloniculture.behavior.MinerState;
+import org.devines.cheloniculture.genetics.Catalog;
 import org.devines.cheloniculture.genetics.Genome;
 
 import java.util.List;
@@ -89,6 +90,12 @@ public final class ModAttachments {
 
 	/** How used to riders an untamed mount or pegasus is, out of 100. */
 	public static final AttachmentType<Integer> TEMPER = AttachmentRegistry.createPersistent(id("temper"), Codec.INT);
+
+	/** What a player has scanned (the Genome Scanner's catalog). Kept through death, and nobody else's client hears of it. */
+	public static final AttachmentType<Catalog> CATALOG = AttachmentRegistry.create(id("catalog"), b -> b
+		.persistent(Catalog.CODEC)
+		.copyOnDeath()
+		.syncWith(PacketCodecs.codec(Catalog.CODEC), AttachmentSyncPredicate.targetOnly()));
 
 	/** On a mother turtle between mating and laying. */
 	public static final AttachmentType<Clutch.Parents> PENDING_PARENTS =

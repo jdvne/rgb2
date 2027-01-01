@@ -408,8 +408,10 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 		if (type.equals("barrel")) {
 			matrices.scale(19f / 16f, 0.8f, 20f / 16f);
 			matrices.translate(-0.5f, 0, -0.5f);
+			if (Grayscale.isOn()) Grayscale.dim(vertices, true); // a block's texture is in the block atlas: no gray copy
 			MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(Blocks.BARREL.getDefaultState()
 				.with(BarrelBlock.FACING, Direction.UP).with(BarrelBlock.OPEN, lid > 0), matrices, vertices, light, OverlayTexture.DEFAULT_UV);
+			if (Grayscale.isOn()) Grayscale.dim(vertices, false);
 			matrices.pop();
 			return;
 		}
@@ -417,23 +419,29 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 			matrices.scale(26f / 30f, 0.95f, 20f / 14f); // both halves together are 30 x 14
 			matrices.translate(-1f, 0, -0.5f);
 			CHEST_RIGHT.setLockAndLidPitch(lid);
-			CHEST_RIGHT.render(matrices, TexturedRenderLayers.NORMAL_RIGHT.getVertexConsumer(vertices, RenderLayer::getEntityCutout), light, OverlayTexture.DEFAULT_UV);
+			CHEST_RIGHT.render(matrices, chest(vertices, TexturedRenderLayers.NORMAL_RIGHT), light, OverlayTexture.DEFAULT_UV);
 			matrices.translate(1f, 0, 0);
 			CHEST_LEFT.setLockAndLidPitch(lid);
-			CHEST_LEFT.render(matrices, TexturedRenderLayers.NORMAL_LEFT.getVertexConsumer(vertices, RenderLayer::getEntityCutout), light, OverlayTexture.DEFAULT_UV);
+			CHEST_LEFT.render(matrices, chest(vertices, TexturedRenderLayers.NORMAL_LEFT), light, OverlayTexture.DEFAULT_UV);
 			matrices.pop();
 			return;
 		}
 		matrices.scale(19f / 14f, 0.9f, 20f / 14f); // the chest's 14 x 14 footprint stretched over the shell
 		matrices.translate(-0.5f, 0, -0.5f);
 		CHEST.setLockAndLidPitch(lid);
-		CHEST.render(matrices, TexturedRenderLayers.NORMAL.getVertexConsumer(vertices, RenderLayer::getEntityCutout), light, OverlayTexture.DEFAULT_UV);
+		CHEST.render(matrices, chest(vertices, TexturedRenderLayers.NORMAL), light, OverlayTexture.DEFAULT_UV);
 		matrices.pop();
+	}
+
+	/** A chest's texture comes from the chest atlas; its gray copy is a texture of its own. */
+	private static VertexConsumer chest(VertexConsumerProvider vertices, net.minecraft.client.util.SpriteIdentifier sprite) {
+		if (!Grayscale.isOn()) return sprite.getVertexConsumer(vertices, RenderLayer::getEntityCutout);
+		return vertices.getBuffer(RenderLayer.getEntityCutout(Grayscale.texture(sprite.getTextureId().withPath(p -> "textures/" + p + ".png"))));
 	}
 
 	/** Two crossed sheets of vanilla fire standing on the shell, stepping through the texture's 32 frames. */
 	private static void flames(MatrixStack matrices, VertexConsumerProvider vertices, float age) {
-		VertexConsumer out = vertices.getBuffer(RenderLayer.getEntityCutoutNoCull(FIRE_TEXTURE));
+		VertexConsumer out = vertices.getBuffer(RenderLayer.getEntityCutoutNoCull(Grayscale.texture(FIRE_TEXTURE)));
 		float v0 = ((int) age % 32) / 32f, v1 = v0 + 1 / 32f, w = 7f / 16f, top = 6f / 16f, bottom = 15.5f / 16f;
 		for (int sheet = 0; sheet < 2; sheet++) {
 			matrices.push();
@@ -455,6 +463,6 @@ public class TurtleGearFeature extends FeatureRenderer<TurtleEntityRenderState, 
 	private static Identifier gearTexture(String name) { return Identifier.of(Cheloniculture.MOD_ID, "textures/entity/gear/" + name + ".png"); }
 
 	private static void draw(MatrixStack matrices, VertexConsumerProvider vertices, int light, ModelPart part, Identifier texture) {
-		part.render(matrices, vertices.getBuffer(RenderLayer.getEntityCutoutNoCull(texture)), light, OverlayTexture.DEFAULT_UV);
+		part.render(matrices, vertices.getBuffer(RenderLayer.getEntityCutoutNoCull(Grayscale.texture(texture))), light, OverlayTexture.DEFAULT_UV);
 	}
 }

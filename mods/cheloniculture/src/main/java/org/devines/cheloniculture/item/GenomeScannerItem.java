@@ -6,11 +6,15 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
+import net.minecraft.world.World;
 import org.devines.cheloniculture.Bridge;
 import org.devines.cheloniculture.TurtleHooks;
+import org.devines.cheloniculture.genetics.Catalog;
+import org.devines.cheloniculture.genetics.Genome;
 
-/** Right-click a turtle to open the genetics screen (opened client-side from the synced genome). */
+/** Right-click a turtle to open the genetics screen (opened client-side from the synced genome) and enter it in the player's {@link Catalog}; anywhere else, the catalog opens. */
 public class GenomeScannerItem extends Item {
 	public GenomeScannerItem(Settings settings) { super(settings); }
 
@@ -44,8 +48,16 @@ public class GenomeScannerItem extends Item {
 		if (user.getWorld().isClient) {
 			if (Bridge.openScanner != null) Bridge.openScanner.accept(turtle);
 		} else {
-			TurtleHooks.ensureGenome(turtle); // wild turtles that predate the mod still get a genome
+			Genome genome = TurtleHooks.ensureGenome(turtle); // wild turtles that predate the mod still get a genome
+			if (user instanceof ServerPlayerEntity player) Catalog.record(player, genome);
 		}
+		return ActionResult.SUCCESS;
+	}
+
+	/** In the air, or on anything that has no answer of its own (those pass the click on). */
+	@Override
+	public ActionResult use(World world, PlayerEntity user, Hand hand) {
+		if (world.isClient && Bridge.openCatalog != null) Bridge.openCatalog.run();
 		return ActionResult.SUCCESS;
 	}
 }

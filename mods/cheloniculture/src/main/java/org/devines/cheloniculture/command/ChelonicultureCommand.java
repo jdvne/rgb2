@@ -137,6 +137,7 @@ public final class ChelonicultureCommand {
 			.then(CommandManager.literal("realmincubators").executes(ChelonicultureCommand::realmIncubators))
 			.then(MinerCommands.node())
 			.then(FarmerCommands.node())
+			.then(CatalogCommands.node(TYPES))
 			.then(CommandManager.literal("info").executes(ChelonicultureCommand::info))
 			.then(CommandManager.literal("genes").executes(c -> genes(c, ""))
 					.then(CommandManager.argument("genes", StringArgumentType.greedyString())
@@ -1546,6 +1547,7 @@ public final class ChelonicultureCommand {
 		tideAutomationTest(world, surface.up(24), check);
 		FloorChecks.run(world, surface.up(24), check);
 		noDescriptions(world, check);
+		CatalogCommands.check(world, surface.up(24), check);
 
 		// the demo command's setup really works as a chain
 		BlockPos demo = surface.up(24);
