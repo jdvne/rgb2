@@ -159,6 +159,8 @@ public final class Tuning {
 	// ---- scrantonum armor ------------------------------------------------------------------------------------------
 	/** The share of magical damage each piece keeps off, so half for a set. Even that leaves 50 hearts of a thaumic blast. */
 	public static final float SCRANTONUM_WARD = 0.125f;
+	/** The tools: how many times as fast they mine what is anomalous, and as hard the sword hits what is. */
+	public static final float SCRANTONUM_MINING = 2, SCRANTONUM_STRIKE = 1.5f;
 
 	private Tuning() {}
 }

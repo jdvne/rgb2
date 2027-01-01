@@ -50,6 +50,16 @@ thrown) and Poison, which all share vanilla's two magic types, the Warden's soni
 enchantments too, so it isn't done with armor points but in `Armor.ward`, called by `mixin/WardMixin` just before effects and enchantments. Protection takes its usual share of what is left. The blast still does 50 hearts to
 someone in a full set with Protection IV. New magical damage goes in that tag.
 
+**Scrantonum tools** (sword, pickaxe, axe, shovel, hoe) are diamond's in speed, damage and what they can mine, with twice the durability (3,122). Recipes are vanilla's with Scrantonum Ingots, and Carbon Steel Ingots for the sticks; Scrantonum Ingots
+mend them. What they do beyond diamond is in `Tools`, and goes by two tags, both `#paratech:anomalous`:
+- Blocks: the pickaxe, axe, shovel and hoe mine them twice as fast, Efficiency and Haste included (`mixin/MiningMixin`). That goes for the wrong tool too, which is then twice as fast as a diamond one and still gets no drops. In it: everything of the
+  drones, the Block of Scrantonum, every see-through block (`OPENWORK`), glyphs and the obelisk; and of vanilla's, spawners and vaults, enchanting tables, brewing stands, ender chests, beacons, conduits, respawn anchors, lodestones, crying obsidian,
+  reinforced deepslate, creaking hearts, soul sand and soil, and all sculk.
+- Creatures: the sword does half again as much damage to them, enchantments included, before armor (`mixin/StrikeMixin`). In it: Type Blue Being, Fastfoot, Witch, Evoker, Illusioner, Vex, Warden, Enderman, Endermite, Shulker, Ender Dragon, Wither, both
+  Guardians, Breeze and Creaking.
+
+Anything new of the kind goes in the tag; the self test insists on it for `OPENWORK` and for blocks that hold data.
+
 `/paratech rig armor` shows the sets on armor stands. The check is `command/ArmorChecks`.
 
 ## Paintings
@@ -556,6 +566,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `residue fade [minutes]` (ends the hour of the motes within 64 blocks and ages the clouds there, by 10 minutes if not said; 0 only ends the hour), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

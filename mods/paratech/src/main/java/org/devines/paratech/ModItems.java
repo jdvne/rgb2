@@ -3,8 +3,13 @@ package org.devines.paratech;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.block.Block;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.AxeItem;
+import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.PickaxeItem;
+import net.minecraft.item.ShovelItem;
+import net.minecraft.item.SwordItem;
 import net.minecraft.item.equipment.ArmorMaterial;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -54,6 +59,10 @@ public final class ModItems {
 	/** Helmet, chestplate, leggings and boots. */
 	public static final List<Item> CARBON_STEEL_ARMOR = armor("carbon_steel", Armor.CARBON_STEEL), SCRANTONUM_ARMOR = armor("scrantonum", Armor.SCRANTONUM);
 
+	/** Sword, pickaxe, axe, shovel and hoe, each with the numbers of vanilla's diamond one. */
+	public static final List<Item> SCRANTONUM_TOOLS = List.of(register("scrantonum_sword", s -> new SwordItem(Tools.SCRANTONUM, 3, -2.4f, s)), register("scrantonum_pickaxe", s -> new PickaxeItem(Tools.SCRANTONUM, 1, -2.8f, s)),
+		register("scrantonum_axe", s -> new AxeItem(Tools.SCRANTONUM, 5, -3, s)), register("scrantonum_shovel", s -> new ShovelItem(Tools.SCRANTONUM, 1.5f, -3, s)), register("scrantonum_hoe", s -> new HoeItem(Tools.SCRANTONUM, -3, 0, s)));
+
 	/** Vanilla has none in 1.21.4. */
 	public static final Item COPPER_NUGGET = part("copper_nugget");
 	public static final Item GUIDE_TO_HIDE_TANNING = register("guide_to_hide_tanning_vol_3", GuideItem::new);
@@ -87,7 +96,7 @@ public final class ModItems {
 					IRON_GEARBOX, STEEL_GEARBOX, SCRANTONUM_GEARBOX, NETHERITE_GEARBOX, BASIC_MACHINE_CORE, COMPLEX_MACHINE_CORE,
 					REDSTONE_JEWEL, LAPIS_JEWEL, DIAMOND_JEWEL, GOLD_JEWEL, BLURITE_JEWEL, BALANCE_JEWEL}) e.add(i);
 				e.add(DURABLE_PLATING); e.add(ELECTRONIC_PLATING);
-				CARBON_STEEL_ARMOR.forEach(e::add); SCRANTONUM_ARMOR.forEach(e::add);
+				CARBON_STEEL_ARMOR.forEach(e::add); SCRANTONUM_ARMOR.forEach(e::add); SCRANTONUM_TOOLS.forEach(e::add);
 				SHEETS.forEach(e::add); ENCODED.forEach(e::add);
 				e.add(ModBlocks.ALLOY_FURNACE); e.add(ModBlocks.RECONSTITUTION_TABLE);
 				e.add(ANOMALOUS_DATA_TOOL); e.add(tool(AnomalyData.values()));

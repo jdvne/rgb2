@@ -1,0 +1,182 @@
+{
+  "values": [
+    {
+      "id": "#paratech:drone_shells",
+      "required": false
+    },
+    {
+      "id": "#paratech:drone_components",
+      "required": false
+    },
+    {
+      "id": "paratech:scrantonum_block",
+      "required": false
+    },
+    {
+      "id": "paratech:item_bridge",
+      "required": false
+    },
+    {
+      "id": "paratech:power_bridge",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_1",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_2",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_3",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_4",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_5",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_6",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_7",
+      "required": false
+    },
+    {
+      "id": "paratech:perpetual_motion_generator_8",
+      "required": false
+    },
+    {
+      "id": "paratech:electronum_battery_bank",
+      "required": false
+    },
+    {
+      "id": "paratech:creative_generator",
+      "required": false
+    },
+    {
+      "id": "paratech:gateway_experiment",
+      "required": false
+    },
+    {
+      "id": "paratech:reconstitution_table",
+      "required": false
+    },
+    {
+      "id": "paratech:reconstitution_machine",
+      "required": false
+    },
+    {
+      "id": "paratech:thaumaturgy_experiment",
+      "required": false
+    },
+    {
+      "id": "paratech:thaumaturgy_experiment_2",
+      "required": false
+    },
+    {
+      "id": "paratech:glyph_experiment",
+      "required": false
+    },
+    {
+      "id": "paratech:processing_experiment",
+      "required": false
+    },
+    {
+      "id": "paratech:processing_experiment_2",
+      "required": false
+    },
+    {
+      "id": "paratech:spawner_generator",
+      "required": false
+    },
+    {
+      "id": "paratech:obelisk_basalt",
+      "required": false
+    },
+    {
+      "id": "paratech:obelisk_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:obelisk_basalt_stairs",
+      "required": false
+    },
+    {
+      "id": "paratech:obelisk_heart",
+      "required": false
+    },
+    {
+      "id": "paratech:spatial_loop",
+      "required": false
+    },
+    {
+      "id": "paratech:speed_reduction_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:hunger_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:blindness_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:no_backwards_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:overheating_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:grounded_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:speed_increase_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:tunneled_glyph",
+      "required": false
+    },
+    {
+      "id": "paratech:glitched_residue",
+      "required": false
+    },
+    {
+      "id": "paratech:thaumic_residue",
+      "required": false
+    },
+    "minecraft:spawner",
+    "minecraft:trial_spawner",
+    "minecraft:vault",
+    "minecraft:enchanting_table",
+    "minecraft:brewing_stand",
+    "minecraft:ender_chest",
+    "minecraft:beacon",
+    "minecraft:conduit",
+    "minecraft:respawn_anchor",
+    "minecraft:lodestone",
+    "minecraft:crying_obsidian",
+    "minecraft:end_gateway",
+    "minecraft:reinforced_deepslate",
+    "minecraft:sculk",
+    "minecraft:sculk_vein",
+    "minecraft:sculk_catalyst",
+    "minecraft:sculk_sensor",
+    "minecraft:calibrated_sculk_sensor",
+    "minecraft:sculk_shrieker",
+    "minecraft:creaking_heart",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil"
+  ]
+}
