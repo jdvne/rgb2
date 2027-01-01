@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BYR",
+    "  T"
+  ],
+  "key": {
+    "B": "gunner:long_barrel",
+    "R": "gunner:receiver",
+    "T": "gunner:trigger",
+    "Y": "gunner:cylinder"
+  },
+  "result": {
+    "id": "gunner:judge_shotgun",
+    "count": 1
+  }
+}

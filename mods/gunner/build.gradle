@@ -1,0 +1,7 @@
+apply from: "${rootProject.projectDir}/gradle/mod.gradle"
+
+// Gunner is built on both: parts are machined in Rubies' machining table, of Paratech's carbon steel. A pack without either has no Gunner (root build.gradle).
+dependencies {
+	implementation project(path: ':rubies', configuration: 'namedElements')
+	implementation project(path: ':paratech', configuration: 'namedElements')
+}

@@ -1,0 +1,14 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "gunner:crafting_special_silencer",
+  "category": "equipment"
+}

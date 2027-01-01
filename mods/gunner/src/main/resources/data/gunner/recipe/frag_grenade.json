@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " N ",
+    "IGI",
+    " I "
+  ],
+  "key": {
+    "N": "minecraft:tripwire_hook",
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gunpowder"
+  },
+  "result": {
+    "id": "gunner:frag_grenade",
+    "count": 2
+  }
+}

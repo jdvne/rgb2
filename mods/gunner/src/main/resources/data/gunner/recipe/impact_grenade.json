@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " N ",
+    "LGL",
+    " L "
+  ],
+  "key": {
+    "N": "minecraft:flint",
+    "L": "gunner:lead_ingot",
+    "G": "minecraft:gunpowder"
+  },
+  "result": {
+    "id": "gunner:impact_grenade",
+    "count": 2
+  }
+}

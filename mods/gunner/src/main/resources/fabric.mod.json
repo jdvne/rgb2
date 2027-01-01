@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "gunner",
+	"version": "${version}",
+	"name": "Gunner",
+	"description": "Guns machined in Rubies' machining table from Paratech's carbon steel: lead, ammunition, silencers, grenades and enchantments for them.",
+	"authors": ["Josh"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["org.devines.gunner.Gunner"],
+		"client": ["org.devines.gunner.client.GunnerClient"]
+	},
+	"mixins": ["gunner.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"rubies": "*",
+		"paratech": "*"
+	}
+}

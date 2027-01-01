@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "gunner:lead_nugget",
+    "gunner:lead_nugget",
+    "gunner:lead_nugget",
+    "minecraft:gunpowder",
+    "minecraft:paper",
+    "gunner:copper_casings"
+  ],
+  "result": {
+    "id": "gunner:shotgun_shell",
+    "count": 8
+  }
+}

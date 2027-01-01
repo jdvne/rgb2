@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BRK",
+    "MT "
+  ],
+  "key": {
+    "B": "gunner:long_barrel",
+    "K": "gunner:gun_stock",
+    "M": "gunner:magazine",
+    "R": "gunner:receiver",
+    "T": "gunner:trigger"
+  },
+  "result": {
+    "id": "gunner:assault_rifle",
+    "count": 1
+  }
+}

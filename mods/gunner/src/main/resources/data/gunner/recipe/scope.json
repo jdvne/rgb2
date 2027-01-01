@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "rubies:machining",
+  "pattern": [
+    "SGS"
+  ],
+  "key": {
+    "S": "paratech:carbon_steel_ingot",
+    "G": "minecraft:spyglass"
+  },
+  "result": {
+    "id": "gunner:scope",
+    "count": 1
+  }
+}

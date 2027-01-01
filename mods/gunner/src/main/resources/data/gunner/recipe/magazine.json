@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "rubies:machining",
+  "pattern": [
+    "SCS",
+    "SCS"
+  ],
+  "key": {
+    "S": "paratech:carbon_steel_ingot",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "gunner:magazine",
+    "count": 1
+  }
+}

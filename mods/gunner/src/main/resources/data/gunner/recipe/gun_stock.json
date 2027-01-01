@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "rubies:machining",
+  "pattern": [
+    "TTTS",
+    "TT  "
+  ],
+  "key": {
+    "T": "minecraft:stick",
+    "S": "paratech:carbon_steel_ingot"
+  },
+  "result": {
+    "id": "gunner:gun_stock",
+    "count": 1
+  }
+}

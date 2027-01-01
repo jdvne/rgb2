@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "lead_ingot",
+  "ingredient": "gunner:lead_dust",
+  "result": {
+    "id": "gunner:lead_ingot"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

@@ -1,0 +1,42 @@
+package org.devines.gunner;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.util.Identifier;
+import org.devines.gunner.command.GunnerCommand;
+import org.devines.gunner.net.Net;
+import org.devines.gunner.shoot.Rewind;
+import org.devines.gunner.shoot.Trigger;
+import org.devines.packcore.PackCore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Gunner: lead, guns and what they fire. Design: docs/gunner.md; numbers: {@link Tuning}. */
+public class Gunner implements ModInitializer {
+	public static final String MOD_ID = "gunner";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	public static Identifier id(String path) { return Identifier.of(MOD_ID, path); }
+
+	/** Gunner is built of Rubies' and Paratech's things, so it is off when either is. Ask this, not {@code PackCore.isEnabled("gunner")}. */
+	public static boolean enabled() { return PackCore.isEnabled(MOD_ID) && PackCore.isEnabled("rubies") && PackCore.isEnabled("paratech"); }
+
+	@Override
+	public void onInitialize() {
+		if (!enabled()) {
+			if (PackCore.isEnabled(MOD_ID)) LOGGER.warn("Gunner is off, because Rubies or Paratech is");
+			return;
+		}
+		ModData.register();
+		ModBlocks.register();
+		ModItems.register();
+		ModSounds.register();
+		ModWorld.register();
+		Enchants.register();
+		Net.register();
+		Trigger.register();
+		Rewind.register();
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> GunnerCommand.register(dispatcher));
+		LOGGER.info("Gunner loaded");
+	}
+}

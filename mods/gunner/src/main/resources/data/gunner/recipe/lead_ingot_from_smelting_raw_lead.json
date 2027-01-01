@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "lead_ingot",
+  "ingredient": "gunner:raw_lead",
+  "result": {
+    "id": "gunner:lead_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

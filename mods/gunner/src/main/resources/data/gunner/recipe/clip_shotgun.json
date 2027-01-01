@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BRK",
+    "bMT"
+  ],
+  "key": {
+    "B": "gunner:long_barrel",
+    "K": "gunner:gun_stock",
+    "M": "gunner:magazine",
+    "R": "gunner:receiver",
+    "T": "gunner:trigger",
+    "b": "gunner:short_barrel"
+  },
+  "result": {
+    "id": "gunner:clip_shotgun",
+    "count": 1
+  }
+}
