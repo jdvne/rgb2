@@ -46,9 +46,19 @@ Crafted from ingots in vanilla's shapes, mended with the same ingots, and enchan
 | Scrantonum | 3, 8, 6, 3 | 2 | x66 | 10 |
 
 **Scrantonum Armor** also keeps off magic: an eighth of it for each piece, half for a set (`Tuning.SCRANTONUM_WARD`). Magic is the damage type tag `#paratech:magical`: Witches, Evoker fangs, potions of Harming (drunk or
-thrown) and Poison, which all share vanilla's two magic types, a Type Blue Being's sapping, glitched residue and the blast of a Thaumaturgy Experiment 2. All of those pass armor, and the blast and the Being pass Resistance and
+thrown) and Poison, which all share vanilla's two magic types, the Warden's sonic boom (not its blows), a Type Blue Being's sapping, glitched residue and the blast of a Thaumaturgy Experiment 2. All of those pass armor, and the blast and the Being pass Resistance and
 enchantments too, so it isn't done with armor points but in `Armor.ward`, called by `mixin/WardMixin` just before effects and enchantments. Protection takes its usual share of what is left. The blast still does 50 hearts to
 someone in a full set with Protection IV. New magical damage goes in that tag.
+
+**Scrantonum tools** (sword, pickaxe, axe, shovel, hoe) are diamond's in speed, damage and what they can mine, with twice the durability (3,122). Recipes are vanilla's with Scrantonum Ingots, and Carbon Steel Ingots for the sticks; Scrantonum Ingots
+mend them. What they do beyond diamond is in `Tools`, and goes by two tags, both `#paratech:anomalous`:
+- Blocks: the pickaxe, axe, shovel and hoe mine them twice as fast, Efficiency and Haste included (`mixin/MiningMixin`). That goes for the wrong tool too, which is then twice as fast as a diamond one and still gets no drops. In it: everything of the
+  drones, the Block of Scrantonum, every see-through block (`OPENWORK`), glyphs and the obelisk; and of vanilla's, spawners and vaults, enchanting tables, brewing stands, ender chests, beacons, conduits, respawn anchors, lodestones, crying obsidian,
+  reinforced deepslate, creaking hearts, soul sand and soil, and all sculk.
+- Creatures: the sword does half again as much damage to them, enchantments included, before armor (`mixin/StrikeMixin`). In it: Type Blue Being, Fastfoot, Witch, Evoker, Illusioner, Vex, Warden, Enderman, Endermite, Shulker, Ender Dragon, Wither, both
+  Guardians, Breeze and Creaking.
+
+Anything new of the kind goes in the tag; the self test insists on it for `OPENWORK` and for blocks that hold data.
 
 `/paratech rig armor` shows the sets on armor stands. The check is `command/ArmorChecks`.
 
@@ -468,8 +478,12 @@ Then (`Blasts`), within 40 blocks:
 - It takes chunk sections from the middle out, for 10 ms a tick, one or two seconds in all; the self test logs the longest tick. What is left to do is saved with the world, and which blocks go is a function of a seed and
   the place, so a restart in the middle changes nothing. It never loads a chunk: parts of the crater in chunks that aren't loaded are made when they next are.
 - No neighbor hears of it, so nothing floods, falls or pops off: water stands like a wall and sand hangs until something next to it changes. That is what keeps the server alive under an ocean.
-- One in 50 of the blocks that go leaves a cloud of **residue** instead of air, half of them glitched (4 hearts at every touch, twice a second, past armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player.
-  A full, see-through block that floats and can be walked through; any part of it counts as touched. What was air before stays air, so the sky over a crater is clear. It stays until it is broken (by hand, at once), built over or washed away, and has no item.
+- One in 30 of all places that are empty afterwards, whether a block was there or air, gets a cloud of **residue**: up to 9,000 of them, open sky included, but none within 3 blocks of the middle. Half are glitched (4 hearts at every touch, twice a
+  second, past armor; half that in a set of Scrantonum Armor), half thaumic (a random potion's effect every 2 seconds, for 20 seconds). For any mob or player. Whoever goes straight to the middle without looking meets 5 of them on foot and 7 flying,
+  half of them glitched (the self test walks 1,000 ways in and logs it): death for most, 5 hearts in a set.
+- A cloud is a full, see-through block that floats and can be walked through; any part of it counts as touched. Nothing gets rid of it: no tool, explosion, piston, water, bucket, block put in its place or Breaking Machine, only creative players. It has no item.
+- The clouds stay as long as the mote. After that each goes at random (one in 9 of its random ticks): half are gone in 7 minutes, 99 in 100 in 47, counting only time with a player within 128 blocks or so. `Motes` keeps where each mote is and when its hour ends,
+  saved with the world, so that is right even if nobody was there. Clouds of craters from older versions, which nobody broke, fade too if no mote is left. They go without telling their neighbors, as they came.
 - An **orange mote** (`OrangeMote`) hangs in the middle for an hour of game time, whether or not its chunk is loaded. Nothing can touch it. It gives T3 Thaumaturgy, and looking at it gives Blind Spot by the rules for class E glyphs.
 
 ## Micro-Factory
@@ -522,8 +536,10 @@ bookshelf                              bookshelf        (T1 Thaumaturgy and T1 M
 
 Use the experiment with 30 levels to activate it (free in creative); use it again to shut it down, which gives nothing back. A click counts only when the button was let go for a second, so that holding
 it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) and sends one Type Blue Being at once, 12 to 18 blocks away, and the next a minute after that one is gone, for as long as it is on.
-- `thaumaturgy/ThaumaturgyExperimentBlockEntity` knows its being only by id. Whenever that one isn't around (dead, despawned, unloaded) the minute runs. A being that comes back after it was replaced finds
-  out and vanishes, so there is never more than one. In Peaceful it sends none.
+- While it runs it calls every Type Blue Being within 32 blocks, twice a second: from eggs, from before it was last shut down, anyone's. They make for it like its own. Of several running experiments a being goes for the nearest, but one
+  that was sent by an experiment, or is in a fight, stays with its own while that runs.
+- It sends one only when none is after it: at the start, if none is around, and a minute after the last is gone (dead, despawned, unloaded). So switching it on and off adds no beings. One that was unloaded and replaced in the meantime
+  vanishes when it is back, and none is sent while 8 are in range (two experiments side by side). In Peaceful it sends none.
 - `mob/TypeBlueBeing`: dark blue, featureless, just under three blocks tall, 100 health. It makes for its experiment and ignores players until it is within 10 blocks of the experiment itself; then it takes on the
   nearest player who is too, and doesn't let go until they are dead, gone, in creative, or 30 blocks from the experiment. With nobody there it shuts the experiment down after 10 seconds within a block of it.
 - Within 3 blocks (between the two hitboxes, walls or not) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every
@@ -550,6 +566,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
-`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `residue fade [minutes]` (ends the hour of the motes within 64 blocks and ages the clouds there, by 10 minutes if not said; 0 only ends the hour), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

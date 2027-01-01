@@ -101,6 +101,11 @@ public final class Tuning {
 	/** Blocks away from it a being turns up, and ticks after one died until the next. */
 	public static final double BEING_SPAWN_MIN = 12, BEING_SPAWN_MAX = 18;
 	public static final int BEING_RESPAWN = 1_200;
+	/** Blocks around a running experiment in which it draws every being that has none of its own, and ticks between its looks for them. */
+	public static final double BEING_CALL = 32;
+	public static final int BEING_CALL_INTERVAL = 10;
+	/** With this many in that range, whoever's they are, it sends no more. */
+	public static final int BEING_CROWD = 8;
 	/** An iron golem's; an enderman's; and blocks a tick when it phases, about as fast as it walks. */
 	public static final double BEING_HEALTH = 100, BEING_SPEED = 0.3, BEING_PHASE_SPEED = 0.2;
 	/** Blocks from the experiment within which players are attacked, and at which it lets go of one. */
@@ -133,8 +138,15 @@ public final class Tuning {
 	public static final int BLAST_SECTIONS = 8;
 	/** Ticks before it looks again for chunks that weren't loaded. */
 	public static final int BLAST_RETRY = 20;
-	/** Of the places a blast empties, how many get a cloud of residue instead of air: half of them glitched, half thaumic. One in 50 is some 5,000 of them deep in rock, half that at the surface. */
-	public static final double RESIDUE_SHARE = 0.02;
+	/**
+	 * Of all places in a blast's reach that are empty after it, how many get a cloud of residue: half of them glitched, half thaumic. That is up to 9,000 of them, and whoever goes straight
+	 * to the middle without looking meets five on foot and seven flying.
+	 */
+	public static final double RESIDUE_SHARE = 1 / 30.0;
+	/** None this near the middle, so the mote can be seen and reached. */
+	public static final int RESIDUE_CLEAR = 3;
+	/** Once the mote is gone, one in this many of a cloud's random ticks (every 68 seconds or so) ends it: half of them go in 7 minutes, all but one in a hundred in 47. */
+	public static final int RESIDUE_FADE = 9;
 	/** Half hearts for every touch: twice a second, past armor. */
 	public static final float GLITCHED_DAMAGE = 8;
 	/** Ticks between two effects, and how long each lasts. */
@@ -147,6 +159,8 @@ public final class Tuning {
 	// ---- scrantonum armor ------------------------------------------------------------------------------------------
 	/** The share of magical damage each piece keeps off, so half for a set. Even that leaves 50 hearts of a thaumic blast. */
 	public static final float SCRANTONUM_WARD = 0.125f;
+	/** The tools: how many times as fast they mine what is anomalous, and as hard the sword hits what is. */
+	public static final float SCRANTONUM_MINING = 2, SCRANTONUM_STRIKE = 1.5f;
 
 	private Tuning() {}
 }

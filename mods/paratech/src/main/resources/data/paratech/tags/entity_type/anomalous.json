@@ -1,0 +1,26 @@
+{
+  "values": [
+    {
+      "id": "paratech:type_blue_being",
+      "required": false
+    },
+    {
+      "id": "paratech:fastfoot",
+      "required": false
+    },
+    "minecraft:witch",
+    "minecraft:evoker",
+    "minecraft:illusioner",
+    "minecraft:vex",
+    "minecraft:warden",
+    "minecraft:enderman",
+    "minecraft:endermite",
+    "minecraft:shulker",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:guardian",
+    "minecraft:elder_guardian",
+    "minecraft:breeze",
+    "minecraft:creaking"
+  ]
+}

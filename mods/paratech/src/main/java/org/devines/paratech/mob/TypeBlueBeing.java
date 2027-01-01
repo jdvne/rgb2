@@ -49,7 +49,7 @@ import java.util.Set;
 
 /**
  * What a Thaumaturgy Experiment attracts. While its experiment ({@link #home}) runs, it makes for it, turns on players near it, and shuts it
- * down if left alone beside it. Without one it is an ordinary wanderer that only strikes back.
+ * down if left alone beside it. Without one it is an ordinary wanderer that only strikes back, until a running one near it {@link #call calls}.
  *
  * <p>It walks wherever there is a way. Where there is none it <i>phases</i>: no collisions, no gravity, straight at its goal, until it can walk
  * again. One that loses its goal inside a wall first makes for the nearest place to stand ({@link #settle}).
@@ -65,6 +65,9 @@ public class TypeBlueBeing extends HostileEntity {
 	private static final int WAY_OUT = 12;
 
 	@Nullable private BlockPos home;
+	/** Which of its experiment's waves it belongs to, and whether that experiment sent it, rather than found it. */
+	private int wave;
+	private boolean sent;
 	/** Whether the experiment ran last tick. */
 	private boolean active;
 	private boolean phasing, sapping;
@@ -91,7 +94,31 @@ public class TypeBlueBeing extends HostileEntity {
 
 	// ---- its experiment ------------------------------------------------------------------------------------------------
 
-	public void setHome(@Nullable BlockPos home) { this.home = home; }
+	/** Takes an experiment for its own. */
+	public void follow(ThaumaturgyExperimentBlockEntity experiment, boolean sent) {
+		home = experiment.getPos();
+		wave = experiment.wave();
+		this.sent = sent;
+	}
+
+	public boolean isAfter(ThaumaturgyExperimentBlockEntity experiment) { return experiment.getPos().equals(home); }
+
+	/**
+	 * A running experiment in range calls. Returns whether it is after that one now. One that was sent by another stays with that while it runs, and so does one in a fight;
+	 * of several, any other goes to the nearest. One that this experiment has replaced in the meantime vanishes.
+	 */
+	public boolean call(ThaumaturgyExperimentBlockEntity by) {
+		if (isAfter(by)) {
+			if (wave == by.wave()) return true;
+			if (getWorld() instanceof ServerWorld world) world.spawnParticles(MIST, getX(), getBodyY(0.5), getZ(), 30, 0.3, 0.8, 0.3, 0);
+			discard();
+			return false;
+		}
+		if (experiment() != null && (sent || getTarget() != null || squaredDistanceTo(home.toCenterPos()) <= squaredDistanceTo(by.getPos().toCenterPos()))) return false;
+		follow(by, false);
+		return true;
+	}
+
 	public boolean isPhasing() { return phasing; }
 	/** Whether it is taking health from its target right now. */
 	public boolean isSapping() { return sapping; }
@@ -101,7 +128,10 @@ public class TypeBlueBeing extends HostileEntity {
 	private ThaumaturgyExperimentBlockEntity experiment() {
 		if (home == null || !(getWorld() instanceof ServerWorld world)) return null;
 		var chunk = world.getChunkManager().getWorldChunk(home.getX() >> 4, home.getZ() >> 4);
-		return chunk != null && chunk.getBlockEntity(home) instanceof ThaumaturgyExperimentBlockEntity e && e.running() ? e : null;
+		if (chunk == null) return null;
+		if (chunk.getBlockEntity(home) instanceof ThaumaturgyExperimentBlockEntity e && e.running()) return e;
+		home = null; // off or gone, so it is free; if it is started again with this one around, it calls
+		return null;
 	}
 
 	/** Those it may turn on. */
@@ -127,12 +157,7 @@ public class TypeBlueBeing extends HostileEntity {
 	protected void mobTick(ServerWorld world) {
 		super.mobTick(world);
 		ThaumaturgyExperimentBlockEntity experiment = experiment();
-		if (experiment != null && !experiment.isBeing(this)) { // replaced while it was away
-			world.spawnParticles(MIST, getX(), getBodyY(0.5), getZ(), 30, 0.3, 0.8, 0.3, 0);
-			discard();
-			return;
-		}
-		if (active && experiment == null) setTarget(null);
+		if (active != (experiment != null)) setTarget(null);
 		active = experiment != null;
 		if (getTarget() != null && !keeps(getTarget())) setTarget(null);
 		if (active && !(getTarget() instanceof PlayerEntity)) {
@@ -358,6 +383,8 @@ public class TypeBlueBeing extends HostileEntity {
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
 		if (home != null) nbt.putLong("Home", home.asLong());
+		nbt.putInt("Wave", wave);
+		nbt.putBoolean("Sent", sent);
 		nbt.putBoolean("Phasing", phasing);
 		nbt.putInt("Beside", beside);
 	}
@@ -366,6 +393,8 @@ public class TypeBlueBeing extends HostileEntity {
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
 		home = nbt.contains("Home") ? BlockPos.fromLong(nbt.getLong("Home")) : null;
+		wave = nbt.getInt("Wave");
+		sent = nbt.getBoolean("Sent");
 		phasing = noClip = nbt.getBoolean("Phasing");
 		beside = nbt.getInt("Beside");
 	}

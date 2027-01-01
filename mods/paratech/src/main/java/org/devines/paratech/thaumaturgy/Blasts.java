@@ -188,25 +188,31 @@ public final class Blasts extends PersistentState {
 
 	private static void clear(ServerWorld world, Blast blast, ChunkSectionPos section) {
 		WorldChunk chunk = world.getChunkManager().getWorldChunk(section.getX(), section.getZ());
+		boolean empty = chunk.getSection(chunk.sectionCoordToIndex(section.getY())).isEmpty(); // open sky: only the clouds to see to
 		BlockPos c = blast.center;
 		BlockPos.Mutable pos = new BlockPos.Mutable();
 		int bottom = Math.max(section.getMinY(), world.getBottomY());
 		for (int y = bottom; y <= section.getMaxY(); y++) for (int z = section.getMinZ(); z <= section.getMaxZ(); z++) for (int x = section.getMinX(); x <= section.getMaxX(); x++) {
 			int dx = x - c.getX(), dy = y - c.getY(), dz = z - c.getZ();
 			if (dx * dx + dy * dy + dz * dz > blast.radius * blast.radius) continue;
-			BlockState was = chunk.getBlockState(pos.set(x, y, z));
-			if (was.isAir() || was.getHardness(world, pos) < 0 || was.isIn(IMMUNE) || roll(blast.seed, pos) >= Tuning.BLAST_SHARE) continue;
-			blast.removed++;
-			BlockState now = residue(blast.seed, pos);
-			if (was != now) replace(world, chunk, pos.toImmutable(), was, now);
+			BlockState now = residue(blast.seed, c, pos.set(x, y, z));
+			if (empty && now.isAir()) continue;
+			BlockState was = chunk.getBlockState(pos);
+			if (was.isAir()) {
+				if (now.isAir()) continue;
+			} else {
+				if (was.getHardness(world, pos) < 0 || was.isIn(IMMUNE) || roll(blast.seed, pos) >= Tuning.BLAST_SHARE) continue;
+				blast.removed++;
+			}
+			replace(world, chunk, pos.toImmutable(), was, now);
 		}
 		world.spawnParticles(ParticleTypes.EXPLOSION, true, false, section.getMinX() + 8, section.getMinY() + 8, section.getMinZ() + 8, 4, 5, 5, 5, 0);
 	}
 
-	/** What is there instead: mostly air, or a cloud of residue. */
-	private static BlockState residue(long seed, BlockPos pos) {
+	/** What is in a place that is empty after the blast: mostly air, or a cloud of residue. */
+	public static BlockState residue(long seed, BlockPos center, BlockPos pos) {
 		double roll = roll(~seed, pos);
-		if (roll >= Tuning.RESIDUE_SHARE) return Blocks.AIR.getDefaultState();
+		if (roll >= Tuning.RESIDUE_SHARE || center.getSquaredDistance(pos) <= Tuning.RESIDUE_CLEAR * Tuning.RESIDUE_CLEAR) return Blocks.AIR.getDefaultState();
 		return (roll < Tuning.RESIDUE_SHARE / 2 ? ModBlocks.GLITCHED_RESIDUE : ModBlocks.THAUMIC_RESIDUE).getDefaultState();
 	}
 

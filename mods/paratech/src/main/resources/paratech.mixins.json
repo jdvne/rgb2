@@ -6,8 +6,10 @@
 		"BucketFluidAccessor",
 		"ChunkGeneratorAccessor",
 		"CountedSmeltingMixin",
+		"MiningMixin",
 		"MobEntityMixin",
 		"SpillMixin",
+		"StrikeMixin",
 		"TeleportAccessor",
 		"WardMixin"
 	],

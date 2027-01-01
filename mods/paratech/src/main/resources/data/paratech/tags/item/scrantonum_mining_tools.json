@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "paratech:scrantonum_pickaxe",
+      "required": false
+    },
+    {
+      "id": "paratech:scrantonum_axe",
+      "required": false
+    },
+    {
+      "id": "paratech:scrantonum_shovel",
+      "required": false
+    },
+    {
+      "id": "paratech:scrantonum_hoe",
+      "required": false
+    }
+  ]
+}

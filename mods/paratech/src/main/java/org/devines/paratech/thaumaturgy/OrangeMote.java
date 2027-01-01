@@ -31,6 +31,7 @@ public class OrangeMote extends Entity {
 		OrangeMote mote = new OrangeMote(ModBlocks.ORANGE_MOTE, world);
 		mote.setPosition(at.getX() + 0.5, at.getY() + 0.5 - mote.getHeight() / 2, at.getZ() + 0.5);
 		world.spawnEntity(mote);
+		Motes.add(world, mote.getUuid(), at, mote.until);
 		return mote;
 	}
 
@@ -43,6 +44,14 @@ public class OrangeMote extends Entity {
 		if (getWorld().isClient) {
 			if (random.nextInt(3) == 0) getWorld().addParticle(ParticleTypes.SMALL_FLAME, getParticleX(1), getRandomBodyY(), getParticleZ(1), 0, 0.01, 0);
 		} else if (left() <= 0) discard();
+		else Motes.add((ServerWorld) getWorld(), getUuid(), getBlockPos(), until);
+	}
+
+	/** Its clouds begin to fade, whatever ended it. */
+	@Override
+	public void remove(RemovalReason reason) {
+		if (reason.shouldDestroy() && getWorld() instanceof ServerWorld world) Motes.remove(world, getUuid());
+		super.remove(reason);
 	}
 
 	/** From anywhere in the crater. */

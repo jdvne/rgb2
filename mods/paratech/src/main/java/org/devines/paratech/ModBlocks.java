@@ -146,7 +146,7 @@ public final class ModBlocks {
 		.registryKey(key("spatial_loop")).strength(-1f, 3_600_000f).noCollision().nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
 
 	public static final Block THAUMATURGY_EXPERIMENT_2 = register("thaumaturgy_experiment_2", s -> new ThaumaturgyExperiment2Block(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_2_BE), open(MapColor.ORANGE).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperiment2Block.LIT) ? 15 : 4));
-	/** What its explosion leaves on the ground. No items. */
+	/** What its explosion leaves in the air. No items, and only creative players can break them. */
 	public static final Block GLITCHED_RESIDUE = bare("glitched_residue", s -> new ResidueBlock(s, true), residue(MapColor.CYAN)), THAUMIC_RESIDUE = bare("thaumic_residue", s -> new ResidueBlock(s, false), residue(MapColor.PURPLE));
 
 	/** One for each cognitohazard that has a glyph, in the enum's order. Only creative players can break them, or have them as items. */
@@ -220,7 +220,7 @@ public final class ModBlocks {
 	}
 
 	private static AbstractBlock.Settings residue(MapColor color) {
-		return AbstractBlock.Settings.create().mapColor(color).sounds(BlockSoundGroup.SCULK_VEIN).breakInstantly().noCollision().nonOpaque().replaceable().dropsNothing().pistonBehavior(PistonBehavior.DESTROY);
+		return AbstractBlock.Settings.create().mapColor(color).sounds(BlockSoundGroup.SCULK_VEIN).strength(-1f, 3_600_000f).noCollision().nonOpaque().ticksRandomly().dropsNothing().pistonBehavior(PistonBehavior.BLOCK);
 	}
 
 	/** A block that has no item. */

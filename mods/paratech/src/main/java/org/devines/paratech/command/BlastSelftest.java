@@ -40,6 +40,7 @@ import org.devines.paratech.memetic.Cognitohazards;
 import org.devines.paratech.memetic.GlyphBlock;
 import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.thaumaturgy.Blasts;
+import org.devines.paratech.thaumaturgy.Motes;
 import org.devines.paratech.thaumaturgy.OrangeMote;
 import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2Block;
 import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2BlockEntity;
@@ -63,8 +64,11 @@ final class BlastSelftest {
 		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, ModItems.tool(AnomalyData.THAUMATURGY_1));
 		check.accept(table.preview().isEmpty(), "needs T2 Thaumaturgy data");
 		residue(r, player, check);
+		lasting(r, check);
+		crossing(check);
 		mote(r, player, check);
 		blast(world, player, check);
+		sky(world, check);
 		away(world, check);
 	}
 
@@ -201,7 +205,7 @@ final class BlastSelftest {
 		}
 		check.accept(!Blasts.active(world) && ticks > 4, "the blocks go over several ticks, through a restart, " + ticks);
 
-		int solid = 0, gone = 0, firmGone = 0, outside = 0, glitched = 0, thaumic = 0, loose = 0, left = 0, bedrock = 0, scrantonum = 0;
+		int solid = 0, gone = 0, firmGone = 0, outside = 0, glitched = 0, thaumic = 0, open = 0, loose = 0, close = 0, left = 0, bedrock = 0, scrantonum = 0;
 		int[] in = new int[8], cut = new int[8], shellIn = new int[2], shellCut = new int[2];
 		for (var e : was.entrySet()) {
 			BlockPos p = e.getKey();
@@ -211,7 +215,9 @@ final class BlastSelftest {
 			if (residue) {
 				if (now.isOf(ModBlocks.GLITCHED_RESIDUE)) glitched++; else thaumic++;
 				if (old.isAir()) loose++;
+				if (distance(p, c) <= Tuning.RESIDUE_CLEAR) close++;
 			}
+			if (old.isAir()) open++;
 			if (now.hasBlockEntity() != (world.getBlockEntity(p) != null)) left++;
 			if (old.isAir()) continue;
 			if (old.getHardness(world, p) < 0) { if (old.isOf(Blocks.BEDROCK)) bedrock++; if (now != old) firmGone++; continue; }
@@ -228,16 +234,41 @@ final class BlastSelftest {
 		check.accept(firmGone == 0 && bedrock > 20, "nothing unbreakable goes, " + firmGone + " did; " + bedrock + " bedrock");
 		check.accept(outside == 0, "nothing beyond its reach changes, " + outside + " did");
 		check.accept(scrantonum == 200, "every block made of Scrantonum stays, got " + scrantonum + " of 200");
-		double clouds = (glitched + thaumic) / (double) gone;
-		check.accept(clouds > 0.017 && clouds < 0.023 && Math.abs(glitched - thaumic) < 0.15 * (glitched + thaumic), "clouds of residue take the place of one block in 50, half of each kind: " + glitched + " glitched and " + thaumic + " thaumic of " + gone);
-		check.accept(loose == 0, "and none of what was air before, got " + loose);
+		double clouds = (glitched + thaumic - loose) / (double) gone, inAir = loose / (double) open;
+		check.accept(Math.abs(clouds - 1 / 30.0) < 0.005 && Math.abs(glitched - thaumic) < 0.15 * (glitched + thaumic), "clouds of residue take the place of one block in 30, half of each kind: " + glitched + " glitched and " + thaumic + " thaumic, " + clouds + " of " + gone);
+		check.accept(open > 5_000 && Math.abs(inAir - 1 / 30.0) < 0.008, "and as much of what was air before, " + inAir + " of " + open);
+		check.accept(close == 0, "but none within 3 blocks of the mote, got " + close);
 		check.accept(left == 0, "no block entity stays behind, " + left);
 		var spilled = world.getEntitiesByClass(ItemEntity.class, all, i -> !loot.contains(i) && (i.getStack().isOf(Items.DIAMOND) || i.getStack().isOf(Items.WRITTEN_BOOK) || i.getStack().getItem() instanceof net.minecraft.item.BlockItem));
 		check.accept(spilled.isEmpty(), "no block or container drops anything, got " + spilled.stream().map(ItemEntity::getStack).toList());
 		check.accept(world.getChunkManager().getLoadedChunkCount() == chunks, "it loads no chunk");
 		int now = world.getBlockTickScheduler().getTickCount() + world.getFluidTickScheduler().getTickCount();
+		int all30 = glitched + thaumic;
+		int[] held = BlastCommands.fade(world, c, R + 1, 120);
+		check.accept(held[0] + held[1] == 0, "no cloud fades while the mote is there");
+		motes.getFirst().discard();
+		int[] ten = BlastCommands.fade(world, c, R + 1, 10), rest = BlastCommands.fade(world, c, R + 1, 120);
+		check.accept(ten[0] + ten[1] == all30 && Math.abs(ten[0] / (double) all30 - 0.645) < 0.05 && rest[1] == 0, "without it two in three of " + all30 + " are gone after ten minutes, and in the end all: " + ten[0] + ", " + rest[0]);
+		now = world.getBlockTickScheduler().getTickCount() + world.getFluidTickScheduler().getTickCount();
 		check.accept(now <= waiting, "no water or sand is set moving: " + waiting + " ticks were due before, " + now + " after");
-		Paratech.LOGGER.info("thaumic blast, radius {}: {} of {} blocks gone, {} glitched and {} thaumic residue; {} ticks", R, gone, solid, glitched, thaumic, ticks);
+		Paratech.LOGGER.info("thaumic blast, radius {}: {} of {} blocks gone, {} glitched and {} thaumic residue, {} of them in {} of air; {} ticks", R, gone, solid, glitched, thaumic, loose, open, ticks);
+	}
+
+	/** In nothing but air. */
+	private static void sky(ServerWorld world, BiConsumer<Boolean, String> check) {
+		BlockPos c = world.getSpawnPos().withY(170);
+		Blasts.start(world, c, R);
+		int ticks = 0, in = 0, clouds = 0, other = 0;
+		for (; Blasts.active(world) && ticks < 5_000; ticks++) Blasts.tick(world, Long.MAX_VALUE);
+		for (BlockPos p : BlockPos.iterate(c.add(-R - 1, -R - 1, -R - 1), c.add(R + 1, R + 1, R + 1))) {
+			BlockState s = world.getBlockState(p);
+			if (distance(p, c) <= R) in++;
+			if (s.getBlock() instanceof org.devines.paratech.thaumaturgy.ResidueBlock && distance(p, c) <= R) clouds++; else if (!s.isAir()) other++;
+		}
+		check.accept(Math.abs(clouds / (double) in - 1 / 30.0) < 0.002 && other == 0, "a blast in the open air leaves as many clouds, " + clouds + " in " + in + ", and " + other + " other blocks");
+		Paratech.LOGGER.info("thaumic blast in the open air: {} clouds, {} ticks", clouds, ticks);
+		int[] n = BlastCommands.fade(world, c, R + 1, 120);
+		check.accept(n[0] == clouds && n[1] == 0, "and they fade, there being no mote, " + n[0]);
 	}
 
 	/** Where nothing is loaded it waits, and loads nothing. */
@@ -295,7 +326,7 @@ final class BlastSelftest {
 			world.setBlockState(high.up(), Blocks.STONE.getDefaultState());
 			world.setBlockState(high.up(), Blocks.AIR.getDefaultState());
 			check.accept(world.getBlockState(high) == cloud, "residue floats, whatever changes around it");
-			check.accept(cloud.getCollisionShape(world, high).isEmpty() && Block.isShapeFullCube(cloud.getOutlineShape(world, high)) && !cloud.isOpaqueFullCube() && cloud.getOpacity() == 0 && !cloud.shouldSuffocate(world, high) && cloud.calcBlockBreakingDelta(player, world, high) >= 1, "one can walk through it, light passes, and a hand clears it");
+			check.accept(cloud.getCollisionShape(world, high).isEmpty() && Block.isShapeFullCube(cloud.getOutlineShape(world, high)) && !cloud.isOpaqueFullCube() && cloud.getOpacity() == 0 && !cloud.shouldSuffocate(world, high), "one can walk through it, and light passes");
 			check.accept(cloud.isSideInvisible(cloud, net.minecraft.util.math.Direction.UP) && !cloud.isSideInvisible(cloud == glitched ? thaumic : glitched, net.minecraft.util.math.Direction.UP), "clouds of a kind run together");
 			if (cloud == glitched) for (double[] off : new double[][]{{0, 0.9, 0}, {0.75, 0.3, 0}, {0, -1.7, 0}, {1.4, 0, 0}, {0, 1.1, 0}}) {
 				player.refreshPositionAndAngles(high.getX() + 0.5 + off[0], high.getY() + off[1], high.getZ() + 0.5, 0, 0);
@@ -310,6 +341,94 @@ final class BlastSelftest {
 		}
 		player.setHealth(player.getMaxHealth());
 		check.accept(ModBlocks.GLITCHED_RESIDUE.asItem() == Items.AIR && ModBlocks.THAUMIC_RESIDUE.asItem() == Items.AIR, "nobody can pick it up");
+	}
+
+	/** Nothing clears a cloud away but creative players and time, and time only once the mote is gone. */
+	private static void lasting(Rig r, BiConsumer<Boolean, String> check) {
+		ServerWorld world = r.world;
+		FakePlayer player = new MemeticSelftest.Patient(world);
+		player.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_PICKAXE));
+		BlockPos at = r.at(8, 0, 2);
+		for (Block b : new Block[]{ModBlocks.GLITCHED_RESIDUE, ModBlocks.THAUMIC_RESIDUE}) {
+			BlockState cloud = b.getDefaultState();
+			r.fill(5, 11, -3, 3, 0, 5, Blocks.AIR);
+			world.setBlockState(at, cloud);
+			check.accept(cloud.calcBlockBreakingDelta(player, world, at) == 0, "no tool breaks " + b);
+			world.createExplosion(null, at.getX() + 0.5, at.getY() + 1.5, at.getZ() + 0.5, 6, net.minecraft.world.World.ExplosionSourceType.TNT);
+			check.accept(world.getBlockState(at) == cloud, "no explosion does");
+			check.accept(!net.minecraft.block.PistonBlock.isMovable(cloud, world, at, net.minecraft.util.math.Direction.UP, true, net.minecraft.util.math.Direction.UP), "no piston does");
+			check.accept(!cloud.isReplaceable() && !cloud.canBucketPlace(net.minecraft.fluid.Fluids.WATER) && !cloud.canBucketPlace(net.minecraft.fluid.Fluids.LAVA), "no block or bucket takes its place");
+			world.setBlockState(at.up(), Blocks.WATER.getDefaultState(), Block.NOTIFY_LISTENERS);
+			for (int i = 0; i < 3; i++) for (BlockPos p : BlockPos.iterate(at.add(-1, -1, -1), at.add(1, 1, 1))) world.getFluidState(p).onScheduledTick(world, p.toImmutable(), world.getBlockState(p));
+			check.accept(world.getBlockState(at) == cloud && world.getBlockState(at.up().north()).isOf(Blocks.WATER), "water runs off it, and it stays, got " + world.getBlockState(at) + " and " + world.getBlockState(at.up().north()));
+
+			for (Block front : new Block[]{b, Blocks.DIRT}) {
+				r.fill(5, 11, -3, 3, 0, 5, Blocks.AIR);
+				var machine = r.machine(8, 0, 2, ModBlocks.BREAKING_MACHINE, 10 * Rf.BREAK_COST);
+				for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.values()) world.setBlockState(at.offset(d), front.getDefaultState(), Block.NOTIFY_LISTENERS);
+				for (int i = 0; i < 400; i++) ((org.devines.paratech.machine.Ticking) machine).serverTick(world);
+				int there = 0;
+				for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.values()) if (world.getBlockState(at.offset(d)).isOf(front)) there++;
+				check.accept(there == (front == b ? 6 : 5), "the Breaking Machine takes dirt but no cloud, " + there + " of 6 left of " + front);
+				machine.clear();
+			}
+
+			// time
+			r.fill(5, 11, -3, 3, 0, 5, Blocks.AIR);
+			OrangeMote mote = OrangeMote.spawn(world, at.up(Tuning.BLAST_RADIUS));
+			check.accept(cloud.hasRandomTicks() && lasts(world, at, cloud, 2_000) == 2_000, "it lasts as long as the mote 40 blocks away");
+			Motes.reload(world);
+			check.accept(lasts(world, at, cloud, 2_000) == 2_000, "through a restart");
+			check.accept(lasts(world, at.down(3), cloud, 2_000) < 2_000, "but further away is another crater's");
+			mote.discard();
+			int sum = 0;
+			for (int i = 0; i < 2_000; i++) sum += lasts(world, at, cloud, 2_000);
+			check.accept(Math.abs(sum / 2_000.0 - Tuning.RESIDUE_FADE) < 1, "then it goes, after nine random ticks on average, got " + sum / 2_000.0);
+			NbtCompound old = new NbtCompound();
+			mote = new OrangeMote(ModBlocks.ORANGE_MOTE, world);
+			mote.setPosition(at.toCenterPos());
+			mote.writeNbt(old);
+			mote.tick();
+			check.accept(lasts(world, at, cloud, 2_000) == 2_000, "a mote from before clouds faded holds them too, once it is loaded");
+			mote.discard();
+			old.putUuid("UUID", java.util.UUID.nameUUIDFromBytes(new byte[]{7}));
+			old.putLong("Until", world.getTime());
+			mote = new OrangeMote(ModBlocks.ORANGE_MOTE, world);
+			mote.readNbt(old);
+			mote.tick();
+			check.accept(mote.isRemoved() && lasts(world, at, cloud, 2_000) < 2_000, "and one whose hour ran out while it was away doesn't");
+			world.setBlockState(at, Blocks.AIR.getDefaultState());
+		}
+	}
+
+	/** How many random ticks a cloud gets before it is gone, up to a limit. */
+	private static int lasts(ServerWorld world, BlockPos at, BlockState cloud, int limit) {
+		world.setBlockState(at, cloud, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		int n = 0;
+		while (n < limit && world.getBlockState(at) == cloud) { cloud.randomTick(world, at, world.getRandom()); n++; }
+		world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		return n;
+	}
+
+	/** Straight to the middle from the edge, looking at nothing: how many clouds one runs into, on foot and flying, in many blasts. */
+	private static void crossing(BiConsumer<Boolean, String> check) {
+		int ways = 1_000;
+		double[] met = new double[2], hurt = new double[2];
+		for (int fly = 0; fly < 2; fly++) for (int way = 0; way < ways; way++) {
+			BlockPos c = new BlockPos(0, 64, 0);
+			double angle = way * 2.399963, dx = Math.cos(angle), dz = Math.sin(angle), up = fly * (0.1 + way % 9 / 10.0);
+			Set<BlockPos> through = new HashSet<>();
+			for (double at = R; at > 1; at -= 0.1) for (BlockPos p : BlockPos.iterate(new Box(0.5 + dx * at - 0.3, 64 + up, 0.5 + dz * at - 0.3, 0.5 + dx * at + 0.3, 65.8 + up, 0.5 + dz * at + 0.3))) through.add(p.toImmutable());
+			for (BlockPos p : through) {
+				BlockState cloud = Blasts.residue(way * 31L + 1, c, p);
+				if (!cloud.isAir()) met[fly]++;
+				if (cloud.isOf(ModBlocks.GLITCHED_RESIDUE)) hurt[fly]++;
+			}
+		}
+		for (int i = 0; i < 2; i++) { met[i] /= ways; hurt[i] /= ways; }
+		Paratech.LOGGER.info("straight to the middle of a crater: {} clouds on foot, {} of them glitched; {} flying, {} glitched", met[0], hurt[0], met[1], hurt[1]);
+		check.accept(met[0] > 4 && met[0] < 7 && met[1] > 5 && met[1] < 9, "whoever goes straight to the middle meets a handful of clouds, got " + met[0] + " on foot and " + met[1] + " flying");
+		check.accept(hurt[0] * Tuning.GLITCHED_DAMAGE / 2 < 15, "and lives in a set of Scrantonum, on average, got " + hurt[0] + " glitched ones");
 	}
 
 	private static boolean sees(ServerWorld world, FakePlayer player) { return GlyphBlock.seenBy(world, player, h -> true).contains(Cognitohazard.BLIND_SPOT); }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#",
+    "/",
+    "/"
+  ],
+  "key": {
+    "#": "paratech:scrantonum_ingot",
+    "/": "paratech:carbon_steel_ingot"
+  },
+  "result": {
+    "id": "paratech:scrantonum_shovel",
+    "count": 1
+  }
+}

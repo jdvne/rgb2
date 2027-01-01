@@ -80,6 +80,7 @@ final class TypeBlueSelftest {
 			t.switching();
 			t.sending();
 			t.alone();
+			t.remaining();
 			t.guarding();
 			t.sapping();
 			t.cursing();
@@ -129,12 +130,9 @@ final class TypeBlueSelftest {
 	private Watched sent(ThaumaturgyExperimentBlockEntity e, double forward, PlayerEntity... players) {
 		Watched b = new Watched(world, List.of(players));
 		move(b, forward);
-		b.setHome(middle);
 		world.spawnEntity(b);
 		e.activate();
-		NbtCompound nbt = e.createNbt(world.getRegistryManager());
-		nbt.putUuid("Being", b.getUuid());
-		e.read(nbt, world.getRegistryManager());
+		b.follow(e, true);
 		return b;
 	}
 
@@ -207,7 +205,7 @@ final class TypeBlueSelftest {
 		check.accept(beings().isEmpty(), "none is put where nothing moves");
 		e.tick(world, p -> true);
 		List<TypeBlueBeing> all = beings();
-		check.accept(all.size() == 1 && e.isBeing(all.getFirst()), "one being comes at once, got " + all.size());
+		check.accept(all.size() == 1 && all.getFirst().isAfter(e), "one being comes at once, got " + all.size());
 		if (all.isEmpty()) return;
 		TypeBlueBeing first = all.getFirst();
 		double away = away(first);
@@ -221,7 +219,7 @@ final class TypeBlueSelftest {
 		// saved and loaded half way through the minute
 		ThaumaturgyExperimentBlockEntity back = new ThaumaturgyExperimentBlockEntity(middle, world.getBlockState(middle));
 		back.read(e.createNbt(world.getRegistryManager()), world.getRegistryManager());
-		check.accept(back.running() && back.waiting() == e.waiting() && back.isBeing(first), "it goes on where it was after a restart");
+		check.accept(back.running() && back.waiting() == e.waiting() && back.wave() == 1, "it goes on where it was after a restart");
 		e.read(back.createNbt(world.getRegistryManager()), world.getRegistryManager());
 		ticks(e, world, Tuning.BEING_RESPAWN / 2 - 1);
 		check.accept(beings().isEmpty(), "no other for a minute after it died");
@@ -240,7 +238,7 @@ final class TypeBlueSelftest {
 		TypeBlueBeing old = (TypeBlueBeing) EntityType.loadEntityWithPassengers(kept, world, SpawnReason.LOAD, x -> x);
 		check.accept(old != null && old.getUuid().equals(second.getUuid()), "a being can be saved and loaded");
 		world.spawnEntity(old);
-		ran(old, 1);
+		ticks(e, world, Tuning.BEING_CALL_INTERVAL);
 		check.accept(old.isRemoved() && beings().size() == 1, "one that was replaced vanishes when it turns up again");
 
 		// nowhere to stand: none of the floor left
@@ -279,8 +277,98 @@ final class TypeBlueSelftest {
 		ran(b, 20);
 		check.accept(b.isAlive() && b.getTarget() == null && !b.cannotDespawn() && !b.isPersistent() && b.getType().getSpawnGroup() == SpawnGroup.MONSTER, "then it is an ordinary mob that can despawn");
 		e.activate();
+		ticks(e, world, 1);
 		ran(b, 1);
-		check.accept(b.isRemoved(), "started again, the experiment sends its own, and the old one goes");
+		check.accept(beings().equals(List.of(b)) && b.isAfter(e) && b.cannotDespawn(), "started again, the experiment has it back, and sends no other");
+	}
+
+	/** The experiment and everything after it, tick by tick. */
+	private void together(ThaumaturgyExperimentBlockEntity e, int ticks) {
+		for (int i = 0; i < ticks; i++) { ticks(e, world, 1); for (TypeBlueBeing b : beings()) ran(b, 1); }
+	}
+
+	private Watched egg(double forward, PlayerEntity... players) {
+		Watched b = new Watched(world, List.of(players));
+		move(b, forward);
+		world.spawnEntity(b);
+		return b;
+	}
+
+	/** Those that are about already take it on, however they got there, and as often as it is started. */
+	private void remaining() {
+		ThaumaturgyExperimentBlockEntity e = fresh(false);
+		FakePlayer p = patient(60);
+		List<Watched> eggs = List.of(egg(10, p), egg(11.5, p), egg(-10, p));
+		ran(eggs.getFirst(), 5);
+		e.activate();
+		for (int i = 0; i < 1_200 && e.running(); i++) together(e, 1);
+		check.accept(!e.running() && eggs.stream().anyMatch(b -> away(b) < 3), "beings from eggs shut down an experiment started near them, nearest at " + eggs.stream().mapToDouble(this::away).min().orElse(-1));
+		for (int round = 0; round < 3; round++) {
+			together(e, 40);
+			e.activate();
+			for (int i = 0; i < 1_200 && e.running(); i++) together(e, 1);
+			check.accept(!e.running() && eggs.stream().noneMatch(Entity::isRemoved), "and again when it is started again, round " + round);
+		}
+		move(p, 4);
+		e.activate();
+		// three at once would kill them before the last is there
+		for (int i = 0; i < 200; i++) { together(e, 1); p.setHealth(20); }
+		check.accept(eggs.stream().allMatch(b -> b.getTarget() == p), "a player in the ring is attacked by all of them");
+		check.accept(beings().size() == 3, "with three about, it sent none of its own, got " + beings().size());
+		clean(p);
+
+		// when those are dead, a minute, as ever
+		for (Watched b : eggs) b.damage(world, world.getDamageSources().generic(), 1_000);
+		ticks(e, world, Tuning.BEING_RESPAWN - 1);
+		boolean early = !beings().isEmpty();
+		ticks(e, world, 1);
+		check.accept(!early && beings().size() == 1, "the next one comes a minute after the last of them died, got " + beings().size());
+
+		// on and off for a while
+		e = fresh(false);
+		for (int i = 0; i < 30; i++) { e.activate(); together(e, 60); e.deactivate(world); together(e, 5); }
+		check.accept(beings().size() == 1, "switching it on and off thirty times leaves one being, got " + beings().size());
+
+		// who counts as around
+		e = fresh(false);
+		Watched near = egg(31), far = egg(33.5), still = egg(5);
+		still.setAiDisabled(true);
+		e.activate();
+		ticks(e, world, 1);
+		check.accept(near.isAfter(e) && !far.isAfter(e) && !still.isAfter(e) && beings().size() == 3, "it calls those within 32 blocks that can move, and no others");
+		near.discard();
+		ticks(e, world, Tuning.BEING_RESPAWN);
+		check.accept(beings().size() == 3, "and one without a mind doesn't keep the next away, got " + beings().size());
+
+		// two experiments, 9 blocks apart
+		e = fresh(false);
+		BlockPos second = middle.add(0, 0, 9);
+		world.setBlockState(second, ModBlocks.THAUMATURGY_EXPERIMENT.getDefaultState());
+		ThaumaturgyExperimentBlockEntity other = (ThaumaturgyExperimentBlockEntity) world.getBlockEntity(second);
+		Watched here = egg(-5), there = egg(13);
+		e.activate();
+		ticks(e, world, 1);
+		check.accept(here.isAfter(e) && there.isAfter(e), "one experiment running has both");
+		other.activate();
+		ticks(other, world, 1);
+		ticks(e, world, 20);
+		check.accept(here.isAfter(e) && there.isAfter(other) && beings().size() == 2, "of two, each goes for the nearer one");
+		other.deactivate(world);
+		ran(there, 1);
+		ticks(e, world, 10);
+		check.accept(there.isAfter(e), "and for the one that is left when that stops");
+		sweep();
+		Watched own = egg(13);
+		own.follow(e, true);
+		other.activate();
+		ticks(other, world, 20);
+		check.accept(own.isAfter(e), "one that an experiment sent stays with it while it runs");
+		sweep();
+		for (int i = 0; i < Tuning.BEING_CROWD; i++) egg(-6).follow(e, true);
+		other.activate();
+		ticks(other, world, 2 * Tuning.BEING_RESPAWN);
+		check.accept(beings().size() == Tuning.BEING_CROWD, "none is sent into a crowd, got " + beings().size());
+		world.setBlockState(second, Blocks.AIR.getDefaultState());
 	}
 
 	/** Whom it attacks, and for how long. */
