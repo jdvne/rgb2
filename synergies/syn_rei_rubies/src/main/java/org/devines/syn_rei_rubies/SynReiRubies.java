@@ -65,31 +65,41 @@ public class SynReiRubies implements ModInitializer {
 				check.accept(ItemStack.areEqual(mill.getStack(BurrMillBlockEntity.SLOT_INPUT), in.getFirst()) && player.getInventory().isEmpty(), "REI's + puts the input of " + id + " in the mill");
 				player.getInventory().clear();
 			} else if (entry.value() instanceof MachiningRecipe recipe) {
-				machining++;
-				if (!(page(MachiningDisplay.ID, entry) instanceof MachiningDisplay page)) { check.accept(false, "REI has a machining table page for " + id); continue; }
-				List<ItemStack> in = first(page.getInputEntries());
-				check.accept(in.size() == MachiningTableBlockEntity.GRID && recipe.matches(new MachiningInput(in), world) && shows(page, recipe.result()), "the page of " + id + " shows its recipe");
-				for (Display sent : sent(page, world)) check.accept(sent instanceof MachiningDisplay d && same(page, d) && d.anywhere == page.anywhere && d.mirrored == page.mirrored,
-					"the page of " + id + " reaches players whole");
+				List<? extends Display> layouts = pages(MachiningDisplay.ID).stream().filter(d -> origin(d, entry)).toList();
+				check.accept(layouts.stream().filter(d -> d.getDisplayLocation().filter(entry.id().getValue()::equals).isPresent()).count() == 1
+					&& layouts.stream().filter(d -> d.getDisplayLocation().isPresent()).count() == 1, "just one layout of " + id + " carries its id");
+				machining += layouts.size();
+				if (id.equals("rubies:burr")) check.accept(layouts.size() == 2, "REI shows the burr both ways round, got " + layouts.size());
+				if (id.equals("rubies:lithium_plate")) check.accept(layouts.size() == 1, "REI shows the lithium plate once, got " + layouts.size());
+				if (layouts.size() == 2) for (int slot = 0; slot < MachiningTableBlockEntity.GRID; slot++) {
+					int across = slot / MachiningInput.WIDTH * MachiningInput.WIDTH + MachiningInput.WIDTH - 1 - slot % MachiningInput.WIDTH;
+					if (recipe.width() == MachiningInput.WIDTH) check.accept(ItemStack.areEqual(first(layouts.get(0).getInputEntries()).get(slot), first(layouts.get(1).getInputEntries()).get(across)),
+						"the second layout of " + id + " is the first one's mirror image");
+				}
+				for (Display page : layouts) {
+					List<ItemStack> in = first(page.getInputEntries());
+					check.accept(in.size() == MachiningTableBlockEntity.GRID && recipe.matches(new MachiningInput(in), world) && shows(page, recipe.result()), "each layout of " + id + " makes it");
+					for (Display sent : sent(page, world)) check.accept(sent instanceof MachiningDisplay d && same(page, d), "the page of " + id + " reaches players whole");
 
-				var table = new MachiningTableBlockEntity(pos, ModBlocks.MACHINING_TABLE.getDefaultState());
-				table.setWorld(world);
-				table.setEnergy(Spu.TABLE_MAX);
-				var handler = new MachiningTableScreenHandler(0, player.getInventory(), table, table.gui);
-				fill(player, handler, page, MachiningTableBlockEntity.GRID);
-				check.accept(player.getInventory().isEmpty() && ItemStack.areEqual(handler.getSlot(MachiningTableBlockEntity.GRID).getStack(), recipe.result()), "REI's + lays out " + id + " on the table");
-				handler.onClosed(player);
-				player.getInventory().clear();
+					var table = new MachiningTableBlockEntity(pos, ModBlocks.MACHINING_TABLE.getDefaultState());
+					table.setWorld(world);
+					table.setEnergy(Spu.TABLE_MAX);
+					var handler = new MachiningTableScreenHandler(0, player.getInventory(), table, table.gui);
+					fill(player, handler, page, MachiningTableBlockEntity.GRID);
+					check.accept(player.getInventory().isEmpty() && ItemStack.areEqual(handler.getSlot(MachiningTableBlockEntity.GRID).getStack(), recipe.result())
+						&& IntStream.range(0, in.size()).allMatch(i -> ItemStack.areEqual(handler.getSlot(i).getStack(), in.get(i))), "REI's + lays out " + id + " on the table as shown");
+					handler.onClosed(player);
+					player.getInventory().clear();
+				}
 			}
 		}
 		check.accept(grinding > 0 && pages(GrindingDisplay.ID).size() == grinding, "REI has one page per burr mill recipe: " + pages(GrindingDisplay.ID).size() + " for " + grinding);
-		check.accept(machining > 0 && pages(MachiningDisplay.ID).size() == machining, "REI has one page per machining table recipe: " + pages(MachiningDisplay.ID).size() + " for " + machining);
-		for (Display d : pages(MachiningDisplay.ID)) {
-			var page = (MachiningDisplay) d;
-			String path = page.getDisplayLocation().orElseThrow().getPath();
-			if (path.equals("burr")) check.accept(!page.anywhere && page.mirrored, "the burr's page says it works mirrored");
-			if (path.equals("lithium_plate")) check.accept(page.anywhere && !page.mirrored, "the lithium plate's page says it works anywhere");
-		}
+		check.accept(machining > 0 && pages(MachiningDisplay.ID).size() == machining, "every machining table page belongs to a recipe: " + pages(MachiningDisplay.ID).size() + " pages, " + machining + " of recipes");
+	}
+
+	/** REI remembers the recipe a display was made from. */
+	private static boolean origin(Display page, RecipeEntry<?> recipe) {
+		return ServerDisplayRegistry.getInstance().getDisplayOrigin(page) instanceof RecipeEntry<?> from && from.id().equals(recipe.id());
 	}
 
 	private static List<? extends Display> pages(CategoryIdentifier<?> category) {

@@ -1,6 +1,5 @@
 package org.devines.syn_rei_rubies;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
@@ -21,7 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-/** One machining table recipe. The inputs are the whole grid, row by row, empty cells included, with the pattern in the top left corner. */
+/** One layout of a machining table recipe. The inputs are the whole grid, row by row, empty cells included, with the pattern in the top left corner. */
 public class MachiningDisplay extends BasicDisplay {
 	static final CategoryIdentifier<MachiningDisplay> ID = CategoryIdentifier.of(ReiCommonPlugin.MOD_ID, "machining");
 
@@ -29,41 +28,31 @@ public class MachiningDisplay extends BasicDisplay {
 		RecordCodecBuilder.mapCodec(i -> i.group(
 			EntryIngredient.codec().listOf().fieldOf("inputs").forGetter(MachiningDisplay::getInputEntries),
 			EntryIngredient.codec().listOf().fieldOf("outputs").forGetter(MachiningDisplay::getOutputEntries),
-			Identifier.CODEC.optionalFieldOf("location").forGetter(MachiningDisplay::getDisplayLocation),
-			Codec.BOOL.fieldOf("anywhere").forGetter(d -> d.anywhere),
-			Codec.BOOL.fieldOf("mirrored").forGetter(d -> d.mirrored)
+			Identifier.CODEC.optionalFieldOf("location").forGetter(MachiningDisplay::getDisplayLocation)
 		).apply(i, MachiningDisplay::new)),
 		PacketCodec.tuple(
 			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), MachiningDisplay::getInputEntries,
 			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), MachiningDisplay::getOutputEntries,
 			PacketCodecs.optional(Identifier.PACKET_CODEC), MachiningDisplay::getDisplayLocation,
-			PacketCodecs.BOOLEAN, d -> d.anywhere,
-			PacketCodecs.BOOLEAN, d -> d.mirrored,
 			MachiningDisplay::new));
 
-	/** There is room to move the pattern on the grid, and its mirror image is a layout of its own. */
-	final boolean anywhere, mirrored;
-
-	MachiningDisplay(RecipeEntry<MachiningRecipe> recipe) {
-		this(grid(recipe.value()), List.of(EntryIngredients.of(recipe.value().result())), Optional.of(recipe.id().getValue()),
-			places(recipe.value()) > 1, recipe.value().layouts().size() > places(recipe.value()));
-	}
-
-	private MachiningDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs, Optional<Identifier> location, boolean anywhere, boolean mirrored) {
+	private MachiningDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs, Optional<Identifier> location) {
 		super(inputs, outputs, location);
-		this.anywhere = anywhere;
-		this.mirrored = mirrored;
 	}
 
-	private static List<EntryIngredient> grid(MachiningRecipe recipe) {
-		Map<Integer, Ingredient> layout = recipe.layouts().getFirst();
+	/** The recipe as written and, if its mirror image is another layout, that one too: without the recipe's id, which only one display may have. */
+	static List<MachiningDisplay> of(RecipeEntry<MachiningRecipe> entry) {
+		MachiningRecipe recipe = entry.value();
+		List<Map<Integer, Ingredient>> layouts = recipe.layouts(); // at each place on the grid, the pattern and then its mirror image if that differs
+		int places = (MachiningInput.WIDTH - recipe.width() + 1) * (MachiningInput.HEIGHT - recipe.height() + 1);
+		List<EntryIngredient> result = List.of(EntryIngredients.of(recipe.result()));
+		MachiningDisplay written = new MachiningDisplay(grid(layouts.getFirst()), result, Optional.of(entry.id().getValue()));
+		return layouts.size() > places ? List.of(written, new MachiningDisplay(grid(layouts.get(1)), result, Optional.empty())) : List.of(written);
+	}
+
+	private static List<EntryIngredient> grid(Map<Integer, Ingredient> layout) {
 		return IntStream.range(0, MachiningInput.WIDTH * MachiningInput.HEIGHT)
 			.mapToObj(slot -> layout.containsKey(slot) ? EntryIngredients.ofIngredient(layout.get(slot)) : EntryIngredient.empty()).toList();
-	}
-
-	/** How many places on the grid the pattern fits. */
-	private static int places(MachiningRecipe recipe) {
-		return (MachiningInput.WIDTH - recipe.width() + 1) * (MachiningInput.HEIGHT - recipe.height() + 1);
 	}
 
 	@Override public CategoryIdentifier<?> getCategoryIdentifier() { return ID; }
