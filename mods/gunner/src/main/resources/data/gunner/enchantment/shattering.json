@@ -1,0 +1,44 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "description": {
+    "translate": "enchantment.gunner.shattering"
+  },
+  "supported_items": "#gunner:guns",
+  "weight": 3,
+  "max_level": 4,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 9
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 9
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "hand"
+  ],
+  "effects": {
+    "minecraft:armor_effectiveness": [
+      {
+        "effect": {
+          "type": "minecraft:add",
+          "value": {
+            "type": "minecraft:linear",
+            "base": -0.15,
+            "per_level_above_first": -0.15
+          }
+        }
+      }
+    ]
+  }
+}

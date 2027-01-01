@@ -1,0 +1,22 @@
+{
+	"required": true,
+	"package": "org.devines.gunner.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"FloatingTicksAccessor"
+	],
+	"client": [
+		"client.ArmPoseMixin",
+		"client.BipedStateMixin",
+		"client.BipedStateFillMixin",
+		"client.HeldGunMixin",
+		"client.KeyBindingMixin",
+		"client.ScopeFovMixin",
+		"client.ScopeLookMixin",
+		"client.ScopeMixin",
+		"client.UseKeyMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "gunner:lead_ore",
+      "required": false
+    },
+    {
+      "id": "gunner:deepslate_lead_ore",
+      "required": false
+    },
+    {
+      "id": "gunner:lead_block",
+      "required": false
+    }
+  ]
+}

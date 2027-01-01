@@ -1,0 +1,138 @@
+{
+  "shot.pistol": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/pistol"
+    ]
+  },
+  "shot.submachine_gun": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/submachine_gun"
+    ]
+  },
+  "shot.assault_rifle": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/assault_rifle"
+    ]
+  },
+  "shot.sniper_rifle": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/sniper_rifle"
+    ]
+  },
+  "shot.hunting_rifle": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/hunting_rifle"
+    ]
+  },
+  "shot.shotgun": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/shotgun"
+    ]
+  },
+  "shot.ak_rifle": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/ak_rifle"
+    ]
+  },
+  "shot.clip_shotgun": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/clip_shotgun"
+    ]
+  },
+  "shot.judge_shotgun": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/judge_shotgun"
+    ]
+  },
+  "shot.light_machine_gun": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/light_machine_gun"
+    ]
+  },
+  "shot.revolver": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/revolver"
+    ]
+  },
+  "shot.silenced": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/silenced"
+    ]
+  },
+  "shot.distant": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/distant"
+    ]
+  },
+  "shot.distant_heavy": {
+    "subtitle": "subtitles.gunner.shot",
+    "sounds": [
+      "gunner:shot/distant_heavy"
+    ]
+  },
+  "gun.empty": {
+    "subtitle": "subtitles.gunner.gun.empty",
+    "sounds": [
+      "gunner:gun/empty"
+    ]
+  },
+  "gun.reload": {
+    "subtitle": "subtitles.gunner.gun.reload",
+    "sounds": [
+      "gunner:gun/reload"
+    ]
+  },
+  "gun.loaded": {
+    "subtitle": "subtitles.gunner.gun.loaded",
+    "sounds": [
+      "gunner:gun/loaded"
+    ]
+  },
+  "gun.round_in": {
+    "subtitle": "subtitles.gunner.gun.round_in",
+    "sounds": [
+      "gunner:gun/round_in"
+    ]
+  },
+  "gun.charged": {
+    "subtitle": "subtitles.gunner.gun.charged",
+    "sounds": [
+      "gunner:gun/charged"
+    ]
+  },
+  "hit": {
+    "sounds": [
+      "gunner:hit"
+    ]
+  },
+  "headshot": {
+    "sounds": [
+      "gunner:headshot"
+    ]
+  },
+  "grenade.bounce": {
+    "subtitle": "subtitles.gunner.grenade.bounce",
+    "sounds": [
+      "gunner:grenade/bounce"
+    ]
+  },
+  "grenade.throw": {
+    "subtitle": "subtitles.gunner.grenade.throw",
+    "sounds": [
+      "gunner:grenade/throw"
+    ]
+  }
+}

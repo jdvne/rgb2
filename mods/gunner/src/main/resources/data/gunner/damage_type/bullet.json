@@ -1,0 +1,15 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "exhaustion": 0.1,
+  "message_id": "gunner.bullet",
+  "scaling": "when_caused_by_living_non_player"
+}

@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "rubies:machining",
+  "pattern": [
+    "L"
+  ],
+  "key": {
+    "L": "gunner:lead_ingot"
+  },
+  "result": {
+    "id": "gunner:lead_bullets",
+    "count": 2
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "gunner:ak_rifle",
+      "gunner:assault_rifle",
+      "gunner:clip_shotgun",
+      "gunner:frag_grenade",
+      "gunner:heavy_round",
+      "gunner:hunting_rifle",
+      "gunner:impact_grenade",
+      "gunner:judge_shotgun",
+      "gunner:lead_block",
+      "gunner:lead_ingot_from_blasting_deepslate_lead_ore",
+      "gunner:lead_ingot_from_blasting_dust",
+      "gunner:lead_ingot_from_blasting_lead_ore",
+      "gunner:lead_ingot_from_blasting_raw_lead",
+      "gunner:lead_ingot_from_nuggets",
+      "gunner:lead_ingot_from_smelting_deepslate_lead_ore",
+      "gunner:lead_ingot_from_smelting_dust",
+      "gunner:lead_ingot_from_smelting_lead_ore",
+      "gunner:lead_ingot_from_smelting_raw_lead",
+      "gunner:lead_ingots_from_block",
+      "gunner:lead_nuggets_from_ingot",
+      "gunner:light_machine_gun",
+      "gunner:pistol",
+      "gunner:pistol_round",
+      "gunner:revolver",
+      "gunner:rifle_round",
+      "gunner:shotgun",
+      "gunner:shotgun_shell",
+      "gunner:sniper_rifle",
+      "gunner:submachine_gun"
+    ]
+  }
+}

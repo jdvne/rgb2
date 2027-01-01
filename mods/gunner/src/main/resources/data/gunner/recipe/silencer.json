@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "rubies:machining",
+  "pattern": [
+    "SSS",
+    "SNS"
+  ],
+  "key": {
+    "S": "paratech:carbon_steel_ingot",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "gunner:silencer",
+    "count": 1
+  }
+}

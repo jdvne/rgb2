@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "rubies:machining",
+  "pattern": [
+    "SSSS"
+  ],
+  "key": {
+    "S": "paratech:carbon_steel_ingot"
+  },
+  "result": {
+    "id": "gunner:long_barrel",
+    "count": 1
+  }
+}

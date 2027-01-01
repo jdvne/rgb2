@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "gunner:lead_bullets",
+    "minecraft:gunpowder",
+    "gunner:copper_casings",
+    "gunner:copper_casings"
+  ],
+  "result": {
+    "id": "gunner:rifle_round",
+    "count": 12
+  }
+}

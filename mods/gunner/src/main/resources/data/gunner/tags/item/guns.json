@@ -1,0 +1,49 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "gunner:pistol",
+      "required": false
+    },
+    {
+      "id": "gunner:submachine_gun",
+      "required": false
+    },
+    {
+      "id": "gunner:assault_rifle",
+      "required": false
+    },
+    {
+      "id": "gunner:sniper_rifle",
+      "required": false
+    },
+    {
+      "id": "gunner:hunting_rifle",
+      "required": false
+    },
+    {
+      "id": "gunner:shotgun",
+      "required": false
+    },
+    {
+      "id": "gunner:ak_rifle",
+      "required": false
+    },
+    {
+      "id": "gunner:clip_shotgun",
+      "required": false
+    },
+    {
+      "id": "gunner:judge_shotgun",
+      "required": false
+    },
+    {
+      "id": "gunner:light_machine_gun",
+      "required": false
+    },
+    {
+      "id": "gunner:revolver",
+      "required": false
+    }
+  ]
+}

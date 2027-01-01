@@ -1,0 +1,43 @@
+package org.devines.gunner;
+
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import org.devines.gunner.item.GunItem;
+import org.jetbrains.annotations.Nullable;
+
+/** The guns. What each does is in {@link Tuning}. New ones go at the end: the order is sent to clients. */
+public enum Gun {
+	PISTOL("pistol", Ammo.PISTOL, Tuning.PISTOL, Hold.ONE_HAND),
+	SMG("submachine_gun", Ammo.PISTOL, Tuning.SMG, Hold.TWO_HANDS),
+	ASSAULT_RIFLE("assault_rifle", Ammo.RIFLE, Tuning.ASSAULT_RIFLE, Hold.TWO_HANDS),
+	SNIPER_RIFLE("sniper_rifle", Ammo.HEAVY, Tuning.SNIPER_RIFLE, Hold.TWO_HANDS),
+	HUNTING_RIFLE("hunting_rifle", Ammo.HEAVY, Tuning.HUNTING_RIFLE, Hold.TWO_HANDS),
+	SHOTGUN("shotgun", Ammo.SHELL, Tuning.SHOTGUN, Hold.TWO_HANDS),
+	AK_RIFLE("ak_rifle", Ammo.RIFLE, Tuning.AK_RIFLE, Hold.TWO_HANDS),
+	CLIP_SHOTGUN("clip_shotgun", Ammo.SHELL, Tuning.CLIP_SHOTGUN, Hold.TWO_HANDS),
+	JUDGE_SHOTGUN("judge_shotgun", Ammo.SHELL, Tuning.JUDGE_SHOTGUN, Hold.ONE_HAND),
+	LIGHT_MACHINE_GUN("light_machine_gun", Ammo.RIFLE, Tuning.LIGHT_MACHINE_GUN, Hold.TWO_HANDS),
+	REVOLVER("revolver", Ammo.PISTOL, Tuning.REVOLVER, Hold.ONE_HAND);
+
+	/** One-handed guns can be fired as a pair, one in each hand. */
+	public enum Hold { ONE_HAND, TWO_HANDS }
+
+	public final String id;
+	public final Ammo ammo;
+	public final Tuning.Stats stats;
+	public final Hold hold;
+
+	Gun(String id, Ammo ammo, Tuning.Stats stats, Hold hold) {
+		this.id = id;
+		this.ammo = ammo;
+		this.stats = stats;
+		this.hold = hold;
+	}
+
+	public Item item() { return ModItems.GUNS.get(this); }
+
+	/** Has a scope: charges while scoped, and can hit heads. */
+	public boolean scoped() { return this == SNIPER_RIFLE; }
+
+	@Nullable public static Gun of(ItemStack stack) { return stack.getItem() instanceof GunItem item ? item.gun : null; }
+}

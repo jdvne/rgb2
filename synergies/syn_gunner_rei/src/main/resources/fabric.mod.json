@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "syn_gunner_rei",
+	"version": "${version}",
+	"name": "Synergy: Gunner + REI",
+	"description": "Silencers and firing guns as a pair, in Roughly Enough Items. Gunner's other recipes are on the pages REI and syn_rei_rubies have.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.syn_gunner_rei.SynGunnerRei"
+		],
+		"rei_client": [
+			"org.devines.syn_gunner_rei.ReiClientPlugin"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*",
+		"gunner": "*",
+		"roughlyenoughitems": "*"
+	},
+	"custom": {
+		"rgb2:external": [
+			"rei"
+		]
+	}
+}

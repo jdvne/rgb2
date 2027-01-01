@@ -14,7 +14,17 @@ def localDirs = { String group -> (file(group).listFiles() ?: []).findAll { it.i
 def localMods = localDirs('mods')
 def localSynergies = localDirs('synergies')
 
+def localDeps = { String path -> (new JsonSlurper().parse(file("${path}/src/main/resources/fabric.mod.json")).depends?.keySet() ?: []).findAll { localMods.contains(it) } }
+
 def enabledMods = ['packcore'] + localMods.findAll { it != 'packcore' && manifest.mods?."${it}" == true }
+// A mod that builds on other local mods (Gunner on Rubies and Paratech) is off without them, and so is what builds on it: Fabric wouldn't start with its jar.
+for (def missing = true; missing;) {
+	missing = enabledMods.find { mod -> !enabledMods.containsAll(localDeps("mods/${mod}")) }
+	if (missing) {
+		logger.quiet("Pack '${packName}': ${missing} is off, because it needs ${localDeps("mods/${missing}").findAll { !enabledMods.contains(it) }.join(' and ')}")
+		enabledMods.remove(missing)
+	}
+}
 def enabledSynergies = localSynergies.findAll { syn ->
 	// A synergy is on when every local mod it depends on is on (read from its fabric.mod.json), and every external
 	// (Modrinth) mod it names in custom."rgb2:external" is on in the manifest.

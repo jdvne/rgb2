@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "rubies:grinding",
+  "ingredient": "gunner:lead_ingot",
+  "result": {
+    "id": "gunner:lead_dust"
+  },
+  "grind_time": 100
+}
