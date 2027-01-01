@@ -38,6 +38,11 @@ public final class ModBlocks {
 		AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(3f, 3f).sounds(BlockSoundGroup.STONE).requiresTool());
 	public static final Block DEEPSLATE_RUBY_ORE = register("deepslate_ruby_ore", s -> new ExperienceDroppingBlock(UniformIntProvider.create(3, 7), s),
 		AbstractBlock.Settings.create().mapColor(MapColor.DEEPSLATE_GRAY).strength(4.5f, 3f).sounds(BlockSoundGroup.DEEPSLATE).requiresTool());
+	/** Sapphires: the same in every way, except that their patches lie higher (see {@link ModWorld#SAPPHIRE_ORE_PATCH}). */
+	public static final Block SAPPHIRE_ORE = register("sapphire_ore", s -> new ExperienceDroppingBlock(UniformIntProvider.create(3, 7), s),
+		AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(3f, 3f).sounds(BlockSoundGroup.STONE).requiresTool());
+	public static final Block DEEPSLATE_SAPPHIRE_ORE = register("deepslate_sapphire_ore", s -> new ExperienceDroppingBlock(UniformIntProvider.create(3, 7), s),
+		AbstractBlock.Settings.create().mapColor(MapColor.DEEPSLATE_GRAY).strength(4.5f, 3f).sounds(BlockSoundGroup.DEEPSLATE).requiresTool());
 
 	/** No block item: placed by the copper dust item (see {@link ModItems#COPPER_DUST}), like redstone. */
 	public static final Block COPPER_DUST = Registry.register(Registries.BLOCK, key("copper_dust"), new CopperDustBlock(

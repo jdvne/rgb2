@@ -29,13 +29,18 @@ public final class ModItems {
 	/** Ground from raw lithium, two at a time; smelts into an ingot. */
 	public static final Item LITHIUM_DUST = register("lithium_dust", Item::new, new Item.Settings());
 	public static final Item BURR = register("burr", Item::new, new Item.Settings());
-	// ---- rubies ----
+	// ---- gems ----
 	/** Dropped by ruby ore (and found by brushing Cheloniculture's nests and labs); smelts into a ruby. */
 	public static final Item RAW_RUBY = register("raw_ruby", Item::new, new Item.Settings());
 	public static final Item RUBY = register("ruby", Item::new, new Item.Settings());
 	/** Ground in the burr mill: one from a ruby, two from raw ruby. */
 	public static final Item RUBY_DUST = register("ruby_dust", Item::new, new Item.Settings());
 	public static final Item LITHIUM_BATTERY = register("lithium_battery", LithiumBatteryItem::new, new Item.Settings());
+
+	/** Everything sapphire is ruby's twin: the same recipes and amounts. */
+	public static final Item RAW_SAPPHIRE = register("raw_sapphire", Item::new, new Item.Settings());
+	public static final Item SAPPHIRE = register("sapphire", Item::new, new Item.Settings());
+	public static final Item SAPPHIRE_DUST = register("sapphire_dust", Item::new, new Item.Settings());
 
 	private static Item register(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
 		RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Rubies.MOD_ID, name));
@@ -48,6 +53,7 @@ public final class ModItems {
 			.displayName(Text.translatable("itemGroup.rubies"))
 			.entries((context, e) -> {
 				e.add(ModBlocks.RUBY_ORE); e.add(ModBlocks.DEEPSLATE_RUBY_ORE); e.add(RAW_RUBY); e.add(RUBY); e.add(RUBY_DUST);
+				e.add(ModBlocks.SAPPHIRE_ORE); e.add(ModBlocks.DEEPSLATE_SAPPHIRE_ORE); e.add(RAW_SAPPHIRE); e.add(SAPPHIRE); e.add(SAPPHIRE_DUST);
 				e.add(ModBlocks.LITHIUM_ORE); e.add(ModBlocks.DEEPSLATE_LITHIUM_ORE);
 				e.add(RAW_LITHIUM); e.add(LITHIUM_INGOT); e.add(LITHIUM_PLATE);
 				e.add(COPPER_DUST); e.add(IRON_DUST); e.add(GOLD_DUST); e.add(LITHIUM_DUST); e.add(BURR);
@@ -55,11 +61,12 @@ public final class ModItems {
 				e.add(ModBlocks.SIMPLE_GENERATOR); e.add(ModBlocks.MACHINING_TABLE); e.add(ModBlocks.BURR_MILL); e.add(ModBlocks.BATTERY_BUFFER);
 			})
 			.build());
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> e.addAfter(Items.DEEPSLATE_GOLD_ORE, ModBlocks.LITHIUM_ORE, ModBlocks.DEEPSLATE_LITHIUM_ORE, ModBlocks.RUBY_ORE, ModBlocks.DEEPSLATE_RUBY_ORE));
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> e.addAfter(Items.DEEPSLATE_GOLD_ORE, ModBlocks.LITHIUM_ORE, ModBlocks.DEEPSLATE_LITHIUM_ORE, ModBlocks.RUBY_ORE, ModBlocks.DEEPSLATE_RUBY_ORE,
+			ModBlocks.SAPPHIRE_ORE, ModBlocks.DEEPSLATE_SAPPHIRE_ORE));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> {
 			e.addAfter(Items.RAW_GOLD, RAW_LITHIUM);
-			e.addAfter(Items.RAW_GOLD, RAW_RUBY);
-			e.addAfter(Items.EMERALD, RUBY, RUBY_DUST);
+			e.addAfter(Items.RAW_GOLD, RAW_RUBY, RAW_SAPPHIRE);
+			e.addAfter(Items.EMERALD, RUBY, RUBY_DUST, SAPPHIRE, SAPPHIRE_DUST);
 			e.addAfter(Items.GOLD_INGOT, LITHIUM_INGOT, LITHIUM_PLATE, IRON_DUST, GOLD_DUST, COPPER_DUST, LITHIUM_DUST, BURR);
 		});
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(e -> e.add(COPPER_DUST));

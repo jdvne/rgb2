@@ -44,8 +44,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /rubies (op only): test rigs for playtesting, fast-forward, energy, an ore finder, a kit, and the self test that
- * {@code ./dev smoke} runs.
+ * /rubies (op only): test rigs for playtesting, fast-forward, energy, an ore finder, a kit, and the checks that
+ * {@code ./dev smoke} and {@code ./dev worldgen} run.
  */
 public final class RubiesCommand {
 	/** Self-test checks that synergies add. */
@@ -53,8 +53,8 @@ public final class RubiesCommand {
 	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table", "grinding");
 	/** What the grinding rig shows, two rows of five from the left. End stone grinds only with Cheloniculture. */
 	static final List<Item> GRINDS = List.of(Items.STONE, Items.COBBLESTONE, Items.GRAVEL, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE,
-		Items.MOSSY_COBBLESTONE, Items.DIRT, ModItems.RAW_LITHIUM, Items.END_STONE);
-	static final List<String> ORES = List.of("lithium", "ruby");
+		Items.MOSSY_COBBLESTONE, Items.DIRT, ModItems.RAW_LITHIUM, ModItems.RAW_SAPPHIRE, Items.END_STONE);
+	static final List<String> ORES = List.of("lithium", "ruby", "sapphire");
 	private static final SuggestionProvider<ServerCommandSource> RIG_NAMES = (c, b) -> CommandSource.suggestMatching(RIGS, b);
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -69,6 +69,7 @@ public final class RubiesCommand {
 				.then(CommandManager.argument("kind", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(ORES, b))
 					.executes(c -> ore(c, StringArgumentType.getString(c, "kind")))))
 			.then(CommandManager.literal("kit").executes(RubiesCommand::kit))
+			.then(CommandManager.literal("worldgen").executes(c -> OreChecks.run(c.getSource())))
 			.then(CommandManager.literal("selftest").executes(c -> {
 				try { return Selftest.run(c.getSource()); }
 				catch (Throwable e) { Rubies.LOGGER.error("RUBIES_SELFTEST FAIL: threw", e); throw e; }
@@ -202,12 +203,12 @@ public final class RubiesCommand {
 	}
 
 	/**
-	 * Count lithium or ruby ore in the chunks around you and take you to the nearest one (in a little air pocket). Chunks
+	 * Count one kind of ore in the chunks around you and take you to the nearest one (in a little air pocket). Chunks
 	 * made before the ore was added have none, so if there's nothing here it tries fresh terrain further along your facing.
 	 */
 	private static int ore(CommandContext<ServerCommandSource> c, String kind) throws CommandSyntaxException {
 		if (!ORES.contains(kind)) { c.getSource().sendError(Text.literal("Unknown ore: " + kind + " (" + String.join(", ", ORES) + ")")); return 0; }
-		java.util.function.Predicate<BlockState> ore = kind.equals("ruby") ? RubiesCommand::isRuby : RubiesCommand::isLithium;
+		java.util.function.Predicate<BlockState> ore = oreOf(kind);
 		Text name = Text.translatable("command.rubies.ore." + kind);
 		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 		ServerWorld world = c.getSource().getWorld();
@@ -258,10 +259,21 @@ public final class RubiesCommand {
 
 	static boolean isRuby(BlockState s) { return s.isOf(ModBlocks.RUBY_ORE) || s.isOf(ModBlocks.DEEPSLATE_RUBY_ORE); }
 
+	static boolean isSapphire(BlockState s) { return s.isOf(ModBlocks.SAPPHIRE_ORE) || s.isOf(ModBlocks.DEEPSLATE_SAPPHIRE_ORE); }
+
+	/** @param kind one of {@link #ORES} */
+	private static java.util.function.Predicate<BlockState> oreOf(String kind) {
+		return switch (kind) {
+			case "ruby" -> RubiesCommand::isRuby;
+			case "sapphire" -> RubiesCommand::isSapphire;
+			default -> RubiesCommand::isLithium;
+		};
+	}
+
 	private static int kit(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
 		give(c.getSource().getPlayerOrThrow(),
 			new ItemStack(ModBlocks.SIMPLE_GENERATOR), new ItemStack(ModBlocks.MACHINING_TABLE), new ItemStack(ModBlocks.BURR_MILL), new ItemStack(ModBlocks.BATTERY_BUFFER),
-			new ItemStack(ModItems.LITHIUM_BATTERY), stack(ModItems.COPPER_DUST, 64), stack(ModItems.LITHIUM_INGOT, 16), stack(ModItems.RUBY, 16), stack(Items.IRON_INGOT, 32),
+			new ItemStack(ModItems.LITHIUM_BATTERY), stack(ModItems.COPPER_DUST, 64), stack(ModItems.LITHIUM_INGOT, 16), stack(ModItems.RUBY, 16), stack(ModItems.SAPPHIRE, 16), stack(Items.IRON_INGOT, 32),
 			stack(Items.GOLD_INGOT, 16), stack(Items.COPPER_INGOT, 16), stack(Items.COAL, 32), stack(Items.BRICK, 16));
 		return 1;
 	}

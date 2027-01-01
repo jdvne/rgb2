@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate raw_ruby / ruby (Rubies) and raw_obsidian (Cheloniculture) item textures by recoloring vanilla raw-ore lumps (stdlib only).
+"""Generate raw_ruby / ruby / raw_sapphire / sapphire (Rubies) and raw_obsidian (Cheloniculture) item textures by recoloring vanilla raw-ore lumps (stdlib only).
 
 Each vanilla pixel keeps its light->dark rank (so the shading/highlights match the vanilla raw ores) and is mapped onto
-a new color ramp. raw_ruby is based on raw_gold's lump, raw_obsidian on raw_iron's.
+a new color ramp. raw_ruby is based on raw_gold's lump, raw_sapphire on raw_copper's, raw_obsidian on raw_iron's.
     python3 tools/gen_item_textures.py [--sheet out.png]   # sheet needs ImageMagick
 """
 import glob, struct, subprocess, sys, zipfile, zlib
@@ -11,12 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "mods/cheloniculture/src/main/resources/assets/cheloniculture/textures/item"
 RUBIES_OUT = ROOT / "mods/rubies/src/main/resources/assets/rubies/textures/item"
-DEST = {"raw_ruby": RUBIES_OUT, "ruby": RUBIES_OUT}
+DEST = {"raw_ruby": RUBIES_OUT, "ruby": RUBIES_OUT, "raw_sapphire": RUBIES_OUT}
 VANILLA = "assets/minecraft/textures/item/{}.png"
 
 # ramps are dark -> light
 RAMPS = {
     "raw_ruby": ("raw_gold", [0x4A0A1E, 0x6A0E26, 0x84122E, 0xA01A38, 0xC22848, 0xE03A5A, 0xF0627A, 0xFF8F9C, 0xFFC8D0]),
+    # royal blue leaning violet: lapis is greener and duller, diamond is cyan, lithium pale
+    "raw_sapphire": ("raw_copper", [0x11104C, 0x1A1A6C, 0x242690, 0x2F34B6, 0x3A42D6, 0x5664F2, 0x8490FF, 0xAEB8FF, 0xE6EAFF]),
     # Exactly the obsidian block's five colors (#000001 #06030B #100C1C #271E3D #3B2754) with interpolated mids.
     "raw_obsidian": ("raw_iron", [0x000001, 0x06030B, 0x0B0714, 0x100C1C, 0x1B1530, 0x271E3D, 0x31244A, 0x3B2754]),
 }
@@ -90,6 +92,33 @@ def cushion_ruby():
     return [[(*(((c >> 16) & 255, (c >> 8) & 255, c & 255)), 255) if (c := shade(x, y)) is not None else (0, 0, 0, 0) for x in range(16)] for y in range(16)]
 
 
+# a brilliant seen from the side, flat on top and pointed below, so it isn't just a blue ruby
+SAPPHIRE = """
+................
+................
+...OOOOOOOOOO...
+..OsHHMMMMHmmO..
+.OsHHMHssHMmmgO.
+OsHHMHssHHHMmmgO
+OddddddddddddddO
+OsHHHgHHMMMgmmgO
+.OHHMgHMMMmgmgO.
+..OHMMgHMMgmgO..
+...OHMgHMmggO...
+....OHMgMgmO....
+.....OMgmgO.....
+......OmgO......
+.......OO.......
+................
+""".split()
+SAPPHIRE_COLORS = {"O": 0x11104C, "d": 0x1E1F7E, "g": 0x2A2CA4, "m": 0x3A42D6, "M": 0x5664F2, "H": 0x8E9CFF, "s": 0xE6EAFF}
+
+
+def cut_sapphire():
+    def color(ch): return (*((SAPPHIRE_COLORS[ch] >> k) & 255 for k in (16, 8, 0)), 255) if ch != "." else (0, 0, 0, 0)
+    return [[color(ch) for ch in row] for row in SAPPHIRE]
+
+
 def main():
     jar = glob.glob(str(ROOT / ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/minecraft-merged-*-v2.jar"))
     if not jar: sys.exit("Minecraft jar not found; run ./gradlew :cheloniculture:genSources once first")
@@ -109,9 +138,11 @@ def main():
         print("wrote", f"{name}.png", f"(from {base}, {len(colors)} shades)")
     write_png(RUBIES_OUT / "ruby.png", 16, 16, cushion_ruby())
     print("wrote ruby.png (cushion cut)")
+    write_png(RUBIES_OUT / "sapphire.png", 16, 16, cut_sapphire())
+    print("wrote sapphire.png (brilliant, from the side)")
     if "--sheet" in sys.argv:
         dest = sys.argv[sys.argv.index("--sheet") + 1]
-        files = [str(RUBIES_OUT / "raw_ruby.png"), str(RUBIES_OUT / "ruby.png"), str(OUT / "raw_obsidian.png")]
+        files = [str(RUBIES_OUT / "raw_ruby.png"), str(RUBIES_OUT / "ruby.png"), str(RUBIES_OUT / "raw_sapphire.png"), str(RUBIES_OUT / "sapphire.png"), str(OUT / "raw_obsidian.png")]
         subprocess.run(["magick", "-background", "#555", "-filter", "point", *files, "+append", "-resize", "1000%", dest], check=True)
 
 

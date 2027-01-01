@@ -6,6 +6,8 @@
     "rubies:burr_mill",
     "rubies:battery_buffer",
     "rubies:ruby_ore",
-    "rubies:deepslate_ruby_ore"
+    "rubies:deepslate_ruby_ore",
+    "rubies:sapphire_ore",
+    "rubies:deepslate_sapphire_ore"
   ]
 }

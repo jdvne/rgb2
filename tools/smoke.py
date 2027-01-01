@@ -25,6 +25,7 @@ SUITES = {
     ],
     "worldgen": [
         ("cheloniculture", "CHELO_WORLDGEN", "cheloniculture worldgen", 120),
+        ("rubies", "RUBIES_WORLDGEN", "rubies worldgen", 120),
         ("paratech", "PARATECH_WORLDGEN", "paratech worldgen", 300),
     ],
 }

@@ -15,8 +15,10 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 |---|---|
 | Lithium Ore / Deepslate Lithium Ore | Veins of up to 7, 4 tries per chunk at any height, plus extra tries under deserts, badlands and savannas. Needs a stone pickaxe. Drops Raw Lithium (fortune applies) and 2 to 5 XP; silk touch keeps the block. |
 | Ruby Ore / Deepslate Ruby Ore | Dense patches: a `random_patch` of 10 small veins (size 6) packed into about 9×5×9 blocks, one patch every ~8 chunks, y -56 to 32 (most around -40 to 0). Needs an iron pickaxe. Drops Raw Ruby (fortune applies) and 3 to 7 XP; silk touch keeps the block. `worldgen/*/ruby_ore_patch.json`. |
+| Sapphire Ore / Deepslate Sapphire Ore | The ruby's twin, 40 blocks higher: the same patches as often, y -16 to 72 (most around 12 to 44), so mostly in stone. Counted in 289 chunks: 4.7 ruby ore a chunk at y -11 on average, 4.4 sapphire ore at y 26. Same pickaxe, XP and drops (Raw Sapphire). `worldgen/*/sapphire_ore_patch.json`. |
 | Raw Ruby → Ruby | Furnace or blast furnace. Raw ruby and ruby came from Cheloniculture (`cheloniculture:ruby`/`raw_ruby` load as the Rubies items); `syn_cheloniculture_rubies` keeps raw ruby in Cheloniculture's brushing loot. Textures: `tools/gen_item_textures.py`. |
-| Ruby Dust | Burr mill: one from a ruby, two from raw ruby. No uses yet. |
+| Ruby Dust | Burr mill: one from a ruby, two from raw ruby. No uses yet, and none for the ruby. |
+| Raw Sapphire, Sapphire, Sapphire Dust | As the ruby's: furnace or blast furnace, and one dust from a gem, two from a raw one. No uses yet. Not in Cheloniculture's brushing loot. |
 | Raw Lithium or the ore → Lithium Ingot | Furnace or blast furnace. |
 | Lithium Dust | Burr mill: two from raw lithium. Smelts or blasts into an ingot, so a raw lithium makes two. |
 | Lithium Plate | 2×2 lithium ingots at the machining table. |
@@ -112,10 +114,11 @@ Rubies is the stage before Paratech's free power. In RF, with what each number i
 - `/rubies rig <power|range|climb|redstone|battery|hoppers|table|grinding>`: build a test setup in front of you (`grinding`: a charged mill for each kind of stone, earth and so on).
 - `/rubies ff <seconds>`: run machines within 24 blocks forward. Ticks are interleaved, so wire pushes land mid-run.
 - `/rubies energy <spu>`: set the energy, in SPU, of machines within 8 blocks.
-- `/rubies ore [lithium|ruby]`: count that ore in the 7×7 chunks around you and take you to the nearest; if there is none
+- `/rubies ore [lithium|ruby|sapphire]`: count that ore in the 7×7 chunks around you and take you to the nearest; if there is none
   (chunks made before the ore existed), it tries fresh terrain 2048, 4096 and 6144 blocks ahead.
 - `/rubies kit`: every machine, a battery, dust and ingots.
 - New grinding recipes: one item in, so the self-test can follow it through every cooking, stonecutting, crafting and grinding recipe that takes one kind
   of item and fail if anything can be worked into more of itself.
 - `/rubies selftest`: what `./dev smoke` runs (`RUBIES_SELFTEST PASS/FAIL`).
-- Tutorials: `tutorial/RubiesTutorials` (the `tryitout` entrypoint). Textures for the battery, buffer, table, ports, ruby ore, ruby dust and lithium dust: `tools/gen_rubies_textures.py`.
+- `/rubies worldgen`: what `./dev worldgen` runs: counts both gems in the 169 chunks around spawn (`command/OreChecks`).
+- Tutorials: `tutorial/RubiesTutorials` (the `tryitout` entrypoint). Textures for the battery, buffer, table, ports, ruby and sapphire ore, and ruby, sapphire and lithium dust: `tools/gen_rubies_textures.py`; gems and raw gems: `tools/gen_item_textures.py`.

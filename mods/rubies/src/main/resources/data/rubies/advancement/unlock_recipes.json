@@ -29,6 +29,8 @@
       "rubies:machining_table",
       "rubies:ruby_from_blasting_raw_ruby",
       "rubies:ruby_from_smelting_raw_ruby",
+      "rubies:sapphire_from_blasting_raw_sapphire",
+      "rubies:sapphire_from_smelting_raw_sapphire",
       "rubies:simple_generator"
     ]
   }

@@ -89,7 +89,8 @@ final class Selftest {
 			tableScreen(rig.apply("table"), check);
 			registries(world, check);
 			org.devines.packcore.PowerChecks.language(Rubies.MOD_ID, check);
-			rubyPatch(world, base.south(28), check);
+			gemPatch(world, base.south(28), "ruby", ModWorld.RUBY_ORE_PATCH, ModBlocks.RUBY_ORE, ModBlocks.DEEPSLATE_RUBY_ORE, check);
+			gemPatch(world, base.south(28), "sapphire", ModWorld.SAPPHIRE_ORE_PATCH, ModBlocks.SAPPHIRE_ORE, ModBlocks.DEEPSLATE_SAPPHIRE_ORE, check);
 			for (var extra : RubiesCommand.EXTRA_CHECKS) extra.accept(world, check);
 		} finally {
 			for (Rig r : built) {
@@ -127,10 +128,12 @@ final class Selftest {
 			ItemStack out = grind(world, step[0]);
 			check.accept(out.isOf(step[1]) && out.getCount() == 1, step[0] + " grinds into one " + step[1] + ", got " + out);
 		}
-		check.accept(grind(world, ModItems.RUBY).isOf(ModItems.RUBY_DUST), "a ruby grinds to ruby dust");
-		ItemStack rawRuby = grind(world, ModItems.RAW_RUBY);
-		check.accept(rawRuby.isOf(ModItems.RUBY_DUST) && rawRuby.getCount() == 2, "raw ruby grinds into two ruby dust, got " + rawRuby);
-		for (Item[] raw : new Item[][]{{Items.RAW_IRON, ModItems.IRON_DUST}, {Items.RAW_GOLD, ModItems.GOLD_DUST}, {Items.RAW_COPPER, ModItems.COPPER_DUST}, {ModItems.RAW_LITHIUM, ModItems.LITHIUM_DUST}}) {
+		for (Item[] gem : new Item[][]{{ModItems.RUBY, ModItems.RUBY_DUST}, {ModItems.SAPPHIRE, ModItems.SAPPHIRE_DUST}}) {
+			ItemStack out = grind(world, gem[0]);
+			check.accept(out.isOf(gem[1]) && out.getCount() == 1, gem[0] + " grinds into one " + gem[1] + ", got " + out);
+		}
+		for (Item[] raw : new Item[][]{{Items.RAW_IRON, ModItems.IRON_DUST}, {Items.RAW_GOLD, ModItems.GOLD_DUST}, {Items.RAW_COPPER, ModItems.COPPER_DUST}, {ModItems.RAW_LITHIUM, ModItems.LITHIUM_DUST},
+			{ModItems.RAW_RUBY, ModItems.RUBY_DUST}, {ModItems.RAW_SAPPHIRE, ModItems.SAPPHIRE_DUST}}) {
 			ItemStack out = grind(world, raw[0]);
 			check.accept(out.isOf(raw[1]) && out.getCount() == 2, raw[0] + " grinds into two " + raw[1] + ", got " + out);
 		}
@@ -463,10 +466,11 @@ final class Selftest {
 			check.accept(b.getDefaultState().isIn(BlockTags.PICKAXE_MINEABLE), Registries.BLOCK.getId(b) + " mines with a pickaxe");
 		check.accept(ModBlocks.MACHINING_TABLE.getDefaultState().isIn(BlockTags.AXE_MINEABLE), "machining table mines with an axe");
 		check.accept(ModBlocks.LITHIUM_ORE.getDefaultState().isIn(BlockTags.NEEDS_STONE_TOOL), "lithium ore needs a stone pickaxe");
-		for (Block b : List.of(ModBlocks.RUBY_ORE, ModBlocks.DEEPSLATE_RUBY_ORE)) {
+		for (Block b : List.of(ModBlocks.RUBY_ORE, ModBlocks.DEEPSLATE_RUBY_ORE, ModBlocks.SAPPHIRE_ORE, ModBlocks.DEEPSLATE_SAPPHIRE_ORE)) {
+			Item raw = RubiesCommand.isRuby(b.getDefaultState()) ? ModItems.RAW_RUBY : ModItems.RAW_SAPPHIRE;
 			r.set(2, 0, 0, b);
 			check.accept(b.getDefaultState().isIn(BlockTags.PICKAXE_MINEABLE) && b.getDefaultState().isIn(BlockTags.NEEDS_IRON_TOOL), Registries.BLOCK.getId(b) + " needs an iron pickaxe");
-			check.accept(drops(w, r.at(2, 0, 0), pick).stream().anyMatch(s -> s.isOf(ModItems.RAW_RUBY)), Registries.BLOCK.getId(b) + " drops raw ruby");
+			check.accept(drops(w, r.at(2, 0, 0), pick).stream().anyMatch(s -> s.isOf(raw)), Registries.BLOCK.getId(b) + " drops " + raw);
 			check.accept(drops(w, r.at(2, 0, 0), silk).stream().anyMatch(s -> s.isOf(b.asItem())), "silk touch keeps " + Registries.BLOCK.getId(b));
 		}
 		r.set(2, 0, 0, Blocks.AIR);
@@ -489,15 +493,17 @@ final class Selftest {
 		for (var type : List.of(net.minecraft.recipe.RecipeType.SMELTING, net.minecraft.recipe.RecipeType.BLASTING))
 			for (Item in : List.of(ModItems.RAW_LITHIUM, ModBlocks.LITHIUM_ORE.asItem(), ModBlocks.DEEPSLATE_LITHIUM_ORE.asItem()))
 				check.accept(cook(world, type, in).isOf(ModItems.LITHIUM_INGOT), in + " cooks into a lithium ingot (" + type + ")");
-		for (var type : List.of(net.minecraft.recipe.RecipeType.SMELTING, net.minecraft.recipe.RecipeType.BLASTING))
+		for (var type : List.of(net.minecraft.recipe.RecipeType.SMELTING, net.minecraft.recipe.RecipeType.BLASTING)) {
 			check.accept(cook(world, type, ModItems.RAW_RUBY).isOf(ModItems.RUBY), "raw ruby cooks into a ruby (" + type + ")");
+			check.accept(cook(world, type, ModItems.RAW_SAPPHIRE).isOf(ModItems.SAPPHIRE), "raw sapphire cooks into a sapphire (" + type + ")");
+		}
 		check.accept(Registries.ITEM.get(Identifier.of("cheloniculture", "raw_ruby")) == ModItems.RAW_RUBY && Registries.ITEM.get(Identifier.of(Rubies.OLD_ID, "burr")) == ModItems.BURR,
 			"old ids (cheloniculture:raw_ruby, devinemod:burr) load as the Rubies items");
 		check.accept(Registries.BLOCK_ENTITY_TYPE.get(Identifier.of(Rubies.OLD_ID, "burr_mill")) == ModBlocks.BURR_MILL_BE, "old block entity id devinemod:burr_mill loads as the burr mill");
 		check.accept(cook(world, net.minecraft.recipe.RecipeType.SMELTING, Items.COPPER_INGOT).isEmpty(), "copper dust only comes from the burr mill, not a furnace");
 		var placed = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE);
 		check.accept(placed.contains(ModWorld.LITHIUM_ORE) && placed.contains(ModWorld.LITHIUM_ORE_DRY), "lithium ore features are registered");
-		check.accept(placed.contains(ModWorld.RUBY_ORE_PATCH), "the ruby ore patch feature is registered");
+		check.accept(placed.contains(ModWorld.RUBY_ORE_PATCH) && placed.contains(ModWorld.SAPPHIRE_ORE_PATCH), "the ruby and sapphire ore patch features are registered");
 		try (var in = Rubies.class.getResourceAsStream("/assets/rubies/lang/en_us.json")) {
 			JsonObject lang = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 			for (Identifier id : Registries.ITEM.getIds()) if (id.getNamespace().equals(Rubies.MOD_ID))
@@ -511,13 +517,14 @@ final class Selftest {
 	}
 
 	/**
-	 * Runs the ruby patch feature (the one world generation places) in a block of stone over deepslate, a few times:
+	 * Runs a gem's patch feature (the one world generation places) in a block of stone over deepslate, a few times:
 	 * each run should leave a dense cluster, with stone ore above and deepslate ore below, close around its center.
 	 */
-	private static void rubyPatch(ServerWorld world, BlockPos center, BiConsumer<Boolean, String> check) {
-		var feature = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE).getOptional(ModWorld.RUBY_ORE_PATCH)
+	private static void gemPatch(ServerWorld world, BlockPos center, String gem, net.minecraft.registry.RegistryKey<net.minecraft.world.gen.feature.PlacedFeature> patch,
+		Block inStone, Block inDeepslate, BiConsumer<Boolean, String> check) {
+		var feature = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE).getOptional(patch)
 			.map(e -> e.value().feature().value()).orElse(null);
-		if (feature == null) { check.accept(false, "no ruby patch feature"); return; }
+		if (feature == null) { check.accept(false, "no " + gem + " patch feature"); return; }
 		int h = 9, v = 6;
 		BlockPos lo = center.add(-h, -v, -h), hi = center.add(h, v, h);
 		int stoneOre = 0, deepOre = 0, smallest = Integer.MAX_VALUE, farthest = 0;
@@ -528,9 +535,9 @@ final class Selftest {
 				int count = 0;
 				for (BlockPos p : BlockPos.iterate(lo, hi)) {
 					BlockState s = world.getBlockState(p);
-					if (!RubiesCommand.isRuby(s)) continue;
+					if (!s.isOf(inStone) && !s.isOf(inDeepslate)) continue;
 					count++;
-					if (s.isOf(ModBlocks.RUBY_ORE)) stoneOre++; else deepOre++;
+					if (s.isOf(inStone)) stoneOre++; else deepOre++;
 					farthest = Math.max(farthest, Math.max(Math.abs(p.getX() - center.getX()), Math.abs(p.getZ() - center.getZ())));
 				}
 				smallest = Math.min(smallest, count);
@@ -538,9 +545,9 @@ final class Selftest {
 		} finally {
 			for (BlockPos p : BlockPos.iterate(lo, hi)) world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
 		}
-		check.accept(smallest >= 15, "every ruby patch has at least 15 ore, smallest had " + smallest);
-		check.accept(stoneOre > 0 && deepOre > 0, "ruby patches use ruby ore in stone and deepslate ruby ore in deepslate (" + stoneOre + "/" + deepOre + ")");
-		check.accept(farthest <= 8, "a ruby patch stays within 8 blocks of its center, reached " + farthest);
+		check.accept(smallest >= 15, "every " + gem + " patch has at least 15 ore, smallest had " + smallest);
+		check.accept(stoneOre > 0 && deepOre > 0, gem + " patches use the stone ore in stone and the deepslate ore in deepslate (" + stoneOre + "/" + deepOre + ")");
+		check.accept(farthest <= 8, "a " + gem + " patch stays within 8 blocks of its center, reached " + farthest);
 	}
 
 	private Selftest() {}
