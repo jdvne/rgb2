@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * How much an Anomalous Data Tool shows of what is on it: a light in its ring for each kind of data, and a core that wakes up as the tiers add up.
+ * How much an Anomalous Data Tool shows of what is on it: a light round its display for each kind of data, and a core, shown on the display, that wakes up as the tiers add up.
  * Worked out from whatever kinds and tiers {@link AnomalyData} has, so new ones need nothing here. The pictures are in {@code tools/handhelds.py}.
  */
 public final class DataToolLook {
-	/** Lights in the ring, and the core's last stage (0 is asleep). Each has a model for every number up to this. */
+	/** Lights round the display, and the core's last stage (0 is off). Each has a model for every number up to this. */
 	public static final int LIGHTS = 8, STAGES = 5;
 	/** The share of all tiers from which the core is at stage 2, 3 and 4. Any data at all is stage 1, and only everything is {@link #STAGES}. */
 	private static final double[] SHARES = {0.2, 0.4, 0.7};

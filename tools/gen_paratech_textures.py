@@ -1042,7 +1042,7 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front, "damage_machine_front": spikes_front,
 }
-# The data tool is three layers: its body, how many of the ring's lights are on, and the core (items/anomalous_data_tool.json, data/DataToolLook).
+# The data tool is three layers: its body, how many of its eight lights are on, and the core (items/anomalous_data_tool.json, data/DataToolLook).
 HANDHELDS = {"data_tool_body": handhelds.data_body, "linking_tool": handhelds.linking(False), "linking_tool_pending": handhelds.linking(True),
     **{f"data_tool_lights_{n}": handhelds.data_lights(n) for n in range(len(handhelds.LIGHTS) + 1)}, **{f"data_tool_core_{n}": handhelds.data_core(n) for n in range(handhelds.STAGES + 1)}}
 STILL = ("data_tool_body", "data_tool_lights_0", "data_tool_core_0")
