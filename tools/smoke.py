@@ -21,11 +21,13 @@ SUITES = {
         ("eateverything", "EAT_SELFTEST", "eateverything selftest", 120),
         ("briars", "BRIARS_SELFTEST", "briars selftest", 120),
         ("paratech", "PARATECH_SELFTEST", "paratech selftest", 120),
+        ("gunner", "GUNNER_SELFTEST", "gunner selftest", 120),
         ("tryitout", "TRYITOUT_SELFTEST", "tryitout selftest", 120),
     ],
     "worldgen": [
         ("cheloniculture", "CHELO_WORLDGEN", "cheloniculture worldgen", 120),
         ("paratech", "PARATECH_WORLDGEN", "paratech worldgen", 300),
+        ("gunner", "GUNNER_WORLDGEN", "gunner worldgen", 120),
     ],
 }
 BUILD_SECONDS, START_SECONDS, STOP_SECONDS = 900, 180, 60
@@ -37,6 +39,13 @@ FLAT = {"layers": [{"block": f"minecraft:{b}", "height": h} for b, h in (("bedro
 BAD = re.compile(r"Exception|Crash report|FATAL|/ERROR\]|UUID of added entity already exists|FAILED TO BIND|BUILD FAILED|error:")
 DEAD = re.compile(r"Crash report|FATAL|BUILD FAILED|FAILED TO BIND")
 SECTION = re.compile(r"SECTION (.+): (\d+) ms")
+
+
+def enabled(mod, mods):
+    """On in the pack, with every mod of ours that it needs (as the root build.gradle works it out)."""
+    if not mods.get(mod): return False
+    needs = json.loads((ROOT / "mods" / mod / "src/main/resources/fabric.mod.json").read_text())["depends"]
+    return all(enabled(d, mods) for d in needs if d != "packcore" and (ROOT / "mods" / d / "build.gradle").exists())
 
 
 def properties(kind, seed):
@@ -121,7 +130,7 @@ def main():
     if kind not in SUITES or not re.fullmatch(r"-?\d+", seed) or len(sys.argv) > 3:
         sys.exit("usage: ./dev smoke|worldgen [seed]   (a whole number, default 1)")
     mods = json.loads((ROOT / "packs" / f"{PACK}.json").read_text()).get("mods", {})
-    suites = [s for s in SUITES[kind] if mods.get(s[0])]
+    suites = [s for s in SUITES[kind] if enabled(s[0], mods)]
     run = ROOT / "runner" / f"run-{kind}"
     run.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(run / "world", ignore_errors=True)
