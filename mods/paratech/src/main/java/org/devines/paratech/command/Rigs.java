@@ -1,6 +1,7 @@
 package org.devines.paratech.command;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -26,7 +27,10 @@ import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.BreakingMachineBlock;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.GatewayBlockEntity;
+import org.devines.paratech.machine.Mekhanite;
 import org.devines.paratech.machine.Processed;
+import org.devines.paratech.machine.ProcessingExperiment2Block;
+import org.devines.paratech.machine.ProcessingStructure;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
@@ -50,7 +54,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "blocker", "paintings", "gearbox_frames", "damage");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -62,8 +66,8 @@ public final class Rigs {
 	private static final String GLYPHS = "hihfdfhihaaaa";
 	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
 	/** The same for the Quantum Coil and what follows from it, and the data each needs. */
-	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DeQyzwwz", "xRxt6txRxwwww", "jQjL7LjQjxxxx"};
-	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6, AnomalyData.PERPETUAL_MOTION_7, AnomalyData.PERPETUAL_MOTION_8};
+	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DeQyzwwz", "xRxt6txRxwwww", "jQjL7LjQjxxxx", "jpjpKpjpjQQQQ"};
+	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6, AnomalyData.PERPETUAL_MOTION_7, AnomalyData.PERPETUAL_MOTION_8, AnomalyData.PROCESSING_1};
 	/** Perpetual Motion Generators 1 to 8. */
 	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7, ModBlocks.PERPETUAL_MOTION_GENERATOR_8);
 
@@ -495,6 +499,20 @@ public final class Rigs {
 				for (int i = 0; i < 6; i++) monster(rig, EntityType.BLAZE, 4, 1);
 				return List.of(stack(Items.PIG_SPAWN_EGG, 8), stack(Items.ZOMBIE_SPAWN_EGG, 8), stack(Items.WOLF_SPAWN_EGG, 1), stack(Items.BONE, 16), stack(Items.ARMOR_STAND, 1), stack(Items.LEVER, 1));
 			}
+			case "processing_2" -> {
+				rig.clear(1, 7, -3, 3, 5);
+				rig.set(4, 0, 0, ModBlocks.PROCESSING_EXPERIMENT_2);
+				return List.of(stack(Blocks.CUT_COPPER, 20), stack(ModBlocks.STEEL_GEARBOX_FRAME, 4), stack(Blocks.COPPER_TRAPDOOR, 1), stack(Blocks.DIRT, 1), stack(Items.IRON_PICKAXE, 1));
+			}
+			case "processing_2_built" -> {   // its trapdoor toward the player, open; a creative generator in the floor under it; one of each block that could be the right one
+				rig.clear(1, 7, -3, 3, 5);
+				rig.set(4, 0, -1, ModBlocks.CREATIVE_GENERATOR);
+				processing2(rig.world, rig.at(4, 0, 0), rig.forward.getOpposite());
+				ProcessingExperiment2Block.form(rig.world, rig.at(4, 0, 0), rig.forward.getOpposite());
+				List<ItemStack> hand = new java.util.ArrayList<>(List.of(stack(Items.NETHERITE_PICKAXE, 1), stack(ModItems.ANOMALOUS_DATA_TOOL, 1), stack(Blocks.DIRT, 4)));
+				Mekhanite.POOL.forEach(b -> hand.add(stack(b, 2)));
+				return hand;
+			}
 			case "placing_buckets" -> {   // chest of buckets -> tube -> machine facing a glass basin; the empties go by tube to the chest behind
 				rig.clear(1, 7, -4, 5, 4);
 				chest(rig, 4, -2, stack(Items.WATER_BUCKET, 1), stack(Items.WATER_BUCKET, 1), stack(Items.SALMON_BUCKET, 1));
@@ -651,6 +669,7 @@ public final class Rigs {
 			case 't' -> stack(Items.TNT, count);
 			case 'x' -> stack(ModItems.DURABLE_PLATING, count);
 			case 'e' -> named("encoded_electronum_ingot", count);
+			case 'K' -> named("hyper_compressed_copper_sheet", count);
 			case 'w' -> named("hyper_compressed_carbon_steel_sheet", count);
 			default -> ItemStack.EMPTY;
 		};
@@ -669,6 +688,15 @@ public final class Rigs {
 		mob.setPersistent();
 		rig.world.spawnEntity(mob);
 		return mob;
+	}
+
+	/** A Processing Experiment 2 and all that belongs round it, not yet taken into use. */
+	static void processing2(net.minecraft.server.world.ServerWorld world, BlockPos at, net.minecraft.util.math.Direction door) {
+		world.setBlockState(at, ModBlocks.PROCESSING_EXPERIMENT_2.getDefaultState());
+		for (ProcessingStructure.Spot s : ProcessingStructure.spots(door)) {
+			BlockState state = ProcessingStructure.example(s.part(), door);
+			world.setBlockState(at.add(s.offset()), s.part() == ProcessingStructure.Part.TRAPDOOR ? state.with(net.minecraft.block.TrapdoorBlock.OPEN, true) : state);
+		}
 	}
 
 	/** A pig spawner, so nobody gets hurt. */

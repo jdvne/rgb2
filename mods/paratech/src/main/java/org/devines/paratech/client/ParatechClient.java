@@ -62,6 +62,8 @@ public class ParatechClient implements ClientModInitializer {
 		TypeBlueBeingRenderer.register();
 		TubeTrips.register();
 		BridgeTrailView.register();
+		BlueprintView.register();
+		HullRenderer.register();
 		ObeliskMemory.register();
 		StairCopies.register();
 		OwnLift.register();

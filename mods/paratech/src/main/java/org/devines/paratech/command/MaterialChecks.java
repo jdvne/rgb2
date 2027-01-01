@@ -84,7 +84,7 @@ final class MaterialChecks {
 
 	/** Each table makes its item with the data it has, and nothing without. */
 	private static void quantum(Rig r, BiConsumer<Boolean, String> check) {
-		Item[] made = {ModItems.QUANTUM_COIL, ModBlocks.PERPETUAL_MOTION_GENERATOR_5.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_6.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_7.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_8.asItem()};
+		Item[] made = {ModItems.QUANTUM_COIL, ModBlocks.PERPETUAL_MOTION_GENERATOR_5.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_6.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_7.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_8.asItem(), ModBlocks.PROCESSING_EXPERIMENT_2.asItem()};
 		for (int i = 0; i < made.length; i++) {
 			ReconstitutionTableBlockEntity table = r.be(4, Rigs.table(i), 0, ReconstitutionTableBlockEntity.class);
 			check.accept(table.preview().isOf(made[i]) && table.preview().getCount() == 1, made[i] + " is made with " + Rigs.QUANTUM_DATA[i] + ", got " + table.preview());

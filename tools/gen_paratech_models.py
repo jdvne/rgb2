@@ -235,6 +235,13 @@ model("reconstitution_machine", "machine_bottom", [box((0, 0, 0), (16, 3, 16), "
     box((0, 3, 0), (2, 13, 2), "case"), box((14, 3, 0), (16, 13, 2), "case")] + corners(lambda at: [box(*at(3, 3, 3, 5, 5, 5), "crystal", glow=15, middle=True), box(*at(3, 11, 3, 5, 13, 5), "crystal", glow=15, middle=True)]) + HOLOGRAM(5),
     case="machine_bottom", grid="reconstitution_grid", crystal="violet_crystal", light="reconstitution_light")
 
+# A block that can't settle on what it is, floating between two loops of copper on four posts.
+for stage in ("", "_formed", "_charged"):
+    lively = stage if stage == "_charged" else ""
+    model("processing_experiment_2" + stage, "processing_experiment_2_frame", frame() + corners(lambda at: [box(*at(3.2, 1, 3.2, 4.8, 14, 4.8), "steel", ("north", "south", "west", "east"))])
+        + ring("loop", 5.5, 1.5, 3, 5, 12 if lively else 0) + ring("loop", 5.5, 1.5, 11, 13, 12 if lively else 0) + [box((5, 5, 5), (11, 11, 11), "block", glow={"_formed": 9, "_charged": 15}.get(stage, 0))],
+        frame="processing_experiment_2_frame", steel="steel", loop="processing_experiment_2_loop" + lively, block="processing_experiment_2_block" + stage)
+
 for stage, turning in (("", ""), ("_working", "_on"), ("_dormant", ""), ("_source", "_on")):
     model("processing_experiment" + stage, "processing_experiment_frame", frame() + extrude("processing_experiment_gear" + turning, "gear", 2.5, 4.5) + extrude("processing_experiment_gear_back" + turning, "back", 11.5, 13.5)
         + [box((5, 5, 5), (11, 11, 11), "core", glow={"_working": 13, "_source": 15, "_dormant": 5}.get(stage, 0)), box((7, 1, 7), (9, 5, 9), "steel"), box((7, 11, 7), (9, 14, 9), "steel")],
@@ -440,6 +447,9 @@ def post(side, half):
 
 dip = [L(6.5, 6, 2, 9.5, 7.6, 4.1), L(6.5, 2, 3, 9.5, 6, 4.1)]
 joints("gateway_experiment", "gateway_experiment_side", {"level": dip, "up": [L(7, 7, 2, 9, 9, 8)]}, socket=post, dust={"level": [L(6.5, 6, 0, 9.5, 7.6, 4.1), L(6.5, 2, 3, 9.5, 6, 4.1)]}, lid=None, post="blurite_crystal")
+
+frame_joints("processing_experiment_2", {"level": [L(7, 7, 2, 9, 9, 5)], "ends": [L(7, 7, 2, 9, 9, 5)]})
+
 
 def missing():
     """What a block state, item or model of the mod names that isn't there, and block textures that nothing names."""

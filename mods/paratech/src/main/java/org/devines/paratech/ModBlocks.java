@@ -50,6 +50,8 @@ import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.machine.PerpetualMotionBlockEntity;
 import org.devines.paratech.machine.PlacingMachineBlockEntity;
 import org.devines.paratech.machine.PoweredBlock;
+import org.devines.paratech.machine.ProcessingExperiment2Block;
+import org.devines.paratech.machine.ProcessingExperiment2BlockEntity;
 import org.devines.paratech.machine.ProcessingExperimentBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
@@ -108,6 +110,10 @@ public final class ModBlocks {
 	public static final Block MATERIAL_ENCODING_MACHINE = register("material_encoding_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.MATERIAL_ENCODING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block PROCESSING_EXPERIMENT = register("processing_experiment", s -> new ProcessingExperimentBlock(s, () -> ModBlocks.PROCESSING_EXPERIMENT_BE), open(MapColor.IRON_GRAY).strength(3.5f)
 		.luminance(s -> switch (s.get(ProcessingExperimentBlock.STAGE)) { case SOURCE -> 11; case WORKING -> 5; default -> 0; }));
+	public static final Block PROCESSING_EXPERIMENT_2 = register("processing_experiment_2", s -> new ProcessingExperiment2Block(s, () -> ModBlocks.PROCESSING_EXPERIMENT_2_BE), open(MapColor.ORANGE).strength(3.5f)
+		.luminance(s -> switch (s.get(ProcessingExperiment2Block.STAGE)) { case CHARGED -> 11; case FORMED -> 5; default -> 0; }));
+	/** What the second processing experiment makes. A diamond pickaxe takes a minute for Mekhanite, a wooden one four. */
+	public static final Block ENCODED_SCRAP = register("encoded_scrap", Block::new, metal(MapColor.GRAY).strength(3f, 6f)), MEKHANITE_BLOCK = register("mekhanite_block", Block::new, metal(MapColor.GOLD).strength(320f, 1200f));
 	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block DRUG_MACHINE = register("drug_machine", s -> new DrugMachineBlock(s, () -> ModBlocks.DRUG_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
@@ -171,7 +177,7 @@ public final class ModBlocks {
 	/** What is special enough to be seen into: a frame or a stand around something that glows or turns, not a painted cube (tools/gen_paratech_models.py). Never opaque. */
 	public static final List<Block> OPENWORK = List.of(ITEM_BRIDGE, POWER_BRIDGE, PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4,
 		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, PERPETUAL_MOTION_GENERATOR_8, ELECTRONUM_BATTERY_BANK, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
-		THAUMATURGY_EXPERIMENT, THAUMATURGY_EXPERIMENT_2, GLYPH_EXPERIMENT, PROCESSING_EXPERIMENT, SPAWNER_GENERATOR);
+		THAUMATURGY_EXPERIMENT, THAUMATURGY_EXPERIMENT_2, GLYPH_EXPERIMENT, PROCESSING_EXPERIMENT, PROCESSING_EXPERIMENT_2, SPAWNER_GENERATOR);
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
 	public static final BlockEntityType<?> RECONSTITUTION_TABLE_BE = be("reconstitution_table", ReconstitutionTableBlockEntity::new, RECONSTITUTION_TABLE);
@@ -189,6 +195,7 @@ public final class ModBlocks {
 	public static final BlockEntityType<?> HYPER_COMPRESSION_MACHINE_BE = be("hyper_compression_machine", ConverterBlockEntity::compression, HYPER_COMPRESSION_MACHINE);
 	public static final BlockEntityType<?> MATERIAL_ENCODING_MACHINE_BE = be("material_encoding_machine", ConverterBlockEntity::encoding, MATERIAL_ENCODING_MACHINE);
 	public static final BlockEntityType<ProcessingExperimentBlockEntity> PROCESSING_EXPERIMENT_BE = be("processing_experiment", ProcessingExperimentBlockEntity::new, PROCESSING_EXPERIMENT);
+	public static final BlockEntityType<ProcessingExperiment2BlockEntity> PROCESSING_EXPERIMENT_2_BE = be("processing_experiment_2", ProcessingExperiment2BlockEntity::new, PROCESSING_EXPERIMENT_2);
 	public static final BlockEntityType<?> SPAWNER_GENERATOR_BE = be("spawner_generator", SpawnerGeneratorBlockEntity::new, SPAWNER_GENERATOR);
 	public static final BlockEntityType<?> GATEWAY_EXPERIMENT_BE = be("gateway_experiment", GatewayBlockEntity::new, GATEWAY_EXPERIMENT);
 	public static final BlockEntityType<?> HANDIWORK_MACHINE_BE = be("handiwork_machine", HandiworkMachineBlockEntity::new, HANDIWORK_MACHINE);

@@ -67,6 +67,8 @@ public final class Rf {
 	public static final int PLACER_MAX = 10_000;
 	/** Ticks a block, the breaking machine's fastest; and before one that couldn't place anything tries again. */
 	public static final int PLACE_TICKS = 20, PLACE_RETRY_TICKS = 20;
+	/** What the second processing experiment takes for each block, and all that it holds; and the ticks it works on one. */
+	public static final int PROCESSING_2_COST = 100_000, PROCESSING_2_TICKS = 60;
 	/** What one blow of a damage machine costs, and the ticks between two. */
 	public static final int DAMAGE_COST = 500, DAMAGE_TICKS = 20;
 	public static final int DAMAGE_MAX = 10_000;

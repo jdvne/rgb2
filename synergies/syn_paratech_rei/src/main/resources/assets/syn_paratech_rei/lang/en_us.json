@@ -10,6 +10,8 @@
   "rei.syn_paratech_rei.water": "Needs water on one side",
   "rei.syn_paratech_rei.needs": "Needs %s data",
   "rei.syn_paratech_rei.info.essence": "Drinking it costs a heart. Half the time it clears one Class F cognitohazard. If it clears none, it may clear a Class E one.",
+  "rei.syn_paratech_rei.info.processing_experiment_2": "Use it to see what to build around it, and again once that is built. Power goes in from below, the block to process through the trapdoor. Each takes %s. One of 15 blocks of a material makes Mekhanite, until it has worked once; then it is another.",
+  "rei.syn_paratech_rei.info.processing_2_makes": "Comes out of a %s.",
   "rei.syn_paratech_rei.info.glyph_experiment": "Draws cognitohazard glyphs on stone and deepslate within %s chunks, below y %s.",
   "rei.syn_paratech_rei.needs_none": "Needs no data"
 }

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.util.Identifier;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.bridge.BridgeTrails;
+import org.devines.paratech.machine.Blueprints;
 import org.devines.paratech.command.ParatechCommand;
 import org.devines.paratech.command.StairWalker;
 import org.devines.paratech.memetic.AmnesiaWorms;
@@ -41,6 +42,7 @@ public class Paratech implements ModInitializer {
 		Power.CARRIERS.add(new ElectronumWire());
 		TubeShow.register();
 		BridgeTrails.register();
+		Blueprints.register();
 		StairLift.register();
 		StairWalker.register();
 		SealedChamber.register();

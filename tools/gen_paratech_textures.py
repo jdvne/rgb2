@@ -1516,10 +1516,121 @@ def contact(x, y):
     return shade(0xC0703E, (1.25 if x % 3 == 0 else .72 if x % 3 == 2 else 1) * (1.15 if y % 5 == 0 else .95 if noise(x, y, 21) > .7 else 1))
 
 
+# ---- the second processing experiment, what it makes, and the hull its structure shows once it is built ----------------
+
+VERDIGRIS, BRASS, BRONZE = 0x58B394, 0xD0A040, 0x8C5A30
+GUESSES = (0x2A2A2E, 0xE0734B, 0xD8D8D8, 0xF9D849, 0x2FD566, 0xC21807, 0x2352B8, 0x62E8E0, 0x574F55, 0xEDE6DC, 0xFFEE4A, 0x565C68)
+
+
+def guess(on):
+    """The block in the middle of it, which can't settle on what it is: a dull lump, then a glowing one, then one of a dozen after another."""
+    def px(x, y, f):
+        edge = x in (5, 10) or y in (5, 10)
+        if on == "charged":
+            color = GUESSES[f]
+            if noise(x, y + 3 * f, 51) > .82: color = GUESSES[(f + 1) % len(GUESSES)]     # the next one shows through already
+            return shade(color, 1.35 if edge else 1.12 if noise(x, y, 52) > .6 else .95)
+        if on == "formed": return shade(ORANGE if edge else 0xB5501C, 1.15 + .2 * wave(f, noise(x, y, 53)))
+        return shade(0x6E625C, (1.15 if edge else .85) * (.8 if noise(x, y, 54) > .7 else 1))
+    return frames(px) if on else lambda x, y: px(x, y, 0)
+
+
+def loop(on):
+    """The copper loops round it, with a pulse running through them once there is power."""
+    def px(x, y, f):
+        turn = 1.15 if x % 2 == 0 else .7
+        behind = (x + f * 8 // WHEEL_FRAMES) % 8
+        return shade(GREEN, 1.6 - .25 * behind) if on and behind < 2 else shade(COPPER, turn * (1 if y % 4 else .9))
+    return frames(px) if on else lambda x, y: px(x, y, 0)
+
+
+SHARDS = ((2, 2, STEEL, 1), (8, 1, 0xA6522F, .9), (13, 4, 0x8C929C, 1), (5, 7, 0x4B505B, 1.1), (11, 9, STEEL, .85), (1, 11, 0xB9BDC4, .8), (7, 13, 0x3E434E, 1.2), (14, 14, 0xA6522F, .7))
+
+
+def scrap(x, y, f):
+    """Encoded Scrap: torn plates pressed into a block, and a picture of it that won't hold still: rows slip, and bits of data crawl over the plates."""
+    calm = f % 5 in (1, 2, 3)
+    n = noise(y // 2 * 3 + 1, f * 5 + 7, 17)
+    slip = (0 if calm else 2) if n > .72 else (0 if calm else -3) if n < .2 else 0
+    at = (x - slip) % 16
+    far = sorted((math.hypot((at - a + 8) % 16 - 8, (y - b + 8) % 16 - 8), color, k) for a, b, color, k in SHARDS)
+    if slip and x in (3, 12): return (*rgb(CYAN if slip > 0 else 0xFF3FA4), 255)
+    if noise(x // 2 + 3, y, 61) > .86 and noise(x // 2, y + 5 * (f // 2), 62) > .45: return shade(GREEN, 1.15 if x % 2 else .75)
+    if far[1][0] - far[0][0] < .9: return shade(DARK, .9)
+    return shade(far[0][1], far[0][2] * (1.25 if (at + y) % 7 == 0 else .88 if noise(at, y, 63) > .75 else 1))
+
+
+def clockwork(x, y, f):
+    """Mekhanite: brass wheels that turn each other, from one block on into the next, over something red hot."""
+    def wheel(cx, cy, way, color, start):
+        dx, dy = (x + .5 - cx + 8) % 16 - 8, (y + .5 - cy + 8) % 16 - 8
+        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+        if r > (6.2 if math.cos(8 * (t - start) - way * 4 * math.pi * f / WHEEL_FRAMES) > 0 else 4.8): return None
+        if r < 1.2: return shade(0xFF5A2A, 1.35 + .2 * wave(f))
+        if r < 2.2: return shade(color, .55)
+        if r < 3.9 and math.cos(4 * (t - start) - way * 2 * math.pi * f / WHEEL_FRAMES) > .35: return None   # between the spokes
+        return shade(color, (1.3 if color == BRASS else 1.1) if dx + dy < -2 else .7 if dx + dy > 2.5 else 1)
+    return wheel(8, 8, 1, BRASS, 0) or wheel(0, 0, -1, BRONZE, math.pi / 8) or shade(0x8E2410, .36 + .1 * noise(x, y, 64) + .08 * wave(f, (x + y) / 16))
+
+
+HULL = 48
+
+
+def hull(opening):
+    """One side of the finished structure, three blocks square: copper corners on steel, a great coil round the middle, and in it a cog, or nothing where the way in is."""
+    def px(x, y):
+        dx, dy = x - 23.5, y - 23.5
+        i, j, r, t = min(x, 47 - x), min(y, 47 - y), math.hypot(dx, dy), math.atan2(dy, dx)
+        d, light = min(i, j), dx + dy < 0
+        if opening and abs(dx) < 8 and abs(dy) < 8: return T
+        if d == 0: return shade(COPPER, .4)
+        if d <= 2: return shade(COPPER, 1.25 if d == 1 and light else .7 if d == 2 else .95)
+        if r < 11.6:
+            if opening: return shade(DARK, 1.1) if max(abs(dx), abs(dy)) < 9 else shade(STEEL, 1.25 if light and r > 10.6 else .8 if (x + y) % 6 < 3 else 1)
+            if r < 2.5: return shade(DARK, .7)
+            rim_at = 9.9 if math.cos(10 * t) > 0 else 7.9
+            if r < rim_at:
+                if r > rim_at - 1: return shade(STEEL, 1.5 if light else .55)
+                return shade(STEEL, .5) if 4.6 < r < 6.2 and math.cos(5 * t) < .5 else shade(STEEL, 1.12 if light else .88)
+            return shade(DARK, .8)
+        if r < 17.5:                                                                     # the coil: windings across it, round like a hose
+            k = {0: .6, 1: 1, 2: 1.25}[int((t + math.pi) * 14.5 / math.pi * 3 / 2) % 3] * (.6 if r < 12.6 or r > 16.5 else 1.15 if 14 < r < 15.4 else .95)
+            return shade(COPPER, k)
+        if r < 18.7: return shade(DARK, .8)                                                # where the light runs
+        if min(abs(dx), abs(dy)) < 1: return shade(DARK, .8)
+        if min(abs(dx), abs(dy)) < 3: return shade(STEEL, 1.3 if (dx if abs(dx) < abs(dy) else dy) < 0 else .75)
+        if i < 13 and j < 13 and i + j < 20:                                             # corner plates
+            if i + j == 19 or i == 12 or j == 12: return shade(COPPER, .5)
+            if (i, j) in ((5, 5), (6, 5), (5, 6), (6, 6), (10, 5), (5, 10)): return shade(0xF2C6A8, 1.3 if (i, j) == (5, 5) else .8)
+            return shade(VERDIGRIS, .85 + .2 * noise(x, y, 71)) if noise(x // 2, y // 2, 72) + (.1 if d < 5 else 0) > .72 else shade(COPPER, 1 if noise(x, y, 73) < .8 else .85)
+        return shade(CASE, .62 if (x if abs(dx) > abs(dy) else y) % 8 == 0 else .9 if noise(x, y, 74) > .8 else 1)
+    return px
+
+
+def hull_glow(opening):
+    """What shines on it when it is charged: light runs in along four channels and round the coil."""
+    def px(x, y):
+        f, y = y // HULL, y % HULL
+        dx, dy = x - 23.5, y - 23.5
+        r, t, d = math.hypot(dx, dy), math.atan2(dy, dx), min(x, 47 - x, y, 47 - y)
+        if 17.5 <= r < 18.7:
+            k = math.cos(2 * t - 2 * math.pi * f / WHEEL_FRAMES)
+            return shade(GREEN, 1.05 + .55 * max(0, k) if k > -.3 else .7)
+        if r >= 18.7 and d > 2 and min(abs(dx), abs(dy)) < 1: return shade(GREEN, 1.5 if (r + f * 6 / WHEEL_FRAMES) % 6 < 2 else .85)
+        if not opening and r < 2.5: return shade(GREEN, 1.35 + .25 * wave(f))
+        return T
+    return px
+
+
+# Not in the block atlas: client/HullRenderer draws them, and picks the frames itself.
+HULLS = {"processing_hull": hull(False), "processing_hull_open": hull(True)}
+HULL_GLOWS = {"processing_hull_glow": hull_glow(False), "processing_hull_open_glow": hull_glow(True)}
+
+
 PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
     "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
     "perpetual_motion_generator_7": (TNT, STEEL), "perpetual_motion_generator_8": (NETHERITE, ORANGE),
-    "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "spawner_generator": (STEEL, ELECTRONUM),
+    "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "processing_experiment_2": (COPPER, VERDIGRIS), "spawner_generator": (STEEL, ELECTRONUM),
     "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_machine": (CASE, VIOLET)}
 
 # Frames and other parts that keep still.
@@ -1533,6 +1644,7 @@ BLOCKS |= {
     "thaumaturgy_experiment_crystal": crystal(0x4ECCE4, dull=True), "thaumaturgy_experiment_2_shell": fractured(False), "glyph_experiment_desk": ink(False), "glyph_experiment_eye": eye(False),
     "spawner_generator_beam": lambda x, y: beam(y), "spawner_generator_post": lambda x, y: beam(x), "spawner_generator_bars": bars, "spawner_generator_core": ember(False), "reconstitution_grid": grid, "processing_experiment_core": well("idle"), "processing_experiment_core_dormant": well("dormant"),
     "processing_experiment_gear": cogs(1), "processing_experiment_gear_back": cogs(-1),
+    "processing_experiment_2_frame": rim(COPPER, VERDIGRIS), "processing_experiment_2_block": guess(""), "processing_experiment_2_loop": loop(False),
     "gateway_experiment_top": rings, "gateway_experiment_side": bark,
     **{f"{name}_port": port(*colors) for name, colors in PORTS.items()}, "port_pipe": pipe, "port_copper": contact,
 }
@@ -1551,6 +1663,7 @@ ANIMATED = {
     "spawner_generator_core_on": ember(True), "violet_crystal": crystal(VIOLET), "reconstitution_light": frames(rebuilt),
     "processing_experiment_core_working": well("working"), "processing_experiment_core_source": well("source"),
     "processing_experiment_gear_on": cogs(1), "processing_experiment_gear_back_on": cogs(-1),
+    "processing_experiment_2_block_formed": guess("formed"), "processing_experiment_2_block_charged": guess("charged"), "processing_experiment_2_loop_charged": loop(True), "mekhanite_block": frames(clockwork),
     "gateway_experiment_portal": frames(portal), "gateway_experiment_shard": crystal(0x59E2A0),
 }
 
@@ -1811,7 +1924,8 @@ for name, (color, heavy, tint) in ARMOR.items():
 
 ENTITIES = {"fastfoot": (fastfoot, 128, 64), "type_blue_being": (being, 64, 64), "orange_mote": (big_mote, 32, 32)}
 GUI = {"blind_spot": (blind_spot, 16), "cognitohazard_blocker": (blocker, 16), "blind_spot_overlay": (blind_spot_overlay, 128)}
-RESIDUE = {"glitched_residue": (glitched_residue, 3), "thaumic_residue": (thaumic_residue, 6)}
+# Those that break up as the encoded items do, and how many ticks each picture stays.
+RESIDUE = {"glitched_residue": (glitched_residue, 3), "thaumic_residue": (thaumic_residue, 6), "encoded_scrap": (frames(scrap), 4)}
 
 
 # ---- paintings ------------------------------------------------------------------------------------------------------
@@ -2058,6 +2172,8 @@ if __name__ == "__main__":
     for n, (f, ticks) in RESIDUE.items():
         save(f"block/{n}", f, 16 * GLITCH_FRAMES)
         (TEX / f"block/{n}.png.mcmeta").write_text('{ "animation": { "frametime": %d } }\n' % ticks)
+    for n, f in HULLS.items(): save(f"entity/{n}", f, HULL, HULL)
+    for n, f in HULL_GLOWS.items(): save(f"entity/{n}", f, HULL * WHEEL_FRAMES, HULL)
     for n, f in ITEMS.items(): save(f"item/{n}", f)
     for n, f in BLOCKS.items(): save(f"block/{n}", f)
     for n, f in ANIMATED.items():
