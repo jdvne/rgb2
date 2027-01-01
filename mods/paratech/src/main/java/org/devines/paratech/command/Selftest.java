@@ -323,12 +323,12 @@ public final class Selftest {
 	}
 
 	private static final AnomalyData[] MOTION_DATA = {AnomalyData.PERPETUAL_MOTION_1, AnomalyData.PERPETUAL_MOTION_2, AnomalyData.PERPETUAL_MOTION_3, AnomalyData.PERPETUAL_MOTION_4, AnomalyData.PERPETUAL_MOTION_5,
-		AnomalyData.PERPETUAL_MOTION_6, AnomalyData.PERPETUAL_MOTION_7};
+		AnomalyData.PERPETUAL_MOTION_6, AnomalyData.PERPETUAL_MOTION_7, AnomalyData.PERPETUAL_MOTION_8};
 
 	/** Perpetual Motion Generators 2 to 4 and the creative generator. */
 	private static void motion(BiFunction<String, Integer, Rig> rig, BiConsumer<Boolean, String> check) {
 		Rig r = rig.apply("generators", 200);
-		int[] rates = {10, 25, 50, 100, 250, 500};
+		int[] rates = {10, 25, 50, 100, 250, 500, 1000};
 		for (int i = 0; i < Rigs.GENERATORS.size(); i++) {
 			MachineBlockEntity generator = r.be(3, Rigs.lane(i), 0, MachineBlockEntity.class), bank = r.be(4, Rigs.lane(i), 0, MachineBlockEntity.class);
 			check.accept(bank.getEnergy() > 0 && bank.getEnergy() + generator.getEnergy() == 200 * rates[i], "generator " + (i + 1) + " makes " + rates[i] + " RF a tick, got " + (bank.getEnergy() + generator.getEnergy()) + " in 200");

@@ -41,7 +41,7 @@ import java.util.function.BiConsumer;
 final class ModelChecks {
 	/** In front, those that always look alike; behind them and one up, those with states: idle on the left of each pair, at work on the right. */
 	private static final List<Block> STEADY = List.of(ModBlocks.ITEM_BRIDGE, ModBlocks.POWER_BRIDGE, ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3,
-		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.CREATIVE_GENERATOR,
+		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.CREATIVE_GENERATOR,
 		ModBlocks.GATEWAY_EXPERIMENT, ModBlocks.RECONSTITUTION_TABLE, ModBlocks.RECONSTITUTION_MACHINE);
 	private static final List<Block> LIT = List.of(ModBlocks.THAUMATURGY_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT_2, ModBlocks.GLYPH_EXPERIMENT);
 	private static final int FRONT = 4, BACK = 7, PROCESSING = 3, SPAWNER = 11;
@@ -123,9 +123,9 @@ final class ModelChecks {
 
 	/** Each with something on five sides: cables on the left, on top and below, a tube behind, dust on the right. Last, a generator right beside a bank, two spawner generators in one with cables, and a reconstitution table that nothing joins. */
 	static List<ItemStack> connected(Rig rig) {
-		rig.clear(1, 14, -12, 14, 8);
+		rig.clear(1, 18, -12, 14, 10);
 		int count = Joints.BLOCKS.size();
-		for (int i = 0; i < 3; i++) rig.fill(3 + 4 * i, 6 + 4 * i, -12, 13, -1, 2 * i - 1, Blocks.SMOOTH_STONE);
+		for (int i = 0; i <= row(count + 2); i++) rig.fill(3 + 4 * i, 6 + 4 * i, -12, 13, -1, 2 * i - 1, Blocks.SMOOTH_STONE);
 		for (int i = 0; i < count; i++) {
 			Block block = Joints.BLOCKS.get(i);
 			boolean powered = block instanceof PoweredBlock;

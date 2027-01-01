@@ -72,7 +72,8 @@ lower ones of its kind and does for their recipes.
 | T4 Perpetual Motion | a Perpetual Motion Generator 3 |
 | T5 Perpetual Motion | a Perpetual Motion Generator 4 |
 | T6 Perpetual Motion | a Perpetual Motion Generator 5 |
-| T7 Perpetual Motion | a Perpetual Motion Generator 6 (nothing uses it yet) |
+| T7 Perpetual Motion | a Perpetual Motion Generator 6 |
+| T8 Perpetual Motion | a Perpetual Motion Generator 7 (nothing uses it yet) |
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone |
@@ -158,6 +159,12 @@ s . . . s      Perpetual Motion Generator 5: T5 Perpetual Motion
 . c i c .
 s . . . s
 
+S . . . S      Perpetual Motion Generator 7: T7 Perpetual Motion
+. D R D .      S hyper-compressed carbon steel sheet, D durable plating, R redstone jewel, T TNT,
+. T 6 T .      6 Generator 6
+. D R D .
+S . . . S
+
 E . . . E      Quantum Coil: T1 Processing (the issue says "Production")
 . o O o .      E encoded electronum, o gold coil, O encoded obsidian, S hyper-compressed carbon steel sheet
 . o S o .
@@ -175,7 +182,7 @@ Ingredients for later things, from an ordinary crafting table (rows top to botto
 One kind of power for the whole pack, in two unit sizes: 1 SPU = 10 RF. Code, commands and this page use RF; players read SPU unless they click the unit button on a
 powered machine's screen (above the last inventory column), which is remembered on their computer (`config/packcore-client.json`) and changes every number they see. A source feeds the machines it touches once a second. Banks don't feed banks.
 
-- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust 200 RF a second to each machine. Each stores 200 ticks' worth. One block class and one block entity
+- **Perpetual Motion Generators 1 to 7**: 10, 25, 50, 100, 250, 500 and 1,000 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust 200 RF a second to each machine. Each stores 200 ticks' worth. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
   carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 200 RF.
@@ -237,7 +244,7 @@ What is rare, magical or anomalous isn't a painted cube but a model with opening
 | Block | Inside |
 |---|---|
 | Item Bridge, Power Bridge | a tall blurite crystal in two coils; a small one between two coils and their lightning |
-| Perpetual Motion Generators 1 to 6 | a water wheel under falling water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board |
+| Perpetual Motion Generators 1 to 7 | a water wheel under falling water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board, an explosion between two plates of dynamite, over and over (only a picture: it hurts and breaks nothing) |
 | Electronum Battery Bank, Creative Generator | four cells with light rising in them; an endless figure eight |
 | Thaumaturgy Experiment | an obsidian altar on books; the diamond jewel between its horns burns like a star while it runs |
 | Thaumaturgy Experiment 2 | an orange spark under four claws, ringed by motes; it flares and the base cracks open during the countdown |

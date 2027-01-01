@@ -69,9 +69,9 @@ final class MaterialChecks {
 
 	/** Each table makes its item with the data it has, and nothing without. */
 	private static void quantum(Rig r, BiConsumer<Boolean, String> check) {
-		Item[] made = {ModItems.QUANTUM_COIL, ModBlocks.PERPETUAL_MOTION_GENERATOR_5.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_6.asItem()};
+		Item[] made = {ModItems.QUANTUM_COIL, ModBlocks.PERPETUAL_MOTION_GENERATOR_5.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_6.asItem(), ModBlocks.PERPETUAL_MOTION_GENERATOR_7.asItem()};
 		for (int i = 0; i < made.length; i++) {
-			ReconstitutionTableBlockEntity table = r.be(4, 2 * i - 2, 0, ReconstitutionTableBlockEntity.class);
+			ReconstitutionTableBlockEntity table = r.be(4, Rigs.table(i), 0, ReconstitutionTableBlockEntity.class);
 			check.accept(table.preview().isOf(made[i]) && table.preview().getCount() == 1, made[i] + " is made with " + Rigs.QUANTUM_DATA[i] + ", got " + table.preview());
 			table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, new ItemStack(ModItems.ANOMALOUS_DATA_TOOL));
 			check.accept(table.preview().isEmpty(), "and not without it");
@@ -85,9 +85,10 @@ final class MaterialChecks {
 			r.set(4, -4, 0, Rigs.GENERATORS.get(i));
 			for (int side = -3; side <= 3; side++) r.set(4, side, 0, ModBlocks.ELECTRONUM_WIRE);
 			r.set(4, 4, 0, ModBlocks.ELECTRONUM_BATTERY_BANK);
-			Rig.fastForward(r.world, r.at(4, 0, 0), 8, 100);
-			int rate = ((PerpetualMotionBlock) Rigs.GENERATORS.get(i)).perTick, bank = r.be(4, 4, 0, MachineBlockEntity.class).getEnergy(), left = r.be(4, -4, 0, MachineBlockEntity.class).getEnergy();
-			check.accept(bank + left == 100 * rate && bank >= (100 - Rf.PULSE) * rate, "wire and a bank take all of generator " + (i + 1) + "'s " + rate + " RF a tick, got " + bank + " and " + left + " left");
+			int rate = ((PerpetualMotionBlock) Rigs.GENERATORS.get(i)).perTick, ticks = Math.min(100, Rf.BANK_MAX / rate);   // no longer than the bank has room
+			Rig.fastForward(r.world, r.at(4, 0, 0), 8, ticks);
+			int bank = r.be(4, 4, 0, MachineBlockEntity.class).getEnergy(), left = r.be(4, -4, 0, MachineBlockEntity.class).getEnergy();
+			check.accept(bank + left == ticks * rate && bank >= (ticks - Rf.PULSE) * rate, "wire and a bank take all of generator " + (i + 1) + "'s " + rate + " RF a tick, got " + bank + " and " + left + " left");
 		}
 	}
 

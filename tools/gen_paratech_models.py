@@ -196,6 +196,10 @@ model("perpetual_motion_generator_6", "perpetual_motion_generator_6_frame", fram
     + corners(lambda at: [box(*at(5, 2, 5, 6, 5, 6), "pin")]),
     frame="perpetual_motion_generator_6_frame", board="perpetual_motion_generator_6_board", chip="perpetual_motion_generator_6_chip", hoop="electronum_hoop", top="electronum_hoop_top", pin="minecraft:block/gold_block")
 
+# Two plates of dynamite, and an explosion between them: a spark, fire that grows out of it, and a ring going outward.
+model("perpetual_motion_generator_7", "perpetual_motion_generator_7_frame", frame() + [box((4, 1, 4), (12, 2, 12), "steel"), box((5, 2, 5), (11, 4, 11), "charge"), box((4.1, 14.05, 4.1), (11.9, 14.95, 11.9), "steel", up="charge"), box((5, 12, 5), (11, 14, 11), "charge"),
+    box((6, 6, 6), (10, 10, 10), "spark", glow=15), box((5, 5, 5), (11, 11, 11), "blast", glow=15), box((4, 4.1, 4), (12, 11.9, 12), "burst", glow=15), plane("y", 8, (2, 2), (14, 14), "shock", 15)],
+    frame="perpetual_motion_generator_7_frame", steel="steel", charge="perpetual_motion_generator_7_charge", spark="perpetual_motion_generator_7_spark", blast="perpetual_motion_generator_7_blast", burst="perpetual_motion_generator_7_burst", shock="perpetual_motion_generator_7_shock")
 model("electronum_battery_bank", "electronum_battery_bank_frame", frame() + corners(lambda at: [box(*at(2, 1, 2, 7, 15, 7), "cell", ("north", "south", "west", "east"), 11), box(*at(2, 14, 2, 7, 15, 7), "steel", ("up",)), box(*at(3.2, 15, 3.2, 4.2, 15.7, 4.2), "pole")]),
     frame="electronum_battery_bank_frame", cell="electronum_battery_bank_cell", steel="steel", pole="electronum_block")
 model("creative_generator", "creative_generator_frame", frame() + extrude("creative_generator_light", "light", 6, 10, 15),
@@ -292,7 +296,7 @@ def cage():
 # All are written as if on the north side: (across, up, how deep in). On the top and the bottom "up" is z. A lead starts at the socket's back, two pixels
 # in, and ends at what it feeds.
 
-FACING = [f"perpetual_motion_generator_{i}" for i in range(1, 7)] + ["creative_generator", "processing_experiment", "reconstitution_machine"]
+FACING = [f"perpetual_motion_generator_{i}" for i in range(1, 8)] + ["creative_generator", "processing_experiment", "reconstitution_machine"]
 AIM = {"north": lambda u, v, d: (u, v, d), "south": lambda u, v, d: (u, v, 16 - d), "west": lambda u, v, d: (d, v, u), "east": lambda u, v, d: (16 - d, v, u),
     "up": lambda u, v, d: (u, 16 - d, v), "down": lambda u, v, d: (u, d, v)}
 LEVEL = ("north", "south", "west", "east")
@@ -387,6 +391,9 @@ frame_joints("perpetual_motion_generator_4", {"level": pins, "ends": pins}, dust
 frame_joints("perpetual_motion_generator_5", {"north": [L(7, 10, 2, 9, 14, 4), L(7, 13.4, 4, 9, 14, 7)], "south": [L(7, 10, 2, 9, 14, 4), L(7, 13.4, 4, 9, 14, 7)], "level": [L(10, 10, 1, 12, 14, 3), L(9, 13.2, 2, 10, 14, 3)],
     "up": [L(5, 6, 2, 11, 7, 2.8), L(5, 9, 2, 11, 10, 2.8)], "down": [L(4, 11, 2, 5, 12, 14), L(4, 9, 13.2, 5, 11, 14)]}, socket=lambda side, half: plate(half, 1 if side in ("west", "east") else 2, side != "down"))
 frame_joints("perpetual_motion_generator_6", {"level": [L(6, 6, 2, 10, 10, 3)], "up": [L(3, 7, 2, 5, 9, 7), L(11, 7, 2, 13, 9, 7)], "down": [L(3, 7, 1.8, 5, 9, 7), L(11, 7, 1.8, 13, 9, 7)]}, socket=lambda side, half: plate(half, 1.9 if side == "down" else 2, side != "down"))
+# To the plates, as in the power bridge, out of reach of the fire.
+frame_joints("perpetual_motion_generator_7", {"level": low + [b for u in (5, 10) for b in (L(u, 11, 2, u + 1, 13.5, 3), L(u, 12.5, 3, u + 1, 13.5, 5))]}, dust={"level": low},
+    socket=lambda side, half: plate(half, .9 if side == "down" else 2, side != "down"))
 # Between the cells.
 frame_joints("electronum_battery_bank", {"level": [L(7, 5, 2, 9, 11, 7)], "ends": [L(6.5, 6.5, 2, 9.5, 9.5, 5)]}, {"level": [P(7, 6, 2, 9, 10, 7)], "ends": [P(6.5, 6.5, 2, 9.5, 9.5, 5)]})
 frame_joints("creative_generator", {"north": [L(7, 7, 2, 9, 9, 6)], "south": [L(7, 7, 2, 9, 9, 6)], "level": [L(5, 6, 2, 6, 10, 4), L(10, 6, 2, 11, 10, 4)], "ends": [L(4, 7, 2, 6, 9, 3), L(10, 7, 2, 12, 9, 3)]},
@@ -462,7 +469,7 @@ def main():
         (OUT / f"models/block/{name}.json").write_text(json.dumps(m, separators=(", ", ": ")) + "\n")
     write = lambda name, state: (OUT / f"blockstates/{name}.json").write_text(json.dumps(state, indent=2) + "\n")
     write("spawner_generator", cage())
-    for name in ("creative_generator", *(f"perpetual_motion_generator_{i}" for i in range(1, 7))):    # what moves in them faces whoever placed them
+    for name in ("creative_generator", *(f"perpetual_motion_generator_{i}" for i in range(1, 8))):    # what moves in them faces whoever placed them
         write(name, {"variants": {f"facing={side}": {"model": f"paratech:block/{name}"} | ({"y": 90 * y} if y else {}) for y, side in enumerate(("north", "east", "south", "west"))}})
     lost = missing()
     print(f"{len(MODELS)} models, {'nothing missing' if not lost else 'but look at: ' + '; '.join(lost)}")

@@ -62,10 +62,10 @@ public final class Rigs {
 	private static final String GLYPHS = "hihfdfhihaaaa";
 	static final AnomalyData[] GLYPH_DATA = {AnomalyData.MEMETICS_1, AnomalyData.THAUMATURGY_1};
 	/** The same for the Quantum Coil and what follows from it, and the data each needs. */
-	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DeQyzwwz"};
-	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6};
-	/** Perpetual Motion Generators 1 to 6. */
-	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6);
+	static final String[] QUANTUM = {"oOoowooOoeeee", "pqpS4Spqpssss", "yQeD5DeQyzwwz", "xRxt6txRxwwww"};
+	static final AnomalyData[] QUANTUM_DATA = {AnomalyData.PROCESSING_1, AnomalyData.PERPETUAL_MOTION_5, AnomalyData.PERPETUAL_MOTION_6, AnomalyData.PERPETUAL_MOTION_7};
+	/** Perpetual Motion Generators 1 to 7. */
+	public static final List<Block> GENERATORS = List.of(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3, ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7);
 
 	/** All that is made of Scrantonum. */
 	static final List<Block> SCRANTONUM = List.of(ModBlocks.SCRANTONUM_BLOCK, ModBlocks.DRONE_SHELL, ModBlocks.DRONE_SHELL_RIDGE, ModBlocks.VENTED_DRONE_SHELL, ModBlocks.SCORCHED_DRONE_SHELL, ModBlocks.DEEPSLATE_EMBEDDED_DRONE_SHELL,
@@ -73,6 +73,9 @@ public final class Rigs {
 
 	/** Where the "generators" rig has the i-th of them. */
 	public static int lane(int i) { return 2 * i + 1 - GENERATORS.size(); }
+
+	/** Where the "quantum_recipes" rig has the i-th table. */
+	static int table(int i) { return 2 * i + 1 - QUANTUM.length; }
 
 	/** Build one; returns what to hand the player. */
 	public static List<ItemStack> build(Rig rig, String name) {
@@ -318,8 +321,8 @@ public final class Rigs {
 				return List.of(stack(Items.ENDER_PEARL, 16), stack(ModItems.CLASS_E_AMNESTICS, 4), ModItems.tool(AnomalyData.MEMETICS_1), ModItems.tool(AnomalyData.THAUMATURGY_1));
 			}
 			case "quantum_recipes" -> {   // a table each
-				rig.clear(1, 6, -4, 4, 4);
-				for (int i = 0; i < QUANTUM.length; i++) lay((ReconstitutionTableBlockEntity) rig.machine(4, 2 * i - 2, 0, ModBlocks.RECONSTITUTION_TABLE, 0), QUANTUM[i], QUANTUM_DATA[i]);
+				rig.clear(1, 6, -6, 6, 4);
+				for (int i = 0; i < QUANTUM.length; i++) lay((ReconstitutionTableBlockEntity) rig.machine(4, table(i), 0, ModBlocks.RECONSTITUTION_TABLE, 0), QUANTUM[i], QUANTUM_DATA[i]);
 				return List.of(stack(ModItems.ANOMALOUS_DATA_TOOL, 1));
 			}
 			case "glyph_machine" -> {   // chest -> tube -> reconstitution machine set to glyph experiments -> tube -> chest, a creative generator behind it
@@ -623,6 +626,9 @@ public final class Rigs {
 			case 'y' -> named("encoded_gold_ingot", count);
 			case 'z' -> named("hyper_compressed_scrantonum_sheet", count);
 			case 'O' -> named("encoded_obsidian", count);
+			case '6' -> stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_6, count);
+			case 't' -> stack(Items.TNT, count);
+			case 'x' -> stack(ModItems.DURABLE_PLATING, count);
 			case 'e' -> named("encoded_electronum_ingot", count);
 			case 'w' -> named("hyper_compressed_carbon_steel_sheet", count);
 			default -> ItemStack.EMPTY;

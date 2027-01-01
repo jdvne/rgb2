@@ -1040,7 +1040,7 @@ BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 # ---- blocks you can see into: textures for the models of tools/gen_paratech_models.py --------------------------------
 # A model shows the part of a texture that lies where its box does, so "the middle" below is the middle of the block. Frames y // 16 run under each other.
 
-ORANGE, OBSIDIAN, BOARD, PAPER = 0xFF8A1E, 0x1D1630, 0x1F6B3E, 0xF1E6CB
+ORANGE, OBSIDIAN, BOARD, PAPER, TNT = 0xFF8A1E, 0x1D1630, 0x1F6B3E, 0xF1E6CB, 0xB23A2E
 
 
 def frames(f):
@@ -1230,6 +1230,39 @@ def chip(x, y, f):
     e = min(x - 5, y - 5, 10 - x, 10 - y)
     if e <= 0: return shade(DARK, 1.35 if x == 5 or y == 5 else .9)
     return shade(CYAN, .75 + .8 * (.5 + .5 * wave(f, (x * 3 + y * 5) % 4 / 4)))
+
+
+def blast(out):
+    """Generator 7: one explosion a loop, in two shells, the second a little later and torn more. The fire opens up, turns to smoke and is gone before the next spark."""
+    def px(x, y, f):
+        g = f - out
+        r, n = max(abs(x - 7.5), abs(y - 7.5)), noise(x, y, 31 + f // 2)
+        if not 1 <= g < 9 or n < (0, 0, .1, .22, .4, .55, .66, .78, .88)[g] + .12 * out * (r > 3): return T
+        if g < 2: return shade(0xFFF3B0 if r < 2.5 or n > .5 else ELECTRONUM, 1.15)
+        if g < 5: return shade(0xFFF3B0 if n > .96 - .08 * (5 - g) else ELECTRONUM if n > .62 else ORANGE if n > .38 else 0xC8401A, 1.1)
+        return shade(ORANGE if g == 5 and n > .85 else 0x8C8782, .75 + .5 * noise(x // 2, y // 2, 33))
+    return px
+
+
+def spark(x, y, f):
+    """What is in the middle of it: the spark that sets it off, and then its white heart."""
+    r = max(abs(x - 7.5), abs(y - 7.5))
+    if f in (9, 10, 11): return shade(REDSTONE if f < 11 else 0xFFF3B0, 1.3) if r < f - 8 else T
+    return shade(WHITE, 1) if f < 3 else T
+
+
+def shock(x, y, f):
+    """The ring it drives out."""
+    r = math.hypot(x - 7.5, y - 7.5)
+    return shade(WHITE if f < 4 else 0xB9B4AE, 1) if 1 < f < 6 and abs(r - (2.9 + 1.0 * (f - 1))) < .55 and r < 6.4 and noise(x, y, f) > .06 * f else T
+
+
+def charge(x, y, f):
+    """The two plates it goes off between: sticks of dynamite round the edge, and steel that glows from the last one."""
+    if y in (2, 3, 12, 13): return shade(PAPER, .95 if x % 2 else .8) if y in (3, 12) and 6 <= x <= 9 else shade(0xC4352A, 1.2 if x % 2 else .72)
+    r = max(abs(x - 7.5), abs(y - 7.5))
+    if r > 2: return shade(0xC4352A, .8)
+    return shade((0xFFF3B0, ELECTRONUM, ORANGE, ORANGE, 0xC8401A, 0x8A3018, 0x5A2A20, 0x40302E)[f] if f < 8 else 0x332E32, 1 + .2 * noise(x, y, 34))
 
 
 def cell(x, y, f):
@@ -1423,6 +1456,7 @@ def contact(x, y):
 
 PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
     "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
+    "perpetual_motion_generator_7": (TNT, STEEL),
     "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "spawner_generator": (STEEL, ELECTRONUM),
     "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_machine": (CASE, VIOLET)}
 
@@ -1430,7 +1464,8 @@ PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "
 BLOCKS |= {
     "item_bridge_frame": rim(CASE, GOLD), "power_bridge_frame": rim(0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1_frame": stone,
     "perpetual_motion_generator_2_frame": rim(STEEL, REDSTONE), "perpetual_motion_generator_3_frame": rim(GOLD, REDSTONE), "perpetual_motion_generator_4_frame": rim(0x4A4650, SCRANTONUM),
-    "perpetual_motion_generator_5_frame": rim(0xB8BCC4, COPPER), "perpetual_motion_generator_6_frame": rim(SCRANTONUM, ELECTRONUM, tint=RUST), "electronum_battery_bank_frame": rim(STEEL, ELECTRONUM),
+    "perpetual_motion_generator_5_frame": rim(0xB8BCC4, COPPER), "perpetual_motion_generator_6_frame": rim(SCRANTONUM, ELECTRONUM, tint=RUST), "perpetual_motion_generator_7_frame": rim(TNT, STEEL),
+    "electronum_battery_bank_frame": rim(STEEL, ELECTRONUM),
     "creative_generator_frame": rim(CREATIVE, WHITE), "processing_experiment_frame": rim(0xB8BCC4, ELECTRONUM), "spawner_generator_frame": rim(STEEL, ELECTRONUM),
     "steel": lambda x, y: shade(STEEL, 1.22 if noise(x, y, 14) > .82 else .82 if noise(x, y, 15) > .85 else 1), "obsidian": obsidian(), "thaumaturgy_experiment_star": obsidian(star, 0x2C4FA8), "thaumaturgy_experiment_books": pages,
     "thaumaturgy_experiment_crystal": crystal(0x4ECCE4, dull=True), "thaumaturgy_experiment_2_shell": fractured(False), "glyph_experiment_desk": ink(False), "glyph_experiment_eye": eye(False),
@@ -1445,6 +1480,7 @@ ANIMATED = {
     "perpetual_motion_generator_3_gear": frames(gear(5, 5, 4.4, 8, 1, ELECTRONUM)), "perpetual_motion_generator_3_gear_2": frames(gear(10, 10, 4.4, 8, -1, STEEL, math.pi / 8)), "perpetual_motion_generator_3_sparks": frames(sparks),
     "perpetual_motion_generator_4_core": core(VIOLET), **{f"perpetual_motion_generator_4_orbit_{i + 1}": frames(orbit(i / 3)) for i in range(3)},
     "perpetual_motion_generator_5_balls": frames(balls), "perpetual_motion_generator_5_clicks": frames(clicks), "perpetual_motion_generator_5_strings": frames(strings), "perpetual_motion_generator_6_board": frames(board), "perpetual_motion_generator_6_chip": frames(chip),
+    "perpetual_motion_generator_7_blast": frames(blast(0)), "perpetual_motion_generator_7_burst": frames(blast(1)), "perpetual_motion_generator_7_spark": frames(spark), "perpetual_motion_generator_7_shock": frames(shock), "perpetual_motion_generator_7_charge": frames(charge),
     "electronum_battery_bank_cell": frames(cell), "creative_generator_light": frames(endless),
     "thaumaturgy_experiment_crystal_on": crystal(0xA8DCFF), "thaumaturgy_experiment_flare": frames(flare), "thaumaturgy_experiment_star_on": frames(lambda x, y, f: shade(0x7FB4FF, 1.35 + .2 * wave(f)) if star(x, y) else obsidian()(x, y)),
     "thaumaturgy_experiment_2_shell_on": fractured(True), "thaumaturgy_experiment_2_core": core(ORANGE, ELECTRONUM), "thaumaturgy_experiment_2_core_on": core(0xFFC46A), "thaumaturgy_experiment_2_blaze": frames(blaze(False)), "thaumaturgy_experiment_2_blaze_on": frames(blaze(True)),
