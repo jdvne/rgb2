@@ -1,0 +1,34 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "parent": "paratech:reality_shielded",
+  "display": {
+    "icon": {
+      "id": "paratech:anomalous_data_tool"
+    },
+    "title": {
+      "translate": "advancements.paratech.yeah_science.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.yeah_science.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "paratech:anomalous_data_tool"
+          }
+        ]
+      }
+    }
+  }
+}

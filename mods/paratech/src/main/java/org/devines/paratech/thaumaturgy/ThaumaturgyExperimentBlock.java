@@ -22,6 +22,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.Feat;
 import org.devines.paratech.Tuning;
 import org.devines.paratech.machine.MachineBlock;
 
@@ -63,6 +64,7 @@ public class ThaumaturgyExperimentBlock extends MachineBlock {
 		experiment.activate();
 		world.playSound(null, experiment.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.BLOCKS, 1, 0.7f);
 		PackCore.signal("paratech:thaumaturgy_experiment");
+		Feat.THAUMATURGY_STARTED.by(player);
 		return Text.translatable("message.paratech.thaumaturgy_experiment.running").formatted(Formatting.AQUA);
 	}
 

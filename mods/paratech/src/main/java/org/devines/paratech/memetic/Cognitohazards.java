@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -40,6 +41,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.Feat;
 import org.devines.paratech.Paratech;
 import org.devines.paratech.Tuning;
 import org.devines.paratech.world.SealedChamber;
@@ -120,9 +122,12 @@ public final class Cognitohazards {
 			if (!SealedChamber.warned(player)) player.sendMessage(Text.translatable("message.paratech.hazard", hazard.text()).formatted(Formatting.GRAY), true);
 			player.playSoundToPlayer(SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.PLAYERS, 0.35f, 1.6f);
 			PackCore.signal("paratech:hazard_" + hazard.asString());
+			countAll(player);
 		}
 		return true;
 	}
+
+	private static void countAll(ServerPlayerEntity player) { if (of(player).size() == Cognitohazard.values().length) Feat.EVERY_HAZARD.by(player); }
 
 	public static boolean clear(LivingEntity entity, Cognitohazard hazard) {
 		if (!has(entity, hazard)) return false;
@@ -209,6 +214,7 @@ public final class Cognitohazards {
 		EntitySleepEvents.START_SLEEPING.register((entity, pos) -> lay(entity));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !source.isIn(DamageTypeTags.IS_FREEZING) || !has(entity, Cognitohazard.OVERHEATING));
 		ServerPlayerEvents.AFTER_RESPAWN.register(Cognitohazards::respawned);
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> countAll(handler.player)); // who had them all before there was an advancement for it
 		// a zombie that drowns is still the same one; the small slimes of a big one aren't
 		ServerLivingEntityEvents.MOB_CONVERSION.register((was, now, how) -> { if (how.type() == EntityConversionType.SINGLE) respawned(was, now, true); });
 	}
@@ -224,8 +230,16 @@ public final class Cognitohazards {
 	private static void tick(ServerWorld world, LivingEntity entity, int interval) {
 		long time = world.getTime() + entity.getId(); // not all at once
 		if (time % Tuning.HAZARD_HEAT_INTERVAL == 0) overheat(world, entity);
-		if (time % interval == 0 && !blocked(entity) && !entity.getType().isIn(SEES_NO_GLYPHS))
-			for (Cognitohazard seen : GlyphBlock.seenBy(world, entity, h -> h.affects(entity) && !has(entity, h))) give(entity, seen);
+		if (time % interval == 0 && !entity.getType().isIn(SEES_NO_GLYPHS)) look(world, entity);
+	}
+
+	/** What is in view now takes effect. A player's first look counts as one even if they have the hazard already, or can't get it. */
+	public static void look(ServerWorld world, LivingEntity entity) {
+		boolean first = entity instanceof PlayerEntity player && Feat.HAZARD_SEEN.awaited(player);
+		if (blocked(entity) && !first) return;
+		Set<Cognitohazard> seen = GlyphBlock.seenBy(world, entity, h -> h.affects(entity) && (first || !has(entity, h)));
+		if (first && !seen.isEmpty()) Feat.HAZARD_SEEN.by((PlayerEntity) entity);
+		for (Cognitohazard h : seen) give(entity, h);
 	}
 
 	/** From the mob's own tick. */

@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "parent": "paratech:death_perception",
+  "display": {
+    "icon": {
+      "id": "paratech:overheating_glyph"
+    },
+    "title": {
+      "translate": "advancements.paratech.brain_melt.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.brain_melt.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "paratech:event",
+      "conditions": {
+        "event": "every_hazard"
+      }
+    }
+  }
+}

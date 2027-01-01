@@ -12,6 +12,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.Feat;
 import org.devines.paratech.Tuning;
 
 /** Drunk: half the time it clears one class F cognitohazard; failing that, one time in five, a class E one. It always hurts. */
@@ -29,6 +30,7 @@ public class AmnesiaEssenceItem extends Item {
 		Random random = world.getRandom();
 		Cognitohazard cleared = random.nextFloat() < Tuning.ESSENCE_CURE ? Cognitohazards.clearOne(user, 'F', random) : null;
 		if (cleared == null && random.nextFloat() < Tuning.ESSENCE_CURE_E) cleared = Cognitohazards.clearOne(user, 'E', random);
+		if (cleared != null && user instanceof PlayerEntity player) Feat.HAZARD_CLEARED.by(player);
 		user.damage(world, world.getDamageSources().magic(), Tuning.ESSENCE_DAMAGE);
 		if (user instanceof PlayerEntity player) player.sendMessage(cleared == null ? Text.translatable("message.paratech.essence_nothing").formatted(Formatting.GRAY)
 			: Text.translatable("message.paratech.essence_cleared", cleared.text()).formatted(Formatting.GREEN), true);

@@ -459,7 +459,7 @@ changing dimension. Death or a cure ends it, unless a Cognitohazard Blocker is a
 **Glyphs** (`memetic/GlyphBlock`), one per hazard but Blind Spot (`Cognitohazard.glyph`), each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
 too, from up to 32 blocks away (20 with the Blindness cognitohazard; the Blindness *effect* keeps out every glyph) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
 glass, plants and water don't. The server looks every 3 ticks. It never searches blocks: glyphs are points of interest (`ModBlocks.GLYPH_POI`), which the world itself keeps a list of, and only
-those in view that would give something new cost any rays (a look takes some 25 microseconds).
+those in view that would give something new cost any rays (a look takes some 25 microseconds), except for a player who has yet to earn Death Perception.
 Mobs look once a second, each at its own moment, and share one lookup per chunk a second (`memetic/MobGlyphs`): 500 mobs cost about 70 microseconds a tick, which the self test logs.
 Nothing breaks a glyph (pistons, explosions, water), but it goes with the block behind it. `world/GlyphFeature` scatters them on cave walls of plain
 stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface. Those are class F only: class E glyphs are found in structures and come from the Glyph Experiment.
@@ -568,6 +568,30 @@ Looking up the Anomalous Data Tool in REI, or any source, opens the Anomalous Da
 items by asking `AnomalyData` about every block, and the monster tags; the sentences are `data.paratech.<name>.how`, 140 letters at most. New data gets its page by itself, and the self test fails while it has no sentence.
 
 Two things whose use can't be guessed, Amnesia Worm Essence and the Glyph Experiment, have an information page (`ReiClientPlugin.info`).
+
+## Advancements
+
+A tab of its own (`data/paratech/advancement`, texts under `advancements.paratech.*`). None gives anything.
+
+```
+Paratech: break any drone shell or component
+  Reality Shielded: have a Scrantonum Ingot
+    Yeah, Science!: have an Anomalous Data Tool
+      Perpetuity: have a Perpetual Motion Generator 1
+        Naturally Occurring Gears: a Processing Experiment is complete and has power
+        A Cold Reception: use a Gateway Experiment
+      Unfriendly Visit: start a Thaumaturgy Experiment
+        Accidents Happen (challenge): start a Thaumaturgy Experiment 2
+  Death Perception: see a glyph or an orange mote
+    Forgetful: clear a cognitohazard with any amnestics or worm essence
+    Brain Melt (challenge): have every cognitohazard there is at once
+```
+
+- Having an item is vanilla's `inventory_changed`. All else is the criterion `paratech:event` with the name of a `Feat`, which the code calls where it happens. Whoever uses a machine gets it, and nobody beside them.
+- Nobody is at hand when a Processing Experiment powers up: everyone within 32 blocks gets it, and whoever opens a powered one later.
+- Death Perception takes a look with your own eyes: a curse or a command doesn't count, but a glyph whose hazard you have already does, and one that a Cognitohazard Blocker keeps out.
+- Brain Melt goes by the enum, so a new cognitohazard counts from then on; whoever has it keeps it. No hazard keeps another out. Forgetful takes a drink that cleared something; beds and commands don't count.
+- Fake players (`Feat.by`) get nothing. To earn one again: `/advancement revoke @s from paratech:root`.
 
 ## Text in the game
 

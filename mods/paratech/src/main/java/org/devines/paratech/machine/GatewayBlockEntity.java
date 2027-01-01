@@ -16,6 +16,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
 import org.devines.packcore.Power;
+import org.devines.paratech.Feat;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Rf;
 import org.devines.paratech.world.GatewayResidue;
@@ -48,6 +49,7 @@ public class GatewayBlockEntity extends MachineBlockEntity {
 		player.requestTeleport(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
 		leaveResidue(world, to);
 		PackCore.signal("paratech:gateway");
+		Feat.GATEWAY_USED.by(player);
 	}
 
 	public static GatewayResidue leaveResidue(ServerWorld world, BlockPos at) {

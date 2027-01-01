@@ -126,6 +126,7 @@ public final class Selftest {
 			section.run("armor", () -> ArmorChecks.run(world, check));
 			section.run("tools", () -> ToolChecks.run(rig.apply("tools", 0), check));
 			section.run("bridges", () -> BridgeSelftest.run(world, rig, check));
+			section.run("advancements", () -> AdvancementChecks.run(rig.apply("gateway", 0), check));
 			section.run("models", () -> { ModelChecks.run(rig.apply("models", 0), check); ModelChecks.joints(rig.apply("models_connected", 0), check); });
 			section.run("synergies", () -> { for (var extra : EXTRA_CHECKS) extra.accept(world, check); });
 		} finally {

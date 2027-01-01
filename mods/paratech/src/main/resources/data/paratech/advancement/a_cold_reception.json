@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "paratech"
+      ]
+    }
+  ],
+  "parent": "paratech:perpetuity",
+  "display": {
+    "icon": {
+      "id": "paratech:gateway_experiment"
+    },
+    "title": {
+      "translate": "advancements.paratech.a_cold_reception.title"
+    },
+    "description": {
+      "translate": "advancements.paratech.a_cold_reception.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "paratech:event",
+      "conditions": {
+        "event": "gateway_used"
+      }
+    }
+  }
+}

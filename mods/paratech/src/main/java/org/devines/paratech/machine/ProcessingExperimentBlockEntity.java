@@ -17,6 +17,7 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import org.devines.paratech.Feat;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
@@ -104,7 +105,9 @@ public class ProcessingExperimentBlockEntity extends MachineBlockEntity implemen
 		}
 		// power comes once a second: too little of it shouldn't make the stage flicker
 		Stage now = runs || was == on && dark <= Rf.PULSE ? on : off;
-		if (was != now) world.setBlockState(pos, getCachedState().with(ProcessingExperimentBlock.STAGE, now));
+		if (was == now) return;
+		world.setBlockState(pos, getCachedState().with(ProcessingExperimentBlock.STAGE, now));
+		if (now == Stage.SOURCE) Feat.PROCESSING_POWERED.near(world, pos);
 	}
 
 	private void work(int slot) {
@@ -118,7 +121,12 @@ public class ProcessingExperimentBlockEntity extends MachineBlockEntity implemen
 
 	@Override protected int guiValues() { return 6; }
 	@Override protected int guiValue(int i) { return switch (i) { case 0 -> energy; case 1, 2, 3 -> done.of(i - 1); case 4 -> done.ticks(); default -> getCachedState().get(ProcessingExperimentBlock.STAGE).ordinal(); }; }
-	@Override public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { return new ProcessingExperimentScreenHandler(syncId, inv, this, gui); }
+
+	@Override
+	public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
+		if (getCachedState().get(ProcessingExperimentBlock.STAGE) == Stage.SOURCE) Feat.PROCESSING_POWERED.by(player); // whoever was away as it finished
+		return new ProcessingExperimentScreenHandler(syncId, inv, this, gui);
+	}
 
 	// ---- saving: in the world only (its loot table copies nothing) -------------------------------------------------------
 
