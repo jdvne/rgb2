@@ -149,9 +149,7 @@ MODELS = {}
 
 def model(name, particle, boxes, **textures):
     textures = {"particle": particle} | textures
-    # framed ones are turned a little in the inventory, or a post of the frame would stand right in front of what is inside
-    turned = {"display": {"gui": {"rotation": [30, 205, 0], "translation": [0, 0, 0], "scale": [.625, .625, .625]}}} if "frame" in textures and name != "spawner_generator" else {}
-    MODELS[name] = {"parent": "minecraft:block/block", "ambientocclusion": False} | turned | { "textures": {k: v if ":" in v else f"paratech:block/{v}" for k, v in textures.items()}, "elements": boxes}
+    MODELS[name] = {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {k: v if ":" in v else f"paratech:block/{v}" for k, v in textures.items()}, "elements": boxes}
 
 
 # A tall blurite crystal hanging in two hoops of coil.

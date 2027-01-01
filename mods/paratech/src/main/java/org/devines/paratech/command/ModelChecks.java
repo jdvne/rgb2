@@ -1,5 +1,7 @@
 package org.devines.paratech.command;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -14,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.Paratech;
 import org.devines.paratech.machine.FacingPoweredBlock;
 import org.devines.paratech.machine.Joints;
 import org.devines.paratech.machine.PoweredBlock;
@@ -25,6 +28,10 @@ import org.devines.paratech.machine.SpawnerGeneratorBlock;
 import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.tube.TubeEnd;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -79,6 +86,7 @@ final class ModelChecks {
 			for (Direction d : Direction.values()) firm &= s.isSideSolidFullSquare(r.world, at, d);
 			check.accept(firm, s + " is still a solid block: it passes on redstone, holds a torch on each side, and nothing fits in it");
 		}
+		angles(check);
 		check.accept(shown.size() == ModBlocks.OPENWORK.size(), "the models rig shows all " + ModBlocks.OPENWORK.size() + " of them, got " + shown.size());
 		for (int i = 0; i < LIT.size(); i++) check.accept(!r.get(BACK, 4 * i - 9, 1).get(Properties.LIT) && r.get(BACK, 4 * i - 7, 1).get(Properties.LIT), LIT.get(i) + " is there idle and at work, and stays so");
 		for (Stage stage : Stage.values()) {
@@ -87,6 +95,18 @@ final class ModelChecks {
 		}
 		BlockState middle = r.get(BACK, SPAWNER + 1, 1);
 		check.accept(middle.get(SpawnerGeneratorBlock.ACTIVE) && !r.get(BACK, -11, 1).get(SpawnerGeneratorBlock.ACTIVE), "the spawner generators on the right work, the one on the left doesn't");
+	}
+
+	/** In the inventory a block of ours is seen from where vanilla's blocks are: none of its models turns itself another way. */
+	private static void angles(BiConsumer<Boolean, String> check) {
+		for (Identifier id : Registries.BLOCK.getIds()) {
+			if (!id.getNamespace().equals(Paratech.MOD_ID)) continue;
+			try (InputStream in = ModelChecks.class.getResourceAsStream("/assets/paratech/models/block/" + id.getPath() + ".json")) {
+				if (in == null) continue;
+				JsonObject display = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("display");
+				check.accept(display == null || !display.has("gui"), id + " is drawn in the inventory at the angle of vanilla's blocks, got " + display);
+			} catch (IOException e) { check.accept(false, "reading the model of " + id + ": " + e); }
+		}
 	}
 
 	// ---- what is joined to them ------------------------------------------------------------------------------------
