@@ -110,23 +110,6 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		return true;
 	}
 
-	/** Put these in the slots as far as they fit, or with {@code dry} only try. Returns what is left over, in proper stacks. */
-	private List<ItemStack> store(List<ItemStack> drops, boolean dry) {
-		List<ItemStack> after = new ArrayList<>(items.stream().map(ItemStack::copy).toList()), over = new ArrayList<>();
-		for (ItemStack drop : drops) {
-			ItemStack left = drop.copy();
-			for (ItemStack in : after) if (!left.isEmpty() && ItemStack.areItemsAndComponentsEqual(in, left)) {
-				int n = Math.clamp(in.getMaxCount() - in.getCount(), 0, left.getCount());
-				in.increment(n);
-				left.decrement(n);
-			}
-			for (int i = 0; i < after.size() && !left.isEmpty(); i++) if (after.get(i).isEmpty()) after.set(i, left.split(left.getMaxCount()));
-			while (!left.isEmpty()) over.add(left.split(left.getMaxCount()));
-		}
-		if (!dry) for (int i = 0; i < after.size(); i++) items.set(i, after.get(i));
-		return over;
-	}
-
 	private void idle(Status why) {
 		status = why;
 		target = null;

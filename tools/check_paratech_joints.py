@@ -189,7 +189,7 @@ def main():
     problems = set()
     for name in gen.JOINTS:
         for model in gen.MODELS:
-            if model in (name, *(name + end for end in ("_on", "_working", "_dormant", "_source"))): problems |= check(name, model)
+            if model in (name, *(name + end for end in ("_on", "_working", "_dormant", "_source", "_formed", "_charged"))): problems |= check(name, model)
     print("\n".join(sorted(problems)))
     print(f"{len(gen.JOINTS)} blocks: {'nothing wrong' if not problems else str(len(problems)) + ' things to look at'}")
     return bool(problems)

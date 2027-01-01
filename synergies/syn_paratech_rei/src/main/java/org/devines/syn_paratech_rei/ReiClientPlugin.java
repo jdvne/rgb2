@@ -6,14 +6,17 @@ import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.client.BuiltinClientPlugin;
 import me.shedaniel.rei.plugin.common.BuiltinPlugin;
+import net.minecraft.block.Block;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.text.Text;
 import org.devines.packcore.PackCore;
+import org.devines.packcore.Power;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.Rf;
 import org.devines.paratech.Tuning;
 
-/** rei_client entrypoint: the alloying, reconstitution, hyper-compression, material encoding and drug machine pages, how to get each kind of data, and what two things do that no recipe shows. */
+/** rei_client entrypoint: the alloying, reconstitution, hyper-compression, material encoding and drug machine pages, how to get each kind of data, and what no recipe shows about a few things. */
 public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
@@ -33,6 +36,8 @@ public class ReiClientPlugin implements REIClientPlugin {
 		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		DataDisplay.all().forEach(registry::add);
 		info(ModItems.AMNESIA_WORM_ESSENCE, "essence");
+		info(ModBlocks.PROCESSING_EXPERIMENT_2, "processing_experiment_2", Power.asText(Rf.PROCESSING_2_COST));
+		for (Block b : new Block[]{ModBlocks.ENCODED_SCRAP, ModBlocks.MEKHANITE_BLOCK}) info(b, "processing_2_makes", ModBlocks.PROCESSING_EXPERIMENT_2.getName());
 		info(ModBlocks.GLYPH_EXPERIMENT, "glyph_experiment", Tuning.EXPERIMENT_RADIUS, Tuning.EXPERIMENT_TOP);
 	}
 

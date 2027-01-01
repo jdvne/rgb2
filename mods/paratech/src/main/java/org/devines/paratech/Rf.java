@@ -34,8 +34,8 @@ public final class Rf {
 	public static final int POWER_BRIDGE_HELD = 10;
 
 	// ---- generators ------------------------------------------------------------------------------------------------
-	/** Perpetual Motion Generators 1 to 6. */
-	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100, MOTION_5_PER_TICK = 250, MOTION_6_PER_TICK = 500;
+	/** Perpetual Motion Generators 1 to 8. */
+	public static final int MOTION_PER_TICK = 10, MOTION_2_PER_TICK = 25, MOTION_3_PER_TICK = 50, MOTION_4_PER_TICK = 100, MOTION_5_PER_TICK = 250, MOTION_6_PER_TICK = 500, MOTION_7_PER_TICK = 1_000, MOTION_8_PER_TICK = 2_500;
 	/** Each of them stores this many ticks of what it makes. */
 	public static final int MOTION_STORED_TICKS = 200;
 	/** What a creative generator offers every tick: more than six runs of wire and six machines can take, and far from overflowing. */
@@ -67,6 +67,13 @@ public final class Rf {
 	public static final int PLACER_MAX = 10_000;
 	/** Ticks a block, the breaking machine's fastest; and before one that couldn't place anything tries again. */
 	public static final int PLACE_TICKS = 20, PLACE_RETRY_TICKS = 20;
+	/** What the second processing experiment takes for each block, and all that it holds; and the ticks it works on one. */
+	public static final int PROCESSING_2_COST = 100_000, PROCESSING_2_TICKS = 60;
+	/** What one blow of a damage machine costs, and the ticks between two. */
+	public static final int DAMAGE_COST = 500, DAMAGE_TICKS = 20;
+	public static final int DAMAGE_MAX = 10_000;
+	/** Half of a player's health. Armor and resistance count, as for any blow. */
+	public static final float DAMAGE = 10;
 	/** At furnace speed, so 5,000 RF for an item of 200 ticks. It holds two of those. */
 	public static final int FURNACE_PER_TICK = 25;
 	public static final int FURNACE_MAX = 10_000;

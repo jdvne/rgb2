@@ -93,6 +93,14 @@
       "required": false
     },
     {
+      "id": "paratech:encoded_scrap",
+      "required": false
+    },
+    {
+      "id": "paratech:mekhanite_block",
+      "required": false
+    },
+    {
       "id": "paratech:spawner_generator",
       "required": false
     },

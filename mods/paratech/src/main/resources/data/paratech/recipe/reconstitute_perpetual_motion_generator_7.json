@@ -1,0 +1,20 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "xRx",
+    "t6t",
+    "xRx"
+  ],
+  "corners": "wwww",
+  "key": {
+    "x": "paratech:durable_plating",
+    "R": "paratech:redstone_jewel",
+    "t": "minecraft:tnt",
+    "6": "paratech:perpetual_motion_generator_6",
+    "w": "paratech:hyper_compressed_carbon_steel_sheet"
+  },
+  "data": "perpetual_motion_7",
+  "result": {
+    "id": "paratech:perpetual_motion_generator_7"
+  }
+}

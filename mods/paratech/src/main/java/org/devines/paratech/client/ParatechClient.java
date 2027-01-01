@@ -28,6 +28,7 @@ public class ParatechClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.ALLOY_FURNACE, Screens.Alloy::new);
 		HandledScreens.register(ModScreens.ALLOY_MACHINE, Screens.Alloy::new);
 		HandledScreens.register(ModScreens.BREAKING_MACHINE, Screens.Breaking::new);
+		HandledScreens.register(ModScreens.DAMAGE_MACHINE, Screens.Damage::new);
 		HandledScreens.register(ModScreens.HYPER_COMPRESSION_MACHINE, Screens.Converter::new);
 		HandledScreens.register(ModScreens.MATERIAL_ENCODING_MACHINE, Screens.Converter::new);
 		HandledScreens.register(ModScreens.PROCESSING_EXPERIMENT, Screens.Processing::new);
@@ -61,6 +62,8 @@ public class ParatechClient implements ClientModInitializer {
 		TypeBlueBeingRenderer.register();
 		TubeTrips.register();
 		BridgeTrailView.register();
+		BlueprintView.register();
+		HullRenderer.register();
 		ObeliskMemory.register();
 		StairCopies.register();
 		OwnLift.register();

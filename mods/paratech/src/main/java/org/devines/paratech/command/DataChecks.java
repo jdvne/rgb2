@@ -34,7 +34,7 @@ final class DataChecks {
 			}
 		}
 		check.accept(items.get(AnomalyData.PERPETUAL_MOTION_1).equals(List.of(Items.WATER_BUCKET)) && items.get(AnomalyData.FORMATION_1).equals(List.of(Items.SPAWNER))
-			&& items.get(AnomalyData.PROCESSING_1).equals(List.of(ModBlocks.PROCESSING_EXPERIMENT.asItem())) && items.get(AnomalyData.THAUMATURGY_1).size() == 2, "the pages show the blocks that hold data, got " + items);
+			&& items.get(AnomalyData.PROCESSING_1).equals(List.of(ModBlocks.PROCESSING_EXPERIMENT.asItem())) && items.get(AnomalyData.PROCESSING_2).equals(List.of(ModBlocks.MEKHANITE_BLOCK.asItem())) && items.get(AnomalyData.THAUMATURGY_1).size() == 2, "the pages show the blocks that hold data, got " + items);
 		check.accept(items.get(AnomalyData.MEMETICS_1).containsAll(ModBlocks.GLYPHS.stream().filter(g -> AnomalyData.of(g.getDefaultState()) == AnomalyData.MEMETICS_1).map(Block::asItem).toList()), "and glyphs");
 		check.accept(items.get(AnomalyData.MONSTER_1).size() > 10 && items.get(AnomalyData.MONSTER_2).size() == 7 && items.get(AnomalyData.MONSTER_3).size() == 4, "and monsters");
 	}

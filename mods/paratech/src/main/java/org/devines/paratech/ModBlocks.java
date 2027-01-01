@@ -34,6 +34,8 @@ import org.devines.paratech.machine.BreakingMachineBlockEntity;
 import org.devines.paratech.machine.ConverterBlockEntity;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.CreativeGeneratorBlockEntity;
+import org.devines.paratech.machine.DamageMachineBlock;
+import org.devines.paratech.machine.DamageMachineBlockEntity;
 import org.devines.paratech.machine.DrugMachineBlock;
 import org.devines.paratech.machine.DrugMachineBlockEntity;
 import org.devines.paratech.machine.FacingPoweredBlock;
@@ -48,6 +50,8 @@ import org.devines.paratech.machine.PerpetualMotionBlock;
 import org.devines.paratech.machine.PerpetualMotionBlockEntity;
 import org.devines.paratech.machine.PlacingMachineBlockEntity;
 import org.devines.paratech.machine.PoweredBlock;
+import org.devines.paratech.machine.ProcessingExperiment2Block;
+import org.devines.paratech.machine.ProcessingExperiment2BlockEntity;
 import org.devines.paratech.machine.ProcessingExperimentBlock;
 import org.devines.paratech.machine.ProcessingExperimentBlockEntity;
 import org.devines.paratech.machine.ReconstitutionTableBlockEntity;
@@ -91,6 +95,9 @@ public final class ModBlocks {
 	public static final Block SCRANTONUM_BLOCK = register("scrantonum_block", Block::new, metal(MapColor.PALE_YELLOW).strength(5f, 6f));
 	public static final Block BALANCE_BLOCK = register("balance_block", Block::new, metal(MapColor.WHITE).strength(5f, 6f));
 
+	/** Ingredients that can be built with. */
+	public static final Block IRON_GEARBOX_FRAME = register("iron_gearbox_frame", Block::new, metal(MapColor.IRON_GRAY).strength(5f, 6f)), STEEL_GEARBOX_FRAME = register("steel_gearbox_frame", Block::new, metal(MapColor.GRAY).strength(5f, 6f));
+
 	public static final Block ALLOY_FURNACE = register("alloy_furnace", s -> new AlloyFurnaceBlock(s, () -> ModBlocks.ALLOY_FURNACE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block RECONSTITUTION_TABLE = register("reconstitution_table", s -> new MachineBlock(s, () -> ModBlocks.RECONSTITUTION_TABLE_BE), open(MapColor.IRON_GRAY).strength(3.5f));
 	public static final Block CRAFTING_MACHINE = register("crafting_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.CRAFTING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
@@ -103,6 +110,10 @@ public final class ModBlocks {
 	public static final Block MATERIAL_ENCODING_MACHINE = register("material_encoding_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.MATERIAL_ENCODING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block PROCESSING_EXPERIMENT = register("processing_experiment", s -> new ProcessingExperimentBlock(s, () -> ModBlocks.PROCESSING_EXPERIMENT_BE), open(MapColor.IRON_GRAY).strength(3.5f)
 		.luminance(s -> switch (s.get(ProcessingExperimentBlock.STAGE)) { case SOURCE -> 11; case WORKING -> 5; default -> 0; }));
+	public static final Block PROCESSING_EXPERIMENT_2 = register("processing_experiment_2", s -> new ProcessingExperiment2Block(s, () -> ModBlocks.PROCESSING_EXPERIMENT_2_BE), open(MapColor.ORANGE).strength(3.5f)
+		.luminance(s -> switch (s.get(ProcessingExperiment2Block.STAGE)) { case CHARGED -> 11; case FORMED -> 5; default -> 0; }));
+	/** What the second processing experiment makes. A diamond pickaxe takes a minute for Mekhanite, a wooden one four. */
+	public static final Block ENCODED_SCRAP = register("encoded_scrap", Block::new, metal(MapColor.GRAY).strength(3f, 6f)), MEKHANITE_BLOCK = register("mekhanite_block", Block::new, metal(MapColor.GOLD).strength(320f, 1200f));
 	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block DRUG_MACHINE = register("drug_machine", s -> new DrugMachineBlock(s, () -> ModBlocks.DRUG_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
@@ -110,6 +121,8 @@ public final class ModBlocks {
 	public static final Block THAUMATURGY_EXPERIMENT = register("thaumaturgy_experiment", s -> new ThaumaturgyExperimentBlock(s, () -> ModBlocks.THAUMATURGY_EXPERIMENT_BE), open(MapColor.DARK_AQUA).strength(3.5f).luminance(s -> s.get(ThaumaturgyExperimentBlock.LIT) ? 15 : 0));
 	/** The same block as the breaking machine, around another block entity. */
 	public static final Block PLACING_MACHINE = register("placing_machine", s -> new BreakingMachineBlock(s, () -> ModBlocks.PLACING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
+
+	public static final Block DAMAGE_MACHINE = register("damage_machine", s -> new DamageMachineBlock(s, () -> ModBlocks.DAMAGE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
 	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), open(MapColor.YELLOW).strength(3.5f));
 	public static final Block ITEM_BRIDGE = register("item_bridge", s -> new BridgeBlock(s, () -> ModBlocks.ITEM_BRIDGE_BE, BridgeKind.ITEM), open(MapColor.LIGHT_BLUE).strength(3.5f));
@@ -120,6 +133,8 @@ public final class ModBlocks {
 	public static final Block PERPETUAL_MOTION_GENERATOR_4 = motion("perpetual_motion_generator_4", MapColor.BLACK, Rf.MOTION_4_PER_TICK, AnomalyData.PERPETUAL_MOTION_5);
 	public static final Block PERPETUAL_MOTION_GENERATOR_5 = motion("perpetual_motion_generator_5", MapColor.ORANGE, Rf.MOTION_5_PER_TICK, AnomalyData.PERPETUAL_MOTION_6);
 	public static final Block PERPETUAL_MOTION_GENERATOR_6 = motion("perpetual_motion_generator_6", MapColor.DARK_GREEN, Rf.MOTION_6_PER_TICK, AnomalyData.PERPETUAL_MOTION_7);
+	public static final Block PERPETUAL_MOTION_GENERATOR_7 = motion("perpetual_motion_generator_7", MapColor.BRIGHT_RED, Rf.MOTION_7_PER_TICK, AnomalyData.PERPETUAL_MOTION_8);
+	public static final Block PERPETUAL_MOTION_GENERATOR_8 = motion("perpetual_motion_generator_8", MapColor.SPRUCE_BROWN, Rf.MOTION_8_PER_TICK, AnomalyData.PERPETUAL_MOTION_9);
 	/** For testing: no recipe, and in survival it can be neither broken nor picked up. */
 	public static final Block CREATIVE_GENERATOR = register("creative_generator", s -> new FacingPoweredBlock(s, () -> ModBlocks.CREATIVE_GENERATOR_BE), open(MapColor.MAGENTA).strength(-1f, 3_600_000f).dropsNothing());
 	public static final Block SPAWNER_GENERATOR = register("spawner_generator", s -> new SpawnerGeneratorBlock(s, () -> ModBlocks.SPAWNER_GENERATOR_BE), open(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(SpawnerGeneratorBlock.ACTIVE) ? 7 : 0));
@@ -161,8 +176,8 @@ public final class ModBlocks {
 
 	/** What is special enough to be seen into: a frame or a stand around something that glows or turns, not a painted cube (tools/gen_paratech_models.py). Never opaque. */
 	public static final List<Block> OPENWORK = List.of(ITEM_BRIDGE, POWER_BRIDGE, PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4,
-		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, ELECTRONUM_BATTERY_BANK, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
-		THAUMATURGY_EXPERIMENT, THAUMATURGY_EXPERIMENT_2, GLYPH_EXPERIMENT, PROCESSING_EXPERIMENT, SPAWNER_GENERATOR);
+		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, PERPETUAL_MOTION_GENERATOR_8, ELECTRONUM_BATTERY_BANK, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
+		THAUMATURGY_EXPERIMENT, THAUMATURGY_EXPERIMENT_2, GLYPH_EXPERIMENT, PROCESSING_EXPERIMENT, PROCESSING_EXPERIMENT_2, SPAWNER_GENERATOR);
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
 	public static final BlockEntityType<?> RECONSTITUTION_TABLE_BE = be("reconstitution_table", ReconstitutionTableBlockEntity::new, RECONSTITUTION_TABLE);
@@ -173,18 +188,20 @@ public final class ModBlocks {
 	public static final BlockEntityType<PowerBridgeBlockEntity> POWER_BRIDGE_BE = be("power_bridge", PowerBridgeBlockEntity::new, POWER_BRIDGE);
 	/** All the generators; the name is from when there was one, and saved worlds have it. */
 	public static final BlockEntityType<?> PERPETUAL_MOTION_BE = be("perpetual_motion_generator_1", PerpetualMotionBlockEntity::new,
-		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6);
+		PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4, PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, PERPETUAL_MOTION_GENERATOR_8);
 	public static final BlockEntityType<?> CREATIVE_GENERATOR_BE = be("creative_generator", CreativeGeneratorBlockEntity::new, CREATIVE_GENERATOR);
 	public static final BlockEntityType<?> ALLOY_MACHINE_BE = be("alloy_machine", AlloyMachineBlockEntity::new, ALLOY_MACHINE);
 	public static final BlockEntityType<?> BREAKING_MACHINE_BE = be("breaking_machine", BreakingMachineBlockEntity::new, BREAKING_MACHINE);
 	public static final BlockEntityType<?> HYPER_COMPRESSION_MACHINE_BE = be("hyper_compression_machine", ConverterBlockEntity::compression, HYPER_COMPRESSION_MACHINE);
 	public static final BlockEntityType<?> MATERIAL_ENCODING_MACHINE_BE = be("material_encoding_machine", ConverterBlockEntity::encoding, MATERIAL_ENCODING_MACHINE);
 	public static final BlockEntityType<ProcessingExperimentBlockEntity> PROCESSING_EXPERIMENT_BE = be("processing_experiment", ProcessingExperimentBlockEntity::new, PROCESSING_EXPERIMENT);
+	public static final BlockEntityType<ProcessingExperiment2BlockEntity> PROCESSING_EXPERIMENT_2_BE = be("processing_experiment_2", ProcessingExperiment2BlockEntity::new, PROCESSING_EXPERIMENT_2);
 	public static final BlockEntityType<?> SPAWNER_GENERATOR_BE = be("spawner_generator", SpawnerGeneratorBlockEntity::new, SPAWNER_GENERATOR);
 	public static final BlockEntityType<?> GATEWAY_EXPERIMENT_BE = be("gateway_experiment", GatewayBlockEntity::new, GATEWAY_EXPERIMENT);
 	public static final BlockEntityType<?> HANDIWORK_MACHINE_BE = be("handiwork_machine", HandiworkMachineBlockEntity::new, HANDIWORK_MACHINE);
 	public static final BlockEntityType<?> FURNACE_MACHINE_BE = be("furnace_machine", FurnaceMachineBlockEntity::new, FURNACE_MACHINE);
 	public static final BlockEntityType<?> PLACING_MACHINE_BE = be("placing_machine", PlacingMachineBlockEntity::new, PLACING_MACHINE);
+	public static final BlockEntityType<DamageMachineBlockEntity> DAMAGE_MACHINE_BE = be("damage_machine", DamageMachineBlockEntity::new, DAMAGE_MACHINE);
 	public static final BlockEntityType<DrugMachineBlockEntity> DRUG_MACHINE_BE = be("drug_machine", DrugMachineBlockEntity::new, DRUG_MACHINE);
 	public static final BlockEntityType<GlyphExperimentBlockEntity> GLYPH_EXPERIMENT_BE = be("glyph_experiment", GlyphExperimentBlockEntity::new, GLYPH_EXPERIMENT);
 	public static final BlockEntityType<ThaumaturgyExperimentBlockEntity> THAUMATURGY_EXPERIMENT_BE = be("thaumaturgy_experiment", ThaumaturgyExperimentBlockEntity::new, THAUMATURGY_EXPERIMENT);

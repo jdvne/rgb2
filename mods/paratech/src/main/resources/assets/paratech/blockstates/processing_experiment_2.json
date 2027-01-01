@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=loose": {
+      "model": "paratech:block/processing_experiment_2"
+    },
+    "stage=formed": {
+      "model": "paratech:block/processing_experiment_2_formed"
+    },
+    "stage=charged": {
+      "model": "paratech:block/processing_experiment_2_charged"
+    }
+  }
+}

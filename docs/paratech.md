@@ -82,11 +82,14 @@ lower ones of its kind and does for their recipes.
 | T4 Perpetual Motion | a Perpetual Motion Generator 3 |
 | T5 Perpetual Motion | a Perpetual Motion Generator 4 |
 | T6 Perpetual Motion | a Perpetual Motion Generator 5 |
-| T7 Perpetual Motion | a Perpetual Motion Generator 6 (nothing uses it yet) |
+| T7 Perpetual Motion | a Perpetual Motion Generator 6 |
+| T8 Perpetual Motion | a Perpetual Motion Generator 7 |
+| T9 Perpetual Motion | a Perpetual Motion Generator 8 (nothing uses it yet) |
 | T1 Formation | a monster spawner |
 | T1 Spatial | the anomaly in a Paraspatial Staircase, or an End Gateway |
 | T2 Spatial | what a Gateway Experiment leaves where it puts someone |
 | T1 Processing | a finished Processing Experiment, while it has power |
+| T2 Processing | a Block of Mekhanite (nothing uses it yet) |
 | T1 Thaumaturgy | an enchanting table or a brewing stand |
 | T2 Thaumaturgy | a Type Blue Being |
 | T3 Thaumaturgy | the orange mote a Thaumaturgy Experiment 2 leaves (nothing uses it yet) |
@@ -168,24 +171,44 @@ s . . . s      Perpetual Motion Generator 5: T5 Perpetual Motion
 . c i c .
 s . . . s
 
+S . . . S      Perpetual Motion Generator 7: T7 Perpetual Motion
+. D R D .      S hyper-compressed carbon steel sheet, D durable plating, R redstone jewel, T TNT,
+. T 6 T .      6 Generator 6
+. D R D .
+S . . . S
+
+D . . . D      Perpetual Motion Generator 8: T8 Perpetual Motion
+. E Q E .      D durable plating, E electronic plating, Q quantum coil, L lava bucket (comes back empty),
+. L 7 L .      7 Generator 7
+. E Q E .
+D . . . D
+
 E . . . E      Quantum Coil: T1 Processing (the issue says "Production")
 . o O o .      E encoded electronum, o gold coil, O encoded obsidian, S hyper-compressed carbon steel sheet
 . o S o .
 . o O o .
 E . . . E
+
+Q . . . Q      Processing Experiment 2: T1 Processing
+. E c E .      Q quantum coil, E electronic plating, c encoded copper ingot, S hyper-compressed copper sheet
+. c S c .
+. E c E .
+Q . . . Q
 ```
 
 Ingredients for later things, from an ordinary crafting table (rows top to bottom):
 - **Complex Machine Core**: iron ingot, electronum coil, iron ingot; carbon steel cog, basic machine core, carbon steel cog; iron ingot, electronum coil, iron ingot.
 - **Durable Plating**: three iron, three carbon steel, three iron hyper-compressed sheets.
 - **Electronic Plating**: three electronum, three gold, three copper hyper-compressed sheets.
+- **Iron Gearbox Frame**: an iron gearbox on each side of a hyper-compressed iron sheet, encoded iron ingots in the corners. **Steel Gearbox Frame**: the same with steel gearboxes and carbon steel. Both are ordinary
+  blocks as well, as hard as a block of iron.
 
 ## Power
 
 One kind of power for the whole pack, in two unit sizes: 1 SPU = 10 RF. Code, commands and this page use RF; players read SPU unless they click the unit button on a
 powered machine's screen (above the last inventory column), which is remembered on their computer (`config/packcore-client.json`) and changes every number they see. A source feeds the machines it touches once a second. Banks don't feed banks.
 
-- **Perpetual Motion Generators 1 to 6**: 10, 25, 50, 100, 250 and 500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust 200 RF a second to each machine. Each stores 200 ticks' worth. One block class and one block entity
+- **Perpetual Motion Generators 1 to 8**: 10, 25, 50, 100, 250, 500, 1,000 and 2,500 RF a tick, handed out once a second; Electronum Wire and banks take all of it, copper dust 200 RF a second to each machine. Each stores 200 ticks' worth; the eighth fills a bank in two seconds. One block class and one block entity
   (`machine/PerpetualMotionBlock` has the rate and the data).
 - **Creative Generator**: for testing. No recipe, unbreakable in survival, drops nothing. It pushes 1,000,000,000 RF every tick instead of once a second, through
   carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 200 RF.
@@ -240,6 +263,29 @@ Takes in 100 iron, 10 carbon steel and 1 scrantonum cog, one a second, then work
   cogs in it (`MachineBlockEntity.dropsItems`). A world that should start with a finished one sets the block entity's `Processed` NBT.
 - `/paratech ff 220` on `/paratech rig processing` skips the wait.
 
+## Processing Experiment 2
+
+The heart of a structure of 3 x 3 x 3 blocks (`machine/ProcessingStructure`). Layers from the bottom up; C any cut copper, F Steel Gearbox Frame, T any copper trapdoor, X the experiment, . the block to process:
+```
+C C C    C F C    C C C
+C X C    F . F    C F C
+C C C    C T C    C C C
+```
+- Using it on its own shows a blueprint to that player only: phantom blocks where something is missing, red outlines round what is in the way (`machine/Blueprints`, `client/BlueprintView`). Using it again says how many blocks are
+  wrong and takes the blueprint away. Once all is right, using it takes the structure into use.
+- The trapdoor can be on any of the four sides and in any position. Weathered and waxed copper counts. A block may already be in the middle.
+- Nothing is replaced: the blocks stay, and `client/HullRenderer` draws the finished look just outside them while the experiment's state is `formed` or `charged`. It looks at the structure every tick and is `loose`
+  again as soon as a part is missing; its charge stays.
+- Built, it takes power from below (the only side that isn't walled in) and holds 100,000 RF. With that and a block in the middle it works for three seconds, uses up all of it, and the block becomes one of three things:
+  - a **Block of Mekhanite**, if it is the right one of 15: coal, copper, iron, gold, emerald, redstone, lapis, diamond, netherite, quartz, electronum, carbon steel, blurite, scrantonum, balance;
+  - **Encoded Scrap**, if it is another of those;
+  - air, if it is anything else.
+- The right one follows from the world's seed and how many were made in the world (`machine/Mekhanite`, pure; only the count is saved, one for all dimensions), and after each success it is a different one. Clients are never told.
+  `/paratech mekhanite` tells an operator.
+- It leaves its own work alone until that is taken out. It doesn't start on a container with something in it, an unbreakable block, or water and the like.
+- Encoded Scrap is only decoration. Mekhanite holds T2 Processing data; any pickaxe gets it, but a diamond one takes a minute, a wooden one four.
+- `/paratech rig processing_2` has the parts, `processing_2_built` a working one with two of each block. Checks: `command/Processing2Checks`.
+
 ## Blocks you can see into
 
 What is rare, magical or anomalous isn't a painted cube but a model with openings, with what makes it special glowing or turning inside (`ModBlocks.OPENWORK`):
@@ -247,19 +293,20 @@ What is rare, magical or anomalous isn't a painted cube but a model with opening
 | Block | Inside |
 |---|---|
 | Item Bridge, Power Bridge | a tall blurite crystal in two coils; a small one between two coils and their lightning |
-| Perpetual Motion Generators 1 to 6 | a water wheel under falling water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board |
+| Perpetual Motion Generators 1 to 8 | a water wheel under falling water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board, an explosion between two plates of dynamite, over and over (only a picture: it hurts and breaks nothing), a white-hot lump over lava between four heating elements |
 | Electronum Battery Bank, Creative Generator | four cells with light rising in them; an endless figure eight |
 | Thaumaturgy Experiment | an obsidian altar on books; the diamond jewel between its horns burns like a star while it runs |
 | Thaumaturgy Experiment 2 | an orange spark under four claws, ringed by motes; it flares and the base cracks open during the countdown |
 | Glyph Experiment | a slate with an eye on every side over a desk of ink, orange at work |
 | Processing Experiment | a core between two rings of teeth: dark, orange (working), dull green (done, no power), bright green (a source) |
+| Processing Experiment 2 | a block between two loops of copper that can't settle on what it is: dull, orange (built), one material after another (charged) |
 | Gateway Experiment | a ring of log round a pool of green light |
 | Reconstitution Table and Machine | something being rebuilt out of light between violet crystals |
 | Spawner Generator | a cage, one for all that touch, with a lump of drone metal in each block, linked up, on fire while it works |
 
-- Everything else stays a plain cube: ordinary machines (furnaces, crafting, breaking, placing, compression, encoding, handiwork, drugs) and containers.
+- Everything else stays a plain cube: ordinary machines (furnaces, crafting, breaking, placing, damage, compression, encoding, handiwork, drugs) and containers.
 - Models and block states come from `tools/gen_paratech_models.py`, their textures from `tools/gen_paratech_textures.py`. Run both. The first also reports anything a model names that isn't there, and block textures nothing uses.
-- No block entity renderers: what moves is an animated texture, and `extrude` makes such a picture solid, edges included. What glows has `light_emission`.
+- No block entity renderers (but for the hull of Processing Experiment 2's structure): what moves is an animated texture, and `extrude` makes such a picture solid, edges included. What glows has `light_emission`.
 - They aren't opaque, so light passes through them (one level is lost). Otherwise they are solid cubes as before, for redstone, torches, mobs, suffocation and hits. The Gateway is half a block, as before.
 - The generators face whoever places them; those in old worlds face north. The bridges and the bank look the same with or without power: no block state says which it is.
 - What is joined to them shows (`machine/Joints`): a cable ends in a socket in the frame, in the block's own colors, and a lead with power running through it goes from there to what it feeds (coils, axle, core, cells). A tube gets a wider socket with a pipe inside, or a shut one where nothing takes items; a hopper's spout counts as a tube. Copper dust runs up to a copper block at the foot of a side and climbs from there, and on top it lies on a lid. A machine right beside one gets a cable's socket if power passes between the two (a generator and a bank, not two generators or two banks). Those that are no frames have their own answer: a clamp round a claw of Thaumaturgy Experiment 2, a terminal on the Gateway's rim and a mast on its corners. Nothing joins the first Thaumaturgy Experiment, the Glyph Experiment or the Reconstitution Table, which is for hands: tubes and wires pass it by (`TubeBlock.shuns`), and an end from an older world lets go at the tube's next update.
@@ -282,6 +329,21 @@ Each stock slot takes only its cell's item, shown faded when it is out; slots wi
   where the block was. `Spills.contents` is the forecast for that; a container it doesn't know breaks without the wait, and still loses nothing.
 - A redstone signal stops it, and a jukebox in front is one while its song plays.
 - Six facings; the front faces whoever places it.
+
+**Damage Machine**: hurts one mob in the block in front of it for 10 points, 500 RF a blow, one blow a second at most, and keeps what the mobs it kills drop: items in nine slots
+(hands, hoppers, tubes), experience in a store of its own.
+```
+hyper-compressed gold sheet  encoded diamond       hyper-compressed gold sheet
+copper coil                  complex machine core  copper coil
+hyper-compressed gold sheet  encoded diamond       hyper-compressed gold sheet
+```
+- Six facings and redstone as for the Breaking Machine. The nearest mob that can be hurt is hit; a blow that does nothing (invulnerable, or only just hurt by something else) is free. Armor counts.
+- It hits every mob, villagers and bosses too, but no tamed animals, players or armor stands.
+- A kill counts as a player's for the drops and nothing else: `machine/Executioner` is a fake player that the mob believes it was last hurt by, for the length of the blow. The blow itself has no attacker,
+  so nothing gets angry, and no statistic, advancement or enchantment (Looting) is involved.
+- `machine/Spills` catches items and orbs as the mob dies. It strikes only while one of the nine slots is free; what still doesn't fit falls where the mob was.
+  What comes out after the moment of death stays outside: an Ender Dragon's experience, the small slimes.
+- The button on its screen gives all the experience to whoever clicks it. Broken, the machine lets it out.
 
 **Hyper-Compression Machine** and **Material Encoding Machine**: one material in, one item out. A sheet takes 30 seconds at 200 RF a tick (120,000 RF, more than
 a battery bank holds; the machine holds 40,000), an encoded item 5 seconds at 1,000 RF a tick (100,000 RF, which is also what the machine holds). Both are
@@ -510,7 +572,7 @@ Two things whose use can't be guessed, Amnesia Worm Essence and the Glyph Experi
 ## Text in the game
 
 An item says what it holds (charge, data, filter, link) or costs, and nothing when it holds nothing. A machine's screen says why it stands still, and nothing while it works. How things work belongs here or in REI.
-The exceptions are Noah's own descriptions (the Guide and both Thaumaturgy Experiments) and the Gateway Experiment's warning. The self test lists the items that have a text; a new one is added there on purpose.
+The exceptions are Noah's own descriptions (the Guide and both Thaumaturgy Experiments, Processing Experiment 2) and the Gateway Experiment's warning. The self test lists the items that have a text; a new one is added there on purpose.
 
 ## Fastfoot
 
@@ -557,6 +619,8 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 - The bank's capacity, machine buffers and craft times are ours.
 - Balance cogs, two of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
+- Whom the Damage Machine hits, that it waits for a free slot, and its button for the experience, too.
+- Of Processing Experiment 2: that the trapdoor can be on any side, that weathered and waxed copper counts, the three seconds, what it leaves alone, and how hard Mekhanite is.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the Drug Machine's speed and tank, how much water a drug takes,
   the hazards' strengths, which mobs see glyphs and which don't mind the heat, the glyphs' range and rarity, the Sealed Chamber's size, rarity and bare coffins, the Glyph Experiment's reach and amounts, how many essences three worms make, and what the Micro-Factory holds.
@@ -566,6 +630,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|gearbox_frames|damage|processing_2|processing_2_built|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `mekhanite` (which block makes it next), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `residue fade [minutes]` (ends the hour of the motes within 64 blocks and ages the clouds there, by 10 minutes if not said; 0 only ends the hour), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

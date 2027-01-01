@@ -1,5 +1,7 @@
 package org.devines.paratech.command;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -14,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
+import org.devines.paratech.Paratech;
 import org.devines.paratech.machine.FacingPoweredBlock;
 import org.devines.paratech.machine.Joints;
 import org.devines.paratech.machine.PoweredBlock;
@@ -25,6 +28,10 @@ import org.devines.paratech.machine.SpawnerGeneratorBlock;
 import org.devines.paratech.tube.TubeBlock;
 import org.devines.paratech.tube.TubeEnd;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,15 +39,15 @@ import java.util.function.BiConsumer;
 
 /** The blocks one can see into ({@link ModBlocks#OPENWORK}): all of them side by side, alone and joined to things, and the checks that they are still solid blocks to everything but light, and show what is joined. */
 final class ModelChecks {
-	/** In front, those that always look alike; behind them and one up, those with states: idle on the left of each pair, at work on the right. */
+	/** In front, those that always look alike, and the second processing experiment as it is on its own; behind them and one up, those with states: idle on the left of each pair, at work on the right. */
 	private static final List<Block> STEADY = List.of(ModBlocks.ITEM_BRIDGE, ModBlocks.POWER_BRIDGE, ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3,
-		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.CREATIVE_GENERATOR,
-		ModBlocks.GATEWAY_EXPERIMENT, ModBlocks.RECONSTITUTION_TABLE, ModBlocks.RECONSTITUTION_MACHINE);
+		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7, ModBlocks.PERPETUAL_MOTION_GENERATOR_8, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.CREATIVE_GENERATOR,
+		ModBlocks.GATEWAY_EXPERIMENT, ModBlocks.RECONSTITUTION_TABLE, ModBlocks.RECONSTITUTION_MACHINE, ModBlocks.PROCESSING_EXPERIMENT_2);
 	private static final List<Block> LIT = List.of(ModBlocks.THAUMATURGY_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT_2, ModBlocks.GLYPH_EXPERIMENT);
 	private static final int FRONT = 4, BACK = 7, PROCESSING = 3, SPAWNER = 11;
 
 	static List<ItemStack> rig(Rig rig) {
-		rig.clear(1, 9, -14, 14, 5);
+		rig.clear(1, 9, -15, 15, 5);
 		rig.fill(BACK, BACK, -12, 14, 0, 0, Blocks.SMOOTH_STONE);
 		for (int i = 0; i < STEADY.size(); i++) rig.set(FRONT, 2 * i + 1 - STEADY.size(), 0, STEADY.get(i));
 		rig.set(BACK, -11, 1, ModBlocks.SPAWNER_GENERATOR);
@@ -65,9 +72,9 @@ final class ModelChecks {
 	}
 
 	static void run(Rig r, BiConsumer<Boolean, String> check) {
-		Rig.fastForward(r.world, r.at(BACK, 0, 0), 14, 60);
+		Rig.fastForward(r.world, r.at(BACK, 0, 0), 15, 60);
 		Set<Block> shown = new HashSet<>();
-		for (int side = -14; side <= 14; side++) for (int[] row : new int[][]{{FRONT, 0}, {BACK, 1}}) {
+		for (int side = -15; side <= 15; side++) for (int[] row : new int[][]{{FRONT, 0}, {BACK, 1}}) {
 			BlockPos at = r.at(row[0], side, row[1]);
 			BlockState s = r.world.getBlockState(at);
 			if (!ModBlocks.OPENWORK.contains(s.getBlock())) continue;
@@ -79,6 +86,7 @@ final class ModelChecks {
 			for (Direction d : Direction.values()) firm &= s.isSideSolidFullSquare(r.world, at, d);
 			check.accept(firm, s + " is still a solid block: it passes on redstone, holds a torch on each side, and nothing fits in it");
 		}
+		angles(check);
 		check.accept(shown.size() == ModBlocks.OPENWORK.size(), "the models rig shows all " + ModBlocks.OPENWORK.size() + " of them, got " + shown.size());
 		for (int i = 0; i < LIT.size(); i++) check.accept(!r.get(BACK, 4 * i - 9, 1).get(Properties.LIT) && r.get(BACK, 4 * i - 7, 1).get(Properties.LIT), LIT.get(i) + " is there idle and at work, and stays so");
 		for (Stage stage : Stage.values()) {
@@ -87,6 +95,18 @@ final class ModelChecks {
 		}
 		BlockState middle = r.get(BACK, SPAWNER + 1, 1);
 		check.accept(middle.get(SpawnerGeneratorBlock.ACTIVE) && !r.get(BACK, -11, 1).get(SpawnerGeneratorBlock.ACTIVE), "the spawner generators on the right work, the one on the left doesn't");
+	}
+
+	/** In the inventory a block of ours is seen from where vanilla's blocks are: none of its models turns itself another way. */
+	private static void angles(BiConsumer<Boolean, String> check) {
+		for (Identifier id : Registries.BLOCK.getIds()) {
+			if (!id.getNamespace().equals(Paratech.MOD_ID)) continue;
+			try (InputStream in = ModelChecks.class.getResourceAsStream("/assets/paratech/models/block/" + id.getPath() + ".json")) {
+				if (in == null) continue;
+				JsonObject display = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("display");
+				check.accept(display == null || !display.has("gui"), id + " is drawn in the inventory at the angle of vanilla's blocks, got " + display);
+			} catch (IOException e) { check.accept(false, "reading the model of " + id + ": " + e); }
+		}
 	}
 
 	// ---- what is joined to them ------------------------------------------------------------------------------------
@@ -103,9 +123,9 @@ final class ModelChecks {
 
 	/** Each with something on five sides: cables on the left, on top and below, a tube behind, dust on the right. Last, a generator right beside a bank, two spawner generators in one with cables, and a reconstitution table that nothing joins. */
 	static List<ItemStack> connected(Rig rig) {
-		rig.clear(1, 14, -12, 14, 8);
+		rig.clear(1, 18, -12, 14, 10);
 		int count = Joints.BLOCKS.size();
-		for (int i = 0; i < 3; i++) rig.fill(3 + 4 * i, 6 + 4 * i, -12, 13, -1, 2 * i - 1, Blocks.SMOOTH_STONE);
+		for (int i = 0; i <= row(count + 2); i++) rig.fill(3 + 4 * i, 6 + 4 * i, -12, 13, -1, 2 * i - 1, Blocks.SMOOTH_STONE);
 		for (int i = 0; i < count; i++) {
 			Block block = Joints.BLOCKS.get(i);
 			boolean powered = block instanceof PoweredBlock;
@@ -162,7 +182,7 @@ final class ModelChecks {
 		r.set(f, side, u, ModBlocks.ELECTRONUM_BATTERY_BANK);
 		check.accept(joint(r, f, side, u, r.right) == null, "two banks aren't, as no power passes");
 		r.set(f, side, u, ModBlocks.PERPETUAL_MOTION_GENERATOR_1);
-		side = r(n + 1);
+		f = f(n + 1); side = r(n + 1); u = u(n + 1);
 		check.accept(joint(r, f, side, u, r.right) == null && joint(r, f, side, u, left) == Joints.Kind.CABLE && joint(r, f, side + 1, u, r.right) == Joints.Kind.CABLE && joint(r, f, side + 1, u, Direction.UP) == Joints.Kind.CABLE,
 			"spawner generators in one cage have sockets on the outside only");
 		alone(r, f(n + 2), r(n + 2), u(n + 2), check);

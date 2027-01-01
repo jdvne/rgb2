@@ -1,0 +1,19 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "jpj",
+    "pKp",
+    "jpj"
+  ],
+  "corners": "QQQQ",
+  "key": {
+    "j": "paratech:electronic_plating",
+    "p": "paratech:encoded_copper_ingot",
+    "K": "paratech:hyper_compressed_copper_sheet",
+    "Q": "paratech:quantum_coil"
+  },
+  "data": "processing_1",
+  "result": {
+    "id": "paratech:processing_experiment_2"
+  }
+}
