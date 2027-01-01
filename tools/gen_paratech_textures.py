@@ -1559,55 +1559,88 @@ def clockwork(x, y, f):
 HULL = 48
 
 
-def hull(opening):
-    """One side of the finished structure, three blocks square: copper corners on steel, a great coil round the middle, and in it a cog, or nothing where the way in is."""
+def hull_plate(way):
+    """What lies under everything on one side of the finished structure, three blocks square: steel plates, and in the middle a dark well for the gears or, on the side with the opening, more steel."""
     def px(x, y):
         dx, dy = x - 23.5, y - 23.5
-        i, j, r, t = min(x, 47 - x), min(y, 47 - y), math.hypot(dx, dy), math.atan2(dy, dx)
-        d, light = min(i, j), dx + dy < 0
-        if opening and abs(dx) < 8 and abs(dy) < 8: return T
-        if d == 0: return shade(COPPER, .4)
-        if d <= 2: return shade(COPPER, 1.25 if d == 1 and light else .7 if d == 2 else .95)
-        if r < 11.6:
-            if opening: return shade(DARK, 1.1) if max(abs(dx), abs(dy)) < 9 else shade(STEEL, 1.25 if light and r > 10.6 else .8 if (x + y) % 6 < 3 else 1)
-            if r < 2.5: return shade(DARK, .7)
-            rim_at = 9.9 if math.cos(10 * t) > 0 else 7.9
-            if r < rim_at:
-                if r > rim_at - 1: return shade(STEEL, 1.5 if light else .55)
-                return shade(STEEL, .5) if 4.6 < r < 6.2 and math.cos(5 * t) < .5 else shade(STEEL, 1.12 if light else .88)
-            return shade(DARK, .8)
-        if r < 17.5:                                                                     # the coil: windings across it, round like a hose
-            k = {0: .6, 1: 1, 2: 1.25}[int((t + math.pi) * 14.5 / math.pi * 3 / 2) % 3] * (.6 if r < 12.6 or r > 16.5 else 1.15 if 14 < r < 15.4 else .95)
-            return shade(COPPER, k)
-        if r < 18.7: return shade(DARK, .8)                                                # where the light runs
-        if min(abs(dx), abs(dy)) < 1: return shade(DARK, .8)
-        if min(abs(dx), abs(dy)) < 3: return shade(STEEL, 1.3 if (dx if abs(dx) < abs(dy) else dy) < 0 else .75)
-        if i < 13 and j < 13 and i + j < 20:                                             # corner plates
-            if i + j == 19 or i == 12 or j == 12: return shade(COPPER, .5)
-            if (i, j) in ((5, 5), (6, 5), (5, 6), (6, 6), (10, 5), (5, 10)): return shade(0xF2C6A8, 1.3 if (i, j) == (5, 5) else .8)
-            return shade(VERDIGRIS, .85 + .2 * noise(x, y, 71)) if noise(x // 2, y // 2, 72) + (.1 if d < 5 else 0) > .72 else shade(COPPER, 1 if noise(x, y, 73) < .8 else .85)
-        return shade(CASE, .62 if (x if abs(dx) > abs(dy) else y) % 8 == 0 else .9 if noise(x, y, 74) > .8 else 1)
+        r = math.hypot(dx, dy)
+        if r < 13.6 and way == "gears":
+            if r > 12.4: return shade(STEEL, .5)
+            return shade(DARK, .75 + .35 * (r / 13) if (x + y) % 4 else 1.02)
+        if 18 <= r < 20: return shade(DARK, .8)
+        if x % 12 == 0 or y % 12 == 0: return shade(CASE, .5)
+        if x % 12 == 1 or y % 12 == 1: return shade(CASE, 1.12)
+        return shade(CASE, .82 if noise(x, y, 74) > .8 else .68 if r < 14 else .95)
     return px
 
 
-def hull_glow(opening):
-    """What shines on it when it is charged: light runs in along four channels and round the coil."""
+def worn_copper(x, y, edge=False):
+    """Copper that has stood outdoors: green in the hollows, bright where hands and boots go."""
+    green = noise(x // 3, y // 2, 72) * .6 + noise(x, y, 75) * .4
+    if edge: return shade(COPPER, 1.3 if green < .7 else 1.1)
+    return shade(VERDIGRIS, .8 + .25 * noise(x, y, 71)) if green > .74 else shade(COPPER, .8 if noise(x, y, 73) > .84 else .97)
+
+
+def brace(x, y):
+    """A cast corner: light along its rim, a groove inside that, worn in the middle."""
+    d = min(x, y, 13 - x, 13 - y)
+    if d < 0: return worn_copper(x, y)
+    return shade(COPPER, (1.35 if x == 0 or y == 0 else .6)) if d == 0 else shade(0x9A4526, .8) if d == 2 and 2 < x + y < 24 else worn_copper(x, y)
+
+
+def beam_bar(x, y):
+    """Along an edge: a rim, two bands and a groove."""
+    return shade(COPPER, 1.3) if y == 0 else shade(0x9A4526, .85) if y == 3 else shade(COPPER, .62) if x % 16 in (0,) and y < 6 else worn_copper(x, y)
+
+
+def windings(x, y):
+    """Thick wire wound across the coil, round on top: y runs from the outside of the ring to the inside."""
+    k = (.7, 1.0, 1.24, 1.06)[x % 4]
+    return shade(COPPER, k * (.9 if y in (0, 4) else 1.06 if y == 2 else 1)) if y < 5 else shade(COPPER, k * .62)
+
+
+def bolt_head(x, y): return shade(0xC9AC88, (1.3, .95, .8, .55)[min(x, 1) + min(y, 1) if x + y < 3 else 3])
+
+
+def clamp(x, y):
+    """Forged steel that holds the coil down, with a bright edge."""
+    return shade(STEEL, 1.4) if x == 0 else shade(STEEL, .6) if x == 2 or y % 7 == 6 else shade(STEEL, 1.05 if noise(x, y, 76) < .8 else .85)
+
+
+def cogwheel(size, teeth, color, spokes, tooth):
+    """A gear seen from the front, in a picture 32 pixels square, with a hole for its square axle. Lit the same all round, as it turns."""
     def px(x, y):
-        f, y = y // HULL, y % HULL
-        dx, dy = x - 23.5, y - 23.5
-        r, t, d = math.hypot(dx, dy), math.atan2(dy, dx), min(x, 47 - x, y, 47 - y)
-        if 17.5 <= r < 18.7:
-            k = math.cos(2 * t - 2 * math.pi * f / WHEEL_FRAMES)
-            return shade(GREEN, 1.05 + .55 * max(0, k) if k > -.3 else .7)
-        if r >= 18.7 and d > 2 and min(abs(dx), abs(dy)) < 1: return shade(GREEN, 1.5 if (r + f * 6 / WHEEL_FRAMES) % 6 < 2 else .85)
-        if not opening and r < 2.5: return shade(GREEN, 1.35 + .25 * wave(f))
-        return T
+        dx, dy = x - 15.5, y - 15.5
+        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+        if max(abs(dx), abs(dy)) < 2: return T
+        if r > (size if math.cos(teeth * t) > -.05 else size - tooth): return T
+        if spokes and 4.6 < r < size - tooth - 2.2 and math.cos(spokes * t) < .35: return T
+        if r > size - tooth: return shade(color, 1.42 if r < size - .8 else 1.15)
+        if r > size - tooth - 1: return shade(color, .7)
+        return shade(color, 1.3 if 3 < r < 4 else .8 if r < 3 else 1.08 if noise(x, y, 77) < .8 else .92)
     return px
 
 
-# Not in the block atlas: client/HullRenderer draws them, and picks the frames itself.
-HULLS = {"processing_hull": hull(False), "processing_hull_open": hull(True)}
-HULL_GLOWS = {"processing_hull_glow": hull_glow(False), "processing_hull_open_glow": hull_glow(True)}
+def frame_bar(x, y):
+    """The deep frame round the opening: dark steel with a bright lip to the inside (down)."""
+    return shade(STEEL, 1.5) if y else shade(DARK, 1.1) if x % 8 == 7 else shade(CASE, 1.05)
+
+
+def lining(x, y):
+    """The walls of the opening, ribbed; y runs inward."""
+    return shade(STEEL, .95) if y % 5 == 0 else shade(DARK, 1.18 if y % 5 == 1 or noise(x, y, 78) > .85 else 1.05)
+
+
+def feed(x, y):
+    """Round the hole for the power: arrows of electronum that point to it (down)."""
+    d, v = abs((x % 8) - 3.5), 3 - y % 4
+    return shade(ELECTRONUM, 1.25 if v == int(d) else .85) if v in (int(d), int(d) + 1) and d < 3 else shade(DARK, 1.15)
+
+
+HULLS = {"processing_hull_plate": (hull_plate("gears"), HULL), "processing_hull_plate_open": (hull_plate("open"), HULL),
+    "processing_hull_gear": (cogwheel(11.6, 12, 0xA9B0BA, 5, 2.4), 32), "processing_hull_pinion": (cogwheel(6.8, 8, BRASS, 0, 1.7), 32)}
+BLOCKS |= {"processing_hull_brace": brace, "processing_hull_beam": beam_bar, "processing_hull_coil": windings, "processing_hull_bolt": bolt_head, "processing_hull_clamp": clamp,
+    "processing_hull_copper": worn_copper, "processing_hull_frame": frame_bar, "processing_hull_lining": lining, "processing_hull_feed": feed, "processing_hull_light": lambda x, y: (255, 255, 255, 255)}
 
 
 PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
@@ -2249,8 +2282,7 @@ if __name__ == "__main__":
     for n, (f, ticks) in RESIDUE.items():
         save(f"block/{n}", f, 16 * GLITCH_FRAMES)
         (TEX / f"block/{n}.png.mcmeta").write_text('{ "animation": { "frametime": %d } }\n' % ticks)
-    for n, f in HULLS.items(): save(f"entity/{n}", f, HULL, HULL)
-    for n, f in HULL_GLOWS.items(): save(f"entity/{n}", f, HULL * WHEEL_FRAMES, HULL)
+    for n, (f, size) in HULLS.items(): save(f"block/{n}", f, size, size)
     for n, f in ITEMS.items(): save(f"item/{n}", f)
     for n, f in HANDHELDS.items():
         save(f"item/{n}", lambda x, y: f(x, y % 16, y // 16), 16 if n in STILL else 16 * handhelds.FRAMES)

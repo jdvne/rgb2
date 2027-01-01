@@ -9,6 +9,9 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
@@ -33,6 +36,18 @@ public class ProcessingExperiment2BlockEntity extends MachineBlockEntity impleme
 	/** What it waits for, for the message: {@code message.paratech.processing_2.<name>}. */
 	public enum Status { EMPTY, POWER, HOLDS, FIXED, DONE, WORKING }
 
+	/** What has just come out of it. */
+	public enum Result { NONE, MEKHANITE, SCRAP, NOTHING }
+
+	/**
+	 * All that players' games are told, for how it looks: how full it is in {@link #FILL_STEPS} steps; the world time at which the work began, -1 if it isn't at it; what the
+	 * last work made, once it is done, and when. Sent when one of these changes, so a handful of times for each block.
+	 */
+	public record Shown(int fill, long began, Result result, long finished) {}
+
+	public static final int FILL_STEPS = 8;
+
+	private Shown shown = new Shown(0, -1, Result.NONE, 0);
 	private int work;
 	/** What it was working on last tick. */
 	private BlockState on = Blocks.AIR.getDefaultState();
@@ -65,8 +80,22 @@ public class ProcessingExperiment2BlockEntity extends MachineBlockEntity impleme
 		return status == Status.WORKING ? text : text.formatted(Formatting.RED);
 	}
 
+	public Shown shown() { return shown; }
+
+	private void show(ServerWorld world, Result result, long finished) {
+		Shown now = new Shown((int) ((long) energy * FILL_STEPS / Rf.PROCESSING_2_COST), work == 0 ? -1 : shown.began < 0 ? world.getTime() : shown.began, result, finished);
+		if (now.equals(shown)) return;
+		shown = now;
+		world.getChunkManager().markForUpdate(pos);
+	}
+
 	@Override
 	public void serverTick(ServerWorld world) {
+		tick(world);
+		show(world, shown.result, shown.finished);
+	}
+
+	private void tick(ServerWorld world) {
 		if (!formed() || !ProcessingStructure.loaded(world, pos)) return;
 		if (ProcessingStructure.mistakes(world, pos, getCachedState().get(ProcessingExperiment2Block.DOOR)) > 0) {
 			stage(world, Stage.LOOSE);
@@ -91,6 +120,7 @@ public class ProcessingExperiment2BlockEntity extends MachineBlockEntity impleme
 		world.setBlockState(at, out.getDefaultState());
 		done = out != Blocks.AIR;
 		markDirty();
+		show(world, out == ModBlocks.MEKHANITE_BLOCK ? Result.MEKHANITE : done ? Result.SCRAP : Result.NOTHING, world.getTime());
 		world.playSound(null, at, out == ModBlocks.MEKHANITE_BLOCK ? SoundEvents.BLOCK_END_PORTAL_FRAME_FILL : done ? SoundEvents.BLOCK_ANVIL_LAND : SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 1, done ? 0.6f : 1);
 		world.spawnParticles(done ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.SMOKE, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 40, 0.4, 0.4, 0.4, 0.1);
 		if (out == ModBlocks.MEKHANITE_BLOCK) PackCore.signal("paratech:mekhanite");
@@ -104,6 +134,18 @@ public class ProcessingExperiment2BlockEntity extends MachineBlockEntity impleme
 
 	@Override public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { return null; }
 
+	@Override public Packet<ClientPlayPacketListener> toUpdatePacket() { return BlockEntityUpdateS2CPacket.create(this); }
+
+	@Override
+	public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+		NbtCompound nbt = new NbtCompound();
+		nbt.putByte("Fill", (byte) shown.fill);
+		nbt.putLong("Began", shown.began);
+		nbt.putByte("Result", (byte) shown.result.ordinal());
+		nbt.putLong("Finished", shown.finished);
+		return nbt;
+	}
+
 	@Override
 	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
 		super.writeNbt(nbt, registries);
@@ -112,6 +154,10 @@ public class ProcessingExperiment2BlockEntity extends MachineBlockEntity impleme
 
 	@Override
 	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		if (nbt.contains("Fill")) { // on a player's side; never saved
+			shown = new Shown(nbt.getByte("Fill"), nbt.getLong("Began"), Result.values()[Math.floorMod(nbt.getByte("Result"), Result.values().length)], nbt.getLong("Finished"));
+			return;
+		}
 		super.readNbt(nbt, registries);
 		done = nbt.getBoolean("Done");
 	}
