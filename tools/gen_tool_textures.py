@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the egg net and gene editor item textures (stdlib only). Edit the ART here and re-run; don't hand-edit the PNGs."""
+"""Generate the egg net, gene editor and genome scanner item textures (stdlib only; the scanner is drawn in handhelds.py). Edit the ART here and re-run; don't hand-edit the PNGs."""
 import struct, zlib
 from pathlib import Path
+import handhelds
 
 OUT = Path(__file__).resolve().parent.parent / "mods/cheloniculture/src/main/resources/assets/cheloniculture/textures/item"
 
@@ -72,10 +73,16 @@ def chunk(tag, body):
 
 def write(name, art, colors):
     assert len(art) == 16 and all(len(r) == 16 for r in art), name
-    raw = b"".join(b"\0" + bytes(v for c in row for v in colors[c]) for row in art)
-    (OUT / f"{name}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0))
+    png(name, [[colors[c] for c in row] for row in art])
+
+
+def png(name, rows):
+    raw = b"".join(b"\0" + bytes(v for color in row for v in color) for row in rows)
+    (OUT / f"{name}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, len(rows), 8, 6, 0, 0, 0))
                                      + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
 
 
 write("egg_net", NET, NET_COLORS)
 write("gene_editor", GENE, GENE_COLORS)
+png("genome_scanner", [[handhelds.scanner(x, y, f) for x in range(16)] for f in range(handhelds.FRAMES) for y in range(16)])
+(OUT / "genome_scanner.png.mcmeta").write_text('{ "animation": { "frametime": %d } }\n' % handhelds.TICKS)

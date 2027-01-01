@@ -1,6 +1,15 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "paratech:item/linking_tool"
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "paratech:link",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "paratech:item/linking_tool_pending"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "paratech:item/linking_tool"
+    }
   }
 }

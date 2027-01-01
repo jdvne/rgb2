@@ -7,6 +7,7 @@ Replace any of these by dropping a hand-drawn PNG over it and deleting its entry
 """
 import math, struct, zlib
 from pathlib import Path
+import handhelds
 
 TEX = Path(__file__).resolve().parent.parent / "mods/paratech/src/main/resources/assets/paratech/textures"
 T = (0, 0, 0, 0)
@@ -153,17 +154,6 @@ def tube_filter(x, y):
     if x in (2, 13) or y in (2, 13): return shade(BLURITE, .4)
     if x in (3, 12) or y in (3, 12): return shade(BLURITE, 1.35 if x == 3 or y == 3 else .75)
     return shade(BLURITE, .95) if (x + y) % 3 == 0 or (x - y) % 3 == 0 else (*rgb(GLASS), 110)
-
-
-def data_tool(x, y):
-    if 4 <= x <= 11 and 1 <= y <= 14:
-        if x in (4, 11) or y in (1, 14): return shade(STEEL, .4)
-        if y <= 7:
-            if x in (5, 10) or y in (2, 7): return shade(ELECTRONUM, 1.2 if x == 5 or y == 2 else .7)
-            return shade(GREEN, 1.3) if (x, y) in ((6, 5), (7, 4), (8, 5), (9, 4)) else shade(GREEN, .32)
-        if y in (9, 11) and x in (6, 9): return shade(SCRANTONUM, 1.3)
-        return shade(STEEL, 1.25 if x == 5 else .7 if x == 10 else 1)
-    return shade(GREEN, 1) if (x, y) == (13, 1) else shade(STEEL, .6) if x == 13 and 2 <= y <= 4 or (x, y) == (12, 4) else T
 
 
 def sheet(color, tint=(0, 0, 0)):
@@ -906,16 +896,6 @@ def mote(color):
     return px
 
 
-def linking_tool(x, y):
-    """A glass tip on a blurite neck, over a two-pronged handle of iron with a coil between the prongs."""
-    if 7 <= x <= 8 and y == 1 or 6 <= x <= 9 and 2 <= y <= 4: return shade(GLASS, 1.4 if x <= 7 and y <= 2 else .6 if x == 9 or y == 4 else 1)
-    if 6 <= x <= 9 and 5 <= y <= 8: return shade(BLURITE_BAR, .45 if x in (6, 9) else 1.3 if x == 7 else .9)
-    if 3 <= x <= 12 and y == 9: return shade(IRON, .5)
-    if x in (3, 4, 5, 10, 11, 12) and 10 <= y <= 14: return shade(IRON, .4 if x in (3, 12) or y == 14 else 1.2 if x in (4, 10) else .75)
-    if 6 <= x <= 9 and 10 <= y <= 12: return shade(ELECTRONUM, 1.2 if y % 2 == 0 else .55)
-    return T
-
-
 def billow(x, y, t):
     """A cloud's thickness, 0 to 1: soft swells that repeat every 16 pixels and drift round once in 2 pi."""
     u, v = 2 * math.pi * x / 16, 2 * math.pi * y / 16
@@ -1020,7 +1000,7 @@ ITEMS = {
     "blurite_ingot": bar(BLURITE_BAR, UPRIGHT), "balance_ingot": solid(WHITE, (8, 1.5), (6, 3), (-6, 3), 7, (20, 30, 60)),
     **{f"{n}_cog": cog(c) for n, c in (("iron", IRON), ("carbon_steel", STEEL), ("scrantonum", SCRANTONUM), ("netherite", NETHERITE), ("balance", WHITE))},
     **{f"{n}_coil": coil(c) for n, c in (("copper", COPPER), ("gold", GOLD), ("electronum", ELECTRONUM))},
-    "electronum_battery": battery, "tube_filter": tube_filter, "anomalous_data_tool": data_tool,
+    "electronum_battery": battery, "tube_filter": tube_filter,
     "iron_gearbox": boxed(cog(IRON), 0x8A8A8A), "steel_gearbox": boxed(cog(STEEL), IRON),
     "scrantonum_gearbox": boxed(cog(SCRANTONUM), STEEL), "netherite_gearbox": boxed(cog(NETHERITE), STEEL),
     "redstone_jewel": jewel(0xD02418, "round"), "lapis_jewel": jewel(0x2747B0, "square", GOLD), "diamond_jewel": jewel(0x4EDDD2, "kite"),
@@ -1062,7 +1042,10 @@ BLOCKS |= {
     "furnace_machine_front": smelter_front(False), "furnace_machine_front_on": smelter_front(True), "furnace_machine_top": smelter_top,
     "placing_machine_front": placer_front, "damage_machine_front": spikes_front,
 }
-ITEMS |= {"linking_tool": linking_tool}
+# The data tool is three layers: its body, how many of the ring's lights are on, and the core (items/anomalous_data_tool.json, data/DataToolLook).
+HANDHELDS = {"data_tool_body": handhelds.data_body, "linking_tool": handhelds.linking(False), "linking_tool_pending": handhelds.linking(True),
+    **{f"data_tool_lights_{n}": handhelds.data_lights(n) for n in range(len(handhelds.LIGHTS) + 1)}, **{f"data_tool_core_{n}": handhelds.data_core(n) for n in range(handhelds.STAGES + 1)}}
+STILL = ("data_tool_body", "data_tool_lights_0", "data_tool_core_0")
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
@@ -2269,6 +2252,9 @@ if __name__ == "__main__":
     for n, f in HULLS.items(): save(f"entity/{n}", f, HULL, HULL)
     for n, f in HULL_GLOWS.items(): save(f"entity/{n}", f, HULL * WHEEL_FRAMES, HULL)
     for n, f in ITEMS.items(): save(f"item/{n}", f)
+    for n, f in HANDHELDS.items():
+        save(f"item/{n}", lambda x, y: f(x, y % 16, y // 16), 16 if n in STILL else 16 * handhelds.FRAMES)
+        if n not in STILL: (TEX / f"item/{n}.png.mcmeta").write_text('{ "animation": { "frametime": %d } }\n' % handhelds.TICKS)
     for n, f in BLOCKS.items(): save(f"block/{n}", f)
     for n, f in ANIMATED.items():
         save(f"block/{n}", f, 16 * WHEEL_FRAMES)
@@ -2276,4 +2262,4 @@ if __name__ == "__main__":
     for n, f in ({n: glitch(f, i) for i, (n, f) in enumerate(ENCODED.items())} | ENCODED_OVER).items():
         save(f"item/encoded_{n}", f, 16 * GLITCH_FRAMES)
         (TEX / f"item/encoded_{n}.png.mcmeta").write_text('{ "animation": { "frametime": 3 } }\n')
-    print(f"{len(ITEMS) + len(ENCODED) + len(ENCODED_OVER)} item and {len(BLOCKS) + len(ANIMATED)} block textures")
+    print(f"{len(ITEMS) + len(HANDHELDS) + len(ENCODED) + len(ENCODED_OVER)} item and {len(BLOCKS) + len(ANIMATED)} block textures")

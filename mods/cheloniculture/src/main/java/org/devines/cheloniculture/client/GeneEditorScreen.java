@@ -68,6 +68,8 @@ public class GeneEditorScreen extends GenomeScreen {
 	/** The casing with the gene palette. */
 	@Override protected int marginX() { return 6 + 2 * ICON + 12; }
 
+	@Override protected boolean linksToCatalog() { return false; }
+
 	@Override protected int marginTop() { return 30; }
 
 	@Override protected int marginBottom() { return 14; }

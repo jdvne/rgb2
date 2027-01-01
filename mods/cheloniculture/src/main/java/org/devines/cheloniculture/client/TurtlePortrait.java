@@ -1,4 +1,4 @@
-package org.devines.syn_cheloniculture_rei;
+package org.devines.cheloniculture.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -18,11 +18,14 @@ import java.util.List;
 import java.util.Map;
 
 /** Draws a type as the real turtle model with its texture, seen from above and to the side. Dummies are never spawned. */
-final class TurtlePortrait {
+public final class TurtlePortrait {
 	private static final Map<String, TurtleEntity> DUMMIES = new HashMap<>();
 	private static World world;
 
-	static void draw(DrawContext ctx, TurtleType type, int x, int y, int width, int height) {
+	public static void draw(DrawContext ctx, TurtleType type, int x, int y, int width, int height) { draw(ctx, type, x, y, width, height, false); }
+
+	/** @param gray in shades of gray: one the player hasn't scanned */
+	public static void draw(DrawContext ctx, TurtleType type, int x, int y, int width, int height, boolean gray) {
 		World current = MinecraftClient.getInstance().world;
 		if (current == null) return;
 		if (current != world) { DUMMIES.clear(); world = current; }
@@ -36,7 +39,9 @@ final class TurtlePortrait {
 		float size = Math.min(width, height) * 0.52f;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-40));
 		ctx.draw();
-		InventoryScreen.drawEntity(ctx, x + width / 2f, y + height / 2f, size, new Vector3f(0, 0.15f, 0), rotation, null, turtle);
+		Grayscale.on = gray;
+		try { InventoryScreen.drawEntity(ctx, x + width / 2f, y + height / 2f, size, new Vector3f(0, 0.15f, 0), rotation, null, turtle); }
+		finally { Grayscale.on = false; }
 		ctx.draw();
 	}
 

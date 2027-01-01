@@ -1,6 +1,124 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "paratech:item/anomalous_data_tool"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "paratech:item/data_tool_body"
+      },
+      {
+        "type": "minecraft:range_dispatch",
+        "property": "paratech:data_tool",
+        "show": "lights",
+        "entries": [
+          {
+            "threshold": 1,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_1"
+            }
+          },
+          {
+            "threshold": 2,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_2"
+            }
+          },
+          {
+            "threshold": 3,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_3"
+            }
+          },
+          {
+            "threshold": 4,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_4"
+            }
+          },
+          {
+            "threshold": 5,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_5"
+            }
+          },
+          {
+            "threshold": 6,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_6"
+            }
+          },
+          {
+            "threshold": 7,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_7"
+            }
+          },
+          {
+            "threshold": 8,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_lights_8"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "paratech:item/data_tool_lights_0"
+        }
+      },
+      {
+        "type": "minecraft:range_dispatch",
+        "property": "paratech:data_tool",
+        "show": "core",
+        "entries": [
+          {
+            "threshold": 1,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_core_1"
+            }
+          },
+          {
+            "threshold": 2,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_core_2"
+            }
+          },
+          {
+            "threshold": 3,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_core_3"
+            }
+          },
+          {
+            "threshold": 4,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_core_4"
+            }
+          },
+          {
+            "threshold": 5,
+            "model": {
+              "type": "minecraft:model",
+              "model": "paratech:item/data_tool_core_5"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "paratech:item/data_tool_core_0"
+        }
+      }
+    ]
   }
 }

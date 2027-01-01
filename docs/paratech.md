@@ -74,6 +74,11 @@ The **Anomalous Data Tool** outlines anomalies near you while held (green: not r
 record; monsters only from 5 blocks away (`Rf.CAPTURE_RANGE`, eyes to hitbox) and outlined only then: ghasts and wardens are meant to be hard. With another tool in the off hand, use copies its data over. A higher tier replaces the
 lower ones of its kind and does for their recipes.
 
+The tool shows what is on it (`data/DataToolLook`, worked out from whatever kinds and tiers `AnomalyData` has; the client's item model property is `client/DataToolProperty`). Each
+kind lights one of the eight lights in its ring. The core goes by the highest tier of each kind, added up, as a share of all there is: asleep (nothing), a green ember (anything),
+cyan (20%), a blue swirl (40%), a violet storm (70%), and white-hot with flares over the ring (everything, so a new tier puts a full tool back to violet). `/paratech data stages`
+gives one of each, and both looks of the Linking Tool. It, the Linking Tool and Cheloniculture's Genome Scanner are one family, drawn in `tools/handhelds.py`.
+
 | Data | Source |
 |---|---|
 | T1 Perpetual Motion | flowing water |
@@ -221,7 +226,7 @@ powered machine's screen (above the last inventory column), which is remembered 
 ## Item Bridge, Power Bridge and Linking Tool
 
 Two of a kind, linked, carry items or power through the air (`bridge/`, numbers in `Rf.java`). Both recipes make two and need T2 Spatial data. Click one with the **Linking Tool**, then the other; sneak and
-use to clear the tool.
+use to clear the tool. Once a first bridge is chosen, one node of the tool is lit and beads run along an arc to the other.
 
 ```
 T . . . T      Item Bridge: T2 Spatial              T . . . T      Power Bridge: T2 Spatial

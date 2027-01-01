@@ -24,6 +24,7 @@ import org.devines.paratech.power.BatteryItem;
 public class ParatechClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		DataToolProperty.register(); // the item model that names it is read even while the mod is switched off
 		if (!PackCore.isEnabled(Paratech.MOD_ID)) return;
 		HandledScreens.register(ModScreens.ALLOY_FURNACE, Screens.Alloy::new);
 		HandledScreens.register(ModScreens.ALLOY_MACHINE, Screens.Alloy::new);

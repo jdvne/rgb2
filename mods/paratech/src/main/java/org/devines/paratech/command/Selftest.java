@@ -37,6 +37,7 @@ import org.devines.paratech.Paratech;
 import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.data.DataToolItem;
+import org.devines.paratech.data.DataToolLook;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
 import org.devines.paratech.machine.AlloyMachineBlockEntity;
@@ -274,6 +275,7 @@ public final class Selftest {
 		ItemStack tiers = ModItems.tool(AnomalyData.MONSTER_1, AnomalyData.PERPETUAL_MOTION_2);
 		check.accept(DataToolItem.record(tiers, List.of(AnomalyData.MONSTER_3)) && DataToolItem.data(tiers).equals(List.of(AnomalyData.PERPETUAL_MOTION_2, AnomalyData.MONSTER_3)), "a higher tier takes the lower one's place");
 		check.accept(DataToolItem.has(tiers, AnomalyData.MONSTER_2) && !DataToolItem.record(tiers, List.of(AnomalyData.MONSTER_1, AnomalyData.PERPETUAL_MOTION_1)), "and stands in for it");
+		dataToolLook(check);
 		table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, tiers);
 		for (int i = 0; i < ReconstitutionTableBlockEntity.CELLS; i++) table.setStack(i, Rigs.ingredient("kEkE EkEkW  W".charAt(i), 1));
 		check.accept(table.preview().isOf(ModBlocks.PERPETUAL_MOTION_GENERATOR_1.asItem()), "T2 data works in a T1 recipe");
@@ -875,6 +877,22 @@ public final class Selftest {
 			if (Drones.isDrone(s)) n[1]++;
 		}
 		return n;
+	}
+
+	/** The data tool's looks: every one can be reached, none goes back as data is added, and each has its model and texture. */
+	private static void dataToolLook(BiConsumer<Boolean, String> check) {
+		List<AnomalyData> all = List.of(AnomalyData.values());
+		check.accept(DataToolLook.core(List.of()) == 0 && DataToolLook.lights(List.of()) == 0, "a data tool with nothing on it is asleep");
+		check.accept(DataToolLook.core(all) == DataToolLook.STAGES && DataToolLook.lights(all) == DataToolLook.LIGHTS, "a data tool with everything on it has every light and the last core");
+		check.accept(DataToolLook.core(DataToolItem.data(ModItems.tool(AnomalyData.values()))) == DataToolLook.STAGES, "...also when only the highest tiers are kept");
+		check.accept(DataToolLook.core(all.subList(0, all.size() - 1)) < DataToolLook.STAGES, "one tier short is not the last core");
+		for (int n = 1; n <= all.size(); n++) check.accept(DataToolLook.core(all.subList(0, n)) >= DataToolLook.core(all.subList(0, n - 1)) && DataToolLook.lights(all.subList(0, n)) >= DataToolLook.lights(all.subList(0, n - 1)),
+			"more data never looks like less, at " + all.get(n - 1));
+		for (int i = 0; i <= DataToolLook.STAGES; i++) check.accept(DataToolLook.core(DataToolLook.example(i)) == i, "some data shows core " + i);
+		List<String> models = new ArrayList<>(List.of("data_tool_body", "linking_tool", "linking_tool_pending"));
+		for (int i = 0; i <= DataToolLook.STAGES; i++) models.add("data_tool_core_" + i);
+		for (int i = 0; i <= DataToolLook.LIGHTS; i++) models.add("data_tool_lights_" + i);
+		for (String m : models) check.accept(Selftest.class.getResource("/assets/paratech/models/item/" + m + ".json") != null && Selftest.class.getResource("/assets/paratech/textures/item/" + m + ".png") != null, m + " has a model and a texture");
 	}
 
 	private static void registries(ServerWorld world, BiConsumer<Boolean, String> check) {

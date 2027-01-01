@@ -1,7 +1,6 @@
 package org.devines.cheloniculture.client;
 
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -21,9 +20,10 @@ import org.devines.cheloniculture.genetics.TurtleType;
 import java.util.List;
 
 /** Read-only genetics sheet for one turtle, driven live by the synced genome attachment. {@link GeneEditorScreen} edits it. */
-public class GenomeScreen extends Screen {
+public class GenomeScreen extends SheetScreen {
 	/** Panel size, and where the gene bars sit inside it (the editor clicks on them). */
 	protected static final int W = 230, H = 289, BAR_X = 72, BAR_W = 110, GENES_Y = 54, ROW = 11, SLOT_ROW = 13;
+	private static final Text CATALOG = Text.translatable("screen.cheloniculture.catalog");
 	protected final TurtleEntity turtle;
 
 	public GenomeScreen(TurtleEntity turtle) {
@@ -32,71 +32,38 @@ public class GenomeScreen extends Screen {
 	}
 
 	protected GenomeScreen(TurtleEntity turtle, Text title) {
-		super(title);
+		super(title, W, H);
 		this.turtle = turtle;
-	}
-
-	/** The sheet's background; the editor wraps it in a device casing. */
-	protected void drawPanel(DrawContext ctx, int x, int y) {
-		ctx.fill(x - 2, y - 2, x + W + 2, y + H + 2, 0xFF000000);
-		ctx.fill(x, y, x + W, y + H, 0xFF1E2A22);
 	}
 
 	/** The genome on show. */
 	protected Genome genome() { return TurtleHooks.genomeOf(turtle); }
 
-	/** Room the panel needs around the W x H sheet: each side, above, below. */
-	protected int marginX() { return 6; }
-
-	protected int marginTop() { return 4; }
-
-	protected int marginBottom() { return 4; }
-
-	/**
-	 * How much the sheet is shrunk to fit the window: 1 when it fits. At large GUI scales the screen is only 240-270 units
-	 * tall, less than the sheet. Prefers a whole number of real pixels per unit (a smaller GUI scale), so the text stays crisp.
-	 */
-	protected final float fit() {
-		double fits = Math.min(1, Math.min(width / (double) (W + 2 * marginX()), height / (double) (H + marginTop() + marginBottom())));
-		if (fits >= 1 || client == null) return 1;
-		double gui = client.getWindow().getScaleFactor(), crisp = Math.floor(gui * fits) / gui;
-		return (float) (crisp >= fits * 0.7 ? crisp : fits);
-	}
-
-	/** The window's size in the sheet's own (possibly shrunk) units; everything below is laid out in these. */
-	protected final int viewWidth() { return (int) (width / fit()); }
-
-	protected final int viewHeight() { return (int) (height / fit()); }
-
-	protected int left() { return (viewWidth() - W) / 2; }
-
-	protected int top() { return (viewHeight() - H - marginTop() - marginBottom()) / 2 + marginTop(); }
-
 	/** Top of the first gene slot row. */
 	protected int slotsY() { return top() + GENES_Y + Gene.values().length * ROW + 6 + 14; }
-
-	@Override
-	public boolean shouldPause() { return false; }
-
-	/** The inventory key (E) closes the sheet, like any other GUI. */
-	@Override
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-		if (client != null && client.options.inventoryKey.matchesKey(keyCode, scanCode)) { close(); return true; }
-		return super.keyPressed(keyCode, scanCode, modifiers);
-	}
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		if (!turtle.isAlive()) { close(); return; }
 		super.render(ctx, mouseX, mouseY, delta);
-		float fit = fit();
-		ctx.getMatrices().push();
-		ctx.getMatrices().scale(fit, fit, 1);
-		drawSheet(ctx, (int) (mouseX / fit), (int) (mouseY / fit));
-		ctx.getMatrices().pop();
 	}
 
-	/** Draws everything, in sheet units (see {@link #fit}); the mouse is in them too. */
+	/** The way to this type's page in the catalog, at the right of the gene values' title. The editor has none. */
+	protected boolean linksToCatalog() { return true; }
+
+	private boolean onCatalog(double mx, double my) {
+		int w = textRenderer.getWidth(CATALOG) + 8;
+		return linksToCatalog() && genome() != null && inside(mx, my, left() + W - 10 - w, top() + GENES_Y - 17, w, 12);
+	}
+
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (button != 0 || !onCatalog(mouseX / fit(), mouseY / fit())) return super.mouseClicked(mouseX, mouseY, button);
+		go(new CatalogPage(genome().turtleType(), new CatalogScreen()));
+		return true;
+	}
+
+	@Override
 	protected void drawSheet(DrawContext ctx, int mouseX, int mouseY) {
 		int x = left(), y = top();
 		drawPanel(ctx, x, y);
@@ -117,6 +84,11 @@ public class GenomeScreen extends Screen {
 
 		int ry = y + GENES_Y - 14;
 		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.genes"), cx, ry, 0xFFFFFFFF, true);
+		if (linksToCatalog()) {
+			int bw = textRenderer.getWidth(CATALOG) + 8, bx = x + W - 10 - bw, by = ry - 3;
+			ctx.fill(bx, by, bx + bw, by + 12, onCatalog(mouseX, mouseY) ? 0xFF3C5344 : 0xFF0C120E);
+			ctx.drawText(textRenderer, CATALOG, bx + 4, by + 2, 0xFFD0D8D2, false);
+		}
 		ry += 14;
 		int barX = x + BAR_X, barW = BAR_W;
 		for (Gene gene : Gene.values()) {
