@@ -522,8 +522,10 @@ bookshelf                              bookshelf        (T1 Thaumaturgy and T1 M
 
 Use the experiment with 30 levels to activate it (free in creative); use it again to shut it down, which gives nothing back. A click counts only when the button was let go for a second, so that holding
 it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) and sends one Type Blue Being at once, 12 to 18 blocks away, and the next a minute after that one is gone, for as long as it is on.
-- `thaumaturgy/ThaumaturgyExperimentBlockEntity` knows its being only by id. Whenever that one isn't around (dead, despawned, unloaded) the minute runs. A being that comes back after it was replaced finds
-  out and vanishes, so there is never more than one. In Peaceful it sends none.
+- While it runs it calls every Type Blue Being within 32 blocks, twice a second: from eggs, from before it was last shut down, anyone's. They make for it like its own. Of several running experiments a being goes for the nearest, but one
+  that was sent by an experiment, or is in a fight, stays with its own while that runs.
+- It sends one only when none is after it: at the start, if none is around, and a minute after the last is gone (dead, despawned, unloaded). So switching it on and off adds no beings. One that was unloaded and replaced in the meantime
+  vanishes when it is back, and none is sent while 8 are in range (two experiments side by side). In Peaceful it sends none.
 - `mob/TypeBlueBeing`: dark blue, featureless, just under three blocks tall, 100 health. It makes for its experiment and ignores players until it is within 10 blocks of the experiment itself; then it takes on the
   nearest player who is too, and doesn't let go until they are dead, gone, in creative, or 30 blocks from the experiment. With nobody there it shuts the experiment down after 10 seconds within a block of it.
 - Within 3 blocks (between the two hitboxes, walls or not) it takes a hit point every half second, past armor and effects, with blue mist around the victim. Within 10 blocks it curses its target at once and then every

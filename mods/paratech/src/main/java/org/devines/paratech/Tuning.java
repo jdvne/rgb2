@@ -101,6 +101,11 @@ public final class Tuning {
 	/** Blocks away from it a being turns up, and ticks after one died until the next. */
 	public static final double BEING_SPAWN_MIN = 12, BEING_SPAWN_MAX = 18;
 	public static final int BEING_RESPAWN = 1_200;
+	/** Blocks around a running experiment in which it draws every being that has none of its own, and ticks between its looks for them. */
+	public static final double BEING_CALL = 32;
+	public static final int BEING_CALL_INTERVAL = 10;
+	/** With this many in that range, whoever's they are, it sends no more. */
+	public static final int BEING_CROWD = 8;
 	/** An iron golem's; an enderman's; and blocks a tick when it phases, about as fast as it walks. */
 	public static final double BEING_HEALTH = 100, BEING_SPEED = 0.3, BEING_PHASE_SPEED = 0.2;
 	/** Blocks from the experiment within which players are attacked, and at which it lets go of one. */
