@@ -24,6 +24,7 @@ import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -44,8 +45,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * /eateverything (op only): {@code pen} (every animal that drops food, in a glass box around you), {@code villagers} (villagers
- * and a ravager in a row), {@code garden}
+ * /eateverything (op only): {@code pen} (every animal that drops food, in a glass box around you), {@code villagers} (villagers,
+ * illagers and a ravager in a row), {@code garden}
  * (coleslaw's crops, wild plants and peppercorn vines), {@code kit} (coleslaw's other ingredients), {@code grow} (ripen
  * every crop and vine nearby) and {@code selftest}, which {@code ./dev smoke} runs.
  */
@@ -159,7 +160,8 @@ public final class EatCommand {
 			a.set(f, r, -1, Blocks.GRASS_BLOCK);
 			for (int u = 0; u <= 4; u++) a.set(f, r, u, Blocks.AIR);
 		}
-		List<EntityType<? extends MobEntity>> row = List.of(EntityType.VILLAGER, EntityType.WANDERING_TRADER, EntityType.RAVAGER);
+		List<EntityType<? extends MobEntity>> row = List.of(EntityType.VILLAGER, EntityType.WANDERING_TRADER, EntityType.PILLAGER, EntityType.VINDICATOR,
+			EntityType.EVOKER, EntityType.ILLUSIONER, EntityType.RAVAGER);
 		for (int i = 0; i < row.size(); i++) {
 			MobEntity mob = row.get(i).spawn(world, a.at(5, -6 + i * 2, 0), SpawnReason.COMMAND);
 			if (mob == null) continue;
@@ -254,11 +256,12 @@ public final class EatCommand {
 				check.accept(n >= d.min() && n <= d.max(), d.type().getUntranslatedName() + " drops " + d.min() + "-" + d.max() + " " + d.item() + ", got " + n);
 				if (d.type() != EntityType.PLAYER) e.discard(); // the fake player is shared
 			}
-			// testifibrisket: villagers and traders, and nobody else
+			// testifibrisket: villagers and traders plain, every illager brined; not witches or zombie villagers
 			for (EntityType<?> type : net.minecraft.registry.Registries.ENTITY_TYPE) {
-				Item meat = type == EntityType.VILLAGER || type == EntityType.WANDERING_TRADER ? ModFoods.RAW_TESTIFIBRISKET : null;
+				Item meat = type == EntityType.VILLAGER || type == EntityType.WANDERING_TRADER ? ModFoods.RAW_TESTIFIBRISKET
+					: type.isIn(EntityTypeTags.ILLAGER) ? ModFoods.RAW_BRINED_TESTIFIBRISKET : null;
 				List<Item> gives = ModFoods.DROPS.stream().filter(d -> d.type() == type).map(ModFoods.Drop::item)
-					.filter(i -> i == ModFoods.RAW_TESTIFIBRISKET).toList();
+					.filter(i -> i == ModFoods.RAW_TESTIFIBRISKET || i == ModFoods.RAW_BRINED_TESTIFIBRISKET).toList();
 				check.accept(gives.equals(meat == null ? List.of() : List.of(meat)), type + " drops " + (meat == null ? "no testifibrisket" : meat) + ", got " + gives);
 			}
 			Entity villager = EntityType.VILLAGER.create(world, SpawnReason.COMMAND);

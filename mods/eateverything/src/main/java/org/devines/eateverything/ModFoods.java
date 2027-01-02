@@ -124,6 +124,9 @@ public final class ModFoods {
 	/** Off a villager (a Testificate, in their first days). */
 	public static final Item RAW_TESTIFIBRISKET = food("raw_testifibrisket", 3, 0.3f, effect(StatusEffects.HUNGER, RAW, 0.3f));
 	public static final Item TESTIFIBRISKET = food("testifibrisket", 8, 0.8f);
+	/** Off an illager: salted, so it keeps you full a little longer. */
+	public static final Item RAW_BRINED_TESTIFIBRISKET = food("raw_brined_testifibrisket", 3, 0.4f, effect(StatusEffects.HUNGER, RAW, 0.3f));
+	public static final Item BRINED_TESTIFIBRISKET = food("brined_testifibrisket", 8, 0.9f);
 	/** Off another player, or your own corpse. */
 	public static final Item RAW_PLAYER = food("raw_player", 3, 0.3f, effect(StatusEffects.HUNGER, RAW, 0.3f));
 	public static final Item COOKED_PLAYER = food("cooked_player", 8, 0.8f);
@@ -169,7 +172,7 @@ public final class ModFoods {
 		new Item[]{RAW_LLAMA, COOKED_LLAMA}, new Item[]{RAW_HORSE, HORSE_STEAK}, new Item[]{RAW_CAMEL_HUMP, ROAST_CAMEL_HUMP},
 		new Item[]{RAW_ARMADILLO, COOKED_ARMADILLO}, new Item[]{RAW_PANDA, COOKED_PANDA}, new Item[]{RAW_BEAR, BEAR_STEAK},
 		new Item[]{RAW_SNIFFER, SNIFFER_ROAST}, new Item[]{RAW_RAVAGER, RAVAGER_ROAST}, new Item[]{RAW_PLAYER, COOKED_PLAYER},
-		new Item[]{RAW_TESTIFIBRISKET, TESTIFIBRISKET});
+		new Item[]{RAW_TESTIFIBRISKET, TESTIFIBRISKET}, new Item[]{RAW_BRINED_TESTIFIBRISKET, BRINED_TESTIFIBRISKET});
 
 	/** Every raw meat: what cooks, plus raw bat (made into soup) and endermite (eaten raw). */
 	public static List<Item> rawMeats() {
@@ -211,6 +214,10 @@ public final class ModFoods {
 		new Drop(EntityType.RAVAGER, RAW_RAVAGER, 2, 4),
 		new Drop(EntityType.VILLAGER, RAW_TESTIFIBRISKET, 1, 2),
 		new Drop(EntityType.WANDERING_TRADER, RAW_TESTIFIBRISKET, 1, 2),
+		new Drop(EntityType.PILLAGER, RAW_BRINED_TESTIFIBRISKET, 1, 2),
+		new Drop(EntityType.VINDICATOR, RAW_BRINED_TESTIFIBRISKET, 1, 2),
+		new Drop(EntityType.EVOKER, RAW_BRINED_TESTIFIBRISKET, 1, 2),
+		new Drop(EntityType.ILLUSIONER, RAW_BRINED_TESTIFIBRISKET, 1, 2),
 		new Drop(EntityType.STRIDER, SEARED_STRIDER, 1, 2),
 		new Drop(EntityType.PLAYER, RAW_PLAYER, 1, 2));
 

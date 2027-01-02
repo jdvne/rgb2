@@ -234,6 +234,18 @@ BRISKET = [
     "....OOOdddddOO..",
     ".......OOOOO....",
 ]
+# ...out of the brine: peppercorns (k), mustard seeds (y) and a bay leaf (g, G) stuck to the fat
+BRINED = BRISKET[:]
+BRINED[4] = "..OOfkHffFOOO..."
+BRINED[5] = ".OffHHffgggyfOO."
+BRINED[6] = ".OfyffkgGGgHkfFO"
+BRINED[7] = ".OrfkffgggffyFFO"
+pair("raw_testifibrisket", "testifibrisket", BRISKET, pal(RAW_RED, r=0xD4564E, f=0xF6E2D2, F=0xDFC2AE, H=0xFFF4EA),
+     pal(COOKED, O=0x2E1A12, f=0x5A3420, F=0x46281A, H=0x7C4C30, r=0xC4645A, m=0x9A6440, h=0xB67E54, d=0x764828))
+CURED = dict(k=0x2C2622, y=0xD8A838, g=0x6E8A3C, G=0x4C6628)
+pair("raw_brined_testifibrisket", "brined_testifibrisket", BRINED,
+     pal(RAW_PINK, O=0x8E3C4E, d=0xB0506A, m=0xCA6A80, h=0xDE8C9C, r=0xCA6A80, f=0xF0E6CE, F=0xD6C6A4, H=0xFCF6E4, **CURED),
+     pal(COOKED, O=0x5A2A22, d=0x98504A, m=0xB8685E, h=0xCE8678, r=0xC87468, f=0xD2A468, F=0xB08248, H=0xE6C28C, **CURED))
 
 DRUMSTICK = [
     "................",
