@@ -216,6 +216,25 @@ PRIME_RIB = [
 ]
 pair("raw_ravager", "ravager_roast", PRIME_RIB, pal(RAW_DARK, c=0x6A1E28), pal(RAW_ROSE, c=0x4E2C1A, f=0xD8AE74, m=0xE08890, d=0xC2606A))
 
+# a slab off the breast: fat cap on top, the cut side to the front, its upper edge (r) the smoke ring once cooked
+BRISKET = [
+    "................",
+    "................",
+    "................",
+    "....OOOOOO......",
+    "..OOffHffFOOO...",
+    ".OffHHfffffffOO.",
+    ".OfHfffffffHffFO",
+    ".OrfffffFffffFFO",
+    ".OmrrrffffffFrdO",
+    ".OmhmmrrrrrrrmdO",
+    ".OmhhmmmfmmmmddO",
+    ".OdmmfmmmmhmmddO",
+    "..OOdmmmmmmfddO.",
+    "....OOOdddddOO..",
+    ".......OOOOO....",
+]
+
 DRUMSTICK = [
     "................",
     "................",

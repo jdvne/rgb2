@@ -9,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -43,7 +44,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * /eateverything (op only): {@code pen} (every animal that drops food, in a glass box around you), {@code garden}
+ * /eateverything (op only): {@code pen} (every animal that drops food, in a glass box around you), {@code villagers} (villagers
+ * and a ravager in a row), {@code garden}
  * (coleslaw's crops, wild plants and peppercorn vines), {@code kit} (coleslaw's other ingredients), {@code grow} (ripen
  * every crop and vine nearby) and {@code selftest}, which {@code ./dev smoke} runs.
  */
@@ -54,6 +56,12 @@ public final class EatCommand {
 				ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
 				pen(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing(), player);
 				c.getSource().sendFeedback(() -> Text.translatable("command.eateverything.pen"), false);
+				return 1;
+			}))
+			.then(CommandManager.literal("villagers").executes(c -> {
+				ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+				villagers(c.getSource().getWorld(), player.getBlockPos(), player.getHorizontalFacing(), player);
+				c.getSource().sendFeedback(() -> Text.translatable("command.eateverything.villagers"), false);
 				return 1;
 			}))
 			.then(CommandManager.literal("garden").executes(c -> {
@@ -144,6 +152,30 @@ public final class EatCommand {
 		if (player != null) for (ItemStack s : List.of(new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.COAL, 16))) player.getInventory().offerOrDrop(s);
 	}
 
+	/** Everyone off whom testifibrisket comes, and a ravager, without their wits so that they stand still, with a smoker and a campfire. */
+	static void villagers(ServerWorld world, BlockPos origin, Direction forward, ServerPlayerEntity player) {
+		At a = new At(world, origin, forward);
+		for (int f = -1; f <= 7; f++) for (int r = -8; r <= 8; r++) {
+			a.set(f, r, -1, Blocks.GRASS_BLOCK);
+			for (int u = 0; u <= 4; u++) a.set(f, r, u, Blocks.AIR);
+		}
+		List<EntityType<? extends MobEntity>> row = List.of(EntityType.VILLAGER, EntityType.WANDERING_TRADER, EntityType.RAVAGER);
+		for (int i = 0; i < row.size(); i++) {
+			MobEntity mob = row.get(i).spawn(world, a.at(5, -6 + i * 2, 0), SpawnReason.COMMAND);
+			if (mob == null) continue;
+			mob.setPersistent();
+			mob.setAiDisabled(true);
+			mob.refreshPositionAndAngles(mob.getX(), mob.getY(), mob.getZ(), forward.getOpposite().getPositiveHorizontalDegrees(), 0);
+		}
+		a.set(2, -2, 0, Blocks.SMOKER);
+		a.set(2, 2, 0, Blocks.CAMPFIRE);
+		ItemStack looting = new ItemStack(Items.NETHERITE_SWORD), fire = new ItemStack(Items.NETHERITE_SWORD);
+		var enchantments = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+		looting.addEnchantment(enchantments.getOrThrow(Enchantments.LOOTING), 3);
+		fire.addEnchantment(enchantments.getOrThrow(Enchantments.FIRE_ASPECT), 2);
+		for (ItemStack s : List.of(looting, fire, new ItemStack(Items.COAL, 16))) player.getInventory().offerOrDrop(s);
+	}
+
 	private static void spawn(ServerWorld world, EntityType<?> type, BlockPos at) {
 		Entity e = type.spawn(world, at, SpawnReason.COMMAND);
 		if (e instanceof MobEntity mob) mob.setPersistent();
@@ -221,6 +253,23 @@ public final class EatCommand {
 				int n = loot(world, e, d.item());
 				check.accept(n >= d.min() && n <= d.max(), d.type().getUntranslatedName() + " drops " + d.min() + "-" + d.max() + " " + d.item() + ", got " + n);
 				if (d.type() != EntityType.PLAYER) e.discard(); // the fake player is shared
+			}
+			// testifibrisket: villagers and traders, and nobody else
+			for (EntityType<?> type : net.minecraft.registry.Registries.ENTITY_TYPE) {
+				Item meat = type == EntityType.VILLAGER || type == EntityType.WANDERING_TRADER ? ModFoods.RAW_TESTIFIBRISKET : null;
+				List<Item> gives = ModFoods.DROPS.stream().filter(d -> d.type() == type).map(ModFoods.Drop::item)
+					.filter(i -> i == ModFoods.RAW_TESTIFIBRISKET).toList();
+				check.accept(gives.equals(meat == null ? List.of() : List.of(meat)), type + " drops " + (meat == null ? "no testifibrisket" : meat) + ", got " + gives);
+			}
+			Entity villager = EntityType.VILLAGER.create(world, SpawnReason.COMMAND);
+			if (villager != null) {
+				villager.refreshPositionAndAngles(origin, 0, 0);
+				villager.setOnFireFor(5);
+				world.spawnEntity(villager);
+				villager.kill(world); // killed outright, since villagers had nothing to drop before
+				int cooked = world.getEntitiesByType(EntityType.ITEM, new Box(origin).expand(3), i -> i.getStack().isOf(ModFoods.TESTIFIBRISKET)).stream().mapToInt(i -> i.getStack().getCount()).sum();
+				check.accept(cooked >= 1 && cooked <= 2, "a villager that dies burning leaves 1-2 testifibrisket, got " + cooked);
+				for (Entity e : world.getOtherEntities(null, new Box(origin).expand(3))) e.discard();
 			}
 			Entity horse = EntityType.HORSE.create(world, SpawnReason.COMMAND);
 			if (horse != null) {
