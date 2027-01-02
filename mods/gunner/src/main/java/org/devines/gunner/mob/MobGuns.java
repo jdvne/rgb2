@@ -6,6 +6,8 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.mob.PiglinEntity;
@@ -120,6 +122,7 @@ public final class MobGuns {
 	 */
 	public static boolean spares(LivingEntity shooter, Entity e) {
 		if (shooter instanceof MobEntity mob && mob.getTarget() == e) return false;
+		if (shooter instanceof EnderDragonEntity) return e instanceof EndermanEntity; // or the island would be after it
 		if (shooter instanceof RaiderEntity || shooter instanceof VexEntity) return e instanceof RaiderEntity || e instanceof VexEntity;
 		if (shooter instanceof AllayEntity) return !AllayGunGoal.isFoe(e) || ((MobEntity) e).getTarget() == null; // no stray bullet starts a fight
 		return shooter instanceof GolemEntity golem && (!(e instanceof Monster) || !golem.canTarget(e.getType()));

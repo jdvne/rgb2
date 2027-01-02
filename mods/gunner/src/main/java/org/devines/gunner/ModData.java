@@ -14,6 +14,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Unit;
 import net.minecraft.util.dynamic.Codecs;
+import org.devines.gunner.dragon.DragonGuns;
 import org.devines.gunner.move.Posture;
 import org.devines.gunner.wave.Waves;
 
@@ -38,6 +39,12 @@ public final class ModData {
 		b -> b.syncWith(PacketCodecs.BYTE.xmap(i -> Posture.values()[Math.floorMod(i, Posture.values().length)], p -> (byte) p.ordinal()).cast(), AttachmentSyncPredicate.allButTarget()));
 	/** Leaning to the right, 1, or to the left, -1. Nor is this. */
 	public static final AttachmentType<Integer> LEAN = AttachmentRegistry.create(Gunner.id("lean"), b -> b.syncWith(PacketCodecs.INTEGER.cast(), AttachmentSyncPredicate.allButTarget()));
+
+	/** On an Ender Dragon that has its miniguns, until it dies. */
+	public static final AttachmentType<Unit> DRAGON_GUNS = AttachmentRegistry.create(Gunner.id("dragon_guns"), b -> b.persistent(Unit.CODEC).syncWith(PacketCodec.unit(Unit.INSTANCE), AttachmentSyncPredicate.all()));
+	/** Whom they aim at. */
+	public static final AttachmentType<DragonGuns.Aim> DRAGON_AIM = AttachmentRegistry.create(Gunner.id("dragon_aim"), b -> b.syncWith(
+		PacketCodec.tuple(PacketCodecs.VAR_INT, DragonGuns.Aim::target, PacketCodecs.BOOLEAN, DragonGuns.Aim::spins, DragonGuns.Aim::new).cast(), AttachmentSyncPredicate.all()));
 
 	public static final RegistryKey<DamageType> BULLET = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Gunner.id("bullet"));
 	public static final RegistryKey<DamageType> GRENADE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Gunner.id("grenade"));

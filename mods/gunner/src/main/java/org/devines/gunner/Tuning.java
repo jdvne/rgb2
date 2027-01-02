@@ -194,6 +194,21 @@ public final class Tuning {
 	/** How fast a Vex flies to its next spot, and how far above its target's eyes those are at most. */
 	public static final double VEX_SPEED = 0.5, VEX_HEIGHT = 3;
 
+	// ---- the Ender Dragon's miniguns --------------------------------------------------------------------------------------------
+
+	/** Each of its two, which fire by turns: {@code interval} is from one's shot to the other's. Players take all of this damage, unlike a mob's. */
+	public static final Stats DRAGON = new Stats(     3.5f, 1,  1,     1,   1, false, 4.0f, 0.0f, 200, 201, 1f, 112, 0.00, 0.0f,    1, 128);
+	/** As far from the middle of the island as its boss bar is shown, a player is in the fight. */
+	public static final double DRAGON_FIGHT = 192;
+	/** How far off it shoots at somebody. */
+	public static final double DRAGON_REACH = 72;
+	/** Ticks the barrels spin before the first bullet, bullets in a burst, one a tick, and ticks from one burst to the next spin, and at most this many more. */
+	public static final int DRAGON_SPIN = 30, DRAGON_BURST = 40, DRAGON_REST = 110, DRAGON_REST_MORE = 40;
+	/** How far a gun turns out to its own side, across the dragon's back, up and down, and how fast in a tick. */
+	public static final double DRAGON_OUT = 110, DRAGON_IN = 40, DRAGON_UP = 35, DRAGON_DOWN = 70, DRAGON_TURN = 6;
+	/** How much of the way to where its target is now its aim goes in a tick: less than a mob's, so running across it helps. */
+	public static final double DRAGON_TRACKING = 0.15;
+
 	public static float mobSpread(Gun gun, Difficulty d, boolean atPlayer) { return gun.stats.spread() + MOB_SPREAD[d.getId()] * (atPlayer ? 1 : MOB_SPREAD_MOBS) * (gun == Gun.SNIPER_RIFLE ? 0.25f : gun == Gun.HUNTING_RIFLE ? 0.5f : 1); }
 
 	public static int mobAim(Gun gun, Difficulty d) { return Math.round(gun.use.aim() * MOB_AIM[d.getId()]); }

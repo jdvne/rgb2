@@ -39,6 +39,7 @@ import org.devines.gunner.Armor;
 import org.devines.gunner.Gun;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.ModItems;
+import org.devines.gunner.dragon.DragonGuns;
 import org.devines.gunner.item.GunItem;
 import org.devines.gunner.item.SatchelItem;
 import org.devines.gunner.mob.Doglin;
@@ -50,7 +51,7 @@ import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "satchel", "movement", "makers", "models", "doglins", "golems", "allay",
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "satchel", "movement", "makers", "models", "doglins", "golems", "allay", "dragon",
 		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton", "armed_pillager", "armed_vex");
 	static final float HEALTH = 200;
 
@@ -259,6 +260,17 @@ final class Rigs {
 				mob(EntityType.ALLAY, at(3, 0, 1), ahead.getOpposite());
 				for (Gun g : new Gun[]{Gun.PISTOL, Gun.ASSAULT_RIFLE, Gun.SNIPER_RIFLE}) give(GunItem.loaded(g));
 				give(new ItemStack(Items.HUSK_SPAWN_EGG, 16));
+			}
+			case "dragon" -> { // one with its guns, in the air where it is: it shoots at a player in Survival, else at the husk
+				lane(34, 7);
+				HuskEntity victim = target(8, 5);
+				EnderDragonEntity d = dragon(world, at(30, 0, 8), ahead.getOpposite(), false);
+				d.setSilent(false);
+				d.setTarget(victim);
+				DragonGuns.arm(d);
+				for (Item i : new Item[]{Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}) give(new ItemStack(i));
+				give(GunItem.loaded(Gun.ASSAULT_RIFLE), new ItemStack(Items.OBSIDIAN, 64));
+				ammo();
 			}
 			default -> { // armed_<mob>
 				lane(34, 7);
