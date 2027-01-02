@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "CPC",
+    "FFF"
+  ],
+  "key": {
+    "F": "gunner:ballistic_fabric",
+    "C": "paratech:carbon_steel_ingot",
+    "P": "paratech:durable_plating"
+  },
+  "result": {
+    "id": "gunner:swat_vest",
+    "count": 1
+  }
+}

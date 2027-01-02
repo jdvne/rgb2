@@ -4,6 +4,42 @@
     {
       "id": "#gunner:guns",
       "required": false
+    },
+    {
+      "id": "gunner:bulletproof_vest",
+      "required": false
+    },
+    {
+      "id": "gunner:swat_helmet",
+      "required": false
+    },
+    {
+      "id": "gunner:swat_vest",
+      "required": false
+    },
+    {
+      "id": "gunner:swat_leggings",
+      "required": false
+    },
+    {
+      "id": "gunner:swat_boots",
+      "required": false
+    },
+    {
+      "id": "gunner:bomb_suit_helmet",
+      "required": false
+    },
+    {
+      "id": "gunner:bomb_suit_jacket",
+      "required": false
+    },
+    {
+      "id": "gunner:bomb_suit_trousers",
+      "required": false
+    },
+    {
+      "id": "gunner:bomb_suit_boots",
+      "required": false
     }
   ]
 }

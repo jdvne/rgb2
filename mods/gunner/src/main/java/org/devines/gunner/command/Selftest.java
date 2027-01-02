@@ -117,7 +117,7 @@ final class Selftest {
 		for (int i = 0; i < player.getInventory().size(); i++) had.add(player.getInventory().getStack(i).copy());
 		try {
 			for (var part : List.<Map.Entry<String, Runnable>>of(Map.entry("damage", this::damage), Map.entry("walls", this::walls), Map.entry("heads", this::heads), Map.entry("pellets and spread", this::spread),
-				Map.entry("rate of fire", this::rate), Map.entry("reloading", this::reloading), Map.entry("scope", this::scope), Map.entry("aiming", this::aiming), Map.entry("as projectiles", () -> new ProjectileChecks(world, player, here, check).run()), Map.entry("keys", this::keys), Map.entry("akimbo", this::akimbo), Map.entry("silencer", this::silencer),
+				Map.entry("rate of fire", this::rate), Map.entry("reloading", this::reloading), Map.entry("scope", this::scope), Map.entry("aiming", this::aiming), Map.entry("as projectiles", () -> new ProjectileChecks(world, player, here, check).run()), Map.entry("keys", this::keys), Map.entry("armor", () -> new ArmorChecks(world, here, check).run()), Map.entry("akimbo", this::akimbo), Map.entry("silencer", this::silencer),
 				Map.entry("enchantments", this::enchantments), Map.entry("heavy recoil", this::recoil), Map.entry("grenades", this::grenades), Map.entry("mobs", this::mobs), Map.entry("first gun", this::firstGun),
 				Map.entry("armed mobs", () -> new MobChecks(world, player, here, check).armed()), Map.entry("armed mobs fighting", () -> new MobChecks(world, player, here, check).fights()), Map.entry("doglins", () -> new MobChecks(world, player, here, check).doglins()),
 				Map.entry("outposts", () -> new OutpostChecks(world, here, check).run()),
@@ -613,7 +613,8 @@ final class Selftest {
 		for (Item i : ModItems.PARTS) check.accept(made.contains(i), i + " can be made");
 		for (Item i : ModItems.AMMO.values()) check.accept(made.contains(i), i + " can be made");
 		for (Item i : ModItems.GUNS.values()) check.accept(made.contains(i), i + " can be made");
-		for (Item i : List.of(ModItems.SILENCER, ModItems.LEAD_BULLETS, ModItems.COPPER_CASINGS, ModItems.FRAG_GRENADE, ModItems.IMPACT_GRENADE, ModItems.LEAD_INGOT, ModItems.LEAD_NUGGET)) check.accept(made.contains(i), i + " can be made");
+		for (Item i : ModItems.ARMOR.values()) check.accept(made.contains(i), i + " can be made");
+		for (Item i : List.of(ModItems.SILENCER, ModItems.BALLISTIC_FABRIC, ModItems.LEAD_BULLETS, ModItems.COPPER_CASINGS, ModItems.FRAG_GRENADE, ModItems.IMPACT_GRENADE, ModItems.LEAD_INGOT, ModItems.LEAD_NUGGET)) check.accept(made.contains(i), i + " can be made");
 		for (var in : Map.of(ModItems.LEAD_INGOT, 1, ModItems.RAW_LEAD, 2).entrySet()) {
 			SingleStackRecipeInput input = new SingleStackRecipeInput(new ItemStack(in.getKey()));
 			ItemStack out = manager.getFirstMatch(ModRecipes.GRINDING, input, world).map(r -> r.value().craft(input, registries)).orElse(ItemStack.EMPTY);
@@ -664,7 +665,8 @@ final class Selftest {
 	}
 
 	private void rigs() {
-		Map<String, Integer> husks = Map.of("range", 5, "sniper", 5, "shotgun", 6, "akimbo", 5, "silencer", 1, "enchants", 7, "grenades", 4, "models", 11, "aim", 3, "projectiles", 3);
+		Map<String, Integer> husks = new java.util.HashMap<>(Map.of("range", 5, "sniper", 5, "shotgun", 6, "akimbo", 5, "silencer", 1, "enchants", 7, "grenades", 4, "models", 11, "aim", 3, "projectiles", 3));
+		husks.put("armor", 4);
 		for (String name : Rigs.NAMES) {
 			ready();
 			try {

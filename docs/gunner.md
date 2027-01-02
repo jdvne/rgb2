@@ -105,6 +105,41 @@ All crafted, shapeless: **pistol rounds** (12) of lead bullets, gunpowder and ca
 A **frag grenade** bounces and goes off after 2.5 seconds: 22 damage in the middle, none from 6 blocks. An **impact grenade** goes off where it lands: 14, and 4 blocks.
 Walls shelter from both. They harm only the living: no block, frame, armor stand or item.
 
+## Armor
+
+Made in a crafting table of **Ballistic Fabric** (8 string round a carbon steel ingot make 2), which also mends it on an anvil.
+
+| | Armor, toughness | Against bullets | Against blasts | Lasts | Besides fabric |
+|---|---|---|---|---|---|
+| Bulletproof Vest (chest) | 4, 0 | -40% | -4% | 352 | 1 carbon steel |
+| SWAT Gear (helmet, vest, leggings, boots) | 15, 4 | -52% (12, 24, 12, 4) | -40% (8, 16, 8, 8) | 26 × vanilla's | carbon steel, black glass, durable plating, leather |
+| Bomb Suit (helmet, jacket, trousers, boots) | 20, 12 | | -80% (20, 28, 20, 12) | 36 × | lead, durable plating, wool, tinted glass, 1 netherite scrap |
+
+- The percentages come after armor points, and **add to Protection, Projectile Protection and Blast Protection** in the same points (4% each, `Armor.protection`). Vanilla's limit of 80% is for all of it together, so nobody is immune and enchanted diamond
+  is never worse for being worn with them. Blast Protection does nothing more for a whole Bomb Suit. A grenade's blast is a blast.
+- The **Bomb Suit** slows by 30% (helmet and boots 5% each, jacket and trousers 10%) and no blast moves who wears all of it.
+- All take armor's enchantments, and no trims, which would not fit their shapes: so they are in the `enchantable` tags and not in `#minecraft:head_armor` and the like, which make armor trimmable.
+- Mobs that pick things up wear them, by vanilla's rule (more armor points first). Doglins don't: their vests are painted on.
+- Outposts' Weapon Crates have a Bulletproof Vest now and then, and more rarely a piece of SWAT Gear, up to half worn.
+
+What is left of a blow, in half hearts, in a full set (and from the vest alone). The self-test logs these:
+
+| | AK 5 | Hunting Rifle 13 | Shotgun 22.5 | Sniper, head 72 | Frag grenade 22 | Creeper, close 43 | A blow of 7 |
+|---|---|---|---|---|---|---|---|
+| Bulletproof Vest alone | 2.8 | 7.6 | 13.1 | 41.8 | 20.4 | 40.0 | 6.8 |
+| SWAT Gear | 1.1 | 3.6 | 7.6 | 30.4 | 9.2 | 22.7 | 3.5 |
+| SWAT Gear with the Bulletproof Vest | 0.9 | 2.8 | 5.8 | 20.6 | 12.7 | 27.7 | 4.1 |
+| Bomb Suit | 1.2 | 4.0 | 8.5 | 55.9 | 1.7 | 4.7 | 1.8 |
+| Iron | 2.5 | 8.6 | 19.1 | 63.4 | 18.5 | 37.8 | 3.8 |
+| Carbon Steel | 1.9 | 6.4 | 14.0 | 62.2 | 13.5 | 37.2 | 2.9 |
+| Diamond, and Scrantonum | 1.3 | 4.3 | 9.6 | 60.5 | 9.2 | 27.1 | 1.9 |
+| Netherite | 1.2 | 4.0 | 8.5 | 55.9 | 8.3 | 23.4 | 1.8 |
+| Diamond, Projectile Protection IV | 0.3 | 0.9 | 1.9 | 12.1 | 9.2 | 27.1 | 1.9 |
+| Diamond, Blast Protection IV | 1.3 | 4.3 | 9.6 | 60.5 | 1.8 | 5.4 | 1.9 |
+| SWAT Gear, Protection IV | 0.5 | 1.5 | 3.2 | 12.7 | 3.1 | 7.6 | 1.2 |
+
+`client/BombSuitRenderer` draws the Bomb Suit, thicker than armor can be; the others are ordinary equipment assets.
+
 ## Enchantments
 
 From the table, books and villagers. Vanilla's **Power** (8% damage a level), **Piercing** (one more target a level, each taking 80% of the one before), **Unbreaking** and **Mending**, and:
@@ -151,7 +186,7 @@ Eight Doglins live there, one of them up a watchtower, and never despawn. By day
 
 | Crate | How many | Each has |
 |---|---|---|
-| Weapon Crate | 2 | a gun (`supplies/fine_gun`: mostly rifles and better shotguns, at least 60% left, 35% enchanted), 2 or 3 lots of ammunition, 2 to 4 of grenades, parts, carbon steel, lead, golden apples, books of Gunner's enchantments, rarely netherite scrap |
+| Weapon Crate | 2 | a gun (`supplies/fine_gun`: mostly rifles and better shotguns, at least 60% left, 35% enchanted), 2 or 3 lots of ammunition, 2 to 4 of grenades, parts, carbon steel, lead, golden apples, armor, books of Gunner's enchantments, rarely netherite scrap |
 | Sniper Crate, up the tower | 1 | 6 to 14 heavy rounds; a sniper rifle (15%), a hunting rifle (15%) or a part for one; 1 to 3 of spyglasses, more rounds, golden carrots, night vision, books |
 | Ammunition Crate | 3 to 5 | 2 to 4 lots of ammunition, food, lead |
 
@@ -184,13 +219,15 @@ counts as the time it skips. It is saved with the player, through death.
 ## Looks and sounds
 
 `tools/gen_gunner_models.py` makes the gun models (boxes, with the grip always in the same place, which the display transforms are worked out from) and their materials;
-`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures.
+`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures,
+and `tools/gen_gunner_armor.py` the armor's (`--preview armor.png` draws it worn).
 `tools/gen_gunner_sounds.py` synthesizes every sound but the Doglins' and writes `sounds.json`; it needs GStreamer or oggenc, and the `.ogg` files are committed.
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|armor|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
 `projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
+`armor` has four targets in nothing, a vest, SWAT Gear and a Bomb Suit, gives you all of it with guns, grenades and creepers, and puts a wither skeleton with an AK Rifle at the far end to shoot at you in Survival.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
 `doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;
 `wave in <seconds>` sets that (150 or more for the whole warning), `wave now` and `wave size <n>` skip the warning.

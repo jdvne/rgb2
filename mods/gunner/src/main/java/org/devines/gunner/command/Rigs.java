@@ -35,6 +35,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.devines.gunner.Ammo;
+import org.devines.gunner.Armor;
 import org.devines.gunner.Gun;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.ModItems;
@@ -48,7 +49,7 @@ import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "makers", "models", "doglins",
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "armor", "makers", "models", "doglins",
 		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton");
 	static final float HEALTH = 200;
 
@@ -164,6 +165,18 @@ final class Rigs {
 				give(GunItem.loaded(Gun.ASSAULT_RIFLE), enchanted(world, Gun.HUNTING_RIFLE, Enchantments.PIERCING, 4), new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 64));
 				ammo();
 			}
+			case "armor" -> { // one in nothing and one in each set to shoot and bomb; far behind them, somebody who shoots back
+				lane(34, 7);
+				Armor[][] sets = {{}, {Armor.BULLETPROOF_VEST}, ArmorChecks.SWAT, ArmorChecks.BOMB_SUIT};
+				for (int i = 0; i < 4; i++) {
+					HuskEntity h = target(8, i * 4 - 6);
+					for (Armor a : sets[i]) h.equipStack(a.type.getEquipmentSlot(), new ItemStack(a.item()));
+				}
+				MobGuns.arm(mob(EntityType.WITHER_SKELETON, world, at(32, 0, 0), ahead.getOpposite()), Gun.AK_RIFLE); // daylight doesn't burn it
+				for (Armor a : Armor.values()) give(new ItemStack(a.item()));
+				give(GunItem.loaded(Gun.ASSAULT_RIFLE), GunItem.loaded(Gun.SHOTGUN), new ItemStack(ModItems.FRAG_GRENADE, 16), new ItemStack(ModItems.IMPACT_GRENADE, 16), new ItemStack(Items.CREEPER_SPAWN_EGG, 8));
+				ammo();
+			}
 			case "makers" -> { // Rubies' machines and all that guns are made of
 				lane(3, 2);
 				set(2, -1, 0, org.devines.rubies.ModBlocks.MACHINING_TABLE);
@@ -171,7 +184,8 @@ final class Rigs {
 				set(2, 1, 0, org.devines.rubies.ModBlocks.BURR_MILL);
 				for (int s : new int[]{-1, 1}) if (world.getBlockEntity(at(2, s, 0)) instanceof org.devines.rubies.machine.MachineBlockEntity m) m.setEnergy(org.devines.packcore.Power.spu(100000));
 				give(new ItemStack(org.devines.paratech.ModItems.CARBON_STEEL_INGOT, 64), new ItemStack(org.devines.paratech.ModItems.CARBON_STEEL_INGOT, 64), new ItemStack(ModItems.LEAD_INGOT, 64), new ItemStack(ModItems.RAW_LEAD, 16),
-					new ItemStack(Items.COPPER_INGOT, 64), new ItemStack(Items.GUNPOWDER, 64), new ItemStack(Items.PAPER, 16), new ItemStack(Items.STICK, 32), new ItemStack(Items.IRON_NUGGET, 32), new ItemStack(Items.SPYGLASS), new ItemStack(Items.NETHERITE_INGOT));
+					new ItemStack(Items.COPPER_INGOT, 64), new ItemStack(Items.GUNPOWDER, 64), new ItemStack(Items.PAPER, 16), new ItemStack(Items.STICK, 32), new ItemStack(Items.IRON_NUGGET, 32), new ItemStack(Items.SPYGLASS), new ItemStack(Items.NETHERITE_INGOT),
+					new ItemStack(Items.STRING, 64), new ItemStack(org.devines.paratech.ModItems.DURABLE_PLATING, 16), new ItemStack(Items.LEATHER, 8), new ItemStack(Items.GREEN_WOOL, 8), new ItemStack(Items.BLACK_STAINED_GLASS_PANE, 4), new ItemStack(Items.TINTED_GLASS, 4), new ItemStack(Items.NETHERITE_SCRAP, 2));
 			}
 			case "models" -> { // every gun held by somebody, and in a frame behind them
 				lane(8, 11);

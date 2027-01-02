@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "gunner:swat_helmet",
+      "required": false
+    },
+    {
+      "id": "gunner:bomb_suit_helmet",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "FCF",
+    "FFF"
+  ],
+  "key": {
+    "F": "gunner:ballistic_fabric",
+    "C": "paratech:carbon_steel_ingot"
+  },
+  "result": {
+    "id": "gunner:bulletproof_vest",
+    "count": 1
+  }
+}

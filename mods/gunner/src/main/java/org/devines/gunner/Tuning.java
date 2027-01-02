@@ -102,6 +102,31 @@ public final class Tuning {
 	/** The hit sound: the harder the hit, the deeper. Its pitch for a scratch, and from {@link #HIT_HARD} damage on. */
 	public static final float HIT_HIGH = 1.6f, HIT_LOW = 0.6f, HIT_HARD = 24;
 
+	// ---- armor ----------------------------------------------------------------------------------------------------------------
+
+	/**
+	 * A piece of armor.
+	 *
+	 * @param armor      points, as vanilla counts them
+	 * @param durability times 11 for a helmet, 16 for a chestplate, 15 for leggings and 13 for boots; iron has 15, diamond 33
+	 * @param bullets    and {@code blasts}: points of protection against those, 4% each, added to what enchantments give; 20 count at most
+	 * @param slows      walking speed taken off
+	 */
+	public record Piece(int armor, float toughness, int durability, int bullets, int blasts, double slows) {}
+
+	//                                                        armor tough lasts bullets blasts slows
+	static final Piece BULLETPROOF_VEST = new Piece(              4, 0, 22, 10, 1, 0);
+	static final Piece SWAT_HELMET = new Piece(                   2, 1, 26,  3, 2, 0);
+	static final Piece SWAT_VEST = new Piece(                     6, 1, 26,  6, 4, 0);
+	static final Piece SWAT_LEGGINGS = new Piece(                 5, 1, 26,  3, 2, 0);
+	static final Piece SWAT_BOOTS = new Piece(                    2, 1, 26,  1, 2, 0);
+	static final Piece BOMB_SUIT_HELMET = new Piece(              3, 3, 36,  0, 5, 0.05);
+	static final Piece BOMB_SUIT_JACKET = new Piece(              8, 3, 36,  0, 7, 0.10);
+	static final Piece BOMB_SUIT_TROUSERS = new Piece(            6, 3, 36,  0, 5, 0.10);
+	static final Piece BOMB_SUIT_BOOTS = new Piece(               3, 3, 36,  0, 3, 0.05);
+	/** What a piece of the Bomb Suit takes off the push of a blast; four take all of it. */
+	public static final double BOMB_SUIT_STANDS = 0.25;
+
 	// ---- mobs with guns -------------------------------------------------------------------------------------------------------
 
 	/**

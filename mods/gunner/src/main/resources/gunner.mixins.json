@@ -10,6 +10,7 @@
 		"GunGoalMixin",
 		"MobGunMixin",
 		"PiglinGunMixin",
+		"ArmorProtectionMixin",
 		"ShulkerClosedInvoker",
 		"SkeletonGunMixin",
 		"SpawnGunMixin"
