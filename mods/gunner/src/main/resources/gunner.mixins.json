@@ -3,15 +3,18 @@
 	"package": "org.devines.gunner.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AllayGunMixin",
 		"BrainMeleeMixin",
 		"BrainRangeMixin",
 		"FloatingTicksAccessor",
 		"GunChoiceMixin",
+		"GolemGunMixin",
 		"GunGoalMixin",
 		"LeanBlastMixin",
 		"LeanTargetMixin",
 		"MobGunMixin",
 		"PiglinGunMixin",
+		"PillagerGunMixin",
 		"PostureMixin",
 		"ArmorProtectionMixin",
 		"SatchelWearerMixin",
@@ -23,9 +26,13 @@
 	],
 	"client": [
 		"client.ArmPoseMixin",
-		"client.BipedStateMixin",
-		"client.BipedStateFillMixin",
+		"client.ArmedStateMixin",
+		"client.ArmedStateFillMixin",
+		"client.AllayPoseMixin",
+		"client.GolemStateFillMixin",
+		"client.GolemStateMixin",
 		"client.HeldGunMixin",
+		"client.IronGolemPoseMixin",
 		"client.KeyBindingMixin",
 		"client.KeyDefaultsMixin",
 		"client.CrosshairMixin",
@@ -40,7 +47,9 @@
 		"client.ScopeFovMixin",
 		"client.ScopeLookMixin",
 		"client.ScopeMixin",
-		"client.UseKeyMixin"
+		"client.SnowGolemPoseMixin",
+		"client.UseKeyMixin",
+		"client.VexPoseMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

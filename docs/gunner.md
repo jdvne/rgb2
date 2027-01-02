@@ -197,6 +197,8 @@ Once the **nearest player** has had a gun, 1 in 100 of these spawns with one. Th
 | Drowned | Pistol, Judge Shotgun |
 | Piglin | AK Rifle, Submachine Gun, Clip Shotgun |
 | Zombified Piglin | AK Rifle, Revolver, Shotgun |
+| Pillager | Assault Rifle, Hunting Rifle, Clip Shotgun |
+| Vex | Pistol, Revolver |
 
 - **Drops**: killed by a player, 1 time in 100, whatever Looting says, with less than a tenth of its durability. A gun a mob *picked up* always drops, as it was (vanilla's rule).
 - **Picking up**: a mob that can pick things up takes any gun over any other weapon, and never gives a gun up for one. `mobGriefing` off stops that, as in vanilla.
@@ -204,6 +206,23 @@ Once the **nearest player** has had a gun, 1 in 100 of these spawns with one. Th
   seconds. Breaking the line of sight makes them start over, and their aim lags behind whoever runs across it. On Hard they aim faster and straighter.
 - **Damage**: half a player's to players and at most 10 a shot, before difficulty and armor; no headshots. Other mobs take all of it, and a stray bullet starts a fight as an arrow does.
 - Neutral mobs stay neutral: a gun changes how they fight, not whom.
+- **Pillagers** have one wherever they come from: Pillager Outposts, patrols and raids, whose later waves don't swap it for a crossbow. They aim it as they do a crossbow and never pick one up.
+- **Vexes** have one when an evoker calls them too. They fly about their target instead of charging through it, 6 to 10 blocks off, and come out of the walls to shoot. Farming them for guns is no use: 1 in 100 has one, of which 1 in 100 drops it.
+- Illagers, witches, ravagers and vexes shoot past each other.
+
+### Given by players
+
+A right click hands over one gun from the stack (a creative player keeps theirs). None of them needs ammunition or wears the gun, which always drops as it was given when they die.
+
+| Who | Takes | Shoots | Give it back |
+|---|---|---|---|
+| Allay | any gun | monsters that are after the player who gave it, or that this player hit in the last 5 seconds, within 24 blocks | empty hand, as ever |
+| Iron Golem, a village's too | Shotgun, Clip Shotgun, Judge Shotgun | whom it would punch; it still punches whoever is nearer than 3 blocks | sneak, empty hand |
+| Snow Golem | Submachine Gun | whom it would throw snowballs at, and throws none meanwhile | sneak, empty hand |
+
+- An allay follows its player and fetches as before: with a gun in its hand, guns of that kind. It rests twice as long between bursts as other mobs (`Tuning.ALLAY_REST`). It leaves endermen and the Ender Dragon alone.
+- Their bullets go past villagers, players, pets, golems, crystals and boats, unless that is their target (`MobGuns.spares`).
+- Iron ingots still mend an iron golem and shears still take a snow golem's pumpkin. Copper Golems aren't in Minecraft 1.21.4.
 
 ## Doglins
 
@@ -248,22 +267,23 @@ counts as the time it skips. It is saved with the player, through death.
 - `GunItem.loaded(gun)` is a gun with a full magazine.
 - `Arsenal.hasHadGun(player)`, `since(player)` and `anyoneHasHadGun(server)`: whether a gun was ever in that player's inventory, by any route. Saved, kept through death.
 - Loot tables `gunner:supplies/gun` (a worn gun, empty), `gunner:supplies/fine_gun` (a better one) and `gunner:supplies/ammo` (some rounds) can be named in other loot tables. Tags: `#gunner:guns`, `#gunner:ammo`.
-- `client/GunPoses`: every biped holding a gun in its main hand aims it. A model that moves its arms after `BipedEntityModel.setAngles` (zombies, illagers) has to call `GunPoses.apply` again at the end.
+- `client/GunPoses`: every biped holding a gun in its main hand aims it. A model that moves its arms after `BipedEntityModel.setAngles` (zombies, illagers) has to call `GunPoses.apply` again at the end. `client/Holders` has the poses of those who are no bipeds: vex, allay and golems.
 - `#gunner:headless` mobs can't be shot in the head.
 
 ## Looks and sounds
 
 `tools/gen_gunner_models.py` makes the gun models (boxes, with the grip always in the same place, which the display transforms are worked out from) and their materials;
-`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures,
+`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gunner_holders_sheet.py <dir>` draws pillager, vex, allay and golems with theirs, by the numbers in `client/Holders`. `tools/gen_gunner_textures.py` makes all flat textures,
 and `tools/gen_gunner_armor.py` the armor's (`--preview armor.png` draws it worn).
 `tools/gen_gunner_sounds.py` synthesizes every sound but the Doglins' and writes `sounds.json`; it needs GStreamer or oggenc, and the `.ogg` files are committed.
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|satchel|movement|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|satchel|movement|makers|models|doglins|golems|allay|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
 `projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
 `armor` has four targets in nothing, a vest, SWAT Gear and a Bomb Suit, gives you all of it with guns, grenades and creepers, and puts a wither skeleton with an AK Rifle at the far end to shoot at you in Survival.
 `movement` has a wall to lean out from behind with two targets hiding, on the left a tunnel to crawl into with one far beyond it, and on the right a pit to slide up to.
+`golems` has an iron and a snow golem with empty hands and a villager to keep safe, `allay` an allay; both give you guns for them and husk eggs for them to shoot at.
 `satchel` gives you three empty guns, a full satchel, an empty one and a few loose rounds.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
 `doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;

@@ -21,15 +21,16 @@ import java.util.function.BooleanSupplier;
  * Any mob with a gun in its main hand and a target: it keeps its distance and a clear line, takes aim (a click; a sniper's red beam), fires a burst and waits. Out of
  * sight, it has to take aim again. Its aim lags behind a target that moves across it. The numbers are {@link Tuning.Use}.
  */
-public final class GunGoal extends Goal {
+public class GunGoal extends Goal {
 	/** Out of sight for so short a time doesn't spoil its aim. */
 	private static final int PATIENCE = 4;
 	private static final DustParticleEffect BEAM = new DustParticleEffect(0xFF2020, 0.45f);
 
-	private final MobEntity mob;
+	protected final MobEntity mob;
 	private final BooleanSupplier walks;
 	private Vec3d aim;
-	private int hidden, aimed, left, rest, path, turnIn;
+	private int hidden, aimed, left, rest, path;
+	protected int turnIn;
 	private double next;
 	private boolean toLeft;
 
@@ -65,7 +66,7 @@ public final class GunGoal extends Goal {
 		boolean sees = mob.getVisibilityCache().canSee(target);
 		double far = mob.distanceTo(target);
 		mob.getLookControl().lookAt(target, 30, 30);
-		if (walks.getAsBoolean()) move(target, gun, sees, far);
+		move(target, gun, sees, far);
 		if (!sees || far > gun.use.reach()) {
 			if (++hidden > PATIENCE) { aimed = left = 0; aim = null; }
 			return;
@@ -86,11 +87,16 @@ public final class GunGoal extends Goal {
 		Shooting.fire(mob, mob.getMainHandStack(), Hand.MAIN_HAND, aim.subtract(mob.getEyePos()), Tuning.mobSpread(gun, mob.getWorld().getDifficulty(), target instanceof PlayerEntity), gun.scoped() ? 1 : Shooting.UNSCOPED);
 		if (--left == 0) {
 			aimed = 0;
-			rest = gun.use.rest() + mob.getRandom().nextInt(10);
+			rest = rest(gun) + mob.getRandom().nextInt(10);
 		}
 	}
 
-	private void move(LivingEntity target, Gun gun, boolean sees, double far) {
+	/** How long it waits after a burst. */
+	protected int rest(Gun gun) { return gun.use.rest(); }
+
+	/** To where it likes to fight from, every tick. */
+	protected void move(LivingEntity target, Gun gun, boolean sees, double far) {
+		if (!walks.getAsBoolean()) return;
 		int keep = gun.use.keep();
 		if (!sees || far > keep * 1.25) {
 			if (--path > 0) return;

@@ -50,8 +50,8 @@ import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "satchel", "movement", "makers", "models", "doglins",
-		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton");
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "satchel", "movement", "makers", "models", "doglins", "golems", "allay",
+		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton", "armed_pillager", "armed_vex");
 	static final float HEALTH = 200;
 
 	private final ServerWorld world;
@@ -245,6 +245,20 @@ final class Rigs {
 				}
 				give(GunItem.loaded(Gun.AK_RIFLE));
 				ammo();
+			}
+			case "golems" -> { // an iron and a snow one with empty hands, and a villager between them who must come to no harm; what they fight comes out of the eggs
+				lane(34, 7);
+				mob(EntityType.IRON_GOLEM, at(4, -3, 0), ahead);
+				mob(EntityType.SNOW_GOLEM, at(4, 3, 0), ahead);
+				still(world, EntityType.VILLAGER, at(8, 0, 0), ahead.getOpposite());
+				for (Gun g : new Gun[]{Gun.SHOTGUN, Gun.CLIP_SHOTGUN, Gun.JUDGE_SHOTGUN, Gun.SMG, Gun.PISTOL}) give(GunItem.loaded(g));
+				give(new ItemStack(Items.HUSK_SPAWN_EGG, 16), new ItemStack(Items.IRON_INGOT, 16), new ItemStack(Items.SHEARS));
+			}
+			case "allay" -> { // one with empty hands
+				lane(34, 7);
+				mob(EntityType.ALLAY, at(3, 0, 1), ahead.getOpposite());
+				for (Gun g : new Gun[]{Gun.PISTOL, Gun.ASSAULT_RIFLE, Gun.SNIPER_RIFLE}) give(GunItem.loaded(g));
+				give(new ItemStack(Items.HUSK_SPAWN_EGG, 16));
 			}
 			default -> { // armed_<mob>
 				lane(34, 7);

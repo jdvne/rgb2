@@ -1,12 +1,22 @@
 package org.devines.gunner.mob;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.mob.PiglinEntity;
+import net.minecraft.entity.mob.PillagerEntity;
+import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.passive.AllayEntity;
+import net.minecraft.entity.passive.GolemEntity;
+import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
@@ -31,6 +41,8 @@ public final class MobGuns {
 		if (type == EntityType.DROWNED) return List.of(Gun.PISTOL, Gun.JUDGE_SHOTGUN);
 		if (type == EntityType.PIGLIN) return List.of(Gun.AK_RIFLE, Gun.SMG, Gun.CLIP_SHOTGUN);
 		if (type == EntityType.ZOMBIFIED_PIGLIN) return List.of(Gun.AK_RIFLE, Gun.REVOLVER, Gun.SHOTGUN);
+		if (type == EntityType.PILLAGER) return List.of(Gun.ASSAULT_RIFLE, Gun.HUNTING_RIFLE, Gun.CLIP_SHOTGUN);
+		if (type == EntityType.VEX) return List.of(Gun.PISTOL, Gun.REVOLVER); // all its arms can lift
 		return List.of();
 	}
 
@@ -53,6 +65,7 @@ public final class MobGuns {
 	public static void arm(MobEntity mob, Gun gun) {
 		mob.equipStack(EquipmentSlot.MAINHAND, GunItem.loaded(gun));
 		mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0);
+		if (mob instanceof PillagerEntity) mob.setLeftHanded(false); // its model only aims with the right
 	}
 
 	/**
@@ -63,6 +76,7 @@ public final class MobGuns {
 		ItemStack gun = mob.getMainHandStack();
 		if (Gun.of(gun) == null || chance > 1) return;
 		mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0);
+		if (mob instanceof AllayEntity) return; // drops what it was given in its own way, always and as it was
 		boolean doglin = mob instanceof Doglin;
 		Random random = mob.getRandom();
 		if (!byPlayer || random.nextFloat() >= (doglin ? Tuning.DOGLIN_GUN_DROP : Tuning.MOB_GUN_DROP)) return;
@@ -82,10 +96,34 @@ public final class MobGuns {
 	}
 
 	/** Lets one of vanilla's mobs use guns. */
-	public static GunGoal goal(MobEntity mob) { return new GunGoal(mob, () -> !(mob instanceof PiglinEntity), !(mob instanceof PiglinEntity)); }
+	public static GunGoal goal(MobEntity mob) {
+		return switch (mob) {
+			case IronGolemEntity golem -> new GolemGunGoal(golem);
+			case VexEntity vex -> new VexGunGoal(vex);
+			case AllayEntity allay -> new AllayGunGoal(allay);
+			default -> new GunGoal(mob, () -> !(mob instanceof PiglinEntity), !(mob instanceof PiglinEntity));
+		};
+	}
 
-	/** Before a zombie's fists, and where a skeleton's bow is. */
-	public static int priority(MobEntity mob) { return mob instanceof ZombieEntity ? 1 : 4; }
+	/** Whom an allay with a gun would shoot now for this player. */
+	@Nullable public static MobEntity enemy(AllayEntity allay, PlayerEntity player) { return AllayGunGoal.enemy(allay, player); }
+
+	/** What tells an allay whom to shoot. */
+	public static Goal watch(AllayEntity allay) { return new AllayGunGoal.Watch(allay); }
+
+	/** Before a golem's fists and snowballs, a zombie's fists, a vex's sword and a pillager's crossbow, and where a skeleton's bow is. */
+	public static int priority(MobEntity mob) { return mob instanceof GolemEntity ? 0 : mob instanceof ZombieEntity ? 1 : mob instanceof VexEntity || mob instanceof PillagerEntity ? 3 : 4; }
+
+	/**
+	 * Whom a mob's bullets go past without harm. Illagers, witches, ravagers and vexes spare each other. What shoots for players, golems and allays, hits nothing but
+	 * monsters (an allay, only those that are after somebody) and whoever it is after: no villager, pet, crystal or boat.
+	 */
+	public static boolean spares(LivingEntity shooter, Entity e) {
+		if (shooter instanceof MobEntity mob && mob.getTarget() == e) return false;
+		if (shooter instanceof RaiderEntity || shooter instanceof VexEntity) return e instanceof RaiderEntity || e instanceof VexEntity;
+		if (shooter instanceof AllayEntity) return !AllayGunGoal.isFoe(e) || ((MobEntity) e).getTarget() == null; // no stray bullet starts a fight
+		return shooter instanceof GolemEntity golem && (!(e instanceof Monster) || !golem.canTarget(e.getType()));
+	}
 
 	private MobGuns() {}
 }

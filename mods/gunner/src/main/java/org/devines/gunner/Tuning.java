@@ -185,6 +185,15 @@ public final class Tuning {
 	/** How much of the way to where its target is now a mob's aim moves in a tick: whoever runs across its line is missed. */
 	public static final double MOB_TRACKING = 0.3;
 
+	/** An Iron Golem with a shotgun punches whoever is nearer than {@code GOLEM_PUNCH}, and shoots again at whoever is farther than {@code GOLEM_SHOOT}. */
+	public static final double GOLEM_PUNCH = 3, GOLEM_SHOOT = 4;
+	/** An Allay never runs dry, so it waits this many times as long as other mobs between bursts. */
+	public static final int ALLAY_REST = 2;
+	/** An Allay looks for its player's enemies this far off, or as far as its gun reaches if that is less. */
+	public static final int ALLAY_WATCH = 24;
+	/** How fast a Vex flies to its next spot, and how far above its target's eyes those are at most. */
+	public static final double VEX_SPEED = 0.5, VEX_HEIGHT = 3;
+
 	public static float mobSpread(Gun gun, Difficulty d, boolean atPlayer) { return gun.stats.spread() + MOB_SPREAD[d.getId()] * (atPlayer ? 1 : MOB_SPREAD_MOBS) * (gun == Gun.SNIPER_RIFLE ? 0.25f : gun == Gun.HUNTING_RIFLE ? 0.5f : 1); }
 
 	public static int mobAim(Gun gun, Difficulty d) { return Math.round(gun.use.aim() * MOB_AIM[d.getId()]); }

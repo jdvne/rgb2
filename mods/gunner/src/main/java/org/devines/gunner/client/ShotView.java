@@ -93,6 +93,7 @@ final class ShotView {
 	private static Vec3d muzzle(MinecraftClient client, LivingEntity who, boolean left, float delta) {
 		Vec3d way = who.getRotationVec(delta), side = Vec3d.fromPolar(0, who.getYaw(delta) + (left ? -90 : 90)), up = side.crossProduct(way).multiply(left ? -1 : 1);
 		Vec3d eye = who.getCameraPosVec(delta).add(Lean.offset(who, delta));
+		if (Holders.muzzle(who, delta) instanceof Vec3d end) return end;
 		boolean own = who == client.player && client.options.getPerspective().isFirstPerson();
 		if (own && Scope.isUp()) return eye.add(up.multiply(-0.25)).add(way.multiply(0.8));
 		if (own && Scope.isAimed()) return eye.add(way.multiply(1.5)).add(up.multiply(-0.07));

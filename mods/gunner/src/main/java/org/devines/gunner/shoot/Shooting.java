@@ -34,6 +34,7 @@ import org.devines.gunner.ModSounds;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
 import org.devines.gunner.mixin.FloatingTicksAccessor;
+import org.devines.gunner.mob.MobGuns;
 import org.devines.gunner.move.Lean;
 import org.devines.gunner.net.Net;
 import org.jetbrains.annotations.Nullable;
@@ -208,7 +209,7 @@ public final class Shooting {
 	private static List<Target> targets(ServerWorld world, LivingEntity shooter, Box around, int rewind) {
 		List<Target> out = new ArrayList<>();
 		for (Entity e : world.getOtherEntities(shooter, around, e -> e.canBeHitByProjectile() && !e.isSpectator() && !(e instanceof AbstractDecorationEntity) && !e.isConnectedThroughVehicle(shooter)
-			&& (shooter instanceof PlayerEntity || !shooter.isTeammate(e)))) { // Doglins shoot past each other
+			&& (shooter instanceof PlayerEntity || !shooter.isTeammate(e) && !MobGuns.spares(shooter, e)))) { // Doglins shoot past each other
 			Vec3d back = Rewind.back(world, e, rewind), lean = Rewind.lean(world, e, rewind);
 			Box body = Hitbox.body(e).offset(back), head = Hitbox.head(e);
 			out.add(new Target(e, body, lean == Vec3d.ZERO ? null : body.offset(lean), head == null ? null : head.offset(back.add(lean))));

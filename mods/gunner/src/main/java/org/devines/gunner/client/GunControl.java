@@ -6,15 +6,18 @@ import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.EntityHitResult;
 import org.devines.gunner.Gun;
 import org.devines.gunner.ModData;
 import org.devines.gunner.ModSounds;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.mob.GolemGuns;
 import org.devines.gunner.move.Moves;
 import org.devines.gunner.net.Net;
 import org.devines.gunner.shoot.Shooting;
@@ -70,11 +73,12 @@ public final class GunControl {
 	/** A sniper rifle's scope, or any other gun's sights; not a pair's. */
 	private static boolean canRaise(ClientPlayerEntity player) { return !GunItem.isAkimbo(player.getMainHandStack(), player.getOffHandStack()); }
 
-	/** Whether the use button is the scope's just now, and not for doors and shields: with a sniper rifle always, with other guns while aiming. */
+	/** Whether the use button is the scope's just now, and not for doors and shields: with a sniper rifle always (but to hand it to an allay), with other guns while aiming. */
 	public static boolean takesUse(MinecraftClient client) {
 		if (client.player == null) return false;
 		Gun gun = Gun.of(client.player.getMainHandStack());
-		return gun != null && (gun.scoped() || raised() || spent) && SCOPE.sharesWith(client.options.useKey);
+		boolean gives = client.crosshairTarget instanceof EntityHitResult hit && hit.getEntity() instanceof MobEntity mob && GolemGuns.takes(mob, client.player.getMainHandStack());
+		return gun != null && (gun.scoped() && !gives || raised() || spent) && SCOPE.sharesWith(client.options.useKey);
 	}
 
 	private static void tick(MinecraftClient client) {

@@ -44,7 +44,7 @@ import java.util.function.BiConsumer;
 /** The part of {@link Selftest} for mobs with guns. */
 final class MobChecks {
 	static final List<EntityType<? extends MobEntity>> KINDS = List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.ZOMBIE_VILLAGER, EntityType.DROWNED, EntityType.ZOMBIFIED_PIGLIN, EntityType.PIGLIN,
-		EntityType.SKELETON, EntityType.STRAY, EntityType.BOGGED, EntityType.WITHER_SKELETON);
+		EntityType.SKELETON, EntityType.STRAY, EntityType.BOGGED, EntityType.WITHER_SKELETON, EntityType.PILLAGER, EntityType.VEX);
 
 	private final ServerWorld world;
 	private final FakePlayer player;
