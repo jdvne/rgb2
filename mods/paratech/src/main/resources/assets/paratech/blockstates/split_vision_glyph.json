@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "paratech:block/split_vision_glyph"
+    },
+    "facing=east": {
+      "model": "paratech:block/split_vision_glyph",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "paratech:block/split_vision_glyph",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "paratech:block/split_vision_glyph",
+      "y": 270
+    }
+  }
+}

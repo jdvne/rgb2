@@ -36,6 +36,7 @@ import org.devines.paratech.world.ChamberLayout;
 import org.devines.paratech.world.SealedChamber;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -50,6 +51,7 @@ final class ClassESelftest {
 		FakePlayer player = new MemeticSelftest.Patient(world);
 		player.getAbilities().invulnerable = false;
 		hazards(world, player, check);
+		SplitVisionChecks.run(check);
 		float rain = world.getRainGradient(1);
 		try {
 			world.setRainGradient(0);
@@ -82,15 +84,15 @@ final class ClassESelftest {
 		check.accept(Cognitohazards.clearUpTo(player, 'E') == 3 && player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) == speed && player.getAttributeValue(EntityAttributes.JUMP_STRENGTH) == jump, "cleared, all is as before");
 
 		// essence: a fifth of them clear a class E one, and never two at once
-		int cleared = 0, n = 2_000;
+		int cleared = 0, n = 2_000, every = (int) Arrays.stream(Cognitohazard.values()).filter(h -> h.hazardClass == 'E').count();
 		for (int i = 0; i < n; i++) {
 			for (Cognitohazard h : Cognitohazard.values()) if (h.hazardClass == 'E') Cognitohazards.give(player, h);
 			player.setHealth(player.getMaxHealth());
 			player.timeUntilRegen = 0;
 			ModItems.AMNESIA_WORM_ESSENCE.finishUsing(new ItemStack(ModItems.AMNESIA_WORM_ESSENCE), world, player);
 			int left = Cognitohazards.of(player).size();
-			check.accept(left >= 4, "at most one at a time");
-			if (left == 4) cleared++;
+			check.accept(left >= every - 1, "at most one at a time");
+			if (left == every - 1) cleared++;
 		}
 		player.setHealth(player.getMaxHealth());
 		check.accept(Math.abs(cleared / (double) n - 0.2) < 0.04, "essence clears a class E one a fifth of the time, got " + cleared + " of " + n);
@@ -100,9 +102,9 @@ final class ClassESelftest {
 	private static void overheating(Rig r, FakePlayer player, BiConsumer<Boolean, String> check) {
 		ServerWorld world = r.world;
 		var glyphs = ModBlocks.glyphs('E');
-		check.accept(glyphs.size() == 4, "four class E glyphs");
-		for (int i = 0; i < 4; i++) {
-			BlockState glyph = r.get(6, Rigs.GLYPH_SPOTS[i], 1);
+		check.accept(glyphs.size() == 5, "five class E glyphs");
+		for (int i = 0; i < 5; i++) {
+			BlockState glyph = r.get(6, Rigs.GLYPH_SPOTS_E[i], 1);
 			check.accept(glyph.isOf(glyphs.get(i)) && AnomalyData.of(glyph) == AnomalyData.MEMETICS_2 && glyph.getHardness(world, r.at(6, 0, 1)) < 0, "a class E glyph gives T2 Memetics: " + glyph);
 		}
 		check.accept(AnomalyData.MEMETICS_2.covers(AnomalyData.MEMETICS_1) && !AnomalyData.MEMETICS_1.covers(AnomalyData.MEMETICS_2), "T2 Memetics does for T1");
@@ -197,9 +199,9 @@ final class ClassESelftest {
 		tick(world, blaze, true);
 		check.accept(Cognitohazards.has(blaze, Cognitohazard.OVERHEATING) && blaze.getHealth() == blaze.getMaxHealth(), "a blaze doesn't mind the heat");
 
-		// the wall with all four class E ones: only two do anything to a mob
+		// the wall with all five class E ones: only two do anything to a mob
 		Set<Cognitohazard> got = new HashSet<>();
-		for (int spot : Rigs.GLYPH_SPOTS) {
+		for (int spot : Rigs.GLYPH_SPOTS_E) {
 			MobEntity one = mob(world, EntityType.IRON_GOLEM, wall.at(1, spot, 0), wall.forward);
 			tick(world, one, true);
 			got.addAll(Cognitohazards.of(one));
@@ -236,7 +238,7 @@ final class ClassESelftest {
 	}
 
 
-	/** The same for every seed: sealed, clean, and with all four glyphs. */
+	/** The same for every seed: sealed, clean, and with all five glyphs. */
 	private static void layout(BiConsumer<Boolean, String> check) {
 		for (long seed = 0; seed < 200; seed++) {
 			Map<BlockPos, BlockState> all = ChamberLayout.blocks(seed);
@@ -247,7 +249,7 @@ final class ClassESelftest {
 				kinds.merge(glyph.hazard, 1, Integer::sum);
 				check.accept(all.get(p.offset(state.get(GlyphBlock.FACING).getOpposite())).isOpaqueFullCube(), "each glyph has a wall behind it");
 			});
-			check.accept(kinds.size() == 4 && kinds.keySet().stream().allMatch(h -> h.hazardClass == 'E') && kinds.values().stream().mapToInt(i -> i).sum() == Tuning.CHAMBER_GLYPHS, "all four class E glyphs, and no others: " + kinds);
+			check.accept(kinds.size() == 5 && kinds.keySet().stream().allMatch(h -> h.hazardClass == 'E') && kinds.values().stream().mapToInt(i -> i).sum() == Tuning.CHAMBER_GLYPHS, "all five class E glyphs, and no others: " + kinds);
 			// everything that isn't solid can be walked to from the finder's spot, and none of it is in the two outer layers
 			Set<BlockPos> open = new HashSet<>();
 			ArrayDeque<BlockPos> next = new ArrayDeque<>(Set.of(ChamberLayout.STAND));
