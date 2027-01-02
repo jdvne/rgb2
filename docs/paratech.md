@@ -588,7 +588,7 @@ Two things whose use can't be guessed, Amnesia Worm Essence and the Glyph Experi
 A tab of its own (`data/paratech/advancement`, texts under `advancements.paratech.*`). None gives anything.
 
 ```
-Paratech: break any drone shell or component
+Paratech: break any drone shell or component (no popup or chat message, like the roots of vanilla's tabs)
   Reality Shielded: have a Scrantonum Ingot
     Yeah, Science!: have an Anomalous Data Tool
       Perpetuity: have a Perpetual Motion Generator 1
