@@ -32,11 +32,13 @@ the best food in the game and the most work to make.
 | Polar bear | Raw Bear Steak 3 | Bear Steak 8 | raw: 30% Hunger |
 | Sniffer | Raw Sniffer Roast 3 | Sniffer Roast 10 | drops 2-4 |
 | Ravager | Raw Ravager Rib 4 | Ravager Prime Rib 12 | drops 2-4 |
+| Villager, wandering trader | Raw Testifibrisket 3 | Testifibrisket 8 | drops 1-2; raw: 30% Hunger |
+| Illagers: pillager, vindicator, evoker, illusioner | Raw Brined Testifibrisket 3 | Brined Testifibrisket 8 | drops 1-2; raw: 30% Hunger; salted, so a little more saturation than the plain one |
 | Player | Raw Player Chop 3 | Player Chop 8 | drops 1-2, on top of the inventory; raw: 30% Hunger |
 | Strider | (none) | Seared Strider Legs 6 | lives in lava, so it drops cooked; Fire Resistance |
 
 Effects from raw food last 3 seconds and from cooked food 10 (`ModFoods.RAW`/`COOKED`). Vanilla already feeds you from cows, mooshrooms, pigs, sheep, chickens, rabbits, hoglins and fish. Babies drop nothing,
-as in vanilla. Undead, golems, villagers and illagers, and magical things (allays, vexes, blazes, the Warden) are left out.
+as in vanilla. Undead (zombie villagers too), golems, witches, and magical things (allays, vexes, blazes, the Warden) are left out.
 
 ## Coleslaw
 
@@ -98,7 +100,7 @@ a mat into 2 kudzu and a dense mat into 4. Checks run inside `/eateverything sel
 - Textures: `tools/gen_eateverything_textures.py` (pixel maps for the meats and plants, vanilla recolors for bottles,
   seeds, coleslaw and the vine). Edit and re-run; don't hand-edit those PNGs. Raw Squid, Calamari and the parrot meats
   are the original hand-drawn sprites.
-- `/eateverything pen` (glass box with one of every animal; hostile ones need Easy or harder), `garden` (crops, wild
+- `/eateverything pen` (glass box with one of every animal; hostile ones need Easy or harder), `villagers` (villager, trader, illagers and ravager standing still in a row), `garden` (crops, wild
   plants, vines, brewing stand), `kit` (coleslaw's non-grown ingredients), `grow` (ripen everything nearby),
   `find vines|wild` (teleport above a fresh jungle/swamp or plains), `selftest` (runs in `./dev smoke`, `EAT_SELFTEST`).
 - Tutorials: `tutorial/EatEverythingTutorials` ("Eat every animal" and "Coleslaw"); the burr mill one is `syn_eateverything_rubies`'s `tutorial/MillTutorial`.

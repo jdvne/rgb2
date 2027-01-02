@@ -22,6 +22,7 @@ SUITES = {
         ("briars", "BRIARS_SELFTEST", "briars selftest", 120),
         ("paratech", "PARATECH_SELFTEST", "paratech selftest", 120),
         ("gunner", "GUNNER_SELFTEST", "gunner selftest", 120),
+        ("cmd_and_ctrl", "CMDCTRL_SELFTEST", "cmd_and_ctrl selftest", 120),
         ("tryitout", "TRYITOUT_SELFTEST", "tryitout selftest", 120),
     ],
     "worldgen": [
