@@ -42,11 +42,13 @@ import org.devines.paratech.storage.StorageBlockEntity;
 import org.devines.paratech.thaumaturgy.Blasts;
 import org.devines.paratech.thaumaturgy.Motes;
 import org.devines.paratech.thaumaturgy.OrangeMote;
+import org.devines.paratech.thaumaturgy.ResidueBlock;
 import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2Block;
 import org.devines.paratech.thaumaturgy.ThaumaturgyExperiment2BlockEntity;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -316,6 +318,8 @@ final class BlastSelftest {
 			golem.clearStatusEffects();
 		}
 		check.accept(kinds.size() > 10, "it can be any potion's effect, got " + kinds.size() + " kinds");
+		List<String> can = ResidueBlock.effects().stream().map(e -> e.getIdAsString()).toList();
+		check.accept(!can.isEmpty() && can.stream().allMatch(id -> id.startsWith("minecraft:")), "but only what vanilla's potions do, got " + can);
 		player.clearStatusEffects();
 		player.setHealth(player.getMaxHealth());
 
