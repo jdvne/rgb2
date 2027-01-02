@@ -52,9 +52,12 @@ public abstract class MachineScreenHandler extends ScreenHandler {
 		});
 	}
 
-	protected void addPlayerSlots(PlayerInventory playerInv) {
-		for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
-		for (int col = 0; col < 9; col++) addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
+	protected void addPlayerSlots(PlayerInventory playerInv) { addPlayerSlots(playerInv, 84); }
+
+	/** The inventory from {@code y} down, for a screen taller than usual. */
+	protected void addPlayerSlots(PlayerInventory playerInv, int y) {
+		for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, y + row * 18));
+		for (int col = 0; col < 9; col++) addSlot(new Slot(playerInv, col, 8 + col * 18, y + 58));
 	}
 
 	public int machineSlots() { return machineSlots; }

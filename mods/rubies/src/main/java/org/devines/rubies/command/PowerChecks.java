@@ -37,7 +37,7 @@ final class PowerChecks {
 	private static void numbers(BiConsumer<Boolean, String> check) {
 		check.accept(Spu.GENERATOR_PER_TICK * Spu.PULSE == Spu.GENERATOR_PER_SECOND && Spu.GENERATOR_TICKS_PER_SPU * Spu.GENERATOR_PER_TICK == Power.RF_PER_SPU,
 			"the generator's rate divides evenly into ticks");
-		for (int max : new int[]{Spu.GENERATOR_MAX, Spu.TABLE_MAX, Spu.MILL_MAX, Spu.BUFFER_MAX, Spu.BATTERY_MAX})
+		for (int max : new int[]{Spu.GENERATOR_MAX, Spu.TABLE_MAX, Spu.AUTO_TABLE_MAX, Spu.MILL_MAX, Spu.BUFFER_MAX, Spu.BATTERY_MAX})
 			check.accept(max <= Short.MAX_VALUE, "a store of " + max + " RF fits the 16 bits a screen gets");
 	}
 
@@ -54,7 +54,8 @@ final class PowerChecks {
 
 		r.clear(1, 12, -3, 3, 3);
 		MachineBlockEntity[] all = {r.machine(2, 0, 0, ModBlocks.BATTERY_BUFFER, 2_345, LithiumBatteryItem.charged(ModItems.LITHIUM_BATTERY, 333)), r.machine(2, 1, 0, ModBlocks.SIMPLE_GENERATOR, 1_111),
-			r.machine(7, 0, 0, ModBlocks.BURR_MILL, 13), r.machine(5, 1, 0, ModBlocks.MACHINING_TABLE, 987), r.machine(5, -1, 0, ModBlocks.BATTERY_BUFFER, Spu.BUFFER_MAX - 9)};
+			r.machine(7, 0, 0, ModBlocks.BURR_MILL, 13), r.machine(5, 1, 0, ModBlocks.MACHINING_TABLE, 987), r.machine(5, -1, 0, ModBlocks.BATTERY_BUFFER, Spu.BUFFER_MAX - 9),
+			r.machine(6, 1, 0, ModBlocks.AUTO_MACHINING_TABLE, 41)};
 		r.dust(3, 6, 0, 0);
 		int before = 333;
 		for (MachineBlockEntity m : all) before += m.getEnergy();
