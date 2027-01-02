@@ -60,7 +60,7 @@ public final class Joints {
 		if (block instanceof HopperBlock) return neighbor.get(HopperBlock.FACING) == back ? Kind.TUBE : null;
 		if (!(self.getBlock() instanceof PoweredBlock)) return null;
 		if (block instanceof ElectronumWireBlock) return neighbor.get(ConnectingBlock.FACING_PROPERTIES.get(back)) ? Kind.CABLE : null;
-		if (block instanceof PoweredBlock) return passes(self, gives(block), takes(block), block == ModBlocks.ELECTRONUM_BATTERY_BANK) ? Kind.CABLE : null;
+		if (block instanceof PoweredBlock) return passes(self, gives(block), takes(block), block instanceof BatteryBankBlock) ? Kind.CABLE : null;
 		for (Foreign f : FOREIGN) {
 			Kind kind = f.at(self, side, neighbor);
 			if (kind != null) return kind;
@@ -71,13 +71,13 @@ public final class Joints {
 	// ---- machines that touch ---------------------------------------------------------------------------------------
 
 	private static boolean generates(Block b) { return b instanceof PerpetualMotionBlock || b instanceof SpawnerGeneratorBlock || b == ModBlocks.CREATIVE_GENERATOR; }
-	private static boolean gives(Block b) { return generates(b) || b == ModBlocks.ELECTRONUM_BATTERY_BANK || b == ModBlocks.POWER_BRIDGE; }
+	private static boolean gives(Block b) { return generates(b) || b instanceof BatteryBankBlock || b == ModBlocks.POWER_BRIDGE; }
 	private static boolean takes(Block b) { return !generates(b); }
 
 	/** Whether power passes between one of our machines and one beside it, either way. Buffers never feed buffers. */
 	public static boolean passes(BlockState self, boolean gives, boolean takes, boolean buffer) {
 		Block b = self.getBlock();
-		return !(buffer && b == ModBlocks.ELECTRONUM_BATTERY_BANK) && (gives(b) && takes || gives && takes(b));
+		return !(buffer && b instanceof BatteryBankBlock) && (gives(b) && takes || gives && takes(b));
 	}
 
 	// ---- models ----------------------------------------------------------------------------------------------------

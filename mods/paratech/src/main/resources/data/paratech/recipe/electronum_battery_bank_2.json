@@ -1,0 +1,18 @@
+{
+  "type": "paratech:charged",
+  "category": "misc",
+  "pattern": [
+    "TBT",
+    "BeT",
+    "TBT"
+  ],
+  "key": {
+    "T": "paratech:carbon_steel_ingot",
+    "B": "paratech:electronum_battery_bank",
+    "e": "paratech:electronum_coil"
+  },
+  "result": {
+    "id": "paratech:electronum_battery_bank_2",
+    "count": 1
+  }
+}

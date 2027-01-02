@@ -40,7 +40,7 @@ public class ParatechClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.GENERATOR, Screens.Energy::new);
 		HandledScreens.register(ModScreens.CONTAINER, Screens.Storage::new);
 		HandledScreens.register(ModScreens.CATALOG, Screens.Storage::new);
-		HandledScreens.register(ModScreens.HANDIWORK_MACHINE, Screens.Work::new);
+		HandledScreens.register(ModScreens.HANDIWORK_MACHINE, Screens.Handiwork::new);
 		HandledScreens.register(ModScreens.FURNACE_MACHINE, Screens.Work::new);
 		HandledScreens.register(ModScreens.PLACING_MACHINE, Screens.Placing::new);
 		HandledScreens.register(ModScreens.DRUG_MACHINE, Screens.Drug::new);

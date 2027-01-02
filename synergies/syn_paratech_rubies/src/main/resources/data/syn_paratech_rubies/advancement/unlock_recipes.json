@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "syn_paratech_rubies:scrantonum_ingot_from_blasting_dust",
+      "syn_paratech_rubies:scrantonum_ingot_from_smelting_dust"
+    ]
+  }
+}

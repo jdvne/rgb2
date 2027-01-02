@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "paratech:scrantonum_ingot",
+  "result": {
+    "id": "syn_paratech_rubies:scrantonum_dust"
+  },
+  "grind_time": 100
+}

@@ -37,7 +37,9 @@ import org.devines.rubies.ModBlocks;
 import org.devines.rubies.ModItems;
 import org.devines.rubies.Spu;
 import org.devines.rubies.item.LithiumBatteryItem;
+import org.devines.rubies.machine.AutoMachiningTableBlockEntity;
 import org.devines.rubies.machine.MachineBlockEntity;
+import org.devines.rubies.recipe.MachiningRecipe;
 import org.devines.rubies.recipe.ModRecipes;
 
 import java.util.ArrayList;
@@ -50,10 +52,10 @@ import java.util.List;
 public final class RubiesCommand {
 	/** Self-test checks that synergies add. */
 	public static final List<java.util.function.BiConsumer<net.minecraft.server.world.ServerWorld, java.util.function.BiConsumer<Boolean, String>>> EXTRA_CHECKS = new java.util.ArrayList<>();
-	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table", "grinding");
-	/** What the grinding rig shows, two rows of five from the left. End stone grinds only with Cheloniculture. */
-	static final List<Item> GRINDS = List.of(Items.STONE, Items.COBBLESTONE, Items.GRAVEL, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE,
-		Items.MOSSY_COBBLESTONE, Items.DIRT, ModItems.RAW_LITHIUM, ModItems.RAW_SAPPHIRE, Items.END_STONE);
+	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table", "auto", "grinding");
+	/** What the grinding rig shows, rows of five from the left. End stone grinds only with Cheloniculture; synergies add their own. */
+	public static final List<Item> GRINDS = new ArrayList<>(List.of(Items.STONE, Items.COBBLESTONE, Items.GRAVEL, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE,
+		Items.MOSSY_COBBLESTONE, Items.DIRT, ModItems.RAW_LITHIUM, ModItems.RAW_SAPPHIRE, Items.END_STONE));
 	static final List<String> ORES = List.of("lithium", "ruby", "sapphire");
 	private static final SuggestionProvider<ServerCommandSource> RIG_NAMES = (c, b) -> CommandSource.suggestMatching(RIGS, b);
 
@@ -165,8 +167,18 @@ public final class RubiesCommand {
 				rig.machine(2, 0, 0, ModBlocks.MACHINING_TABLE, 5 * Spu.TABLE_PER_CRAFT, none, i.copy(), none, i.copy(), i.copy(), i.copy(), i.copy(), i.copy());
 				if (player != null) give(player, stack(ModItems.LITHIUM_INGOT, 8), stack(Items.IRON_INGOT, 12));
 			}
+			case "auto" -> {     // two auto tables, each fed by a chest and a hopper above and emptied by a hopper below, on one generator between them
+				rig.clear(1, 5, -3, 3, 6);
+				rig.set(3, 0, 1, Blocks.STONE);
+				rig.machine(3, 0, 2, ModBlocks.SIMPLE_GENERATOR, Spu.GENERATOR_MAX, stack(Items.COAL, 16));
+				List<MachiningRecipe> recipes = machining(rig.world);
+				autoTable(rig, 3, -2, recipes.stream().filter(m -> m.result().isOf(ModItems.BURR)).findFirst().orElseThrow());
+				autoTable(rig, 3, 2, recipes.getFirst());
+				for (int r : new int[]{-1, 1}) { rig.set(3, r, 1, Blocks.STONE); rig.set(3, r, 2, ModBlocks.COPPER_DUST); }
+				if (player != null) give(player, stack(ModItems.LITHIUM_INGOT, 16), stack(Items.BUCKET, 1));
+			}
 			case "grinding" -> { // a charged mill for everything that isn't an ingot or an old ore, whatever mod or synergy grinds it
-				rig.clear(1, 5, -5, 5, 3);
+				rig.clear(1, (GRINDS.size() + 4) / 5 * 2 + 1, -5, 5, 3);
 				int at = 0;
 				for (Item in : GRINDS) {
 					if (!grinds(rig.world, in)) continue;
@@ -175,6 +187,38 @@ public final class RubiesCommand {
 				}
 			}
 			default -> throw new IllegalArgumentException(name);
+		}
+	}
+
+	/** Every machining recipe, whichever mod's, the one with the most kinds of parts first. */
+	static List<MachiningRecipe> machining(ServerWorld world) {
+		return world.getRecipeManager().values().stream().filter(e -> e.value() instanceof MachiningRecipe)
+			.sorted(java.util.Comparator.comparingInt((net.minecraft.recipe.RecipeEntry<?> e) -> -((MachiningRecipe) e.value()).key().size()).thenComparing(e -> e.id().getValue()))
+			.map(e -> (MachiningRecipe) e.value()).toList();
+	}
+
+	/** An item for each cell of a recipe's first layout. */
+	static List<ItemStack> parts(MachiningRecipe recipe) {
+		var layout = recipe.layouts().getFirst();
+		List<ItemStack> out = new ArrayList<>();
+		for (int i = 0; i < AutoMachiningTableBlockEntity.GRID; i++)
+			out.add(layout.containsKey(i) ? new ItemStack(layout.get(i).getMatchingItems().findFirst().orElseThrow().value()) : ItemStack.EMPTY);
+		return out;
+	}
+
+	/** An auto table two up, set to {@code recipe} with parts for 4 in stock and for 8 more in the chest above it. */
+	private static void autoTable(Rig rig, int f, int r, MachiningRecipe recipe) {
+		rig.set(f, r, 0, Blocks.CHEST);
+		rig.set(f, r, 1, Blocks.HOPPER);
+		AutoMachiningTableBlockEntity table = rig.machine(f, r, 2, ModBlocks.AUTO_MACHINING_TABLE, Spu.AUTO_TABLE_MAX);
+		rig.set(f, r, 3, Blocks.HOPPER);
+		rig.set(f, r, 4, Blocks.CHEST);
+		List<ItemStack> parts = parts(recipe);
+		for (int i = 0; i < parts.size(); i++) {
+			if (parts.get(i).isEmpty()) continue;
+			table.setPattern(i, parts.get(i));
+			table.setStack(i, parts.get(i).copyWithCount(4));
+			if (rig.world.getBlockEntity(rig.at(f, r, 4)) instanceof ChestBlockEntity chest) chest.setStack(i, parts.get(i).copyWithCount(8));
 		}
 	}
 
@@ -272,7 +316,7 @@ public final class RubiesCommand {
 
 	private static int kit(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
 		give(c.getSource().getPlayerOrThrow(),
-			new ItemStack(ModBlocks.SIMPLE_GENERATOR), new ItemStack(ModBlocks.MACHINING_TABLE), new ItemStack(ModBlocks.BURR_MILL), new ItemStack(ModBlocks.BATTERY_BUFFER),
+			new ItemStack(ModBlocks.SIMPLE_GENERATOR), new ItemStack(ModBlocks.MACHINING_TABLE), new ItemStack(ModBlocks.AUTO_MACHINING_TABLE), new ItemStack(ModBlocks.BURR_MILL), new ItemStack(ModBlocks.BATTERY_BUFFER),
 			new ItemStack(ModItems.LITHIUM_BATTERY), stack(ModItems.COPPER_DUST, 64), stack(ModItems.LITHIUM_INGOT, 16), stack(ModItems.RUBY, 16), stack(ModItems.SAPPHIRE, 16), stack(Items.IRON_INGOT, 32),
 			stack(Items.GOLD_INGOT, 16), stack(Items.COPPER_INGOT, 16), stack(Items.COAL, 32), stack(Items.BRICK, 16));
 		return 1;

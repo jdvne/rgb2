@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PCP",
+    "DTD",
+    "PDP"
+  ],
+  "key": {
+    "P": "rubies:lithium_plate",
+    "C": "minecraft:crafter",
+    "D": "rubies:copper_dust",
+    "T": "rubies:machining_table"
+  },
+  "result": {
+    "id": "rubies:auto_machining_table",
+    "count": 1
+  }
+}

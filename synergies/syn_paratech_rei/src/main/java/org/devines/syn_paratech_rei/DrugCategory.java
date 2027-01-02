@@ -15,6 +15,7 @@ import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.recipe.DrugRecipe;
+import org.devines.syn_packcore_rei.Flip;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,18 +30,20 @@ public class DrugCategory implements DisplayCategory<DrugDisplay> {
 	@Override
 	public List<Widget> setupDisplay(DrugDisplay display, Rectangle bounds) {
 		PackCore.signal("paratech:rei_drug");
+		Flip flip = new Flip(display);
 		int x = bounds.getCenterX() - 58, y = bounds.y + 32;
 		List<Widget> out = new ArrayList<>(List.of(
 			Widgets.createRecipeBase(bounds),
+			flip.clock(),
 			label(bounds, 6, Text.translatable("rei.syn_paratech_rei.time_power", display.ticks / 20, Power.asText((long) display.ticks * Rf.DRUG_PER_TICK))),
 			label(bounds, 18, display.data < 0 ? Text.translatable("rei.syn_paratech_rei.needs_none") : Text.translatable("rei.syn_paratech_rei.needs", AnomalyData.values()[display.data].text())),
-			Widgets.createSlot(new Point(x, y)).entries(display.getInputEntries().get(DrugDisplay.FLUID)).markInput(),
-			Widgets.createSlot(new Point(x, y + 36)).entries(display.getInputEntries().get(DrugDisplay.BOTTLE)).markInput(),
-			Widgets.createSlot(new Point(x + 56, y + 36)).entries(display.getInputEntries().get(DrugDisplay.DATA)).markInput(),
+			flip.slot(new Point(x, y), DrugDisplay.FLUID),
+			flip.slot(new Point(x, y + 36), DrugDisplay.BOTTLE),
+			flip.slot(new Point(x + 56, y + 36), DrugDisplay.DATA),
 			Widgets.createArrow(new Point(x + 53, y + 17)).animationDurationTicks(display.ticks),
 			Widgets.createResultSlotBackground(new Point(x + 92, y + 18)),
 			Widgets.createSlot(new Point(x + 92, y + 18)).entries(display.getOutputEntries().get(0)).disableBackground().markOutput()));
-		for (int i = 0; i < DrugRecipe.PARTS; i++) out.add(Widgets.createSlot(new Point(x + 26, y + 18 * i)).entries(display.getInputEntries().get(i)).markInput());
+		for (int i = 0; i < DrugRecipe.PARTS; i++) out.add(flip.slot(new Point(x + 26, y + 18 * i), i));
 		return out;
 	}
 

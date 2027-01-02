@@ -11,7 +11,8 @@
     "eateverything": true,
     "briars": true,
     "paratech": true,
-    "gunner": true
+    "gunner": true,
+    "cmd_and_ctrl": true
   },
   "dev": {
     "playtest": true

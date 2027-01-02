@@ -125,9 +125,13 @@ public abstract class MachineBlockEntity extends BlockEntity implements SidedInv
 		markDirty();
 	}
 
+	/** Whether {@link #store} fills this slot. */
+	protected boolean stores(int slot) { return true; }
+
 	/** Put these in the slots as far as they fit, or with {@code dry} only try. Returns what is left over, in proper stacks. */
 	protected List<ItemStack> store(List<ItemStack> drops, boolean dry) {
-		List<ItemStack> after = new ArrayList<>(items.stream().map(ItemStack::copy).toList()), over = new ArrayList<>();
+		int[] slots = IntStream.range(0, items.size()).filter(this::stores).toArray();
+		List<ItemStack> after = new ArrayList<>(IntStream.of(slots).mapToObj(i -> items.get(i).copy()).toList()), over = new ArrayList<>();
 		for (ItemStack drop : drops) {
 			ItemStack left = drop.copy();
 			for (ItemStack in : after) if (!left.isEmpty() && ItemStack.areItemsAndComponentsEqual(in, left)) {
@@ -138,7 +142,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements SidedInv
 			for (int i = 0; i < after.size() && !left.isEmpty(); i++) if (after.get(i).isEmpty()) after.set(i, left.split(left.getMaxCount()));
 			while (!left.isEmpty()) over.add(left.split(left.getMaxCount()));
 		}
-		if (!dry) for (int i = 0; i < after.size(); i++) items.set(i, after.get(i));
+		if (!dry) for (int i = 0; i < slots.length; i++) items.set(slots[i], after.get(i));
 		return over;
 	}
 

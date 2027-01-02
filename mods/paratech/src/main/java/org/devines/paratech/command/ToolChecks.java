@@ -39,12 +39,14 @@ final class ToolChecks {
 	/** In the order of {@link ModItems#SCRANTONUM_TOOLS}. */
 	private static final List<Item> DIAMOND = List.of(Items.DIAMOND_SWORD, Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE);
 
-	/** An anomalous block for every tool, and behind each an ordinary one; and two that hold still and have 100 health each, one of them anomalous. */
+	/** An anomalous block for every tool, and behind each an ordinary one, with two blocks of Scrantonum, ordinary too, at the end; and two that hold still and have 100 health each, one of them anomalous. */
 	static List<ItemStack> rig(Rig rig) {
 		rig.clear(1, 7, -5, 5, 4);
 		for (MobEntity old : rig.world.getEntitiesByClass(MobEntity.class, new Box(rig.at(4, 0, 0)).expand(5, 2, 5), MobEntity::isAiDisabled)) old.discard();   // from the last time
-		Block[] odd = {ModBlocks.DRONE_SHELL, ModBlocks.GATEWAY_EXPERIMENT, Blocks.SOUL_SAND, Blocks.SCULK_CATALYST}, plain = {Blocks.OBSIDIAN, Blocks.OAK_LOG, Blocks.DIRT, Blocks.HAY_BLOCK};
+		Block[] odd = {Blocks.CRYING_OBSIDIAN, ModBlocks.GATEWAY_EXPERIMENT, Blocks.SOUL_SAND, Blocks.SCULK_CATALYST}, plain = {Blocks.OBSIDIAN, Blocks.OAK_LOG, Blocks.DIRT, Blocks.HAY_BLOCK};
 		for (int i = 0; i < odd.length; i++) for (int u = 0; u < 2; u++) { rig.set(4, i - 1, u, odd[i]); rig.set(6, i - 1, u, plain[i]); }
+		rig.set(6, 3, 0, ModBlocks.DRONE_COMPONENT);
+		rig.set(6, 3, 1, ModBlocks.SCRANTONUM_BLOCK);
 		still(rig, ModMobs.TYPE_BLUE_BEING, -4);
 		still(rig, EntityType.IRON_GOLEM, 4);
 		List<ItemStack> given = new ArrayList<>();
@@ -96,7 +98,7 @@ final class ToolChecks {
 
 	private static void mining(FakePlayer player, BiConsumer<Boolean, String> check) {
 		var efficiency = player.getAttributeInstance(EntityAttributes.MINING_EFFICIENCY);
-		Block[] odd = {ModBlocks.DRONE_SHELL, Blocks.CREAKING_HEART, Blocks.SOUL_SAND, Blocks.SCULK}, plain = {Blocks.STONE, Blocks.OAK_LOG, Blocks.DIRT, Blocks.HAY_BLOCK};
+		Block[] odd = {Blocks.CRYING_OBSIDIAN, Blocks.CREAKING_HEART, Blocks.SOUL_SAND, Blocks.SCULK}, plain = {Blocks.STONE, Blocks.OAK_LOG, Blocks.DIRT, Blocks.HAY_BLOCK};
 		for (double level : new double[]{0, 26}) {
 			efficiency.setBaseValue(level);
 			for (int i = 1; i < 5; i++) for (int j = 0; j < 4; j++) {
@@ -115,6 +117,12 @@ final class ToolChecks {
 			BlockState state = b.getDefaultState();
 			if (state.getFluidState().isEmpty() && AnomalyData.of(state) != null) check.accept(state.isIn(Tools.ANOMALOUS_BLOCKS), b + " holds data, so it belongs in #paratech:anomalous");
 		}
+		for (Block b : Rigs.SCRANTONUM) {
+			check.accept(!b.getDefaultState().isIn(Tools.ANOMALOUS_BLOCKS), b + " is only metal, not anomalous");
+			float a = speed(player, ModItems.SCRANTONUM_TOOLS.get(1), b.getDefaultState()), d = speed(player, Items.DIAMOND_PICKAXE, b.getDefaultState());
+			check.accept(a == d, "a Scrantonum Pickaxe mines " + b + " as diamond does, " + a + " and " + d);
+		}
+		player.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		for (var tool : List.of(BlockTags.PICKAXE_MINEABLE, BlockTags.AXE_MINEABLE, BlockTags.SHOVEL_MINEABLE, BlockTags.HOE_MINEABLE))
 			check.accept(Registries.BLOCK.stream().anyMatch(b -> b.getDefaultState().isIn(tool) && b.getDefaultState().isIn(Tools.ANOMALOUS_BLOCKS)), "there is something anomalous for " + tool.id());
 	}

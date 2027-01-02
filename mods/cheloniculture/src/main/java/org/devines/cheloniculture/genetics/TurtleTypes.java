@@ -283,6 +283,13 @@ public final class TurtleTypes {
 		return gen.getOrDefault(type, 0);
 	}
 
+	/** All types by {@link #generation}, the first ones first, and within one as they are registered. */
+	public static List<TurtleType> byGeneration() {
+		Map<TurtleType, Integer> gen = new java.util.HashMap<>();
+		for (TurtleType type : ALL.values()) gen.put(type, generation(type));
+		return ALL.values().stream().sorted(java.util.Comparator.comparing(gen::get)).toList();
+	}
+
 	/** Lets a synergy add to what a type can drop when it grows up. Call it while mods load. */
 	public static void addDrops(TurtleType type, List<Identifier> items) {
 		EXTRA_DROPS.merge(type.id(), List.copyOf(items), (a, b) -> java.util.stream.Stream.concat(a.stream(), b.stream()).distinct().toList());

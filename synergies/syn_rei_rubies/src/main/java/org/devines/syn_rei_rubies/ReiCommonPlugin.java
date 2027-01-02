@@ -24,6 +24,6 @@ public class ReiCommonPlugin implements REICommonPlugin {
 	public void registerDisplays(ServerDisplayRegistry registry) {
 		if (!PackCore.isEnabled(MOD_ID)) return;
 		registry.beginRecipeFiller(GrindingRecipe.class).filterType(ModRecipes.GRINDING).fill(GrindingDisplay::new);
-		registry.beginRecipeFiller(MachiningRecipe.class).filterType(ModRecipes.MACHINING).fillMultiple(MachiningDisplay::of);
+		registry.beginRecipeFiller(MachiningRecipe.class).filterType(ModRecipes.MACHINING).fill(MachiningDisplay::new);
 	}
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "scrantonum_ingot",
+  "ingredient": "syn_paratech_rubies:scrantonum_dust",
+  "result": {
+    "id": "paratech:scrantonum_ingot"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

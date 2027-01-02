@@ -10,6 +10,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.RandomSeed;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.entity.EntityTrackingStatus;
+import org.devines.playtest.mixin.EntityIdAccessor;
 import org.devines.playtest.mixin.ServerEntityManagerAccessor;
 import org.devines.playtest.mixin.ServerWorldAccessor;
 
@@ -38,6 +39,8 @@ public final class Steady implements ModInitializer {
 		// a stretch of the sequence of its own for each self-test, far from the last: entities get their UUIDs from it too, and the
 		// world refuses one that has the UUID of something the self-test before left behind
 		state = seed + (RandomSeed.GOLDEN_RATIO_64 << 40) * runs++;
+		// ids as well: vanilla merges experience orbs by them, so what one self-test spawned would show in the next
+		EntityIdAccessor.playtest$ids().set(1_000_000 * runs);
 		// how long the server took to start must not show: the next whole 100 days, in the morning (never back, scheduled ticks would wait)
 		var clock = server.getSaveProperties().getMainWorldProperties();
 		clock.setTime((clock.getTime() / (100 * DAY) + 1) * 100 * DAY);

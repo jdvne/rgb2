@@ -42,6 +42,7 @@ moving it to `worldgen`.
 - **No clocks.** Nothing may pass or fail by how fast the computer is, and code with a time budget needs a way to test it without (`Blasts.tick(world, nanos)`).
   Don't put speed measurements in a self-test.
 - **Dice** come from `world.getRandom()`, `Random.create()` or a fixed seed, never `Math.random()` or `new java.util.Random()`: `Steady` doesn't reach those.
+  Entity ids start from a fixed number for each suite too (vanilla merges experience orbs by them: count an orb's `Count`, not the orbs).
   A check of odds takes enough rolls that any seed passes.
 - **Chunks round spawn** are ready for entities when a suite starts: `Steady` waits for the ones spawn keeps loaded (three chunks each way), which the server doesn't
   before it says it is done. An entity spawned in a chunk that isn't ready never enters the world until the suite is over, so build near spawn.

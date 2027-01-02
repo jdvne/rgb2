@@ -25,6 +25,7 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 | Copper Dust | Grind a copper ingot (one dust) or raw copper (two) in the burr mill; the only way to make it. It is the wire, and smelts back into a copper ingot. |
 | Iron Dust, Gold Dust | Ground in the burr mill: one from an ingot, two from raw ore (ore doubling). Smelt or blast back into ingots. |
 | Stone and earth | Burr mill, one into one: stone → cobblestone → gravel → sand; deepslate → cobbled deepslate → gravel; mossy cobblestone → gravel; dirt → a block of clay (as vanilla's dripstone does with mud). With Cheloniculture, end stone → crushed end stone (`synergies/syn_cheloniculture_rubies`), the same as by hand. |
+| Scrantonum Dust | With Paratech (`synergies/syn_paratech_rubies`): one from any block of a drone, shell or component, or from a Scrantonum Ingot. Smelts or blasts into an ingot, so a shell makes one where the furnace alone gets 3 nuggets; a component makes one either way. |
 | Burr | Iron ingots `I I ` over `IIII` at the machining table. Two go into a burr mill. |
 
 ## Copper power
@@ -45,7 +46,7 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 - Once a second a live source gives up to **20 SPU** to each machine in its network that has room, nearest first, while its
   own SPU lasts. It pays for exactly what was taken (`CopperEnergySink.receiveCopperEnergy` returns that), down to the last RF. Several sources add up. Machines right next to the source count too. All rates in `Spu.java` are per second; power moves once a
   second (`Spu.PULSE`).
-- Sources: the generator and the battery buffer. Sinks: the burr mill, the machining table and the buffer. Buffers never
+- Sources: the generator and the battery buffer. Sinks: the burr mill, both machining tables and the buffer. Buffers never
   feed other buffers.
 - One rule set (`power/CopperWire`) drives both the glow and the pushes, so what glows is what gets power.
 
@@ -56,6 +57,7 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 | Simple Generator | 400 SPU | Burns any furnace fuel (bucket remainders come back). 4 SPU per second of burning (coal = 320 SPU). When full, the burn pauses (no fuel wasted) and resumes once power is drawn. Charges a Lithium Battery in its second slot 20 SPU per second. Lit while burning. The screen: fuel, three flames over an arrow that fills toward the next SPU, battery. |
 | Burr Mill | 100 SPU | Grinds ingots into one dust, raw ore into two, and stone and earth a step finer, 5 seconds each, 10 SPU charged when a grind completes. Waits below 10 SPU. |
 | Machining Table | 100 SPU | A 4×2 grid. Patterns match anywhere on the grid and mirrored left to right. 10 SPU per craft. Recipes are `rubies:machining` JSON (pattern + key). |
+| Auto Machining Table | 200 SPU | Makes one machining recipe over and over, 5 seconds and 20 SPU each (twice the hand table's price), charged when it is done. Set the recipe as ghost items: click a cell with the item on the cursor (an empty cursor clears it), or the + on an REI page. Each cell has a stock slot under it that takes only its item, so no part can crowd out another; a craft draws from any of them. Changing a cell throws out the stock it no longer takes. Waits, and uses nothing, without power, parts or room. What a recipe gives back (an empty bucket; no recipe does yet) goes in a slot beside the product. Crafted from the hand table, a crafter, 4 lithium plates and 3 copper dust. Its lamps are on while it works. |
 | Battery Buffer | 2,000 SPU | Drains a Lithium Battery (20 SPU per second) and pushes onto the wire. Its front shows a 0 to 4 bar gauge. |
 
 - Lithium Battery: holds 200 SPU, with an item bar and tooltip. Crafted from plates, a lithium ingot and copper dust.
@@ -71,14 +73,16 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
   - Mill: anything with a grinding recipe goes in from the top and sides. The product comes out the bottom.
   - Buffer: batteries go in from the top and sides, and empty ones come out the bottom.
   - Table: no hopper access.
+  - Auto table: what its pattern needs goes in from any side; what it makes comes out of any (a hopper: the bottom).
 - GUIs are drawn in code (`client/Gui`, `client/MachineScreen`), vanilla style. Empty slots show gray silhouettes
   (`textures/gui/slot_*.png`, generated); the SPU gauge's tooltip is just the number. A starved mill or table pulses
   its arrow red and shows a red lightning bolt with "Needs N SPU" under it. No other explanation text. The button above the last inventory column switches every power
   number that player sees between SPU and RF (1 SPU = 10 RF).
 - **REI**: `synergies/syn_rei_rubies` has a Burr Mill and a Machining Table page, filled from every `rubies:grinding` and
-  `rubies:machining` recipe whichever mod adds it, with the time and power. A machining pattern whose mirror image is another layout is shown
-  both ways round; the second display has no recipe id, since REI expects one display to an id. A click on a machine's arrow opens its page, and
-  the + there moves the ingredients in. If a screen's arrow moves, move its click area in `ReiClientPlugin` too.
+  `rubies:machining` recipe whichever mod adds it, with the time and power. A machining pattern whose mirror image is another layout
+  flips between the two, a second each, and recipes that differ only in what goes in (the stones that grind into gravel) share a page the same way
+  (`synergies/syn_packcore_rei`, `Merging` has the rule). A click on a machine's arrow opens its page, and
+  the + there moves the ingredients in (or sets the auto table's pattern, `PatternTransferHandler`). If a screen's arrow moves, move its click area in `ReiClientPlugin` too.
 
 ## Balance
 
@@ -90,7 +94,7 @@ Rubies is the stage before Paratech's free power. In RF, with what each number i
 | Wire, to each machine | 200 a second: one Perpetual Motion 1 | Electronum Wire: 500,000 a tick, needed from the second generator on |
 | Battery | 2,000 | 5,000 |
 | Block store | 20,000 | 100,000 |
-| A piece of work | grind or craft 100 (32 per coal) | break or place a block 500, craft 2,000, smelt 5,000, alloy 50,000 (0.16, 0.6, 1.6 and 16 coal) |
+| A piece of work | grind or craft 100 (32 per coal), craft by machine 200 | break or place a block 500, craft 2,000, smelt 5,000, alloy 50,000 (0.16, 0.6, 1.6 and 16 coal) |
 
 ## Changes from the standalone mod
 
@@ -111,7 +115,7 @@ Rubies is the stage before Paratech's free power. In RF, with what each number i
 
 ## Dev tools
 
-- `/rubies rig <power|range|climb|redstone|battery|hoppers|table|grinding>`: build a test setup in front of you (`grinding`: a charged mill for each kind of stone, earth and so on).
+- `/rubies rig <power|range|climb|redstone|battery|hoppers|table|auto|grinding>`: build a test setup in front of you (`auto`: two auto tables fed and emptied by hoppers, on a burr and on whichever mod's recipe has the most kinds of parts; `grinding`: a charged mill for each kind of stone, earth and so on, and a drone's blocks; a synergy adds its own to `RubiesCommand.GRINDS`).
 - `/rubies ff <seconds>`: run machines within 24 blocks forward. Ticks are interleaved, so wire pushes land mid-run.
 - `/rubies energy <spu>`: set the energy, in SPU, of machines within 8 blocks.
 - `/rubies ore [lithium|ruby|sapphire]`: count that ore in the 7×7 chunks around you and take you to the nearest; if there is none
@@ -121,4 +125,4 @@ Rubies is the stage before Paratech's free power. In RF, with what each number i
   of item and fail if anything can be worked into more of itself.
 - `/rubies selftest`: what `./dev smoke` runs (`RUBIES_SELFTEST PASS/FAIL`).
 - `/rubies worldgen`: what `./dev worldgen` runs: counts both gems in the 169 chunks around spawn (`command/OreChecks`).
-- Tutorials: `tutorial/RubiesTutorials` (the `tryitout` entrypoint). Textures for the battery, buffer, table, ports, ruby and sapphire ore, and ruby, sapphire and lithium dust: `tools/gen_rubies_textures.py`; gems and raw gems: `tools/gen_item_textures.py`.
+- Tutorials: `tutorial/RubiesTutorials` (the `tryitout` entrypoint). Textures for the battery, buffer, both tables, ports, ruby and sapphire ore, and ruby, sapphire, lithium and scrantonum dust: `tools/gen_rubies_textures.py`; gems and raw gems: `tools/gen_item_textures.py`.

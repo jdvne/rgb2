@@ -95,7 +95,7 @@ public final class ModAttachments {
 	public static final AttachmentType<Catalog> CATALOG = AttachmentRegistry.create(id("catalog"), b -> b
 		.persistent(Catalog.CODEC)
 		.copyOnDeath()
-		.syncWith(PacketCodecs.codec(Catalog.CODEC), AttachmentSyncPredicate.targetOnly()));
+		.syncWith(Catalog.PACKET_CODEC, AttachmentSyncPredicate.targetOnly()));
 
 	/** On a mother turtle between mating and laying. */
 	public static final AttachmentType<Clutch.Parents> PENDING_PARENTS =

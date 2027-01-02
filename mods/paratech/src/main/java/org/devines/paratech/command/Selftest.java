@@ -106,6 +106,7 @@ public final class Selftest {
 			section.run("motion", () -> motion(rig, check));
 			section.run("alloy machine", () -> alloyMachine(rig.apply("alloy_machine", 400), check));
 			section.run("breaking", () -> breaking(rig.apply("breaking", 40), check));
+			section.run("breaking filter", () -> FilterChecks.run(rig.apply("breaking_filter", 40), check));
 			section.run("processing", () -> processing(rig, check));
 			section.run("processing 2", () -> Processing2Checks.run(world, rig, check));
 			section.run("compression", () -> compression(rig.apply("compression", 5 * Rf.COMPRESS_TICKS + 80), check));
@@ -128,6 +129,8 @@ public final class Selftest {
 			section.run("paintings", () -> PaintingChecks.run(rig.apply("blocker", 0), check));   // for its place: the wall replaces that rig
 			section.run("armor", () -> ArmorChecks.run(world, check));
 			section.run("tools", () -> ToolChecks.run(rig.apply("tools", 0), check));
+			section.run("clicking", () -> ClickChecks.run(rig.apply("handiwork_blocks", 0), check));
+			section.run("bank 2", () -> BankChecks.run(rig.apply("bank_2", 0), check));
 			section.run("bridges", () -> BridgeSelftest.run(world, rig, check));
 			section.run("advancements", () -> AdvancementChecks.run(rig.apply("gateway", 0), check));
 			section.run("models", () -> { ModelChecks.run(rig.apply("models", 0), check); ModelChecks.joints(rig.apply("models_connected", 0), check); });

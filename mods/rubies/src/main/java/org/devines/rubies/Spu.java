@@ -32,6 +32,11 @@ public final class Spu {
 	// ---- machines ------------------------------------------------------------------------------------------------
 	public static final int TABLE_MAX = Power.spu(100);
 	public static final int TABLE_PER_CRAFT = Power.spu(10);
+	/** The auto machining table: twice the hand table's price, for not having to be there. */
+	public static final int AUTO_TABLE_MAX = Power.spu(200);
+	public static final int AUTO_TABLE_PER_CRAFT = Power.spu(20);
+	/** Ticks a craft takes: 5 seconds, so 4 SPU a second while it runs, all that one generator makes. */
+	public static final int AUTO_TABLE_TICKS = 100;
 	public static final int MILL_MAX = Power.spu(100);
 	/** Per grind (one ingot, 5 seconds): a mill uses 2 SPU a second while it runs, so a generator keeps two going. */
 	public static final int MILL_PER_GRIND = Power.spu(10);

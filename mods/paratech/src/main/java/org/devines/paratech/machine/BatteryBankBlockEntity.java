@@ -19,7 +19,7 @@ public class BatteryBankBlockEntity extends MachineBlockEntity implements Tickin
 	public static final int SLOT_CHARGE = 0, SLOT_DRAIN = 1;
 	private int age;
 
-	public BatteryBankBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.ELECTRONUM_BATTERY_BANK_BE, pos, state, 2, Role.BUFFER, Rf.BANK_MAX); }
+	public BatteryBankBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.ELECTRONUM_BATTERY_BANK_BE, pos, state, 2, Role.BUFFER, state.getBlock() instanceof BatteryBankBlock bank ? bank.maxEnergy : Rf.BANK_MAX); }
 
 	@Override
 	public void serverTick(ServerWorld world) {
@@ -36,6 +36,8 @@ public class BatteryBankBlockEntity extends MachineBlockEntity implements Tickin
 		if (energy > 0) setEnergy(energy - Power.push(world, pos, energy, true));
 	}
 
+	@Override protected int guiValues() { return 2; }
+	@Override protected int guiValue(int i) { return i == 0 ? energy : getMaxEnergy(); }
 	@Override public boolean isValid(int slot, ItemStack stack) { return stack.getItem() instanceof BatteryItem; }
 	/** Batteries go in either slot by what is left in them, and come out once done. */
 	@Override public boolean canInsert(int slot, ItemStack stack, Direction dir) { return isValid(slot, stack) && (BatteryItem.getEnergy(stack) > 0) == (slot == SLOT_DRAIN); }

@@ -6,6 +6,7 @@ import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.util.Identifier;
+import org.devines.rubies.screen.AutoMachiningTableScreenHandler;
 import org.devines.rubies.screen.BatteryBufferScreenHandler;
 import org.devines.rubies.screen.BurrMillScreenHandler;
 import org.devines.rubies.screen.MachiningTableScreenHandler;
@@ -14,6 +15,7 @@ import org.devines.rubies.screen.SimpleGeneratorScreenHandler;
 public final class ModScreens {
 	public static final ScreenHandlerType<SimpleGeneratorScreenHandler> SIMPLE_GENERATOR = register("simple_generator", SimpleGeneratorScreenHandler::new);
 	public static final ScreenHandlerType<MachiningTableScreenHandler> MACHINING_TABLE = register("machining_table", MachiningTableScreenHandler::new);
+	public static final ScreenHandlerType<AutoMachiningTableScreenHandler> AUTO_MACHINING_TABLE = register("auto_machining_table", AutoMachiningTableScreenHandler::new);
 	public static final ScreenHandlerType<BurrMillScreenHandler> BURR_MILL = register("burr_mill", BurrMillScreenHandler::new);
 	public static final ScreenHandlerType<BatteryBufferScreenHandler> BATTERY_BUFFER = register("battery_buffer", BatteryBufferScreenHandler::new);
 

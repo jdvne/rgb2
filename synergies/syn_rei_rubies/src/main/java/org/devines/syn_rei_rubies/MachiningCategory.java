@@ -14,6 +14,7 @@ import org.devines.packcore.Power;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.Spu;
 import org.devines.rubies.recipe.MachiningInput;
+import org.devines.syn_packcore_rei.Flip;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,15 +29,17 @@ public class MachiningCategory implements DisplayCategory<MachiningDisplay> {
 	@Override
 	public List<Widget> setupDisplay(MachiningDisplay display, Rectangle bounds) {
 		PackCore.signal("rubies:rei_machining");
+		Flip flip = new Flip(display);
 		int x = bounds.getCenterX() - 71, y = bounds.y + 13;
 		List<Widget> out = new ArrayList<>(List.of(
 			Widgets.createRecipeBase(bounds),
+			flip.clock(),
 			Widgets.createArrow(new Point(x + 82, y + 9)),
 			Widgets.createLabel(new Point(x + 94, y + 29), Text.literal(Power.text(Spu.TABLE_PER_CRAFT))).noShadow().color(0xFF404040, 0xFFBBBBBB),
 			Widgets.createResultSlotBackground(new Point(x + 121, y + 10)),
 			Widgets.createSlot(new Point(x + 121, y + 10)).entries(display.getOutputEntries().getFirst()).disableBackground().markOutput()));
 		for (int i = 0; i < display.getInputEntries().size(); i++)
-			out.add(Widgets.createSlot(new Point(x + 1 + i % MachiningInput.WIDTH * 18, y + 1 + i / MachiningInput.WIDTH * 18)).entries(display.getInputEntries().get(i)).markInput());
+			out.add(flip.slot(new Point(x + 1 + i % MachiningInput.WIDTH * 18, y + 1 + i / MachiningInput.WIDTH * 18), i));
 		return out;
 	}
 }

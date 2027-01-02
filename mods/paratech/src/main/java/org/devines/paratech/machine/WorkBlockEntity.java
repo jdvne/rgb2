@@ -32,8 +32,8 @@ public abstract class WorkBlockEntity extends MachineBlockEntity implements Tick
 	/** What it is working on; something else in its place starts over. Unknown after loading, when the saved progress stands. */
 	@Nullable private Item working;
 
-	protected WorkBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int perTick, int maxEnergy) {
-		super(type, pos, state, SLOTS, Role.SINK, maxEnergy);
+	protected WorkBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots, int perTick, int maxEnergy) {
+		super(type, pos, state, slots, Role.SINK, maxEnergy);
 		this.perTick = perTick;
 	}
 

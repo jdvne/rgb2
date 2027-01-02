@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "cmd_and_ctrl",
+	"version": "${version}",
+	"name": "cmd-and-ctrl",
+	"description": "Command and control: small tweaks to controls and settings, starting with a pause menu button for a whole set of preferences at once.",
+	"authors": [
+		"Josh"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.devines.cmd_and_ctrl.CmdAndCtrl"
+		],
+		"client": [
+			"org.devines.cmd_and_ctrl.client.CmdAndCtrlClient"
+		]
+	},
+	"mixins": ["cmd_and_ctrl.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*",
+		"packcore": "*"
+	}
+}

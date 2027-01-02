@@ -11,6 +11,7 @@
   ],
   "rewards": {
     "recipes": [
+      "rubies:auto_machining_table",
       "rubies:battery_buffer",
       "rubies:burr_mill",
       "rubies:copper_ingot_from_blasting_dust",

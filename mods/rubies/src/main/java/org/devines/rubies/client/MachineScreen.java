@@ -24,6 +24,8 @@ public abstract class MachineScreen<T extends MachineScreenHandler> extends Hand
 	protected static final Identifier FUEL = icon("slot_fuel"), BATTERY = icon("slot_battery"), INGOT = icon("slot_ingot");
 	protected static final int GAUGE_X = 10, GAUGE_Y = 17, GAUGE_W = 10, GAUGE_H = 52;
 	private final int maxEnergy, color;
+	/** Where the player's inventory starts; a taller screen sets it, and the height. */
+	protected int playerY = 84;
 	private int hoverX, hoverY, hoverW, hoverH;
 	@Nullable private Text hoverText;
 
@@ -42,7 +44,7 @@ public abstract class MachineScreen<T extends MachineScreenHandler> extends Hand
 		super.init();
 		PackCore.signal("rubies:screen:" + Registries.SCREEN_HANDLER.getId(handler.getType()).getPath()); // playtest probe (no-op without the playtest mod)
 		titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
-		addDrawableChild(PowerSwitch.above(x + 8, y + 84));
+		addDrawableChild(PowerSwitch.above(x + 8, y + playerY));
 	}
 
 	/** Machine-specific parts, relative to the panel at {@link #x}, {@link #y}. */
@@ -50,6 +52,9 @@ public abstract class MachineScreen<T extends MachineScreenHandler> extends Hand
 
 	/** The silhouette an empty machine slot shows (null: none). */
 	@Nullable protected Identifier silhouette(int slot) { return null; }
+
+	/** The color of a slot's square. */
+	protected int fill(Slot slot) { return Gui.SLOT; }
 
 	/**
 	 * The "not enough power" sign: a red bolt and "Needs N SPU" (or RF) at (rx, ry) on the panel, centered on {@code rx} when
@@ -69,7 +74,7 @@ public abstract class MachineScreen<T extends MachineScreenHandler> extends Hand
 	protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
 		hoverText = null;
 		Gui.panel(ctx, x, y, backgroundWidth, backgroundHeight);
-		for (Slot s : handler.slots) Gui.slot(ctx, x + s.x - 1, y + s.y - 1);
+		for (Slot s : handler.slots) Gui.slot(ctx, x + s.x - 1, y + s.y - 1, fill(s));
 		for (int i = 0; i < handler.machineSlots(); i++) {
 			Slot s = handler.slots.get(i);
 			Identifier icon = s.hasStack() ? null : silhouette(i);

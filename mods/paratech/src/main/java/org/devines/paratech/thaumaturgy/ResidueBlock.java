@@ -23,6 +23,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
@@ -51,8 +52,10 @@ public class ResidueBlock extends Block implements FluidFillable {
 		this.glitched = glitched;
 	}
 
-	/** Every effect some potion has. */
-	public static List<RegistryEntry<StatusEffect>> effects() { return Registries.POTION.stream().flatMap(p -> p.getEffects().stream()).map(StatusEffectInstance::getEffectType).distinct().toList(); }
+	/** Every effect some potion of vanilla's has. Other mods' brews may not be meant for anyone to drink. */
+	public static List<RegistryEntry<StatusEffect>> effects() {
+		return Registries.POTION.stream().flatMap(p -> p.getEffects().stream()).map(StatusEffectInstance::getEffectType).filter(e -> e.matches(k -> k.getValue().getNamespace().equals(Identifier.DEFAULT_NAMESPACE))).distinct().toList();
+	}
 
 	@Override
 	protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
