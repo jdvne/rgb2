@@ -18,7 +18,7 @@ public abstract class HeldGunMixin {
 	@Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
 	private void gunner$move(AbstractClientPlayerEntity player, float delta, float pitch, Hand hand, float swing, ItemStack item, float equip, MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
 		matrices.push();
-		if (Gun.of(item) != null) GunHand.move(matrices, hand, delta);
+		if (Gun.of(item) != null) GunHand.move(matrices, Gun.of(item), hand, delta);
 	}
 
 	@Inject(method = "renderFirstPersonItem", at = @At("RETURN"))

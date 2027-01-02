@@ -23,10 +23,11 @@ public class ReiClientPlugin implements REIClientPlugin {
 	public void registerDisplays(DisplayRegistry registry) {
 		if (!SynGunnerRei.enabled()) return;
 		for (Gun gun : Gun.values()) {
+			if (gun.hold == Gun.Hold.ONE_HAND) info(gun.item(), "pair");
+			if (!gun.silenceable()) continue;
 			ItemStack plain = new ItemStack(gun.item()), silenced = plain.copy();
 			silenced.set(ModData.SILENCED, Unit.INSTANCE);
 			registry.add(new DefaultCustomShapelessDisplay(List.of(EntryIngredients.of(plain), EntryIngredients.of(ModItems.SILENCER)), List.of(EntryIngredients.of(silenced)), Optional.empty()));
-			if (gun.hold == Gun.Hold.ONE_HAND) info(gun.item(), "pair");
 		}
 		info(ModItems.SILENCER, "silencer");
 	}

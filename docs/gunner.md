@@ -47,10 +47,16 @@ the new one is empty, plain and has no silencer.
 | Judge Shotgun | shells | 6 × 2 | 2.2 | 5 | 2.2 s | 4, 20% at 18 | 96 |
 
 - **Keys** (Options, Controls, Gunner): Fire (left click), Scope (right click), Reload (R). Held, Fire goes on firing. With a gun in hand the attack key neither
-  digs nor hits, whatever Fire is bound to. Right click is the scope's only with a sniper rifle in hand; otherwise it opens doors and raises shields as ever.
+  digs nor hits, whatever Fire is bound to. Right click is always the scope's with a sniper rifle in hand. With other guns it aims only when there is nothing else for it to do: it opens doors and chests, and throws the grenade or
+  raises the shield in the other hand, as ever. Bound to a button of its own, Scope always aims.
+- **R**: Iris (reload shaders) and Essential (emote wheel) also start out on R. `client/KeyDefaults` gives them F9 and V as defaults instead, which nothing else in the pack uses. Only defaults: whoever
+  has run the pack before has the old keys in `options.txt`, and gets the new ones with Reset in Options, Controls.
+- **Aiming** (Scope, on and off; every gun but the sniper rifle): the gun comes up to the eye and its sights take the crosshair's place, with a zoom of a quarter and 30% slower walking. After 0.2 seconds the spread is 40% of the usual,
+  what holding the trigger adds included; a shotgun's pattern is 70% as wide. No headshots. Reloading lowers it. A pair can't be aimed. Where each gun goes is worked out from its sights by the model generator (`aim.json`).
 - **Hits are worked out at once** on the server, by where the shooter looks. Bullets go through what has no collision (grass, cobwebs, water) and stop at
-  anything else, glass too. They break nothing. A shield stops them, PvP rules hold, and the moment of safety after a hit doesn't apply, so fast fire counts.
+  anything else, glass too. They break nothing. PvP rules hold, and to everything they hit they are arrows (below). The moment of safety after a hit doesn't apply, so fast fire counts.
 - **Shotguns** have a pattern: one pellet in the middle, the rest in rings. All that hit one target are one blow, against armor too.
+- **The view climbs** with each shot and comes half of the way back: 9 degrees with a shotgun, 6.5 with a judge shotgun, 5.5 with a clip shotgun, and 0.7 to 4 with the others.
 - **Holding the trigger** opens the spread of automatic guns, by more the longer.
 - **Sniper rifle**, after Team Fortress 2's: unscoped it does 8 and hits no heads. Scoped it charges (starting after a second, full 2.2 seconds later) to 3 times that, and
   a hit to the head does 3 times more: 24 at once, 72 charged. A shot within 0.2 seconds of raising the scope is no headshot. Walking is 70% slower. Any shot starts the charge over, and the scope stays up.
@@ -58,9 +64,38 @@ the new one is empty, plain and has no silencer.
 - **A pair**: a pistol, revolver or judge shotgun in each hand (the same or not; F moves one to the other hand) take turns, so twice as fast, with twice the spread; reloading both takes 1.6 times as long.
 - **Hit sound**, for the shooter alone: the harder the hit, the deeper, from 1.6 times its pitch at 1 damage to 0.6 at 24. A headshot has a sound of its own, a crack and a bell. A mark
   at the crosshair: white, red for a headshot, larger and red for a kill.
-- **A silencer** goes on any gun in a crafting grid, and comes off when the gun is crafted by itself. Silenced, a gun is heard 12 blocks off, has no flash, and doesn't
-  wake sculk. Otherwise a gun is heard as far as the table says, beyond 45% of that as a dull thud.
+- **A silencer** goes on any gun but the revolver and the judge shotgun in a crafting grid, and comes off when the gun is crafted by itself. Silenced, a gun is heard 12 blocks off, has no flash, and doesn't
+  wake sculk. A revolver that got one in an older world is as loud as any, and still gives it back. Otherwise a gun is heard as far as the table says, beyond 45% of that as a dull thud.
 - **Fairness**: a target is where the shooter saw it, 3 ticks ago plus their ping, at most 8 (`shoot/Rewind`).
+
+## As projectiles
+
+A bullet never flies, but for everything it hits it is an arrow: damage type `gunner:bullet` is in `#minecraft:is_projectile`, and what vanilla asks of the entity that hit is answered by a `shoot/Bullet`, which is never spawned. Mobs' shots
+follow the same rules. Nothing hurt means no hit sound and no mark.
+
+| What is hit | What happens |
+|---|---|
+| Projectile Protection | Works: 8% a level. |
+| Shield, raised | Stops it from the front; not with Piercing, as crossbows. |
+| Wither from half health down, or still forming | Bounces off with a clink. |
+| Ender dragon, perched | Bounces off. In flight it is hurt. |
+| Shulker, closed | Bounces off. Open, it is hurt. |
+| Breeze (`#deflects_projectiles`) | Deflects it, harmlessly. |
+| Enderman | Teleports away unhurt, and the bullet hits whoever is behind. An ender turtle dodges too, but the bullet ends there. |
+| Guardian | Hurt, and its thorns don't reach the shooter. |
+| Creaking with a heart | Unhurt; its heart reacts. |
+| Armadillo, rolled up | Takes less than half. |
+| Ghast's fireball, wind charge | Flies back where the shooter looks. |
+| Shulker's bullet, end crystal, boat, minecart | Destroyed, blown up or damaged, as by an arrow. |
+| Armor stand | Stops it, unharmed. |
+| Item frame, painting | It goes through to the wall. |
+| Target block | Gives power, as for an arrow, and counts for Bullseye. |
+| Bell, amethyst, big dripleaf | Rings, chimes, tilts. |
+| Decorated pot, chorus flower, TNT, candle | Nothing: bullets neither break nor light anything. |
+| Button, pressure plate, tripwire | Nothing: a bullet doesn't stay. |
+| Advancements | Sniper Duel and Not Today, Thank You count; Take Aim is for arrows. |
+
+Piercing doesn't get past what it bounces off. A grenade is thrown like a snowball, so a breeze throws it back; its blast is an explosion to armor and mobs, which hurts an enderman or a perched dragon.
 
 ## Ammunition and grenades
 
@@ -149,12 +184,13 @@ counts as the time it skips. It is saved with the player, through death.
 ## Looks and sounds
 
 `tools/gen_gunner_models.py` makes the gun models (boxes, with the grip always in the same place, which the display transforms are worked out from) and their materials;
-`--preview build/guns` draws each as the inventory, your own hands, other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures.
+`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures.
 `tools/gen_gunner_sounds.py` synthesizes every sound but the Doglins' and writes `sounds.json`; it needs GStreamer or oggenc, and the `.ogg` files are committed.
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
 `doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;
 `wave in <seconds>` sets that (150 or more for the whole warning), `wave now` and `wave size <n>` skip the warning.

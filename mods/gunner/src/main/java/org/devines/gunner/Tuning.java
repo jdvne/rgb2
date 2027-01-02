@@ -35,10 +35,10 @@ public final class Tuning {
 	static final Stats ASSAULT_RIFLE = new Stats(     4.0f, 1,  2.5,  30,  44, false, 0.7f, 2.0f, 28,  80, 0.6f, 128, 0.10, 0.9f, 1800, 112);
 	static final Stats SNIPER_RIFLE = new Stats(      8.0f, 1, 30,     5,  64, false, 0.0f, 0.0f, 200, 201, 1f, 200, 0.45, 4.0f,  400, 176);
 	static final Stats HUNTING_RIFLE = new Stats(    13.0f, 1, 24,     5,  14, true,  0.2f, 0.0f, 48, 128, 0.7f, 160, 0.40, 3.5f,  500, 144);
-	static final Stats SHOTGUN = new Stats(           2.5f, 9, 18,     6,  11, true,  4.5f, 0.0f,  6,  28, 0.2f,  48, 0.50, 4.5f,  500, 112);
+	static final Stats SHOTGUN = new Stats(           2.5f, 9, 18,     6,  11, true,  4.5f, 0.0f,  6,  28, 0.2f,  48, 0.50, 9.0f,  500, 112);
 	static final Stats AK_RIFLE = new Stats(          5.0f, 1,  3,    30,  48, false, 1.2f, 3.0f, 24,  72, 0.6f, 128, 0.13, 1.4f, 2000, 112);
-	static final Stats CLIP_SHOTGUN = new Stats(      1.8f, 9,  7,     8,  50, false, 6.0f, 1.5f,  5,  22, 0.2f,  40, 0.32, 3.0f,  700, 112);
-	static final Stats JUDGE_SHOTGUN = new Stats(     2.0f, 6,  9,     5,  44, false, 7.0f, 0.0f,  4,  18, 0.2f,  32, 0.30, 3.5f,  500,  96);
+	static final Stats CLIP_SHOTGUN = new Stats(      1.8f, 9,  7,     8,  50, false, 6.0f, 1.5f,  5,  22, 0.2f,  40, 0.32, 5.5f,  700, 112);
+	static final Stats JUDGE_SHOTGUN = new Stats(     2.0f, 6,  9,     5,  44, false, 7.0f, 0.0f,  4,  18, 0.2f,  32, 0.30, 6.5f,  500,  96);
 	static final Stats LIGHT_MACHINE_GUN = new Stats( 4.0f, 1,  2,   100, 110, false, 1.6f, 2.5f, 28,  80, 0.6f, 128, 0.09, 0.8f, 3000, 128);
 	static final Stats REVOLVER = new Stats(          8.5f, 1,  9,     6,  44, false, 0.4f, 1.0f, 20,  64, 0.5f, 112, 0.28, 3.0f,  500,  88);
 
@@ -62,6 +62,13 @@ public final class Tuning {
 	public static final double SCOPED_SLOWDOWN = 0.7, HEAVY_SLOWDOWN = 0.15;
 	/** The view through the scope, as a share of the usual (a spyglass has 0.1), and how fast the mouse turns it, compared with a spyglass. */
 	public static final float SCOPE_VIEW = 0.2f, SCOPE_TURN = 2;
+
+	/** Looking along the sights of any other gun, once it has been up for {@code AIM_TIME}: what is left of its spread, bloom included, and of a shotgun's pattern. */
+	public static final int AIM_TIME = 4;
+	public static final float AIMED_SPREAD = 0.4f, AIMED_PATTERN = 0.7f;
+	/** Walking speed taken off meanwhile, and what is left of the view. */
+	public static final double AIMED_SLOWDOWN = 0.3;
+	public static final float AIMED_VIEW = 0.75f;
 
 	/** Silenced, a shot is heard this far off, whatever the gun. */
 	public static final int SILENCED_HEARD = 12;

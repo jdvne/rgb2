@@ -25,6 +25,7 @@ import org.devines.gunner.item.GrenadeItem;
 import org.devines.gunner.item.GunItem;
 import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.recipe.SilencerRecipe;
+import org.devines.gunner.shoot.Bullet;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -48,6 +49,10 @@ public final class ModItems {
 	public static final EntityType<GrenadeEntity> GRENADE = Registry.register(Registries.ENTITY_TYPE, Gunner.id("grenade"),
 		EntityType.Builder.<GrenadeEntity>create(GrenadeEntity::new, SpawnGroup.MISC).dimensions(0.25f, 0.25f).maxTrackingRange(6).trackingTickInterval(5)
 			.build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Gunner.id("grenade"))));
+
+	/** Never spawned ({@link Bullet}). */
+	public static final EntityType<Bullet> BULLET = Registry.register(Registries.ENTITY_TYPE, Gunner.id("bullet"),
+		EntityType.Builder.<Bullet>create(Bullet::new, SpawnGroup.MISC).dimensions(0.1f, 0.1f).disableSaving().disableSummon().build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Gunner.id("bullet"))));
 
 	public static final RecipeSerializer<SilencerRecipe> SILENCER_RECIPE = Registry.register(Registries.RECIPE_SERIALIZER, Gunner.id("crafting_special_silencer"),
 		new SpecialCraftingRecipe.SpecialRecipeSerializer<>(SilencerRecipe::new));

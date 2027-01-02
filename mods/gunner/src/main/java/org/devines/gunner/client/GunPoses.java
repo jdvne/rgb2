@@ -7,6 +7,7 @@ import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Arm;
 import org.devines.gunner.Gun;
+import org.devines.gunner.ModData;
 import org.devines.gunner.item.GunItem;
 
 /**
@@ -15,7 +16,7 @@ import org.devines.gunner.item.GunItem;
  * {@link #apply} again.
  */
 public final class GunPoses {
-	public enum Pose { NONE, RIGHT, LEFT, BOTH }
+	public enum Pose { NONE, RIGHT, LEFT, BOTH, AIMED_RIGHT, AIMED_LEFT }
 
 	/** Every biped's render state ({@code mixin/client/BipedStateMixin}). */
 	public interface Holder {
@@ -26,7 +27,9 @@ public final class GunPoses {
 	public static Pose of(LivingEntity who) {
 		if (Gun.of(who.getMainHandStack()) == null || who.isUsingItem()) return Pose.NONE;
 		if (GunItem.isAkimbo(who.getMainHandStack(), who.getOffHandStack())) return Pose.BOTH;
-		return who.getMainArm() == Arm.RIGHT ? Pose.RIGHT : Pose.LEFT;
+		boolean right = who.getMainArm() == Arm.RIGHT;
+		if (who.hasAttached(ModData.SCOPED)) return right ? Pose.AIMED_RIGHT : Pose.AIMED_LEFT;
+		return right ? Pose.RIGHT : Pose.LEFT;
 	}
 
 	public static void apply(BipedEntityModel<?> model, BipedEntityRenderState state) {
@@ -38,7 +41,17 @@ public final class GunPoses {
 			right.pitch = left.pitch = -1.5707964f + model.head.pitch;
 			right.yaw = model.head.yaw - 0.06f;
 			left.yaw = model.head.yaw + 0.06f;
-		} else CrossbowPosing.hold(right, left, model.head, pose == Pose.RIGHT);
+		} else {
+			boolean mainRight = pose == Pose.RIGHT || pose == Pose.AIMED_RIGHT;
+			CrossbowPosing.hold(right, left, model.head, mainRight);
+			if (pose == Pose.RIGHT || pose == Pose.LEFT) return;
+			// aiming: the gun up at the eye, and level
+			ModelPart holds = mainRight ? right : left;
+			right.pivotY -= 2;
+			left.pivotY -= 2;
+			holds.pitch = -1.5707964f + model.head.pitch;
+			holds.yaw = model.head.yaw + (mainRight ? -0.12f : 0.12f);
+		}
 	}
 
 	private GunPoses() {}

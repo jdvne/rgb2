@@ -14,7 +14,7 @@ import org.devines.gunner.ModData;
 import org.devines.gunner.ModItems;
 import org.devines.gunner.item.GunItem;
 
-/** A gun and a silencer make a silenced gun, which keeps all else about it. A silenced gun by itself comes apart into the two again. */
+/** A gun and a silencer make a silenced gun, which keeps all else about it; not a revolver. A silenced gun by itself comes apart into the two again. */
 public class SilencerRecipe extends SpecialCraftingRecipe {
 	public SilencerRecipe(CraftingRecipeCategory category) { super(category); }
 
@@ -31,7 +31,7 @@ public class SilencerRecipe extends SpecialCraftingRecipe {
 			else if (stack.isOf(ModItems.SILENCER) && !silencer) silencer = true;
 			else return ItemStack.EMPTY;
 		}
-		if (gun.isEmpty() || silencer == GunItem.isSilenced(gun)) return ItemStack.EMPTY;
+		if (gun.isEmpty() || silencer == GunItem.hasSilencer(gun) || silencer && !Gun.of(gun).silenceable()) return ItemStack.EMPTY;
 		ItemStack out = gun.copyWithCount(1);
 		if (silencer) out.set(ModData.SILENCED, Unit.INSTANCE);
 		else out.remove(ModData.SILENCED);
@@ -41,7 +41,7 @@ public class SilencerRecipe extends SpecialCraftingRecipe {
 	@Override
 	public DefaultedList<ItemStack> getRecipeRemainders(CraftingRecipeInput input) {
 		DefaultedList<ItemStack> left = DefaultedList.ofSize(input.size(), ItemStack.EMPTY);
-		for (int i = 0; i < input.size(); i++) if (GunItem.isSilenced(input.getStackInSlot(i))) left.set(i, new ItemStack(ModItems.SILENCER));
+		for (int i = 0; i < input.size(); i++) if (GunItem.hasSilencer(input.getStackInSlot(i))) left.set(i, new ItemStack(ModItems.SILENCER));
 		return left;
 	}
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate Gunner's gun models and their material textures (stdlib only), and pictures of them as the game shows them.
 
-    python3 tools/gen_gunner_models.py                       writes models/item/<gun>.json, <gun>_silenced.json, items/<gun>.json and textures/item/gun/*.png
+    python3 tools/gen_gunner_models.py                       writes models/item/<gun>.json, <gun>_silenced.json, items/<gun>.json, aim.json and textures/item/gun/*.png
     python3 tools/gen_gunner_models.py --preview build/guns  ...and a sheet a gun: the inventory slot, your own hand, somebody else's, and the ground
 
 A gun is a list of boxes in pixels, x 8 in the middle, the muzzle toward -z, its grip always in the same place (GRIP), which is what the hand holds.
@@ -104,43 +104,49 @@ def bolt(y, z, mat="steel_light"):
     return [box(mat, (6.1, y, z), (7, y + 0.7, z + 0.7)), box(mat, (5, y - 0.9, z - 0.1), (6.1, y + 0.2, z + 0.9))]
 
 
+def notch(top, z0, z1, base, width=1.5, mat="steel"):
+    """A rear sight: two posts to look between, as high as the one in front."""
+    return [mid(mat, width, base, top - 0.5, z0, z1), box(mat, (8 - width / 2, top - 0.5, z0), (8 - 0.32, top, z1)), box(mat, (8 + 0.32, top - 0.5, z0), (8 + width / 2, top, z1))]
+
+
+# sights: how high the line over them is, and how far back the nearer end of it, which is what the eye is brought to (the sniper rifle has a scope instead).
 # muzzle: (y of the bore, z of the end, how wide the barrel is)
 GUNS = {
-    "pistol": dict(muzzle=(8.3, 0.6, 1.2), tilt=12, boxes=[
+    "pistol": dict(sights=(9.8, 11.6), muzzle=(8.3, 0.6, 1.2), tilt=12, boxes=[
         mid("steel", 2.4, 7.2, 9.3, 1, 12), mid("polymer", 2.1, 5.9, 7.2, 2, 11.9), *round_("steel_light", 1.2, 7.7, 8.9, 0.6, 1.2), mid("hole", 0.6, 8, 8.6, 0.55, 0.7),
         mid("polymer", 2.5, 7.6, 9.1, 9.3, 9.7), mid("polymer", 2.5, 7.6, 9.1, 10.1, 10.5), mid("polymer", 2.5, 7.6, 9.1, 10.9, 11.3),
-        box("steel_light", (6.7, 8, 5.4), (7.2, 9.35, 7.4)), mid("steel_light", 0.5, 9.3, 9.8, 1.5, 2.1), mid("steel_light", 1.3, 9.3, 9.8, 11, 11.6),
+        box("steel_light", (6.7, 8, 5.4), (7.2, 9.35, 7.4)), mid("steel_light", 0.5, 9.3, 9.8, 1.5, 2.1), *notch(9.8, 11, 11.6, 9.3, 1.4, "steel_light"),
         *grip("rubber", 2, 6.4, 0.6, 8.9, 11.7), mid("steel", 2.1, 0.1, 0.7, 8.9, 11.9, (-22.5, 6.4, 10.3)), *guard(4.6, 8.8, 5.9)]),
-    "revolver": dict(muzzle=(8.6, -3.5, 1.7), tilt=18, boxes=[
+    "revolver": dict(sights=(10.5, 10.6), muzzle=(8.6, -3.5, 1.7), tilt=18, boxes=[
         *round_("nickel", 1.7, 7.8, 9.4, -3.5, 5.6), mid("nickel", 0.8, 9.3, 9.9, -3.2, 5.6), mid("nickel", 1.1, 6.9, 7.8, -0.6, 5.6), mid("hole", 0.7, 8.25, 8.95, -3.56, -3.4),
         mid("red", 0.5, 9.9, 10.5, -3, -1.8), mid("nickel", 1.9, 5.8, 6.6, 5.6, 11), mid("nickel", 1.9, 9.5, 10.1, 5.6, 11), mid("nickel", 2, 5.8, 10.1, 10, 11.4),
-        *round_("steel_light", 3.4, 6.4, 9.6, 6.1, 9.8), mid("steel", 3.45, 7.7, 8.3, 6.6, 9), mid("steel", 0.7, 9.4, 11, 11, 11.8, (-22.5, 9.4, 11.4)),
+        *round_("steel_light", 3.4, 6.4, 9.6, 6.1, 9.8), mid("steel", 3.45, 7.7, 8.3, 6.6, 9), mid("steel", 0.7, 8.9, 10.2, 11.2, 12, (-22.5, 8.9, 11.6)), *notch(10.5, 10, 10.6, 10, 1.5, "nickel"),
         *grip("wood", 1.9, 6.8, 0.6, 9.6, 12), mid("brass", 2.0, 4, 4.6, 10.6, 11.2, (-22.5, 6.8, 10.8)), *guard(5.4, 9.2, 5.9)]),
-    "judge_shotgun": dict(muzzle=(8.5, -1.5, 2.5), tilt=18, boxes=[
+    "judge_shotgun": dict(sights=(10.8, 10.6), muzzle=(8.5, -1.5, 2.5), tilt=18, boxes=[
         *round_("steel", 2.5, 7.3, 9.7, -1.5, 4.2), mid("steel", 1, 9.6, 10.2, -1.2, 4.2), mid("steel", 1.5, 6.4, 7.4, 0.4, 4.2), mid("hole", 1.4, 7.8, 9.2, -1.56, -1.4),
         mid("red", 0.5, 10.2, 10.8, -1, 0.2), mid("steel", 2.1, 5.6, 6.5, 4.2, 11), mid("steel", 2.1, 9.8, 10.4, 4.2, 11), mid("steel", 2.2, 5.6, 10.4, 10, 11.4),
-        *round_("steel_light", 4, 6.3, 9.9, 4.6, 9.8), mid("steel", 4.05, 7.8, 8.4, 5.2, 9), mid("steel_light", 0.7, 9.6, 11.2, 11, 11.8, (-22.5, 9.6, 11.4)),
+        *round_("steel_light", 4, 6.3, 9.9, 4.6, 9.8), mid("steel", 4.05, 7.8, 8.4, 5.2, 9), mid("steel_light", 0.7, 9.1, 10.5, 11.2, 12, (-22.5, 9.1, 11.6)), *notch(10.8, 10, 10.6, 10.3, 1.6),
         *grip("rubber", 2.2, 6.8, 0.6, 9.4, 12.2), *guard(5.2, 9.2, 5.7)]),
-    "submachine_gun": dict(muzzle=(8, -6.5, 1.4), tilt=30, boxes=[
+    "submachine_gun": dict(sights=(10.9, 12.4), muzzle=(8, -6.5, 1.4), tilt=30, boxes=[
         mid("steel", 2.4, 6.2, 9.4, 1.5, 14), mid("steel_light", 1.4, 9.4, 9.8, 2, 13.5), *round_("polymer", 2.5, 6.6, 9.1, -3.2, 1.5), *round_("steel", 1.2, 7.4, 8.6, -5, -3.2),
-        *round_("steel", 1.4, 7.3, 8.7, -6.5, -5), mid("hole", 0.7, 7.65, 8.35, -6.56, -6.4), mid("steel", 0.7, 9.1, 10.9, -3, -2.3), mid("steel", 1.3, 9.8, 10.8, 11.4, 12.4),
+        *round_("steel", 1.4, 7.3, 8.7, -6.5, -5), mid("hole", 0.7, 7.65, 8.35, -6.56, -6.4), mid("steel", 0.7, 9.1, 10.9, -3, -2.3), *notch(10.9, 11.6, 12.4, 9.8),
         box("steel_light", (6.7, 7.6, 5), (7, 8.8, 8.6)), *curved("steel", 1.5, -3, 6.2, 2.6, 5, 4, 0.22), mid("polymer", 1.9, 5, 6.2, 2.2, 5.4),
         *grip("polymer"), *guard(6, 9.4, 6.2), mid("steel", 0.9, 8.1, 8.9, 14, 20), mid("steel", 0.9, 5.4, 6.1, 14, 20), mid("polymer", 1.8, 6.1, 8.9, 13.6, 14.6), mid("rubber", 1.9, 3.8, 9.4, 20, 21.2)]),
-    "assault_rifle": dict(muzzle=(8, -13.6, 1.4), tilt=36, boxes=[
+    "assault_rifle": dict(sights=(11.3, 12.8), muzzle=(8, -13.6, 1.4), tilt=36, boxes=[
         mid("steel", 2.2, 7, 9.4, 2.6, 14), mid("steel", 2, 5.7, 7, 3.6, 14), mid("polymer", 1.5, 9.4, 9.9, -4.8, 14), *round_("polymer", 2.7, 6.6, 9.4, -5, 2.6),
         mid("steel", 2.75, 7.6, 8.1, -4.4, 2), *round_("steel", 1, 7.5, 8.5, -11.8, -5), *round_("steel", 1.5, 7.25, 8.75, -13.6, -11.8), mid("hole", 0.7, 7.65, 8.35, -13.66, -13.5),
-        mid("steel", 0.8, 8.5, 11.3, -6.6, -5.8), mid("steel", 1.4, 9.9, 11.3, 11.4, 12.8), mid("hole", 0.7, 10.4, 11, 11.35, 12.85), box("steel_light", (6.8, 7.6, 5.4), (7, 8.7, 8.8)),
+        mid("steel", 0.8, 8.5, 11.3, -6.6, -5.8), *notch(11.3, 11.8, 12.8, 9.9), box("steel_light", (6.8, 7.6, 5.4), (7, 8.7, 8.8)),
         *curved("steel_light", 1.4, -1.6, 5.7, 3.9, 6.5, 3, 0.35), mid("steel", 1.9, 4.9, 5.7, 3.7, 6.8), *grip("polymer"), *guard(6.8, 9.6, 5.8, 1.7),
         *round_("steel", 1.3, 7.3, 8.7, 14, 18), mid("polymer", 2, 6.2, 9.2, 16.4, 21.2), mid("polymer", 1.9, 4, 6.2, 18.6, 21.2), mid("rubber", 2.05, 3.8, 9.3, 21.2, 21.9)]),
-    "ak_rifle": dict(muzzle=(7.8, -12.6, 1.2), tilt=36, boxes=[
+    "ak_rifle": dict(sights=(11, 3.6), muzzle=(7.8, -12.6, 1.2), tilt=36, boxes=[
         mid("steel", 2.2, 5.9, 8.8, 2.4, 14), mid("steel_light", 1.9, 8.8, 9.5, 3.4, 13.6), mid("wood_red", 2.5, 6.2, 8.4, -4, 2.4), mid("wood_red", 1.7, 8.6, 9.9, -3.2, 2), *round_("steel", 1, 8.8, 9.8, -5.4, -3.2),
         *round_("steel", 1, 7.3, 8.3, -11.4, -4), *round_("steel", 1.3, 7.1, 8.5, -12.6, -11.4), mid("hole", 0.7, 7.45, 8.15, -12.66, -12.5), mid("steel", 0.8, 8.3, 11, -10.9, -10.1),
-        mid("steel", 1.4, 9.5, 10.4, 1.8, 3.6), *bolt(8, 6), *curved("steel", 1.5, -3.2, 5.9, 3.4, 6.2, 5, 0.3), *grip("wood_red", 1.8), *guard(6.8, 9.6, 5.9, 1.8),
+        *notch(11, 2.6, 3.6, 9.5), *bolt(8, 6), *curved("steel", 1.5, -3.2, 5.9, 3.4, 6.2, 5, 0.3), *grip("wood_red", 1.8), *guard(6.8, 9.6, 5.9, 1.8),
         mid("wood_red", 1.8, 5.8, 8.6, 14, 16.4), mid("wood_red", 1.9, 5, 8.5, 16.4, 19), mid("wood_red", 1.9, 4.1, 8.4, 19, 21.6), mid("steel", 2, 4, 8.5, 21.6, 22.1)]),
-    "light_machine_gun": dict(muzzle=(8.2, -14.6, 1.7), tilt=36, boxes=[
+    "light_machine_gun": dict(sights=(11.3, 12.4), muzzle=(8.2, -14.6, 1.7), tilt=36, boxes=[
         mid("steel", 2.8, 6, 9.6, 1.6, 14.4), mid("steel_light", 2.4, 9.6, 10.3, 2.4, 11), mid("polymer", 2.9, 6.4, 8.6, -4.4, 1.6), *round_("steel", 1.5, 7.5, 9, -13, 1.6), *round_("steel", 1.9, 7.3, 9.2, -14.6, -13),
-        mid("hole", 0.9, 7.8, 8.7, -14.66, -14.5), mid("steel", 1, 6.4, 7.2, -9, -4.4), mid("steel", 0.8, 9, 11.2, -12.4, -11.6), mid("steel", 1.4, 10.3, 11.3, 11.2, 12.4),
-        mid("steel", 0.9, 10.3, 11.9, 2.6, 3.2), mid("polymer", 1.1, 11.6, 12.5, 2.4, 7),                                             # carrying handle
+        mid("hole", 0.9, 7.8, 8.7, -14.66, -14.5), mid("steel", 1, 6.4, 7.2, -9, -4.4), mid("steel", 0.8, 9, 11.3, -12.4, -11.6), *notch(11.3, 11.6, 12.4, 10.3),
+        box("steel", (9.2, 9.7, 2.6), (10.2, 10.4, 3.2)), box("polymer", (9.8, 9.5, 2.4), (10.8, 10.5, 7)),                                             # carrying handle, folded to the side
         box("steel", (6.2, 0.4, -10.4), (6.9, 7, -9.7), (-22.5, 7, -10)), box("steel", (9.1, 0.4, -10.4), (9.8, 7, -9.7), (-22.5, 7, -10)),   # bipod
         mid("olive", 3.6, 0.4, 5.6, 2.2, 7.8), mid("steel", 2.2, 5.5, 6.1, 3, 7), *[box("brass", (6, 6.6 + 0.01 * i, 3.1 + i), (6.7, 7.2, 3.7 + i)) for i in range(4)],
         *grip("polymer", 2), *guard(8, 10, 6, 1.7), mid("polymer", 2.2, 5.8, 9.2, 14.4, 17.4), mid("polymer", 2.2, 4.2, 9.2, 17.4, 21.4), mid("rubber", 2.3, 4, 9.3, 21.4, 22.1)]),
@@ -151,27 +157,31 @@ GUNS = {
         mid("steel_light", 1, 12, 12.7, 7, 8.2), box("steel_light", (6.5, 10.7, 7), (7.1, 11.6, 8.2)), mid("steel_light", 1.2, 8.9, 10.3, 4, 5), mid("steel_light", 1.2, 8.9, 10.3, 10, 11),
         mid("steel", 1.7, 3.4, 5.7, 4, 7.4), *grip("olive", 2), *guard(7.6, 9.8, 5.7, 1.7),
         mid("olive", 2.1, 7, 8.6, 13, 21), mid("olive", 2.1, 4.2, 5.6, 15.6, 21), mid("olive", 2.1, 5.6, 7, 18, 21), mid("olive", 2.2, 8.6, 9.5, 15, 19.4), mid("rubber", 2.2, 4, 8.8, 21, 21.9)]),
-    "hunting_rifle": dict(muzzle=(8.3, -14.6, 1.1), tilt=38, boxes=[
-        *round_("steel", 1.2, 7.7, 8.9, -14.6, 3), mid("hole", 0.6, 8, 8.6, -14.66, -14.5), mid("steel_light", 1.8, 7.3, 9.1, 3, 12), mid("steel", 0.6, 8.9, 9.8, -13.6, -12.6), mid("steel", 1.2, 9, 9.7, 1.4, 2.4),
+    "hunting_rifle": dict(sights=(9.8, 2.4), muzzle=(8.3, -14.6, 1.1), tilt=38, boxes=[
+        *round_("steel", 1.2, 7.7, 8.9, -14.6, 3), mid("hole", 0.6, 8, 8.6, -14.66, -14.5), mid("steel_light", 1.8, 7.3, 9.1, 3, 12), mid("steel", 0.6, 8.9, 9.8, -13.6, -12.6), *notch(9.8, 1.6, 2.4, 8.9, 1.4),
         mid("wood", 2.2, 5.9, 7.9, -7, 3), mid("wood_red", 2.25, 6, 7.4, -7.5, -6.4), mid("wood", 2.3, 5.5, 7.7, 3, 12.4), *bolt(8.2, 9.6),
         mid("wood", 2, 3.6, 7.2, 11, 13.8, (-22.5, 7.2, 12)), mid("wood", 1.9, 5, 7.9, 13, 16), mid("wood", 2, 4.2, 7.7, 16, 18.8), mid("wood", 2, 3.5, 7.5, 18.8, 21.6), mid("rubber", 2.1, 3.3, 7.6, 21.6, 22.3),
         mid("steel", 1.5, 5, 5.6, 4.4, 7.4), *guard(7.4, 10.6, 5.6, 1.6)]),
-    "shotgun": dict(muzzle=(8.6, -13.6, 1.5), tilt=36, boxes=[
+    "shotgun": dict(sights=(9.9, 13), muzzle=(8.6, -13.6, 1.5), tilt=36, boxes=[
         *round_("steel", 1.6, 7.8, 9.4, -13.6, 3), mid("hole", 0.9, 8.15, 9.05, -13.66, -13.5), *round_("steel", 1.4, 6.1, 7.5, -12, 3), mid("steel", 1, 7.2, 8, -11.6, -10.8), mid("brass", 0.5, 9.4, 9.9, -13, -12.4),
         mid("wood", 2.6, 5.5, 7.9, -7, -0.6), *[mid("wood_red", 2.7, 5.8, 7.6, z, z + 0.5) for z in (-6.2, -4.7, -3.2, -1.7)],
         mid("steel", 2.3, 5.6, 9.5, 3, 13), box("steel_light", (6.75, 7.4, 5), (7, 8.8, 9)), mid("wood", 1.9, 3.8, 8, 11.6, 14.2, (-22.5, 7.8, 13)),
         mid("wood", 1.9, 5, 8.3, 14, 16.4), mid("wood", 2, 4.2, 8.2, 16.4, 19), mid("wood", 2, 3.4, 8.1, 19, 21.6), mid("rubber", 2.1, 3.2, 8.2, 21.6, 22.4), *guard(7.4, 10.8, 5.7, 1.7)]),
-    "clip_shotgun": dict(muzzle=(7.9, -11.6, 1.9), tilt=34, boxes=[
+    "clip_shotgun": dict(sights=(10.8, 12.6), muzzle=(7.9, -11.6, 1.9), tilt=34, boxes=[
         mid("steel", 2.5, 5.8, 9, 2.2, 14), mid("polymer", 2.1, 9, 9.7, 3.2, 13.6), mid("polymer", 2.9, 6, 8.9, -4.2, 2.2), *[mid("steel", 2.95, 6.9, 7.5, z, z + 1.2) for z in (-3.6, -1.8, 0)], mid("polymer", 1.7, 8.9, 9.9, -3.6, 1.8),
-        *round_("steel", 1.7, 7, 8.7, -9.8, -4.2), *round_("steel", 2.1, 6.8, 8.9, -11.6, -9.8), mid("hole", 1, 7.4, 8.4, -11.66, -11.5), mid("steel", 0.8, 8.7, 10.8, -9.4, -8.6), mid("steel", 1.3, 9.7, 10.5, 11.6, 12.6),
+        *round_("steel", 1.7, 7, 8.7, -9.8, -4.2), *round_("steel", 2.1, 6.8, 8.9, -11.6, -9.8), mid("hole", 1, 7.4, 8.4, -11.66, -11.5), mid("steel", 0.8, 8.7, 10.8, -9.4, -8.6), *notch(10.8, 11.8, 12.6, 9.7),
         *bolt(8, 6), *curved("polymer", 2.2, -2.2, 5.8, 3, 7, 4, 0.3), mid("red", 2.25, 1.6, 2, 2.9, 6.2), *grip("rubber", 2), *guard(7.4, 9.8, 5.9, 1.7),
         mid("polymer", 1.6, 7, 8.6, 14, 20.6), mid("polymer", 1.5, 4.6, 5.6, 16.4, 20.6), mid("polymer", 1.5, 5.6, 7, 14, 15.6), mid("rubber", 2, 4, 9, 20.6, 21.6)]),
 }
 
 
+# the gap between its cylinder and barrel would let the bang out (Gun.silenceable)
+LOUD = ("revolver", "judge_shotgun")
+
+
 def silencer(gun):
     y, z, width = GUNS[gun]["muzzle"]
-    w, long = width + 1, 5.5 if gun not in ("pistol", "revolver", "judge_shotgun") else 4.5
+    w, long = width + 1, 5.5 if gun != "pistol" else 4.5
     long = min(long, z + 15.95)  # no model reaches past -16
     if long < 3: z, long = -16 + 3.9 + 0.05, 3.9  # a long barrel: it sits over the end
     return [*round_("polymer", w, y - w / 2, y + w / 2, z - long, z + 0.6), mid("steel_light", w + 0.06, y - w * 0.31, y + w * 0.31, z - long + 0.6, z - long + 1), mid("hole", 0.8, y - 0.4, y + 0.4, z - long - 0.04, z - long + 0.1)]
@@ -261,6 +271,9 @@ def fitted(boxes, rotation, room, most=9):
 
 
 HAND, OWN = 0.62, 0.66
+# how far from the eye the nearer sight is, aimed
+AIMED, AIMED_PISTOL = 0.5, 0.75
+PAIRS = ("pistol", "revolver", "judge_shotgun")
 
 
 def display(boxes, tilt, one_handed):
@@ -279,11 +292,26 @@ def display(boxes, tilt, one_handed):
     return {"gui": gui, "fixed": fixed, "ground": d([0, 0, 0], [0, 1, 0], 0.5), "thirdperson_righthand": hand, "firstperson_righthand": own}
 
 
+def aimed(gun):
+    """
+    What brings the gun in your own hand up until you look along its sights: degrees about y, then a move in blocks, both before all else the game does to it.
+    The sights come to lie straight ahead of the eye, the nearer one this far off.
+    """
+    if "sights" not in GUNS[gun]: return None
+    boxes, pair = GUNS[gun]["boxes"], gun in PAIRS
+    y, z = GUNS[gun]["sights"]
+    d = display(boxes, 0, pair)["firstperson_righthand"]
+    hand = many(move(.56, -.52, -.72), transform(d))
+    back = turn("y", -d["rotation"][1])
+    near = at(mul(back, hand), (8, y, z))
+    return [r3(-d["rotation"][1])] + [round(c, 4) + 0.0 for c in (-near[0], -near[1], -(AIMED_PISTOL if pair else AIMED) - near[2])]
+
+
 def build(gun):
     boxes = GUNS[gun]["boxes"]
-    plain = display(boxes, GUNS[gun]["tilt"], gun in ("pistol", "revolver", "judge_shotgun"))
+    plain = display(boxes, GUNS[gun]["tilt"], gun in PAIRS)
     quiet = boxes + silencer(gun)
-    return (boxes, plain), (quiet, display(quiet, GUNS[gun]["tilt"], gun in ("pistol", "revolver", "judge_shotgun")))
+    return (boxes, plain), (quiet, display(quiet, GUNS[gun]["tilt"], gun in PAIRS))
 
 
 def dump(path, o):
@@ -296,10 +324,15 @@ def write():
     for gun in GUNS:
         (plain, shown), (quiet, quiet_shown) = build(gun)
         dump(ASSETS / f"models/item/{gun}.json", model(plain, shown))
+        if gun in LOUD:
+            (ASSETS / f"models/item/{gun}_silenced.json").unlink(missing_ok=True)
+            dump(ASSETS / f"items/{gun}.json", {"model": {"type": "minecraft:model", "model": f"gunner:item/{gun}"}})
+            continue
         dump(ASSETS / f"models/item/{gun}_silenced.json", model(quiet, quiet_shown))
         which = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": "gunner:silenced",
                  "on_true": {"type": "minecraft:model", "model": f"gunner:item/{gun}_silenced"}, "on_false": {"type": "minecraft:model", "model": f"gunner:item/{gun}"}}
         dump(ASSETS / f"items/{gun}.json", {"model": which})
+    dump(ASSETS / "aim.json", {gun: aimed(gun) for gun in GUNS if aimed(gun)})  # client/Sights reads it
     print("wrote", len(GUNS), "guns and", len(TILES), "materials")
 
 
@@ -376,8 +409,12 @@ def slot(boxes, shown, px):
     return pic.px
 
 
-def own_view(boxes, shown, pair, w=400, h=225):
+def own_view(boxes, shown, pair, w=400, h=225, aim=None):
     pic = Picture(w, h, (120, 160, 200, 255))
+    if aim:
+        draw(pic, boxes, many(move(*aim[1:]), turn("y", aim[0]), move(.56, -.52, -.72), transform(shown["firstperson_righthand"])), lens(w, h, 70))
+        pic.px[h // 2][w // 2] = (255, 255, 255, 255)
+        return pic.px
     for k in (1, -1) if pair else (1,):
         draw(pic, boxes, many(move(k * .56, -.52, -.72), transform(shown["firstperson_righthand"], k < 0)), lens(w, h, 70))
     for i in range(-5, 6):
@@ -439,10 +476,12 @@ def preview(where, only):
     slots = []
     for gun in only or GUNS:
         (plain, shown), (quiet, quiet_shown) = build(gun)
-        pair = gun in ("pistol", "revolver", "judge_shotgun")
+        if gun in LOUD: quiet, quiet_shown = plain, shown
+        pair = gun in PAIRS
         big = slot(plain, shown, 224)
         sheet = [beside([big, own_view(plain, shown, False), their_view(plain, shown, False, 140), their_view(plain, shown, False, 90)]),
                  beside([slot(quiet, quiet_shown, 224), own_view(quiet, quiet_shown, pair), their_view(quiet, quiet_shown, pair, 215), below([ground_view(plain, shown), grow(slot(plain, shown, 32), 3)])])]
+        if aimed(gun): png(where / f"{gun}_aimed.png", own_view(plain, shown, False, 800, 450, aimed(gun)))
         png(where / f"{gun}.png", below(sheet))
         slots.append(beside([grow(slot(plain, shown, 48), 2), grow(slot(quiet, quiet_shown, 48), 2)]))
         print("drew", where / f"{gun}.png")

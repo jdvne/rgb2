@@ -32,7 +32,10 @@ public class GunItem extends Item {
 
 	public static void setRounds(ItemStack stack, int rounds) { stack.set(ModData.AMMO, rounds); }
 
-	public static boolean isSilenced(ItemStack stack) { return stack.contains(ModData.SILENCED); }
+	public static boolean isSilenced(ItemStack stack) { return hasSilencer(stack) && Gun.of(stack).silenceable(); }
+
+	/** A revolver from before those couldn't have one may: it does nothing there, and comes off as from any other gun. */
+	public static boolean hasSilencer(ItemStack stack) { return Gun.of(stack) != null && stack.contains(ModData.SILENCED); }
 
 	public static boolean isBottomless(ItemStack stack) { return Enchants.level(stack, Enchants.BOTTOMLESS_CLIP) > 0; }
 
@@ -63,6 +66,6 @@ public class GunItem extends Item {
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
 		tooltip.add(Text.translatable("tooltip.gunner.rounds", gun.ammo.item().getName(), rounds(stack), gun.stats.magazine()).formatted(Formatting.GRAY));
-		if (isSilenced(stack)) tooltip.add(Text.translatable("tooltip.gunner.silenced").formatted(Formatting.GRAY));
+		if (hasSilencer(stack)) tooltip.add(Text.translatable(gun.silenceable() ? "tooltip.gunner.silenced" : "tooltip.gunner.silencer_useless").formatted(Formatting.GRAY));
 	}
 }

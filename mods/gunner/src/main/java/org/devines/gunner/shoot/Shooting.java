@@ -1,13 +1,17 @@
 package org.devines.gunner.shoot;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -16,6 +20,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
@@ -30,12 +35,14 @@ import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
 import org.devines.gunner.mixin.FloatingTicksAccessor;
 import org.devines.gunner.net.Net;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -86,6 +93,9 @@ public final class Shooting {
 
 		Map<Entity, Wound> wounds = new LinkedHashMap<>();
 		List<Net.End> ends = new ArrayList<>();
+		Bullet bullet = new Bullet(world, shooter, stack);
+		Set<Entity> bounced = new LinkedHashSet<>();
+		Map<BlockPos, BlockHitResult> blocks = new LinkedHashMap<>();
 		float power = 1 + Tuning.POWER * Enchants.level(stack, Enchantments.POWER);
 		if (charge > 0) power *= MathHelper.lerp(Math.min(1, charge), 1, Tuning.CHARGED);
 		for (Vec3d w : ways) {
@@ -100,22 +110,36 @@ public final class Shooting {
 			}
 			crossed.sort((a, b) -> Double.compare(a.distance, b.distance));
 			float left = stats.damage() * power;
-			for (int i = 0; i < crossed.size() && i <= pierce; i++) {
-				Crossing c = crossed.get(i);
-				wounds.computeIfAbsent(c.target, x -> new Wound()).add(left * stats.falloff(c.distance) * (c.head ? Tuning.HEADSHOT : 1), c.head);
-				left *= Tuning.PIERCED;
-				if (i == pierce) {
+			int through = 0;
+			for (Crossing c : crossed) {
+				if (bullet.bouncesOff(c.target)) {
+					bounced.add(c.target);
 					to = from.add(w.multiply(c.distance));
 					block = false;
+					break;
 				}
+				if (Bullet.dodges(c.target)) { wounds.computeIfAbsent(c.target, x -> new Wound()); continue; }
+				wounds.computeIfAbsent(c.target, x -> new Wound()).add(left * stats.falloff(c.distance) * (c.head ? Tuning.HEADSHOT : 1), c.head);
+				left *= Tuning.PIERCED;
+				if (through++ < pierce) continue;
+				to = from.add(w.multiply(c.distance));
+				block = false;
+				break;
 			}
+			if (block) blocks.putIfAbsent(wall.getBlockPos(), wall);
 			ends.add(new Net.End(to, block));
 		}
 
 		List<Struck> struck = new ArrayList<>();
 		wounds.forEach((target, wound) -> {
-			Struck s = hurt(world, shooter, stack, target, wound, way);
+			Struck s = hurt(world, shooter, bullet, stack, target, wound, way);
 			if (s != null) struck.add(s);
+		});
+		for (Entity e : bounced) bullet.bounce(world, e);
+		blocks.forEach((pos, hit) -> {
+			bullet.setPosition(hit.getPos());
+			BlockState state = world.getBlockState(pos);
+			state.onProjectileHit(world, state, hit, bullet);
 		});
 		recoil(shooter, stack, stats, way);
 		boolean silenced = GunItem.isSilenced(stack);
@@ -181,7 +205,7 @@ public final class Shooting {
 
 	private static List<Target> targets(ServerWorld world, LivingEntity shooter, Box around, int rewind) {
 		List<Target> out = new ArrayList<>();
-		for (Entity e : world.getOtherEntities(shooter, around, e -> e.canHit() && !e.isSpectator() && !(e instanceof AbstractDecorationEntity) && !e.isConnectedThroughVehicle(shooter)
+		for (Entity e : world.getOtherEntities(shooter, around, e -> e.canBeHitByProjectile() && !e.isSpectator() && !(e instanceof AbstractDecorationEntity) && !e.isConnectedThroughVehicle(shooter)
 			&& (shooter instanceof PlayerEntity || !shooter.isTeammate(e)))) { // Doglins shoot past each other
 			Vec3d back = Rewind.back(world, e, rewind);
 			Box head = Hitbox.head(e);
@@ -202,22 +226,27 @@ public final class Shooting {
 		}
 	}
 
-	/** All the pellets at once: armor and shields see one blow. Null if it did nothing (PvP off, a shield, a creative player). */
-	private static Struck hurt(ServerWorld world, LivingEntity shooter, ItemStack stack, Entity target, Wound wound, Vec3d way) {
+	/** All the pellets at once: armor and shields see one blow. Null if it hurt nobody (PvP off, a shield, a creative player, an enderman that is gone). */
+	@Nullable private static Struck hurt(ServerWorld world, LivingEntity shooter, Bullet bullet, ItemStack stack, Entity target, Wound wound, Vec3d way) {
+		if (target instanceof ProjectileEntity ball && ball.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE)) { // a ghast's fireball: back where the shooter looks
+			ball.deflect(ProjectileDeflection.REDIRECTED, shooter, shooter, true);
+			return null;
+		}
 		LivingEntity body = target instanceof LivingEntity l ? l : target instanceof EnderDragonPart part ? part.owner : null;
 		float before = body == null ? 0 : body.getHealth() + body.getAbsorptionAmount();
 		boolean wasAlive = body != null && body.isAlive();
 		float damage = shooter instanceof PlayerEntity || !(target instanceof PlayerEntity) ? wound.damage : softened(wound.damage);
-		if (!target.damage(world, new GunDamage(world, shooter, stack, wound.head), damage)) return null;
+		if (!target.damage(world, new GunDamage(world, shooter, bullet, stack, wound.head), damage)) return null;
 		if (body == null) return new Struck(target, wound.pellets, wound.head, wound.damage, target.isRemoved());
+		float now = Math.max(0, body.getHealth()) + body.getAbsorptionAmount();
+		if (now == before) return null;
 		// a small hit doesn't push: many of them in a row would pin whoever they hit
 		if (wound.damage >= Tuning.KNOCKBACK_FROM && body == target) {
 			body.takeKnockback(Math.min(Tuning.KNOCKBACK_MOST, wound.damage * Tuning.KNOCKBACK), -way.x, -way.z);
 			body.velocityModified = true;
 		}
 		if (body instanceof PlayerEntity) body.tiltScreen(-way.x, -way.z);
-		float lost = Math.max(0, before - Math.max(0, body.getHealth()) - body.getAbsorptionAmount());
-		return new Struck(target, wound.pellets, wound.head, lost, wasAlive && body.isDead());
+		return new Struck(target, wound.pellets, wound.head, Math.max(0, before - now), wasAlive && body.isDead());
 	}
 
 	/** Heavy Recoil: back the way the gun points, never faster than the limit, and no fall counts that the push has undone. */
