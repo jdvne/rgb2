@@ -55,8 +55,8 @@ public final class Shooting {
 	/** What a shot did to one target: damage is what it lost, after armor. */
 	public record Struck(Entity target, int pellets, boolean headshot, float damage, boolean killed) {}
 
-	/** What came of a shot: everything hurt, and where the bullets stopped. */
-	public record Result(List<Struck> struck, List<Net.End> ends) {
+	/** What came of a shot: everything hurt, where the bullets stopped, and the hit the shooter is told of, with a mark and a sound: null unless something lost health or broke. */
+	public record Result(List<Struck> struck, List<Net.End> ends, @Nullable Net.Hit hit) {
 		public float damage() { return (float) struck.stream().mapToDouble(Struck::damage).sum(); }
 	}
 
@@ -146,10 +146,10 @@ public final class Shooting {
 		show(world, shooter, hand, silenced, from, ends);
 		sound(world, shooter, gun, silenced, from);
 		if (!silenced) world.emitGameEvent(shooter, GameEvent.PROJECTILE_SHOOT, from);
-		if (shooter instanceof ServerPlayerEntity player && !struck.isEmpty())
-			Net.send(player, new Net.Hit((float) struck.stream().mapToDouble(Struck::damage).sum(), struck.stream().anyMatch(Struck::headshot), struck.stream().anyMatch(Struck::killed)));
+		Net.Hit hit = struck.isEmpty() ? null : new Net.Hit((float) struck.stream().mapToDouble(Struck::damage).sum(), struck.stream().anyMatch(Struck::headshot), struck.stream().anyMatch(Struck::killed));
+		if (shooter instanceof ServerPlayerEntity player && hit != null) Net.send(player, hit);
 		if (shooter instanceof ServerPlayerEntity player && SHOWN_NUMBERS.contains(player.getUuid())) numbers(player, struck);
-		return new Result(List.copyOf(struck), List.copyOf(ends));
+		return new Result(List.copyOf(struck), List.copyOf(ends), hit);
 	}
 
 	private static void numbers(ServerPlayerEntity player, List<Struck> struck) {

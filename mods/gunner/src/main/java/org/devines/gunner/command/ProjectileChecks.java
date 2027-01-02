@@ -26,6 +26,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.devines.gunner.Gun;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.net.Net;
 import org.devines.gunner.shoot.Shooting;
 
 import java.util.function.BiConsumer;
@@ -87,7 +88,7 @@ final class ProjectileChecks {
 		for (ItemStack gun : new ItemStack[]{GunItem.loaded(Gun.HUNTING_RIFLE), piercing()}) {
 			float before = e.getHealth();
 			Shooting.Result r = shoot(e, gun);
-			check.accept(e.getHealth() == before && r.struck().isEmpty() && !r.ends().getFirst().block() && r.ends().getFirst().at().x < behind.getX() - 1, "a bullet ends at " + what + " and does nothing, got " + r);
+			check.accept(e.getHealth() == before && r.struck().isEmpty() && r.hit() == null && !r.ends().getFirst().block() && r.ends().getFirst().at().x < behind.getX() - 1, "a bullet ends at " + what + " and does nothing, got " + r);
 		}
 		clear();
 	}
@@ -103,6 +104,11 @@ final class ProjectileChecks {
 		hurts(Rigs.wither(world, at(8), Direction.WEST, false), "a wither above half health");
 		stops(Rigs.shulker(world, at(8), 0), "a closed shulker");
 		hurts(Rigs.shulker(world, at(8), 100), "an open shulker");
+		HuskEntity safe = husk(8); // as a creative player is
+		safe.setInvulnerable(true);
+		Shooting.Result none = shoot(safe);
+		check.accept(none.struck().isEmpty() && none.hit() == null && safe.hurtTime == 0, "a shot at somebody who can't be hurt is no hit, got " + none);
+		clear();
 		stops(Rigs.still(world, EntityType.BREEZE, at(8), Direction.WEST), "a breeze");
 		for (boolean perched : new boolean[]{true, false}) {
 			EnderDragonEntity dragon = Rigs.dragon(world, at(20), Direction.WEST, perched);
@@ -121,6 +127,12 @@ final class ProjectileChecks {
 			check.accept(enderman.getHealth() == enderman.getMaxHealth() && r.struck().size() == 1 && r.struck().getFirst().target() == behind, "a bullet never hits an enderman, and flies on, got " + r.struck());
 		}
 		clear();
+		for (ItemStack gun : new ItemStack[]{GunItem.loaded(Gun.HUNTING_RIFLE), GunItem.loaded(Gun.SHOTGUN), piercing()}) {
+			enderman = Rigs.still(world, EntityType.ENDERMAN, at(8), Direction.WEST); // the last one is gone
+			Shooting.Result r = shoot(enderman, gun);
+			check.accept(r.hit() == null && r.struck().isEmpty() && enderman.hurtTime == 0 && r.ends().stream().noneMatch(Net.End::block) && r.ends().getFirst().at().x > here.getX() + 20, "a shot at an enderman alone is no hit: no mark, sound, number or dust, got " + r);
+			clear();
+		}
 		// with ground to go to
 		for (BlockPos p : BlockPos.iterate(here.add(0, -1, -12), here.add(24, -1, 12))) world.setBlockState(p, Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
 		try {

@@ -49,7 +49,7 @@ import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "armor", "makers", "models", "doglins",
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "makers", "models", "doglins",
 		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton");
 	static final float HEALTH = 200;
 
@@ -163,6 +163,12 @@ final class Rigs {
 				set(18, 2, 0, Blocks.STONE);
 				world.setBlockState(at(18, 2, 1), Blocks.BELL.getDefaultState().with(net.minecraft.block.BellBlock.FACING, ahead));
 				give(GunItem.loaded(Gun.ASSAULT_RIFLE), enchanted(world, Gun.HUNTING_RIFLE, Enchantments.PIERCING, 4), new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 64));
+				ammo();
+			}
+			case "endermen" -> { // nothing behind them that a bullet could hit instead
+				lane(30, 7);
+				for (int s = -4; s <= 4; s += 4) still(world, EntityType.ENDERMAN, at(8, s, 0), ahead.getOpposite());
+				give(GunItem.loaded(Gun.HUNTING_RIFLE), GunItem.loaded(Gun.ASSAULT_RIFLE), GunItem.loaded(Gun.SHOTGUN), new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 64), new ItemStack(Items.ENDERMAN_SPAWN_EGG, 16));
 				ammo();
 			}
 			case "armor" -> { // one in nothing and one in each set to shoot and bomb; far behind them, somebody who shoots back

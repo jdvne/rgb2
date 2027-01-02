@@ -71,13 +71,13 @@ the new one is empty, plain and has no silencer.
 ## As projectiles
 
 A bullet never flies, but for everything it hits it is an arrow: damage type `gunner:bullet` is in `#minecraft:is_projectile`, and what vanilla asks of the entity that hit is answered by a `shoot/Bullet`, which is never spawned. Mobs' shots
-follow the same rules. Nothing hurt means no hit sound and no mark.
+follow the same rules. Nothing hurt means no hit sound, no mark, no number and nothing on the target, only what vanilla does for an arrow (an enderman's teleport, a breeze's or a shield's sound).
 
 | What is hit | What happens |
 |---|---|
 | Projectile Protection | Works: 8% a level. |
 | Shield, raised | Stops it from the front; not with Piercing, as crossbows. |
-| Wither from half health down, or still forming | Bounces off with a clink. |
+| Wither from half health down, or still forming | Bounces off. |
 | Ender dragon, perched | Bounces off. In flight it is hurt. |
 | Shulker, closed | Bounces off. Open, it is hurt. |
 | Breeze (`#deflects_projectiles`) | Deflects it, harmlessly. |
@@ -225,7 +225,7 @@ and `tools/gen_gunner_armor.py` the armor's (`--preview armor.png` draws it worn
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|armor|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
 `projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
 `armor` has four targets in nothing, a vest, SWAT Gear and a Bomb Suit, gives you all of it with guns, grenades and creepers, and puts a wither skeleton with an AK Rifle at the far end to shoot at you in Survival.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.

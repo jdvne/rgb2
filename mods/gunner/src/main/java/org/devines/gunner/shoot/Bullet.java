@@ -13,7 +13,6 @@ import net.minecraft.entity.mob.ShulkerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.ModItems;
@@ -63,10 +62,9 @@ public final class Bullet extends PersistentProjectileEntity {
 		};
 	}
 
-	/** What is heard of that: a breeze's own sound, or a clink. */
+	/** A breeze's own sound. The others say nothing, as when an arrow drops off them. */
 	void bounce(ServerWorld world, Entity off) {
 		ProjectileDeflection d = off.getProjectileDeflection(this);
 		if (d != ProjectileDeflection.NONE) d.deflect(this, off, world.getRandom());
-		else world.playSound(null, off.getX(), off.getBodyY(0.5), off.getZ(), SoundEvents.ITEM_SHIELD_BLOCK, off.getSoundCategory(), 0.6f, 1.6f);
 	}
 }
