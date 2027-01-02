@@ -1046,6 +1046,31 @@ BLOCKS |= {
 HANDHELDS = {"data_tool_body": handhelds.data_body, "linking_tool": handhelds.linking(False), "linking_tool_pending": handhelds.linking(True),
     **{f"data_tool_lights_{n}": handhelds.data_lights(n) for n in range(len(handhelds.LIGHTS) + 1)}, **{f"data_tool_core_{n}": handhelds.data_core(n) for n in range(handhelds.STAGES + 1)}}
 STILL = ("data_tool_body", "data_tool_lights_0", "data_tool_core_0")
+
+
+def containment(x, y):
+    """A clean white panel with a rounded edge, a gray gasket, a pane of milk glass in the middle and a fastener in each corner."""
+    i, j = min(x, 15 - x), min(y, 15 - y)
+    d = min(i, j)
+    if d == 0: return shade(0xC9D1D8, .82 if x == 15 or y == 15 else 1)
+    if (i, j) == (2, 2): return shade(0x8D99A4, 1)
+    if d == 4 and not (i == 4 and j == 4): return shade(0xA9B4BD, .9 if x == 4 or y == 4 else 1.15)
+    if d > 4: return shade(0xDCEBEF, 1.6 if x + y in (13, 14, 17) else 1.05 if x + y < 15 else .96)
+    return shade(0xEEF2F4, 1.5 if x == 1 or y == 1 else .93 if x == 14 or y == 14 else 1)
+
+
+def armored(x, y):
+    """Overlapping plates of dark steel bolted over a Scrantonum core, which shows as a slit cross between them."""
+    i, j = min(x, 15 - x), min(y, 15 - y)
+    d, far = min(i, j), x == 15 or y == 15
+    if d == 0: return shade(0x2B2E36, .8 if far else 1.15)
+    if 7 in (i, j): return shade(SCRANTONUM, .62 if d < 3 else .9 if (x + y) % 3 else 1.15, RUST) if d > 1 else shade(0x2B2E36, .7)
+    if d == 1 or 6 in (i, j): return shade(0x5C626E, 1.3 if x in (1, 9) or y in (1, 9) else .72)
+    if i in (3, 4) and j in (3, 4): return shade(0xA4ABB6, 1.35 if (x % 8, y % 8) in ((3, 3), (4, 3), (3, 4)) else .7)
+    return shade(0x4B505B, .88 if noise(x, y, 81) > .75 else 1.08 if noise(x, y, 82) > .8 else 1)
+
+
+BLOCKS |= {"light_containment_block": containment, "heavy_containment_block": armored}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
@@ -1643,6 +1668,97 @@ BLOCKS |= {"processing_hull_brace": brace, "processing_hull_beam": beam_bar, "pr
     "processing_hull_copper": worn_copper, "processing_hull_frame": frame_bar, "processing_hull_lining": lining, "processing_hull_feed": feed, "processing_hull_light": lambda x, y: (255, 255, 255, 255)}
 
 
+# ---- the Iron Heart: its frames, its core, and the hull over the finished one (five blocks square) ----
+
+CAST, ROT = 0x84878C, (0x8E4A22, 0xB5622C, 0x6B3418, 0xC98243)
+HEART_TEETH, HEART_PITCH = (20, 8), (20, 8)   # of the great gear and the small ones; pitch radius in pixels
+
+
+def sheet_frame(rusted):
+    """Thin sheets folded into a frame: a rim, two crossed braces with a plate where they meet, and shallow panels between."""
+    def clean(x, y):
+        i, j = min(x, 15 - x), min(y, 15 - y)
+        d, far = min(i, j), x == 15 or y == 15
+        if d == 0: return shade(IRON, .62 if far else 1.08)
+        if (i, j) == (1, 1): return shade(IRON, .5)
+        if d == 1: return shade(IRON, 1.2 if x == 1 or y == 1 else .84)
+        if d == 2: return shade(IRON, .55 if x == 2 or y == 2 else .74)
+        if max(abs(x - 7.5), abs(y - 7.5)) < 2: return shade(IRON, .6 if (x, y) in ((7, 7), (8, 8), (7, 8), (8, 7)) else 1.15 if x + y < 15 else .8)
+        for k in (x - y, x + y - 15):
+            if k in (0, 1): return shade(IRON, 1.16 if k == 0 else .78)
+        return shade(0x9A9DA3, .86 if noise(x, y, 91) > .7 else .95)
+    def px(x, y):
+        light = sum(clean(x, y)[:3]) / 3 / 208
+        n = .7 * noise(x // 3, y // 3, 92) + .3 * noise(x, y, 93)
+        if n < .2: return shade(0xA39A92, light)                                             # a little of the metal is left
+        return shade(ROT[2] if n > .78 else ROT[1] if n < .42 else ROT[0], (.5 + .72 * light) * (1.25 if noise(x, y, 90) > .9 else 1))
+    return px if rusted else clean
+
+
+def cast(x, y, seed=94, color=CAST):
+    """Cast iron: grainy, with a few pits."""
+    n = noise(x, y, seed)
+    return shade(color, .7 if n > .93 else .9 if n > .7 else 1.07 if n < .12 else 1)
+
+
+def heart_plate(x, y):
+    """One side of it: riveted plates, a deep well for the great gear and four for the small ones."""
+    dx, dy = x - 39.5, y - 39.5
+    r, q = math.hypot(dx, dy), math.hypot(abs(dx) - 19.8, abs(dy) - 19.8)
+    if r < 23 or q < 10.6:
+        if (r > 21.8 or r >= 23) and q > 9.4: return shade(CAST, .42)
+        return shade(DARK, .62 if (x + y) % 4 else .8)
+    if r < 24 or q < 11.6: return shade(CAST, 1.2 if dx + dy < 0 else .74)
+    u, v = (x + 8) % 16, (y + 8) % 16
+    if u == 0 or v == 0: return shade(CAST, .48)
+    if u == 1 or v == 1: return shade(CAST, .98)
+    if u in (3, 13) and v in (3, 13): return shade(IRON, 1.05)
+    return cast(x, y, 95, 0x686B71)
+
+
+def heart_brace(x, y):
+    d = min(x, y, 13 - x, 13 - y)
+    return cast(x, y) if d < 0 else shade(CAST, 1.45 if x == 0 or y == 0 else .58) if d == 0 else shade(CAST, .7) if d == 2 and 2 < x + y < 24 else cast(x, y)
+
+
+def heart_beam(x, y): return shade(CAST, 1.4) if y == 0 else shade(CAST, .6) if y == 3 else shade(IRON, 1.1) if x % 8 == 4 and y == 2 else shade(CAST, .66) if x % 16 == 0 else cast(x, y, 96)
+
+
+def heart_gear(size, teeth, n, tooth, hole, spokes, color):
+    """Seen from the front, in a picture n pixels square: open in the middle up to {@code hole}, with holes between its spokes."""
+    m = (n - 1) / 2
+    def px(x, y):
+        dx, dy = x - m, y - m
+        r, t = math.hypot(dx, dy), math.atan2(dy, dx)
+        if r < hole or r > (size if math.cos(teeth * t) > -.02 else size - tooth): return T
+        if spokes and 6.4 < r < size - tooth - 3 and math.cos(spokes * t) < .5: return T
+        if r > size - tooth: return shade(color, 1.35 if r < size - .9 else 1.12)
+        if r > size - tooth - 1: return shade(color, .66)
+        if r < hole + 1: return shade(color, 1.3)
+        return shade(color, 1.28 if 4.5 < r < 5.6 else .78 if r < 4.5 else 1.02 if noise(x, y, 97) < .8 else .88)
+    return px
+
+
+def heart_glow(x, y):
+    """What shines behind the great gear, to be tinted: brightest in the middle."""
+    k = max(.1, 1 - math.hypot(x - 15.5, y - 15.5) / 17)
+    return (*[min(255, int(255 * (k ** .8) * (.9 + .2 * noise(x, y, 98))))] * 3, 255)
+
+
+def heart_flesh(x, y):
+    """The heart itself: dark red iron, with seams that glow, in the shape everyone knows."""
+    dx, dy = (x - 15.5) / 6.6, (16 - y) / 6.4
+    if (dx * dx + dy * dy - 1) ** 3 - dx * dx * dy ** 3 > 0: return T
+    u, v = x - 15.5, y - 15.5
+    if abs(u + .35 * v - 1) < .55 or abs(v - .3 * u + 2) < .5 and u < 1: return shade(0xFF7A2E, 1.15)
+    return shade(0xB3201C, 1.5 if (x, y) in ((11, 11), (12, 11), (11, 12)) else 1.2 if u + v < -5 else .66 if u + v > 4 or noise(x, y, 99) > .82 else .95)
+
+
+HULLS |= {"iron_heart_plate": (heart_plate, 80), "iron_heart_gear": (heart_gear(21.5, 20, 48, 3, 0, 6, 0xA8ABB2), 48), "iron_heart_ring": (heart_gear(21.5, 20, 48, 3, 14.6, 0, 0xA8ABB2), 48),
+    "iron_heart_pinion": (heart_gear(9.4, 8, 32, 2.8, 0, 0, 0xC2A878), 32), "iron_heart_glow": (heart_glow, 32), "iron_heart_flesh": (heart_flesh, 32)}
+BLOCKS |= {"iron_sheet_frame": sheet_frame(False), "iron_sheet_frame_rusted": sheet_frame(True), "iron_heart_brace": heart_brace, "iron_heart_beam": heart_beam, "iron_heart_cast": cast,
+    "iron_heart_bolt": lambda x, y: shade(IRON, (1.15, .9, .74, .5)[min(x, 1) + min(y, 1) if x + y < 3 else 3]), "iron_heart_core_frame": rim(CAST, IRON, lambda x, y: shade(DARK, .7 if (x + y) % 4 else .95))}
+
 PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
     "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
     "perpetual_motion_generator_7": (TNT, STEEL), "perpetual_motion_generator_8": (NETHERITE, ORANGE),
@@ -1682,6 +1798,16 @@ ANIMATED = {
     "processing_experiment_2_block_formed": guess("formed"), "processing_experiment_2_block_charged": guess("charged"), "processing_experiment_2_loop_charged": loop(True), "mekhanite_block": frames(clockwork),
     "gateway_experiment_portal": frames(portal), "gateway_experiment_shard": crystal(0x59E2A0),
 }
+
+
+def small_heart(x, y, f):
+    """Dark red iron that glows brighter with each beat, from a seam across it."""
+    beat = (.1, .9, .6, .35, .8, .5, .3, .2, .1, .05, 0, 0)[f % WHEEL_FRAMES]
+    if y == 7 + (x > 6) - (x > 10) or x == 9 and y > 8: return shade(0xFF6A24, .8 + .5 * beat)
+    return shade(0xA81C18, (.72 if noise(x, y, 89) > .75 else 1.15 if x + y < 13 else .9) + .3 * beat)
+
+
+ANIMATED |= {"iron_heart_core_flesh": frames(small_heart)}
 
 # ---- fastfoot ------------------------------------------------------------------------------------------------------
 

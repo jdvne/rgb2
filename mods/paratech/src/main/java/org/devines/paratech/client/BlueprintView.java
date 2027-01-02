@@ -20,11 +20,16 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModBlocks;
+import org.devines.paratech.heart.IronHeartCoreBlock;
+import org.devines.paratech.heart.IronHeartStructure;
 import org.devines.paratech.machine.Blueprints;
 import org.devines.paratech.machine.ProcessingExperiment2Block;
 import org.devines.paratech.machine.ProcessingStructure;
 
-/** Phantom blocks where the structure around a Processing Experiment 2 still lacks one, and a red outline round each block that doesn't belong. */
+import java.util.List;
+import java.util.function.Predicate;
+
+/** Phantom blocks where the structure around a Processing Experiment 2 or an Iron Heart Core still lacks one, and a red outline round each block that doesn't belong. */
 final class BlueprintView {
 	private static final int ALPHA = 150;
 	private static final float SIZE = 0.8f;
@@ -47,24 +52,35 @@ final class BlueprintView {
 		MatrixStack matrices = context.matrixStack();
 		if (shown == null || matrices == null || context.consumers() == null || context.world().getRegistryKey() != dimension) return;
 		Vec3d eye = context.camera().getPos();
-		BlockState heart = context.world().getBlockState(shown.pos());
-		if (!shown.pos().isWithinDistance(eye, RANGE) || !heart.isOf(ModBlocks.PROCESSING_EXPERIMENT_2) || heart.get(ProcessingExperiment2Block.STAGE) != ProcessingExperiment2Block.Stage.LOOSE) return;
+		if (!shown.pos().isWithinDistance(eye, RANGE)) return;
 		var blocks = MinecraftClient.getInstance().getBlockRenderManager();
-		for (ProcessingStructure.Spot spot : ProcessingStructure.spots(shown.door())) {
+		for (Phantom spot : phantoms(context.world().getBlockState(shown.pos()))) {
 			BlockPos at = shown.pos().add(spot.offset());
 			BlockState there = context.world().getBlockState(at);
-			if (spot.part().fits(there)) continue;
+			if (spot.fits().test(there)) continue;
 			matrices.push();
 			matrices.translate(at.getX() - eye.x, at.getY() - eye.y, at.getZ() - eye.z);
-			if (there.isReplaceable()) {
+			if (there.isReplaceable() && !spot.block().isAir()) {
 				matrices.translate(0.5, 0.5, 0.5);
 				matrices.scale(SIZE, SIZE, SIZE);
 				matrices.translate(-0.5, -0.5, -0.5);
 				VertexConsumer ghost = new Ghost(context.consumers().getBuffer(TexturedRenderLayers.getItemEntityTranslucentCull()));
-				blocks.renderBlockAsEntity(ProcessingStructure.example(spot.part(), shown.door()), matrices, layer -> ghost, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
+				blocks.renderBlockAsEntity(spot.block(), matrices, layer -> ghost, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
 			} else VertexRendering.drawBox(matrices, context.consumers().getBuffer(RenderLayer.getLines()), new Box(0, 0, 0, 1, 1, 1).expand(0.005), 1f, 0.2f, 0.2f, 1f);
 			matrices.pop();
 		}
+	}
+
+	/** What belongs in a place, seen from the middle. */
+	private record Phantom(BlockPos offset, Predicate<BlockState> fits, BlockState block) {}
+
+	/** What is to be built round this block: nothing if it is finished, or some other block by now. */
+	private static List<Phantom> phantoms(BlockState middle) {
+		if (middle.isOf(ModBlocks.PROCESSING_EXPERIMENT_2) && middle.get(ProcessingExperiment2Block.STAGE) == ProcessingExperiment2Block.Stage.LOOSE)
+			return ProcessingStructure.spots(shown.door()).stream().map(s -> new Phantom(s.offset(), s.part()::fits, ProcessingStructure.example(s.part(), shown.door()))).toList();
+		if (middle.isOf(ModBlocks.IRON_HEART_CORE) && !middle.get(IronHeartCoreBlock.ACTIVE))
+			return IronHeartStructure.spots(shown.door().getAxis()).stream().map(s -> new Phantom(s.offset(), s.part()::fits, IronHeartStructure.example(s.part()))).toList();
+		return List.of();
 	}
 
 	/** Makes whatever is drawn through it half see-through, and a little blue. */

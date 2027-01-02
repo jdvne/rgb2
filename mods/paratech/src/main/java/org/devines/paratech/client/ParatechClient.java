@@ -65,6 +65,9 @@ public class ParatechClient implements ClientModInitializer {
 		BridgeTrailView.register();
 		BlueprintView.register();
 		HullRenderer.register();
+		BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.IRON_HEART_CORE, RenderLayer.getCutout());
+		HeartRenderer.register();
+		HeartPull.register();
 		ObeliskMemory.register();
 		StairCopies.register();
 		OwnLift.register();

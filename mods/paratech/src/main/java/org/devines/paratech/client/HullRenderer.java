@@ -46,7 +46,7 @@ final class HullRenderer implements BlockEntityRenderer<ProcessingExperiment2Blo
 	private static final double FAR = 72, NO_ARCS = 64;
 
 	private static final HullMesh NOTHING = new HullMesh(List.of());
-	private static final Side[] SIDES = new Side[6];
+	static final Side[] SIDES = new Side[6];
 	static {
 		for (Direction d : Direction.values()) SIDES[d.ordinal()] = new Side(vector(right(d)), vector(up(d)), vector(d)); // down and up, north and south, west and east: each next to the one behind it
 	}
@@ -64,8 +64,8 @@ final class HullRenderer implements BlockEntityRenderer<ProcessingExperiment2Blo
 
 	private static Identifier hull(String name) { return Paratech.id("block/hull/" + name); }
 	private static int[] vector(Direction d) { return new int[]{d.getOffsetX(), d.getOffsetY(), d.getOffsetZ()}; }
-	private static Direction right(Direction side) { return side.getAxis().isHorizontal() ? side.rotateYCounterclockwise() : Direction.EAST; }
-	private static Direction up(Direction side) { return side.getAxis().isHorizontal() ? Direction.UP : side == Direction.UP ? Direction.NORTH : Direction.SOUTH; }
+	static Direction right(Direction side) { return side.getAxis().isHorizontal() ? side.rotateYCounterclockwise() : Direction.EAST; }
+	static Direction up(Direction side) { return side.getAxis().isHorizontal() ? Direction.UP : side == Direction.UP ? Direction.NORTH : Direction.SOUTH; }
 
 	static void register() {
 		ModelLoadingPlugin.register(plugin -> plugin.addModels(SHUT, OPEN, FEED, GEARS));
@@ -88,7 +88,7 @@ final class HullRenderer implements BlockEntityRenderer<ProcessingExperiment2Blo
 		long now = world.getTime();
 		if (view.lit != now) {
 			view.lit = now;
-			for (Direction d : Direction.values()) view.light[d.ordinal()] = light(world, middle, d);
+			for (Direction d : Direction.values()) view.light[d.ordinal()] = light(world, middle, d, 3);
 		}
 
 		Shown shown = be.shown();
@@ -127,12 +127,13 @@ final class HullRenderer implements BlockEntityRenderer<ProcessingExperiment2Blo
 		matrices.pop();
 	}
 
-	/** The light of the places in front of a side, as {@link HullMesh#draw} wants it. */
-	private static int[] light(World world, BlockPos middle, Direction side) {
-		int[] out = new int[HullMesh.TILES * HullMesh.TILES];
+	/** The light of the places in front of a side this many blocks square, as {@link HullMesh#draw} wants it. */
+	static int[] light(World world, BlockPos middle, Direction side, int blocks) {
+		int n = blocks + 2, reach = n / 2;
+		int[] out = new int[n * n];
 		BlockPos.Mutable at = new BlockPos.Mutable();
 		for (int i = 0; i < out.length; i++) {
-			at.set(middle).move(side, 2).move(right(side), i % HullMesh.TILES - 2).move(up(side), 2 - i / HullMesh.TILES);
+			at.set(middle).move(side, reach).move(right(side), i % n - reach).move(up(side), reach - i / n);
 			out[i] = world.getBlockState(at).isOpaqueFullCube() ? -1 : WorldRenderer.getLightmapCoordinates(world, at);
 		}
 		return out;
@@ -144,6 +145,11 @@ final class HullRenderer implements BlockEntityRenderer<ProcessingExperiment2Blo
 		HullMesh mesh = meshes.get(model);
 		if (mesh != null) return mesh;
 		if (meshes.size() >= 8) meshes.clear(); // those of before a reload
+		meshes.put(model, mesh = bake(model, 3));
+		return mesh;
+	}
+
+	static HullMesh bake(BakedModel model, int blocks) {
 		List<HullMesh.Quad> quads = new ArrayList<>();
 		for (BakedQuad q : model.getQuads(null, null, Random.create(0))) {
 			int[] data = q.getVertexData();
@@ -155,7 +161,6 @@ final class HullRenderer implements BlockEntityRenderer<ProcessingExperiment2Blo
 			}
 			quads.add(new HullMesh.Quad(at, uv, q.getLightEmission() > 0));
 		}
-		meshes.put(model, mesh = new HullMesh(quads));
-		return mesh;
+		return new HullMesh(quads, blocks);
 	}
 }

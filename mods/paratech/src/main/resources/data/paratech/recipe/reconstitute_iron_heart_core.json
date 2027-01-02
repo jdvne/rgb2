@@ -1,0 +1,22 @@
+{
+  "type": "paratech:reconstitution",
+  "pattern": [
+    "EBE",
+    "BFB",
+    "EBE"
+  ],
+  "corners": "SSSS",
+  "key": {
+    "E": "paratech:encoded_iron_ingot",
+    "B": "paratech:iron_gearbox",
+    "F": "paratech:iron_gearbox_frame",
+    "S": "paratech:hyper_compressed_iron_sheet"
+  },
+  "data": [
+    "processing_2",
+    "thaumaturgy_3"
+  ],
+  "result": {
+    "id": "paratech:iron_heart_core"
+  }
+}

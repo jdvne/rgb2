@@ -162,5 +162,17 @@ public final class Tuning {
 	/** The tools: how many times as fast they mine what is anomalous, and as hard the sword hits what is. */
 	public static final float SCRANTONUM_MINING = 2, SCRANTONUM_STRIKE = 1.5f;
 
+	// ---- the iron heart -----------------------------------------------------------------------------------------------
+	/** Blocks from its middle to where it is heard, wailing or droning, and to where it calls players. {@code tools/gen_paratech_sounds.py} has the same number. */
+	public static final float HEART_RANGE = 96;
+	/** Ten minutes unhurt, and it calls. */
+	public static final int HEART_PATIENCE = 12_000;
+	/** Half hearts for an iron ingot, and how many of one blow count at most: a stack's worth. */
+	public static final float HEART_PER_INGOT = 20, HEART_BLOW_MOST = 64 * HEART_PER_INGOT;
+	/** Ticks between two wails. */
+	public static final int HEART_WAIL = 20;
+	/** Ticks for it to clean one rusted frame: the most it can have, 46, take under eight minutes. */
+	public static final int HEART_MEND = 200;
+
 	private Tuning() {}
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EQE",
+    "QGQ",
+    "EQE"
+  ],
+  "key": {
+    "E": "paratech:encoded_iron_ingot",
+    "Q": "minecraft:quartz",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "paratech:light_containment_block",
+    "count": 1
+  }
+}
