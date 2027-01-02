@@ -21,7 +21,6 @@ import java.util.Optional;
 public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerDisplays(DisplayRegistry registry) {
-		if (!SynGunnerRei.enabled()) return;
 		for (Gun gun : Gun.values()) {
 			if (gun.hold == Gun.Hold.ONE_HAND) info(gun.item(), "pair");
 			if (!gun.silenceable()) continue;

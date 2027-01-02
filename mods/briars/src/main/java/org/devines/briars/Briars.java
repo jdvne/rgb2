@@ -10,7 +10,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.GameRules;
-import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,7 +45,6 @@ public class Briars implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		KUDZU_SPREADS = GameRuleRegistry.register("doKudzuSpread", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
 		QUICKSAND = GameRuleRegistry.register("doQuicksand", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
 		ModBlocks.register();

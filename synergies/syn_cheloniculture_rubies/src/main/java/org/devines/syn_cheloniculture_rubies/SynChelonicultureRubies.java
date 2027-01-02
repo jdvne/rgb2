@@ -13,7 +13,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import org.devines.cheloniculture.ModBlocks;
-import org.devines.packcore.PackCore;
 import org.devines.rubies.ModItems;
 import org.devines.rubies.command.RubiesCommand;
 import org.devines.rubies.recipe.ModRecipes;
@@ -34,7 +33,6 @@ public class SynChelonicultureRubies implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		RubiesCommand.EXTRA_CHECKS.add((world, check) -> {
 			SingleStackRecipeInput in = new SingleStackRecipeInput(new ItemStack(Items.END_STONE));
 			ItemStack out = world.getRecipeManager().getFirstMatch(ModRecipes.GRINDING, in, world).map(r -> r.value().craft(in, world.getRegistryManager())).orElse(ItemStack.EMPTY);

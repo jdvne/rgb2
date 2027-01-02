@@ -31,7 +31,6 @@ public class PlaytestClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		if (!PackCore.isEnabled(Playtest.MOD_ID)) return;
 		KeyBinding pass = key("pass", GLFW.GLFW_KEY_Y), fail = key("fail", GLFW.GLFW_KEY_N), skip = key("skip", GLFW.GLFW_KEY_COMMA);
 		KeyBinding prev = key("prev", GLFW.GLFW_KEY_LEFT_BRACKET), next = key("next", GLFW.GLFW_KEY_RIGHT_BRACKET);
 		KeyBinding run = key("run", GLFW.GLFW_KEY_APOSTROPHE), note = key("note", GLFW.GLFW_KEY_SEMICOLON);

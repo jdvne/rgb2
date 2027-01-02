@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "paratech:scrantonum_pickaxe",
-      "required": false
-    }
+    "paratech:scrantonum_pickaxe"
   ]
 }

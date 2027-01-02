@@ -9,7 +9,6 @@ import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.world.World;
-import org.devines.gunner.Gunner;
 import org.devines.gunner.mob.MobGuns;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,5 +21,5 @@ public abstract class GunGoalMixin extends MobEntity {
 	private GunGoalMixin(EntityType<? extends MobEntity> type, World world) { super(type, world); }
 
 	@Inject(method = "initGoals", at = @At("TAIL"))
-	private void gunner$canShoot(CallbackInfo ci) { if (Gunner.enabled()) goalSelector.add(MobGuns.priority(this), MobGuns.goal(this)); }
+	private void gunner$canShoot(CallbackInfo ci) { goalSelector.add(MobGuns.priority(this), MobGuns.goal(this)); }
 }

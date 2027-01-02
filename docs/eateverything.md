@@ -48,9 +48,9 @@ saturation, Regeneration 30 s, Absorption 3 min, Haste 3 min; stacks to 16; the 
 | Ingredient | How |
 |---|---|
 | Cabbage | Cabbage crop (from Cabbage Seeds, on farmland; grows slowly, like beetroot). Seeds come from **wild cabbage** on grass (a patch every ~12 chunks) and from harvests. A cabbage also crafts into 2 seeds. |
-| Mustard | 3 Mustard Seeds + glass bottle. Seeds come from the mustard crop and from **wild mustard** on grass (rarer: a patch every ~24 chunks). |
+| Mustard | From the burr mill ([With Rubies](#with-rubies-synergiessyn_eateverything_rubies)). Seeds come from the mustard crop and from **wild mustard** on grass (rarer: a patch every ~24 chunks). |
 | Peppercorns | Use a ripe (red) **peppercorn vine** to pick 1-2 (or break it for 1-3). Vines generate on trees in jungles and swamps, spread exactly like vanilla vines, ripen on random ticks (bone meal ripens them), and are climbable. Shears collect the vine. |
-| Bottle of Oil | Shapeless: 3 pumpkin seeds + glass bottle, or 3 melon seeds + glass bottle (stacks to 16). |
+| Bottle of Oil | From the burr mill, too (stacks to 16). |
 | Mayonnaise | Shapeless: oil + egg. |
 | Yeast | Shapeless: sugar + brown or red mushroom → 2 yeast. |
 | Mead | Brewing stand: honey bottles in the bottle slots, yeast on top. A drink like a honey bottle (stacks to 16): Strength, Speed and Weakness for 30 s. |
@@ -64,9 +64,7 @@ saturation, Regeneration 30 s, Absorption 3 min, Haste 3 min; stacks to 16; the 
 
 ## With Rubies (`synergies/syn_eateverything_rubies`)
 
-With the burr mill around, coleslaw's makings must be milled: the mill recipes replace the hand recipes for mustard, oil
-and peppercorn coleslaw. Those eateverything recipes carry a `packcore:mods_enabled` load condition, so they exist only
-while this synergy is off. Mayonnaise (egg + oil) is unchanged. Every burr mill recipe is in REI (`synergies/syn_rei_rubies`).
+Coleslaw's makings must be milled in the burr mill: mustard, oil and coleslaw's pepper have no recipe by hand. Every burr mill recipe is in REI (`synergies/syn_rei_rubies`).
 
 | Burr mill | Gives | Then |
 |---|---|---|
@@ -76,7 +74,7 @@ while this synergy is off. Mayonnaise (egg + oil) is unchanged. Every burr mill 
 | Sunflower | 3 Oil Drops | |
 
 Every recipe names one item per slot, with no tags or either/or lists, so recipe viewers (REI) show each recipe plainly;
-a variant gets its own recipe instead (oil from pumpkin or melon seeds, one grinding recipe per seed).
+a variant gets its own recipe instead (one grinding recipe per seed).
 
 Its self-test checks run inside `/eateverything selftest` (`EatCommand.EXTRA_CHECKS`); its tutorial ("Milling for
 coleslaw") registers only when Try It Out is loaded.

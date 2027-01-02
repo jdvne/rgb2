@@ -1,20 +1,8 @@
 {
   "values": [
-    {
-      "id": "paratech:scrantonum_helmet",
-      "required": false
-    },
-    {
-      "id": "paratech:scrantonum_chestplate",
-      "required": false
-    },
-    {
-      "id": "paratech:scrantonum_leggings",
-      "required": false
-    },
-    {
-      "id": "paratech:scrantonum_boots",
-      "required": false
-    }
+    "paratech:scrantonum_helmet",
+    "paratech:scrantonum_chestplate",
+    "paratech:scrantonum_leggings",
+    "paratech:scrantonum_boots"
   ]
 }

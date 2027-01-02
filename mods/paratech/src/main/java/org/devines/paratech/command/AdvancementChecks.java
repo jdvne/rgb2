@@ -93,10 +93,6 @@ final class AdvancementChecks {
 		try (var dir = Files.list(mod.findPath("data/paratech/advancement").orElseThrow())) { files = dir.filter(p -> !p.endsWith("unlock_recipes.json")).toList(); }
 		catch (IOException e) { throw new UncheckedIOException(e); }
 		check.accept(all.size() >= 11 && all.size() == files.size(), "all " + files.size() + " advancements load, got " + all.size());
-		for (Path file : files) {
-			try { check.accept(Files.readString(file).contains("\"packcore:mods_enabled\""), file.getFileName() + " goes when Paratech is switched off"); }
-			catch (IOException e) { throw new UncheckedIOException(e); }
-		}
 		AdvancementDisplay root = entry("root").value().display().orElseThrow();
 		check.accept(!root.shouldShowToast() && !root.shouldAnnounceToChat() && root.getDescription().getString().equals("Welcome to the world of the anomalous."), "the root comes without a popup or a chat message, as vanilla's do, and welcomes: " + root.getDescription().getString());
 		for (AdvancementEntry entry : all) {

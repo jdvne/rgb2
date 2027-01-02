@@ -1,14 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "packcore:mods_enabled",
-      "values": [
-        "gunner",
-        "rubies",
-        "paratech"
-      ]
-    }
-  ],
   "type": "gunner:outpost",
   "biomes": "#gunner:has_structure/outpost",
   "spawn_overrides": {

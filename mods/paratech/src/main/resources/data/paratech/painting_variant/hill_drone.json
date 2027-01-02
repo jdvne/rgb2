@@ -1,12 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "packcore:mods_enabled",
-      "values": [
-        "paratech"
-      ]
-    }
-  ],
   "asset_id": "paratech:hill_drone",
   "width": 4,
   "height": 2,

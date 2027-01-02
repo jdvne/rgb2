@@ -36,7 +36,6 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import org.devines.packcore.PackCore;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.ModItems;
 import org.devines.rubies.Spu;
@@ -66,7 +65,7 @@ import java.util.stream.IntStream;
 public class SynReiRubies implements ModInitializer {
 	@Override
 	public void onInitialize() {
-		if (PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) RubiesCommand.EXTRA_CHECKS.add(SynReiRubies::selftest);
+		RubiesCommand.EXTRA_CHECKS.add(SynReiRubies::selftest);
 	}
 
 	/** Looks at the displays REI made on this server and sends to its players, not at ones made for the test. */

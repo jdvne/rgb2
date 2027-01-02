@@ -2,7 +2,6 @@ package org.devines.eateverything;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,7 +12,6 @@ public class EatEverything implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		ModBlocks.register();
 		ModFoods.register();
 		ModBrewing.register();

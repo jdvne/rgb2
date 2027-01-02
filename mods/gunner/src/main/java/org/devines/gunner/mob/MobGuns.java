@@ -26,7 +26,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ServerWorldAccess;
 import org.devines.gunner.Arsenal;
 import org.devines.gunner.Gun;
-import org.devines.gunner.Gunner;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
 import org.jetbrains.annotations.Nullable;
@@ -50,7 +49,7 @@ public final class MobGuns {
 
 	/** At the end of vanilla's own outfitting. Not in world generation, which runs on other threads and has no nearest player. */
 	public static void spawned(MobEntity mob, ServerWorldAccess world, SpawnReason reason) {
-		if (!Gunner.enabled() || reason == SpawnReason.CONVERSION || !(world instanceof ServerWorld w)) return;
+		if (reason == SpawnReason.CONVERSION || !(world instanceof ServerWorld w)) return;
 		maybeArm(mob, w.getClosestPlayer(mob, -1), w.getRandom());
 	}
 
@@ -92,7 +91,7 @@ public final class MobGuns {
 
 	/** Any gun before any other weapon. Null where vanilla should decide: between two guns, or between none. */
 	@Nullable public static Boolean prefers(ItemStack found, ItemStack held, EquipmentSlot slot) {
-		if (slot != EquipmentSlot.MAINHAND || !Gunner.enabled()) return null;
+		if (slot != EquipmentSlot.MAINHAND) return null;
 		boolean a = Gun.of(found) != null, b = Gun.of(held) != null;
 		return a == b ? null : a;
 	}

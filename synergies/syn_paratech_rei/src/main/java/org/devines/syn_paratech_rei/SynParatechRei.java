@@ -7,7 +7,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.registry.Registries;
 import net.minecraft.recipe.RecipeEntry;
-import org.devines.packcore.PackCore;
 import org.devines.packcore.PowerChecks;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.command.Selftest;
@@ -26,7 +25,6 @@ import java.util.Map;
 public class SynParatechRei implements ModInitializer {
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		Selftest.EXTRA_CHECKS.add((world, check) -> PowerChecks.language(ReiCommonPlugin.MOD_ID, check));
 		Selftest.EXTRA_CHECKS.add((world, check) -> {
 			var pages = DataDisplay.all();

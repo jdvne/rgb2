@@ -4,7 +4,6 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import org.devines.rubies.command.RubiesCommand;
 import org.devines.rubies.recipe.ModRecipes;
-import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,7 +19,6 @@ public class Rubies implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		ModComponents.register();
 		ModBlocks.register();
 		ModItems.register();

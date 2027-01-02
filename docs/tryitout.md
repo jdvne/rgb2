@@ -31,7 +31,7 @@ entrypoint, so the mod still runs without Try It Out:
 2. `fabric.mod.json`: `"entrypoints": { "tryitout": ["org.devines.mymod.tutorial.MyModTutorials"] }` and
    `"suggests": { "tryitout": "*" }` (not `depends`).
 3. `MyModTutorials implements TutorialProvider`. Try It Out calls every `"tryitout"` entrypoint once, on both sides, after
-   all mods have initialized, and only if Try It Out and the declaring mod are both enabled. Nothing outside `tutorial/`
+   all mods have initialized. Nothing outside `tutorial/`
    may reference a Try It Out class.
 
 ```java
@@ -53,7 +53,7 @@ public void registerTutorials() {
 - `.survival()` right after a `scene` puts the player in survival (healed and fed) until the next scene. Use it whenever a step asks the player to
   mine, harvest or break something for its drops: creative drops nothing. Give the tools it takes.
 - A tutorial that needs two mods (a synergy's, declared by the synergy module the same way) lists them with
-  `.mods("a", "b")`; it is hidden unless all are enabled.
+  `.mods("a", "b")`; the list groups it under both.
 - Text goes in the declaring mod's own lang file: `tutorial.<ns>.<path>` (title), `.summary`, `.<step>` and `.<step>.text`.
 - `%s` in a summary or step text is filled by `.with(...)`, called after that step (before the first step for the summary). Never write an
   amount of power out: pass `Power.asText(rf)`, which reads in the player's own unit.

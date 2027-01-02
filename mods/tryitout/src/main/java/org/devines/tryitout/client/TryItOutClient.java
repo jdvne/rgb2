@@ -26,7 +26,6 @@ public class TryItOutClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		if (!PackCore.isEnabled(TryItOut.MOD_ID)) return;
 		KeyBinding open = KeyBindingHelper.registerKeyBinding(new KeyBinding("tryitout.key.open", GLFW.GLFW_KEY_H, "tryitout.key.category"));
 		KeyBinding next = KeyBindingHelper.registerKeyBinding(new KeyBinding("tryitout.key.next", GLFW.GLFW_KEY_J, "tryitout.key.category"));
 

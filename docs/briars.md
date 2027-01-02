@@ -12,9 +12,7 @@ build. A briar is a thorny bush that snags you as you go by. You can cut its tho
   their thorns can be harvested, but everything made of them is thorny too: it hurts its owner as well, and nothing you need takes a briar.
 - **Small stakes.** Half hearts, a few seconds of slowness, a lost minute. Nothing that kills a hardcore run by itself
   (quicksand is the exception, by design: see below).
-- **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`, `doQuicksand`), and the whole mod can be
-  soft-disabled in `config/packcore.json` like any other. So that the game still starts then, its worldgen files have a
-  load condition and its entries in vanilla's tags are `"required": false`: do the same with new ones.
+- **Off switch.** Anything that spreads or acts by itself has a gamerule (`doKudzuSpread`, `doQuicksand`).
 
 Every item is in the *Briars* creative tab, and in the vanilla tabs where it fits.
 
@@ -67,7 +65,6 @@ Issue #61. **Use an axe** on something thorny and you get 1 to 3 **Briars** (the
   - **Otherwise it's a cactus**: same shape, sounds, hardness and tags (camels eat it), smelts into green dye, composts as well. The two stand on each
     other in any mix and count as one column up to three high (`mixin/CactusBlockMixin`, all that is changed about vanilla's).
   - Mobs don't fear it: to them it's a plain obstacle. There is no potted one.
-  - With the mod soft-disabled it isn't registered, like every other Briars block: it is gone from the chunks loaded meanwhile.
 
 What briars make:
 

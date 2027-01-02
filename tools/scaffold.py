@@ -35,7 +35,6 @@ def make(kind, mid, name, desc, depends, init_extra="", external=()):
     write(java / f"{cls}.java", f"""package {pkg};
 
 import net.fabricmc.api.ModInitializer;
-import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,7 +44,6 @@ public class {cls} implements ModInitializer {{
 
 	@Override
 	public void onInitialize() {{
-		if (!PackCore.isEnabled(MOD_ID)) return;
 {init_extra}		LOGGER.info("{name} loaded");
 	}}
 }}

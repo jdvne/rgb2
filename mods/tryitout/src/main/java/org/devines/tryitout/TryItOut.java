@@ -21,7 +21,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -71,15 +70,13 @@ public class TryItOut implements ModInitializer {
 	private static boolean providersLoaded;
 
 	/**
-	 * Calls every enabled mod's {@code "tryitout"} entrypoint, once. Done on first use rather than in {@link #onInitialize}
+	 * Calls every mod's {@code "tryitout"} entrypoint, once. Done on first use rather than in {@link #onInitialize}
 	 * so the providers run after every mod's own initializer, whatever order Fabric runs those in.
 	 */
 	private static synchronized void loadProviders() {
-		if (providersLoaded || !PackCore.isEnabled(MOD_ID)) return;
+		if (providersLoaded) return;
 		providersLoaded = true;
 		for (EntrypointContainer<TutorialProvider> c : FabricLoader.getInstance().getEntrypointContainers(MOD_ID, TutorialProvider.class)) {
-			String mod = c.getProvider().getMetadata().getId();
-			if (!PackCore.isEnabled(mod)) continue;
 			c.getEntrypoint().registerTutorials();
 		}
 		LOGGER.info("Try It Out: {} tutorials", TUTORIALS.size());
@@ -87,14 +84,13 @@ public class TryItOut implements ModInitializer {
 
 	public static synchronized Tutorial get(Identifier id) {
 		loadProviders();
-		Tutorial t = TUTORIALS.get(id);
-		return t != null && t.available() ? t : null;
+		return TUTORIALS.get(id);
 	}
 
-	/** Every available tutorial, grouped by the mods it covers, then by order and id. */
+	/** Every tutorial, grouped by the mods it covers, then by order and id. */
 	public static synchronized List<Tutorial> all() {
 		loadProviders();
-		List<Tutorial> list = new ArrayList<>(TUTORIALS.values().stream().filter(Tutorial::available).toList());
+		List<Tutorial> list = new ArrayList<>(TUTORIALS.values());
 		list.sort(Comparator.<Tutorial, String>comparing(t -> String.join("+", t.mods())).thenComparingInt(Tutorial::order).thenComparing(t -> t.id().toString()));
 		return list;
 	}
@@ -194,7 +190,6 @@ public class TryItOut implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		PayloadTypeRegistry.playC2S().register(RunPayload.ID, RunPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(LeavePayload.ID, LeavePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(ProgressPayload.ID, ProgressPayload.CODEC);

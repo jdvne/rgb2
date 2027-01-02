@@ -1,7 +1,6 @@
 # Gunner
 
-Lead, guns and what they fire (issue #85). It is built of Rubies' machines and Paratech's carbon steel, so it needs both mods: a pack without one of them
-builds without Gunner (the root `build.gradle` says so), and when one is soft-disabled Gunner turns itself off (`Gunner.enabled()`).
+Lead, guns and what they fire (issue #85). It is built of Rubies' machines and Paratech's carbon steel, so it needs both mods.
 
 Every tunable number is in `mods/gunner/src/main/java/org/devines/gunner/Tuning.java`. Damage here is in half hearts, before armor.
 

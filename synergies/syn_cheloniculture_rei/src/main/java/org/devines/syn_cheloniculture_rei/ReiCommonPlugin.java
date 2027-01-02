@@ -8,7 +8,6 @@ import me.shedaniel.rei.api.common.plugins.REICommonPlugin;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.item.ItemStack;
-import org.devines.packcore.PackCore;
 
 import java.util.function.BiFunction;
 
@@ -16,14 +15,12 @@ import java.util.function.BiFunction;
 public class ReiCommonPlugin implements REICommonPlugin {
 	@Override
 	public void registerEntryTypes(EntryTypeRegistry registry) {
-		if (!PackCore.isEnabled(ReiClientPlugin.MOD_ID)) return;
 		registry.register(TurtleEntries.TYPE, TurtleEntries.DEFINITION);
 	}
 
 	/** Our potions are {@code minecraft:potion} stacks; list them (mod tooltip, "@" search) under the mod that brews them. */
 	@Override
 	public void registerEntrySettingsAdapters(EntrySettingsAdapterRegistry registry) {
-		if (!PackCore.isEnabled(ReiClientPlugin.MOD_ID)) return;
 		registry.register(VanillaEntryTypes.ITEM, EntryStack.Settings.CONTAINING_NS, (entry, settings, value) -> {
 			String ns = potionNamespace(entry.getValue());
 			if (!"cheloniculture".equals(ns)) return value;

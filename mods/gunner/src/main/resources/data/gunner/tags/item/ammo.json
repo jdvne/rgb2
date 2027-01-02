@@ -1,21 +1,9 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "gunner:pistol_round",
-      "required": false
-    },
-    {
-      "id": "gunner:rifle_round",
-      "required": false
-    },
-    {
-      "id": "gunner:heavy_round",
-      "required": false
-    },
-    {
-      "id": "gunner:shotgun_shell",
-      "required": false
-    }
+    "gunner:pistol_round",
+    "gunner:rifle_round",
+    "gunner:heavy_round",
+    "gunner:shotgun_shell"
   ]
 }

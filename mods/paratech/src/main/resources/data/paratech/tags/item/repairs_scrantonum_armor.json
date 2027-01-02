@@ -1,8 +1,5 @@
 {
   "values": [
-    {
-      "id": "paratech:scrantonum_ingot",
-      "required": false
-    }
+    "paratech:scrantonum_ingot"
   ]
 }

@@ -72,8 +72,6 @@ public final class Cognitohazards {
 	private static final RegistryKey<DamageType> OVERHEATING = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Paratech.id("overheating"));
 	/** Mobs with no eyes for them. */
 	private static final TagKey<EntityType<?>> SEES_NO_GLYPHS = TagKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("sees_no_glyphs"));
-	/** False while the mod is switched off: mobs tick all the same. */
-	private static boolean on;
 
 	private static Set<Cognitohazard> set(Collection<Cognitohazard> from) { return from.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(from)); }
 	static int pack(Set<Cognitohazard> hazards) { return hazards.stream().mapToInt(h -> 1 << h.ordinal()).sum(); }
@@ -209,7 +207,6 @@ public final class Cognitohazards {
 	}
 
 	public static void register() {
-		on = true;
 		ServerTickEvents.END_WORLD_TICK.register(Cognitohazards::tick);
 		EntitySleepEvents.START_SLEEPING.register((entity, pos) -> lay(entity));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !source.isIn(DamageTypeTags.IS_FREEZING) || !has(entity, Cognitohazard.OVERHEATING));
@@ -243,7 +240,7 @@ public final class Cognitohazards {
 	}
 
 	/** From the mob's own tick. */
-	public static void tickMob(ServerWorld world, MobEntity mob) { if (on && mob.isAlive()) tick(world, mob, Tuning.GLYPH_INTERVAL_MOBS); }
+	public static void tickMob(ServerWorld world, MobEntity mob) { if (mob.isAlive()) tick(world, mob, Tuning.GLYPH_INTERVAL_MOBS); }
 
 	private Cognitohazards() {}
 }

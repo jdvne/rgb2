@@ -23,7 +23,7 @@ public final class Tools {
 	/** Blocks and creatures that are magical or anomalous. Anything new of the kind only needs to be in the tag. */
 	public static final TagKey<Block> ANOMALOUS_BLOCKS = TagKey.of(RegistryKeys.BLOCK, Paratech.id("anomalous"));
 	public static final TagKey<EntityType<?>> ANOMALOUS_CREATURES = TagKey.of(RegistryKeys.ENTITY_TYPE, Paratech.id("anomalous"));
-	/** The tools are found by tag, so that this works while the mod is switched off, too. */
+	/** The tools are found by tag. */
 	private static final TagKey<Item> MINING = TagKey.of(RegistryKeys.ITEM, Paratech.id("scrantonum_mining_tools")), SWORDS = TagKey.of(RegistryKeys.ITEM, Paratech.id("scrantonum_swords"));
 
 	/** How fast a player breaks a block, everything else counted in, so that it is twice as fast with Efficiency and Haste as well. */

@@ -1,15 +1,15 @@
 {
   "values": [
     "minecraft:sweet_berry_bush",
-    {"id": "briars:bramble", "required": false},
-    {"id": "briars:greenbrier", "required": false},
-    {"id": "briars:prickly_pear_cactus", "required": false},
-    {"id": "briars:gooseberry_thorn", "required": false},
-    {"id": "briars:thistle", "required": false},
-    {"id": "briars:briar_patch", "required": false},
-    {"id": "briars:kudzu", "required": false},
-    {"id": "briars:kudzu_mat", "required": false},
-    {"id": "briars:dense_kudzu_mat", "required": false},
-    {"id": "briars:kudzu_shroud", "required": false}
+    "briars:bramble",
+    "briars:greenbrier",
+    "briars:prickly_pear_cactus",
+    "briars:gooseberry_thorn",
+    "briars:thistle",
+    "briars:briar_patch",
+    "briars:kudzu",
+    "briars:kudzu_mat",
+    "briars:dense_kudzu_mat",
+    "briars:kudzu_shroud"
   ]
 }

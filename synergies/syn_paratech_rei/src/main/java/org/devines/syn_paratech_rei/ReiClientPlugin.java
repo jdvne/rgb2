@@ -9,7 +9,6 @@ import me.shedaniel.rei.plugin.common.BuiltinPlugin;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.text.Text;
-import org.devines.packcore.PackCore;
 import org.devines.packcore.Power;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
@@ -20,7 +19,6 @@ import org.devines.paratech.Tuning;
 public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
-		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		registry.add(new AlloyCategory(), new ReconstitutionCategory(), new ConversionCategory(true), new ConversionCategory(false), new DrugCategory(), new DataCategory());
 		registry.addWorkstations(AlloyDisplay.ID, EntryStacks.of(ModBlocks.ALLOY_FURNACE), EntryStacks.of(ModBlocks.ALLOY_MACHINE));
 		registry.addWorkstations(ReconstitutionDisplay.ID, EntryStacks.of(ModBlocks.RECONSTITUTION_TABLE), EntryStacks.of(ModBlocks.RECONSTITUTION_MACHINE));
@@ -33,7 +31,6 @@ public class ReiClientPlugin implements REIClientPlugin {
 
 	@Override
 	public void registerDisplays(DisplayRegistry registry) {
-		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		DataDisplay.all().forEach(registry::add);
 		info(ModItems.AMNESIA_WORM_ESSENCE, "essence");
 		info(ModBlocks.PROCESSING_EXPERIMENT_2, "processing_experiment_2", Power.asText(Rf.PROCESSING_2_COST));

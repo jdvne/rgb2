@@ -1,13 +1,7 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "paratech:carbon_steel_leggings",
-      "required": false
-    },
-    {
-      "id": "paratech:scrantonum_leggings",
-      "required": false
-    }
+    "paratech:carbon_steel_leggings",
+    "paratech:scrantonum_leggings"
   ]
 }

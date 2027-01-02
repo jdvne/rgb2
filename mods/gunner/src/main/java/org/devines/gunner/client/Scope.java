@@ -1,6 +1,6 @@
 package org.devines.gunner.client;
 
-/** Whether your scope is up, or a gun without one is raised to look along its sights. By itself, because the mixins ask it even when Gunner is off, and {@link GunControl} would register its keys. */
+/** Whether your scope is up, or a gun without one is raised to look along its sights. By itself, so that the mixins that ask it don't load {@link GunControl}, which registers its keys. */
 public final class Scope {
 	/** Ticks to raise a gun. */
 	private static final float RAISING = 3;

@@ -39,7 +39,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.village.VillagerProfession;
-import org.devines.packcore.PackCore;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
@@ -61,7 +60,7 @@ import static org.devines.paratech.machine.WorkBlockEntity.SLOT_OUTPUT;
 
 /** The external handiwork machine: rigs of machines that face whoever looks at them, and the part of {@link Selftest} that clicks all sorts of things. */
 final class ClickChecks {
-	private static final String TURTLES = "cheloniculture";
+	private static final Identifier PLIERS = Identifier.of("cheloniculture", "tagging_pliers");
 
 	// ---- rigs --------------------------------------------------------------------------------------------------------------
 
@@ -120,15 +119,12 @@ final class ClickChecks {
 		station(rig, -2, new ItemStack(Items.BUCKET, 4), ItemStack.EMPTY);
 		pen(rig, 2, EntityType.PIG);
 		station(rig, 2, new ItemStack(Items.SADDLE), ItemStack.EMPTY);
-		if (turtles()) {
-			pen(rig, 6, EntityType.TURTLE);
-			station(rig, 6, pliers(), new ItemStack(Items.NAME_TAG, 2));
-		}
+		pen(rig, 6, EntityType.TURTLE);
+		station(rig, 6, pliers(), new ItemStack(Items.NAME_TAG, 2));
 		return List.of(new ItemStack(Items.SHEEP_SPAWN_EGG, 4), new ItemStack(Items.COW_SPAWN_EGG, 4), new ItemStack(Items.BUCKET, 16), new ItemStack(Items.WHEAT, 16), new ItemStack(Items.LEVER, 4));
 	}
 
-	private static boolean turtles() { return PackCore.isEnabled(TURTLES) && Registries.ITEM.containsId(Identifier.of(TURTLES, "tagging_pliers")); }
-	private static ItemStack pliers() { return new ItemStack(Registries.ITEM.get(Identifier.of(TURTLES, "tagging_pliers"))); }
+	private static ItemStack pliers() { return new ItemStack(Registries.ITEM.get(PLIERS)); }
 
 	private static void pen(Rig rig, int r, EntityType<? extends MobEntity> type) {
 		for (int u = 0; u <= 1; u++) for (int[] at : new int[][]{{4, r - 1}, {4, r + 1}, {3, r}, {5, r}}) rig.set(at[0], at[1], u, Blocks.GLASS);
@@ -301,10 +297,8 @@ final class ClickChecks {
 		check.accept(around(r).stream().anyMatch(e -> e instanceof SheepEntity s && s.isSheared()) && wool >= 1 && wool <= 3 && shears.getStack(SLOT_INPUT).getDamage() == 1 && shears.click() == Click.REFUSED, "the sheep is shorn once, got " + wool + " wool");
 		check.accept(got(buckets, Items.MILK_BUCKET) == 4 && buckets.getStack(SLOT_INPUT).isEmpty() && buckets.click() == Click.REFUSED, "four buckets of milk, got " + got(buckets, Items.MILK_BUCKET));
 		check.accept(around(r).stream().anyMatch(e -> e instanceof PigEntity p && p.isSaddled() && !p.hasPassengers()) && saddle.getStack(SLOT_INPUT).isEmpty() && saddle.click() == Click.REFUSED, "the pig wears the saddle, and nobody gets on");
-		if (turtles()) {
-			HandiworkMachineBlockEntity tags = r.be(5, 6, 0, HandiworkMachineBlockEntity.class);
-			check.accept(tags.getStack(SLOT_OFF_HAND).getCount() == 1 && tags.click() == Click.REFUSED && ItemStack.areEqual(tags.getStack(SLOT_INPUT), pliers()), "the turtle gets one tag, " + tags.getStack(SLOT_OFF_HAND).getCount() + " left, " + tags.click());
-		}
+		HandiworkMachineBlockEntity tags = r.be(5, 6, 0, HandiworkMachineBlockEntity.class);
+		check.accept(tags.getStack(SLOT_OFF_HAND).getCount() == 1 && tags.click() == Click.REFUSED && ItemStack.areEqual(tags.getStack(SLOT_INPUT), pliers()), "the turtle gets one tag, " + tags.getStack(SLOT_OFF_HAND).getCount() + " left, " + tags.click());
 		check.accept(lying(r) == 0, "and nothing is left on the ground");
 	}
 

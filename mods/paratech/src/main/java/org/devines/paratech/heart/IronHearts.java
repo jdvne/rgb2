@@ -15,7 +15,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * All Iron Heart Cores that are loaded, in any world, players' games included. What a running one is made of can't be broken: mixins ask {@link #holds} wherever vanilla is about to.
- * This class registers nothing, as vanilla code runs it even while the mod is switched off. Nothing about it is kept anywhere else, so the blocks are ordinary again the moment the core is gone or stops.
+ * Nothing about it is kept anywhere else, so the blocks are ordinary again the moment the core is gone or stops.
  */
 public final class IronHearts {
 	private static final List<WeakReference<IronHeartCoreBlockEntity>> LOADED = new CopyOnWriteArrayList<>();

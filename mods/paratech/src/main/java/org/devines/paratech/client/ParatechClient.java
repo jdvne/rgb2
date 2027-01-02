@@ -13,19 +13,16 @@ import net.minecraft.client.render.entity.EmptyEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import org.devines.packcore.PackCore;
 import org.devines.packcore.Power;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModScreens;
-import org.devines.paratech.Paratech;
 import org.devines.paratech.power.BatteryItem;
 
 public class ParatechClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		DataToolProperty.register(); // the item model that names it is read even while the mod is switched off
-		if (!PackCore.isEnabled(Paratech.MOD_ID)) return;
+		DataToolProperty.register();
 		HandledScreens.register(ModScreens.ALLOY_FURNACE, Screens.Alloy::new);
 		HandledScreens.register(ModScreens.ALLOY_MACHINE, Screens.Alloy::new);
 		HandledScreens.register(ModScreens.BREAKING_MACHINE, Screens.Breaking::new);

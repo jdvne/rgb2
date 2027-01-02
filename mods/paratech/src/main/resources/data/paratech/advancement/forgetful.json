@@ -1,12 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "packcore:mods_enabled",
-      "values": [
-        "paratech"
-      ]
-    }
-  ],
   "parent": "paratech:death_perception",
   "display": {
     "icon": {

@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "gunner:bullet",
-      "required": false
-    }
+    "gunner:bullet"
   ]
 }

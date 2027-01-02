@@ -4,7 +4,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.world.World;
-import org.devines.gunner.Gunner;
 import org.devines.gunner.mob.MobGuns;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +17,7 @@ public abstract class AllayGunMixin extends MobEntity {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void gunner$canShoot(EntityType<? extends AllayEntity> type, World world, CallbackInfo ci) {
-		if (world.isClient || !Gunner.enabled()) return;
+		if (world.isClient) return;
 		goalSelector.add(MobGuns.priority(this), MobGuns.goal(this));
 		targetSelector.add(1, MobGuns.watch((AllayEntity) (Object) this));
 	}

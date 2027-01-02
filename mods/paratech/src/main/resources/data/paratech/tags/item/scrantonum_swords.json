@@ -1,8 +1,5 @@
 {
   "values": [
-    {
-      "id": "paratech:scrantonum_sword",
-      "required": false
-    }
+    "paratech:scrantonum_sword"
   ]
 }

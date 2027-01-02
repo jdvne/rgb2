@@ -12,7 +12,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import org.devines.gunner.Gun;
-import org.devines.gunner.Gunner;
 import org.devines.gunner.ModSounds;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +29,6 @@ public final class GolemGuns {
 
 	/** A right click on a golem, on either side. Null if it is none of ours. */
 	@Nullable public static ActionResult use(MobEntity golem, PlayerEntity player, Hand hand) {
-		if (!Gunner.enabled()) return null;
 		ItemStack stack = player.getStackInHand(hand), held = golem.getMainHandStack();
 		if (takes(golem, stack)) {
 			if (golem.getWorld().isClient) return ActionResult.SUCCESS;

@@ -20,7 +20,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import org.devines.packcore.PackCore;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.command.Rig;
@@ -62,7 +61,6 @@ public class SynParatechRubies implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		RegistryKey<Item> dust = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(MOD_ID, "scrantonum_dust"));
 		scrantonumDust = Registry.register(Registries.ITEM, dust, new Item(new Item.Settings().registryKey(dust)));
 		tab(Identifier.of("rubies", "rubies"), org.devines.rubies.ModItems.LITHIUM_DUST);

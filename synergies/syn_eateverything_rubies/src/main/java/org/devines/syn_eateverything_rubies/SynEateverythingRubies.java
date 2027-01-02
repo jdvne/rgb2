@@ -15,7 +15,6 @@ import net.minecraft.util.Identifier;
 import org.devines.eateverything.EatCommand;
 import org.devines.eateverything.ModBlocks;
 import org.devines.eateverything.ModFoods;
-import org.devines.packcore.PackCore;
 import org.devines.rubies.recipe.ModRecipes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,8 +26,8 @@ import java.util.function.BiConsumer;
 /**
  * With the burr mill, coleslaw's makings must be milled: mustard seeds grind into Mustard Powder (2), peppercorns into
  * Black Pepper (2), and oily seeds (pumpkin, melon, cabbage; a sunflower gives 3) into Oil Drops. Mustard is then 2 powder
- * + a bottle, oil 2 drops + a bottle, and coleslaw takes black pepper. Eateverything's hand recipes for mustard, oil and
- * peppercorn coleslaw carry a {@code packcore:mods_enabled} load condition that drops them while this synergy is on.
+ * + a bottle, oil 2 drops + a bottle, and coleslaw takes black pepper. There are no
+ * recipes by hand for mustard, oil or peppercorn coleslaw.
  * Every recipe names one item per slot (no tags or either/or lists) so recipe viewers show it plainly.
  * Recipes are JSON in data/syn_eateverything_rubies/recipe/.
  */
@@ -38,7 +37,6 @@ public class SynEateverythingRubies implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		SynItems.register();
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e -> e.addAfter(ModFoods.PEPPERCORNS, SynItems.BLACK_PEPPER, SynItems.MUSTARD_POWDER, SynItems.OIL_DROPS));
 		ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of("eateverything", "eateverything")))

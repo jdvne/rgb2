@@ -4,7 +4,6 @@ import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import org.devines.packcore.PackCore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,8 +56,6 @@ public record Tutorial(Identifier id, List<String> mods, Supplier<ItemStack> ico
 
 	public Text stepText(int i) { return Text.translatable(key() + "." + steps.get(i).id() + ".text", steps.get(i).args().toArray()); }
 
-	/** Shown only while every mod it covers is installed and not soft-disabled. */
-	public boolean available() { return mods.stream().allMatch(PackCore::isEnabled); }
 
 	public static Builder builder(Identifier id) { return new Builder(id); }
 

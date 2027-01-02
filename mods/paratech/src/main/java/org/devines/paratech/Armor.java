@@ -27,7 +27,7 @@ public final class Armor {
 	/** Diamond's, but twice as durable. */
 	public static final ArmorMaterial SCRANTONUM = material("scrantonum", 66, new int[]{3, 8, 6, 3}, 10, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 2);
 
-	/** Damage that Scrantonum Armor keeps off. Its pieces are found by tag, so that this works while the mod is switched off, too. */
+	/** Damage that Scrantonum Armor keeps off. Its pieces are found by tag. */
 	public static final TagKey<DamageType> MAGICAL = TagKey.of(RegistryKeys.DAMAGE_TYPE, Paratech.id("magical"));
 	private static final TagKey<Item> SCRANTONUM_ARMOR = TagKey.of(RegistryKeys.ITEM, Paratech.id("scrantonum_armor"));
 

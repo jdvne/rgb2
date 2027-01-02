@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "paratech:scrantonum_hoe",
-      "required": false
-    }
+    "paratech:scrantonum_hoe"
   ]
 }

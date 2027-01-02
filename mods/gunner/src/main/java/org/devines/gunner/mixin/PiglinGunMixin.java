@@ -5,7 +5,6 @@ import net.minecraft.entity.mob.AbstractPiglinEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PiglinEntity;
 import net.minecraft.world.World;
-import org.devines.gunner.Gunner;
 import org.devines.gunner.mob.MobGuns;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +18,6 @@ public abstract class PiglinGunMixin extends MobEntity {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void gunner$canShoot(EntityType<? extends AbstractPiglinEntity> type, World world, CallbackInfo ci) {
-		if (!world.isClient && Gunner.enabled()) goalSelector.add(MobGuns.priority(this), MobGuns.goal(this));
+		if (!world.isClient) goalSelector.add(MobGuns.priority(this), MobGuns.goal(this));
 	}
 }

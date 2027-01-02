@@ -21,7 +21,6 @@ import org.devines.cheloniculture.block.IncubatorBlockEntity;
 import org.devines.cheloniculture.genetics.Genetics;
 import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
-import org.devines.packcore.PackCore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,20 +31,17 @@ public class ReiClientPlugin implements REIClientPlugin {
 
 	@Override
 	public void registerEntries(EntryRegistry registry) {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		for (TurtleType t : TurtleTypes.all()) registry.addEntry(TurtleEntries.of(t));
 	}
 
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		registry.add(new GenomeCategory(), new GeneCategory(), new PathCategory(), new TreeCategory(), new BreedingCategory(), new ProductionCategory());
 		registry.addWorkstations(BreedingCategory.ID, EntryStacks.of(ModBlocks.INCUBATOR_ITEM));
 	}
 
 	@Override
 	public void registerDisplays(DisplayRegistry registry) {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		List<EntryIngredient> everyType = TurtleTypes.all().stream().map(ReiClientPlugin::turtle).toList();
 		for (TurtleType t : TurtleTypes.all()) {
 			for (int page = 0; page < GenomeCategory.pages(t); page++) {

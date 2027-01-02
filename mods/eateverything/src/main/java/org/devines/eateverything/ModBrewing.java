@@ -12,10 +12,9 @@ import org.jetbrains.annotations.Nullable;
  * Brewing stand rules for mead and vinegar, brewed the traditional way: fill the bottle slots with honey bottles (or
  * mead) and brew Yeast into them. Honey Bottle + Yeast = Mead; Mead + Yeast = Vinegar. Neither is a potion, so vanilla's
  * brewing registry and slots can't handle them: the mixins in {@code mixin/} ask here first.
- * Holds no registry entries of its own, so the mixins loading it never register anything when the mod is off.
  */
 public final class ModBrewing {
-	private static Item mead, vinegar, yeast; // set by register(); null while the mod is off
+	private static Item mead, vinegar, yeast; // set by register(); null until then
 
 	/** What brewing {@code input} (a bottle slot) with {@code ingredient} makes, or null if it's not one of ours. */
 	public static @Nullable ItemStack result(ItemStack ingredient, ItemStack input) {

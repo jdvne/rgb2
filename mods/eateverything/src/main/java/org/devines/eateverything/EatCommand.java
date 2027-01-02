@@ -1,7 +1,5 @@
 package org.devines.eateverything;
 
-import org.devines.packcore.PackCore;
-
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -300,17 +298,10 @@ public final class EatCommand {
 			check.accept(effectTicks(ModFoods.RAW_PARROT) == ModFoods.RAW && effectTicks(ModFoods.COOKED_FROG_LEGS) == ModFoods.COOKED, "raw effects last 3 s, cooked 10 s");
 
 			// crafting: oil, mayonnaise, mustard, coleslaw (and the bottles come back)
-			// the burr mill synergy replaces the hand oil, mustard and peppercorn-coleslaw recipes with milled ones (and checks that)
-			boolean milled = PackCore.isEnabled("syn_eateverything_rubies");
-			if (!milled) {
-				check.accept(craft(world, Items.PUMPKIN_SEEDS, Items.PUMPKIN_SEEDS, Items.PUMPKIN_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.OIL), "3 pumpkin seeds + bottle = oil");
-				check.accept(craft(world, Items.MELON_SEEDS, Items.MELON_SEEDS, Items.MELON_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.OIL), "3 melon seeds + bottle = oil");
-				check.accept(craft(world, ModBlocks.MUSTARD_SEEDS, ModBlocks.MUSTARD_SEEDS, ModBlocks.MUSTARD_SEEDS, Items.GLASS_BOTTLE).isOf(ModFoods.MUSTARD), "3 mustard seeds + bottle = mustard");
-			}
+			// oil, mustard and black pepper come from the burr mill: syn_eateverything_rubies has those recipes, coleslaw's too, and checks them
 			check.accept(craft(world, ModFoods.RAW_BAT, Items.BROWN_MUSHROOM, Items.BOWL).isOf(ModFoods.BAT_SOUP), "raw bat + brown mushroom + bowl = bat soup");
 			check.accept(craft(world, Items.EGG, ModFoods.OIL).isOf(ModFoods.MAYONNAISE), "egg + oil = mayonnaise");
-			net.minecraft.item.Item pepper = milled
-				? net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of("syn_eateverything_rubies", "black_pepper")) : ModFoods.PEPPERCORNS;
+			net.minecraft.item.Item pepper = net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of("syn_eateverything_rubies", "black_pepper"));
 			List<ItemStack> slaw = List.of(new ItemStack(ModFoods.CABBAGE), new ItemStack(Items.CARROT), new ItemStack(ModFoods.MAYONNAISE),
 				new ItemStack(ModFoods.VINEGAR), new ItemStack(Items.SUGAR), new ItemStack(ModFoods.MUSTARD), new ItemStack(pepper),
 				new ItemStack(Items.BOWL), ItemStack.EMPTY);

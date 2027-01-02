@@ -3,7 +3,6 @@ package org.devines.paratech;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.util.Identifier;
-import org.devines.packcore.PackCore;
 import org.devines.paratech.bridge.BridgeTrails;
 import org.devines.paratech.heart.HeartThings;
 import org.devines.paratech.machine.Blueprints;
@@ -32,7 +31,6 @@ public class Paratech implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		ModComponents.register();
 		ModBlocks.register();
 		ModItems.register();

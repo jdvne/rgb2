@@ -1,13 +1,7 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "gunner:bullet",
-      "required": false
-    },
-    {
-      "id": "gunner:grenade",
-      "required": false
-    }
+    "gunner:bullet",
+    "gunner:grenade"
   ]
 }

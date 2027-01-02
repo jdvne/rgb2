@@ -12,7 +12,6 @@ import org.devines.gunner.shoot.Rewind;
 import org.devines.gunner.shoot.Trigger;
 import org.devines.gunner.wave.Waves;
 import org.devines.gunner.world.ModStructures;
-import org.devines.packcore.PackCore;
 import org.devines.paratech.world.LibraryPoems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,15 +23,8 @@ public class Gunner implements ModInitializer {
 
 	public static Identifier id(String path) { return Identifier.of(MOD_ID, path); }
 
-	/** Gunner is built of Rubies' and Paratech's things, so it is off when either is. Ask this, not {@code PackCore.isEnabled("gunner")}. */
-	public static boolean enabled() { return PackCore.isEnabled(MOD_ID) && PackCore.isEnabled("rubies") && PackCore.isEnabled("paratech"); }
-
 	@Override
 	public void onInitialize() {
-		if (!enabled()) {
-			if (PackCore.isEnabled(MOD_ID)) LOGGER.warn("Gunner is off, because Rubies or Paratech is");
-			return;
-		}
 		ModData.register();
 		ModBlocks.register();
 		ModMobs.register();

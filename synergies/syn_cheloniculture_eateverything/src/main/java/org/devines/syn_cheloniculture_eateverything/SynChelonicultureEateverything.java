@@ -19,7 +19,6 @@ import org.devines.cheloniculture.genetics.TurtleType;
 import org.devines.cheloniculture.genetics.TurtleTypes;
 import org.devines.eateverything.EatCommand;
 import org.devines.eateverything.ModFoods;
-import org.devines.packcore.PackCore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +35,6 @@ public class SynChelonicultureEateverything implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (!PackCore.isEnabled(MOD_ID)) return;
 		TurtleTypes.addDrops(TurtleTypes.MEAT, ModFoods.rawMeats().stream().map(Registries.ITEM::getId).toList());
 		TurtleHooks.DEATH_DROPS.add(SynChelonicultureEateverything::dropMeat);
 		EatCommand.EXTRA_CHECKS.add(SynChelonicultureEateverything::selftest);

@@ -1,13 +1,7 @@
 {
   "values": [
-    {
-      "id": "paratech:type_blue_being",
-      "required": false
-    },
-    {
-      "id": "paratech:fastfoot",
-      "required": false
-    },
+    "paratech:type_blue_being",
+    "paratech:fastfoot",
     "minecraft:witch",
     "minecraft:evoker",
     "minecraft:illusioner",
@@ -22,9 +16,6 @@
     "minecraft:elder_guardian",
     "minecraft:breeze",
     "minecraft:creaking",
-    {
-      "id": "paratech:the_heart",
-      "required": false
-    }
+    "paratech:the_heart"
   ]
 }

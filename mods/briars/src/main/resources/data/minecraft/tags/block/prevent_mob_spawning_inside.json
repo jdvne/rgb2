@@ -1,29 +1,11 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "briars:bramble",
-      "required": false
-    },
-    {
-      "id": "briars:greenbrier",
-      "required": false
-    },
-    {
-      "id": "briars:prickly_pear_cactus",
-      "required": false
-    },
-    {
-      "id": "briars:gooseberry_thorn",
-      "required": false
-    },
-    {
-      "id": "briars:thistle",
-      "required": false
-    },
-    {
-      "id": "briars:briar_patch",
-      "required": false
-    }
+    "briars:bramble",
+    "briars:greenbrier",
+    "briars:prickly_pear_cactus",
+    "briars:gooseberry_thorn",
+    "briars:thistle",
+    "briars:briar_patch"
   ]
 }

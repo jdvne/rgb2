@@ -1,21 +1,9 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "briars:kudzu",
-      "required": false
-    },
-    {
-      "id": "briars:kudzu_mat",
-      "required": false
-    },
-    {
-      "id": "briars:dense_kudzu_mat",
-      "required": false
-    },
-    {
-      "id": "briars:kudzu_shroud",
-      "required": false
-    }
+    "briars:kudzu",
+    "briars:kudzu_mat",
+    "briars:dense_kudzu_mat",
+    "briars:kudzu_shroud"
   ]
 }

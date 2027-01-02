@@ -1,165 +1,45 @@
 {
   "values": [
-    {
-      "id": "paratech:item_bridge",
-      "required": false
-    },
-    {
-      "id": "paratech:power_bridge",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_1",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_2",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_3",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_4",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_5",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_6",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_7",
-      "required": false
-    },
-    {
-      "id": "paratech:perpetual_motion_generator_8",
-      "required": false
-    },
-    {
-      "id": "paratech:electronum_battery_bank",
-      "required": false
-    },
-    {
-      "id": "paratech:electronum_battery_bank_2",
-      "required": false
-    },
-    {
-      "id": "paratech:creative_generator",
-      "required": false
-    },
-    {
-      "id": "paratech:gateway_experiment",
-      "required": false
-    },
-    {
-      "id": "paratech:reconstitution_table",
-      "required": false
-    },
-    {
-      "id": "paratech:reconstitution_machine",
-      "required": false
-    },
-    {
-      "id": "paratech:thaumaturgy_experiment",
-      "required": false
-    },
-    {
-      "id": "paratech:thaumaturgy_experiment_2",
-      "required": false
-    },
-    {
-      "id": "paratech:glyph_experiment",
-      "required": false
-    },
-    {
-      "id": "paratech:processing_experiment",
-      "required": false
-    },
-    {
-      "id": "paratech:processing_experiment_2",
-      "required": false
-    },
-    {
-      "id": "paratech:encoded_scrap",
-      "required": false
-    },
-    {
-      "id": "paratech:mekhanite_block",
-      "required": false
-    },
-    {
-      "id": "paratech:spawner_generator",
-      "required": false
-    },
-    {
-      "id": "paratech:obelisk_basalt",
-      "required": false
-    },
-    {
-      "id": "paratech:obelisk_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:obelisk_basalt_stairs",
-      "required": false
-    },
-    {
-      "id": "paratech:obelisk_heart",
-      "required": false
-    },
-    {
-      "id": "paratech:spatial_loop",
-      "required": false
-    },
-    {
-      "id": "paratech:speed_reduction_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:hunger_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:blindness_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:no_backwards_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:overheating_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:grounded_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:speed_increase_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:tunneled_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:split_vision_glyph",
-      "required": false
-    },
-    {
-      "id": "paratech:glitched_residue",
-      "required": false
-    },
-    {
-      "id": "paratech:thaumic_residue",
-      "required": false
-    },
+    "paratech:item_bridge",
+    "paratech:power_bridge",
+    "paratech:perpetual_motion_generator_1",
+    "paratech:perpetual_motion_generator_2",
+    "paratech:perpetual_motion_generator_3",
+    "paratech:perpetual_motion_generator_4",
+    "paratech:perpetual_motion_generator_5",
+    "paratech:perpetual_motion_generator_6",
+    "paratech:perpetual_motion_generator_7",
+    "paratech:perpetual_motion_generator_8",
+    "paratech:electronum_battery_bank",
+    "paratech:electronum_battery_bank_2",
+    "paratech:creative_generator",
+    "paratech:gateway_experiment",
+    "paratech:reconstitution_table",
+    "paratech:reconstitution_machine",
+    "paratech:thaumaturgy_experiment",
+    "paratech:thaumaturgy_experiment_2",
+    "paratech:glyph_experiment",
+    "paratech:processing_experiment",
+    "paratech:processing_experiment_2",
+    "paratech:encoded_scrap",
+    "paratech:mekhanite_block",
+    "paratech:spawner_generator",
+    "paratech:obelisk_basalt",
+    "paratech:obelisk_glyph",
+    "paratech:obelisk_basalt_stairs",
+    "paratech:obelisk_heart",
+    "paratech:spatial_loop",
+    "paratech:speed_reduction_glyph",
+    "paratech:hunger_glyph",
+    "paratech:blindness_glyph",
+    "paratech:no_backwards_glyph",
+    "paratech:overheating_glyph",
+    "paratech:grounded_glyph",
+    "paratech:speed_increase_glyph",
+    "paratech:tunneled_glyph",
+    "paratech:split_vision_glyph",
+    "paratech:glitched_residue",
+    "paratech:thaumic_residue",
     "minecraft:spawner",
     "minecraft:trial_spawner",
     "minecraft:vault",

@@ -1,13 +1,7 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "paratech:carbon_steel_boots",
-      "required": false
-    },
-    {
-      "id": "paratech:scrantonum_boots",
-      "required": false
-    }
+    "paratech:carbon_steel_boots",
+    "paratech:scrantonum_boots"
   ]
 }

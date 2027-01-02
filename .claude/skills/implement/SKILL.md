@@ -53,7 +53,7 @@ The label must always be true. `post` takes it off in step 6; `issues.py stop <n
 Spawn them in one message: `Agent` with `subagent_type: general-purpose` and `isolation: worktree`. An agent sees nothing of this conversation, so each brief has:
 
 - **The issues word for word**, with title, author, the comments that matter, and pictures transcribed (rows left to right, top to bottom).
-- **What you know**: the files and rules involved, what to reproduce first for a bug, the traps (old worlds, soft-disable, duplication, chunk loading), and which
+- **What you know**: the files and rules involved, what to reproduce first for a bug, the traps (old worlds, duplication, chunk loading), and which
   open choices to settle and report.
 - **Who else is running** and which files to keep out of.
 - **These rules:**

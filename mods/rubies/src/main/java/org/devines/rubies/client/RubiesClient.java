@@ -8,19 +8,16 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import org.devines.rubies.Rubies;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.ModComponents;
 import org.devines.rubies.ModScreens;
 import org.devines.rubies.item.LithiumBatteryItem;
 import org.devines.rubies.power.CopperDustBlock;
-import org.devines.packcore.PackCore;
 import org.devines.packcore.Power;
 
 public class RubiesClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		if (!PackCore.isEnabled(Rubies.MOD_ID)) return;
 		HandledScreens.register(ModScreens.SIMPLE_GENERATOR, SimpleGeneratorScreen::new);
 		HandledScreens.register(ModScreens.MACHINING_TABLE, MachiningTableScreen::new);
 		HandledScreens.register(ModScreens.AUTO_MACHINING_TABLE, AutoMachiningTableScreen::new);

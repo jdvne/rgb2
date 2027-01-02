@@ -7,7 +7,6 @@ import me.shedaniel.rei.api.client.registry.screen.ScreenRegistry;
 import me.shedaniel.rei.api.client.registry.transfer.TransferHandlerRegistry;
 import me.shedaniel.rei.api.client.registry.transfer.simple.SimpleTransferHandler;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import org.devines.packcore.PackCore;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.client.AutoMachiningTableScreen;
 import org.devines.rubies.client.BurrMillScreen;
@@ -22,7 +21,6 @@ import org.devines.syn_packcore_rei.Flip;
 public class ReiClientPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
-		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		registry.add(new GrindingCategory(), new MachiningCategory());
 		registry.addWorkstations(GrindingDisplay.ID, EntryStacks.of(ModBlocks.BURR_MILL));
 		registry.addWorkstations(MachiningDisplay.ID, EntryStacks.of(ModBlocks.MACHINING_TABLE), EntryStacks.of(ModBlocks.AUTO_MACHINING_TABLE));
@@ -31,7 +29,6 @@ public class ReiClientPlugin implements REIClientPlugin {
 	/** The arrows, where {@link BurrMillScreen} and {@link MachiningTableScreen} draw them. */
 	@Override
 	public void registerScreens(ScreenRegistry registry) {
-		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		registry.registerContainerClickArea(new Rectangle(79, BurrMillScreenHandler.SLOT_Y - 1, 22, 15), BurrMillScreen.class, GrindingDisplay.ID);
 		registry.registerContainerClickArea(new Rectangle(106, MachiningTableScreenHandler.OUT_Y - 1, 22, 15), MachiningTableScreen.class, MachiningDisplay.ID);
 		for (int y : new int[]{AutoMachiningTableScreen.TOP_ARROW_Y, AutoMachiningTableScreen.ARROW_Y})
@@ -40,7 +37,6 @@ public class ReiClientPlugin implements REIClientPlugin {
 
 	@Override
 	public void registerTransferHandlers(TransferHandlerRegistry registry) {
-		if (!PackCore.isEnabled(ReiCommonPlugin.MOD_ID)) return;
 		registry.register(SimpleTransferHandler.create(BurrMillScreenHandler.class, GrindingDisplay.ID,
 			new SimpleTransferHandler.IntRange(BurrMillBlockEntity.SLOT_INPUT, BurrMillBlockEntity.SLOT_INPUT + 1)));
 		registry.register(new PatternTransferHandler());

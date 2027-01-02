@@ -79,7 +79,7 @@ Anything new of the kind goes in the tag; the self test insists on it for `OPENW
 
 Ten, up to 4 by 3 blocks, that hint at things in the mod. Any painting item can turn out to be one, and the creative menu has them all with vanilla's. They are data only: `data/paratech/painting_variant`, vanilla's
 `placeable` tag, a title and an author in the language file, and a scene in `PAINTINGS` in the texture generator (`paint` gives it brush marks and a frame). A title may be dry, but never says what the picture is of.
-With the mod switched off the variants aren't loaded, and ones already hung turn into another painting for good. `/paratech rig paintings` hangs them all; the check is `command/PaintingChecks`.
+`/paratech rig paintings` hangs them all; the check is `command/PaintingChecks`.
 
 ## Data and reconstitution
 

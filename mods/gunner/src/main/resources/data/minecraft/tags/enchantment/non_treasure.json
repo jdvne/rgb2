@@ -1,17 +1,8 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "gunner:bottomless_clip",
-      "required": false
-    },
-    {
-      "id": "gunner:shattering",
-      "required": false
-    },
-    {
-      "id": "gunner:heavy_recoil",
-      "required": false
-    }
+    "gunner:bottomless_clip",
+    "gunner:shattering",
+    "gunner:heavy_recoil"
   ]
 }

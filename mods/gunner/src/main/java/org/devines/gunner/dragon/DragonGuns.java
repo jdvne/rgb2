@@ -18,7 +18,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.devines.gunner.Gun;
-import org.devines.gunner.Gunner;
 import org.devines.gunner.ModData;
 import org.devines.gunner.ModSounds;
 import org.devines.gunner.Tuning;
@@ -160,7 +159,6 @@ public final class DragonGuns {
 	/** From the dragon's own tick, on both sides. */
 	public void tick() {
 		if (dragon.getWorld() instanceof ServerWorld world) {
-			if (!Gunner.enabled()) return;
 			if (!armed(dragon)) {
 				EnderDragonFight fight = world.getEnderDragonFight();
 				if (fight == null || !dragon.isAlive() || !called(dragon, fight.getDragonUuid(), world.getPlayers())) return;

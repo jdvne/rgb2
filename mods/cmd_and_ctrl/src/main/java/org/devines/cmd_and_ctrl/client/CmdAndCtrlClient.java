@@ -17,7 +17,6 @@ import org.devines.cmd_and_ctrl.CmdAndCtrl;
 import org.devines.cmd_and_ctrl.Preferences;
 import org.devines.cmd_and_ctrl.Setting;
 import org.devines.cmd_and_ctrl.Spot;
-import org.devines.packcore.PackCore;
 
 public class CmdAndCtrlClient implements ClientModInitializer {
 	private static final int WIDTH = 204, HEIGHT = 20;
@@ -27,7 +26,6 @@ public class CmdAndCtrlClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		if (!PackCore.isEnabled(CmdAndCtrl.MOD_ID)) return;
 		ScreenEvents.AFTER_INIT.addPhaseOrdering(Event.DEFAULT_PHASE, LATE);
 		ScreenEvents.AFTER_INIT.register(LATE, (client, screen, width, height) -> {
 			if (screen instanceof GameMenuScreen menu && menu.shouldShowMenu()) addButton(client, screen);

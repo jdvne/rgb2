@@ -70,7 +70,7 @@ final class PaintingChecks {
 			check.accept(a.canStayAttached(), name + " fits on the wall");
 			check.accept(hung.stream().noneMatch(b -> b != a && b.getBoundingBox().contract(0.01).intersects(a.getBoundingBox().contract(0.01))), name + " covers no other");
 		}
-		// a world saved with one whose variant is gone, as when the mod is switched off, still loads it as some other painting
+		// a world saved with one whose variant is gone still loads it as some other painting
 		NbtCompound saved = hung.get(0).writeNbt(new NbtCompound());
 		check.accept(saved.getString("variant").equals("paratech:" + WALL.get(0).name), "a painting saves which it is, " + saved.get("variant"));
 		saved.putString("variant", "paratech:gone");

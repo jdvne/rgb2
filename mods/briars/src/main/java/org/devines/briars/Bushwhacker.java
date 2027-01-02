@@ -10,7 +10,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
-import org.devines.packcore.PackCore;
 
 /**
  * The Bushwhacker enchantment's part in code: its wearer walks through brush, everything in {@code #briars:brush}, at full speed. (That nothing in
@@ -25,7 +24,7 @@ public final class Bushwhacker {
 
 	/** Whether {@code block} is brush that {@code entity} cuts through. */
 	public static boolean cutsThrough(Entity entity, BlockState block) {
-		return entity instanceof LivingEntity who && block.isIn(BRUSH) && PackCore.isEnabled(Briars.MOD_ID) && (wornOn(who, EquipmentSlot.FEET) || wornOn(who, EquipmentSlot.LEGS));
+		return entity instanceof LivingEntity who && block.isIn(BRUSH) && (wornOn(who, EquipmentSlot.FEET) || wornOn(who, EquipmentSlot.LEGS));
 	}
 
 	private static boolean wornOn(LivingEntity who, EquipmentSlot slot) {
