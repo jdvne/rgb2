@@ -124,7 +124,7 @@
   "command.paratech.rig.blocker": "Glyphs of both classes, a Cognitohazard Blocker, and everything that clears cognitohazards",
   "command.paratech.rig.paintings": "Every painting of the mod on one wall",
   "command.paratech.rig.armor": "Iron, Carbon Steel, Diamond and Scrantonum armor side by side, and a set of ours to try on. /damage @s 10 minecraft:magic hurts like a Witch",
-  "command.paratech.rig.tools": "In front: an anomalous block for each mining tool, with an ordinary one behind it. At the sides a Type Blue Being and an Iron Golem that stand still, with 100 health each. You have the Scrantonum tools and diamond ones",
+  "command.paratech.rig.tools": "In front: an anomalous block for each mining tool, with an ordinary one behind it, and a drone component and a Block of Scrantonum, also ordinary, at the right end. At the sides a Type Blue Being and an Iron Golem that stand still, with 100 health each. You have the Scrantonum tools and diamond ones",
   "command.paratech.rig.power_bridge": "A full bank beside a Power Bridge, and 10 blocks on its partner with an Alloy Machine and an empty bank. Banks don't feed banks",
   "block.paratech.material_encoding_machine": "Material Encoding Machine",
   "block.paratech.processing_experiment": "Processing Experiment",

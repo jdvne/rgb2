@@ -1,18 +1,6 @@
 {
   "values": [
     {
-      "id": "#paratech:drone_shells",
-      "required": false
-    },
-    {
-      "id": "#paratech:drone_components",
-      "required": false
-    },
-    {
-      "id": "paratech:scrantonum_block",
-      "required": false
-    },
-    {
       "id": "paratech:item_bridge",
       "required": false
     },

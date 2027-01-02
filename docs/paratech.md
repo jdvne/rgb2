@@ -52,9 +52,10 @@ someone in a full set with Protection IV. New magical damage goes in that tag.
 
 **Scrantonum tools** (sword, pickaxe, axe, shovel, hoe) are diamond's in speed, damage and what they can mine, with twice the durability (3,122). Recipes are vanilla's with Scrantonum Ingots, and Carbon Steel Ingots for the sticks; Scrantonum Ingots
 mend them. What they do beyond diamond is in `Tools`, and goes by two tags, both `#paratech:anomalous`:
-- Blocks: the pickaxe, axe, shovel and hoe mine them twice as fast, Efficiency and Haste included (`mixin/MiningMixin`). That goes for the wrong tool too, which is then twice as fast as a diamond one and still gets no drops. In it: everything of the
-  drones, the Block of Scrantonum, every see-through block (`OPENWORK`), glyphs and the obelisk; and of vanilla's, spawners and vaults, enchanting tables, brewing stands, ender chests, beacons, conduits, respawn anchors, lodestones, crying obsidian,
+- Blocks: the pickaxe, axe, shovel and hoe mine them twice as fast, Efficiency and Haste included (`mixin/MiningMixin`). That goes for the wrong tool too, which is then twice as fast as a diamond one and still gets no drops. In it: every see-through block
+  (`OPENWORK`), glyphs and the obelisk; and of vanilla's, spawners and vaults, enchanting tables, brewing stands, ender chests, beacons, conduits, respawn anchors, lodestones, crying obsidian,
   reinforced deepslate, creaking hearts, soul sand and soil, and all sculk.
+  Drone shells, drone components and the Block of Scrantonum are only metal and not in it.
 - Creatures: the sword does half again as much damage to them, enchantments included, before armor (`mixin/StrikeMixin`). In it: Type Blue Being, Fastfoot, Witch, Evoker, Illusioner, Vex, Warden, Enderman, Endermite, Shulker, Ender Dragon, Wither, both
   Guardians, Breeze and Creaking.
 
