@@ -8,24 +8,20 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.world.ServerWorld;
-import org.devines.paratech.ModItems;
 import org.devines.paratech.ModScreens;
 import org.devines.paratech.machine.FurnaceMachineBlockEntity;
 import org.devines.paratech.machine.WorkBlockEntity;
 
-/** The Handiwork Machine and, {@link #furnace}, the Furnace Machine. Numbers: 0 energy, 1 progress, 2 of how many ticks, 3 the {@link WorkBlockEntity.Status}. */
+/** The Furnace Machine. Numbers: 0 energy, 1 progress, 2 of how many ticks, 3 the {@link WorkBlockEntity.Status}. */
 public class WorkScreenHandler extends ParaScreenHandler {
-	public final boolean furnace;
-
-	public WorkScreenHandler(int syncId, PlayerInventory player, boolean furnace) {
-		this(syncId, player, furnace, new SimpleInventory(WorkBlockEntity.SLOTS) {
-			@Override public boolean isValid(int slot, ItemStack stack) { return furnace ? FurnaceMachineBlockEntity.smelts(player.player.getWorld(), stack) : stack.isOf(ModItems.GUIDE_TO_HIDE_TANNING); }
+	public WorkScreenHandler(int syncId, PlayerInventory player) {
+		this(syncId, player, new SimpleInventory(WorkBlockEntity.SLOTS) {
+			@Override public boolean isValid(int slot, ItemStack stack) { return FurnaceMachineBlockEntity.smelts(player.player.getWorld(), stack); }
 		}, numbers(4));
 	}
 
-	public WorkScreenHandler(int syncId, PlayerInventory player, boolean furnace, Inventory machine, PropertyDelegate data) {
-		super(furnace ? ModScreens.FURNACE_MACHINE : ModScreens.HANDIWORK_MACHINE, syncId, player, machine, data, 176, 166);
-		this.furnace = furnace;
+	public WorkScreenHandler(int syncId, PlayerInventory player, Inventory machine, PropertyDelegate data) {
+		super(ModScreens.FURNACE_MACHINE, syncId, player, machine, data, 176, 166);
 		machineSlot(WorkBlockEntity.SLOT_INPUT, 48, 30);
 		machineSlot(new Slot(machine, WorkBlockEntity.SLOT_OUTPUT, 116, 30) {
 			@Override public boolean canInsert(ItemStack stack) { return false; }

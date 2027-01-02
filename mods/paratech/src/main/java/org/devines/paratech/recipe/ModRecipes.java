@@ -24,6 +24,7 @@ public final class ModRecipes {
 	public static final RecipeSerializer<DrugRecipe> DRUG_SERIALIZER = serializer("drug", DrugRecipe.CODEC, DrugRecipe.PACKET_CODEC);
 	public static final RecipeSerializer<SmeltingRecipe> COUNTED_SMELTING = cooking("counted_smelting", CountedCooking.Smelting::new, 200);
 	public static final RecipeSerializer<BlastingRecipe> COUNTED_BLASTING = cooking("counted_blasting", CountedCooking.Blasting::new, 100);
+	public static final RecipeSerializer<ChargedRecipe> CHARGED = serializer("charged", ChargedRecipe.CODEC, ChargedRecipe.PACKET_CODEC);
 
 	/** Vanilla's packet format already carries the count; only the JSON one needs replacing. */
 	private static <T extends AbstractCookingRecipe> RecipeSerializer<T> cooking(String name, AbstractCookingRecipe.RecipeFactory<T> factory, int time) {

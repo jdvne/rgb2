@@ -17,7 +17,9 @@
     "description": {
       "translate": "advancements.paratech.root.description"
     },
-    "background": "paratech:textures/block/obelisk_basalt.png"
+    "background": "paratech:textures/block/obelisk_basalt.png",
+    "show_toast": false,
+    "announce_to_chat": false
   },
   "criteria": {
     "done": {

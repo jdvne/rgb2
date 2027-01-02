@@ -59,7 +59,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "containment", "iron_heart", "iron_heart_active", "iron_heart_calling", "iron_heart_rusting");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "containment", "iron_heart", "iron_heart_active", "iron_heart_calling", "iron_heart_rusting", "bank_2", "breaking_filter", "handiwork_blocks", "handiwork_mobs");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -244,6 +244,11 @@ public final class Rigs {
 				return List.of(stack(Items.STONE, 64), stack(Items.DIAMOND_ORE, 8), stack(Items.OBSIDIAN, 8), stack(Items.GLASS, 8), stack(Items.OAK_LOG, 8),
 					stack(Items.CHEST, 1), stack(Items.BEDROCK, 1), stack(Items.LEVER, 1));
 			}
+			case "breaking_filter" -> {
+				build(rig, "breaking");
+				rig.be(4, 0, 0, MachineBlockEntity.class).setStack(org.devines.paratech.machine.BreakingMachineBlockEntity.SLOT_FILTER, FilterChecks.filter(Items.DIRT, Items.COBBLESTONE));
+				return List.of(stack(Items.DIRT, 16), stack(Items.COBBLESTONE, 16), stack(Items.STONE, 16), stack(Items.TORCH, 16), stack(ModItems.TUBE_FILTER, 2));
+			}
 			case "processing" -> {   // chest with more than enough cogs -> tube -> an experiment; a finished one on the right; a creative generator behind each
 				rig.clear(1, 6, -5, 4, 4);
 				chest(rig, 4, -4, stack(ModItems.IRON_COG, 64), stack(ModItems.IRON_COG, 64), stack(ModItems.CARBON_STEEL_COG, 16), stack(ModItems.SCRANTONUM_COG, 4));
@@ -376,6 +381,9 @@ public final class Rigs {
 			case "models" -> { return ModelChecks.rig(rig); }
 			case "paintings" -> { PaintingChecks.rig(rig); return List.of(stack(Items.PAINTING, 16)); }
 			case "armor" -> { return ArmorChecks.rig(rig); }
+			case "handiwork_blocks" -> { return ClickChecks.blocks(rig); }
+			case "handiwork_mobs" -> { return ClickChecks.mobs(rig); }
+			case "bank_2" -> { return BankChecks.rig(rig); }
 			case "tools" -> { return ToolChecks.rig(rig); }
 			case "models_connected" -> { return ModelChecks.connected(rig); }
 			case "glance" -> {   // one glyph far off, ahead and well to the right: just outside the view of someone looking straight ahead
@@ -443,7 +451,9 @@ public final class Rigs {
 			}
 			case "handiwork" -> {   // chest <- tube <- machine with the book in it, and a charged bank behind
 				rig.clear(1, 6, -4, 4, 4);
-				rig.machine(4, 0, 0, ModBlocks.HANDIWORK_MACHINE, Rf.HANDIWORK_MAX, stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+				rig.set(4, 0, 0, ModBlocks.HANDIWORK_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.forward.getOpposite()));
+				rig.be(4, 0, 0, MachineBlockEntity.class).setEnergy(Rf.HANDIWORK_MAX);
+				rig.be(4, 0, 0, MachineBlockEntity.class).setStack(0, stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
 				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
 				chest(rig, 4, -2);
 				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);

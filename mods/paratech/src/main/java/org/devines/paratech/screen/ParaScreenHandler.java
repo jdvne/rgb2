@@ -12,6 +12,7 @@ import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
 
 /**
@@ -25,8 +26,11 @@ public abstract class ParaScreenHandler extends ScreenHandler {
 
 	public static final class Ghost extends Slot {
 		private final GhostClick click;
+		private final BooleanSupplier shown;
 
-		Ghost(Inventory inv, int index, int x, int y, GhostClick click) { super(inv, index, x, y); this.click = click; }
+		Ghost(Inventory inv, int index, int x, int y, GhostClick click, BooleanSupplier shown) { super(inv, index, x, y); this.click = click; this.shown = shown; }
+
+		@Override public boolean isEnabled() { return shown.getAsBoolean(); }
 
 		@Override public boolean canInsert(ItemStack stack) { return false; }
 		@Override public boolean canTakeItems(PlayerEntity player) { return false; }
@@ -70,7 +74,10 @@ public abstract class ParaScreenHandler extends ScreenHandler {
 		return machineSlot(new Slot(inventory, index, x, y) { @Override public boolean canInsert(ItemStack stack) { return false; } });
 	}
 
-	protected void ghost(Inventory shown, int index, int x, int y, GhostClick click) { machineSlot(new Ghost(shown, index, x, y, click)); }
+	protected void ghost(Inventory shown, int index, int x, int y, GhostClick click) { ghost(shown, index, x, y, click, () -> true); }
+
+	/** One that is only there while {@code when} says so. */
+	protected void ghost(Inventory shown, int index, int x, int y, GhostClick click, BooleanSupplier when) { machineSlot(new Ghost(shown, index, x, y, click, when)); }
 
 	protected void playerSlots(PlayerInventory player) {
 		for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(player, col + row * 9 + 9, playerX + col * 18, playerY + row * 18));
@@ -87,7 +94,7 @@ public abstract class ParaScreenHandler extends ScreenHandler {
 	@Override
 	public void onSlotClick(int index, int button, SlotActionType action, PlayerEntity player) {
 		if (index >= 0 && index < slots.size() && slots.get(index) instanceof Ghost g) {
-			if (!player.getWorld().isClient && (action == SlotActionType.PICKUP || action == SlotActionType.QUICK_MOVE)) g.click.click(player, button, action == SlotActionType.QUICK_MOVE);
+			if (!player.getWorld().isClient && g.isEnabled() && (action == SlotActionType.PICKUP || action == SlotActionType.QUICK_MOVE)) g.click.click(player, button, action == SlotActionType.QUICK_MOVE);
 			return;
 		}
 		super.onSlotClick(index, button, action, player);

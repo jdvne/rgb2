@@ -41,13 +41,13 @@ import java.util.function.BiConsumer;
 final class ModelChecks {
 	/** In front, those that always look alike, and the second processing experiment as it is on its own; behind them and one up, those with states: idle on the left of each pair, at work on the right. */
 	private static final List<Block> STEADY = List.of(ModBlocks.ITEM_BRIDGE, ModBlocks.POWER_BRIDGE, ModBlocks.PERPETUAL_MOTION_GENERATOR_1, ModBlocks.PERPETUAL_MOTION_GENERATOR_2, ModBlocks.PERPETUAL_MOTION_GENERATOR_3,
-		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7, ModBlocks.PERPETUAL_MOTION_GENERATOR_8, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.CREATIVE_GENERATOR,
+		ModBlocks.PERPETUAL_MOTION_GENERATOR_4, ModBlocks.PERPETUAL_MOTION_GENERATOR_5, ModBlocks.PERPETUAL_MOTION_GENERATOR_6, ModBlocks.PERPETUAL_MOTION_GENERATOR_7, ModBlocks.PERPETUAL_MOTION_GENERATOR_8, ModBlocks.ELECTRONUM_BATTERY_BANK, ModBlocks.ELECTRONUM_BATTERY_BANK_2, ModBlocks.CREATIVE_GENERATOR,
 		ModBlocks.GATEWAY_EXPERIMENT, ModBlocks.RECONSTITUTION_TABLE, ModBlocks.RECONSTITUTION_MACHINE, ModBlocks.PROCESSING_EXPERIMENT_2);
 	private static final List<Block> LIT = List.of(ModBlocks.THAUMATURGY_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT_2, ModBlocks.GLYPH_EXPERIMENT);
 	private static final int FRONT = 4, BACK = 7, PROCESSING = 3, SPAWNER = 11;
 
 	static List<ItemStack> rig(Rig rig) {
-		rig.clear(1, 9, -15, 15, 5);
+		rig.clear(1, 9, -16, 16, 5);
 		rig.fill(BACK, BACK, -12, 14, 0, 0, Blocks.SMOOTH_STONE);
 		for (int i = 0; i < STEADY.size(); i++) rig.set(FRONT, 2 * i + 1 - STEADY.size(), 0, STEADY.get(i));
 		rig.set(BACK, -11, 1, ModBlocks.SPAWNER_GENERATOR);
@@ -72,9 +72,9 @@ final class ModelChecks {
 	}
 
 	static void run(Rig r, BiConsumer<Boolean, String> check) {
-		Rig.fastForward(r.world, r.at(BACK, 0, 0), 15, 60);
+		Rig.fastForward(r.world, r.at(BACK, 0, 0), 16, 60);
 		Set<Block> shown = new HashSet<>();
-		for (int side = -15; side <= 15; side++) for (int[] row : new int[][]{{FRONT, 0}, {BACK, 1}}) {
+		for (int side = -16; side <= 16; side++) for (int[] row : new int[][]{{FRONT, 0}, {BACK, 1}}) {
 			BlockPos at = r.at(row[0], side, row[1]);
 			BlockState s = r.world.getBlockState(at);
 			if (!ModBlocks.OPENWORK.contains(s.getBlock())) continue;

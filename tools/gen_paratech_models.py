@@ -207,6 +207,10 @@ model("perpetual_motion_generator_8", "perpetual_motion_generator_8_frame", fram
 
 model("electronum_battery_bank", "electronum_battery_bank_frame", frame() + corners(lambda at: [box(*at(2, 1, 2, 7, 15, 7), "cell", ("north", "south", "west", "east"), 11), box(*at(2, 14, 2, 7, 15, 7), "steel", ("up",)), box(*at(3.2, 15, 3.2, 4.2, 15.7, 4.2), "pole")]),
     frame="electronum_battery_bank_frame", cell="electronum_battery_bank_cell", steel="steel", pole="electronum_block")
+# The same with slimmer cells, in the corners of a great coil.
+model("electronum_battery_bank_2", "electronum_battery_bank_2_frame", frame() + [box((6, 1, 6), (10, 15, 10), "coil", ("north", "south", "west", "east"), 12), box((6, 14, 6), (10, 15, 10), "top", ("up",), 12)]
+    + corners(lambda at: [box(*at(2, 1, 2, 6, 15, 6), "cell", ("north", "south", "west", "east"), 11), box(*at(2, 14, 2, 6, 15, 6), "steel", ("up",)), box(*at(3.5, 15, 3.5, 4.5, 15.7, 4.5), "pole")]),
+    frame="electronum_battery_bank_2_frame", cell="electronum_battery_bank_2_cell", coil="electronum_winding", top="electronum_hoop_top", steel="steel", pole="electronum_block")
 model("creative_generator", "creative_generator_frame", frame() + extrude("creative_generator_light", "light", 6, 10, 15),
     frame="creative_generator_frame", light="creative_generator_light")
 
@@ -568,6 +572,7 @@ frame_joints("perpetual_motion_generator_7", {"level": low + [b for u in (5, 10)
 frame_joints("perpetual_motion_generator_8", {"level": [L(4, 6, 2, 5, 10, 3), L(11, 6, 2, 12, 10, 3)], "up": [L(7, 7, 2, 9, 9, 5)], "down": [L(7, 7, 1.8, 9, 9, 5)]}, socket=lambda side, half: plate(half, 1.9 if side == "down" else 2, side != "down"))
 # Between the cells.
 frame_joints("electronum_battery_bank", {"level": [L(7, 5, 2, 9, 11, 7)], "ends": [L(6.5, 6.5, 2, 9.5, 9.5, 5)]}, {"level": [P(7, 6, 2, 9, 10, 7)], "ends": [P(6.5, 6.5, 2, 9.5, 9.5, 5)]})
+frame_joints("electronum_battery_bank_2", {"level": [L(7, 5, 2, 9, 11, 6)], "ends": [L(6.5, 6.5, 1, 9.5, 9.5, 2)]}, {"level": [P(7, 6, 2, 9, 10, 6)], "ends": []})
 frame_joints("creative_generator", {"north": [L(7, 7, 2, 9, 9, 6)], "south": [L(7, 7, 2, 9, 9, 6)], "level": [L(5, 6, 2, 6, 10, 4), L(10, 6, 2, 11, 10, 4)], "ends": [L(4, 7, 2, 6, 9, 3), L(10, 7, 2, 12, 9, 3)]},
     rise={s: [B("copper", 4.7, 2, 1.8, 5.9, 10.2, 2.8), B("copper", 10.1, 2, 1.8, 11.3, 10.2, 2.8)] for s in ("west", "east")})
 frame_joints("processing_experiment", {"level": [L(7, 7, 2, 9, 9, 5)], "ends": [L(6, 6, 2, 10, 10, 5)]}, {"level": [P(6, 6, 2, 10, 10, 5)], "ends": [P(6, 6, 2, 10, 10, 5)]}, riser=.6)
