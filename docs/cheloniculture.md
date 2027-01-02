@@ -253,11 +253,11 @@ Built by code, not templates (`world/RuinStructure`, `world/RuinPiece`); where a
 ## Items ✅
 
 - **Genome Scanner** – right-click a turtle: genetics screen (type, values vs caps, slots, tag status, and what it produces when grown up; E closes it).
-  Used on anything else, or in the air, it opens its **catalog** (`client/CatalogScreen`): every type, the scanned ones lit, the rest gray, and two percentages.
+  Used on anything else, or in the air, it opens its **catalog** (`client/CatalogScreen`): every type by generation (`TurtleTypes.byGeneration`), a "?" that says nothing and can't be clicked for each not scanned yet, and two percentages.
   *Turtle Types* is the share of types scanned; *Complete Genome* the share of all slot genes on all types (gene values don't count; both round down). A type's page
   (`client/CatalogPage`, also behind the sheet's Catalog button) has its slot genes as a grid and a number line for each gene value: whole levels 0 to 10, a value counting as the
   nearest, with only a thin line where the type's limits keep it from ever going. What a player has scanned is `genetics/Catalog`, an attachment the server writes when a turtle
-  (any: wild, baby, someone else's) is scanned. `/cheloniculture catalog fill [type]|some|almost|clear` sets it.
+  (any: wild, baby, someone else's) is scanned; `Catalog.PACKET_CODEC` keeps it small, since Fabric won't sync more than 32 KB. `/cheloniculture catalog fill [type]|some|almost|clear` sets it.
   It looks like its recipe: an iron handset with a screen at the top (a helix turns on it), copper in the middle with a tiny turtle, and a redstone button (`tools/handhelds.py`, saved by `tools/gen_tool_textures.py`).
 - **Tagging Pliers** – reusable. Right-click a turtle to clip a **name tag from your inventory** onto the flipper on the side you're standing (it uses up the name tag; a renamed one also names the turtle). An ear tag in the vanilla name tag's colors (parchment tan, brown outline, silver loop; `tools/gen_tag_textures.py`) is drawn on that flipper. Sneak + right-click cuts the tag off (and clears the name). A turtle named some other way with a vanilla name tag also counts as tagged.
 - **Net** (id `egg_net`) – 64 uses, 5 string around a stick. Right-click a turtle egg block: all its eggs come back as items, unbroken, carrying the clutch's parents (like nest eggs), so they hatch the same babies on sand or in an incubator. Plain wild eggs come back plain. That is all it does (`item/EggNetItem`; texture from `tools/gen_tool_textures.py`).

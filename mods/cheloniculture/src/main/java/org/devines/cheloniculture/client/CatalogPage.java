@@ -7,7 +7,7 @@ import org.devines.cheloniculture.genetics.Gene;
 import org.devines.cheloniculture.genetics.Trait;
 import org.devines.cheloniculture.genetics.TurtleType;
 
-/** One type in the Genome Scanner's catalog: the slot genes and the gene values the player has found on it. */
+/** One scanned type in the Genome Scanner's catalog: the slot genes and the gene values the player has found on it. */
 public class CatalogPage extends SheetScreen {
 	private static final int W = 290, H = 250, SLOTS_Y = 52, SLOT_W = 90, SLOT_H = 14, VALUES_Y = 154, LINE_X = 78, STEP = 18, LINE_ROW = 10;
 	private final TurtleType type;
@@ -25,15 +25,18 @@ public class CatalogPage extends SheetScreen {
 
 	@Override
 	protected void drawSheet(DrawContext ctx, int mouseX, int mouseY) {
+		Catalog catalog = Catalog.of(client.player);
+		if (!catalog.scanned(type)) { client.setScreen(menu); return; } // the catalog was cleared, or the scan isn't in yet
 		int x = left(), y = top();
 		drawPanel(ctx, x, y);
-		Catalog catalog = Catalog.of(client.player);
-		boolean scanned = catalog.scanned(type), back = onBack(mouseX, mouseY);
+		boolean back = onBack(mouseX, mouseY);
 
 		ctx.fill(x + 8, y + 8, x + 24, y + 24, back ? 0xFF3C5344 : 0xFF0C120E);
 		for (int i = 0; i < 5; i++) ctx.fill(x + 12 + i, y + 15 - i, x + 13 + i, y + 17 + i, back ? 0xFFFFFFFF : 0xFFB4C0B8); // an arrowhead
-		CatalogScreen.cell(ctx, type, scanned, false, x + 30, y + 5, 42);
-		ctx.drawText(textRenderer, title, x + 80, y + 22, scanned ? 0xFF000000 | type.tint() : 0xFF7C867F, true);
+		ctx.fill(x + 31, y + 6, x + 71, y + 46, 0xFF5E8A68);
+		ctx.fill(x + 32, y + 7, x + 70, y + 45, 0xFF2F4A37);
+		CatalogScreen.portrait(ctx, type, x + 30, y + 5, 42);
+		ctx.drawText(textRenderer, title, x + 80, y + 22, 0xFF000000 | type.tint(), true);
 
 		ctx.drawText(textRenderer, Text.translatable("screen.cheloniculture.slots"), x + 10, y + SLOTS_Y, 0xFFFFFFFF, true);
 		for (Trait gene : Trait.values()) {

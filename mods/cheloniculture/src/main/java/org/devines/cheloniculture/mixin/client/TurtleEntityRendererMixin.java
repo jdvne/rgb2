@@ -12,7 +12,6 @@ import org.devines.cheloniculture.Cheloniculture;
 import org.devines.cheloniculture.ModAttachments;
 import org.devines.cheloniculture.Saddles;
 import org.devines.cheloniculture.TurtleHooks;
-import org.devines.cheloniculture.client.Grayscale;
 import org.devines.cheloniculture.client.SmoothTurn;
 import org.devines.cheloniculture.client.TurtleGearFeature;
 import org.devines.cheloniculture.client.TurtleTagFeature;
@@ -32,7 +31,6 @@ import java.util.Map;
 @Mixin(TurtleEntityRenderer.class)
 public class TurtleEntityRendererMixin {
 	private static final Map<String, Identifier> TEXTURES = new HashMap<>();
-	private static final Identifier VANILLA = Identifier.ofVanilla("textures/entity/turtle/big_sea_turtle.png");
 
 	@Inject(method = "updateRenderState(Lnet/minecraft/entity/passive/TurtleEntity;Lnet/minecraft/client/render/entity/state/TurtleEntityRenderState;F)V", at = @At("TAIL"))
 	private void chelo$readType(TurtleEntity turtle, TurtleEntityRenderState state, float tickDelta, CallbackInfo ci) {
@@ -81,9 +79,7 @@ public class TurtleEntityRendererMixin {
 			type += "_f" + (int) (state.age / 3f) % 8; // entity textures can't animate on their own
 		}
 		if (!type.isEmpty()) {
-			cir.setReturnValue(Grayscale.texture(TEXTURES.computeIfAbsent(type, t -> Identifier.of(Cheloniculture.MOD_ID, "textures/entity/turtle/" + t + ".png"))));
-		} else if (Grayscale.isOn()) {
-			cir.setReturnValue(Grayscale.texture(VANILLA));
+			cir.setReturnValue(TEXTURES.computeIfAbsent(type, t -> Identifier.of(Cheloniculture.MOD_ID, "textures/entity/turtle/" + t + ".png")));
 		}
 	}
 }

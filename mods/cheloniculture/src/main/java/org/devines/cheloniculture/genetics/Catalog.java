@@ -2,6 +2,11 @@ package org.devines.cheloniculture.genetics;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.encoding.VarInts;
+import net.minecraft.network.encoding.VarLongs;
 import org.devines.cheloniculture.ModAttachments;
 
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -29,6 +34,37 @@ public record Catalog(Map<String, Entry> types) {
 	}
 
 	public static final Codec<Catalog> CODEC = Codec.unboundedMap(Codec.STRING, Entry.CODEC).xmap(Catalog::new, Catalog::types);
+
+	/**
+	 * For the player's client. Small, because Fabric refuses to sync more than 32 KB (in effect 16: it counts the buffer, which doubles as it
+	 * grows) and {@link #CODEC}'s names come to more than that: a type's id, its slot genes as bits, then each gene value's levels, both in
+	 * the order of their enums. A gene this version doesn't know is left out.
+	 */
+	public static final PacketCodec<ByteBuf, Catalog> PACKET_CODEC = PacketCodec.of((catalog, buf) -> {
+		VarInts.write(buf, catalog.types.size());
+		catalog.types.forEach((type, entry) -> {
+			PacketCodecs.STRING.encode(buf, type);
+			long genes = 0;
+			for (Trait t : Trait.values()) if (entry.genes.contains(t.id())) genes |= 1L << t.ordinal();
+			VarLongs.write(buf, genes);
+			for (Gene g : Gene.values()) VarInts.write(buf, entry.levels.getOrDefault(g.id(), 0));
+		});
+	}, buf -> {
+		Map<String, Entry> types = new HashMap<>();
+		for (int left = VarInts.read(buf); left > 0; left--) {
+			String type = PacketCodecs.STRING.decode(buf);
+			Set<String> genes = new HashSet<>();
+			long bits = VarLongs.read(buf);
+			for (Trait t : Trait.values()) if ((bits >> t.ordinal() & 1) == 1) genes.add(t.id());
+			Map<String, Integer> levels = new HashMap<>();
+			for (Gene g : Gene.values()) {
+				int seen = VarInts.read(buf);
+				if (seen != 0) levels.put(g.id(), seen);
+			}
+			types.put(type, new Entry(Set.copyOf(genes), Map.copyOf(levels)));
+		}
+		return new Catalog(Map.copyOf(types));
+	});
 
 	/** The mark on the number line a gene value counts as: the nearest whole level, 0 to 10. */
 	public static int level(float value) { return Math.round(value); }

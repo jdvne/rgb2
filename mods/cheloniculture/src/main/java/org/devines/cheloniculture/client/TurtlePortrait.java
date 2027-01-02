@@ -22,10 +22,7 @@ public final class TurtlePortrait {
 	private static final Map<String, TurtleEntity> DUMMIES = new HashMap<>();
 	private static World world;
 
-	public static void draw(DrawContext ctx, TurtleType type, int x, int y, int width, int height) { draw(ctx, type, x, y, width, height, false); }
-
-	/** @param gray in shades of gray: one the player hasn't scanned */
-	public static void draw(DrawContext ctx, TurtleType type, int x, int y, int width, int height, boolean gray) {
+	public static void draw(DrawContext ctx, TurtleType type, int x, int y, int width, int height) {
 		World current = MinecraftClient.getInstance().world;
 		if (current == null) return;
 		if (current != world) { DUMMIES.clear(); world = current; }
@@ -39,9 +36,7 @@ public final class TurtlePortrait {
 		float size = Math.min(width, height) * 0.52f;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-40));
 		ctx.draw();
-		Grayscale.on = gray;
-		try { InventoryScreen.drawEntity(ctx, x + width / 2f, y + height / 2f, size, new Vector3f(0, 0.15f, 0), rotation, null, turtle); }
-		finally { Grayscale.on = false; }
+		InventoryScreen.drawEntity(ctx, x + width / 2f, y + height / 2f, size, new Vector3f(0, 0.15f, 0), rotation, null, turtle);
 		ctx.draw();
 	}
 
