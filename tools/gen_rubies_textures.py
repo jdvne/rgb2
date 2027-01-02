@@ -152,6 +152,34 @@ def table_bottom(x, y):
     return c(0x2C2933) if noise(x, y, 6) < 0.85 else c(ST_DARK)
 
 
+# the auto machining table: the same bench with a copper rail and a tool head over the grid, and on each side, where the drawer
+# was, a window on the works between two lamps, lit while it runs
+def auto_top(x, y):
+    if 5 <= x <= 10 and 5 <= y <= 10:                                                 # the tool head, riding the rail
+        if x == 10 or y == 10: return c(ST_DARK)                                      # its drop shadow
+        r = bevel(x, y, 5, 5, 9, 9, ST_HI, ST_SHADE)
+        if r: return r
+        return c(GLOW) if (x, y) == (7, 7) else c(ST_LO)
+    if y in (7, 8) and 1 <= x <= 14: return c(EDGE) if x in (1, 14) else c(COPPER_HI if y == 7 else COPPER)
+    if y == 9 and 2 <= x <= 13: return c(PORT_DARK)                                   # the rail's shadow
+    return table_top(x, y)
+
+
+WHEEL = [".##.", "#..#", "#..#", ".##."]
+
+
+def auto_side(lit):
+    def px(x, y):
+        if 4 <= y <= 9 and 3 <= x <= 12:
+            r = bevel(x, y, 3, 4, 12, 9, ST_HI, ST_SHADE)
+            if r: return r
+            if x in (4, 11): return c((0xD6F6FF if y == 5 else GLOW) if lit else GLOW_DIM) if y in (5, 6) else c(ST_LO)
+            if x in (5, 10): return c(ST_LO)
+            return c(WELL) if WHEEL[y - 5][x - 6] == "." else c(COPPER_HI if y in (5, 6) else COPPER)
+        return table_side(x, y)
+    return px
+
+
 def battery(x, y):
     """A standing lithium cell: copper cap on top, silver body with a blue band, dark outline."""
     if not (5 <= x <= 10 and 1 <= y <= 14): return T
@@ -225,6 +253,9 @@ FILES = {
     "block/machining_table_top.png": table_top,
     "block/machining_table_side.png": table_side,
     "block/machining_table_bottom.png": table_bottom,
+    "block/auto_machining_table_top.png": auto_top,
+    "block/auto_machining_table_side.png": auto_side(False),
+    "block/auto_machining_table_side_on.png": auto_side(True),
     "block/battery_buffer_top.png": top,
     **{f"block/battery_buffer_front_{n}.png": front(n) for n in range(5)},
 }

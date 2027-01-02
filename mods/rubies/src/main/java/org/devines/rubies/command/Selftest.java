@@ -87,6 +87,10 @@ final class Selftest {
 			drops(rig.apply(null), check);
 			PowerChecks.run(rig.apply(null), check);
 			tableScreen(rig.apply("table"), check);
+			AutoTableChecks.rig(rig.apply("auto"), check);
+			Rig near = new Rig(world, base.up(12), Direction.SOUTH); // right over spawn, where dropped items can be found
+			built.add(near);
+			AutoTableChecks.run(near, check);
 			registries(world, check);
 			org.devines.packcore.PowerChecks.language(Rubies.MOD_ID, check);
 			gemPatch(world, base.south(28), "ruby", ModWorld.RUBY_ORE_PATCH, ModBlocks.RUBY_ORE, ModBlocks.DEEPSLATE_RUBY_ORE, check);
@@ -213,7 +217,7 @@ final class Selftest {
 
 	private static void everyRigBuilds(java.util.function.Function<String, Rig> rig, BiConsumer<Boolean, String> check) {
 		for (String name : RubiesCommand.RIGS) {
-			if (List.of("range", "climb", "redstone", "grinding").contains(name)) continue; // built by their own checks
+			if (List.of("range", "climb", "redstone", "grinding", "auto").contains(name)) continue; // built by their own checks
 			try { rig.apply(name); check.accept(true, ""); }
 			catch (RuntimeException e) { Rubies.LOGGER.error("rig {} threw", name, e); check.accept(false, "rig " + name + " threw " + e); }
 		}
@@ -462,7 +466,7 @@ final class Selftest {
 		ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
 		silk.addEnchantment(w.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
 		check.accept(drops(w, r.at(2, 0, 0), silk).stream().anyMatch(s -> s.isOf(ModBlocks.LITHIUM_ORE.asItem())), "silk touch drops the ore block");
-		for (Block b : List.of(ModBlocks.LITHIUM_ORE, ModBlocks.DEEPSLATE_LITHIUM_ORE, ModBlocks.SIMPLE_GENERATOR, ModBlocks.BURR_MILL, ModBlocks.BATTERY_BUFFER))
+		for (Block b : List.of(ModBlocks.LITHIUM_ORE, ModBlocks.DEEPSLATE_LITHIUM_ORE, ModBlocks.SIMPLE_GENERATOR, ModBlocks.BURR_MILL, ModBlocks.AUTO_MACHINING_TABLE, ModBlocks.BATTERY_BUFFER))
 			check.accept(b.getDefaultState().isIn(BlockTags.PICKAXE_MINEABLE), Registries.BLOCK.getId(b) + " mines with a pickaxe");
 		check.accept(ModBlocks.MACHINING_TABLE.getDefaultState().isIn(BlockTags.AXE_MINEABLE), "machining table mines with an axe");
 		check.accept(ModBlocks.LITHIUM_ORE.getDefaultState().isIn(BlockTags.NEEDS_STONE_TOOL), "lithium ore needs a stone pickaxe");
@@ -508,7 +512,7 @@ final class Selftest {
 			JsonObject lang = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 			for (Identifier id : Registries.ITEM.getIds()) if (id.getNamespace().equals(Rubies.MOD_ID))
 				check.accept(lang.has(Registries.ITEM.get(id).getTranslationKey()), "lang has " + Registries.ITEM.get(id).getTranslationKey());
-			for (String key : List.of("itemGroup.rubies", "tooltip.rubies.spu", "tooltip.rubies.stored", "gui.rubies.needs"))
+			for (String key : List.of("itemGroup.rubies", "tooltip.rubies.spu", "tooltip.rubies.stored", "gui.rubies.needs", "gui.rubies.pattern", "gui.rubies.stock"))
 				check.accept(lang.has(key), "lang has " + key);
 			for (String rig : RubiesCommand.RIGS) check.accept(lang.has("command.rubies.rig." + rig), "lang has command.rubies.rig." + rig);
 		} catch (Exception e) {

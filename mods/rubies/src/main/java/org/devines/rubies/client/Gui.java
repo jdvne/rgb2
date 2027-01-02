@@ -1,10 +1,13 @@
 package org.devines.rubies.client;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.ItemStack;
 
 /** Flat vanilla-container drawing helpers. */
 final class Gui {
 	static final int LIGHT = 0xFFFFFFFF, FACE = 0xFFC6C6C6, SHADOW = 0xFF8B8B8B, DARK = 0xFF373737, SLOT = 0xFF8B8B8B, EDGE = 0xFF000000;
+	/** A slot that only stands for an item, and one that can't be used now. */
+	static final int GHOST_SLOT = 0xFFA8A8B4, UNUSED_SLOT = 0xFFB9B9B9;
 	/** SPU everywhere (the battery's item bar is the same cyan), work progress (white, like the furnace arrow), blocked. */
 	static final int SPU = 0xFF3FD0F0, WORK = 0xFFFFFFFF, BLOCKED = 0xFFC83C3C;
 
@@ -17,7 +20,19 @@ final class Gui {
 	}
 
 	/** An 18x18 sunken square, top-left at (x, y). */
-	static void slot(DrawContext ctx, int x, int y) { sunken(ctx, x, y, 18, 18); }
+	static void slot(DrawContext ctx, int x, int y, int fill) {
+		sunken(ctx, x, y, 18, 18);
+		ctx.fill(x + 1, y + 1, x + 17, y + 17, fill);
+	}
+
+	/** An item that isn't there, only meant: under a veil of the slot's gray. */
+	static void faded(DrawContext ctx, ItemStack stack, int x, int y) {
+		ctx.drawItem(stack, x, y);
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(0, 0, 180); // over the item, which is drawn with depth
+		ctx.fill(x, y, x + 16, y + 16, 0xB0000000 | SLOT & 0xFFFFFF);
+		ctx.getMatrices().pop();
+	}
 
 	static void sunken(DrawContext ctx, int x, int y, int w, int h) {
 		ctx.fill(x, y, x + w, y + h, DARK);

@@ -58,7 +58,7 @@ public final class ModItems {
 				e.add(RAW_LITHIUM); e.add(LITHIUM_INGOT); e.add(LITHIUM_PLATE);
 				e.add(COPPER_DUST); e.add(IRON_DUST); e.add(GOLD_DUST); e.add(LITHIUM_DUST); e.add(BURR);
 				e.add(LITHIUM_BATTERY); e.add(LithiumBatteryItem.charged(LITHIUM_BATTERY, Spu.BATTERY_MAX));
-				e.add(ModBlocks.SIMPLE_GENERATOR); e.add(ModBlocks.MACHINING_TABLE); e.add(ModBlocks.BURR_MILL); e.add(ModBlocks.BATTERY_BUFFER);
+				e.add(ModBlocks.SIMPLE_GENERATOR); e.add(ModBlocks.MACHINING_TABLE); e.add(ModBlocks.AUTO_MACHINING_TABLE); e.add(ModBlocks.BURR_MILL); e.add(ModBlocks.BATTERY_BUFFER);
 			})
 			.build());
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(e -> e.addAfter(Items.DEEPSLATE_GOLD_ORE, ModBlocks.LITHIUM_ORE, ModBlocks.DEEPSLATE_LITHIUM_ORE, ModBlocks.RUBY_ORE, ModBlocks.DEEPSLATE_RUBY_ORE,
@@ -71,7 +71,7 @@ public final class ModItems {
 		});
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(e -> e.add(COPPER_DUST));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(e -> {
-			e.add(ModBlocks.SIMPLE_GENERATOR); e.add(ModBlocks.MACHINING_TABLE); e.add(ModBlocks.BURR_MILL); e.add(ModBlocks.BATTERY_BUFFER); e.add(LITHIUM_BATTERY);
+			e.add(ModBlocks.SIMPLE_GENERATOR); e.add(ModBlocks.MACHINING_TABLE); e.add(ModBlocks.AUTO_MACHINING_TABLE); e.add(ModBlocks.BURR_MILL); e.add(ModBlocks.BATTERY_BUFFER); e.add(LITHIUM_BATTERY);
 		});
 	}
 

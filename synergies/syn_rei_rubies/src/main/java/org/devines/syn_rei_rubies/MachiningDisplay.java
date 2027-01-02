@@ -50,6 +50,9 @@ public class MachiningDisplay extends BasicDisplay {
 		return layouts.size() > places ? List.of(written, new MachiningDisplay(grid(layouts.get(1)), result, Optional.empty())) : List.of(written);
 	}
 
+	/** What to lay out on the grid, cell by cell. */
+	List<EntryIngredient> grid() { return getInputEntries(); }
+
 	private static List<EntryIngredient> grid(Map<Integer, Ingredient> layout) {
 		return IntStream.range(0, MachiningInput.WIDTH * MachiningInput.HEIGHT)
 			.mapToObj(slot -> layout.containsKey(slot) ? EntryIngredients.ofIngredient(layout.get(slot)) : EntryIngredient.empty()).toList();
