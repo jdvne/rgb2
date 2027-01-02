@@ -391,10 +391,21 @@ whose defaults are in `Rf.java`).
 **Furnace Machine**: smelts at furnace speed on 25 RF a tick (5,000 RF for an ordinary item), using the vanilla smelting recipes, so ours with a count work too.
 Only things that smelt go in. Experience builds up as in a furnace, for whoever next takes from the output by hand or breaks the machine.
 
-**Handiwork Machine**: manual tasks on 25 RF a tick. Its one task is reading the Guide (below): a Copper Nugget every 30 seconds, 15,000 RF each, and the book stays. Hoppers and tubes
-take the nuggets, never the book. Another task goes in `HandiworkMachineBlockEntity.job` and `isValid`.
+**Handiwork Machine**: a button on its screen sets it to one of two modes.
+- **Internal**: manual tasks on 25 RF a tick. Its one task is reading the Guide (below): a Copper Nugget every 30 seconds, 15,000 RF each, and the book stays. Hoppers and tubes
+  take the nuggets, never the book. Another task goes in `HandiworkMachineBlockEntity.job` and `isValid`.
+- **External**: it clicks what is in front of it as a player would, 250 RF a click: shears a sheep, milks a cow, strips a log, tills dirt, saddles a pig, turns a key in a vault, opens a door with an empty hand.
+  - It reaches the block in front only, with the creature or thing nearest to it first, then the next, then the block. Players, and items on the ground, are left out.
+  - It has a main hand and an off hand, tried in that order. Tagging pliers need both: the pliers in one, name tags in the other. Hoppers and tubes fill the main hand, and only top up the off hand.
+  - Tools wear and stacks shrink in their slots. All else comes out in nine slots: what the click gives, what falls, and what an item turned into (milk). Without a free slot it doesn't click; what still doesn't fit falls in front.
+  - A click that does nothing is free, and it tries again every two seconds. That goes for whatever needs a player who is there: screens (chests, villagers), riding, sleeping, leads, and holding a button down (bows, food).
+  - Brushing is the exception: five seconds of holding the brush, for the price and wear of one click.
+  - A second button: **Repeat** clicks once a second and a redstone signal stops it; **On signal** clicks once each time a signal comes on, for doors. The machine doesn't pass a signal on through itself, so one on it doesn't open the door as well.
+  - Nothing is used in the air but buckets and bottles, on the fluid in front. Placing blocks is the Placing Machine's work.
+  - It clicks in the name of whoever placed it (or, for an older one, first opens it): a wolf it tames is theirs, and a vault opens once for them, by hand or by machine. A vault still wakes only for a player nearby who hasn't opened it.
+  - Six facings. `machine/Clicker` is the fake player; `/paratech rig handiwork_blocks` and `handiwork_mobs`; `command/ClickChecks`.
 
-The last two are `machine/WorkBlockEntity`: one slot in, one out; short of power they wait and keep their progress.
+The Furnace Machine and the Handiwork Machine when internal are `machine/WorkBlockEntity`: one slot in, one out; short of power they wait and keep their progress.
 
 ## Storage and tubes
 

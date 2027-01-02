@@ -19,6 +19,7 @@ import org.devines.paratech.bridge.BridgeBlockEntity;
 import org.devines.paratech.bridge.BridgeKind;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
+import org.devines.paratech.machine.HandiworkMachineBlockEntity;
 import org.devines.paratech.machine.ConverterBlockEntity;
 import org.devines.paratech.machine.DamageMachineBlockEntity;
 import org.devines.paratech.machine.DrugMachineBlockEntity;
@@ -36,6 +37,7 @@ import org.devines.paratech.screen.DamageMachineScreenHandler;
 import org.devines.paratech.screen.DrugMachineScreenHandler;
 import org.devines.paratech.screen.EnergyScreenHandler;
 import org.devines.paratech.screen.FilterScreenHandler;
+import org.devines.paratech.screen.HandiworkScreenHandler;
 import org.devines.paratech.screen.ParaScreenHandler;
 import org.devines.paratech.screen.ProcessingExperimentScreenHandler;
 import org.devines.paratech.screen.PlacingMachineScreenHandler;
@@ -282,17 +284,44 @@ final class Screens {
 			var status = WorkBlockEntity.Status.values()[Math.floorMod(handler.get(3), WorkBlockEntity.Status.values().length)];
 			boolean blocked = status == WorkBlockEntity.Status.POWER || status == WorkBlockEntity.Status.FULL;
 			Gui.arrow(ctx, x + 79, y + 30, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
-			if (status != WorkBlockEntity.Status.NOTHING) trouble(ctx, handler.furnace ? "smelting" : "handiwork", status, 92, 57);
-			energy(ctx, 10, 17, 52, handler.furnace ? Rf.FURNACE_MAX : Rf.HANDIWORK_MAX);
+			if (status != WorkBlockEntity.Status.NOTHING) trouble(ctx, "smelting", status, 92, 57);
+			energy(ctx, 10, 17, 52, Rf.FURNACE_MAX);
+		}
+	}
+
+	static final class Handiwork extends ParaScreen<HandiworkScreenHandler> {
+		private ModeButton mode, signal;
+
+		Handiwork(HandiworkScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void init() {
+			super.init();
+			mode = addDrawableChild(new ModeButton(x + 25, y + 17, 66, () -> client.interactionManager.clickButton(handler.syncId, HandiworkScreenHandler.SWITCH_MODE)));
+			signal = addDrawableChild(new ModeButton(x + 25, y + 58, 66, () -> client.interactionManager.clickButton(handler.syncId, HandiworkScreenHandler.SWITCH_SIGNAL)));
 		}
 
-		/** What the handiwork machine is waiting for. */
+		@Override
+		protected void drawMachine(DrawContext ctx) {
+			mode.setMessage(Text.translatable(handler.external() ? "gui.paratech.handiwork.external" : "gui.paratech.handiwork.internal"));
+			signal.visible = handler.external();
+			signal.setMessage(Text.translatable(handler.onSignal() ? "gui.paratech.handiwork.on_signal" : "gui.paratech.handiwork.repeat"));
+			Enum<?>[] all = handler.external() ? HandiworkMachineBlockEntity.Click.values() : WorkBlockEntity.Status.values();
+			Enum<?> status = all[Math.floorMod(handler.get(3), all.length)];
+			boolean blocked = status.name().equals("POWER") || status.name().equals("FULL");
+			Gui.arrow(ctx, x + 70, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			if (status != WorkBlockEntity.Status.NOTHING) trouble(ctx, "handiwork", status, 88, 75);
+			energy(ctx, 10, 17, 52, Rf.HANDIWORK_MAX);
+		}
+
+		/** What it is waiting for when internal. */
 		@Override
 		protected void drawSlot(DrawContext ctx, Slot slot) {
 			super.drawSlot(ctx, slot);
-			if (!handler.furnace && slot.id == WorkBlockEntity.SLOT_INPUT && !slot.hasStack()) Gui.faded(ctx, new ItemStack(ModItems.GUIDE_TO_HIDE_TANNING), slot.x, slot.y);
+			if (!handler.external() && slot.id == WorkBlockEntity.SLOT_INPUT && !slot.hasStack()) Gui.faded(ctx, new ItemStack(ModItems.GUIDE_TO_HIDE_TANNING), slot.x, slot.y);
 		}
 	}
+
 
 	static final class Placing extends ParaScreen<PlacingMachineScreenHandler> {
 		Placing(PlacingMachineScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }

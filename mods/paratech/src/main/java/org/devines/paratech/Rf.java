@@ -82,6 +82,8 @@ public final class Rf {
 	/** So 15,000 RF a nugget, which is also what it holds. */
 	public static final int HANDIWORK_PER_TICK = 25;
 	public static final int HANDIWORK_MAX = 15_000;
+	/** External, it clicks once a second. After a click that did nothing, which is free, it waits before the next second starts. */
+	public static final int CLICK_COST = 250, CLICK_TICKS = 20, CLICK_RETRY_TICKS = 20;
 
 	/** The hyper-compression machine holds ten seconds' worth, a third of a sheet: a whole sheet is more than a battery bank holds. */
 	public static final int COMPRESS_PER_TICK = 200, COMPRESS_MAX = 40_000;

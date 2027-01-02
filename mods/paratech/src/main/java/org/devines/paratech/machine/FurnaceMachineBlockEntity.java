@@ -32,7 +32,7 @@ public class FurnaceMachineBlockEntity extends WorkBlockEntity {
 	/** Of the item being smelted. */
 	private float next;
 
-	public FurnaceMachineBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.FURNACE_MACHINE_BE, pos, state, Rf.FURNACE_PER_TICK, Rf.FURNACE_MAX); }
+	public FurnaceMachineBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.FURNACE_MACHINE_BE, pos, state, SLOTS, Rf.FURNACE_PER_TICK, Rf.FURNACE_MAX); }
 
 	public static boolean smelts(@Nullable World world, ItemStack stack) { return world != null && world.getRecipeManager().getPropertySet(RecipePropertySet.FURNACE_INPUT).canUse(stack); }
 
@@ -64,7 +64,7 @@ public class FurnaceMachineBlockEntity extends WorkBlockEntity {
 	}
 
 	@Override public boolean isValid(int slot, ItemStack stack) { return slot == SLOT_INPUT && smelts(world, stack); }
-	@Override public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { return new WorkScreenHandler(syncId, inv, true, this, gui); }
+	@Override public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { return new WorkScreenHandler(syncId, inv, this, gui); }
 
 	@Override
 	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {

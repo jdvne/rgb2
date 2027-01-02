@@ -127,6 +127,7 @@ public final class Selftest {
 			section.run("paintings", () -> PaintingChecks.run(rig.apply("blocker", 0), check));   // for its place: the wall replaces that rig
 			section.run("armor", () -> ArmorChecks.run(world, check));
 			section.run("tools", () -> ToolChecks.run(rig.apply("tools", 0), check));
+			section.run("clicking", () -> ClickChecks.run(rig.apply("handiwork_blocks", 0), check));
 			section.run("bank 2", () -> BankChecks.run(rig.apply("bank_2", 0), check));
 			section.run("bridges", () -> BridgeSelftest.run(world, rig, check));
 			section.run("advancements", () -> AdvancementChecks.run(rig.apply("gateway", 0), check));

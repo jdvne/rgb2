@@ -54,7 +54,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "bank_2", "breaking_filter");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "bank_2", "breaking_filter", "handiwork_blocks", "handiwork_mobs");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -376,6 +376,8 @@ public final class Rigs {
 			case "models" -> { return ModelChecks.rig(rig); }
 			case "paintings" -> { PaintingChecks.rig(rig); return List.of(stack(Items.PAINTING, 16)); }
 			case "armor" -> { return ArmorChecks.rig(rig); }
+			case "handiwork_blocks" -> { return ClickChecks.blocks(rig); }
+			case "handiwork_mobs" -> { return ClickChecks.mobs(rig); }
 			case "bank_2" -> { return BankChecks.rig(rig); }
 			case "tools" -> { return ToolChecks.rig(rig); }
 			case "models_connected" -> { return ModelChecks.connected(rig); }
@@ -444,7 +446,9 @@ public final class Rigs {
 			}
 			case "handiwork" -> {   // chest <- tube <- machine with the book in it, and a charged bank behind
 				rig.clear(1, 6, -4, 4, 4);
-				rig.machine(4, 0, 0, ModBlocks.HANDIWORK_MACHINE, Rf.HANDIWORK_MAX, stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
+				rig.set(4, 0, 0, ModBlocks.HANDIWORK_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.forward.getOpposite()));
+				rig.be(4, 0, 0, MachineBlockEntity.class).setEnergy(Rf.HANDIWORK_MAX);
+				rig.be(4, 0, 0, MachineBlockEntity.class).setStack(0, stack(ModItems.GUIDE_TO_HIDE_TANNING, 1));
 				rig.machine(5, 0, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
 				chest(rig, 4, -2);
 				rig.set(4, -1, 0, ModBlocks.ITEM_TUBE);

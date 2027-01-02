@@ -159,7 +159,7 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		super.markRemoved();
 	}
 
-	@Override protected int storeSlots() { return SLOTS; }
+	@Override protected boolean stores(int slot) { return slot < SLOTS; }
 	@Override public int[] getAvailableSlots(Direction side) { return IntStream.range(0, SLOTS).toArray(); }
 	@Override public boolean isValid(int slot, ItemStack stack) { return slot == SLOT_FILTER && stack.getItem() instanceof TubeFilterItem; }
 	@Override public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) { return false; }

@@ -52,6 +52,9 @@ public final class Spills {
 		return true;
 	}
 
+	/** How many stacks have been caught so far. */
+	static int count() { return caught == null ? 0 : caught.size(); }
+
 	/** Do something to a creature and catch whatever it drops in the process, all of which comes out at the moment it dies. */
 	static Left during(Runnable blow) {
 		List<ItemStack> items = new ArrayList<>();

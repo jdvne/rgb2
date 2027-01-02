@@ -284,7 +284,7 @@ final class LibraryChecks {
 		check.accept(machine.experience() >= 4 * 0.7f - 0.01f, "it saves up the experience, got " + machine.experience());
 		var saved = machine.createNbt(r.world.getRegistryManager());
 		check.accept(saved.getFloat("Experience") == machine.experience(), "also in the save");
-		var screen = new org.devines.paratech.screen.WorkScreenHandler(0, FakePlayer.get(r.world).getInventory(), true, machine, machine.gui);
+		var screen = new org.devines.paratech.screen.WorkScreenHandler(0, FakePlayer.get(r.world).getInventory(), machine, machine.gui);
 		machine.setStack(1, new ItemStack(Items.IRON_INGOT));
 		screen.quickMove(FakePlayer.get(r.world), 1);
 		check.accept(machine.experience() == 0 && machine.getStack(1).isEmpty(), "and gives it to whoever takes from it by hand");

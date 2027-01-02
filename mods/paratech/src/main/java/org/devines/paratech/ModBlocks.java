@@ -45,6 +45,7 @@ import org.devines.paratech.machine.FurnaceMachineBlockEntity;
 import org.devines.paratech.machine.GatewayBlock;
 import org.devines.paratech.machine.GatewayBlockEntity;
 import org.devines.paratech.machine.LitPoweredBlock;
+import org.devines.paratech.machine.HandiworkMachineBlock;
 import org.devines.paratech.machine.HandiworkMachineBlockEntity;
 import org.devines.paratech.machine.MachineBlock;
 import org.devines.paratech.machine.PerpetualMotionBlock;
@@ -115,7 +116,8 @@ public final class ModBlocks {
 		.luminance(s -> switch (s.get(ProcessingExperiment2Block.STAGE)) { case CHARGED -> 11; case FORMED -> 5; default -> 0; }));
 	/** What the second processing experiment makes. A diamond pickaxe takes a minute for Mekhanite, a wooden one four. */
 	public static final Block ENCODED_SCRAP = register("encoded_scrap", Block::new, metal(MapColor.GRAY).strength(3f, 6f)), MEKHANITE_BLOCK = register("mekhanite_block", Block::new, metal(MapColor.GOLD).strength(320f, 1200f));
-	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new LitPoweredBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
+	/** A signal stays in it: a button on it that has it click a door mustn't open that door too. */
+	public static final Block HANDIWORK_MACHINE = register("handiwork_machine", s -> new HandiworkMachineBlock(s, () -> ModBlocks.HANDIWORK_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).solidBlock((state, view, pos) -> false).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block FURNACE_MACHINE = register("furnace_machine", s -> new FurnaceMachineBlock(s, () -> ModBlocks.FURNACE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block DRUG_MACHINE = register("drug_machine", s -> new DrugMachineBlock(s, () -> ModBlocks.DRUG_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 7 : 0));
 	public static final Block GLYPH_EXPERIMENT = register("glyph_experiment", s -> new GlyphExperimentBlock(s, () -> ModBlocks.GLYPH_EXPERIMENT_BE), open(MapColor.BLACK).strength(3.5f).luminance(s -> s.get(GlyphExperimentBlock.LIT) ? 10 : 0));
