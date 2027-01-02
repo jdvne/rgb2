@@ -154,7 +154,7 @@ final class Selftest {
 	/** Every mill of the grinding rig turns its 8 into what the recipe says, on what it was charged with. */
 	private static void grindingRig(Rig r, BiConsumer<Boolean, String> check) {
 		int mills = 0;
-		for (int f = 2; f <= 4; f += 2) for (int rr = -4; rr <= 4; rr += 2) {
+		for (int f = 2; f <= (RubiesCommand.GRINDS.size() + 4) / 5 * 2; f += 2) for (int rr = -4; rr <= 4; rr += 2) {
 			if (!(r.world.getBlockEntity(r.at(f, rr, 0)) instanceof BurrMillBlockEntity mill)) continue;
 			mills++;
 			ItemStack in = mill.getStack(0).copy(), one = grind(r.world, in.getItem());

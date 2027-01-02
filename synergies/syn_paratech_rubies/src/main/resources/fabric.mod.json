@@ -3,7 +3,7 @@
 	"id": "syn_paratech_rubies",
 	"version": "${version}",
 	"name": "Synergy: Paratech + Rubies",
-	"description": "Copper dust carries Paratech power: generators and battery banks feed the wire, and Rubies' generators and buffers can run Paratech machines.",
+	"description": "Copper dust carries Paratech power: generators and battery banks feed the wire, and Rubies' generators and buffers can run Paratech machines. The burr mill grinds drones into Scrantonum Dust.",
 	"authors": [
 		"Noah (Blu90)",
 		"Josh (SpiceMeatbol)"

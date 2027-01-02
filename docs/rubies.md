@@ -25,6 +25,7 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
 | Copper Dust | Grind a copper ingot (one dust) or raw copper (two) in the burr mill; the only way to make it. It is the wire, and smelts back into a copper ingot. |
 | Iron Dust, Gold Dust | Ground in the burr mill: one from an ingot, two from raw ore (ore doubling). Smelt or blast back into ingots. |
 | Stone and earth | Burr mill, one into one: stone → cobblestone → gravel → sand; deepslate → cobbled deepslate → gravel; mossy cobblestone → gravel; dirt → a block of clay (as vanilla's dripstone does with mud). With Cheloniculture, end stone → crushed end stone (`synergies/syn_cheloniculture_rubies`), the same as by hand. |
+| Scrantonum Dust | With Paratech (`synergies/syn_paratech_rubies`): one from any block of a drone, shell or component, or from a Scrantonum Ingot. Smelts or blasts into an ingot, so a shell makes one where the furnace alone gets 3 nuggets; a component makes one either way. |
 | Burr | Iron ingots `I I ` over `IIII` at the machining table. Two go into a burr mill. |
 
 ## Copper power
@@ -111,7 +112,7 @@ Rubies is the stage before Paratech's free power. In RF, with what each number i
 
 ## Dev tools
 
-- `/rubies rig <power|range|climb|redstone|battery|hoppers|table|grinding>`: build a test setup in front of you (`grinding`: a charged mill for each kind of stone, earth and so on).
+- `/rubies rig <power|range|climb|redstone|battery|hoppers|table|grinding>`: build a test setup in front of you (`grinding`: a charged mill for each kind of stone, earth and so on, and a drone's blocks; a synergy adds its own to `RubiesCommand.GRINDS`).
 - `/rubies ff <seconds>`: run machines within 24 blocks forward. Ticks are interleaved, so wire pushes land mid-run.
 - `/rubies energy <spu>`: set the energy, in SPU, of machines within 8 blocks.
 - `/rubies ore [lithium|ruby|sapphire]`: count that ore in the 7×7 chunks around you and take you to the nearest; if there is none
@@ -121,4 +122,4 @@ Rubies is the stage before Paratech's free power. In RF, with what each number i
   of item and fail if anything can be worked into more of itself.
 - `/rubies selftest`: what `./dev smoke` runs (`RUBIES_SELFTEST PASS/FAIL`).
 - `/rubies worldgen`: what `./dev worldgen` runs: counts both gems in the 169 chunks around spawn (`command/OreChecks`).
-- Tutorials: `tutorial/RubiesTutorials` (the `tryitout` entrypoint). Textures for the battery, buffer, table, ports, ruby and sapphire ore, and ruby, sapphire and lithium dust: `tools/gen_rubies_textures.py`; gems and raw gems: `tools/gen_item_textures.py`.
+- Tutorials: `tutorial/RubiesTutorials` (the `tryitout` entrypoint). Textures for the battery, buffer, table, ports, ruby and sapphire ore, and ruby, sapphire, lithium and scrantonum dust: `tools/gen_rubies_textures.py`; gems and raw gems: `tools/gen_item_textures.py`.

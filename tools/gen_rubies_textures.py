@@ -283,6 +283,9 @@ def ore(base, chips, ramp):
     return lambda x, y: grid[y][x]
 
 
+# scrantonum's olive gray with its ingot's violet in the shade (gen_paratech_textures.py); belongs to the synergy with Paratech
+SCRANTONUM = [0x33242F, 0x54403F, 0x746453, 0x94855F, 0xB3A27A, 0xD2C49C, 0xF2EACC]
+SYN_PARATECH = ROOT / "synergies/syn_paratech_rubies/src/main/resources/assets/syn_paratech_rubies/textures"
 LITHIUM = [0x2E2F48, 0x4B4D6E, 0x6F7399, 0x989DC4, 0xBCC2E6, 0xDDE1F8, 0xFFFFFF]  # raw lithium's violet-gray
 
 
@@ -307,7 +310,7 @@ def dusts_and_ores():
     z = zipfile.ZipFile(jar[0])
     iron_dust = read_png((TEX / "item/iron_dust.png").read_bytes())[2]
     out = {"item/ruby_dust.png": recolor(iron_dust, [RUBY[k] for k in "OdgmMHs"]), "item/sapphire_dust.png": recolor(iron_dust, [SAPPHIRE[k] for k in "OdgmMHs"]),
-           "item/lithium_dust.png": recolor(iron_dust, LITHIUM)}
+           "item/lithium_dust.png": recolor(iron_dust, LITHIUM), str(SYN_PARATECH / "item/scrantonum_dust.png"): recolor(iron_dust, SCRANTONUM)}
     for gem, chips, ramp in (("ruby", RUBY_CHIPS, RUBY), ("sapphire", SAPPHIRE_CHIPS, SAPPHIRE)):
         for prefix, base in (("", "stone"), ("deepslate_", "deepslate")):
             out[f"block/{prefix}{gem}_ore.png"] = ore(read_png(z.read(f"assets/minecraft/textures/block/{base}.png"))[2], chips, ramp)

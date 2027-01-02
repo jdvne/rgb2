@@ -51,9 +51,9 @@ public final class RubiesCommand {
 	/** Self-test checks that synergies add. */
 	public static final List<java.util.function.BiConsumer<net.minecraft.server.world.ServerWorld, java.util.function.BiConsumer<Boolean, String>>> EXTRA_CHECKS = new java.util.ArrayList<>();
 	static final List<String> RIGS = List.of("power", "range", "climb", "redstone", "battery", "hoppers", "table", "grinding");
-	/** What the grinding rig shows, two rows of five from the left. End stone grinds only with Cheloniculture. */
-	static final List<Item> GRINDS = List.of(Items.STONE, Items.COBBLESTONE, Items.GRAVEL, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE,
-		Items.MOSSY_COBBLESTONE, Items.DIRT, ModItems.RAW_LITHIUM, ModItems.RAW_SAPPHIRE, Items.END_STONE);
+	/** What the grinding rig shows, rows of five from the left. End stone grinds only with Cheloniculture; synergies add their own. */
+	public static final List<Item> GRINDS = new ArrayList<>(List.of(Items.STONE, Items.COBBLESTONE, Items.GRAVEL, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE,
+		Items.MOSSY_COBBLESTONE, Items.DIRT, ModItems.RAW_LITHIUM, ModItems.RAW_SAPPHIRE, Items.END_STONE));
 	static final List<String> ORES = List.of("lithium", "ruby", "sapphire");
 	private static final SuggestionProvider<ServerCommandSource> RIG_NAMES = (c, b) -> CommandSource.suggestMatching(RIGS, b);
 
@@ -166,7 +166,7 @@ public final class RubiesCommand {
 				if (player != null) give(player, stack(ModItems.LITHIUM_INGOT, 8), stack(Items.IRON_INGOT, 12));
 			}
 			case "grinding" -> { // a charged mill for everything that isn't an ingot or an old ore, whatever mod or synergy grinds it
-				rig.clear(1, 5, -5, 5, 3);
+				rig.clear(1, (GRINDS.size() + 4) / 5 * 2 + 1, -5, 5, 3);
 				int at = 0;
 				for (Item in : GRINDS) {
 					if (!grinds(rig.world, in)) continue;

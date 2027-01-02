@@ -12,7 +12,8 @@ from nothing. Every tunable number is in `mods/paratech/src/main/java/org/devine
 | Drone Scrap | One or two Deepslate Embedded blocks in the bedrock layers, about as common as diamond ore. Never replaces bedrock. |
 
 All are made of **drone shell** (20 seconds with a diamond pickaxe, smelts into 3 Scrantonum Nuggets) and **drone components** (about one
-second, smelts into 1 ingot). Both need a diamond pickaxe. Nothing else gives scrantonum. Each comes in variants that convert alike
+second, smelts into 1 ingot). Both need a diamond pickaxe. Nothing else gives scrantonum; with Rubies, its burr mill
+grinds either into one Scrantonum Dust, which smelts into an ingot. Each comes in variants that convert alike
 (block tags `paratech:drone_shells`, `paratech:drone_components`): shell plain, ridge, vented, scorched and deepslate embedded; component
 plain, core, conduit and deepslate embedded. The works are sealed in shell on every side; only the large drone's knee joints show.
 
