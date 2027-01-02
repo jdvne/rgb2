@@ -11,6 +11,7 @@
 		"MobGunMixin",
 		"PiglinGunMixin",
 		"ArmorProtectionMixin",
+		"SatchelWearerMixin",
 		"ShulkerClosedInvoker",
 		"SkeletonGunMixin",
 		"SpawnGunMixin"
@@ -24,6 +25,7 @@
 		"client.KeyDefaultsMixin",
 		"client.CrosshairMixin",
 		"client.MobPoseMixin",
+		"client.SatchelClickMixin",
 		"client.ScopeFovMixin",
 		"client.ScopeLookMixin",
 		"client.ScopeMixin",

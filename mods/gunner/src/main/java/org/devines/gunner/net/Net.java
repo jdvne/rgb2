@@ -9,6 +9,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 import org.devines.gunner.Gunner;
+import org.devines.gunner.item.SatchelItem;
 import org.devines.gunner.shoot.Trigger;
 
 import java.util.List;
@@ -60,8 +61,17 @@ public final class Net {
 		@Override public Id<? extends CustomPayload> getId() { return ID; }
 	}
 
+	/** Opens the Ammunition Satchel in this slot of the player's own inventory. */
+	public record OpenSatchel(int slot) implements CustomPayload {
+		public static final Id<OpenSatchel> ID = new Id<>(Gunner.id("open_satchel"));
+		static final PacketCodec<RegistryByteBuf, OpenSatchel> CODEC = PacketCodecs.VAR_INT.xmap(OpenSatchel::new, OpenSatchel::slot).cast();
+		@Override public Id<? extends CustomPayload> getId() { return ID; }
+	}
+
 	public static void register() {
 		PayloadTypeRegistry.playC2S().register(Press.ID, Press.CODEC);
+		PayloadTypeRegistry.playC2S().register(OpenSatchel.ID, OpenSatchel.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(OpenSatchel.ID, (open, context) -> SatchelItem.open(context.player(), open.slot()));
 		PayloadTypeRegistry.playS2C().register(Shot.ID, Shot.CODEC);
 		PayloadTypeRegistry.playS2C().register(Hit.ID, Hit.CODEC);
 		PayloadTypeRegistry.playS2C().register(Push.ID, Push.CODEC);

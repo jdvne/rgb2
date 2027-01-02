@@ -105,6 +105,19 @@ All crafted, shapeless: **pistol rounds** (12) of lead bullets, gunpowder and ca
 A **frag grenade** bounces and goes off after 2.5 seconds: 22 damage in the middle, none from 6 blocks. An **impact grenade** goes off where it lands: 14, and 4 blocks.
 Walls shelter from both. They harm only the living: no block, frame, armor stand or item.
 
+## Ammunition Satchel
+
+A bag of 12 slots for whole stacks of `#gunner:ammo` (the four rounds and shells; grenades are thrown, not loaded, so they stay out). Crafted of 4 leather, 3 Ballistic Fabric and a carbon steel ingot.
+
+- Carry it anywhere in the inventory or **wear it on the chest**, where it protects from nothing and stands in the way of other armor. It opens with a use in the hand, or with a right click on it in the inventory, worn or not.
+  In the off hand it stays shut while a gun is in the main hand, which needs that button.
+- **Guns load from it** as from the inventory, Bottomless Clip's too, and the number beside the crosshair counts what is in it. Loose rounds go first, then the worn satchel's, then those of satchels carried, from the first slot on.
+  Several all count. What is picked up off the ground doesn't go into it by itself.
+- Burned or blown up, it spills what it held, as a shulker box does. Mobs don't wear it; armor stands can.
+
+The rounds are in the item's own `minecraft:container`. `screen/SatchelScreenHandler` writes them at every change and reads them again when something else changed them (reloading with it open), its own slot is locked while it is open, and it shuts
+when that very stack is no longer there. `item/SatchelItem` has the rules, `client/SatchelRenderer` the strap and bag on the body.
+
 ## Armor
 
 Made in a crafting table of **Ballistic Fabric** (8 string round a carbon steel ingot make 2), which also mends it on an anvil.
@@ -225,9 +238,10 @@ and `tools/gen_gunner_armor.py` the armor's (`--preview armor.png` draws it worn
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|satchel|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
 `projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
 `armor` has four targets in nothing, a vest, SWAT Gear and a Bomb Suit, gives you all of it with guns, grenades and creepers, and puts a wither skeleton with an AK Rifle at the far end to shoot at you in Survival.
+`satchel` gives you three empty guns, a full satchel, an empty one and a few loose rounds.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
 `doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;
 `wave in <seconds>` sets that (150 or more for the whole warning), `wave now` and `wave size <n>` skip the warning.

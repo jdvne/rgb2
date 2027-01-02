@@ -6,6 +6,7 @@ import net.minecraft.util.Identifier;
 import org.devines.gunner.command.GunnerCommand;
 import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.net.Net;
+import org.devines.gunner.screen.SatchelScreenHandler;
 import org.devines.gunner.shoot.Rewind;
 import org.devines.gunner.shoot.Trigger;
 import org.devines.gunner.wave.Waves;
@@ -41,6 +42,7 @@ public class Gunner implements ModInitializer {
 		LibraryPoems.MORE.add("book.gunner.poems.outpost");
 		Enchants.register();
 		Net.register();
+		SatchelScreenHandler.register();
 		Trigger.register();
 		Rewind.register();
 		Waves.register();

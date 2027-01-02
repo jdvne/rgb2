@@ -70,6 +70,9 @@ public final class Tuning {
 	public static final double AIMED_SLOWDOWN = 0.3;
 	public static final float AIMED_VIEW = 0.75f;
 
+	/** Stacks of ammunition an Ammunition Satchel holds. */
+	public static final int SATCHEL_SLOTS = 12;
+
 	/** Silenced, a shot is heard this far off, whatever the gun. */
 	public static final int SILENCED_HEARD = 12;
 	/** Beyond this share of how far a shot is heard, it is a dull thud. */

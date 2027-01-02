@@ -40,6 +40,7 @@ import org.devines.gunner.Gun;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.ModItems;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.item.SatchelItem;
 import org.devines.gunner.mob.Doglin;
 import org.devines.gunner.mob.MobGuns;
 import org.devines.gunner.mob.ModMobs;
@@ -49,7 +50,7 @@ import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "makers", "models", "doglins",
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "satchel", "makers", "models", "doglins",
 		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton");
 	static final float HEALTH = 200;
 
@@ -182,6 +183,13 @@ final class Rigs {
 				for (Armor a : Armor.values()) give(new ItemStack(a.item()));
 				give(GunItem.loaded(Gun.ASSAULT_RIFLE), GunItem.loaded(Gun.SHOTGUN), new ItemStack(ModItems.FRAG_GRENADE, 16), new ItemStack(ModItems.IMPACT_GRENADE, 16), new ItemStack(Items.CREEPER_SPAWN_EGG, 8));
 				ammo();
+			}
+			case "satchel" -> { // one full of everything to wear, one empty, loose rounds that go first, and empty guns
+				lane(20, 3);
+				target(12, 0);
+				for (Gun g : new Gun[]{Gun.PISTOL, Gun.ASSAULT_RIFLE, Gun.SHOTGUN}) give(new ItemStack(g.item()));
+				ItemStack full = SatchelItem.with(ModItems.AMMO.values().stream().flatMap(a -> java.util.stream.Stream.of(new ItemStack(a, 64), new ItemStack(a, 64), new ItemStack(a, 64))).toArray(ItemStack[]::new));
+				give(full, new ItemStack(ModItems.AMMUNITION_SATCHEL), new ItemStack(Ammo.PISTOL.item(), 20), new ItemStack(ModItems.FRAG_GRENADE, 4), new ItemStack(Items.ARMOR_STAND));
 			}
 			case "makers" -> { // Rubies' machines and all that guns are made of
 				lane(3, 2);
