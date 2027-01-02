@@ -14,6 +14,7 @@ ext.devRuntimeMods = [
 
 dependencies {
 	implementation project(path: ':paratech', configuration: 'namedElements')
+	implementation project(path: ':syn_packcore_rei', configuration: 'namedElements')
 	modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${pinned('rei')}"
 	modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${pinned('rei')}"
 	devRuntimeMods.each { modCompileOnly it }

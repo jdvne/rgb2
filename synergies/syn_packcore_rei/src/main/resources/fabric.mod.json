@@ -3,13 +3,16 @@
 	"id": "syn_packcore_rei",
 	"version": "${version}",
 	"name": "Synergy: Pack Core + REI",
-	"description": "What the pack changes in Roughly Enough Items itself: no page of item tags.",
+	"description": "What the pack changes in Roughly Enough Items itself: no page of item tags, and one page for recipes that differ only in what goes in.",
 	"authors": [
 		"Josh"
 	],
 	"license": "MIT",
-	"environment": "client",
+	"environment": "*",
 	"entrypoints": {
+		"rei_common": [
+			"org.devines.syn_packcore_rei.ReiCommonPlugin"
+		],
 		"rei_client": [
 			"org.devines.syn_packcore_rei.ReiClientPlugin"
 		]

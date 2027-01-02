@@ -26,6 +26,7 @@
 		"java": ">=21",
 		"fabric-api": "*",
 		"packcore": "*",
+		"syn_packcore_rei": "*",
 		"paratech": "*",
 		"roughlyenoughitems": "*"
 	},

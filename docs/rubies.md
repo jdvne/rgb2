@@ -79,8 +79,9 @@ All tunable numbers live in `mods/rubies/src/main/java/org/devines/rubies/Spu.ja
   its arrow red and shows a red lightning bolt with "Needs N SPU" under it. No other explanation text. The button above the last inventory column switches every power
   number that player sees between SPU and RF (1 SPU = 10 RF).
 - **REI**: `synergies/syn_rei_rubies` has a Burr Mill and a Machining Table page, filled from every `rubies:grinding` and
-  `rubies:machining` recipe whichever mod adds it, with the time and power. A machining pattern whose mirror image is another layout is shown
-  both ways round; the second display has no recipe id, since REI expects one display to an id. A click on a machine's arrow opens its page, and
+  `rubies:machining` recipe whichever mod adds it, with the time and power. A machining pattern whose mirror image is another layout
+  flips between the two, a second each, and recipes that differ only in what goes in (the stones that grind into gravel) share a page the same way
+  (`synergies/syn_packcore_rei`, `Merging` has the rule). A click on a machine's arrow opens its page, and
   the + there moves the ingredients in (or sets the auto table's pattern, `PatternTransferHandler`). If a screen's arrow moves, move its click area in `ReiClientPlugin` too.
 
 ## Balance

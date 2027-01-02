@@ -18,7 +18,7 @@ final class PatternTransferHandler implements TransferHandler {
 	public Result handle(Context context) {
 		if (!context.isActuallyCrafting()) return Result.createSuccessful();
 		var menu = (AutoMachiningTableScreenHandler) context.getMenu();
-		var cells = ((MachiningDisplay) context.getDisplay()).grid();
+		var cells = ((MachiningDisplay) context.getDisplay()).choose(context.getMinecraft().player).slots();
 		var client = context.getMinecraft();
 		client.setScreen(context.getContainerScreen());
 		for (int i = 0; i < AutoMachiningTableScreenHandler.GRID; i++) {

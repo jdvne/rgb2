@@ -16,6 +16,7 @@ import org.devines.rubies.machine.BurrMillBlockEntity;
 import org.devines.rubies.machine.MachiningTableBlockEntity;
 import org.devines.rubies.screen.BurrMillScreenHandler;
 import org.devines.rubies.screen.MachiningTableScreenHandler;
+import org.devines.syn_packcore_rei.Flip;
 
 /** rei_client entrypoint: the Burr Mill and Machining Table pages, opened by the arrow in either machine, with a + that moves the ingredients in. */
 public class ReiClientPlugin implements REIClientPlugin {
@@ -43,7 +44,7 @@ public class ReiClientPlugin implements REIClientPlugin {
 		registry.register(SimpleTransferHandler.create(BurrMillScreenHandler.class, GrindingDisplay.ID,
 			new SimpleTransferHandler.IntRange(BurrMillBlockEntity.SLOT_INPUT, BurrMillBlockEntity.SLOT_INPUT + 1)));
 		registry.register(new PatternTransferHandler());
-		registry.register(SimpleTransferHandler.create(MachiningTableScreenHandler.class, MachiningDisplay.ID,
-			new SimpleTransferHandler.IntRange(0, MachiningTableBlockEntity.GRID)));
+		registry.register(Flip.marking(SimpleTransferHandler.create(MachiningTableScreenHandler.class, MachiningDisplay.ID,
+			new SimpleTransferHandler.IntRange(0, MachiningTableBlockEntity.GRID))));
 	}
 }
