@@ -28,6 +28,7 @@ import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
 import org.devines.paratech.machine.AlloyMachineBlockEntity;
+import org.devines.paratech.machine.BatteryBankBlock;
 import org.devines.paratech.machine.BatteryBankBlockEntity;
 import org.devines.paratech.machine.BreakingMachineBlock;
 import org.devines.paratech.machine.BreakingMachineBlockEntity;
@@ -124,7 +125,8 @@ public final class ModBlocks {
 
 	public static final Block DAMAGE_MACHINE = register("damage_machine", s -> new DamageMachineBlock(s, () -> ModBlocks.DAMAGE_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));
 
-	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new PoweredBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE), open(MapColor.YELLOW).strength(3.5f));
+	public static final Block ELECTRONUM_BATTERY_BANK = register("electronum_battery_bank", s -> new BatteryBankBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE, Rf.BANK_MAX), open(MapColor.YELLOW).strength(3.5f));
+	public static final Block ELECTRONUM_BATTERY_BANK_2 = register("electronum_battery_bank_2", s -> new BatteryBankBlock(s, () -> ModBlocks.ELECTRONUM_BATTERY_BANK_BE, Rf.BANK_2_MAX), open(MapColor.YELLOW).strength(3.5f));
 	public static final Block ITEM_BRIDGE = register("item_bridge", s -> new BridgeBlock(s, () -> ModBlocks.ITEM_BRIDGE_BE, BridgeKind.ITEM), open(MapColor.LIGHT_BLUE).strength(3.5f));
 	public static final Block POWER_BRIDGE = register("power_bridge", s -> new BridgeBlock(s, () -> ModBlocks.POWER_BRIDGE_BE, BridgeKind.POWER), open(MapColor.YELLOW).strength(3.5f));
 	public static final Block PERPETUAL_MOTION_GENERATOR_1 = motion("perpetual_motion_generator_1", MapColor.STONE_GRAY, Rf.MOTION_PER_TICK, AnomalyData.PERPETUAL_MOTION_2);
@@ -176,14 +178,14 @@ public final class ModBlocks {
 
 	/** What is special enough to be seen into: a frame or a stand around something that glows or turns, not a painted cube (tools/gen_paratech_models.py). Never opaque. */
 	public static final List<Block> OPENWORK = List.of(ITEM_BRIDGE, POWER_BRIDGE, PERPETUAL_MOTION_GENERATOR_1, PERPETUAL_MOTION_GENERATOR_2, PERPETUAL_MOTION_GENERATOR_3, PERPETUAL_MOTION_GENERATOR_4,
-		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, PERPETUAL_MOTION_GENERATOR_8, ELECTRONUM_BATTERY_BANK, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
+		PERPETUAL_MOTION_GENERATOR_5, PERPETUAL_MOTION_GENERATOR_6, PERPETUAL_MOTION_GENERATOR_7, PERPETUAL_MOTION_GENERATOR_8, ELECTRONUM_BATTERY_BANK, ELECTRONUM_BATTERY_BANK_2, CREATIVE_GENERATOR, GATEWAY_EXPERIMENT, RECONSTITUTION_TABLE, RECONSTITUTION_MACHINE,
 		THAUMATURGY_EXPERIMENT, THAUMATURGY_EXPERIMENT_2, GLYPH_EXPERIMENT, PROCESSING_EXPERIMENT, PROCESSING_EXPERIMENT_2, SPAWNER_GENERATOR);
 
 	public static final BlockEntityType<?> ALLOY_FURNACE_BE = be("alloy_furnace", AlloyFurnaceBlockEntity::new, ALLOY_FURNACE);
 	public static final BlockEntityType<?> RECONSTITUTION_TABLE_BE = be("reconstitution_table", ReconstitutionTableBlockEntity::new, RECONSTITUTION_TABLE);
 	public static final BlockEntityType<?> CRAFTING_MACHINE_BE = be("crafting_machine", CrafterBlockEntity::crafting, CRAFTING_MACHINE);
 	public static final BlockEntityType<?> RECONSTITUTION_MACHINE_BE = be("reconstitution_machine", CrafterBlockEntity::reconstitution, RECONSTITUTION_MACHINE);
-	public static final BlockEntityType<?> ELECTRONUM_BATTERY_BANK_BE = be("electronum_battery_bank", BatteryBankBlockEntity::new, ELECTRONUM_BATTERY_BANK);
+	public static final BlockEntityType<?> ELECTRONUM_BATTERY_BANK_BE = be("electronum_battery_bank", BatteryBankBlockEntity::new, ELECTRONUM_BATTERY_BANK, ELECTRONUM_BATTERY_BANK_2);
 	public static final BlockEntityType<ItemBridgeBlockEntity> ITEM_BRIDGE_BE = be("item_bridge", ItemBridgeBlockEntity::new, ITEM_BRIDGE);
 	public static final BlockEntityType<PowerBridgeBlockEntity> POWER_BRIDGE_BE = be("power_bridge", PowerBridgeBlockEntity::new, POWER_BRIDGE);
 	/** All the generators; the name is from when there was one, and saved worlds have it. */

@@ -221,7 +221,13 @@ powered machine's screen (above the last inventory column), which is remembered 
   carriers whose limit is per tick (`Power.Carrier.everyTick`), so each run of Electronum Wire on it moves its full 500,000 RF a tick. Copper dust still gets one push a second, and passes on its usual 200 RF.
 - **Spawner Generator**: 100 RF a tick per block that stands in a monster spawner's spawning space (4 sideways, 1 up or down).
   Touching blocks pool their power.
-- **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another.
+- **Electronum Battery** 5,000 RF. **Electronum Battery Bank** 100,000 RF, keeps its charge when broken, drains one battery and charges another. **Electronum Battery Bank 2** 500,000 RF, otherwise the same (`machine/BatteryBankBlock` has the capacity; one block entity).
+  Its recipe is of the type `paratech:charged`: a shaped one whose result gets the power of everything that goes in, so three full banks make one with 300,000 RF. `/paratech rig bank_2`; `command/BankChecks`.
+  ```
+  T B T      Electronum Battery Bank 2 (crafting table)
+  B C T      T carbon steel ingot, B electronum battery bank, C electronum coil
+  T B T      three banks: the right cell of the middle row is steel, as Noah wrote it
+  ```
 - **Electronum Wire** (2 electronum and 1 carbon steel make 8) joins wire and machines on all six sides: up to 500,000 RF a tick per run, any distance, no loss (`power/ElectronumWire`).
 - `synergies/syn_paratech_rubies`: copper dust carries power both ways between the two mods' machines, up to 200 RF a second from each source to each machine whichever mod it is from (`Spu.WIRE_PER_SECOND`), and electronum wire joins Rubies' machines.
 
@@ -308,7 +314,7 @@ What is rare, magical or anomalous isn't a painted cube but a model with opening
 |---|---|
 | Item Bridge, Power Bridge | a tall blurite crystal in two coils; a small one between two coils and their lightning |
 | Perpetual Motion Generators 1 to 8 | a water wheel under falling water, an overbalanced wheel, two meshed cogs, rings round a core, Newton's cradle, a chip in a coil over its circuit board, an explosion between two plates of dynamite, over and over (only a picture: it hurts and breaks nothing), a white-hot lump over lava between four heating elements |
-| Electronum Battery Bank, Creative Generator | four cells with light rising in them; an endless figure eight |
+| Electronum Battery Bank 1 and 2, Creative Generator | four cells with light rising in them; slimmer, banded ones round a great coil; an endless figure eight |
 | Thaumaturgy Experiment | an obsidian altar on books; the diamond jewel between its horns burns like a star while it runs |
 | Thaumaturgy Experiment 2 | an orange spark under four claws, ringed by motes; it flares and the base cracks open during the countdown |
 | Glyph Experiment | a slate with an eye on every side over a desk of ink, orange at work |
@@ -323,7 +329,7 @@ What is rare, magical or anomalous isn't a painted cube but a model with opening
 - No block entity renderers (but for the hull of Processing Experiment 2's structure): what moves is an animated texture, and `extrude` makes such a picture solid, edges included. What glows has `light_emission`.
 - They aren't opaque, so light passes through them (one level is lost). Otherwise they are solid cubes as before, for redstone, torches, mobs, suffocation and hits. The Gateway is half a block, as before.
 - The generators face whoever places them; those in old worlds face north. The bridges and the bank look the same with or without power: no block state says which it is.
-- What is joined to them shows (`machine/Joints`): a cable ends in a socket in the frame, in the block's own colors, and a lead with power running through it goes from there to what it feeds (coils, axle, core, cells). A tube gets a wider socket with a pipe inside, or a shut one where nothing takes items; a hopper's spout counts as a tube. Copper dust runs up to a copper block at the foot of a side and climbs from there, and on top it lies on a lid. A machine right beside one gets a cable's socket if power passes between the two (a generator and a bank, not two generators or two banks). Those that are no frames have their own answer: a clamp round a claw of Thaumaturgy Experiment 2, a terminal on the Gateway's rim and a mast on its corners. Nothing joins the first Thaumaturgy Experiment, the Glyph Experiment or the Reconstitution Table, which is for hands: tubes and wires pass it by (`TubeBlock.shuns`), and an end from an older world lets go at the tube's next update.
+- What is joined to them shows (`machine/Joints`): a cable ends in a socket in the frame, in the block's own colors, and a lead with power running through it goes from there to what it feeds (coils, axle, core, cells). A tube gets a wider socket with a pipe inside, or a shut one where nothing takes items; a hopper's spout counts as a tube. Copper dust runs up to a copper block at the foot of a side and climbs from there, and on top it lies on a lid. A machine right beside one gets a cable's socket if power passes between the two (a generator and a bank, not two generators or two banks of either kind). Those that are no frames have their own answer: a clamp round a claw of Thaumaturgy Experiment 2, a terminal on the Gateway's rim and a mast on its corners. Nothing joins the first Thaumaturgy Experiment, the Glyph Experiment or the Reconstitution Table, which is for hands: tubes and wires pass it by (`TubeBlock.shuns`), and an end from an older world lets go at the tube's next update.
 - No block state for that: `client/JointModel` looks at the neighbors' states when a chunk is drawn, so old worlds need nothing, and a socket is there just when the wire is drawn reaching the block. The models are `models/block/joint/<block>_<cable|tube|dust>_<side>`; another mod's blocks join through `Joints.FOREIGN` (Rubies' dust and machines, in `syn_paratech_rubies`).
 - After changing a model or a joint, run `tools/check_paratech_joints.py` (about two minutes): it tries every joint alone and every two together, in all states, and finds gaps, flicker, and anything in the way of a moving part.
 - Generator 1's water is vanilla's `water_flow` in the color of the biome. The wheel turns clockwise seen from its front, so the water falls on its right, as you face it, and runs off to the left below; turn one and the other has to follow.

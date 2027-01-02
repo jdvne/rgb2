@@ -8,6 +8,8 @@ public final class Rf {
 	// ---- storage ---------------------------------------------------------------------------------------------------
 	public static final int BATTERY_MAX = 5_000;
 	public static final int BANK_MAX = 100_000;
+	/** Electronum Battery Bank 2: five of the first. */
+	public static final int BANK_2_MAX = 5 * BANK_MAX;
 	/** RF per second a bank moves into or out of each battery in its slots. */
 	public static final int BATTERY_PER_SECOND = 1_000;
 

@@ -30,6 +30,7 @@ import org.devines.paratech.GuideItem;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Paratech;
+import org.devines.paratech.Rf;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.machine.Mekhanite;
@@ -54,7 +55,7 @@ public final class ParatechCommand {
 					say(c.getSource(), "command.paratech.ff", n, seconds);
 					return n;
 				})))
-			.then(CommandManager.literal("energy").then(CommandManager.argument("rf", IntegerArgumentType.integer(0, 100_000))
+			.then(CommandManager.literal("energy").then(CommandManager.argument("rf", IntegerArgumentType.integer(0, Rf.BANK_2_MAX))
 				.executes(c -> energy(c.getSource(), IntegerArgumentType.getInteger(c, "rf")))))
 			.then(CommandManager.literal("data").executes(c -> { give(c.getSource().getPlayerOrThrow(), List.of(ModItems.tool(AnomalyData.values()))); return 1; })
 				.then(CommandManager.literal("stages").executes(ParatechCommand::stages)))
@@ -119,7 +120,7 @@ public final class ParatechCommand {
 	private static int kit(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
 		give(c.getSource().getPlayerOrThrow(), List.of(Rigs.stack(ModBlocks.ALLOY_FURNACE, 1), Rigs.stack(ModBlocks.RECONSTITUTION_TABLE, 1), Rigs.stack(ModItems.ANOMALOUS_DATA_TOOL, 1),
 			Rigs.stack(ModBlocks.CRAFTING_MACHINE, 1), Rigs.stack(ModBlocks.RECONSTITUTION_MACHINE, 1), Rigs.stack(ModBlocks.PERPETUAL_MOTION_GENERATOR_1, 4), Rigs.stack(ModBlocks.SPAWNER_GENERATOR, 16),
-			Rigs.stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2), Rigs.stack(ModBlocks.SLOT_CONTAINER, 4), Rigs.stack(ModBlocks.CATALOG_CONTAINER, 1), Rigs.stack(ModBlocks.BARREL_CONTAINER, 2),
+			Rigs.stack(ModBlocks.ELECTRONUM_BATTERY_BANK, 2), Rigs.stack(ModBlocks.ELECTRONUM_BATTERY_BANK_2, 1), Rigs.stack(ModBlocks.SLOT_CONTAINER, 4), Rigs.stack(ModBlocks.CATALOG_CONTAINER, 1), Rigs.stack(ModBlocks.BARREL_CONTAINER, 2),
 			Rigs.stack(ModBlocks.ITEM_TUBE, 64), Rigs.stack(ModItems.TUBE_FILTER, 8), Rigs.stack(Items.LAVA_BUCKET, 1), Rigs.stack(ModItems.SCRANTONUM_INGOT, 16),
 			Rigs.stack(ModBlocks.ALLOY_MACHINE, 1), Rigs.stack(ModBlocks.BREAKING_MACHINE, 1),
 			Rigs.stack(ModItems.GUIDE_TO_HIDE_TANNING, 1), Rigs.stack(ModBlocks.HANDIWORK_MACHINE, 1), Rigs.stack(ModBlocks.FURNACE_MACHINE, 1), Rigs.stack(ModBlocks.PLACING_MACHINE, 1),

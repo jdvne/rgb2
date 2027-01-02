@@ -45,6 +45,10 @@
       "required": false
     },
     {
+      "id": "paratech:electronum_battery_bank_2",
+      "required": false
+    },
+    {
       "id": "paratech:creative_generator",
       "required": false
     },

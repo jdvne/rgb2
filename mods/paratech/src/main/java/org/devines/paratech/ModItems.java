@@ -104,7 +104,7 @@ public final class ModItems {
 				e.add(ModBlocks.HYPER_COMPRESSION_MACHINE); e.add(ModBlocks.MATERIAL_ENCODING_MACHINE); e.add(ModBlocks.PROCESSING_EXPERIMENT); e.add(ModBlocks.PROCESSING_EXPERIMENT_2);
 				e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_1); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_2); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_3); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_4); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_5); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_6); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_7); e.add(ModBlocks.PERPETUAL_MOTION_GENERATOR_8);
 				e.add(ModBlocks.CREATIVE_GENERATOR); e.add(ModBlocks.SPAWNER_GENERATOR); e.add(ModBlocks.GATEWAY_EXPERIMENT);
-				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_WIRE);
+				e.add(ELECTRONUM_BATTERY); e.add(BatteryItem.setEnergy(new ItemStack(ELECTRONUM_BATTERY), Rf.BATTERY_MAX)); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK); e.add(ModBlocks.ELECTRONUM_BATTERY_BANK_2); e.add(ModBlocks.ELECTRONUM_WIRE);
 				e.add(COPPER_NUGGET); e.add(GUIDE_TO_HIDE_TANNING);
 				e.add(ModBlocks.HANDIWORK_MACHINE); e.add(ModBlocks.FURNACE_MACHINE); e.add(ModBlocks.PLACING_MACHINE); e.add(ModBlocks.DAMAGE_MACHINE);
 				e.add(ModBlocks.SLOT_CONTAINER); e.add(ModBlocks.CATALOG_CONTAINER); e.add(ModBlocks.BARREL_CONTAINER);

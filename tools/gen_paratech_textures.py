@@ -1319,6 +1319,18 @@ def cell(x, y, f):
     return shade(ELECTRONUM, 1.75 if lit == 0 else 1.4 if lit == 1 else side * (1 if lit < 5 else .85))
 
 
+CARBON = 0x4C535F
+
+
+def cell_2(x, y, f):
+    """The second bank's: slimmer, four short ones on top of each other between rings of carbon steel, each a beat behind the one below."""
+    side = {2: 1.2, 4: .88, 5: .68, 10: 1.2, 12: .88, 13: .68}.get(x, 1)
+    row = (y - 1) % 4
+    if row == 3 or y in (0, 1, 14, 15): return shade(CARBON, side * (1.35 if row == 3 else 1))
+    behind = (f * 8 // WHEEL_FRAMES + (y - 1) // 4 * 2) % 8
+    return shade(ELECTRONUM, side * {0: 1.7, 1: 1.45, 2: 1.2}.get(behind, .92 if row == 1 else .8))
+
+
 CREATIVE = 0xC04AD8
 
 
@@ -1646,7 +1658,7 @@ BLOCKS |= {"processing_hull_brace": brace, "processing_hull_beam": beam_bar, "pr
 PORTS = {"item_bridge": (CASE, GOLD), "power_bridge": (0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1": (0x7F7F7F, ELECTRONUM), "perpetual_motion_generator_2": (STEEL, REDSTONE),
     "perpetual_motion_generator_3": (GOLD, REDSTONE), "perpetual_motion_generator_4": (0x4A4650, SCRANTONUM), "perpetual_motion_generator_5": (0xB8BCC4, COPPER), "perpetual_motion_generator_6": (SCRANTONUM, ELECTRONUM),
     "perpetual_motion_generator_7": (TNT, STEEL), "perpetual_motion_generator_8": (NETHERITE, ORANGE),
-    "electronum_battery_bank": (STEEL, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "processing_experiment_2": (COPPER, VERDIGRIS), "spawner_generator": (STEEL, ELECTRONUM),
+    "electronum_battery_bank": (STEEL, ELECTRONUM), "electronum_battery_bank_2": (CARBON, ELECTRONUM), "creative_generator": (CREATIVE, WHITE), "processing_experiment": (0xB8BCC4, ELECTRONUM), "processing_experiment_2": (COPPER, VERDIGRIS), "spawner_generator": (STEEL, ELECTRONUM),
     "gateway_experiment": (OAK, BLURITE_BAR), "thaumaturgy_experiment_2": (STEEL, BLURITE), "reconstitution_machine": (CASE, VIOLET)}
 
 # Frames and other parts that keep still.
@@ -1654,7 +1666,7 @@ BLOCKS |= {
     "item_bridge_frame": rim(CASE, GOLD), "power_bridge_frame": rim(0xC9B23C, BLURITE_BAR), "perpetual_motion_generator_1_frame": stone,
     "perpetual_motion_generator_2_frame": rim(STEEL, REDSTONE), "perpetual_motion_generator_3_frame": rim(GOLD, REDSTONE), "perpetual_motion_generator_4_frame": rim(0x4A4650, SCRANTONUM),
     "perpetual_motion_generator_5_frame": rim(0xB8BCC4, COPPER), "perpetual_motion_generator_6_frame": rim(SCRANTONUM, ELECTRONUM, tint=RUST), "perpetual_motion_generator_7_frame": rim(TNT, STEEL),
-    "perpetual_motion_generator_8_frame": rim(NETHERITE, ORANGE), "electronum_battery_bank_frame": rim(STEEL, ELECTRONUM),
+    "perpetual_motion_generator_8_frame": rim(NETHERITE, ORANGE), "electronum_battery_bank_frame": rim(STEEL, ELECTRONUM), "electronum_battery_bank_2_frame": rim(CARBON, ELECTRONUM),
     "creative_generator_frame": rim(CREATIVE, WHITE), "processing_experiment_frame": rim(0xB8BCC4, ELECTRONUM), "spawner_generator_frame": rim(STEEL, ELECTRONUM),
     "steel": lambda x, y: shade(STEEL, 1.22 if noise(x, y, 14) > .82 else .82 if noise(x, y, 15) > .85 else 1), "obsidian": obsidian(), "thaumaturgy_experiment_star": obsidian(star, 0x2C4FA8), "thaumaturgy_experiment_books": pages,
     "thaumaturgy_experiment_crystal": crystal(0x4ECCE4, dull=True), "thaumaturgy_experiment_2_shell": fractured(False), "glyph_experiment_desk": ink(False), "glyph_experiment_eye": eye(False),
@@ -1672,7 +1684,7 @@ ANIMATED = {
     "perpetual_motion_generator_5_balls": frames(balls), "perpetual_motion_generator_5_clicks": frames(clicks), "perpetual_motion_generator_5_strings": frames(strings), "perpetual_motion_generator_6_board": frames(board), "perpetual_motion_generator_6_chip": frames(chip),
     "perpetual_motion_generator_7_blast": frames(blast(0)), "perpetual_motion_generator_7_burst": frames(blast(1)), "perpetual_motion_generator_7_spark": frames(spark), "perpetual_motion_generator_7_shock": frames(shock), "perpetual_motion_generator_7_charge": frames(charge),
     "perpetual_motion_generator_8_core": frames(furnace_heart), "perpetual_motion_generator_8_element": frames(element), "perpetual_motion_generator_8_haze": frames(haze), "perpetual_motion_generator_8_slag": frames(slag),
-    "electronum_battery_bank_cell": frames(cell), "creative_generator_light": frames(endless),
+    "electronum_battery_bank_cell": frames(cell), "electronum_battery_bank_2_cell": frames(cell_2), "creative_generator_light": frames(endless),
     "thaumaturgy_experiment_crystal_on": crystal(0xA8DCFF), "thaumaturgy_experiment_flare": frames(flare), "thaumaturgy_experiment_star_on": frames(lambda x, y, f: shade(0x7FB4FF, 1.35 + .2 * wave(f)) if star(x, y) else obsidian()(x, y)),
     "thaumaturgy_experiment_2_shell_on": fractured(True), "thaumaturgy_experiment_2_core": core(ORANGE, ELECTRONUM), "thaumaturgy_experiment_2_core_on": core(0xFFC46A), "thaumaturgy_experiment_2_blaze": frames(blaze(False)), "thaumaturgy_experiment_2_blaze_on": frames(blaze(True)),
     "thaumaturgy_experiment_2_mote": crystal(0x3E7BFF), "glyph_experiment_desk_on": ink(True), "glyph_experiment_eye_on": eye(True), "glyph_experiment_nib": crystal(0x4EDDD2),

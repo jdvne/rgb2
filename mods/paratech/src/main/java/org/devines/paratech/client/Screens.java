@@ -214,8 +214,8 @@ final class Screens {
 				Gui.arrow(ctx, x + 91, y + 48, 0, Gui.WORK, Gui.SHADOW);
 				label(ctx, Text.translatable("gui.paratech.drain"), 52, 37, true);
 				label(ctx, Text.translatable("gui.paratech.charge"), 124, 37, true);
-				label(ctx, Text.translatable("tooltip.paratech.rf", Power.number(handler.get(0)), Power.text(Rf.BANK_MAX)), 88, 21, true);
-				energy(ctx, 10, 17, 52, Rf.BANK_MAX);
+				label(ctx, Text.translatable("tooltip.paratech.rf", Power.number(handler.get(0)), Power.text(handler.get(1))), 88, 21, true);
+				energy(ctx, 10, 17, 52, Math.max(1, handler.get(1)));
 				return;
 			}
 			int rate = handler.get(1);
