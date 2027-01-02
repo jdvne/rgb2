@@ -44,8 +44,9 @@ public final class OutpostLayout {
 
 	/** @param holds a lookout, who never leaves the spot */
 	public record Post(BlockPos at, boolean holds) {}
-	/** @param weapons else ammunition */
-	public record Crate(BlockPos at, boolean weapons) {}
+	/** What is in a crate; each has a loot table of its own, {@code chests/outpost_<id>}. */
+	public enum Stock { AMMO, WEAPONS, SNIPER }
+	public record Crate(BlockPos at, Stock stock) {}
 	public record Plan(Map<BlockPos, BlockState> blocks, List<Post> posts, List<Crate> crates) {}
 
 	public static final int WIDE = 12, TOP = 19;
@@ -90,16 +91,17 @@ public final class OutpostLayout {
 		set(-9, 1, -8, Blocks.JUKEBOX);                       // the radio, and a table of papers
 		set(-8, 1, -8, Blocks.CARTOGRAPHY_TABLE);
 		set(-9, 2, -8, Blocks.LIGHTNING_ROD);
-		crate(-6, -8, true);
-		crate(-6, -7, false);
+		crate(-6, -8, Stock.WEAPONS);
+		crate(-6, -7, Stock.AMMO);
+		crate(-6, -6, Stock.WEAPONS);
 		tower(-10, 4, false);
 		tent(7, 1, 5, Blocks.GREEN_WOOL);
-		crate(9, 7, false);
+		crate(9, 7, Stock.AMMO);
 		barrels(8, 8);
 		jeep(-1, -2, Blocks.GREEN_TERRACOTTA);
 		nest(-5, 9);
 		nest(5, 9);
-		crate(5, -3, false);
+		crate(5, -3, Stock.AMMO);
 		fire(2, 7);
 		fire(-3, -9);
 		posts(new int[][]{{-7, -7}, {3, 5}, {0, 9}, {-5, 8}, {4, -8}, {3, -2}, {-4, 1}});
@@ -117,17 +119,18 @@ public final class OutpostLayout {
 		}
 		hut(5, 4, 5, 5, Direction.WEST, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.STRIPPED_SPRUCE_LOG);
 		set(8, 1, 7, Blocks.CARTOGRAPHY_TABLE);
-		crate(8, 5, true);
+		crate(8, 5, Stock.WEAPONS);
 		hut(-10, -8, 6, 6, Direction.EAST, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG);
-		crate(-9, -7, false);
-		crate(-8, -7, false);
+		crate(-9, -7, Stock.AMMO);
+		crate(-8, -7, Stock.AMMO);
+		crate(-7, -7, Stock.WEAPONS);
 		bedroll(-9, -4);
 		bedroll(-7, -4);
 		tower(6, -9, false);
 		jeep(-8, 2, Blocks.BROWN_TERRACOTTA);
 		tent(8, -3, 4, Blocks.BROWN_WOOL);
 		barrels(-5, 7);
-		crate(4, -5, false);
+		crate(4, -5, Stock.AMMO);
 		fire(4, 2);
 		fire(-4, -10);
 		posts(new int[][]{{0, 7}, {0, -6}, {7, 6}, {-7, -6}, {-5, 8}, {5, -8}, {-4, 1}});
@@ -144,15 +147,16 @@ public final class OutpostLayout {
 		stack(-7, -8, 2);
 		stack(-3, -8, 3);
 		stack(-9, -5, 1);
-		crate(-5, -8, true);
-		crate(-4, -6, false);
-		crate(-7, -6, false);
-		crate(-1, -8, false);
+		crate(-5, -8, Stock.WEAPONS);
+		crate(-9, -6, Stock.WEAPONS);
+		crate(-4, -6, Stock.AMMO);
+		crate(-7, -6, Stock.AMMO);
+		crate(-1, -8, Stock.AMMO);
 		truck(4, -9);
 		tower(6, 4, true);
 		tank(-10, 2);
 		tent(-5, 4, 5, Blocks.GRAY_WOOL);
-		crate(-3, 9, false);
+		crate(-3, 9, Stock.AMMO);
 		nest(0, 9);
 		barrels(3, 2);
 		for (int x = 8; x <= 10; x++) { // something to shoot at
@@ -221,7 +225,7 @@ public final class OutpostLayout {
 		put(mx, 3, mz, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
 	}
 
-	/** Four legs, a ladder up one of them, and a roofed platform with sandbags round it: a lookout's post. Its corner is the lowest x and z. */
+	/** Four legs, a ladder up one of them, and a roofed platform with sandbags round it: a lookout's post, and a crate for the rifle. Its corner is the lowest x and z. */
 	private void tower(int x0, int z0, boolean high) {
 		int floor = high ? 8 : 7, x1 = x0 + 3, z1 = z0 + 3;
 		for (int x : new int[]{x0, x1}) for (int z : new int[]{z0, z1}) for (int y = 1; y <= floor + 3; y++) put(x, y, z, y <= floor ? Blocks.SPRUCE_LOG : Blocks.SPRUCE_FENCE);
@@ -240,6 +244,7 @@ public final class OutpostLayout {
 		}
 		put(x1, floor + 1, z1, Blocks.SPRUCE_FENCE);
 		put(x0 + 1, floor + 3, z1, AIR);
+		crate(x1, floor + 1, z0 + 1, Stock.SNIPER);
 		posts.add(new Post(new BlockPos(x0 + 2, floor + 1, z0 + 2), true));
 	}
 
@@ -286,11 +291,11 @@ public final class OutpostLayout {
 		set(x + 1, 1, z, Blocks.HAY_BLOCK);
 	}
 
-	private void crate(int x, int z, boolean weapons) { crate(x, 1, z, weapons); }
+	private void crate(int x, int z, Stock stock) { crate(x, 1, z, stock); }
 
-	private void crate(int x, int y, int z, boolean weapons) {
+	private void crate(int x, int y, int z, Stock stock) {
 		put(x, y, z, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));
-		crates.add(new Crate(new BlockPos(x, y, z), weapons));
+		crates.add(new Crate(new BlockPos(x, y, z), stock));
 	}
 
 	/** Boxes up to so many high, with nothing in them. */
@@ -345,7 +350,7 @@ public final class OutpostLayout {
 				if (j < 8) put(x + i, 4, z + j, slab(Blocks.MOSSY_COBBLESTONE_SLAB, SlabType.BOTTOM));
 			}
 		}
-		crate(x + 1, 2, z + 1, false);
+		crate(x + 1, 2, z + 1, Stock.AMMO);
 	}
 
 	/** Fuel, lying on its side. */
@@ -384,7 +389,7 @@ public final class OutpostLayout {
 	private Plan mirrored() {
 		Map<BlockPos, BlockState> out = new HashMap<>();
 		blocks.forEach((p, s) -> out.put(flip(p), s.mirror(BlockMirror.FRONT_BACK)));
-		return new Plan(out, posts.stream().map(p -> new Post(flip(p.at), p.holds)).toList(), crates.stream().map(c -> new Crate(flip(c.at), c.weapons)).toList());
+		return new Plan(out, posts.stream().map(p -> new Post(flip(p.at), p.holds)).toList(), crates.stream().map(c -> new Crate(flip(c.at), c.stock)).toList());
 	}
 
 	private static BlockPos flip(BlockPos p) { return new BlockPos(-p.getX(), p.getY(), p.getZ()); }

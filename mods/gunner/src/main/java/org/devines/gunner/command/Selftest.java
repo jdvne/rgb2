@@ -582,7 +582,7 @@ final class Selftest {
 
 	private void loot() {
 		var context = new LootWorldContext.Builder(world).add(LootContextParameters.ORIGIN, here.toCenterPos()).build(LootContextTypes.CHEST);
-		for (String name : List.of("supplies/gun", "supplies/ammo")) {
+		for (String name : List.of("supplies/gun", "supplies/fine_gun", "supplies/ammo")) {
 			LootTable table = world.getServer().getReloadableRegistries().getLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Gunner.id(name)));
 			List<ItemStack> got = table.generateLoot(context);
 			check.accept(got.size() == 1 && (name.endsWith("gun") ? Gun.of(got.getFirst()) != null && got.getFirst().isDamaged() : ModItems.AMMO.containsValue(got.getFirst().getItem())), "the loot table " + name + " gives one, got " + got);

@@ -80,6 +80,7 @@
   "container.gunner.ammo_crate": "Ammunition Crate",
   "container.gunner.weapon_crate": "Weapon Crate",
   "book.gunner.poems.outpost": "VII.\n\nSomebody barks\nat the dark and the\ndark barks back.\n\nA fire in a drum.\nA mast that hums.\nEvery ear goes up\na mile before\nyou come.\n\nAsk what they guard.\nThey have forgotten.",
+  "container.gunner.sniper_crate": "Sniper Crate",
   "command.gunner.wave": "Wave %s in %s seconds, %s Doglins. Running: %s",
   "command.gunner.wave.came": "%s Doglins",
   "command.gunner.wave.nowhere": "Nowhere for them to come from",

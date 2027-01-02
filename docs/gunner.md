@@ -112,8 +112,15 @@ Model and texture: `client/DoglinModel` and `tools/gen_gunner_doglin.py` (the sa
 In every land biome of the Overworld, as far apart and as often as Pillager Outposts (the same placement with a salt of its own, and away from villages too), but no part within 2,000 blocks of x 0, z 0. Sites mostly in water or
 on ground that rises more than 14 blocks are passed over. `/locate structure gunner:outpost` finds them. Three kinds: a **radio** mast, a **checkpoint** across a road, and a supply **depot**.
 
-Eight Doglins live there, one of them up a watchtower, and never despawn. By day more turn up, while fewer than 10 are within 40 blocks; those despawn as usual. Nothing else hostile spawns inside. One crate has a worn gun and ammunition, maybe
-grenades or parts; three or more have ammunition and food.
+Eight Doglins live there, one of them up a watchtower, and never despawn. By day more turn up, while fewer than 10 are within 40 blocks; those despawn as usual. Nothing else hostile spawns inside. What is in the crates:
+
+| Crate | How many | Each has |
+|---|---|---|
+| Weapon Crate | 2 | a gun (`supplies/fine_gun`: mostly rifles and better shotguns, at least 60% left, 35% enchanted), 2 or 3 lots of ammunition, 2 to 4 of grenades, parts, carbon steel, lead, golden apples, books of Gunner's enchantments, rarely netherite scrap |
+| Sniper Crate, up the tower | 1 | 6 to 14 heavy rounds; a sniper rifle (15%), a hunting rifle (15%) or a part for one; 1 to 3 of spyglasses, more rounds, golden carrots, night vision, books |
+| Ammunition Crate | 3 to 5 | 2 to 4 lots of ammunition, food, lead |
+
+So an Outpost has 2.3 guns on average. Those already in a world keep what they have.
 
 `world/OutpostLayout` is a pure function of kind and seed; `world/OutpostPiece` builds it, fills the ground under it and puts the garrison in, chunk by chunk.
 
@@ -135,7 +142,7 @@ counts as the time it skips. It is saved with the player, through death.
   wear the gun and keep no time: the caller spaces shots by `gun.stats.interval()`. Players go through `shoot/Trigger`, which counts all of that.
 - `GunItem.loaded(gun)` is a gun with a full magazine.
 - `Arsenal.hasHadGun(player)`, `since(player)` and `anyoneHasHadGun(server)`: whether a gun was ever in that player's inventory, by any route. Saved, kept through death.
-- Loot tables `gunner:supplies/gun` (a worn gun, empty) and `gunner:supplies/ammo` (some rounds) can be named in other loot tables. Tags: `#gunner:guns`, `#gunner:ammo`.
+- Loot tables `gunner:supplies/gun` (a worn gun, empty), `gunner:supplies/fine_gun` (a better one) and `gunner:supplies/ammo` (some rounds) can be named in other loot tables. Tags: `#gunner:guns`, `#gunner:ammo`.
 - `client/GunPoses`: every biped holding a gun in its main hand aims it. A model that moves its arms after `BipedEntityModel.setAngles` (zombies, illagers) has to call `GunPoses.apply` again at the end.
 - `#gunner:headless` mobs can't be shot in the head.
 

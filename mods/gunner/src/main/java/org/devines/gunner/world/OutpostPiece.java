@@ -29,13 +29,16 @@ import org.devines.gunner.Gunner;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.mob.Doglin;
 import org.devines.gunner.mob.ModMobs;
+import org.devines.gunner.world.OutpostLayout.Stock;
 import org.devines.gunner.world.OutpostLayout.Variant;
 
+import java.util.Locale;
 import java.util.Map;
 
 /** An {@link Outpost}'s one piece. Its origin is the ground block in the middle of the yard; the box begins above that, because the ground is shaped to meet a box's foot. */
 public class OutpostPiece extends StructurePiece {
-	public static final RegistryKey<LootTable> AMMO = RegistryKey.of(RegistryKeys.LOOT_TABLE, Gunner.id("chests/outpost_ammo")), WEAPONS = RegistryKey.of(RegistryKeys.LOOT_TABLE, Gunner.id("chests/outpost_weapons"));
+	public static RegistryKey<LootTable> loot(Stock stock) { return RegistryKey.of(RegistryKeys.LOOT_TABLE, Gunner.id("chests/outpost_" + stock.name().toLowerCase(Locale.ROOT))); }
+
 	/** As far down as the yard is filled up where the ground falls away. */
 	private static final int FOOTING = Tuning.OUTPOST_SLOPE + 10;
 
@@ -98,15 +101,15 @@ public class OutpostPiece extends StructurePiece {
 		}
 		for (OutpostLayout.Crate c : plan.crates()) {
 			BlockPos at = toWorld(c.at());
-			if (clip.contains(at) && world.getBlockEntity(at) instanceof BarrelBlockEntity barrel) fill(barrel, c.weapons(), seed ^ c.at().asLong());
+			if (clip.contains(at) && world.getBlockEntity(at) instanceof BarrelBlockEntity barrel) fill(barrel, c.stock(), seed ^ c.at().asLong());
 		}
 		for (OutpostLayout.Post p : plan.posts()) if (clip.contains(toWorld(p.at()))) garrison(world, toWorld(p.at()), p.holds());
 	}
 
-	private static void fill(BarrelBlockEntity barrel, boolean weapons, long seed) {
+	private static void fill(BarrelBlockEntity barrel, Stock stock, long seed) {
 		ItemStack named = new ItemStack(Items.BARREL);
-		named.set(DataComponentTypes.CUSTOM_NAME, Text.translatable(weapons ? "container.gunner.weapon_crate" : "container.gunner.ammo_crate"));
-		named.set(DataComponentTypes.CONTAINER_LOOT, new ContainerLootComponent(weapons ? WEAPONS : AMMO, seed));
+		named.set(DataComponentTypes.CUSTOM_NAME, Text.translatable(switch (stock) { case AMMO -> "container.gunner.ammo_crate"; case WEAPONS -> "container.gunner.weapon_crate"; case SNIPER -> "container.gunner.sniper_crate"; }));
+		named.set(DataComponentTypes.CONTAINER_LOOT, new ContainerLootComponent(loot(stock), seed));
 		barrel.readComponents(named);
 	}
 
