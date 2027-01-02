@@ -54,7 +54,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "bank_2");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "bank_2", "breaking_filter");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -238,6 +238,11 @@ public final class Rigs {
 				extract(rig, 4, -1, false);
 				return List.of(stack(Items.STONE, 64), stack(Items.DIAMOND_ORE, 8), stack(Items.OBSIDIAN, 8), stack(Items.GLASS, 8), stack(Items.OAK_LOG, 8),
 					stack(Items.CHEST, 1), stack(Items.BEDROCK, 1), stack(Items.LEVER, 1));
+			}
+			case "breaking_filter" -> {
+				build(rig, "breaking");
+				rig.be(4, 0, 0, MachineBlockEntity.class).setStack(org.devines.paratech.machine.BreakingMachineBlockEntity.SLOT_FILTER, FilterChecks.filter(Items.DIRT, Items.COBBLESTONE));
+				return List.of(stack(Items.DIRT, 16), stack(Items.COBBLESTONE, 16), stack(Items.STONE, 16), stack(Items.TORCH, 16), stack(ModItems.TUBE_FILTER, 2));
 			}
 			case "processing" -> {   // chest with more than enough cogs -> tube -> an experiment; a finished one on the right; a creative generator behind each
 				rig.clear(1, 6, -5, 4, 4);

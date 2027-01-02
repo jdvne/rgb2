@@ -105,6 +105,7 @@ public final class Selftest {
 			section.run("motion", () -> motion(rig, check));
 			section.run("alloy machine", () -> alloyMachine(rig.apply("alloy_machine", 400), check));
 			section.run("breaking", () -> breaking(rig.apply("breaking", 40), check));
+			section.run("breaking filter", () -> FilterChecks.run(rig.apply("breaking_filter", 40), check));
 			section.run("processing", () -> processing(rig, check));
 			section.run("processing 2", () -> Processing2Checks.run(world, rig, check));
 			section.run("compression", () -> compression(rig.apply("compression", 5 * Rf.COMPRESS_TICKS + 80), check));

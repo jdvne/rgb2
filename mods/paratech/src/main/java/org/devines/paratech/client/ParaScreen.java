@@ -65,7 +65,7 @@ abstract class ParaScreen<T extends ParaScreenHandler> extends HandledScreen<T> 
 		this.mouseX = mouseX;
 		this.mouseY = mouseY;
 		Gui.panel(ctx, x, y, backgroundWidth, backgroundHeight);
-		for (Slot s : handler.slots) Gui.slot(ctx, x + s.x - 1, y + s.y - 1, fill(s));
+		for (Slot s : handler.slots) if (s.isEnabled()) Gui.slot(ctx, x + s.x - 1, y + s.y - 1, fill(s));
 		drawMachine(ctx);
 	}
 

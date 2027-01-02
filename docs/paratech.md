@@ -349,6 +349,10 @@ Each stock slot takes only its cell's item, shown faded when it is out; slots wi
   where the block was. `Spills.contents` is the forecast for that; a container it doesn't know breaks without the wait, and still loses nothing.
 - A redstone signal stops it, and a jukebox in front is one while its song plays.
 - Six facings; the front faces whoever places it.
+- A Tube Filter in its filter slot limits what it breaks. While one is in, the screen shows its list (nine ghost slots; the list stays on the filter) and a button: **Whitelist** breaks only what is listed,
+  **Blacklist** everything else. The button's setting is the machine's. An empty list keeps nothing out in either mode, as in a tube. A block kept out costs nothing and doesn't crack.
+- A block goes by its item or the one picking it gives: wheat by wheat seeds, a wall torch by the torch. What has no item (frosted ice) can't be listed.
+- The filter is no drop: hoppers and tubes don't see it, and a machine with only a filter in it counts as empty. `/paratech rig breaking_filter`; `command/FilterChecks`.
 
 **Damage Machine**: hurts one mob in the block in front of it for 10 points, 500 RF a blow, one blow a second at most, and keeps what the mobs it kills drop: items in nine slots
 (hands, hoppers, tubes), experience in a store of its own.

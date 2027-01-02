@@ -10,6 +10,8 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
@@ -20,31 +22,54 @@ import net.minecraft.world.World;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.Rf;
 import org.devines.paratech.screen.BreakingMachineScreenHandler;
+import org.devines.paratech.tube.TubeFilterItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Breaks the block in front of it with whichever plain netherite tool suits it, for {@link Rf#BREAK_COST} RF, and keeps the
  * drops and whatever was in the block. Without room for all of it, it waits; but once it is itself empty it breaks the block
- * anyway, keeps what fits and drops the rest. Only what no player can break is left alone.
+ * anyway, keeps what fits and drops the rest. Only what no player can break is left alone, and with a tube filter in it what
+ * that keeps out: everything but what is on its list, or with {@link #blacklist} just that.
  */
 public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ticking {
 	/** What it is doing, for the screen: {@code gui.paratech.breaking.<name>}. */
-	public enum Status { WORKING, NOTHING, REFUSED, POWER, FULL, REDSTONE }
+	public enum Status { WORKING, NOTHING, REFUSED, POWER, FULL, REDSTONE, FILTERED }
 
-	public static final int SLOTS = 9;
+	/** Slots of drops, then the one for a filter, which no hopper or tube sees. */
+	public static final int SLOTS = 9, SLOT_FILTER = SLOTS, SIZE = SLOTS + 1;
 	private static final Item[] TOOLS = {Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE, Items.NETHERITE_SWORD};
 	private int progress, total = Rf.BREAK_MIN_TICKS, wait, cracks = -1;
 	private Status status = Status.NOTHING;
 	/** The block being broken; another in its place starts over (as does loading the world). Not its state, or a flickering machine would never break. */
 	@Nullable private Block target;
+	/** Whether the filter's list is what it leaves alone, instead of all it breaks. */
+	private boolean blacklist;
 
-	public BreakingMachineBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.BREAKING_MACHINE_BE, pos, state, SLOTS, Role.SINK, Rf.BREAKER_MAX); }
+	public BreakingMachineBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.BREAKING_MACHINE_BE, pos, state, SIZE, Role.SINK, Rf.BREAKER_MAX); }
 
 	public BlockPos front() { return pos.offset(getCachedState().get(BreakingMachineBlock.FACING)); }
 	public Status status() { return status; }
+	public boolean blacklist() { return blacklist; }
+
+	public void setBlacklist(boolean on) {
+		blacklist = on;
+		markDirty();
+	}
+
+	/**
+	 * Whether the filter lets it break this block. A block goes by the item it is placed with or the one a player gets by picking it, so wheat by its
+	 * seeds and a wall torch by the torch; what has neither can't be on a list. An empty list says nothing in either mode, as in a tube.
+	 */
+	private boolean allowed(ServerWorld world, BlockPos at, BlockState state) {
+		List<Item> list = TubeFilterItem.list(items.get(SLOT_FILTER));
+		return list.isEmpty() || (list.contains(state.getBlock().asItem()) || list.contains(state.getPickStack(world, at, false).getItem())) != blacklist;
+	}
+
+	private boolean holdsDrops() { return items.stream().limit(SLOTS).anyMatch(s -> !s.isEmpty()); }
 
 	/** The netherite tool that suits this block, or is at least fastest, or an empty hand if none is better. */
 	private static ItemStack toolFor(BlockState state) {
@@ -74,6 +99,7 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		if (nothing(state)) { idle(Status.NOTHING); return; }
 		float hardness = state.getHardness(world, at);
 		if (hardness < 0) { idle(Status.REFUSED); return; }
+		if (!allowed(world, at, state)) { idle(Status.FILTERED); return; }
 		ItemStack tool = toolFor(state);
 		if (!state.isOf(target)) { progress = 0; target = state.getBlock(); }
 		if (energy < Rf.BREAK_COST) { status = Status.POWER; return; } // keep the progress and wait
@@ -95,7 +121,7 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		List<ItemStack> all = new ArrayList<>(harvests && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS) ? Block.getDroppedStacks(state, world, at, be, null, tool) : List.of());
 		int drops = all.size();
 		all.addAll(Spills.contents(be));
-		if (!isEmpty() && !store(all, true).isEmpty()) return false;
+		if (holdsDrops() && !store(all, true).isEmpty()) return false;
 		setEnergy(energy - Rf.BREAK_COST);
 		all.subList(drops, all.size()).clear(); // that was a forecast: only what really comes out counts
 		all.addAll(Spills.breakBlock(world, at));
@@ -133,9 +159,24 @@ public class BreakingMachineBlockEntity extends MachineBlockEntity implements Ti
 		super.markRemoved();
 	}
 
-	@Override public boolean isValid(int slot, ItemStack stack) { return false; }
-	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return true; }
-	@Override protected int guiValues() { return 4; }
-	@Override protected int guiValue(int i) { return switch (i) { case 0 -> energy; case 1 -> progress; case 2 -> total; default -> status.ordinal(); }; }
+	@Override protected int storeSlots() { return SLOTS; }
+	@Override public int[] getAvailableSlots(Direction side) { return IntStream.range(0, SLOTS).toArray(); }
+	@Override public boolean isValid(int slot, ItemStack stack) { return slot == SLOT_FILTER && stack.getItem() instanceof TubeFilterItem; }
+	@Override public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) { return false; }
+	@Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return slot < SLOTS; }
+	@Override protected int guiValues() { return 5; }
+	@Override protected int guiValue(int i) { return switch (i) { case 0 -> energy; case 1 -> progress; case 2 -> total; case 3 -> status.ordinal(); default -> blacklist ? 1 : 0; }; }
 	@Override public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { return new BreakingMachineScreenHandler(syncId, inv, this, gui); }
+
+	@Override
+	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.writeNbt(nbt, registries);
+		if (blacklist) nbt.putBoolean("Blacklist", true);
+	}
+
+	@Override
+	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.readNbt(nbt, registries);
+		blacklist = nbt.getBoolean("Blacklist");
+	}
 }

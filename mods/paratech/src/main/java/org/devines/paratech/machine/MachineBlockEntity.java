@@ -125,9 +125,12 @@ public abstract class MachineBlockEntity extends BlockEntity implements SidedInv
 		markDirty();
 	}
 
+	/** How many of the slots, from the first, {@link #store} fills. */
+	protected int storeSlots() { return items.size(); }
+
 	/** Put these in the slots as far as they fit, or with {@code dry} only try. Returns what is left over, in proper stacks. */
 	protected List<ItemStack> store(List<ItemStack> drops, boolean dry) {
-		List<ItemStack> after = new ArrayList<>(items.stream().map(ItemStack::copy).toList()), over = new ArrayList<>();
+		List<ItemStack> after = new ArrayList<>(items.stream().limit(storeSlots()).map(ItemStack::copy).toList()), over = new ArrayList<>();
 		for (ItemStack drop : drops) {
 			ItemStack left = drop.copy();
 			for (ItemStack in : after) if (!left.isEmpty() && ItemStack.areItemsAndComponentsEqual(in, left)) {

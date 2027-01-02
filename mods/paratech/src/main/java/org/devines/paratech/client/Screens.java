@@ -61,15 +61,31 @@ final class Screens {
 	}
 
 	static final class Breaking extends ParaScreen<BreakingMachineScreenHandler> {
+		private ModeButton list;
+
 		Breaking(BreakingMachineScreenHandler h, PlayerInventory inv, Text title) { super(h, inv, title); }
+
+		@Override
+		protected void init() {
+			super.init();
+			list = addDrawableChild(new ModeButton(x + 28, y + 56, 66, () -> client.interactionManager.clickButton(handler.syncId, BreakingMachineScreenHandler.SWITCH_LIST)));
+		}
 
 		@Override
 		protected void drawMachine(DrawContext ctx) {
 			var status = BreakingMachineBlockEntity.Status.values()[Math.floorMod(handler.get(3), BreakingMachineBlockEntity.Status.values().length)];
 			boolean blocked = status == BreakingMachineBlockEntity.Status.POWER || status == BreakingMachineBlockEntity.Status.FULL;
 			Gui.arrow(ctx, x + 60, y + 36, handler.get(1) / (float) Math.max(1, handler.get(2)), Gui.WORK, blocked ? Gui.blockedPulse() : Gui.SHADOW);
+			list.visible = handler.filtered();
+			list.setMessage(Text.translatable(handler.blacklist() ? "gui.paratech.breaking.blacklist" : "gui.paratech.breaking.whitelist"));
 			trouble(ctx, "breaking", status, 88, 75);
 			energy(ctx, 10, 17, 52, Rf.BREAKER_MAX);
+		}
+
+		@Override
+		protected void drawSlot(DrawContext ctx, Slot slot) {
+			super.drawSlot(ctx, slot);
+			if (slot.id == BreakingMachineBlockEntity.SLOT_FILTER && !slot.hasStack()) Gui.faded(ctx, new ItemStack(ModItems.TUBE_FILTER), slot.x, slot.y);
 		}
 	}
 
