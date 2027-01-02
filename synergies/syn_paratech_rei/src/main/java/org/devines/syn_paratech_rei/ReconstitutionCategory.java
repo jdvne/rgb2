@@ -11,6 +11,7 @@ import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.text.Text;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.ModBlocks;
+import org.devines.syn_packcore_rei.Flip;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,17 +27,19 @@ public class ReconstitutionCategory implements DisplayCategory<ReconstitutionDis
 	@Override
 	public List<Widget> setupDisplay(ReconstitutionDisplay display, Rectangle bounds) {
 		PackCore.signal("paratech:rei_reconstitution");
+		Flip flip = new Flip(display);
 		int x = bounds.getCenterX() - 82, y = bounds.y + 19, mid = y + 36;
 		List<Widget> out = new ArrayList<>(List.of(
 			Widgets.createRecipeBase(bounds),
+			flip.clock(),
 			Widgets.createLabel(new Point(bounds.getCenterX(), bounds.y + 6), display.needs()).noShadow().color(0xFF404040, 0xFFBBBBBB),
-			Widgets.createSlot(new Point(x, mid)).entries(display.getInputEntries().get(13)).markInput(),
+			flip.slot(new Point(x, mid), 13),
 			Widgets.createArrow(new Point(x + 117, mid - 1)),
 			Widgets.createResultSlotBackground(new Point(x + 148, mid)),
 			Widgets.createSlot(new Point(x + 148, mid)).entries(display.getOutputEntries().get(0)).disableBackground().markOutput()));
 		for (int i = 0; i < 13; i++) {
 			int col = i < 9 ? i % 3 + 1 : (i - 9) % 2 * 4, row = i < 9 ? i / 3 + 1 : (i - 9) / 2 * 4;
-			out.add(Widgets.createSlot(new Point(x + 24 + col * 18, y + row * 18)).entries(display.getInputEntries().get(i)).markInput());
+			out.add(flip.slot(new Point(x + 24 + col * 18, y + row * 18), i));
 		}
 		return out;
 	}

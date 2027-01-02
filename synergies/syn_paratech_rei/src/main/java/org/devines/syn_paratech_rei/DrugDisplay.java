@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.api.common.display.DisplaySerializer;
-import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import net.minecraft.item.ItemStack;
@@ -13,31 +12,28 @@ import net.minecraft.item.Items;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.util.Identifier;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.recipe.DrugRecipe;
+import org.devines.syn_packcore_rei.VariantDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /** One Drug Machine recipe: its three inputs (empty ones too), the fluid, the bottle, and the data tool (empty if it needs none). Filled in by the server, like the others. */
-public class DrugDisplay extends BasicDisplay {
+public class DrugDisplay extends VariantDisplay {
 	static final CategoryIdentifier<DrugDisplay> ID = CategoryIdentifier.of(ReiCommonPlugin.MOD_ID, "drug");
 	static final int FLUID = DrugRecipe.PARTS, BOTTLE = FLUID + 1, DATA = FLUID + 2;
 
 	static final DisplaySerializer<DrugDisplay> SERIALIZER = DisplaySerializer.of(
 		RecordCodecBuilder.mapCodec(i -> i.group(
-			EntryIngredient.codec().listOf().fieldOf("inputs").forGetter(DrugDisplay::getInputEntries),
+			VariantDisplay.CODEC.fieldOf("variants").forGetter(DrugDisplay::variants),
 			EntryIngredient.codec().listOf().fieldOf("outputs").forGetter(DrugDisplay::getOutputEntries),
-			Identifier.CODEC.optionalFieldOf("location").forGetter(DrugDisplay::getDisplayLocation),
 			Codec.INT.fieldOf("ticks").forGetter(d -> d.ticks),
 			Codec.INT.fieldOf("data").forGetter(d -> d.data)
 		).apply(i, DrugDisplay::new)),
 		PacketCodec.tuple(
-			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), DrugDisplay::getInputEntries,
+			VariantDisplay.PACKET_CODEC, DrugDisplay::variants,
 			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), DrugDisplay::getOutputEntries,
-			PacketCodecs.optional(Identifier.PACKET_CODEC), DrugDisplay::getDisplayLocation,
 			PacketCodecs.VAR_INT, d -> d.ticks,
 			PacketCodecs.VAR_INT, d -> d.data,
 			DrugDisplay::new));
@@ -47,7 +43,7 @@ public class DrugDisplay extends BasicDisplay {
 	final int data;
 
 	DrugDisplay(RecipeEntry<DrugRecipe> recipe) {
-		this(inputs(recipe.value()), List.of(EntryIngredients.of(recipe.value().result())), Optional.of(recipe.id().getValue()), recipe.value().time(), recipe.value().data().map(Enum::ordinal).orElse(-1));
+		this(List.of(new Variant(recipe.id().getValue(), inputs(recipe.value()))), List.of(EntryIngredients.of(recipe.value().result())), recipe.value().time(), recipe.value().data().map(Enum::ordinal).orElse(-1));
 	}
 
 	private static List<EntryIngredient> inputs(DrugRecipe recipe) {
@@ -60,12 +56,14 @@ public class DrugDisplay extends BasicDisplay {
 		return in;
 	}
 
-	private DrugDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs, Optional<Identifier> location, int ticks, int data) {
-		super(inputs, outputs, location);
+	private DrugDisplay(List<Variant> variants, List<EntryIngredient> outputs, int ticks, int data) {
+		super(variants, outputs);
 		this.ticks = ticks;
 		this.data = data;
 	}
 
+	@Override protected Object terms() { return List.of(ticks, data); }
+	@Override protected VariantDisplay with(List<Variant> variants) { return new DrugDisplay(variants, getOutputEntries(), ticks, data); }
 	@Override public CategoryIdentifier<?> getCategoryIdentifier() { return ID; }
 	@Override public DisplaySerializer<? extends Display> getSerializer() { return SERIALIZER; }
 }

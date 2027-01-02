@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.api.common.display.DisplaySerializer;
-import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import net.minecraft.network.codec.PacketCodec;
@@ -13,30 +12,27 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
-import net.minecraft.util.Identifier;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.data.AnomalyData;
 import org.devines.paratech.recipe.ReconstitutionRecipe;
+import org.devines.syn_packcore_rei.VariantDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /** One Reconstitution Table recipe: 13 cells (empty ones too), then the data tool (empty if it needs none). 1.21.4 clients don't get recipes, so the server fills these in and REI sends them over. */
-public class ReconstitutionDisplay extends BasicDisplay {
+public class ReconstitutionDisplay extends VariantDisplay {
 	static final CategoryIdentifier<ReconstitutionDisplay> ID = CategoryIdentifier.of(ReiCommonPlugin.MOD_ID, "reconstitution");
 
 	static final DisplaySerializer<ReconstitutionDisplay> SERIALIZER = DisplaySerializer.of(
 		RecordCodecBuilder.mapCodec(i -> i.group(
-			EntryIngredient.codec().listOf().fieldOf("inputs").forGetter(ReconstitutionDisplay::getInputEntries),
+			VariantDisplay.CODEC.fieldOf("variants").forGetter(ReconstitutionDisplay::variants),
 			EntryIngredient.codec().listOf().fieldOf("outputs").forGetter(ReconstitutionDisplay::getOutputEntries),
-			Identifier.CODEC.optionalFieldOf("location").forGetter(ReconstitutionDisplay::getDisplayLocation),
 			Codec.INT.listOf().fieldOf("data").forGetter(d -> d.data)
 		).apply(i, ReconstitutionDisplay::new)),
 		PacketCodec.tuple(
-			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), ReconstitutionDisplay::getInputEntries,
+			VariantDisplay.PACKET_CODEC, ReconstitutionDisplay::variants,
 			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), ReconstitutionDisplay::getOutputEntries,
-			PacketCodecs.optional(Identifier.PACKET_CODEC), ReconstitutionDisplay::getDisplayLocation,
 			PacketCodecs.VAR_INT.<net.minecraft.network.RegistryByteBuf>cast().collect(PacketCodecs.toList()), d -> d.data,
 			ReconstitutionDisplay::new));
 
@@ -44,8 +40,8 @@ public class ReconstitutionDisplay extends BasicDisplay {
 	final List<Integer> data;
 
 	ReconstitutionDisplay(RecipeEntry<ReconstitutionRecipe> recipe) {
-		this(inputs(recipe.value()), List.of(EntryIngredients.of(recipe.value().result())),
-			Optional.of(recipe.id().getValue()), recipe.value().data().stream().map(Enum::ordinal).toList());
+		this(List.of(new Variant(recipe.id().getValue(), inputs(recipe.value()))), List.of(EntryIngredients.of(recipe.value().result())),
+			recipe.value().data().stream().map(Enum::ordinal).toList());
 	}
 
 	private static List<EntryIngredient> inputs(ReconstitutionRecipe recipe) {
@@ -55,8 +51,8 @@ public class ReconstitutionDisplay extends BasicDisplay {
 		return in;
 	}
 
-	private ReconstitutionDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs, Optional<Identifier> location, List<Integer> data) {
-		super(inputs, outputs, location);
+	private ReconstitutionDisplay(List<Variant> variants, List<EntryIngredient> outputs, List<Integer> data) {
+		super(variants, outputs);
 		this.data = data;
 	}
 
@@ -67,6 +63,8 @@ public class ReconstitutionDisplay extends BasicDisplay {
 		return kinds.size() == 1 ? Text.translatable("rei.syn_paratech_rei.needs", kinds.getFirst()) : Texts.join(kinds, Text.literal(" + "));
 	}
 
+	@Override protected Object terms() { return data; }
+	@Override protected VariantDisplay with(List<Variant> variants) { return new ReconstitutionDisplay(variants, getOutputEntries(), data); }
 	@Override public CategoryIdentifier<?> getCategoryIdentifier() { return ID; }
 	@Override public DisplaySerializer<? extends Display> getSerializer() { return SERIALIZER; }
 }

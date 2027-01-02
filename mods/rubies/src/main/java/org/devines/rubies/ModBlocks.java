@@ -16,6 +16,8 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import org.devines.rubies.machine.AutoMachiningTableBlock;
+import org.devines.rubies.machine.AutoMachiningTableBlockEntity;
 import org.devines.rubies.machine.BatteryBufferBlock;
 import org.devines.rubies.machine.BatteryBufferBlockEntity;
 import org.devines.rubies.machine.BurrMillBlock;
@@ -51,6 +53,8 @@ public final class ModBlocks {
 
 	public static final Block MACHINING_TABLE = register("machining_table", MachiningTableBlock::new,
 		AbstractBlock.Settings.create().mapColor(MapColor.BLUE).strength(2.5f).sounds(BlockSoundGroup.WOOD));
+	public static final Block AUTO_MACHINING_TABLE = register("auto_machining_table", AutoMachiningTableBlock::new,
+		AbstractBlock.Settings.create().mapColor(MapColor.BLUE).strength(3f).sounds(BlockSoundGroup.METAL).requiresTool());
 	public static final Block SIMPLE_GENERATOR = register("simple_generator", SimpleGeneratorBlock::new,
 		AbstractBlock.Settings.create().mapColor(MapColor.ORANGE).strength(3.5f).sounds(BlockSoundGroup.METAL).requiresTool()
 			.luminance(s -> s.get(SimpleGeneratorBlock.LIT) ? 13 : 0));
@@ -61,6 +65,7 @@ public final class ModBlocks {
 			.luminance(s -> s.get(BatteryBufferBlock.CHARGE) * 2));
 
 	public static final BlockEntityType<MachiningTableBlockEntity> MACHINING_TABLE_BE = be("machining_table", FabricBlockEntityTypeBuilder.create(MachiningTableBlockEntity::new, MACHINING_TABLE).build());
+	public static final BlockEntityType<AutoMachiningTableBlockEntity> AUTO_MACHINING_TABLE_BE = be("auto_machining_table", FabricBlockEntityTypeBuilder.create(AutoMachiningTableBlockEntity::new, AUTO_MACHINING_TABLE).build());
 	public static final BlockEntityType<SimpleGeneratorBlockEntity> SIMPLE_GENERATOR_BE = be("simple_generator", FabricBlockEntityTypeBuilder.create(SimpleGeneratorBlockEntity::new, SIMPLE_GENERATOR).build());
 	public static final BlockEntityType<BurrMillBlockEntity> BURR_MILL_BE = be("burr_mill", FabricBlockEntityTypeBuilder.create(BurrMillBlockEntity::new, BURR_MILL).build());
 	public static final BlockEntityType<BatteryBufferBlockEntity> BATTERY_BUFFER_BE = be("battery_buffer", FabricBlockEntityTypeBuilder.create(BatteryBufferBlockEntity::new, BATTERY_BUFFER).build());

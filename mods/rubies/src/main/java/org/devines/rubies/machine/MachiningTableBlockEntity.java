@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.devines.rubies.ModBlocks;
@@ -45,11 +46,24 @@ public class MachiningTableBlockEntity extends MachineBlockEntity implements Cop
 		return recipes.getFirstMatch(input, sw).map(r -> r.value().craft(input, sw.getRegistryManager())).orElse(ItemStack.EMPTY);
 	}
 
+	/** What a grid makes, empty if it is no recipe. */
+	static ItemStack make(ServerWorld world, List<ItemStack> grid) {
+		if (grid.stream().allMatch(ItemStack::isEmpty)) return ItemStack.EMPTY;
+		MachiningInput input = new MachiningInput(grid);
+		return world.getRecipeManager().getFirstMatch(ModRecipes.MACHINING, input, world).map(r -> r.value().craft(input, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+	}
+
 	/** Craft once: returns the result (empty if nothing to craft) after taking the ingredients and the SPU. */
 	public ItemStack craft() {
 		ItemStack result = preview();
 		if (result.isEmpty()) return result;
-		for (ItemStack s : items) if (!s.isEmpty()) s.decrement(1);
+		for (int i = 0; i < GRID; i++) {
+			ItemStack s = items.get(i), back = s.getRecipeRemainder();
+			s.decrement(1);
+			if (back.isEmpty()) continue;
+			if (s.isEmpty()) items.set(i, back);
+			else ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, back);
+		}
 		energy -= Spu.TABLE_PER_CRAFT;
 		markDirty();
 		return result;

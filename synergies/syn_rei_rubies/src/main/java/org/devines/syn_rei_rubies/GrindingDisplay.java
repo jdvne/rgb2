@@ -5,48 +5,46 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.api.common.display.DisplaySerializer;
-import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.util.Identifier;
 import org.devines.rubies.recipe.GrindingRecipe;
+import org.devines.syn_packcore_rei.VariantDisplay;
 
 import java.util.List;
-import java.util.Optional;
 
-/** One burr mill recipe. 1.21.4 clients don't get recipes, so the server fills these in and REI sends them over. */
-public class GrindingDisplay extends BasicDisplay {
+/** One burr mill recipe, or several that grind into the same. 1.21.4 clients don't get recipes, so the server fills these in and REI sends them over. */
+public class GrindingDisplay extends VariantDisplay {
 	static final CategoryIdentifier<GrindingDisplay> ID = CategoryIdentifier.of(ReiCommonPlugin.MOD_ID, "grinding");
 
 	static final DisplaySerializer<GrindingDisplay> SERIALIZER = DisplaySerializer.of(
 		RecordCodecBuilder.mapCodec(i -> i.group(
-			EntryIngredient.codec().listOf().fieldOf("inputs").forGetter(GrindingDisplay::getInputEntries),
+			VariantDisplay.CODEC.fieldOf("variants").forGetter(GrindingDisplay::variants),
 			EntryIngredient.codec().listOf().fieldOf("outputs").forGetter(GrindingDisplay::getOutputEntries),
-			Identifier.CODEC.optionalFieldOf("location").forGetter(GrindingDisplay::getDisplayLocation),
 			Codec.INT.fieldOf("ticks").forGetter(d -> d.ticks)
 		).apply(i, GrindingDisplay::new)),
 		PacketCodec.tuple(
-			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), GrindingDisplay::getInputEntries,
+			VariantDisplay.PACKET_CODEC, GrindingDisplay::variants,
 			EntryIngredient.streamCodec().collect(PacketCodecs.toList()), GrindingDisplay::getOutputEntries,
-			PacketCodecs.optional(Identifier.PACKET_CODEC), GrindingDisplay::getDisplayLocation,
 			PacketCodecs.VAR_INT, d -> d.ticks,
 			GrindingDisplay::new));
 
 	final int ticks;
 
 	GrindingDisplay(RecipeEntry<GrindingRecipe> recipe) {
-		this(List.of(EntryIngredients.ofIngredient(recipe.value().ingredient())), List.of(EntryIngredients.of(recipe.value().result())),
-			Optional.of(recipe.id().getValue()), recipe.value().grindTime());
+		this(List.of(new Variant(recipe.id().getValue(), List.of(EntryIngredients.ofIngredient(recipe.value().ingredient())))), List.of(EntryIngredients.of(recipe.value().result())),
+			recipe.value().grindTime());
 	}
 
-	private GrindingDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs, Optional<Identifier> location, int ticks) {
-		super(inputs, outputs, location);
+	private GrindingDisplay(List<Variant> variants, List<EntryIngredient> outputs, int ticks) {
+		super(variants, outputs);
 		this.ticks = ticks;
 	}
 
+	@Override protected Object terms() { return ticks; }
+	@Override protected VariantDisplay with(List<Variant> variants) { return new GrindingDisplay(variants, getOutputEntries(), ticks); }
 	@Override public CategoryIdentifier<?> getCategoryIdentifier() { return ID; }
 	@Override public DisplaySerializer<? extends Display> getSerializer() { return SERIALIZER; }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "syn_paratech_rubies:item/scrantonum_dust"
+  }
+}

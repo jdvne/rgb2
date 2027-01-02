@@ -1,0 +1,8 @@
+{
+  "type": "rubies:grinding",
+  "ingredient": "paratech:drone_shell_ridge",
+  "result": {
+    "id": "syn_paratech_rubies:scrantonum_dust"
+  },
+  "grind_time": 100
+}

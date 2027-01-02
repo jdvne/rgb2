@@ -1,14 +1,27 @@
 package org.devines.syn_paratech_rubies;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemStack;
+import net.minecraft.recipe.AbstractCookingRecipe;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.SingleStackRecipeInput;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.devines.packcore.PackCore;
+import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
 import org.devines.paratech.command.Rig;
 import org.devines.paratech.command.Selftest;
@@ -16,31 +29,47 @@ import org.devines.paratech.machine.Joints;
 import org.devines.paratech.machine.MachineBlockEntity;
 import org.devines.paratech.power.ElectronumWire;
 import org.devines.paratech.power.Power;
+import org.devines.paratech.world.Drones;
 import org.devines.rubies.ModBlocks;
 import org.devines.rubies.Spu;
+import org.devines.rubies.command.RubiesCommand;
 import org.devines.rubies.power.CopperConnectable;
 import org.devines.rubies.power.CopperDustBlock;
 import org.devines.rubies.power.CopperEnergySink;
 import org.devines.rubies.power.CopperPowerSource;
 import org.devines.rubies.power.CopperWire;
+import org.devines.rubies.recipe.ModRecipes;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
  * One power grid for both mods, RF for RF: Paratech's generators and banks push down copper dust to machines of either mod,
  * and (through the mixins) Rubies' generators and buffers feed Paratech's machines. Dust gives every machine of either mod
  * at most the same {@link Spu#WIRE_PER_SECOND} from each source; only Electronum Wire carries more.
+ *
+ * <p>The burr mill grinds any block of a drone into one Scrantonum Dust, which smelts into an ingot (recipes in data/syn_paratech_rubies/recipe/,
+ * one for each block, since each names one item).
  */
 public class SynParatechRubies implements ModInitializer {
 	public static final String MOD_ID = "syn_paratech_rubies";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	@Nullable private static Item scrantonumDust;
+
 	@Override
 	public void onInitialize() {
 		if (!PackCore.isEnabled(MOD_ID)) return;
+		RegistryKey<Item> dust = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(MOD_ID, "scrantonum_dust"));
+		scrantonumDust = Registry.register(Registries.ITEM, dust, new Item(new Item.Settings().registryKey(dust)));
+		tab(Identifier.of("rubies", "rubies"), org.devines.rubies.ModItems.LITHIUM_DUST);
+		tab(Identifier.of("paratech", "paratech"), ModItems.SCRANTONUM_INGOT);
+		tab(ItemGroups.INGREDIENTS.getValue(), org.devines.rubies.ModItems.LITHIUM_DUST);
+		RubiesCommand.GRINDS.addAll(List.of(org.devines.paratech.ModBlocks.DRONE_COMPONENT.asItem(), org.devines.paratech.ModBlocks.DRONE_SHELL.asItem(), ModItems.SCRANTONUM_INGOT));
+		RubiesCommand.EXTRA_CHECKS.add(SynParatechRubies::scrantonum);
 		Power.CARRIERS.add(new Power.Carrier() {
 			@Override
 			public int carry(ServerWorld world, BlockPos from, int budget, boolean fromBuffer) {
@@ -59,6 +88,33 @@ public class SynParatechRubies implements ModInitializer {
 		Joints.FOREIGN.add(SynParatechRubies::joint);
 		Selftest.EXTRA_CHECKS.add(SynParatechRubies::selftest);
 		LOGGER.info("Synergy: paratech + rubies loaded");
+	}
+
+	private static void tab(Identifier group, Item after) {
+		ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP, group)).register(e -> e.addAfter(after, scrantonumDust));
+	}
+
+	/** Every drone block, and the ingot, grinds into one dust, and a dust cooks into one ingot. That none of it goes round for a profit is Rubies' own check. */
+	private static void scrantonum(ServerWorld world, BiConsumer<Boolean, String> check) {
+		int blocks = 0;
+		for (Block block : Registries.BLOCK) {
+			if (!block.getDefaultState().isIn(Drones.COMPONENTS) && !block.getDefaultState().isIn(Drones.SHELLS)) continue;
+			blocks++;
+			grinds(world, block.asItem(), check);
+		}
+		check.accept(blocks >= 9, "the drones' blocks were found, got " + blocks);
+		grinds(world, ModItems.SCRANTONUM_INGOT, check);
+		for (RecipeType<? extends AbstractCookingRecipe> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
+			var in = new SingleStackRecipeInput(new ItemStack(scrantonumDust));
+			ItemStack out = world.getRecipeManager().getFirstMatch(type, in, world).map(r -> r.value().craft(in, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+			check.accept(out.isOf(ModItems.SCRANTONUM_INGOT) && out.getCount() == 1, "a Scrantonum Dust cooks into one ingot (" + type + "), got " + out);
+		}
+	}
+
+	private static void grinds(ServerWorld world, Item item, BiConsumer<Boolean, String> check) {
+		var in = new SingleStackRecipeInput(new ItemStack(item));
+		ItemStack out = world.getRecipeManager().getFirstMatch(ModRecipes.GRINDING, in, world).map(r -> r.value().craft(in, world.getRegistryManager())).orElse(ItemStack.EMPTY);
+		check.accept(out.isOf(scrantonumDust) && out.getCount() == 1, item + " grinds into one Scrantonum Dust, got " + out);
 	}
 
 	/** What a Paratech machine shows on a side with one of Rubies' blocks: dust that is drawn running up to it, or lying on it, and machines that share power with it by touch. */
