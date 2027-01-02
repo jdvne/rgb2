@@ -1,0 +1,8 @@
+name = "syn_paratech_rei"
+filename = "syn_paratech_rei-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_paratech_rei-b3601f2d28.jar"
+hash-format = "sha512"
+hash = "b3601f2d289e5fe2b5862c99a947a14360c97e695bbf287991071580b7bdd64a32896e5044f192695901270226a3438a0a7bc5137f6c889c738f1d3de453aa60"

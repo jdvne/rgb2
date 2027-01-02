@@ -1,0 +1,8 @@
+name = "syn_paratech_rubies"
+filename = "syn_paratech_rubies-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_paratech_rubies-4836c47714.jar"
+hash-format = "sha512"
+hash = "4836c4771495f8d9e2b8b6b691730083a5b87e5f1a0e2951954d44cb6e4ce102dc0210bbcb7375ed562d5f216474387977fd71a47f46d10b4b8cb4308857652f"

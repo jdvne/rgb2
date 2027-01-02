@@ -1,0 +1,8 @@
+name = "paratech"
+filename = "paratech-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/paratech-fb8eb98b05.jar"
+hash-format = "sha512"
+hash = "fb8eb98b059523d4d00ec3697c1238454ba7160f6a48182cc48cd351e4eff918f40f35706da89203c085cb78f488fb92e58d566af9377e45af13d355aefae8aa"

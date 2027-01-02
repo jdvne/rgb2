@@ -1,0 +1,8 @@
+name = "build"
+filename = "build.json"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/build-86-96c762f.json"
+hash-format = "sha512"
+hash = "a0dc7cb524d239100c1361b0951a70d284f080fc07b4777d7a1824bfae8c204fa06255128c36d03e4a80ddc98ba3cde95a64d424ba597ebf20609130d88fc33b"

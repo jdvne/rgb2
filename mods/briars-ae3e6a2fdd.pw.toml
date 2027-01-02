@@ -1,0 +1,8 @@
+name = "briars"
+filename = "briars-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/briars-ae3e6a2fdd.jar"
+hash-format = "sha512"
+hash = "ae3e6a2fdd6bc8981ed10a4dba865713d54ce3025581626d2ff03f1d640adc6e100ec7a126a01678f4c01f053b4ca8e9854749907a5918364304c8b78b93a8de"

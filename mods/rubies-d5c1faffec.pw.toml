@@ -1,0 +1,8 @@
+name = "rubies"
+filename = "rubies-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/rubies-d5c1faffec.jar"
+hash-format = "sha512"
+hash = "d5c1faffecd4f1e953ee7835582e7a912c19cd0e9d9e3385a61c140e0151bacaf959f8a24e2f38603b3de722b4f527433e1a7efeae75e7fd467db7fbf342e1a3"

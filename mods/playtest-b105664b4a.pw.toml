@@ -1,0 +1,8 @@
+name = "playtest"
+filename = "playtest-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/playtest-b105664b4a.jar"
+hash-format = "sha512"
+hash = "b105664b4ab8fc15251ac12fbb398175f55568106ec455d9571083aa7bf677b9956321fe9d892b995be0db279d413e753b0c8b7e07be8a7595663b9a0cd5a9cd"

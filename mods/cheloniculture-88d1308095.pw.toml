@@ -1,0 +1,8 @@
+name = "cheloniculture"
+filename = "cheloniculture-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/cheloniculture-88d1308095.jar"
+hash-format = "sha512"
+hash = "88d130809559f2c2b2ca39de93e2df491901988c2408b3ff7809ed84b25cf1e564aa19c817a951824fb61506a3791ea665590b99b12167435e87734cbdc9d627"

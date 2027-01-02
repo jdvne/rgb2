@@ -1,0 +1,8 @@
+name = "syn_eateverything_rubies"
+filename = "syn_eateverything_rubies-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_eateverything_rubies-59f7a8f40a.jar"
+hash-format = "sha512"
+hash = "59f7a8f40acff2ca63d41f86fb8f05c9682bc0f183e3ab2d4731c769c5435552df7200b1e63bbaf6c4f4a6a1d4c5568aedfef694c136e6541499a5e6de54e552"

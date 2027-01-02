@@ -1,0 +1,8 @@
+name = "gunner"
+filename = "gunner-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/gunner-486190c021.jar"
+hash-format = "sha512"
+hash = "486190c021315a61676ea5b43eac201e391f0d3c0b30887d74dbbb874b7c2dbf537c65c1688e3c09effc0a1dec2341935bae9f52291ee5afc20ebe352fd17d83"

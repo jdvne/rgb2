@@ -1,0 +1,8 @@
+name = "syn_gunner_rei"
+filename = "syn_gunner_rei-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_gunner_rei-1b699c77f0.jar"
+hash-format = "sha512"
+hash = "1b699c77f028dc8d3119a3f4aaba62e79e0ed3f29e230117ae475af9bc22e8a9789dcf38e0f1a02749cff1a6df82a360b5c492e5e69f4ace8b98237f9ca2f522"

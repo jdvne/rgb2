@@ -1,0 +1,8 @@
+name = "cmd_and_ctrl"
+filename = "cmd_and_ctrl-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/cmd_and_ctrl-627cbb926d.jar"
+hash-format = "sha512"
+hash = "627cbb926d9241401b87d779656fa67172bfa4385b7263b6eb3fe9237968ae0972bb6e902045b52cae5143c7b4c3c761f9fda9fb7103bbe9975da8d17885d6d5"

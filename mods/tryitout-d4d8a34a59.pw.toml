@@ -1,0 +1,8 @@
+name = "tryitout"
+filename = "tryitout-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/tryitout-d4d8a34a59.jar"
+hash-format = "sha512"
+hash = "d4d8a34a597be907d1e5d5393f10d009ebd428241aa1f1925fa08a6c81aade8295e917f2a24099dc10a9d776a180dc3abd3d776a4ff7d48b24ac1efe886ae3b5"

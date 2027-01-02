@@ -1,0 +1,181 @@
+hash-format = "sha256"
+
+[[files]]
+file = "config/playtest/build-87-fa1deeb.pw.toml"
+hash = "1e2822b5009fd9226f5cebe058b161dc505a2ff6887d436ea26ff578ec01a43b"
+metafile = true
+
+[[files]]
+file = "mods/architectury-api-caa5462498.pw.toml"
+hash = "dd5aaa76c761a7ddcb407afe8ade7f0efd0c5d6a5c9d6a32734d9f1e15e99e94"
+metafile = true
+
+[[files]]
+file = "mods/briars-ae3e6a2fdd.pw.toml"
+hash = "5c935f70170512132fa8604c6e2cf085dd0ae70cb398fa7aafea07ec24cb9f21"
+metafile = true
+
+[[files]]
+file = "mods/cheloniculture-88d1308095.pw.toml"
+hash = "bb9fb836a206410f5dc6744e3e86332c1c6fd328f319f85752f1d341a3222fd4"
+metafile = true
+
+[[files]]
+file = "mods/cloth-config-63a1a3b25c.pw.toml"
+hash = "856ffb7c275fcafa39fbf0ca99728279148a80386955462f04e568e0601458cf"
+metafile = true
+
+[[files]]
+file = "mods/cmd_and_ctrl-627cbb926d.pw.toml"
+hash = "04919a3fac22b3eeb5df28a76d74dc3ce4e1739e58609d3cd582e8994c0879ca"
+metafile = true
+
+[[files]]
+file = "mods/eateverything-dd102a425b.pw.toml"
+hash = "68ae070ef56239781bc82a0a44ce7d4a52e199296376ed13a91d7698ec14565d"
+metafile = true
+
+[[files]]
+file = "mods/essential-29a894084f.pw.toml"
+hash = "956b2dd799e6997d0ec45be43d8e0df0d53316f420318515ebb6821768e790ce"
+metafile = true
+
+[[files]]
+file = "mods/fabric-api-1c7871b6af.pw.toml"
+hash = "c4735d853b286d332fa493a03f5aabec83ed05c1c45803f3d410e0eb6d6807f4"
+metafile = true
+
+[[files]]
+file = "mods/fabric-language-kotlin-f1d4ab6ecd.pw.toml"
+hash = "530f83796f81335a55fd62a45875a339a1693d8858e9b49ae79f78bb0aa61db7"
+metafile = true
+
+[[files]]
+file = "mods/ferrite-core-7b08d3c724.pw.toml"
+hash = "20c4f94e44f2bd0a4361cc40a1e962eb801c3c8c8e87a5f426057dcd67036773"
+metafile = true
+
+[[files]]
+file = "mods/gunner-486190c021.pw.toml"
+hash = "d0254ef03c11d7604a17f60bf980c414f12d672ecebd15da29454388104e24ff"
+metafile = true
+
+[[files]]
+file = "mods/immediatelyfast-209dc1c476.pw.toml"
+hash = "15255ca158938e0ca80a368b19652f55a41de8da9fc32d9b8b2246982f0d9fdc"
+metafile = true
+
+[[files]]
+file = "mods/iris-54f7ab6450.pw.toml"
+hash = "c392005715559dc48a081523e47bed94553767ef683eb699db9d0872012c83d8"
+metafile = true
+
+[[files]]
+file = "mods/lambdynamiclights-184d228d52.pw.toml"
+hash = "5b8b842f9f03fdd871c8f42c6402bc5996ee0544dbb0ca7267659799b278e296"
+metafile = true
+
+[[files]]
+file = "mods/lithium-b7100505d1.pw.toml"
+hash = "1b7ec48a309e999c9dd2646e85b318100b0bbf1db865d1bc3d6680535f4b09c8"
+metafile = true
+
+[[files]]
+file = "mods/packcore-59df474619.pw.toml"
+hash = "76640852b64ff9f08b466a49df3fe6812ed80d0edcb782e84eceaa73a70bf5f2"
+metafile = true
+
+[[files]]
+file = "mods/paratech-fb8eb98b05.pw.toml"
+hash = "b0d33c1dea2e32bbaa5c0cb0112735cae7842e972fd0b164f666bfcac3e312c1"
+metafile = true
+
+[[files]]
+file = "mods/playtest-0887bb3315.pw.toml"
+hash = "9c0f8afab2a21c129e25e4dbf0f8021d76d8d15349adf33e478978e72ca8f0b7"
+metafile = true
+
+[[files]]
+file = "mods/rei-5de723bd36.pw.toml"
+hash = "c14cb37c544f5302a9573e9d4dff2c316852bfc91815d6142419aad1f519b597"
+metafile = true
+
+[[files]]
+file = "mods/rubies-19f22a8157.pw.toml"
+hash = "4cab21f358b9f7650b3083f22cf5984249b07f3d73543a945569ac1e49120f4d"
+metafile = true
+
+[[files]]
+file = "mods/sodium-c881d2db97.pw.toml"
+hash = "667343f01eb1ffa7ff58a873374fa090237eafe2fc8f7ba71f272f98ef44d028"
+metafile = true
+
+[[files]]
+file = "mods/sodium-extra-c3bd0d2121.pw.toml"
+hash = "726e7972e14aff553b5d1f3357afc65e403559c19cc278e55ad57a79a181c3b8"
+metafile = true
+
+[[files]]
+file = "mods/syn_briars_eateverything-2abb5d3808.pw.toml"
+hash = "36ed711a5703db6a133feeb53b8c003547f24fdff2129958681c202d6f8cc9ed"
+metafile = true
+
+[[files]]
+file = "mods/syn_cheloniculture_eateverything-81c6d03200.pw.toml"
+hash = "d14cf32f64b216ffd52a23c578c21298874631e1809fb14f09e51dd4496d0177"
+metafile = true
+
+[[files]]
+file = "mods/syn_cheloniculture_rei-dd840a8682.pw.toml"
+hash = "ded818fe5e54197c16c14d0757616dbf1631f18ae6a3e4fbc2d1e1a632c406d1"
+metafile = true
+
+[[files]]
+file = "mods/syn_cheloniculture_rubies-6bde0fe342.pw.toml"
+hash = "4084126e1828e93ca6e0f60ce2a54b399d395d47e9312cb73fb5e544dfc9a41e"
+metafile = true
+
+[[files]]
+file = "mods/syn_eateverything_rubies-0a28faf1a0.pw.toml"
+hash = "18d6157c512131716e6a49674be7e9a8b3cacf44bbc586bbd78404502899f816"
+metafile = true
+
+[[files]]
+file = "mods/syn_gunner_rei-1b699c77f0.pw.toml"
+hash = "302030614940d604b6cad57bdf655a0917c98b3c06154ea9a14aca0067fd003b"
+metafile = true
+
+[[files]]
+file = "mods/syn_packcore_rei-d469ebd514.pw.toml"
+hash = "f4f19f6cff2a76ce1125ebe1f2c7e7d1c120b2ca4cc09f218c8fb667a033c47a"
+metafile = true
+
+[[files]]
+file = "mods/syn_paratech_rei-b3601f2d28.pw.toml"
+hash = "f3e580eda426b61759c035aaa8e80dd52fec6f21ff75ae34fcddebe43cc1dcb9"
+metafile = true
+
+[[files]]
+file = "mods/syn_paratech_rubies-4836c47714.pw.toml"
+hash = "856d262ead1b03d8ee3641d7abd003c976010563539b42c9df19aecf7b02434b"
+metafile = true
+
+[[files]]
+file = "mods/syn_rei_rubies-a075c18e59.pw.toml"
+hash = "7f43c747028f9a2031c631397a8d407efdaefc6c9a0efa879f8499dcbe67ef46"
+metafile = true
+
+[[files]]
+file = "mods/tryitout-eef9bbd18e.pw.toml"
+hash = "128c05211365a5e05666fce78e4daed97536480dacd0a4fae3d82b54788d6981"
+metafile = true
+
+[[files]]
+file = "mods/yacl-6031642229.pw.toml"
+hash = "27ef29c98b0cd6bc288d47aec871ad2e724c81b72587826310eb2be1b32115ba"
+metafile = true
+
+[[files]]
+file = "mods/zoomify-165adbb9c5.pw.toml"
+hash = "37a1397b63536de38490cb252a26b7a7d45d06f8607dd92205311c7aa957f400"
+metafile = true

@@ -1,0 +1,8 @@
+name = "syn_briars_eateverything"
+filename = "syn_briars_eateverything-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_briars_eateverything-2abb5d3808.jar"
+hash-format = "sha512"
+hash = "2abb5d38081fff51b25fd18fa2639697966249151eb2df788e0e36585c838f0b34aa230eddcb18bb146128ebdd8e1a10a26a2cec02cb99120f8e15d14f902653"

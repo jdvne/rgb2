@@ -1,0 +1,8 @@
+name = "syn_rei_rubies"
+filename = "syn_rei_rubies-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_rei_rubies-05dedba030.jar"
+hash-format = "sha512"
+hash = "05dedba030c637d6652bc82719e2442f1455f3c4684af5277d788ecd1067d2ce4c5af707c658f102812b03fb7b035a21645b665e5f0cf268dc709b9c19f97f30"

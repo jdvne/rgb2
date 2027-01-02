@@ -1,0 +1,8 @@
+name = "syn_packcore_rei"
+filename = "syn_packcore_rei-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_packcore_rei-557c2abe4e.jar"
+hash-format = "sha512"
+hash = "557c2abe4ecd2910f423041b30588583c23af5e61ce47c04119cd98a1a312062b9d0467aace1cdfb4c476aa5e2efe04a9ec2613061e1bf30ac24dabecdc46c34"

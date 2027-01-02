@@ -1,0 +1,8 @@
+name = "syn_cheloniculture_eateverything"
+filename = "syn_cheloniculture_eateverything-0.20.0.jar"
+side = "both"
+
+[download]
+url = "https://raw.githubusercontent.com/jdvne/rgb2/pack-snapshot/files/syn_cheloniculture_eateverything-81c6d03200.jar"
+hash-format = "sha512"
+hash = "81c6d03200a9fa19fb599266b63ae4445b339ce903cb31cc0f8190f83c7c7f2026da463d7faa2d840918686be222eb4d8369b35512ca3a93218354d8763dcb2f"
