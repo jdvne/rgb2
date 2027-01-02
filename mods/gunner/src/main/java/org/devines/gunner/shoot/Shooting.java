@@ -34,6 +34,7 @@ import org.devines.gunner.ModSounds;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
 import org.devines.gunner.mixin.FloatingTicksAccessor;
+import org.devines.gunner.move.Lean;
 import org.devines.gunner.net.Net;
 import org.jetbrains.annotations.Nullable;
 
@@ -71,7 +72,7 @@ public final class Shooting {
 
 	/** A shot at a target's chest, from its main hand, up to {@code inaccuracy} degrees off on top of the gun's own spread. */
 	public static Result fireAt(LivingEntity shooter, ItemStack gun, Entity target, float inaccuracy) {
-		return fire(shooter, gun, Hand.MAIN_HAND, target.getBoundingBox().getCenter().subtract(shooter.getEyePos()), Gun.of(gun).stats.spread() + inaccuracy, UNSCOPED);
+		return fire(shooter, gun, Hand.MAIN_HAND, target.getBoundingBox().getCenter().subtract(Lean.eye(shooter)), Gun.of(gun).stats.spread() + inaccuracy, UNSCOPED);
 	}
 
 	/**
@@ -83,7 +84,7 @@ public final class Shooting {
 		ServerWorld world = (ServerWorld) shooter.getWorld();
 		Gun gun = Gun.of(stack);
 		Tuning.Stats stats = gun.stats;
-		Vec3d from = shooter.getEyePos(), way = aim.normalize();
+		Vec3d from = Lean.eye(shooter), way = aim.normalize();
 		int rewind = Rewind.of(shooter), pierce = Enchants.level(stack, Enchantments.PIERCING);
 
 		List<Vec3d> ways = pattern(way, stats.pellets(), spread, world.getRandom());
@@ -191,9 +192,10 @@ public final class Shooting {
 
 	private record Crossing(Entity target, double distance, boolean head) {}
 
-	private record Target(Entity entity, Box body, Box head) {
+	/** @param leaned where the body is as well, if it leans round a corner; the head is only there */
+	private record Target(Entity entity, Box body, @Nullable Box leaned, @Nullable Box head) {
 		Crossing cross(Vec3d from, Vec3d to, boolean heads) {
-			double b = enter(body, from, to), h = head == null ? Double.MAX_VALUE : enter(head, from, to);
+			double b = Math.min(enter(body, from, to), leaned == null ? Double.MAX_VALUE : enter(leaned, from, to)), h = head == null ? Double.MAX_VALUE : enter(head, from, to);
 			if (b == Double.MAX_VALUE && h == Double.MAX_VALUE) return null;
 			return new Crossing(entity, Math.min(b, h), heads && h < b + 0.3);
 		}
@@ -207,9 +209,9 @@ public final class Shooting {
 		List<Target> out = new ArrayList<>();
 		for (Entity e : world.getOtherEntities(shooter, around, e -> e.canBeHitByProjectile() && !e.isSpectator() && !(e instanceof AbstractDecorationEntity) && !e.isConnectedThroughVehicle(shooter)
 			&& (shooter instanceof PlayerEntity || !shooter.isTeammate(e)))) { // Doglins shoot past each other
-			Vec3d back = Rewind.back(world, e, rewind);
-			Box head = Hitbox.head(e);
-			out.add(new Target(e, Hitbox.body(e).offset(back), head == null ? null : head.offset(back)));
+			Vec3d back = Rewind.back(world, e, rewind), lean = Rewind.lean(world, e, rewind);
+			Box body = Hitbox.body(e).offset(back), head = Hitbox.head(e);
+			out.add(new Target(e, body, lean == Vec3d.ZERO ? null : body.offset(lean), head == null ? null : head.offset(back.add(lean))));
 		}
 		return out;
 	}

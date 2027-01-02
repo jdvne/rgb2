@@ -61,6 +61,8 @@
   "key.gunner.fire": "Fire",
   "key.gunner.scope": "Scope",
   "key.gunner.reload": "Reload",
+  "key.gunner.crawl": "Crawl",
+  "options.gunner.dash": "Double-Tap Dash",
   "death.attack.gunner.bullet": "%1$s was shot",
   "death.attack.gunner.bullet.player": "%1$s was shot by %2$s",
   "death.attack.gunner.bullet.item": "%1$s was shot by %2$s using %3$s",

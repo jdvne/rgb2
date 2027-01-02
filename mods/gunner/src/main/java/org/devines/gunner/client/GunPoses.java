@@ -34,7 +34,12 @@ public final class GunPoses {
 
 	public static void apply(BipedEntityModel<?> model, BipedEntityRenderState state) {
 		Pose pose = ((Holder) state).gunner$pose();
-		if (pose == Pose.NONE || state.leaningPitch > 0) return;
+		MovePoses.slide(model, state);
+		if (pose == Pose.NONE) return;
+		if (state.leaningPitch > 0) {
+			if (MovePoses.isProne(state)) MovePoses.prone(model, state, pose);
+			return;
+		}
 		ModelPart right = model.rightArm, left = model.leftArm;
 		right.roll = left.roll = 0;
 		if (pose == Pose.BOTH) {

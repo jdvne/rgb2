@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.util.Identifier;
 import org.devines.gunner.command.GunnerCommand;
 import org.devines.gunner.mob.ModMobs;
+import org.devines.gunner.move.Moves;
 import org.devines.gunner.net.Net;
 import org.devines.gunner.screen.SatchelScreenHandler;
 import org.devines.gunner.shoot.Rewind;
@@ -45,6 +46,7 @@ public class Gunner implements ModInitializer {
 		SatchelScreenHandler.register();
 		Trigger.register();
 		Rewind.register();
+		Moves.register();
 		Waves.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> GunnerCommand.register(dispatcher));
 		LOGGER.info("Gunner loaded");

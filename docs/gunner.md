@@ -68,6 +68,28 @@ the new one is empty, plain and has no silencer.
   wake sculk. A revolver that got one in an older world is as loud as any, and still gives it back. Otherwise a gun is heard as far as the table says, beyond 45% of that as a dull thud.
 - **Fairness**: a target is where the shooter saw it, 3 ticks ago plus their ping, at most 8 (`shoot/Rewind`).
 
+## Moving
+
+For every player at any time, gun or not, but for leaning.
+
+| | How | What it does |
+|---|---|---|
+| **Lean** | aim and crouch, then hold left or right | The eye goes 0.6 blocks out to that side in 0.2 seconds, and the view tilts 7 degrees. Left and right don't step meanwhile; forward and back do. Letting go, standing up or lowering the gun straightens. |
+| **Slide** | crouch while sprinting | Some 5 blocks in 0.9 seconds, slowing from 10 blocks a second to 1.2, 0.6 high; a tap is enough. Then crouching if the key is still down. |
+| **Crawl** | the Crawl key (`` ` ``, left of 1) | Lies down, and up again; a jump or a sprint also gets up. At vanilla's crawling speed, 0.6 high, and only up where there is room. |
+| **Dash** | tap left or right twice within a quarter second | 3 blocks to that side in 0.3 seconds, on the ground only, then not again for 1.5 seconds. |
+
+- **Leaning**: shots come from where the eye is, and a bullet, an arrow, a thrown thing, a blow and a blast reach the player there **as well as** where the feet are, so it neither hides nor dodges anything. The box that collides stays. A head needs 0.4 blocks of room, so nobody
+  sees or shoots through a block. With hitboxes shown (F3 and B) the second box is orange. The sniper rifle's scope counts as aiming.
+- **Sliding** takes half a second of sprinting before it and gets no further than the sprint would have, so it is no faster way to travel. A wall, a hit or a jump ends it. Speed makes it up to 1.4 times as long; slowing armor, soul sand and the like shorten it.
+- **Ledges** stop a slide and a crawl as they stop crouching, at any speed. To go down, stand up. A dash goes over, like a jump.
+- **Lying down** a bullet's spread is 25% less and the view climbs 40% less, for want of room to stand too, but not in a slide. A shotgun's pattern stays.
+- **Dashes** don't start while crouching, leaning, lying, in water, riding, gliding or flying. What slows walking, aiming too, shortens them.
+- **Options, Controls** has Crawl (Toggle or Hold) and Double-Tap Dash (on or off). Both are kept in `config/gunner-client.json`.
+
+`move/Motion` is all a player's own game does, with no client in it; `client/MoveControl` feeds it the keys, last of all mods. `move/Moves` is the server's side: a client tells it only of crawling and sliding (`Net.Low`), which it checks; the lean it works out itself from
+the keys vanilla sends, and it never moves its copy of a player. `move/Lean` says how far out somebody is, by the same rule on both sides. `client/MovePoses` has the bodies.
+
 ## As projectiles
 
 A bullet never flies, but for everything it hits it is an arrow: damage type `gunner:bullet` is in `#minecraft:is_projectile`, and what vanilla asks of the entity that hit is answered by a `shoot/Bullet`, which is never spawned. Mobs' shots
@@ -238,9 +260,10 @@ and `tools/gen_gunner_armor.py` the armor's (`--preview armor.png` draws it worn
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|satchel|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|satchel|movement|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
 `projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
 `armor` has four targets in nothing, a vest, SWAT Gear and a Bomb Suit, gives you all of it with guns, grenades and creepers, and puts a wither skeleton with an AK Rifle at the far end to shoot at you in Survival.
+`movement` has a wall to lean out from behind with two targets hiding, on the left a tunnel to crawl into with one far beyond it, and on the right a pit to slide up to.
 `satchel` gives you three empty guns, a full satchel, an empty one and a few loose rounds.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
 `doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;

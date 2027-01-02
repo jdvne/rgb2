@@ -20,6 +20,7 @@ public class GunnerClient implements ClientModInitializer {
 		SatchelRenderer.register();
 		HandledScreens.register(SatchelScreenHandler.TYPE, SatchelScreen::new);
 		GunControl.register();
+		MoveControl.register();
 		ShotView.register();
 		GunHud.register();
 	}

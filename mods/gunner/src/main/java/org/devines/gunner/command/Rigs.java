@@ -50,7 +50,7 @@ import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "satchel", "makers", "models", "doglins",
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "satchel", "movement", "makers", "models", "doglins",
 		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton");
 	static final float HEALTH = 200;
 
@@ -190,6 +190,26 @@ final class Rigs {
 				for (Gun g : new Gun[]{Gun.PISTOL, Gun.ASSAULT_RIFLE, Gun.SHOTGUN}) give(new ItemStack(g.item()));
 				ItemStack full = SatchelItem.with(ModItems.AMMO.values().stream().flatMap(a -> java.util.stream.Stream.of(new ItemStack(a, 64), new ItemStack(a, 64), new ItemStack(a, 64))).toArray(ItemStack[]::new));
 				give(full, new ItemStack(ModItems.AMMUNITION_SATCHEL), new ItemStack(Ammo.PISTOL.item(), 20), new ItemStack(ModItems.FRAG_GRENADE, 4), new ItemStack(Items.ARMOR_STAND));
+			}
+			case "movement" -> { // straight ahead a wall to lean out from behind, two hiding; left, a tunnel to crawl into with one far beyond; right, a pit to slide up to
+				lane(42, 7);
+				for (int s = -7; s <= 0; s++) for (int y = 0; y <= 2; y++) set(6, s, y, Blocks.STONE_BRICKS);
+				target(14, 1);
+				target(20, 2);
+				for (int f = 6; f <= 12; f++) {
+					set(f, -4, 0, Blocks.STONE_BRICKS);
+					set(f, -6, 0, Blocks.STONE_BRICKS);
+					for (int s = -6; s <= -4; s++) set(f, s, 1, Blocks.STONE_BRICKS);
+					set(f, -5, 0, Blocks.AIR);
+				}
+				target(40, -5);
+				for (int f = 12; f <= 17; f++) for (int s = 3; s <= 7; s++) for (int y = -4; y < 0; y++) {
+					boolean rim = f == 12 || f == 17 || s == 3 || s == 7 || y == -4;
+					set(f, s, y, rim ? Blocks.SMOOTH_STONE : Blocks.AIR);
+				}
+				for (int y = -3; y < 0; y++) world.setBlockState(at(13, 5, y), Blocks.LADDER.getDefaultState().with(net.minecraft.block.LadderBlock.FACING, ahead));
+				give(GunItem.loaded(Gun.ASSAULT_RIFLE), GunItem.loaded(Gun.SNIPER_RIFLE));
+				ammo();
 			}
 			case "makers" -> { // Rubies' machines and all that guns are made of
 				lane(3, 2);
