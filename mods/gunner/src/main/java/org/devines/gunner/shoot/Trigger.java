@@ -21,6 +21,8 @@ import org.devines.gunner.ModData;
 import org.devines.gunner.ModSounds;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.item.SatchelItem;
+import org.devines.gunner.move.Moves;
 import org.devines.gunner.net.Net;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,6 +98,7 @@ public final class Trigger {
 
 		float spread = gun.stats.spread() + gun.stats.bloom() * s.heat, charge = Shooting.UNSCOPED;
 		if (akimbo) spread = Math.max(spread, 1) * Tuning.AKIMBO_SPREAD;
+		if (gun.stats.pellets() == 1) spread = steadied(player, spread);
 		s.heat = Math.min(1, s.heat + Tuning.HEAT);
 		if (s.scoped == stack && !gun.scoped()) {
 			if (s.scopedFor >= Tuning.AIM_TIME) spread *= gun.stats.pellets() > 1 ? Tuning.AIMED_PATTERN : Tuning.AIMED_SPREAD;
@@ -108,15 +111,20 @@ public final class Trigger {
 		return result;
 	}
 
+	/** Lying down, a gun is steadier. */
+	public static float steadied(PlayerEntity player, float spread) { return Moves.isProne(player) ? spread * Tuning.PRONE_SPREAD : spread; }
+
 	/** How charged the sniper rifle is after this long behind the scope, 0 to 1. */
 	public static float charge(int scopedFor) { return MathHelper.clamp((scopedFor - Tuning.CHARGE_DELAY) / (float) Tuning.CHARGE_TICKS, 0, 1); }
 
 	// ---- rounds ----------------------------------------------------------------------------------------------------
 
-	/** How many of its rounds are in the inventory; in creative mode, always enough. */
+	/** How many of its rounds are in the inventory, loose and in satchels; in creative mode, always enough. */
 	public static int spare(PlayerEntity player, Gun gun) {
 		if (player.isInCreativeMode()) return Integer.MAX_VALUE;
-		return player.getInventory().count(gun.ammo.item());
+		int n = player.getInventory().count(gun.ammo.item());
+		for (ItemStack satchel : SatchelItem.of(player)) n += SatchelItem.count(satchel, gun.ammo.item());
+		return n;
 	}
 
 	public static boolean hasRound(PlayerEntity player, ItemStack stack) {
@@ -129,7 +137,7 @@ public final class Trigger {
 		GunItem.setRounds(stack, GunItem.rounds(stack) - 1);
 	}
 
-	/** Takes up to this many out of the inventory; how many there were. */
+	/** Takes up to this many out of the inventory, loose ones first, which frees its slots, then from satchels; how many there were. */
 	private static int take(ServerPlayerEntity player, Item item, int want) {
 		if (player.isInCreativeMode()) return want;
 		int got = 0;
@@ -141,6 +149,7 @@ public final class Trigger {
 			stack.decrement(n);
 			got += n;
 		}
+		for (ItemStack satchel : SatchelItem.of(player)) if (got < want) got += SatchelItem.take(satchel, item, want - got);
 		if (got > 0) inventory.markDirty();
 		return got;
 	}

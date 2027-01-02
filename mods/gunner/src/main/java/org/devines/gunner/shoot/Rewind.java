@@ -9,6 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.devines.gunner.Gun;
 import org.devines.gunner.Tuning;
+import org.devines.gunner.move.Lean;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -23,7 +24,7 @@ public final class Rewind {
 	private static final double TELEPORT = 10;
 
 	private static final class Track {
-		final Vec3d[] at = new Vec3d[KEPT];
+		final Vec3d[] at = new Vec3d[KEPT], lean = new Vec3d[KEPT];
 		long last;
 	}
 
@@ -41,6 +42,7 @@ public final class Rewind {
 		Track t = TRACKS.computeIfAbsent(e, x -> new Track());
 		if (t.last != time - 1) java.util.Arrays.fill(t.at, null); // what it holds is older than it says
 		t.at[(int) (time % KEPT)] = e.getPos();
+		t.lean[(int) (time % KEPT)] = Lean.offset(e);
 		t.last = time;
 	}
 
@@ -58,6 +60,13 @@ public final class Rewind {
 		if (then == null) return Vec3d.ZERO;
 		Vec3d way = then.subtract(e.getPos());
 		return way.lengthSquared() > TELEPORT * TELEPORT ? Vec3d.ZERO : way;
+	}
+
+	/** How far out it leaned then, or leans now if that isn't known. */
+	static Vec3d lean(ServerWorld world, Entity e, int ticks) {
+		Track t = TRACKS.get(e);
+		int i = t == null ? 0 : (int) Math.floorMod(t.last - ticks, (long) KEPT);
+		return ticks <= 0 || t == null || world.getTime() - t.last > 1 || t.at[i] == null ? Lean.offset(e) : t.lean[i];
 	}
 
 	private Rewind() {}

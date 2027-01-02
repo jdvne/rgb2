@@ -14,6 +14,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Unit;
 import net.minecraft.util.dynamic.Codecs;
+import org.devines.gunner.move.Posture;
 import org.devines.gunner.wave.Waves;
 
 /** What is kept on items, players and worlds, and the kinds of damage. */
@@ -31,6 +32,12 @@ public final class ModData {
 	public static final AttachmentType<Waves.Clock> WAVES = AttachmentRegistry.create(Gunner.id("waves"), b -> b.persistent(Waves.Clock.CODEC).copyOnDeath());
 	/** Looking through a scope or along the sights, so that others see it raised. */
 	public static final AttachmentType<Boolean> SCOPED = AttachmentRegistry.create(Gunner.id("scoped"), b -> b.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
+
+	/** Crawling or sliding. Not sent to the player it is about: their own game decides, and keeps its own. */
+	public static final AttachmentType<Posture> POSTURE = AttachmentRegistry.create(Gunner.id("posture"),
+		b -> b.syncWith(PacketCodecs.BYTE.xmap(i -> Posture.values()[Math.floorMod(i, Posture.values().length)], p -> (byte) p.ordinal()).cast(), AttachmentSyncPredicate.allButTarget()));
+	/** Leaning to the right, 1, or to the left, -1. Nor is this. */
+	public static final AttachmentType<Integer> LEAN = AttachmentRegistry.create(Gunner.id("lean"), b -> b.syncWith(PacketCodecs.INTEGER.cast(), AttachmentSyncPredicate.allButTarget()));
 
 	public static final RegistryKey<DamageType> BULLET = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Gunner.id("bullet"));
 	public static final RegistryKey<DamageType> GRENADE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Gunner.id("grenade"));

@@ -70,6 +70,26 @@ public final class Tuning {
 	public static final double AIMED_SLOWDOWN = 0.3;
 	public static final float AIMED_VIEW = 0.75f;
 
+	// ---- moving -----------------------------------------------------------------------------------------------------------------
+
+	/** Leaning: how far the eye goes out, in how many ticks, how much the view tilts, and the size of the head, which needs that much room. */
+	public static final double LEAN = 0.6, LEAN_HEAD = 0.4;
+	public static final int LEAN_TICKS = 4;
+	public static final float LEAN_TILT = 7;
+	/** A slide: how long, how fast at first and at last (some 5 blocks in all), how much faster Speed can make it, and the ticks of sprinting on the ground it takes. */
+	public static final int SLIDE_TICKS = 18, SLIDE_RUN_UP = 10;
+	public static final double SLIDE_FAST = 0.5, SLIDE_SLOW = 0.06, SLIDE_MOST = 1.4;
+	/** A sprint's blocks a tick. */
+	public static final double SPRINT = 0.28;
+	/** A dash: ticks between the two taps, how long, how fast at first and at last (3 blocks in all) and after it, and ticks from one to the next. */
+	public static final int DASH_TAP = 5, DASH_TICKS = 6, DASH_REST = 30;
+	public static final double DASH_FAST = 0.7, DASH_SLOW = 0.3, DASH_AFTER = 0.1;
+	/** Lying down: what is left of a bullet's spread (not a shotgun's pattern), and of how far the view climbs. */
+	public static final float PRONE_SPREAD = 0.75f, PRONE_CLIMB = 0.6f;
+
+	/** Stacks of ammunition an Ammunition Satchel holds. */
+	public static final int SATCHEL_SLOTS = 12;
+
 	/** Silenced, a shot is heard this far off, whatever the gun. */
 	public static final int SILENCED_HEARD = 12;
 	/** Beyond this share of how far a shot is heard, it is a dull thud. */

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generate Gunner's armor textures: the Bulletproof Vest, SWAT Gear and the Bomb Suit, worn and as items. Stdlib only.
+"""Generate the textures of what Gunner has to wear: the Bulletproof Vest, SWAT Gear, the Bomb Suit and the Ammunition Satchel, worn and as items. Stdlib only.
 
     python3 tools/gen_gunner_armor.py [--preview build/armor.png]
 
-Vest and SWAT Gear are laid out as vanilla's armor is. The Bomb Suit has a model of its own, client/BombSuitRenderer: BOXES here and there must match.
+Vest and SWAT Gear are laid out as vanilla's armor is. The Bomb Suit and the satchel have models of their own, client/BombSuitRenderer
+and client/SatchelRenderer: BOXES and SATCHEL here must match those.
 """
 import sys
 from pathlib import Path
@@ -140,6 +141,35 @@ def bomb():
     return s
 
 
+# a strap drawn on a shell round the body, and the bag
+SATCHEL = {"strap": ((-4, 0, -2), (8, 12, 4), (16, 16), .6), "bag": ((-2.5, 6, 2.6), (7, 6, 3), (0, 0), 0)}
+LEATHER, BRASS = 0x7A5230, 0xD0A040
+
+
+def satchel():
+    s = Sheet(64, 32)
+    def strap(f, a, b, w, h):
+        """From the wearer's right shoulder to the left hip, with cartridges in loops on the front."""
+        if f == "bottom" or f == "right": return None
+        if f == "top": return (LEATHER, .9) if a in (1, 2) else None
+        if f == "left": return (LEATHER, .85) if b in (10, 11) else None
+        across = a if f == "front" else w - 1 - a
+        off = across - (1 + b * 5.5 / 11)
+        if not -.6 <= off < 2: return None
+        if f == "front" and 1 <= b <= 9 and b % 2: return (BRASS, 1.25 if off < .6 else .8)
+        return (LEATHER, .7 if b % 2 and f == "back" else 1)
+    def bag(f, a, b, w, h):
+        if f == "bottom": return (LEATHER, .7)
+        if f == "top": return (LEATHER, 1.15)
+        if f in SIDES: return (LEATHER, 1.05 if b < 3 else .7)
+        if f == "back" and a in (1, 5) and b < 4: return (BRASS, 1.1) if b == 3 else (LEATHER, .6)     # two buckled straps over the flap
+        return (LEATHER, 1.2 if b == 0 else .55 if b == 3 else 1.05 if b < 3 else .75)
+    (u, v), (w, h, d) = SATCHEL["strap"][2], SATCHEL["strap"][1]
+    s.box((u, v, w, h, d), strap)
+    (u, v), (w, h, d) = SATCHEL["bag"][2], SATCHEL["bag"][1]
+    return s.box((u, v, w, h, d), bag)
+
+
 # ---- items ---------------------------------------------------------------------------------------------------------------------------
 
 SHAPES = {
@@ -150,6 +180,7 @@ SHAPES = {
     "boots": "................ ................ ................ ................ ...aaaa..aaaa... ...abca..abca... ...abba..abba... ...asca..asca... ...abba..abba... ..abbba..abbba.. .abbbba..abbbba. .aaaaaa..aaaaaa. .ssssss..ssssss. ................ ................ ................",
     "bombhelmet": "................ ................ ....aaaaaaaa.... ...abbbccbbba... ..abbbbccbbbba.. ..abwwwwwwwwba.. ..abwggggggwba.. ..abwgghgggwba.. ..abwghggggwba.. ..abwwwwwwwwba.. ..abbbbbbbbbba.. .aabbbbbbbbbbaa. .acccccccccccca. .aaaaaaaaaaaaaa. ................ ................",
     "bombchest": "................ ....aaaaaaaa.... .aaacccccccaaaa. .abbaccccccabba. .abbbaaaaaabbba. .abbbsccccsbbba. .aaabccppccbaaa. .abbaccppccabba. .abbabccccbabba. .assabbbbbbassa. .aaaassssssaaaa. ...abbbbbbbba... ...abbbbbbbba... ....abbbbbba.... ....aaaaaaaa.... ................",
+    "satchel": "......aaa....... .....abbba...... ....ab...ba..... ...ab.....ba.... ..ab.......ba... ..ab..c.c.c.ba.. ..aaacacacaaaba. ..abbbbbbbbbbaa. ..abbbbbbbbbba.. ..aabbbbbbbbaa.. ..absaabbaasba.. ..abbbsccsbbba.. ..abbbbaabbbba.. ..abbbbbbbbbba.. ...aaaaaaaaaa... ................",
     "fabric": "................ ................ ................ ..aaaaaaaaaaaa.. .abcbcbcbcbcbca. .acbcbcbcbcbcba. .abcbcbcbcbcbca. .acbcbcbcbcbcba. .aaaaaaaaaaaaaa. .abbbbbbbbbbbba. .assssssssssssa. .abbbbbbbbbbbba. ..aaaaaaaaaaaa.. ................ ................ ................"}
 
 
@@ -166,7 +197,8 @@ def item(shape, color, accent, seam=STRAP, mark=STEEL):
 def items():
     return {"ballistic_fabric": item("fabric", 0x8F8556, 0xB0A368, 0x5C5434), "bulletproof_vest": item("vest", VEST, VEST),
             "swat_helmet": item("helmet", BLACK, STRAP), "swat_vest": item("chest", NAVY, NAVY, mark=WHITE), "swat_leggings": item("leggings", NAVY, BLACK), "swat_boots": item("boots", BLACK, BLACK),
-            "bomb_suit_helmet": item("bombhelmet", OLIVE, PAD), "bomb_suit_jacket": item("bombchest", OLIVE, PAD), "bomb_suit_trousers": item("leggings", OLIVE, PAD), "bomb_suit_boots": item("boots", STRAP, OLIVE, PAD)}
+            "bomb_suit_helmet": item("bombhelmet", OLIVE, PAD), "bomb_suit_jacket": item("bombchest", OLIVE, PAD), "bomb_suit_trousers": item("leggings", OLIVE, PAD), "bomb_suit_boots": item("boots", STRAP, OLIVE, PAD),
+            "ammunition_satchel": item("satchel", LEATHER, BRASS, 0x4A3018)}
 
 
 # ---- a look ----------------------------------------------------------------------------------------------------------------------------
@@ -201,6 +233,10 @@ def figure(layers, side, k=12):
         for n, c, (u, v, bw, bh, bd), (ox, oy) in parts:
             if n in which: put(rows, u, v, *c, bw, bh, bd, grown, ox > 0 and n != "body", ox, oy)
             if n == "head" and "hat" in which: put(rows, 32, 0, *c, bw, bh, bd, grown + .5, False, ox, oy)
+        if which == "satchel":
+            for n in ("strap",) if side == "front" else ("strap", "bag"):
+                c, (bw, bh, bd), (u, v), g = SATCHEL[n]
+                put(rows, u, v, *c, bw, bh, bd, g, False, 0, 0)
         if which == "suit":
             for n, (ox, oy), mirror in (("leg", (-1.9, 12), False), ("leg", (1.9, 12), True), ("boot", (-1.9, 12), False), ("boot", (1.9, 12), True), *((("pack", (0, 0), False),) if side != "front" else ()), ("body", (0, 0), False), *((("apron", (0, 0), False),) if side != "back" else ()),
                                         ("arm", (-5, 2), False), ("arm", (5, 2), True), ("helmet", (0, 0), False), ("collar", (0, 0), False)):
@@ -212,13 +248,13 @@ def figure(layers, side, k=12):
 
 if __name__ == "__main__":
     outer, legs = swat()
-    worn = {"humanoid/bulletproof_vest": vest(), "humanoid/swat": outer, "humanoid_leggings/swat": legs, "bomb_suit": bomb()}
+    worn = {"humanoid/bulletproof_vest": vest(), "humanoid/swat": outer, "humanoid_leggings/swat": legs, "bomb_suit": bomb(), "ammunition_satchel": satchel()}
     for n, s in worn.items(): png(TEX / f"entity/equipment/{n}.png", s.rows)
     made = items()
     for n, px in made.items(): png(TEX / f"item/{n}.png", px)
     print("wrote", len(worn) + len(made), "textures")
     if "--preview" in sys.argv:
-        sets = [[(vest().rows, ("body",), 1)], [(legs.rows, ("body", "leg"), .5), (outer.rows, ("body", "arm", "leg", "head", "hat"), 1)], [(bomb().rows, "suit", 0)]]
+        sets = [[(vest().rows, ("body",), 1)], [(legs.rows, ("body", "leg"), .5), (outer.rows, ("body", "arm", "leg", "head", "hat"), 1)], [(bomb().rows, "suit", 0)], [(legs.rows, ("body", "leg"), .5), (satchel().rows, "satchel", 0)]]
         slot = (139, 139, 139, 255)
         icons = beside([grow([[p if p[3] else slot for p in row] for row in px], 7) for px in made.values()])
         png(Path(sys.argv[sys.argv.index("--preview") + 1]), below([beside([shrunk for s in sets for shrunk in (figure(s, side, 8) for side in ("front", "left", "back"))]), icons]))

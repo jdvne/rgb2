@@ -17,6 +17,7 @@ import net.minecraft.world.World;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.ModItems;
 import org.devines.gunner.mixin.ShulkerClosedInvoker;
+import org.devines.gunner.move.Lean;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -39,7 +40,7 @@ public final class Bullet extends PersistentProjectileEntity {
 		this.gun = gun;
 		piercing = Enchants.level(gun, Enchantments.PIERCING);
 		setOwner(shooter);
-		setPosition(shooter.getEyePos());
+		setPosition(Lean.eye(shooter));
 	}
 
 	@Override protected ItemStack getDefaultItemStack() { return new ItemStack(ModItems.LEAD_BULLETS); }

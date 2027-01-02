@@ -24,6 +24,7 @@ import org.devines.gunner.item.GrenadeEntity;
 import org.devines.gunner.item.GrenadeItem;
 import org.devines.gunner.item.ArmorPieceItem;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.item.SatchelItem;
 import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.recipe.SilencerRecipe;
 import org.devines.gunner.shoot.Bullet;
@@ -54,6 +55,9 @@ public final class ModItems {
 	/** Woven of string round carbon steel: what armor is made of, and mended with. */
 	public static final Item BALLISTIC_FABRIC = part("ballistic_fabric");
 	public static final Map<Armor, Item> ARMOR = all(Armor.class, a -> register(a.id, s -> new ArmorPieceItem(a, s)));
+
+	/** Holds ammunition, and guns load from it. */
+	public static final Item AMMUNITION_SATCHEL = register("ammunition_satchel", SatchelItem::new);
 
 	/** Never spawned ({@link Bullet}). */
 	public static final EntityType<Bullet> BULLET = Registry.register(Registries.ENTITY_TYPE, Gunner.id("bullet"),
@@ -91,6 +95,7 @@ public final class ModItems {
 				e.add(SILENCER);
 				ARMOR.values().forEach(e::add);
 				AMMO.values().forEach(e::add);
+				e.add(AMMUNITION_SATCHEL);
 				e.add(FRAG_GRENADE); e.add(IMPACT_GRENADE);
 				e.add(LEAD_BULLETS); e.add(COPPER_CASINGS);
 				PARTS.forEach(e::add);
@@ -110,6 +115,7 @@ public final class ModItems {
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> {
 			GUNS.values().forEach(e::add);
 			AMMO.values().forEach(e::add);
+			e.add(AMMUNITION_SATCHEL);
 			ARMOR.values().forEach(e::add);
 			e.add(FRAG_GRENADE); e.add(IMPACT_GRENADE);
 		});

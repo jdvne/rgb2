@@ -16,6 +16,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.devines.gunner.move.Lean;
 import org.devines.gunner.net.Net;
 import org.joml.Matrix4f;
 
@@ -91,11 +92,12 @@ final class ShotView {
 	/** About where the gun in that hand ends: for your own view, down and to the side of the eyes; on a body, at the end of the arm. */
 	private static Vec3d muzzle(MinecraftClient client, LivingEntity who, boolean left, float delta) {
 		Vec3d way = who.getRotationVec(delta), side = Vec3d.fromPolar(0, who.getYaw(delta) + (left ? -90 : 90)), up = side.crossProduct(way).multiply(left ? -1 : 1);
+		Vec3d eye = who.getCameraPosVec(delta).add(Lean.offset(who, delta));
 		boolean own = who == client.player && client.options.getPerspective().isFirstPerson();
-		if (own && Scope.isUp()) return who.getCameraPosVec(delta).add(up.multiply(-0.25)).add(way.multiply(0.8));
-		if (own && Scope.isAimed()) return who.getCameraPosVec(delta).add(way.multiply(1.5)).add(up.multiply(-0.07));
-		return own ? who.getCameraPosVec(delta).add(way.multiply(1.3)).add(side.multiply(0.24)).add(up.multiply(-0.17))
-			: who.getCameraPosVec(delta).add(0, -0.25, 0).add(way.multiply(1.5)).add(side.multiply(0.2));
+		if (own && Scope.isUp()) return eye.add(up.multiply(-0.25)).add(way.multiply(0.8));
+		if (own && Scope.isAimed()) return eye.add(way.multiply(1.5)).add(up.multiply(-0.07));
+		return own ? eye.add(way.multiply(1.3)).add(side.multiply(0.24)).add(up.multiply(-0.17))
+			: eye.add(0, -0.25, 0).add(way.multiply(1.5)).add(side.multiply(0.2));
 	}
 
 	private static void render(WorldRenderContext context) {

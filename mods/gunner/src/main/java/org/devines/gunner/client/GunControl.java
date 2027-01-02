@@ -15,6 +15,7 @@ import org.devines.gunner.ModData;
 import org.devines.gunner.ModSounds;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
+import org.devines.gunner.move.Moves;
 import org.devines.gunner.net.Net;
 import org.devines.gunner.shoot.Shooting;
 import org.devines.gunner.shoot.Trigger;
@@ -152,7 +153,7 @@ public final class GunControl {
 		player.playSound((silenced ? ModSounds.SILENCED : ModSounds.SHOT.get(fired)).value(), 1, 0.95f + player.getRandom().nextFloat() * 0.1f);
 		kick[hand.ordinal()] = Math.min(1, kick[hand.ordinal()] + 0.35f + fired.stats.climb() * 0.15f);
 		if (!silenced && !Scope.up) ShotView.flash(player, (player.getMainArm() == Arm.LEFT) == (hand == Hand.MAIN_HAND));
-		float climb = fired.stats.climb() * (Scope.up ? 0.4f : 1) * (0.85f + player.getRandom().nextFloat() * 0.3f);
+		float climb = fired.stats.climb() * (Scope.up ? 0.4f : 1) * (Moves.isProne(player) ? Tuning.PRONE_CLIMB : 1) * (0.85f + player.getRandom().nextFloat() * 0.3f);
 		player.setPitch(Math.max(-90, player.getPitch() - climb));
 		player.setYaw(player.getYaw() + climb * 0.5f * (player.getRandom().nextFloat() - 0.5f));
 		climbed += climb * 0.5f;

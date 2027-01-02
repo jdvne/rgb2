@@ -22,6 +22,7 @@
   "rewards": {
     "recipes": [
       "gunner:ak_rifle",
+      "gunner:ammunition_satchel",
       "gunner:assault_rifle",
       "gunner:ballistic_fabric",
       "gunner:bomb_suit_boots",

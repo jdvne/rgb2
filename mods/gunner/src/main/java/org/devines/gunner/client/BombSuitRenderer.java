@@ -44,13 +44,15 @@ final class BombSuitRenderer {
 		}, piece.item());
 	}
 
-	private static Model whole(ModelPart root) { return new Model.SinglePartModel(root, RenderLayer::getArmorCutoutNoCull); }
+	static Model whole(ModelPart root) { return new Model.SinglePartModel(root, RenderLayer::getArmorCutoutNoCull); }
 
-	private static ModelPart model(ModelPartBuilder one, ModelPartBuilder other) {
+	private static ModelPart model(ModelPartBuilder one, ModelPartBuilder other) { return model(one, other, 96, 64); }
+
+	static ModelPart model(ModelPartBuilder one, ModelPartBuilder other, int wide, int high) {
 		ModelData data = new ModelData();
 		data.getRoot().addChild("one", one, ModelTransform.NONE);
 		if (other != null) data.getRoot().addChild("other", other, ModelTransform.NONE);
-		return TexturedModelData.of(data, 96, 64).createModel();
+		return TexturedModelData.of(data, wide, high).createModel();
 	}
 
 	private BombSuitRenderer() {}

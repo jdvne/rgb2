@@ -9,11 +9,15 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 import org.devines.gunner.Gunner;
+import org.devines.gunner.item.SatchelItem;
+import org.devines.gunner.move.Moves;
+import org.devines.gunner.move.Posture;
 import org.devines.gunner.shoot.Trigger;
 
 import java.util.List;
+import java.util.Optional;
 
-/** What clients and the server tell each other. A client only says which keys are down: the aim is where the server knows the player to look. */
+/** What clients and the server tell each other. A client only says which keys are down, and when it goes down to crawl or slide: the aim is where the server knows the player to look. */
 public final class Net {
 	public enum Key {
 		FIRE, RELOAD, SCOPE, UNSCOPE;
@@ -60,8 +64,27 @@ public final class Net {
 		@Override public Id<? extends CustomPayload> getId() { return ID; }
 	}
 
+	/** Opens the Ammunition Satchel in this slot of the player's own inventory. */
+	public record OpenSatchel(int slot) implements CustomPayload {
+		public static final Id<OpenSatchel> ID = new Id<>(Gunner.id("open_satchel"));
+		static final PacketCodec<RegistryByteBuf, OpenSatchel> CODEC = PacketCodecs.VAR_INT.xmap(OpenSatchel::new, OpenSatchel::slot).cast();
+		@Override public Id<? extends CustomPayload> getId() { return ID; }
+	}
+
+	/** The player has gone down to crawl or slide, or has got up again. */
+	public record Low(Optional<Posture> posture) implements CustomPayload {
+		public static final Id<Low> ID = new Id<>(Gunner.id("low"));
+		static final PacketCodec<RegistryByteBuf, Low> CODEC = PacketCodecs.BYTE.xmap(
+			b -> new Low(b < 0 || b >= Posture.values().length ? Optional.empty() : Optional.of(Posture.values()[b])), l -> (byte) (int) l.posture.map(Posture::ordinal).orElse(-1)).cast();
+		@Override public Id<? extends CustomPayload> getId() { return ID; }
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.playC2S().register(Low.ID, Low.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Low.ID, (low, context) -> Moves.request(context.player(), low.posture().orElse(null)));
 		PayloadTypeRegistry.playC2S().register(Press.ID, Press.CODEC);
+		PayloadTypeRegistry.playC2S().register(OpenSatchel.ID, OpenSatchel.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(OpenSatchel.ID, (open, context) -> SatchelItem.open(context.player(), open.slot()));
 		PayloadTypeRegistry.playS2C().register(Shot.ID, Shot.CODEC);
 		PayloadTypeRegistry.playS2C().register(Hit.ID, Hit.CODEC);
 		PayloadTypeRegistry.playS2C().register(Push.ID, Push.CODEC);
