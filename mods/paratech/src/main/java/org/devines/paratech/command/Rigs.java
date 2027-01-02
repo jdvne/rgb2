@@ -17,13 +17,18 @@ import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.devines.paratech.ModBlocks;
 import org.devines.paratech.ModComponents;
 import org.devines.paratech.ModItems;
 import org.devines.paratech.Rf;
+import org.devines.paratech.Tuning;
 import org.devines.paratech.data.AnomalyData;
+import org.devines.paratech.heart.IronHeartCoreBlockEntity;
+import org.devines.paratech.heart.IronHeartStructure;
+import org.devines.paratech.heart.IronSheetFrameBlock;
 import org.devines.paratech.machine.BreakingMachineBlock;
 import org.devines.paratech.machine.CrafterBlockEntity;
 import org.devines.paratech.machine.GatewayBlockEntity;
@@ -54,7 +59,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "containment");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "containment", "iron_heart", "iron_heart_active", "iron_heart_calling", "iron_heart_rusting");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -523,6 +528,31 @@ public final class Rigs {
 				Mekhanite.POOL.forEach(b -> hand.add(stack(b, 2)));
 				return hand;
 			}
+			case "iron_heart" -> {   // the core in midair, where it belongs, everything else in hand, and a table about to make another core
+				rig.clear(1, 11, -5, 5, 8);
+				rig.set(7, 0, 2, ModBlocks.IRON_HEART_CORE);
+				rig.set(3, 4, 0, ModBlocks.RECONSTITUTION_TABLE);
+				ReconstitutionTableBlockEntity table = rig.be(3, 4, 0, ReconstitutionTableBlockEntity.class);
+				for (int i = 0; i < 13; i++) table.setStack(i, i > 8 ? named("hyper_compressed_iron_sheet", 1) : i == 4 ? stack(ModBlocks.IRON_GEARBOX_FRAME, 1) : i % 2 == 0 ? named("encoded_iron_ingot", 1) : stack(ModItems.IRON_GEARBOX, 1));
+				table.setStack(ReconstitutionTableBlockEntity.SLOT_DATA, ModItems.tool(AnomalyData.PROCESSING_2, AnomalyData.THAUMATURGY_3));
+				return List.of(stack(ModBlocks.IRON_SHEET_FRAME, 62), stack(ModBlocks.IRON_GEARBOX_FRAME, 40), stack(Blocks.IRON_BARS, 20), stack(Blocks.DIRT, 1), stack(Items.WATER_BUCKET, 1), stack(Items.IRON_PICKAXE, 1));
+			}
+			case "iron_heart_active" -> {   // a damage machine at its right side, held off by a lever, and a charged bank behind it
+				heart(rig, 0);
+				rig.set(7, 3, 0, ModBlocks.DAMAGE_MACHINE.getDefaultState().with(BreakingMachineBlock.FACING, rig.right.getOpposite()));
+				rig.machine(7, 4, 0, ModBlocks.ELECTRONUM_BATTERY_BANK, Rf.BANK_MAX);
+				rig.set(7, 3, 1, Blocks.LEVER.getDefaultState().with(Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.FLOOR).with(Properties.POWERED, true));
+				return List.of(stack(Items.IRON_SWORD, 1), stack(Items.BOW, 1), stack(Items.ARROW, 64), stack(Items.NETHERITE_PICKAXE, 1), stack(Blocks.TNT, 8), stack(Items.FLINT_AND_STEEL, 1), stack(Items.WATER_BUCKET, 1));
+			}
+			case "iron_heart_calling" -> {
+				heart(rig, 0);
+				rig.be(7, 0, 2, IronHeartCoreBlockEntity.class).setQuiet(Tuning.HEART_PATIENCE - 100);
+				return List.of(stack(Items.IRON_SWORD, 1), stack(Items.BOW, 1), stack(Items.ARROW, 64));
+			}
+			case "iron_heart_rusting" -> {
+				heart(rig, 46);
+				return List.of(stack(Items.WATER_BUCKET, 1), stack(Items.BUCKET, 1), stack(Items.IRON_SWORD, 1));
+			}
 			case "placing_buckets" -> {   // chest of buckets -> tube -> machine facing a glass basin; the empties go by tube to the chest behind
 				rig.clear(1, 7, -4, 5, 4);
 				chest(rig, 4, -2, stack(Items.WATER_BUCKET, 1), stack(Items.WATER_BUCKET, 1), stack(Items.SALMON_BUCKET, 1));
@@ -707,6 +737,23 @@ public final class Rigs {
 			BlockState state = ProcessingStructure.example(s.part(), door);
 			world.setBlockState(at.add(s.offset()), s.part() == ProcessingStructure.Part.TRAPDOOR ? state.with(net.minecraft.block.TrapdoorBlock.OPEN, true) : state);
 		}
+	}
+
+	/** An Iron Heart Core at {@code at} and all that belongs round it, not yet running; the first so many of its frames rusted. */
+	static void ironHeart(net.minecraft.server.world.ServerWorld world, BlockPos at, net.minecraft.util.math.Direction.Axis axis, int rusted) {
+		world.setBlockState(at, ModBlocks.IRON_HEART_CORE.getDefaultState());
+		for (IronHeartStructure.Spot s : IronHeartStructure.spots(axis)) {
+			BlockState state = IronHeartStructure.example(s.part());
+			world.setBlockState(at.add(s.offset()), s.part() == IronHeartStructure.Part.FRAME ? state.with(IronSheetFrameBlock.RUSTED, rusted-- > 0) : state, Block.NOTIFY_LISTENERS);
+		}
+		for (IronHeartStructure.Spot s : IronHeartStructure.spots(axis)) if (s.part() == IronHeartStructure.Part.BARS) world.setBlockState(at.add(s.offset()), Block.postProcessState(world.getBlockState(at.add(s.offset())), world, at.add(s.offset())), Block.NOTIFY_LISTENERS);
+	}
+
+	/** A running one, a hollow toward the player. */
+	private static void heart(Rig rig, int rusted) {
+		rig.clear(1, 11, -5, 5, 8);
+		ironHeart(rig.world, rig.at(7, 0, 2), rig.forward.getAxis(), rusted);
+		rig.be(7, 0, 2, IronHeartCoreBlockEntity.class).activate(rig.world, rig.forward.getAxis());
 	}
 
 	/** A pig spawner, so nobody gets hurt. */

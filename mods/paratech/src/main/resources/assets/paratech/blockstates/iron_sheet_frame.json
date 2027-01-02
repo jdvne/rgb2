@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "rusted=false": {
+      "model": "paratech:block/iron_sheet_frame"
+    },
+    "rusted=true": {
+      "model": "paratech:block/iron_sheet_frame_rusted"
+    }
+  }
+}

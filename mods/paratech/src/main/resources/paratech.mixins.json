@@ -7,6 +7,9 @@
 		"ChunkGeneratorAccessor",
 		"CountedSmeltingMixin",
 		"ExperienceSpillMixin",
+		"HeldBlockMixin",
+		"HeldExplosionMixin",
+		"HeldHardnessMixin",
 		"KillerAccessor",
 		"MiningMixin",
 		"MobEntityMixin",
@@ -17,6 +20,7 @@
 	],
 	"client": [
 		"client.BackgroundRendererMixin",
+		"client.HeartPullMixin",
 		"client.KeyboardInputMixin",
 		"client.StairFrameMixin",
 		"client.StairLiftMixin",

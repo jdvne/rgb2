@@ -25,6 +25,9 @@ import org.devines.paratech.bridge.BridgeKind;
 import org.devines.paratech.bridge.ItemBridgeBlockEntity;
 import org.devines.paratech.bridge.PowerBridgeBlockEntity;
 import org.devines.paratech.data.AnomalyData;
+import org.devines.paratech.heart.IronHeartCoreBlock;
+import org.devines.paratech.heart.IronHeartCoreBlockEntity;
+import org.devines.paratech.heart.IronSheetFrameBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlock;
 import org.devines.paratech.machine.AlloyFurnaceBlockEntity;
 import org.devines.paratech.machine.AlloyMachineBlockEntity;
@@ -100,6 +103,10 @@ public final class ModBlocks {
 
 	/** To build with. The heavy one stands up to any explosion as obsidian does, and to withers (tag {@code minecraft:wither_immune}). */
 	public static final Block LIGHT_CONTAINMENT_BLOCK = register("light_containment_block", Block::new, metal(MapColor.WHITE).strength(3f, 6f)), HEAVY_CONTAINMENT_BLOCK = register("heavy_containment_block", Block::new, metal(MapColor.GRAY).strength(25f, 1200f));
+
+	/** The Iron Heart: its frames, which rust, and what goes in the middle ({@code heart/IronHeartStructure}). */
+	public static final Block IRON_SHEET_FRAME = register("iron_sheet_frame", IronSheetFrameBlock::new, metal(MapColor.IRON_GRAY).strength(2f, 6f)), IRON_HEART_CORE = register("iron_heart_core", IronHeartCoreBlock::new, open(MapColor.IRON_GRAY).strength(5f, 6f));
+	public static final BlockEntityType<IronHeartCoreBlockEntity> IRON_HEART_CORE_BE = be("iron_heart_core", IronHeartCoreBlockEntity::new, IRON_HEART_CORE);
 
 	public static final Block ALLOY_FURNACE = register("alloy_furnace", s -> new AlloyFurnaceBlock(s, () -> ModBlocks.ALLOY_FURNACE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block RECONSTITUTION_TABLE = register("reconstitution_table", s -> new MachineBlock(s, () -> ModBlocks.RECONSTITUTION_TABLE_BE), open(MapColor.IRON_GRAY).strength(3.5f));

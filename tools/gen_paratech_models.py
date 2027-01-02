@@ -320,13 +320,14 @@ def plate(hole=0):
     return [slab(a, b, c, e, 0, .3, "plate", ("front",), uv=(a, b), size=48) for a, b, c, e in (((0, 0, 48, i), (0, o, 48, 48), (0, i, i, o), (o, i, 48, o)) if hole else ((0, 0, 48, 48),))]
 
 
-def wheel(name, tex, d1, d2):
+def wheel(name, tex, d1, d2, axle=True):
     """A gear cut from its picture, with an edge wherever there is nothing beside a pixel but not to its axle."""
     f, n = art.HULLS[name]
-    on = lambda x, y: 0 <= x < n and 0 <= y < n and bool(f(x, y)[3]) or 14 <= x < 18 and 14 <= y < 18
+    m = n // 2
+    on = lambda x, y: 0 <= x < n and 0 <= y < n and bool(f(x, y)[3]) or axle and m - 2 <= x < m + 2 and m - 2 <= y < m + 2
     cells = [(x, y) for x in range(n) for y in range(n) if on(x, y)]
     x1, x2, y1, y2 = min(x for x, _ in cells), max(x for x, _ in cells) + 1, min(y for _, y in cells), max(y for _, y in cells) + 1
-    out = [slab(x1 + 8, y1 + 8, x2 + 8, y2 + 8, d1, d2, tex, ("front",), uv=(x1, y1), size=n)]
+    out = [slab(x1 + 24 - m, y1 + 24 - m, x2 + 24 - m, y2 + 24 - m, d1, d2, tex, ("front",), uv=(x1, y1), size=n)]
     for face, dx, dy in (("up", 0, -1), ("down", 0, 1), ("left", -1, 0), ("right", 1, 0)):
         edge = {c for c in cells if not on(c[0] + dx, c[1] + dy)}
         while edge:
@@ -334,7 +335,7 @@ def wheel(name, tex, d1, d2):
             step = (1, 0) if dy else (0, 1)
             while (x + step[0] * k, y + step[1] * k) in edge: edge.discard((x + step[0] * k, y + step[1] * k)); k += 1
             w, h = (k, 1) if dy else (1, k)
-            e = slab(x + 8, y + 8, x + 8 + w, y + 8 + h, d1, d2, tex, (face,), size=n)
+            e = slab(x + 24 - m, y + 24 - m, x + 24 - m + w, y + 24 - m + h, d1, d2, tex, (face,), size=n)
             e["faces"][PANEL[face]]["uv"] = [v * 16 / n for v in (x, y, x + w, y + h)]
             out.append(e)
     return out
@@ -342,9 +343,9 @@ def wheel(name, tex, d1, d2):
 
 def hull(name, boxes, **textures):
     used = {"brace": "processing_hull_brace", "beam": "processing_hull_beam", "coil": "processing_hull_coil", "bolt": "processing_hull_bolt", "clamp": "processing_hull_clamp", "light": "processing_hull_light",
-        "plate": "processing_hull_plate", "frame": "processing_hull_frame", "lining": "processing_hull_lining", "feed": "processing_hull_feed", "gear": "processing_hull_gear", "pinion": "processing_hull_pinion", "copper": "processing_hull_copper"} | textures
+        "plate": "processing_hull_plate", "frame": "processing_hull_frame", "lining": "processing_hull_lining", "feed": "processing_hull_feed", "gear": "processing_hull_gear", "pinion": "processing_hull_pinion", "copper": "processing_hull_copper", "glow": "iron_heart_glow", "flesh": "iron_heart_flesh", "cast": "iron_heart_cast", "ring": "iron_heart_ring"} | textures
     named = {f["texture"][1:] for b in boxes for f in b["faces"].values()}
-    MODELS["hull/" + name] = {"ambientocclusion": False, "textures": {k: f"paratech:block/{v}" for k, v in used.items() if k in named} | {"particle": "paratech:block/processing_hull_copper"}, "elements": boxes}
+    MODELS["hull/" + name] = {"ambientocclusion": False, "textures": {k: f"paratech:block/{v}" for k, v in used.items() if k in named} | {"particle": "paratech:block/" + used["copper"]}, "elements": boxes}
 
 
 CLOSED, WIDE, HOLE = (13, 18), (14.3, 18.3), 7.85
@@ -359,6 +360,44 @@ hull("open", plate(HOLE) + side(WIDE) + [slab(14, 14, 34, 24 - HOLE, 0, 5.2, "fr
 hull("feed", plate(HOLE) + side(WIDE) + round_about(HOLE, 11.9, 7.85, 0, 2.6, "feed", (0,), ("front", "left", "right", "up", "down")), plate="processing_hull_plate_open")
 # What turns: a big wheel and a small one on the same axle, which goes right through both.
 hull("gears", wheel("processing_hull_gear", "gear", 1.5, 3.2) + wheel("processing_hull_pinion", "pinion", 3.2, 4.9) + [slab(22, 22, 26, 26, 1.1, 6, "clamp"), slab(23, 23, 25, 25, 6, 6.6, "bolt")])
+
+
+# ---- the hull round the Iron Heart ----
+# The same, for sides of five blocks: everything is still placed from the middle at 24, so a side runs from -16 to 64. Models fit as far as that and 8 more on each side.
+# It is cut along the blocks' borders, as client/HeartRenderer tints what lies over each rusted frame.
+
+IRON = dict(brace="iron_heart_brace", beam="iron_heart_beam", bolt="iron_heart_bolt", plate="iron_heart_plate", gear="iron_heart_gear", pinion="iron_heart_pinion", copper="iron_heart_cast")
+
+
+def heart_side(open=False):
+    out = [slab(16 * i - 16, 16 * j - 16, 16 * i, 16 * j, 0, .3, "plate", ("front",), uv=(16 * i, 16 * j), size=80) for i in range(5) for j in range(5) if not open or (i, j) != (2, 2)]
+    out += quarters(lambda span, across, along: corner(lambda a1, b1, a2, b2: span(a1 - 16, b1 - 16, a2 - 16, b2 - 16), across, along))
+    for q in range(4):                                                            # beams from brace to brace, a piece for each block
+        for p1, p2 in ((-5, 0), (0, 16), (16, 32), (32, 48), (48, 53)):
+            a1, b1, a2, b2 = ((p1, -17.5, p2, -12.5), (60.5, p1, 65.5, p2), (p1, 60.5, p2, 65.5), (-17.5, p1, -12.5, p2))[q]
+            out.append(slab(a1, b1, a2, b2, 0, 1.5, "beam", ("front", ("down", "left", "up", "right")[q]), turn=q))
+    out += round_about(24.6, 41.9, 4.6, .3, 3, "cast", (0,), ("front", "up", "down", "left", "right")) + round_about(25.6, 27.6, 1, 3, 3.9, "bolt", (0,), ("front", "up", "down", "left", "right")) + round_about(38, 40, 1, 3, 3.9, "bolt", (0,), ("front", "up", "down", "left", "right"))
+    return out
+
+
+hull("heart_shut", heart_side() + [slab(8, 8, 40, 40, .3, .6, "glow", ("front",), size=32, glow=15)], **IRON)
+# A collar round the hollow, its walls all the way in, and the pipes that hold the heart.
+hull("heart_open", heart_side(True) + [slab(14, 14, 34, 24 - HOLE, 0, 4.4, "frame", ("front", "up", "left", "right")), slab(14, 24 + HOLE, 34, 34, 0, 4.4, "frame", ("front", "down", "left", "right"), turn=2),
+       slab(14, 24 - HOLE, 24 - HOLE, 24 + HOLE, 0, 4.4, "frame", ("front", "left"), turn=3), slab(24 + HOLE, 24 - HOLE, 34, 24 + HOLE, 0, 4.4, "frame", ("front", "right"), turn=1)]
+    + [slab(24 - HOLE, 24 - HOLE, 24 + HOLE, 24 - HOLE + .15, -16, 4.4, "lining", ("down",)), slab(24 - HOLE, 24 + HOLE - .15, 24 + HOLE, 24 + HOLE, -16, 4.4, "lining", ("up",)),
+       slab(24 - HOLE, 24 - HOLE, 24 - HOLE + .15, 24 + HOLE, -16, 4.4, "lining", ("right",)), slab(24 + HOLE - .15, 24 - HOLE, 24 + HOLE, 24 + HOLE, -16, 4.4, "lining", ("left",))]
+    + [slab(24 - HOLE, 24 - HOLE, 24 + HOLE, 24 + HOLE, -15.9, -15.7, "glow", ("front",), uv=(8, 8), size=32, glow=15)]
+    + [slab(20, 16.3, 22.5, 20, -9, -6.5, "cast"), slab(26, 16.3, 28, 20, -10, -8, "cast"), slab(16.3, 24, 19, 26, -9, -7, "cast"), slab(29, 24, 31.7, 26.5, -9, -6.5, "cast")]
+    + quarters(lambda span, *_: [slab(*span(14.6, 14.6, 16.9, 16.9), 4.4, 5.2, "bolt")]), **IRON)
+hull("heart_gear", wheel("iron_heart_gear", "gear", 1.5, 4) + [slab(21, 21, 27, 27, 4, 5.4, "cast"), slab(23, 23, 25, 25, 5.4, 6.2, "bolt")], **IRON)
+hull("heart_ring", wheel("iron_heart_ring", "ring", 1.5, 4, axle=False), **IRON)
+hull("heart_pinion", wheel("iron_heart_pinion", "pinion", 1.5, 4) + [slab(22, 22, 26, 26, 4, 5, "cast"), slab(23, 23, 25, 25, 5, 5.7, "bolt")], **IRON)
+hull("heart_beating", [e | {"shade": False, "light_emission": 15} for e in wheel("iron_heart_flesh", "flesh", -11, -2.5)], **IRON)
+
+# A small heart of iron in a cage, held by a pipe from each side.
+model("iron_heart_core", "iron_heart_core_frame", frame() + [box((5, 5, 5), (11, 11, 11), "flesh", glow=12, middle=True), box((4, 7, 6), (12, 11.5, 10), "flesh", glow=12, middle=True), box((6, 7, 4), (10, 11.5, 12), "flesh", glow=12, middle=True), box((6, 3.5, 6), (10, 5, 10), "flesh", glow=12, middle=True)]
+    + [box((5, 11.5, 7), (7, 16, 9), "pipe"), box((9, 11.5, 7), (11, 14, 9), "pipe"), box((11, 12, 7), (16, 14, 9), "pipe"), box((0, 7.5, 7), (4, 9.5, 9), "pipe"), box((7, 7.5, 0), (9, 9.5, 4), "pipe"), box((7, 7.5, 12), (9, 9.5, 16), "pipe"), box((7, 1, 7), (9, 3.5, 9), "pipe")],
+    frame="iron_heart_core_frame", flesh="iron_heart_core_flesh", pipe="iron_heart_cast")
 
 
 for stage, turning in (("", ""), ("_working", "_on"), ("_dormant", ""), ("_source", "_on")):

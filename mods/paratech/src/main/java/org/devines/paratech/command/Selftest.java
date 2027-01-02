@@ -100,6 +100,7 @@ public final class Selftest {
 			section.run("capture", () -> capture(rig.apply("monsters", 0), check));
 			section.run("gateway", () -> gateway(rig.apply("gateway", 0), check));
 			section.run("type blue", () -> TypeBlueSelftest.run(world, check)); // over spawn too
+			section.run("iron heart", () -> IronHeartChecks.run(world, check)); // and this
 			section.run("spills", () -> MachineSelftest.run(world, base.west(30), check));
 			section.run("machines", () -> machines(rig, check));
 			section.run("motion", () -> motion(rig, check));
@@ -915,7 +916,7 @@ public final class Selftest {
 		for (Item i : Registries.ITEM) if (Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) check.accept(Language.getInstance().hasTranslation(i.getTranslationKey()), "no name for " + i);
 		// a text under an item's name shows what it holds or costs, or is its designer's own words; how a thing works belongs in docs/ or REI
 		Set<Item> speak = Stream.of(ModItems.GUIDE_TO_HIDE_TANNING, ModItems.ELECTRONUM_BATTERY, ModItems.CLASS_F_AMNESTICS, ModItems.CLASS_E_AMNESTICS, ModBlocks.GATEWAY_EXPERIMENT,
-			ModBlocks.GLYPH_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT_2, ModBlocks.PROCESSING_EXPERIMENT_2).map(ItemConvertible::asItem).collect(Collectors.toSet());
+			ModBlocks.GLYPH_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT, ModBlocks.THAUMATURGY_EXPERIMENT_2, ModBlocks.PROCESSING_EXPERIMENT_2, ModBlocks.IRON_SHEET_FRAME).map(ItemConvertible::asItem).collect(Collectors.toSet());
 		for (Item i : Registries.ITEM) {
 			if (!Registries.ITEM.getId(i).getNamespace().equals(Paratech.MOD_ID)) continue;
 			List<Text> lines = new ArrayList<>();

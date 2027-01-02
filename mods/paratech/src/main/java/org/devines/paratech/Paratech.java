@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.util.Identifier;
 import org.devines.packcore.PackCore;
 import org.devines.paratech.bridge.BridgeTrails;
+import org.devines.paratech.heart.HeartThings;
 import org.devines.paratech.machine.Blueprints;
 import org.devines.paratech.command.ParatechCommand;
 import org.devines.paratech.command.StairWalker;
@@ -49,6 +50,7 @@ public class Paratech implements ModInitializer {
 		SealedChamber.register();
 		Cognitohazards.register();
 		Blasts.register();
+		HeartThings.register();
 		AmnesiaWorms.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> ParatechCommand.register(dispatcher));
 		LOGGER.info("Paratech loaded");

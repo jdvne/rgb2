@@ -59,6 +59,8 @@
     "paratech:obelisk_basalt_stairs",
     "paratech:obelisk_heart",
     "paratech:light_containment_block",
-    "paratech:heavy_containment_block"
+    "paratech:heavy_containment_block",
+    "paratech:iron_sheet_frame",
+    "paratech:iron_heart_core"
   ]
 }

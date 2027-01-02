@@ -310,6 +310,34 @@ C C C    C T C    C C C
 - Encoded Scrap is only decoration. Mekhanite holds T2 Processing data; any pickaxe gets it, but a diamond one takes a minute, a wooden one four.
 - `/paratech rig processing_2` has the parts, `processing_2_built` a working one with two of each block. Checks: `command/Processing2Checks`.
 
+## Iron Heart
+
+A structure of 5 x 5 x 5 blocks round an Iron Heart Core (`heart/`; the one list of its parts is `heart/IronHeartStructure`). Layers; S Iron Sheet Frame (62), G Iron Gearbox Frame (40), B Iron Bars (20), C the core, . nothing (2):
+```
+bottom and top    second and fourth    middle
+S S S S S         S S S S S            S S S S S
+S G G G S         B G G G B            B G G G B
+S G B G S         B G B G B            . G C G .
+S G G G S         B G G G B            B G G G B
+S S S S S         S S S S S            S S S S S
+```
+- The core shows its blueprint and counts mistakes as Processing Experiment 2 does, and the same use starts it once all is right. Walled in, it can't be reached, so **an empty hand on any part of the structure does the same** (`IronHearts.behind`).
+  The two hollows can be along either axis, and have to be empty only to start it.
+- **Nothing is replaced.** While it runs (`active` on the core), every block of it is as hard as bedrock: `IronHearts.holds` looks at the cores that are loaded, and four mixins ask it (`HeldHardnessMixin` for picks, pistons, machines and thaumic
+  blasts; explosions; and `World.breakBlock` and `removeBlock` for withers and dragons). Creative players can't break it either. Commands can: if a part goes, it stops; if the core goes, so does everything about it. No block remembers anything.
+- **The Heart** (`heart/TheHeart`) is an invisible mob a sixteenth of a block bigger than the structure on each side, so that whatever hits the structure hits it. It is never saved: the core makes one if it has none, and one that no core knows is gone in a tick. It
+  never moves, dies or thinks, and no creature goes after it by itself.
+- **Blows** count if someone, something, an explosion or a Damage Machine deals them; cactus, fire and lava don't. They add up in the core: every 10 hearts is an iron ingot, a big blow gives several, 64 at most. Vanilla's half second between two blows holds, so only
+  bullets, which go past it, are quicker. The ingots land on the side of whoever struck; a Damage Machine (an ingot every two seconds, 1,000 RF) keeps them.
+- It **wails** when it is hurt, at most once a second. After **10 minutes** unhurt, counted in its own ticks, it **calls**: a drone, "Your work is unfinished." once to each player, and whoever presses no movement key walks to it, screens open or not, until they stand beside it.
+  A blow ends that. Wail, drone and call all reach `Tuning.HEART_RANGE`, 96 blocks. Flying players, sleepers and spectators aren't moved.
+  - The server only says that it calls, twice a second (`HeartCall`); the player's own game presses the keys (`client/HeartPull`, `HeartPullMixin`) and lets go by itself a second and a half after the last word.
+- **Rust**: an Iron Sheet Frame rusts at once with water on any of its six sides (still, flowing or in a waterlogged block; not rain). Mined, it is clean again. A running Iron Heart stops at 47 rusted frames of 62 (three quarters) and is left as its blocks, rust and all. Below that it cleans
+  one every 10 seconds, but none that is still in water. Rusted frames don't do for building it.
+- The look: `client/HeartRenderer`, with the hull of Processing Experiment 2 (`HullMesh` does sides of three and of five blocks): `models/block/hull/heart_*`. A gear of 20 teeth drives four of 8 on each side, in surges, over a glow that beats with the heart in the two hollows. What lies over a rusted frame is tinted.
+- The voice: `tools/gen_paratech_sounds.py` (the same needs as Gunner's) puts its events into `sounds.json` and leaves the others alone.
+- `/paratech rig iron_heart` has the parts and a table that makes a core, `iron_heart_active` a running one with a Damage Machine, `iron_heart_calling` one that calls in 5 seconds, `iron_heart_rusting` one frame short of stopping. Checks: `command/IronHeartChecks`.
+
 ## Blocks you can see into
 
 What is rare, magical or anomalous isn't a painted cube but a model with openings, with what makes it special glowing or turning inside (`ModBlocks.OPENWORK`):
@@ -620,7 +648,7 @@ Paratech: break any drone shell or component
 ## Text in the game
 
 An item says what it holds (charge, data, filter, link) or costs, and nothing when it holds nothing. A machine's screen says why it stands still, and nothing while it works. How things work belongs here or in REI.
-The exceptions are Noah's own descriptions (the Guide and both Thaumaturgy Experiments, Processing Experiment 2) and the Gateway Experiment's warning. The self test lists the items that have a text; a new one is added there on purpose.
+The exceptions are Noah's own descriptions (the Guide and both Thaumaturgy Experiments, Processing Experiment 2, the Iron Sheet Frame) and the Gateway Experiment's warning. The self test lists the items that have a text; a new one is added there on purpose.
 
 ## Fastfoot
 
@@ -669,6 +697,7 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
 - Whom the Damage Machine hits, that it waits for a free slot, and its button for the experience, too.
 - Of the containment blocks: one a recipe, how hard they are, and that a thaumic blast spares the heavy one.
+- Of the Iron Heart: how it is started, either way round, the 96 blocks, which blows count and the 64 ingots, the second between wails, that rain does nothing, the 10 seconds a frame, and whom it doesn't move.
 - Of Processing Experiment 2: that the trapdoor can be on any side, that weathered and waxed copper counts, the three seconds, what it leaves alone, and how hard Mekhanite is.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the Drug Machine's speed and tank, how much water a drug takes,
@@ -679,6 +708,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|gearbox_frames|damage|processing_2|processing_2_built|containment|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `mekhanite` (which block makes it next), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|gearbox_frames|damage|processing_2|processing_2_built|containment|iron_heart|iron_heart_active|iron_heart_calling|iron_heart_rusting|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `mekhanite` (which block makes it next), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `residue fade [minutes]` (ends the hour of the motes within 64 blocks and ages the clouds there, by 10 minutes if not said; 0 only ends the hour), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
-Textures: `tools/gen_paratech_textures.py`.
+Textures: `tools/gen_paratech_textures.py`. Sounds: `tools/gen_paratech_sounds.py`.

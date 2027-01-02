@@ -21,6 +21,10 @@
     "minecraft:guardian",
     "minecraft:elder_guardian",
     "minecraft:breeze",
-    "minecraft:creaking"
+    "minecraft:creaking",
+    {
+      "id": "paratech:the_heart",
+      "required": false
+    }
   ]
 }

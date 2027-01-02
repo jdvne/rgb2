@@ -78,5 +78,31 @@
         "pitch": 1.9
       }
     ]
+  },
+  "entity.the_heart.wail": {
+    "subtitle": "subtitles.entity.the_heart.wail",
+    "sounds": [
+      {
+        "name": "paratech:heart/wail_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "paratech:heart/wail_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "paratech:heart/wail_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "entity.the_heart.drone": {
+    "subtitle": "subtitles.entity.the_heart.drone",
+    "sounds": [
+      {
+        "name": "paratech:heart/drone",
+        "attenuation_distance": 96
+      }
+    ]
   }
 }
