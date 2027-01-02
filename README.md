@@ -2,7 +2,7 @@
 
 <h1 align="center">Rubies, Guns, Briars, and Bamboos</h1>
 
-Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, sapphires, lithium and copper-wire power), **Eat Everything** (every animal drops food, plus coleslaw), **Briars** (thorny annoyances, and a few things to make of the thorns), **Paratech** (anomalous machines, power and storage, designed by Noah), **Gunner** (lead, guns and grenades) and **Try It Out** (in-game tutorials).
+Our friend group's Minecraft mod pack (Fabric **1.21.4**). Mods we write live in `mods/`, glue between them lives in `synergies/`, and `packs/*.json` decides what ships. Our mods: **Cheloniculture** (turtle farming), **Rubies** (rubies, sapphires, lithium and copper-wire power), **Eat Everything** (every animal drops food, plus coleslaw), **Briars** (thorny annoyances, and a few things to make of the thorns), **Paratech** (anomalous machines, power and storage, designed by Noah), **Gunner** (lead, guns and grenades), **cmd-and-ctrl** (tweaks to controls and settings) and **Try It Out** (in-game tutorials).
 
 New to the pack? Press **H** in game: Try It Out builds a working example of each mechanic in a sandbox for you to play with, then puts you back where you were.
 
@@ -24,11 +24,14 @@ Designed by Noah (Blu90). Salvage **Scrantonum** from dead **drones**, record an
 ### Gunner (lead, guns, grenades)
 Needs Rubies and Paratech. Mine **lead**, machine gun parts from carbon steel at the machining table, and craft them into eleven guns, from a pistol to a sniper rifle that charges and hits heads through its scope. Left click fires, right click looks through the scope or along the sights, **R** reloads (all can be rebound). Hold a pistol, revolver or judge shotgun in each hand to fire both. Against all that, a **Bulletproof Vest**, **SWAT Gear** and a slow, blast-proof **Bomb Suit**. Netherite silencers, frag and impact grenades (which break no blocks), and enchantments: Bottomless Clip, Shattering and Heavy Recoil beside Power, Piercing, Unbreaking and Mending. Once you have had a gun, a few monsters have them too, and every 20 days a band of **Doglins** comes barking for you; more of them hold **Outposts** far from spawn. Details: [docs/gunner.md](docs/gunner.md). Op-only: `/gunner rig <name>`, `kit`, `numbers`, `hear`, `ore`, `armed`, `doglin`, `outpost`, `find outpost`, `wave`, `selftest`.
 
+### cmd-and-ctrl
+Small tweaks to controls and settings. The pause menu has a button, **Switch to Devine Preferences**, that sets Josh's favorite controls, view and volumes at once; the same button puts yours back. Details: [docs/cmd_and_ctrl.md](docs/cmd_and_ctrl.md).
+
 ### Try It Out
 Press **H** (or `/tryitout`) for tutorials grouped by mod. Each step either explains, builds a working scene in your own plot of a sandbox dimension (creative, or survival where there is something to mine), or acts on it (fast-forward, add turtles). Leaving the sandbox restores your position, inventory, XP and health, so nothing made there comes out. **J** moves to the next step. Details: [docs/tryitout.md](docs/tryitout.md).
 
 ### What's in the pack
-- **Ours:** Cheloniculture, Rubies, Eat Everything, Briars, Paratech, Gunner, Try It Out, Pack Core (shared library), plus the synergies that join them
+- **Ours:** Cheloniculture, Rubies, Eat Everything, Briars, Paratech, Gunner, cmd-and-ctrl, Try It Out, Pack Core (shared library), plus the synergies that join them
 - **Recipes:** REI (Roughly Enough Items), with Cheloniculture's genome, breeding tree and production pages, Rubies' burr mill and machining table recipes (Gunner's parts too), Paratech's machine recipes and Gunner's silencers, and without its tab of item tags
 - **Performance:** Sodium, Lithium, FerriteCore, ImmediatelyFast
 - **OptiFine-style extras:** Iris (shader support), Sodium Extra (video settings, FPS/coords overlays), LambDynamicLights (a torch in the hand, or lying on the ground, lights what is around it), Zoomify (zoom key)

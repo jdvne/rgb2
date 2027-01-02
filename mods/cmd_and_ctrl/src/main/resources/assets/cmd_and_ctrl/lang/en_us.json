@@ -1,0 +1,6 @@
+{
+	"menu.cmd_and_ctrl.switch": "Switch to Devine Preferences",
+	"menu.cmd_and_ctrl.revert": "Revert Devine Preferences",
+	"command.cmd_and_ctrl.on": "Devine preferences are on (saved values in parentheses):",
+	"command.cmd_and_ctrl.off": "Devine preferences are off:"
+}
