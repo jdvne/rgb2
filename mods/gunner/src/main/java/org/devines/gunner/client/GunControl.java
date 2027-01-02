@@ -35,6 +35,8 @@ public final class GunControl {
 	private static Hand last = Hand.OFF_HAND;
 	private static int clicked, askedToReload;
 	private static int scopedFor, scopeAsked;
+	/** The use button did something else this tick; and the press that lowered a gun is still held, and is not to do anything else. */
+	private static boolean used, spent;
 	private static ItemStack scopedStack = ItemStack.EMPTY;
 	private static Gun held;
 	static int reloadLeft, reloadTotal;
@@ -59,18 +61,30 @@ public final class GunControl {
 
 	static float kick(Hand hand, float delta) { return lastKick[hand.ordinal()] + (kick[hand.ordinal()] - lastKick[hand.ordinal()]) * delta; }
 
-	/** Whether the use button is the scope's just now, and not for doors and shields. */
+	/** Something was opened, placed, eaten or raised. */
+	public static void used() { used = true; }
+
+	private static boolean raised() { return Scope.up || Scope.aimed; }
+
+	/** A sniper rifle's scope, or any other gun's sights; not a pair's. */
+	private static boolean canRaise(ClientPlayerEntity player) { return !GunItem.isAkimbo(player.getMainHandStack(), player.getOffHandStack()); }
+
+	/** Whether the use button is the scope's just now, and not for doors and shields: with a sniper rifle always, with other guns while aiming. */
 	public static boolean takesUse(MinecraftClient client) {
 		if (client.player == null) return false;
 		Gun gun = Gun.of(client.player.getMainHandStack());
-		return gun != null && gun.scoped() && SCOPE.sharesWith(client.options.useKey);
+		return gun != null && (gun.scoped() || raised() || spent) && SCOPE.sharesWith(client.options.useKey);
 	}
 
 	private static void tick(MinecraftClient client) {
 		ClientPlayerEntity player = client.player;
 		for (int i = 0; i < 2; i++) { lastKick[i] = kick[i]; kick[i] *= 0.55f; }
-		if (player == null) { Scope.up = false; reloadLeft = 0; return; }
+		if (player == null) { Scope.up = Scope.aimed = false; reloadLeft = 0; return; }
 		if (client.isPaused()) return;
+		Scope.tick();
+		boolean elsewhere = used && SCOPE.sharesWith(client.options.useKey);
+		used = false;
+		if (!SCOPE.isPressed()) spent = false;
 		now++;
 		sinceShot++;
 		if (reloadLeft > 0) reloadLeft--;
@@ -81,13 +95,16 @@ public final class GunControl {
 		Gun gun = Gun.of(main);
 		if (gun != held) { held = gun; clicked = 0; if (gun == null) reloadLeft = 0; }
 		boolean able = gun != null && player.isAlive() && !player.isSpectator() && client.currentScreen == null;
-		if (Scope.up && (!able || !gun.scoped() || reloadLeft > 0 || scopedStack.getItem() != main.getItem() || ++scopeAsked > 20 && !player.hasAttached(ModData.SCOPED))) scope(player, false);
+		if (raised() && (!able || Scope.up != gun.scoped() || !canRaise(player) || reloadLeft > 0 || scopedStack.getItem() != main.getItem() || ++scopeAsked > 20 && !player.hasAttached(ModData.SCOPED))) scope(player, false);
 		if (Scope.up && ++scopedFor == Tuning.CHARGE_DELAY + Tuning.CHARGE_TICKS) player.playSound(ModSounds.CHARGED.value(), 0.5f, 1);
 		if (!able) {
 			for (GunKey k : GunKey.ALL) while (k.wasPressed()) {}
 			return;
 		}
-		while (SCOPE.wasPressed()) if (gun.scoped() && reloadLeft == 0) scope(player, !Scope.up);
+		while (SCOPE.wasPressed()) if (!elsewhere && canRaise(player) && reloadLeft == 0) {
+			spent = SCOPE.isPressed();
+			scope(player, !raised());
+		}
 		boolean wantsReload = false;
 		while (RELOAD.wasPressed()) wantsReload = true;
 		if (wantsReload) send(Net.Key.RELOAD);
@@ -97,10 +114,12 @@ public final class GunControl {
 	}
 
 	private static void scope(ClientPlayerEntity player, boolean up) {
-		Scope.up = up;
+		Gun gun = Gun.of(player.getMainHandStack());
+		if (Scope.up || up && gun.scoped()) player.playSound(up ? SoundEvents.ITEM_SPYGLASS_USE : SoundEvents.ITEM_SPYGLASS_STOP_USING, 0.8f, 1);
+		Scope.up = up && gun.scoped();
+		Scope.aimed = up && !gun.scoped();
 		scopedFor = scopeAsked = 0;
 		scopedStack = player.getMainHandStack();
-		player.playSound(up ? SoundEvents.ITEM_SPYGLASS_USE : SoundEvents.ITEM_SPYGLASS_STOP_USING, 0.8f, 1);
 		send(up ? Net.Key.SCOPE : Net.Key.UNSCOPE);
 	}
 

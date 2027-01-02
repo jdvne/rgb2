@@ -29,7 +29,7 @@ public final class ModData {
 	public static final AttachmentType<Long> ARMED_SINCE = AttachmentRegistry.create(Gunner.id("armed_since"), b -> b.persistent(Codec.LONG).copyOnDeath());
 	/** A player's Grunt Waves: how many there were and how long ago the last was. */
 	public static final AttachmentType<Waves.Clock> WAVES = AttachmentRegistry.create(Gunner.id("waves"), b -> b.persistent(Waves.Clock.CODEC).copyOnDeath());
-	/** Looking through a scope, so that others see it raised. */
+	/** Looking through a scope or along the sights, so that others see it raised. */
 	public static final AttachmentType<Boolean> SCOPED = AttachmentRegistry.create(Gunner.id("scoped"), b -> b.syncWith(PacketCodecs.BOOLEAN.cast(), AttachmentSyncPredicate.all()));
 
 	public static final RegistryKey<DamageType> BULLET = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Gunner.id("bullet"));

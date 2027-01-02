@@ -42,5 +42,8 @@ public enum Gun {
 	/** Has a scope: charges while scoped, and can hit heads. */
 	public boolean scoped() { return this == SNIPER_RIFLE; }
 
+	/** A revolver's bang comes out between its cylinder and barrel, where no silencer helps. */
+	public boolean silenceable() { return this != REVOLVER && this != JUDGE_SHOTGUN; }
+
 	@Nullable public static Gun of(ItemStack stack) { return stack.getItem() instanceof GunItem item ? item.gun : null; }
 }

@@ -1,4 +1,4 @@
 {
-  "rei.syn_gunner_rei.info.silencer": "Craft it together with a gun to put it on. Craft the silenced gun by itself to get both back.",
+  "rei.syn_gunner_rei.info.silencer": "Craft it together with a gun to put it on; revolvers and judge shotguns take none. Craft the silenced gun by itself to get both back.",
   "rei.syn_gunner_rei.info.pair": "Two of these, one in each hand, fire as a pair: twice as fast, less accurate and slower to reload. Pistols, revolvers and judge shotguns can be mixed."
 }

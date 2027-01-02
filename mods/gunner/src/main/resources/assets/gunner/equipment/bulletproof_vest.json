@@ -1,0 +1,9 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "gunner:bulletproof_vest"
+      }
+    ]
+  }
+}

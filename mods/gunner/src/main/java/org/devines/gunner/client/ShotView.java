@@ -93,6 +93,7 @@ final class ShotView {
 		Vec3d way = who.getRotationVec(delta), side = Vec3d.fromPolar(0, who.getYaw(delta) + (left ? -90 : 90)), up = side.crossProduct(way).multiply(left ? -1 : 1);
 		boolean own = who == client.player && client.options.getPerspective().isFirstPerson();
 		if (own && Scope.isUp()) return who.getCameraPosVec(delta).add(up.multiply(-0.25)).add(way.multiply(0.8));
+		if (own && Scope.isAimed()) return who.getCameraPosVec(delta).add(way.multiply(1.5)).add(up.multiply(-0.07));
 		return own ? who.getCameraPosVec(delta).add(way.multiply(1.3)).add(side.multiply(0.24)).add(up.multiply(-0.17))
 			: who.getCameraPosVec(delta).add(0, -0.25, 0).add(way.multiply(1.5)).add(side.multiply(0.2));
 	}

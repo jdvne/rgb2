@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "L L"
+  ],
+  "key": {
+    "F": "gunner:ballistic_fabric",
+    "L": "gunner:lead_ingot"
+  },
+  "result": {
+    "id": "gunner:bomb_suit_boots",
+    "count": 1
+  }
+}

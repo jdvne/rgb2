@@ -8,14 +8,20 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.boss.WitherEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonPart;
+import net.minecraft.entity.boss.dragon.phase.PhaseType;
 import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PiglinEntity;
+import net.minecraft.entity.mob.ShulkerEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -27,7 +33,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import org.devines.gunner.Ammo;
+import org.devines.gunner.Armor;
 import org.devines.gunner.Gun;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.ModItems;
@@ -41,7 +49,7 @@ import java.util.List;
 
 /** Shooting ranges for playtests: each is built ahead of the player, who gets what it takes. Targets are husks that stand still, have no armor and a lot of health. */
 final class Rigs {
-	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "makers", "models", "doglins",
+	static final List<String> NAMES = List.of("range", "sniper", "shotgun", "akimbo", "silencer", "enchants", "recoil", "grenades", "aim", "projectiles", "endermen", "armor", "makers", "models", "doglins",
 		"armed_zombie", "armed_husk", "armed_zombie_villager", "armed_drowned", "armed_zombified_piglin", "armed_piglin", "armed_skeleton", "armed_stray", "armed_bogged", "armed_wither_skeleton");
 	static final float HEALTH = 200;
 
@@ -96,7 +104,9 @@ final class Rigs {
 				lane(20, 3);
 				target(12, 0);
 				set(2, 2, 0, Blocks.CRAFTING_TABLE);
-				give(GunItem.loaded(Gun.PISTOL), GunItem.loaded(Gun.ASSAULT_RIFLE), new ItemStack(ModItems.SILENCER, 2));
+				ItemStack old = GunItem.loaded(Gun.REVOLVER); // as it may be in a world from before
+				old.set(org.devines.gunner.ModData.SILENCED, net.minecraft.util.Unit.INSTANCE);
+				give(GunItem.loaded(Gun.PISTOL), GunItem.loaded(Gun.ASSAULT_RIFLE), GunItem.loaded(Gun.REVOLVER), old, new ItemStack(ModItems.SILENCER, 2));
 				ammo();
 			}
 			case "enchants" -> { // left, five in a row for Piercing; right, one in diamond for Shattering beside one without
@@ -124,6 +134,55 @@ final class Rigs {
 				target(11, -1); target(11, 1); target(6, -4); target(8, 4);
 				give(new ItemStack(ModItems.FRAG_GRENADE, 16), new ItemStack(ModItems.IMPACT_GRENADE, 16));
 			}
+			case "aim" -> { // a wall with targets to group shots on, somebody at three distances, and a door and a chest that right click still opens
+				lane(44, 5);
+				for (int s = -3; s <= 3; s++) for (int y = 0; y <= 3; y++) set(20, s, y, s % 2 == 0 && y == 1 ? Blocks.TARGET : Blocks.WHITE_CONCRETE);
+				target(10, -5); target(20, 5); target(40, -5);
+				set(2, 3, 0, Blocks.CHEST);
+				set(2, -3, 0, Blocks.CRAFTING_TABLE);
+				for (Gun g : Gun.values()) give(GunItem.loaded(g));
+				ammo();
+			}
+			case "projectiles" -> { // what arrows can't hurt, each with its counterpart; behind the endermen and the breeze, husks
+				lane(44, 10);
+				for (int f = 24; f <= 44; f++) for (int s = -10; s <= 10; s++) for (int y = 5; y <= 9; y++) set(f, s, y, Blocks.AIR);
+				wither(world, at(12, -8, 0), ahead.getOpposite(), true);
+				wither(world, at(12, -4, 0), ahead.getOpposite(), false);
+				still(world, EntityType.ENDERMAN, at(8, 0, 0), ahead.getOpposite());
+				target(11, 0);
+				still(world, EntityType.BREEZE, at(8, 3, 0), ahead.getOpposite());
+				target(11, 3);
+				shulker(world, at(8, 6, 0), 0);
+				shulker(world, at(8, 8, 0), 100);
+				HuskEntity armored = target(8, 10);
+				armored.equipStack(EquipmentSlot.CHEST, enchanted(world, new ItemStack(Items.LEATHER_CHESTPLATE), Enchantments.PROJECTILE_PROTECTION, 4));
+				armored.equipStack(EquipmentSlot.LEGS, enchanted(world, new ItemStack(Items.LEATHER_LEGGINGS), Enchantments.PROJECTILE_PROTECTION, 4));
+				dragon(world, at(34, 0, 0), ahead.getOpposite(), true);
+				set(18, -2, 1, Blocks.TARGET);
+				set(18, 0, 1, Blocks.DECORATED_POT);
+				set(18, 2, 0, Blocks.STONE);
+				world.setBlockState(at(18, 2, 1), Blocks.BELL.getDefaultState().with(net.minecraft.block.BellBlock.FACING, ahead));
+				give(GunItem.loaded(Gun.ASSAULT_RIFLE), enchanted(world, Gun.HUNTING_RIFLE, Enchantments.PIERCING, 4), new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 64));
+				ammo();
+			}
+			case "endermen" -> { // nothing behind them that a bullet could hit instead
+				lane(30, 7);
+				for (int s = -4; s <= 4; s += 4) still(world, EntityType.ENDERMAN, at(8, s, 0), ahead.getOpposite());
+				give(GunItem.loaded(Gun.HUNTING_RIFLE), GunItem.loaded(Gun.ASSAULT_RIFLE), GunItem.loaded(Gun.SHOTGUN), new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 64), new ItemStack(Items.ENDERMAN_SPAWN_EGG, 16));
+				ammo();
+			}
+			case "armor" -> { // one in nothing and one in each set to shoot and bomb; far behind them, somebody who shoots back
+				lane(34, 7);
+				Armor[][] sets = {{}, {Armor.BULLETPROOF_VEST}, ArmorChecks.SWAT, ArmorChecks.BOMB_SUIT};
+				for (int i = 0; i < 4; i++) {
+					HuskEntity h = target(8, i * 4 - 6);
+					for (Armor a : sets[i]) h.equipStack(a.type.getEquipmentSlot(), new ItemStack(a.item()));
+				}
+				MobGuns.arm(mob(EntityType.WITHER_SKELETON, world, at(32, 0, 0), ahead.getOpposite()), Gun.AK_RIFLE); // daylight doesn't burn it
+				for (Armor a : Armor.values()) give(new ItemStack(a.item()));
+				give(GunItem.loaded(Gun.ASSAULT_RIFLE), GunItem.loaded(Gun.SHOTGUN), new ItemStack(ModItems.FRAG_GRENADE, 16), new ItemStack(ModItems.IMPACT_GRENADE, 16), new ItemStack(Items.CREEPER_SPAWN_EGG, 8));
+				ammo();
+			}
 			case "makers" -> { // Rubies' machines and all that guns are made of
 				lane(3, 2);
 				set(2, -1, 0, org.devines.rubies.ModBlocks.MACHINING_TABLE);
@@ -131,7 +190,8 @@ final class Rigs {
 				set(2, 1, 0, org.devines.rubies.ModBlocks.BURR_MILL);
 				for (int s : new int[]{-1, 1}) if (world.getBlockEntity(at(2, s, 0)) instanceof org.devines.rubies.machine.MachineBlockEntity m) m.setEnergy(org.devines.packcore.Power.spu(100000));
 				give(new ItemStack(org.devines.paratech.ModItems.CARBON_STEEL_INGOT, 64), new ItemStack(org.devines.paratech.ModItems.CARBON_STEEL_INGOT, 64), new ItemStack(ModItems.LEAD_INGOT, 64), new ItemStack(ModItems.RAW_LEAD, 16),
-					new ItemStack(Items.COPPER_INGOT, 64), new ItemStack(Items.GUNPOWDER, 64), new ItemStack(Items.PAPER, 16), new ItemStack(Items.STICK, 32), new ItemStack(Items.IRON_NUGGET, 32), new ItemStack(Items.SPYGLASS), new ItemStack(Items.NETHERITE_INGOT));
+					new ItemStack(Items.COPPER_INGOT, 64), new ItemStack(Items.GUNPOWDER, 64), new ItemStack(Items.PAPER, 16), new ItemStack(Items.STICK, 32), new ItemStack(Items.IRON_NUGGET, 32), new ItemStack(Items.SPYGLASS), new ItemStack(Items.NETHERITE_INGOT),
+					new ItemStack(Items.STRING, 64), new ItemStack(org.devines.paratech.ModItems.DURABLE_PLATING, 16), new ItemStack(Items.LEATHER, 8), new ItemStack(Items.GREEN_WOOL, 8), new ItemStack(Items.BLACK_STAINED_GLASS_PANE, 4), new ItemStack(Items.TINTED_GLASS, 4), new ItemStack(Items.NETHERITE_SCRAP, 2));
 			}
 			case "models" -> { // every gun held by somebody, and in a frame behind them
 				lane(8, 11);
@@ -237,10 +297,54 @@ final class Rigs {
 		return d;
 	}
 
-	static ItemStack enchanted(ServerWorld world, Gun gun, RegistryKey<Enchantment> enchantment, int level) {
-		ItemStack stack = GunItem.loaded(gun);
+	/** Any mob, unmoving and unharmed by the sun. */
+	static <T extends MobEntity> T still(ServerWorld world, EntityType<T> type, BlockPos pos, Direction facing) {
+		T m = type.create(world, SpawnReason.COMMAND);
+		float yaw = facing.getPositiveHorizontalDegrees();
+		m.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
+		m.setHeadYaw(yaw);
+		m.setBodyYaw(yaw);
+		m.setAiDisabled(true);
+		m.setSilent(true);
+		m.setPersistent();
+		world.spawnEntity(m);
+		return m;
+	}
+
+	/** With its armor up, which it has from half of its health down, or not yet. */
+	static WitherEntity wither(ServerWorld world, BlockPos pos, Direction facing, boolean armored) {
+		WitherEntity w = still(world, EntityType.WITHER, pos, facing);
+		w.setHealth(w.getMaxHealth() * (armored ? 0.4f : 1));
+		return w;
+	}
+
+	/** @param open 0 closed, to 100 */
+	static ShulkerEntity shulker(ServerWorld world, BlockPos pos, int open) {
+		ShulkerEntity s = still(world, EntityType.SHULKER, pos, Direction.NORTH);
+		NbtCompound nbt = s.writeNbt(new NbtCompound());
+		nbt.putByte("Peek", (byte) open);
+		s.readNbt(nbt);
+		return s;
+	}
+
+	/** One that stays where it is, perched as on its portal or as if in flight. Without its own mind it doesn't place its parts, so they are put where they belong. */
+	static EnderDragonEntity dragon(ServerWorld world, BlockPos pos, Direction facing, boolean perched) {
+		EnderDragonEntity d = still(world, EntityType.ENDER_DRAGON, pos, facing.getOpposite()); // it flies backward, by its yaw
+		d.getPhaseManager().setPhase(perched ? PhaseType.SITTING_SCANNING : PhaseType.HOLDING_PATTERN);
+		Vec3d front = Vec3d.of(facing.getVector()), side = Vec3d.of(facing.rotateYClockwise().getVector());
+		EnderDragonPart[] parts = d.getBodyParts(); // head, neck, body, three of the tail, the wings
+		double[][] at = {{6.5, 1, 0}, {5.5, 1, 0}, {0.5, 0, 0}, {-3.5, 1.5, 0}, {-5.5, 1.5, 0}, {-7.5, 1.5, 0}, {0, 2, 4.5}, {0, 2, -4.5}};
+		for (int i = 0; i < parts.length; i++) parts[i].setPosition(d.getPos().add(front.multiply(at[i][0])).add(0, at[i][1], 0).add(side.multiply(at[i][2])));
+		return d;
+	}
+
+	static ItemStack enchanted(ServerWorld world, ItemStack stack, RegistryKey<Enchantment> enchantment, int level) {
 		stack.addEnchantment(world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(enchantment), level);
 		return stack;
+	}
+
+	static ItemStack enchanted(ServerWorld world, Gun gun, RegistryKey<Enchantment> enchantment, int level) {
+		return enchanted(world, GunItem.loaded(gun), enchantment, level);
 	}
 
 	/** One shot past the player, by somebody this far ahead: what others see and hear of a shot. */

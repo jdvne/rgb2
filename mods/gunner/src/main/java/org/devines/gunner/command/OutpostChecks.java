@@ -3,6 +3,7 @@ package org.devines.gunner.command;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnReason;
@@ -22,6 +23,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement;
+import org.devines.gunner.Ammo;
 import org.devines.gunner.Gun;
 import org.devines.gunner.Gunner;
 import org.devines.gunner.ModItems;
@@ -31,13 +33,18 @@ import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.world.ModStructures;
 import org.devines.gunner.world.Outpost;
 import org.devines.gunner.world.OutpostLayout;
+import org.devines.gunner.world.OutpostLayout.Stock;
 import org.devines.gunner.world.OutpostLayout.Variant;
 import org.devines.gunner.world.OutpostPiece;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 
 /** The Outposts' part of {@link Selftest}, and of {@link WorldgenChecks}. */
@@ -84,10 +91,33 @@ final class OutpostChecks {
 			for (OutpostLayout.Post p : plan.posts()) check.accept(open(b, p.at()) && open(b, p.at().up()) && solid(b, p.at().down()), name + " has room for a Doglin at " + p.at() + ", got " + b.get(p.at()) + " under " + b.get(p.at().up()));
 			for (OutpostLayout.Crate c : plan.crates()) check.accept(b.get(c.at()).isOf(Blocks.BARREL) && open(b, c.at().up()), name + " has a crate that opens at " + c.at() + ", got " + b.get(c.at()) + " under " + b.get(c.at().up()));
 			check.accept(plan.posts().size() == 8 && plan.posts().stream().filter(OutpostLayout.Post::holds).count() == 1, name + " has 8 Doglins, one of them up a tower");
-			check.accept(plan.crates().stream().filter(OutpostLayout.Crate::weapons).count() == 1 && plan.crates().size() >= 4, name + " has a crate of weapons and at least three of ammunition");
+			check.accept(stock(plan, Stock.WEAPONS) == 2 && stock(plan, Stock.AMMO) >= 3 && stock(plan, Stock.SNIPER) == 1, name + " has two crates of weapons, one of a sniper's things and at least three of ammunition");
+			BlockPos post = plan.posts().stream().filter(OutpostLayout.Post::holds).findFirst().orElseThrow().at();
+			check.accept(plan.crates().stream().allMatch(c -> c.stock() != Stock.SNIPER || c.at().getY() == post.getY() && c.at().isWithinDistance(post, 2)), name + " has the sniper's crate up the tower");
+			var walked = walk(b);
+			for (OutpostLayout.Crate c : plan.crates()) check.accept(Direction.Type.HORIZONTAL.stream().anyMatch(d -> walked.contains(c.at().offset(d)) || walked.contains(c.at().offset(d).down())), name + " has a way from the gate to the crate at " + c.at());
 			check.accept(b.keySet().stream().allMatch(p -> p.getY() >= 0 && p.getY() <= OutpostLayout.TOP && Math.abs(p.getX()) <= OutpostLayout.WIDE && Math.abs(p.getZ()) <= OutpostLayout.WIDE && (p.getY() > 4 || OutpostLayout.inside(p.getX(), p.getZ()))), name + " keeps to its yard");
 		}
 	}
+
+	private static long stock(OutpostLayout.Plan plan, Stock stock) { return plan.crates().stream().filter(c -> c.stock() == stock).count(); }
+
+	/** Everywhere a player gets to from the gate: on foot, a block up at a time, and by ladders. */
+	private static Set<BlockPos> walk(Map<BlockPos, BlockState> b) {
+		Set<BlockPos> seen = new HashSet<>(List.of(new BlockPos(0, 1, OutpostLayout.WIDE)));
+		ArrayDeque<BlockPos> next = new ArrayDeque<>(seen);
+		while (!next.isEmpty()) {
+			BlockPos p = next.poll();
+			List<BlockPos> ways = new ArrayList<>();
+			for (Direction d : Direction.Type.HORIZONTAL) for (int y = 1; y >= -3; y--) ways.add(p.offset(d).up(y));
+			if (ladder(b, p)) ways.addAll(List.of(p.up(), p.down()));
+			for (BlockPos q : ways) if (OutpostLayout.inside(q.getX(), q.getZ()) && through(b, q) && through(b, q.up()) && (solid(b, q.down()) || ladder(b, q) || ladder(b, q.down())) && (q.getY() <= p.getY() || through(b, p.up(2))) && seen.add(q)) next.add(q);
+		}
+		return seen;
+	}
+
+	private static boolean ladder(Map<BlockPos, BlockState> b, BlockPos p) { return b.get(p) != null && b.get(p).isOf(Blocks.LADDER); }
+	private static boolean through(Map<BlockPos, BlockState> b, BlockPos p) { return open(b, p) || ladder(b, p) || b.get(p).getBlock() instanceof DoorBlock; }
 
 	private static boolean open(Map<BlockPos, BlockState> b, BlockPos p) { BlockState s = b.get(p); return s == null || s.isAir() || s.isOf(Blocks.WHITE_CARPET) || s.isOf(Blocks.GREEN_CARPET); }
 	private static boolean solid(Map<BlockPos, BlockState> b, BlockPos p) { BlockState s = b.get(p); return s != null && !s.isAir(); }
@@ -122,7 +152,7 @@ final class OutpostChecks {
 			int opened = 0;
 			for (OutpostLayout.Crate c : piece.plan().crates()) if (world.getBlockEntity(piece.toWorld(c.at())) instanceof BarrelBlockEntity barrel) {
 				var table = barrel.getLootTable();
-				if (table == (c.weapons() ? OutpostPiece.WEAPONS : OutpostPiece.AMMO) && barrel.hasCustomName()) opened++;
+				if (table == OutpostPiece.loot(c.stock()) && barrel.hasCustomName()) opened++;
 			}
 			check.accept(opened == piece.plan().crates().size(), v.asString() + "'s crates are stocked, got " + opened);
 		} finally {
@@ -133,13 +163,18 @@ final class OutpostChecks {
 
 	private void crates() {
 		var context = new LootWorldContext.Builder(world).add(LootContextParameters.ORIGIN, here.toCenterPos()).build(LootContextTypes.CHEST);
-		Map<Boolean, Integer> guns = new HashMap<>();
-		for (boolean weapons : new boolean[]{false, true}) for (long seed = 1; seed <= 50; seed++) {
-			List<ItemStack> got = world.getServer().getReloadableRegistries().getLootTable(weapons ? OutpostPiece.WEAPONS : OutpostPiece.AMMO).generateLoot(context, seed);
-			guns.merge(weapons, (int) got.stream().filter(s -> Gun.of(s) != null).count(), Integer::sum);
+		Map<Stock, Integer> guns = new EnumMap<>(Stock.class);
+		for (Stock stock : Stock.values()) for (long seed = 1; seed <= 200; seed++) {
+			List<ItemStack> got = world.getServer().getReloadableRegistries().getLootTable(OutpostPiece.loot(stock)).generateLoot(context, seed);
+			guns.merge(stock, (int) got.stream().filter(s -> Gun.of(s) != null).count(), Integer::sum);
+			for (ItemStack s : got) if (Gun.of(s) != null) {
+				check.accept(s.getDamage() <= s.getMaxDamage() * 0.41, "a gun in a crate has at least 60% left, got " + s.getDamage() + " of " + s.getMaxDamage());
+				check.accept(stock != Stock.SNIPER || Gun.of(s).ammo == Ammo.HEAVY, "a sniper's crate has only rifles for it, got " + s);
+			}
+			if (stock == Stock.SNIPER) check.accept(got.stream().anyMatch(s -> s.isOf(Ammo.HEAVY.item())), "a sniper's crate has heavy rounds, got " + got);
 			check.accept(got.stream().anyMatch(s -> ModItems.AMMO.containsValue(s.getItem())), "there is ammunition in every crate, got " + got);
 		}
-		check.accept(guns.get(true) == 50 && guns.get(false) == 0, "and a gun in every crate of weapons, got " + guns);
+		check.accept(guns.get(Stock.WEAPONS) == 200 && guns.get(Stock.AMMO) == 0 && guns.get(Stock.SNIPER) > 40 && guns.get(Stock.SNIPER) < 90, "and a gun in every crate of weapons, and in about 3 in 10 of a sniper's, got " + guns + " in 200");
 	}
 
 	/** In the real world: where they are, and one of them with everything in it. */

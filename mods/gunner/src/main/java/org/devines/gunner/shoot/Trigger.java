@@ -30,7 +30,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Trigger {
 	private static final AttachmentType<State> STATE = AttachmentRegistry.create(Gunner.id("trigger"));
-	private static final EntityAttributeModifier SLOW = new EntityAttributeModifier(Gunner.id("scoped"), -Tuning.SCOPED_SLOWDOWN, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	private static final EntityAttributeModifier SLOW = slow(Tuning.SCOPED_SLOWDOWN), SLOW_AIMING = slow(Tuning.AIMED_SLOWDOWN);
+
+	private static EntityAttributeModifier slow(double by) { return new EntityAttributeModifier(Gunner.id("scoped"), -by, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL); }
 
 	private static final class State {
 		double now;
@@ -42,7 +44,7 @@ public final class Trigger {
 		/** What is being reloaded, and ticks until that, or the next round, is in. */
 		ItemStack reloading, reloadingOff;
 		int left;
-		/** The gun whose scope is up, and for how long, or since the last shot. */
+		/** The gun whose scope is up, and for how long, or since the last shot; or one that is aimed without, and for how long. */
 		ItemStack scoped;
 		int scopedFor;
 	}
@@ -95,7 +97,9 @@ public final class Trigger {
 		float spread = gun.stats.spread() + gun.stats.bloom() * s.heat, charge = Shooting.UNSCOPED;
 		if (akimbo) spread = Math.max(spread, 1) * Tuning.AKIMBO_SPREAD;
 		s.heat = Math.min(1, s.heat + Tuning.HEAT);
-		if (s.scoped == stack) {
+		if (s.scoped == stack && !gun.scoped()) {
+			if (s.scopedFor >= Tuning.AIM_TIME) spread *= gun.stats.pellets() > 1 ? Tuning.AIMED_PATTERN : Tuning.AIMED_SPREAD;
+		} else if (s.scoped == stack) {
 			charge = s.scopedFor >= Tuning.HEADSHOT_DELAY ? charge(s.scopedFor) : Shooting.UNSCOPED;
 			s.scopedFor = 0;
 		}
@@ -190,11 +194,12 @@ public final class Trigger {
 
 	// ---- the scope -------------------------------------------------------------------------------------------------
 
+	/** Raises the scope, or a gun without one to look along its sights; a pair can't be. */
 	public static void scope(ServerPlayerEntity player, boolean up) {
 		State s = state(player);
 		ItemStack main = player.getMainHandStack();
 		if (!up) { unscope(player, s); return; }
-		if (Gun.of(main) == null || !Gun.of(main).scoped() || !canAct(player) || s.reloading != null || s.scoped == main) {
+		if (Gun.of(main) == null || GunItem.isAkimbo(main, player.getOffHandStack()) || !canAct(player) || s.reloading != null || s.scoped == main) {
 			if (s.scoped == null) player.removeAttached(ModData.SCOPED);
 			return;
 		}
@@ -202,7 +207,7 @@ public final class Trigger {
 		s.scopedFor = 0;
 		player.setAttached(ModData.SCOPED, true);
 		var speed = player.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
-		if (!speed.hasModifier(SLOW.id())) speed.addTemporaryModifier(SLOW);
+		if (!speed.hasModifier(SLOW.id())) speed.addTemporaryModifier(Gun.of(main).scoped() ? SLOW : SLOW_AIMING);
 	}
 
 	private static void unscope(ServerPlayerEntity player, State s) {
@@ -221,7 +226,7 @@ public final class Trigger {
 		s.heat = Math.max(0, s.heat - Tuning.COOLING);
 		ItemStack main = player.getMainHandStack();
 		if (s.scoped != null) {
-			if (s.scoped != main || !canAct(player)) unscope(player, s);
+			if (s.scoped != main || GunItem.isAkimbo(main, player.getOffHandStack()) || !canAct(player)) unscope(player, s);
 			else s.scopedFor++;
 		}
 		if (s.reloading == null) return;

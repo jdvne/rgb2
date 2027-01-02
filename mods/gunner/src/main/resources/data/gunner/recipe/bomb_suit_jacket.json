@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "packcore:mods_enabled",
+      "values": [
+        "gunner",
+        "rubies",
+        "paratech"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "L L",
+    "PNP",
+    "FWF"
+  ],
+  "key": {
+    "F": "gunner:ballistic_fabric",
+    "P": "paratech:durable_plating",
+    "L": "gunner:lead_ingot",
+    "W": "minecraft:green_wool",
+    "N": "minecraft:netherite_scrap"
+  },
+  "result": {
+    "id": "gunner:bomb_suit_jacket",
+    "count": 1
+  }
+}

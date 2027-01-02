@@ -22,9 +22,11 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
 import org.devines.gunner.item.GrenadeEntity;
 import org.devines.gunner.item.GrenadeItem;
+import org.devines.gunner.item.ArmorPieceItem;
 import org.devines.gunner.item.GunItem;
 import org.devines.gunner.mob.ModMobs;
 import org.devines.gunner.recipe.SilencerRecipe;
+import org.devines.gunner.shoot.Bullet;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -48,6 +50,14 @@ public final class ModItems {
 	public static final EntityType<GrenadeEntity> GRENADE = Registry.register(Registries.ENTITY_TYPE, Gunner.id("grenade"),
 		EntityType.Builder.<GrenadeEntity>create(GrenadeEntity::new, SpawnGroup.MISC).dimensions(0.25f, 0.25f).maxTrackingRange(6).trackingTickInterval(5)
 			.build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Gunner.id("grenade"))));
+
+	/** Woven of string round carbon steel: what armor is made of, and mended with. */
+	public static final Item BALLISTIC_FABRIC = part("ballistic_fabric");
+	public static final Map<Armor, Item> ARMOR = all(Armor.class, a -> register(a.id, s -> new ArmorPieceItem(a, s)));
+
+	/** Never spawned ({@link Bullet}). */
+	public static final EntityType<Bullet> BULLET = Registry.register(Registries.ENTITY_TYPE, Gunner.id("bullet"),
+		EntityType.Builder.<Bullet>create(Bullet::new, SpawnGroup.MISC).dimensions(0.1f, 0.1f).disableSaving().disableSummon().build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Gunner.id("bullet"))));
 
 	public static final RecipeSerializer<SilencerRecipe> SILENCER_RECIPE = Registry.register(Registries.RECIPE_SERIALIZER, Gunner.id("crafting_special_silencer"),
 		new SpecialCraftingRecipe.SpecialRecipeSerializer<>(SilencerRecipe::new));
@@ -79,10 +89,12 @@ public final class ModItems {
 			.entries((context, e) -> {
 				GUNS.values().forEach(e::add);
 				e.add(SILENCER);
+				ARMOR.values().forEach(e::add);
 				AMMO.values().forEach(e::add);
 				e.add(FRAG_GRENADE); e.add(IMPACT_GRENADE);
 				e.add(LEAD_BULLETS); e.add(COPPER_CASINGS);
 				PARTS.forEach(e::add);
+				e.add(BALLISTIC_FABRIC);
 				e.add(ModBlocks.LEAD_ORE); e.add(ModBlocks.DEEPSLATE_LEAD_ORE);
 				for (Item i : new Item[]{RAW_LEAD, LEAD_INGOT, LEAD_NUGGET, LEAD_DUST}) e.add(i);
 				e.add(ModBlocks.LEAD_BLOCK);
@@ -98,6 +110,7 @@ public final class ModItems {
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> {
 			GUNS.values().forEach(e::add);
 			AMMO.values().forEach(e::add);
+			ARMOR.values().forEach(e::add);
 			e.add(FRAG_GRENADE); e.add(IMPACT_GRENADE);
 		});
 	}

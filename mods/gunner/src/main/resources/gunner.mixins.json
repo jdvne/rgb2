@@ -10,6 +10,8 @@
 		"GunGoalMixin",
 		"MobGunMixin",
 		"PiglinGunMixin",
+		"ArmorProtectionMixin",
+		"ShulkerClosedInvoker",
 		"SkeletonGunMixin",
 		"SpawnGunMixin"
 	],
@@ -19,6 +21,8 @@
 		"client.BipedStateFillMixin",
 		"client.HeldGunMixin",
 		"client.KeyBindingMixin",
+		"client.KeyDefaultsMixin",
+		"client.CrosshairMixin",
 		"client.MobPoseMixin",
 		"client.ScopeFovMixin",
 		"client.ScopeLookMixin",

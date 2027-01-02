@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "gunner:swat"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "gunner:swat"
+      }
+    ]
+  }
+}

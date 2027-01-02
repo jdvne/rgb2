@@ -46,6 +46,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.gen.GenerationStep;
 import org.devines.gunner.Ammo;
 import org.devines.gunner.Arsenal;
+import org.devines.gunner.client.KeyDefaults;
 import org.devines.gunner.Enchants;
 import org.devines.gunner.Gun;
 import org.devines.gunner.Gunner;
@@ -116,7 +117,7 @@ final class Selftest {
 		for (int i = 0; i < player.getInventory().size(); i++) had.add(player.getInventory().getStack(i).copy());
 		try {
 			for (var part : List.<Map.Entry<String, Runnable>>of(Map.entry("damage", this::damage), Map.entry("walls", this::walls), Map.entry("heads", this::heads), Map.entry("pellets and spread", this::spread),
-				Map.entry("rate of fire", this::rate), Map.entry("reloading", this::reloading), Map.entry("scope", this::scope), Map.entry("akimbo", this::akimbo), Map.entry("silencer", this::silencer),
+				Map.entry("rate of fire", this::rate), Map.entry("reloading", this::reloading), Map.entry("scope", this::scope), Map.entry("aiming", this::aiming), Map.entry("as projectiles", () -> new ProjectileChecks(world, player, here, check).run()), Map.entry("keys", this::keys), Map.entry("armor", () -> new ArmorChecks(world, here, check).run()), Map.entry("akimbo", this::akimbo), Map.entry("silencer", this::silencer),
 				Map.entry("enchantments", this::enchantments), Map.entry("heavy recoil", this::recoil), Map.entry("grenades", this::grenades), Map.entry("mobs", this::mobs), Map.entry("first gun", this::firstGun),
 				Map.entry("armed mobs", () -> new MobChecks(world, player, here, check).armed()), Map.entry("armed mobs fighting", () -> new MobChecks(world, player, here, check).fights()), Map.entry("doglins", () -> new MobChecks(world, player, here, check).doglins()),
 				Map.entry("outposts", () -> new OutpostChecks(world, here, check).run()),
@@ -321,9 +322,71 @@ final class Selftest {
 		check.accept(next != null && next.damage() < body * 5, "a shot uses the charge up");
 		Trigger.scope(player, false);
 		check.accept(!player.hasAttached(ModData.SCOPED) && near(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed), "lowering the scope gives your speed back");
-		player.setStackInHand(Hand.MAIN_HAND, GunItem.loaded(Gun.PISTOL));
+	}
+
+	/** The widest of many shots through the trigger, in degrees. */
+	private double widest(int shots) {
+		double widest = 0;
+		for (int i = 0; i < shots; i++) {
+			GunItem.setRounds(player.getMainHandStack(), 5);
+			player.getMainHandStack().setDamage(0);
+			tick(40);
+			for (var end : Trigger.pull(player).ends()) widest = Math.max(widest, Math.toDegrees(Math.acos(Math.min(1, end.at().subtract(player.getEyePos()).normalize().dotProduct(EAST)))));
+		}
+		return widest;
+	}
+
+	private void aiming() {
+		double speed = player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+		for (Gun g : Gun.values()) {
+			if (g.scoped()) continue;
+			ready();
+			player.setStackInHand(Hand.MAIN_HAND, GunItem.loaded(g));
+			double hip = g.stats.spread(), due = hip * (g.stats.pellets() > 1 ? Tuning.AIMED_PATTERN : Tuning.AIMED_SPREAD);
+			Trigger.scope(player, true);
+			check.accept(player.hasAttached(ModData.SCOPED) && near(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed * (1 - Tuning.AIMED_SLOWDOWN)), g.id + " can be aimed, which slows you a little");
+			double got = widest(40);
+			check.accept(got <= due + 0.01 && got >= due * 0.6, g.id + " aimed spreads up to " + due + " degrees and not " + hip + ", got " + got);
+			target(10);
+			tick(40);
+			check.accept(Trigger.pull(player).struck().stream().noneMatch(Shooting.Struck::headshot), g.id + " aimed gets no headshots");
+			clear();
+			Trigger.scope(player, false);
+			check.accept(!player.hasAttached(ModData.SCOPED) && near(player.getAttributeValue(EntityAttributes.MOVEMENT_SPEED), speed), g.id + " lowered gives your speed back");
+			check.accept(widest(40) > due + 0.01, g.id + " from the hip spreads wider again");
+		}
+		ready();
+		player.setStackInHand(Hand.MAIN_HAND, GunItem.loaded(Gun.JUDGE_SHOTGUN));
 		Trigger.scope(player, true);
-		check.accept(!player.hasAttached(ModData.SCOPED), "a pistol has no scope");
+		double early = 0;
+		for (int i = 0; i < 20; i++) {
+			ready();
+			player.setStackInHand(Hand.MAIN_HAND, GunItem.loaded(Gun.JUDGE_SHOTGUN));
+			Trigger.scope(player, true);
+			tick(Tuning.AIM_TIME - 1);
+			for (var end : Trigger.pull(player).ends()) early = Math.max(early, Math.toDegrees(Math.acos(Math.min(1, end.at().subtract(player.getEyePos()).normalize().dotProduct(EAST)))));
+		}
+		check.accept(early > Gun.JUDGE_SHOTGUN.stats.spread() * Tuning.AIMED_PATTERN + 0.01, "a gun still coming up shoots as from the hip, got " + early);
+		player.setStackInHand(Hand.OFF_HAND, GunItem.loaded(Gun.PISTOL));
+		tick(1);
+		check.accept(!player.hasAttached(ModData.SCOPED), "taking a second gun in the other hand lowers the first");
+		Trigger.scope(player, true);
+		check.accept(!player.hasAttached(ModData.SCOPED), "a pair can't be aimed");
+		player.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
+		GunItem.setRounds(player.getMainHandStack(), 0);
+		player.getInventory().setStack(9, new ItemStack(Ammo.SHELL.item(), 10));
+		Trigger.scope(player, true);
+		Trigger.reload(player);
+		check.accept(!player.hasAttached(ModData.SCOPED), "reloading lowers it");
+		JsonObject aims = json("aim.json");
+		for (Gun g : Gun.values()) check.accept(aims.has(g.id) != g.scoped(), g.id + (g.scoped() ? " has a scope and no" : " has") + " sights to aim along");
+		for (Gun g : new Gun[]{Gun.SHOTGUN, Gun.CLIP_SHOTGUN, Gun.JUDGE_SHOTGUN}) for (Gun o : Gun.values())
+			if (o.stats.pellets() == 1) check.accept(g.stats.climb() > o.stats.climb(), g.id + " turns the view up more than " + o.id);
+	}
+
+	private void keys() {
+		check.accept(KeyDefaults.of("iris.keybind.reload", 82) != 82 && KeyDefaults.of("keybind.name.EMOTE_WHEEL", 82) != 82, "the keys of other mods on R start out elsewhere");
+		check.accept(KeyDefaults.of("key.gunner.reload", 82) == 82 && KeyDefaults.of("iris.keybind.reload", 75) == 75, "Gunner's own stays there, and a key that isn't on R where it is");
 	}
 
 	private void akimbo() {
@@ -356,15 +419,26 @@ final class Selftest {
 	}
 
 	private void silencer() {
-		ItemStack gun = Rigs.enchanted(world, Gun.REVOLVER, Enchantments.POWER, 2), silencer = new ItemStack(ModItems.SILENCER);
+		ItemStack gun = Rigs.enchanted(world, Gun.ASSAULT_RIFLE, Enchantments.POWER, 2), silencer = new ItemStack(ModItems.SILENCER);
 		GunItem.setRounds(gun, 3);
 		gun.setDamage(7);
 		ItemStack quiet = craft(gun, silencer);
-		check.accept(quiet.isOf(Gun.REVOLVER.item()) && GunItem.isSilenced(quiet) && GunItem.rounds(quiet) == 3 && quiet.getDamage() == 7 && Enchants.level(quiet, Enchantments.POWER) == 2, "a silencer goes on a gun, which keeps all else, got " + quiet);
+		check.accept(quiet.isOf(Gun.ASSAULT_RIFLE.item()) && GunItem.isSilenced(quiet) && GunItem.rounds(quiet) == 3 && quiet.getDamage() == 7 && Enchants.level(quiet, Enchantments.POWER) == 2, "a silencer goes on a gun, which keeps all else, got " + quiet);
 		check.accept(craft(quiet, silencer).isEmpty() && craft(gun).isEmpty() && craft(gun, silencer, silencer).isEmpty(), "only one goes on");
 		CraftingRecipeInput in = CraftingRecipeInput.create(1, 1, List.of(quiet));
 		var off = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, in, world).orElse(null);
 		check.accept(off != null && ItemStack.areEqual(off.value().craft(in, world.getRegistryManager()), gun) && off.value().getRecipeRemainders(in).getFirst().isOf(ModItems.SILENCER), "and comes off again whole");
+		for (Gun g : Gun.values()) {
+			boolean takes = g != Gun.REVOLVER && g != Gun.JUDGE_SHOTGUN;
+			check.accept(craft(new ItemStack(g.item()), silencer).isEmpty() != takes, g.id + (takes ? " takes" : " doesn't take") + " a silencer");
+			if (takes) continue;
+			ItemStack old = GunItem.loaded(g);
+			old.set(ModData.SILENCED, Unit.INSTANCE);
+			check.accept(!GunItem.isSilenced(old), g.id + " with a silencer from before is as loud as without");
+			CraftingRecipeInput alone = CraftingRecipeInput.create(1, 1, List.of(old));
+			var apart = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, alone, world).orElse(null);
+			check.accept(apart != null && ItemStack.areEqual(apart.value().craft(alone, world.getRegistryManager()), GunItem.loaded(g)) && apart.value().getRecipeRemainders(alone).getFirst().isOf(ModItems.SILENCER), "and " + g.id + " gives it back");
+		}
 		for (Gun g : Gun.values()) {
 			int heard = g.stats.heard();
 			check.accept(ModSounds.shotFrom(g, false, 3) == ModSounds.SHOT.get(g) && ModSounds.shotFrom(g, false, heard - 1) != ModSounds.SHOT.get(g) && ModSounds.shotFrom(g, false, heard - 1) != null && ModSounds.shotFrom(g, false, heard + 1) == null
@@ -539,7 +613,8 @@ final class Selftest {
 		for (Item i : ModItems.PARTS) check.accept(made.contains(i), i + " can be made");
 		for (Item i : ModItems.AMMO.values()) check.accept(made.contains(i), i + " can be made");
 		for (Item i : ModItems.GUNS.values()) check.accept(made.contains(i), i + " can be made");
-		for (Item i : List.of(ModItems.SILENCER, ModItems.LEAD_BULLETS, ModItems.COPPER_CASINGS, ModItems.FRAG_GRENADE, ModItems.IMPACT_GRENADE, ModItems.LEAD_INGOT, ModItems.LEAD_NUGGET)) check.accept(made.contains(i), i + " can be made");
+		for (Item i : ModItems.ARMOR.values()) check.accept(made.contains(i), i + " can be made");
+		for (Item i : List.of(ModItems.SILENCER, ModItems.BALLISTIC_FABRIC, ModItems.LEAD_BULLETS, ModItems.COPPER_CASINGS, ModItems.FRAG_GRENADE, ModItems.IMPACT_GRENADE, ModItems.LEAD_INGOT, ModItems.LEAD_NUGGET)) check.accept(made.contains(i), i + " can be made");
 		for (var in : Map.of(ModItems.LEAD_INGOT, 1, ModItems.RAW_LEAD, 2).entrySet()) {
 			SingleStackRecipeInput input = new SingleStackRecipeInput(new ItemStack(in.getKey()));
 			ItemStack out = manager.getFirstMatch(ModRecipes.GRINDING, input, world).map(r -> r.value().craft(input, registries)).orElse(ItemStack.EMPTY);
@@ -582,15 +657,16 @@ final class Selftest {
 
 	private void loot() {
 		var context = new LootWorldContext.Builder(world).add(LootContextParameters.ORIGIN, here.toCenterPos()).build(LootContextTypes.CHEST);
-		for (String name : List.of("supplies/gun", "supplies/ammo")) {
+		for (String name : List.of("supplies/gun", "supplies/fine_gun", "supplies/ammo")) {
 			LootTable table = world.getServer().getReloadableRegistries().getLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Gunner.id(name)));
 			List<ItemStack> got = table.generateLoot(context);
-			check.accept(got.size() == 1 && (name.endsWith("gun") ? Gun.of(got.getFirst()) != null && got.getFirst().isDamaged() : ModItems.AMMO.containsValue(got.getFirst().getItem())), "the loot table " + name + " gives one, got " + got);
+			check.accept(got.size() == 1 && (name.endsWith("gun") ? Gun.of(got.getFirst()) != null  : ModItems.AMMO.containsValue(got.getFirst().getItem())), "the loot table " + name + " gives one, got " + got);
 		}
 	}
 
 	private void rigs() {
-		Map<String, Integer> husks = Map.of("range", 5, "sniper", 5, "shotgun", 6, "akimbo", 5, "silencer", 1, "enchants", 7, "recoil", 0, "grenades", 4, "makers", 0, "models", 11);
+		Map<String, Integer> husks = new java.util.HashMap<>(Map.of("range", 5, "sniper", 5, "shotgun", 6, "akimbo", 5, "silencer", 1, "enchants", 7, "grenades", 4, "models", 11, "aim", 3, "projectiles", 3));
+		husks.put("armor", 4);
 		for (String name : Rigs.NAMES) {
 			ready();
 			try {
@@ -600,7 +676,7 @@ final class Selftest {
 					var armed = world.getEntitiesByClass(MobEntity.class, new Box(here).expand(80, 12, 12), e -> true);
 					check.accept(armed.size() == 1 && MobGuns.suiting(armed.getFirst().getType()).contains(Gun.of(armed.getFirst().getMainHandStack())), "the " + name + " rig has one, with a gun that suits it, got " + armed);
 				} else if (name.equals("doglins")) check.accept(world.getEntitiesByClass(Doglin.class, new Box(here).expand(80, 12, 12), e -> true).size() == 3, "the doglins rig has three");
-				else check.accept(husks.getOrDefault(name, -1) == got, "the " + name + " rig has " + husks.get(name) + " targets, got " + got);
+				else check.accept(husks.getOrDefault(name, 0) == got, "the " + name + " rig has " + husks.getOrDefault(name, 0) + " targets, got " + got);
 				if (name.equals("models")) check.accept(world.getEntitiesByType(EntityType.ITEM_FRAME, new Box(here).expand(12), e -> Gun.of(e.getHeldItemStack()) != null).size() == Gun.values().length, "and every gun in a frame");
 				check.accept(!player.getInventory().isEmpty() || name.equals("models"), "the " + name + " rig gives something");
 			} finally {

@@ -47,10 +47,16 @@ the new one is empty, plain and has no silencer.
 | Judge Shotgun | shells | 6 × 2 | 2.2 | 5 | 2.2 s | 4, 20% at 18 | 96 |
 
 - **Keys** (Options, Controls, Gunner): Fire (left click), Scope (right click), Reload (R). Held, Fire goes on firing. With a gun in hand the attack key neither
-  digs nor hits, whatever Fire is bound to. Right click is the scope's only with a sniper rifle in hand; otherwise it opens doors and raises shields as ever.
+  digs nor hits, whatever Fire is bound to. Right click is always the scope's with a sniper rifle in hand. With other guns it aims only when there is nothing else for it to do: it opens doors and chests, and throws the grenade or
+  raises the shield in the other hand, as ever. Bound to a button of its own, Scope always aims.
+- **R**: Iris (reload shaders) and Essential (emote wheel) also start out on R. `client/KeyDefaults` gives them F9 and V as defaults instead, which nothing else in the pack uses. Only defaults: whoever
+  has run the pack before has the old keys in `options.txt`, and gets the new ones with Reset in Options, Controls.
+- **Aiming** (Scope, on and off; every gun but the sniper rifle): the gun comes up to the eye and its sights take the crosshair's place, with a zoom of a quarter and 30% slower walking. After 0.2 seconds the spread is 40% of the usual,
+  what holding the trigger adds included; a shotgun's pattern is 70% as wide. No headshots. Reloading lowers it. A pair can't be aimed. Where each gun goes is worked out from its sights by the model generator (`aim.json`).
 - **Hits are worked out at once** on the server, by where the shooter looks. Bullets go through what has no collision (grass, cobwebs, water) and stop at
-  anything else, glass too. They break nothing. A shield stops them, PvP rules hold, and the moment of safety after a hit doesn't apply, so fast fire counts.
+  anything else, glass too. They break nothing. PvP rules hold, and to everything they hit they are arrows (below). The moment of safety after a hit doesn't apply, so fast fire counts.
 - **Shotguns** have a pattern: one pellet in the middle, the rest in rings. All that hit one target are one blow, against armor too.
+- **The view climbs** with each shot and comes half of the way back: 9 degrees with a shotgun, 6.5 with a judge shotgun, 5.5 with a clip shotgun, and 0.7 to 4 with the others.
 - **Holding the trigger** opens the spread of automatic guns, by more the longer.
 - **Sniper rifle**, after Team Fortress 2's: unscoped it does 8 and hits no heads. Scoped it charges (starting after a second, full 2.2 seconds later) to 3 times that, and
   a hit to the head does 3 times more: 24 at once, 72 charged. A shot within 0.2 seconds of raising the scope is no headshot. Walking is 70% slower. Any shot starts the charge over, and the scope stays up.
@@ -58,9 +64,38 @@ the new one is empty, plain and has no silencer.
 - **A pair**: a pistol, revolver or judge shotgun in each hand (the same or not; F moves one to the other hand) take turns, so twice as fast, with twice the spread; reloading both takes 1.6 times as long.
 - **Hit sound**, for the shooter alone: the harder the hit, the deeper, from 1.6 times its pitch at 1 damage to 0.6 at 24. A headshot has a sound of its own, a crack and a bell. A mark
   at the crosshair: white, red for a headshot, larger and red for a kill.
-- **A silencer** goes on any gun in a crafting grid, and comes off when the gun is crafted by itself. Silenced, a gun is heard 12 blocks off, has no flash, and doesn't
-  wake sculk. Otherwise a gun is heard as far as the table says, beyond 45% of that as a dull thud.
+- **A silencer** goes on any gun but the revolver and the judge shotgun in a crafting grid, and comes off when the gun is crafted by itself. Silenced, a gun is heard 12 blocks off, has no flash, and doesn't
+  wake sculk. A revolver that got one in an older world is as loud as any, and still gives it back. Otherwise a gun is heard as far as the table says, beyond 45% of that as a dull thud.
 - **Fairness**: a target is where the shooter saw it, 3 ticks ago plus their ping, at most 8 (`shoot/Rewind`).
+
+## As projectiles
+
+A bullet never flies, but for everything it hits it is an arrow: damage type `gunner:bullet` is in `#minecraft:is_projectile`, and what vanilla asks of the entity that hit is answered by a `shoot/Bullet`, which is never spawned. Mobs' shots
+follow the same rules. Nothing hurt means no hit sound, no mark, no number and nothing on the target, only what vanilla does for an arrow (an enderman's teleport, a breeze's or a shield's sound).
+
+| What is hit | What happens |
+|---|---|
+| Projectile Protection | Works: 8% a level. |
+| Shield, raised | Stops it from the front; not with Piercing, as crossbows. |
+| Wither from half health down, or still forming | Bounces off. |
+| Ender dragon, perched | Bounces off. In flight it is hurt. |
+| Shulker, closed | Bounces off. Open, it is hurt. |
+| Breeze (`#deflects_projectiles`) | Deflects it, harmlessly. |
+| Enderman | Teleports away unhurt, and the bullet hits whoever is behind. An ender turtle dodges too, but the bullet ends there. |
+| Guardian | Hurt, and its thorns don't reach the shooter. |
+| Creaking with a heart | Unhurt; its heart reacts. |
+| Armadillo, rolled up | Takes less than half. |
+| Ghast's fireball, wind charge | Flies back where the shooter looks. |
+| Shulker's bullet, end crystal, boat, minecart | Destroyed, blown up or damaged, as by an arrow. |
+| Armor stand | Stops it, unharmed. |
+| Item frame, painting | It goes through to the wall. |
+| Target block | Gives power, as for an arrow, and counts for Bullseye. |
+| Bell, amethyst, big dripleaf | Rings, chimes, tilts. |
+| Decorated pot, chorus flower, TNT, candle | Nothing: bullets neither break nor light anything. |
+| Button, pressure plate, tripwire | Nothing: a bullet doesn't stay. |
+| Advancements | Sniper Duel and Not Today, Thank You count; Take Aim is for arrows. |
+
+Piercing doesn't get past what it bounces off. A grenade is thrown like a snowball, so a breeze throws it back; its blast is an explosion to armor and mobs, which hurts an enderman or a perched dragon.
 
 ## Ammunition and grenades
 
@@ -69,6 +104,41 @@ All crafted, shapeless: **pistol rounds** (12) of lead bullets, gunpowder and ca
 
 A **frag grenade** bounces and goes off after 2.5 seconds: 22 damage in the middle, none from 6 blocks. An **impact grenade** goes off where it lands: 14, and 4 blocks.
 Walls shelter from both. They harm only the living: no block, frame, armor stand or item.
+
+## Armor
+
+Made in a crafting table of **Ballistic Fabric** (8 string round a carbon steel ingot make 2), which also mends it on an anvil.
+
+| | Armor, toughness | Against bullets | Against blasts | Lasts | Besides fabric |
+|---|---|---|---|---|---|
+| Bulletproof Vest (chest) | 4, 0 | -40% | -4% | 352 | 1 carbon steel |
+| SWAT Gear (helmet, vest, leggings, boots) | 15, 4 | -52% (12, 24, 12, 4) | -40% (8, 16, 8, 8) | 26 × vanilla's | carbon steel, black glass, durable plating, leather |
+| Bomb Suit (helmet, jacket, trousers, boots) | 20, 12 | | -80% (20, 28, 20, 12) | 36 × | lead, durable plating, wool, tinted glass, 1 netherite scrap |
+
+- The percentages come after armor points, and **add to Protection, Projectile Protection and Blast Protection** in the same points (4% each, `Armor.protection`). Vanilla's limit of 80% is for all of it together, so nobody is immune and enchanted diamond
+  is never worse for being worn with them. Blast Protection does nothing more for a whole Bomb Suit. A grenade's blast is a blast.
+- The **Bomb Suit** slows by 30% (helmet and boots 5% each, jacket and trousers 10%) and no blast moves who wears all of it.
+- All take armor's enchantments, and no trims, which would not fit their shapes: so they are in the `enchantable` tags and not in `#minecraft:head_armor` and the like, which make armor trimmable.
+- Mobs that pick things up wear them, by vanilla's rule (more armor points first). Doglins don't: their vests are painted on.
+- Outposts' Weapon Crates have a Bulletproof Vest now and then, and more rarely a piece of SWAT Gear, up to half worn.
+
+What is left of a blow, in half hearts, in a full set (and from the vest alone). The self-test logs these:
+
+| | AK 5 | Hunting Rifle 13 | Shotgun 22.5 | Sniper, head 72 | Frag grenade 22 | Creeper, close 43 | A blow of 7 |
+|---|---|---|---|---|---|---|---|
+| Bulletproof Vest alone | 2.8 | 7.6 | 13.1 | 41.8 | 20.4 | 40.0 | 6.8 |
+| SWAT Gear | 1.1 | 3.6 | 7.6 | 30.4 | 9.2 | 22.7 | 3.5 |
+| SWAT Gear with the Bulletproof Vest | 0.9 | 2.8 | 5.8 | 20.6 | 12.7 | 27.7 | 4.1 |
+| Bomb Suit | 1.2 | 4.0 | 8.5 | 55.9 | 1.7 | 4.7 | 1.8 |
+| Iron | 2.5 | 8.6 | 19.1 | 63.4 | 18.5 | 37.8 | 3.8 |
+| Carbon Steel | 1.9 | 6.4 | 14.0 | 62.2 | 13.5 | 37.2 | 2.9 |
+| Diamond, and Scrantonum | 1.3 | 4.3 | 9.6 | 60.5 | 9.2 | 27.1 | 1.9 |
+| Netherite | 1.2 | 4.0 | 8.5 | 55.9 | 8.3 | 23.4 | 1.8 |
+| Diamond, Projectile Protection IV | 0.3 | 0.9 | 1.9 | 12.1 | 9.2 | 27.1 | 1.9 |
+| Diamond, Blast Protection IV | 1.3 | 4.3 | 9.6 | 60.5 | 1.8 | 5.4 | 1.9 |
+| SWAT Gear, Protection IV | 0.5 | 1.5 | 3.2 | 12.7 | 3.1 | 7.6 | 1.2 |
+
+`client/BombSuitRenderer` draws the Bomb Suit, thicker than armor can be; the others are ordinary equipment assets.
 
 ## Enchantments
 
@@ -112,8 +182,15 @@ Model and texture: `client/DoglinModel` and `tools/gen_gunner_doglin.py` (the sa
 In every land biome of the Overworld, as far apart and as often as Pillager Outposts (the same placement with a salt of its own, and away from villages too), but no part within 2,000 blocks of x 0, z 0. Sites mostly in water or
 on ground that rises more than 14 blocks are passed over. `/locate structure gunner:outpost` finds them. Three kinds: a **radio** mast, a **checkpoint** across a road, and a supply **depot**.
 
-Eight Doglins live there, one of them up a watchtower, and never despawn. By day more turn up, while fewer than 10 are within 40 blocks; those despawn as usual. Nothing else hostile spawns inside. One crate has a worn gun and ammunition, maybe
-grenades or parts; three or more have ammunition and food.
+Eight Doglins live there, one of them up a watchtower, and never despawn. By day more turn up, while fewer than 10 are within 40 blocks; those despawn as usual. Nothing else hostile spawns inside. What is in the crates:
+
+| Crate | How many | Each has |
+|---|---|---|
+| Weapon Crate | 2 | a gun (`supplies/fine_gun`: mostly rifles and better shotguns, at least 60% left, 35% enchanted), 2 or 3 lots of ammunition, 2 to 4 of grenades, parts, carbon steel, lead, golden apples, armor, books of Gunner's enchantments, rarely netherite scrap |
+| Sniper Crate, up the tower | 1 | 6 to 14 heavy rounds; a sniper rifle (15%), a hunting rifle (15%) or a part for one; 1 to 3 of spyglasses, more rounds, golden carrots, night vision, books |
+| Ammunition Crate | 3 to 5 | 2 to 4 lots of ammunition, food, lead |
+
+So an Outpost has 2.3 guns on average. Those already in a world keep what they have.
 
 `world/OutpostLayout` is a pure function of kind and seed; `world/OutpostPiece` builds it, fills the ground under it and puts the garrison in, chunk by chunk.
 
@@ -135,19 +212,22 @@ counts as the time it skips. It is saved with the player, through death.
   wear the gun and keep no time: the caller spaces shots by `gun.stats.interval()`. Players go through `shoot/Trigger`, which counts all of that.
 - `GunItem.loaded(gun)` is a gun with a full magazine.
 - `Arsenal.hasHadGun(player)`, `since(player)` and `anyoneHasHadGun(server)`: whether a gun was ever in that player's inventory, by any route. Saved, kept through death.
-- Loot tables `gunner:supplies/gun` (a worn gun, empty) and `gunner:supplies/ammo` (some rounds) can be named in other loot tables. Tags: `#gunner:guns`, `#gunner:ammo`.
+- Loot tables `gunner:supplies/gun` (a worn gun, empty), `gunner:supplies/fine_gun` (a better one) and `gunner:supplies/ammo` (some rounds) can be named in other loot tables. Tags: `#gunner:guns`, `#gunner:ammo`.
 - `client/GunPoses`: every biped holding a gun in its main hand aims it. A model that moves its arms after `BipedEntityModel.setAngles` (zombies, illagers) has to call `GunPoses.apply` again at the end.
 - `#gunner:headless` mobs can't be shot in the head.
 
 ## Looks and sounds
 
 `tools/gen_gunner_models.py` makes the gun models (boxes, with the grip always in the same place, which the display transforms are worked out from) and their materials;
-`--preview build/guns` draws each as the inventory, your own hands, other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures.
+`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures,
+and `tools/gen_gunner_armor.py` the armor's (`--preview armor.png` draws it worn).
 `tools/gen_gunner_sounds.py` synthesizes every sound but the Doglins' and writes `sounds.json`; it needs GStreamer or oggenc, and the `.ogg` files are committed.
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
+`armor` has four targets in nothing, a vest, SWAT Gear and a Bomb Suit, gives you all of it with guns, grenades and creepers, and puts a wither skeleton with an AK Rifle at the far end to shoot at you in Survival.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
 `doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;
 `wave in <seconds>` sets that (150 or more for the whole warning), `wave now` and `wave size <n>` skip the warning.

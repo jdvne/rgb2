@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "gunner:bulletproof_vest",
+      "required": false
+    },
+    {
+      "id": "gunner:swat_vest",
+      "required": false
+    },
+    {
+      "id": "gunner:bomb_suit_jacket",
+      "required": false
+    }
+  ]
+}
