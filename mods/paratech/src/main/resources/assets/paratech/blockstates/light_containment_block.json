@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "paratech:block/light_containment_block"
+    }
+  }
+}

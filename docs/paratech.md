@@ -34,6 +34,17 @@ alloys as fast on 250 RF a tick (50,000 RF an ingot, which is also what it holds
 | Blurite | obsidian + lapis lazuli + redstone |
 | Balance | scrantonum + netherite ingot |
 
+## Containment blocks
+
+Plain blocks for building, mined with any pickaxe (`/paratech rig containment`, checks in `command/ContainmentChecks`).
+```
+encoded iron ingot  nether quartz  encoded iron ingot        encoded carbon steel ingot  durable plating                    encoded carbon steel ingot
+nether quartz       glass          nether quartz             encoded obsidian            Light Containment Block            encoded obsidian
+encoded iron ingot  nether quartz  encoded iron ingot        encoded carbon steel ingot  hyper-compressed scrantonum sheet  encoded carbon steel ingot
+```
+- **Light Containment Block**: takes an iron pickaxe under a second, and explosions break it.
+- **Heavy Containment Block**: obsidian's blast resistance, and in `minecraft:wither_immune`, so neither a wither's skulls nor its rage break it. A thaumic blast leaves it too. An iron pickaxe takes about 6 seconds, a diamond one 5.
+
 ## Armor
 
 Crafted from ingots in vanilla's shapes, mended with the same ingots, and enchanted and trimmed like any other. The materials are in `Armor.java`, the pieces in `ModItems`, textures (worn and not) from `ARMOR` in the texture generator.
@@ -657,6 +668,7 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 - Balance cogs, two of the jewels and the two higher gearboxes have no use yet; they await later tiers.
 - The Breaking Machine's tier, pace, drops, facing and redstone, and the Alloy Machine's speed and buffer, are ours.
 - Whom the Damage Machine hits, that it waits for a free slot, and its button for the experience, too.
+- Of the containment blocks: one a recipe, how hard they are, and that a thaumic blast spares the heavy one.
 - Of Processing Experiment 2: that the trapdoor can be on any side, that weathered and waxed copper counts, the three seconds, what it leaves alone, and how hard Mekhanite is.
 - So are: that a finished Processing Experiment goes on using power; the ingots per sheet, how much the two machines hold, and what counts as cooling water.
 - And: the Drug Machine's speed and tank, how much water a drug takes,
@@ -667,6 +679,6 @@ it down can't spend the levels twice. Active, it shines like glowstone (`LIT`) a
 
 ## Commands (op)
 
-`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|gearbox_frames|damage|processing_2|processing_2_built|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `mekhanite` (which block makes it next), `kit`,
+`/paratech rig <alloy|table|data|power|spawner|crafting|machine|storage|tubes|drones|staircase|obelisk|wire|monsters|gateway|generators|upgrade|creative|alloy_machine|breaking|breaking_full|placing|placing_breaking|placing_buckets|processing|processing_recipes|compression|encoding|glyphs|worms|micro_factory|library|library_poems|fastfoot|fastfoot_swim|fastfoot_pool|glance|glyphs_e|drug|sealed_chamber|glyph_experiment|glyph_machine|glyphs_mobs|quantum_recipes|gearbox_frames|damage|processing_2|processing_2_built|containment|item_bridge|item_bridge_shared|item_bridge_empty|item_bridge_drain|power_bridge|armor|tools|blocker|paintings|thaumaturgy|thaumaturgy_vault|thaumaturgy_2>`, `ff <seconds>`, `energy <rf>`, `data` (a full data tool), `mekhanite` (which block makes it next), `kit`,
 `find <large_drone|small_drone|scrap|staircase|obelisk|glyph|micro_factory|quiet_library|fastfoot|class_e_glyph|sealed_chamber>`, `hazard <give|clear> <all|class_f|class_e|name> [who]`, `glyphs` (counts those near you), `worms <seconds>` (ages the worms on you and near you), `fastfoot [behind|still|wild]`, `being [still]`, `walker [ahead|behind|stop]` (a second player on the stairs), `blast [seconds]` (a Thaumaturgy Experiment 2 about to go off, 3 blocks ahead), `residue` (just the mote and both residues), `residue fade [minutes]` (ends the hour of the motes within 64 blocks and ages the clouds there, by 10 minutes if not said; 0 only ends the hour), `selftest`. Rigs live in `command/Rigs` and are shared with the tutorials and the self test.
 Textures: `tools/gen_paratech_textures.py`.

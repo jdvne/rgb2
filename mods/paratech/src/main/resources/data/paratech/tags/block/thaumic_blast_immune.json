@@ -2,6 +2,7 @@
   "values": [
     "paratech:scrantonum_block",
     "#paratech:drone_shells",
-    "#paratech:drone_components"
+    "#paratech:drone_components",
+    "paratech:heavy_containment_block"
   ]
 }

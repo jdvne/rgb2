@@ -57,6 +57,8 @@
     "paratech:obelisk_basalt",
     "paratech:obelisk_glyph",
     "paratech:obelisk_basalt_stairs",
-    "paratech:obelisk_heart"
+    "paratech:obelisk_heart",
+    "paratech:light_containment_block",
+    "paratech:heavy_containment_block"
   ]
 }

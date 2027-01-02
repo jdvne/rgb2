@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EDE",
+    "OLO",
+    "ESE"
+  ],
+  "key": {
+    "E": "paratech:encoded_carbon_steel_ingot",
+    "D": "paratech:durable_plating",
+    "O": "paratech:encoded_obsidian",
+    "L": "paratech:light_containment_block",
+    "S": "paratech:hyper_compressed_scrantonum_sheet"
+  },
+  "result": {
+    "id": "paratech:heavy_containment_block",
+    "count": 1
+  }
+}

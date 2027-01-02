@@ -98,6 +98,9 @@ public final class ModBlocks {
 	/** Ingredients that can be built with. */
 	public static final Block IRON_GEARBOX_FRAME = register("iron_gearbox_frame", Block::new, metal(MapColor.IRON_GRAY).strength(5f, 6f)), STEEL_GEARBOX_FRAME = register("steel_gearbox_frame", Block::new, metal(MapColor.GRAY).strength(5f, 6f));
 
+	/** To build with. The heavy one stands up to any explosion as obsidian does, and to withers (tag {@code minecraft:wither_immune}). */
+	public static final Block LIGHT_CONTAINMENT_BLOCK = register("light_containment_block", Block::new, metal(MapColor.WHITE).strength(3f, 6f)), HEAVY_CONTAINMENT_BLOCK = register("heavy_containment_block", Block::new, metal(MapColor.GRAY).strength(25f, 1200f));
+
 	public static final Block ALLOY_FURNACE = register("alloy_furnace", s -> new AlloyFurnaceBlock(s, () -> ModBlocks.ALLOY_FURNACE_BE), metal(MapColor.GRAY).strength(3.5f).luminance(s -> s.get(AlloyFurnaceBlock.LIT) ? 13 : 0));
 	public static final Block RECONSTITUTION_TABLE = register("reconstitution_table", s -> new MachineBlock(s, () -> ModBlocks.RECONSTITUTION_TABLE_BE), open(MapColor.IRON_GRAY).strength(3.5f));
 	public static final Block CRAFTING_MACHINE = register("crafting_machine", s -> new FacingPoweredBlock(s, () -> ModBlocks.CRAFTING_MACHINE_BE), metal(MapColor.GRAY).strength(3.5f));

@@ -54,7 +54,7 @@ public final class Rigs {
 	public static final List<String> NAMES = List.of("alloy", "table", "data", "power", "spawner", "crafting", "machine", "storage", "tubes", "drones", "staircase", "obelisk", "wire", "monsters", "gateway",
 		"generators", "upgrade", "creative", "alloy_machine", "breaking", "processing", "processing_recipes", "compression", "encoding",
 		"library", "handiwork", "furnace_machine", "placing", "placing_breaking", "breaking_full", "placing_buckets", "library_poems",
-		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built");
+		"glyphs", "worms", "micro_factory", "fastfoot", "fastfoot_swim", "fastfoot_pool", "glance", "drug", "glyphs_e", "sealed_chamber", "glyph_experiment", "glyphs_mobs", "glyph_machine", "quantum_recipes", "item_bridge", "item_bridge_shared", "item_bridge_empty", "item_bridge_drain", "power_bridge", "thaumaturgy", "thaumaturgy_vault", "thaumaturgy_2", "models", "models_connected", "armor", "tools", "blocker", "paintings", "gearbox_frames", "damage", "processing_2", "processing_2_built", "containment");
 
 	/** Grid cells of the Perpetual Motion Generator 1 recipe (then its corners), and of the spawner generator's. */
 	private static final String MOTION = "kEkE EkEkW  W", SPAWNER = "#T#TST#T#EEEE";
@@ -499,6 +499,15 @@ public final class Rigs {
 				for (int[] g : new int[][]{{3, 1, 0}, {5, 1, 0}, {4, 2, 0}, {3, 1, 1}, {5, 1, 1}, {4, 2, 1}, {4, 0, 1}, {4, 1, 2}}) rig.set(g[0], g[1], g[2], Blocks.GLASS);
 				for (int i = 0; i < 6; i++) monster(rig, EntityType.BLAZE, 4, 1);
 				return List.of(stack(Items.PIG_SPAWN_EGG, 8), stack(Items.ZOMBIE_SPAWN_EGG, 8), stack(Items.WOLF_SPAWN_EGG, 1), stack(Items.BONE, 16), stack(Items.ARMOR_STAND, 1), stack(Items.LEVER, 1));
+			}
+			case "containment" -> {   // a wall of each with TNT right behind it, out of reach of the other, and a crafting table with what one of each is made of
+				rig.clear(1, 12, -11, 11, 6);
+				rig.set(3, 0, 0, Blocks.CRAFTING_TABLE);
+				rig.fill(7, 7, -10, -6, 0, 2, ModBlocks.LIGHT_CONTAINMENT_BLOCK);
+				rig.fill(7, 7, 6, 10, 0, 2, ModBlocks.HEAVY_CONTAINMENT_BLOCK);
+				for (int side : new int[]{-8, 8}) rig.set(8, side, 1, Blocks.TNT);
+				return List.of(named("encoded_iron_ingot", 4), stack(Items.QUARTZ, 4), stack(Items.GLASS, 1), named("encoded_carbon_steel_ingot", 4), stack(ModItems.DURABLE_PLATING, 1), named("encoded_obsidian", 2),
+					named("hyper_compressed_scrantonum_sheet", 1), stack(Items.FLINT_AND_STEEL, 1), stack(Items.IRON_PICKAXE, 1), stack(Items.WITHER_SPAWN_EGG, 1));
 			}
 			case "processing_2" -> {
 				rig.clear(1, 7, -3, 3, 5);

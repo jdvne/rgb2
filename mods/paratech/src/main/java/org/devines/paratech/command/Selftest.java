@@ -123,6 +123,7 @@ public final class Selftest {
 			section.run("glyph experiment", () -> GlyphExperimentSelftest.run(world, rig, check));
 			section.run("blast", () -> BlastSelftest.run(world, rig, check));
 			section.run("materials", () -> MaterialChecks.run(world, rig, check));
+			section.run("containment", () -> ContainmentChecks.run(rig.apply("containment", 0), check));
 			section.run("paintings", () -> PaintingChecks.run(rig.apply("blocker", 0), check));   // for its place: the wall replaces that rig
 			section.run("armor", () -> ArmorChecks.run(world, check));
 			section.run("tools", () -> ToolChecks.run(rig.apply("tools", 0), check));

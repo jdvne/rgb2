@@ -1046,6 +1046,31 @@ BLOCKS |= {
 HANDHELDS = {"data_tool_body": handhelds.data_body, "linking_tool": handhelds.linking(False), "linking_tool_pending": handhelds.linking(True),
     **{f"data_tool_lights_{n}": handhelds.data_lights(n) for n in range(len(handhelds.LIGHTS) + 1)}, **{f"data_tool_core_{n}": handhelds.data_core(n) for n in range(handhelds.STAGES + 1)}}
 STILL = ("data_tool_body", "data_tool_lights_0", "data_tool_core_0")
+
+
+def containment(x, y):
+    """A clean white panel with a rounded edge, a gray gasket, a pane of milk glass in the middle and a fastener in each corner."""
+    i, j = min(x, 15 - x), min(y, 15 - y)
+    d = min(i, j)
+    if d == 0: return shade(0xC9D1D8, .82 if x == 15 or y == 15 else 1)
+    if (i, j) == (2, 2): return shade(0x8D99A4, 1)
+    if d == 4 and not (i == 4 and j == 4): return shade(0xA9B4BD, .9 if x == 4 or y == 4 else 1.15)
+    if d > 4: return shade(0xDCEBEF, 1.6 if x + y in (13, 14, 17) else 1.05 if x + y < 15 else .96)
+    return shade(0xEEF2F4, 1.5 if x == 1 or y == 1 else .93 if x == 14 or y == 14 else 1)
+
+
+def armored(x, y):
+    """Overlapping plates of dark steel bolted over a Scrantonum core, which shows as a slit cross between them."""
+    i, j = min(x, 15 - x), min(y, 15 - y)
+    d, far = min(i, j), x == 15 or y == 15
+    if d == 0: return shade(0x2B2E36, .8 if far else 1.15)
+    if 7 in (i, j): return shade(SCRANTONUM, .62 if d < 3 else .9 if (x + y) % 3 else 1.15, RUST) if d > 1 else shade(0x2B2E36, .7)
+    if d == 1 or 6 in (i, j): return shade(0x5C626E, 1.3 if x in (1, 9) or y in (1, 9) else .72)
+    if i in (3, 4) and j in (3, 4): return shade(0xA4ABB6, 1.35 if (x % 8, y % 8) in ((3, 3), (4, 3), (3, 4)) else .7)
+    return shade(0x4B505B, .88 if noise(x, y, 81) > .75 else 1.08 if noise(x, y, 82) > .8 else 1)
+
+
+BLOCKS |= {"light_containment_block": containment, "heavy_containment_block": armored}
 BLOCKS |= {"drug_machine_front": drug_front(False), "drug_machine_front_on": drug_front(True), "drug_machine_top": drug_top}
 BLOCKS |= {f"{n}_glyph": glyph(*g) for n, g in GLYPHS.items()}
 
