@@ -509,7 +509,7 @@ The carved blocks (`OBELISK_GLYPH`) give T1 Memetics. The data tool outlines the
 ## Cognitohazards and glyphs
 
 A cognitohazard (`memetic/Cognitohazard`) is an attribute of a player (two of them also of mobs), not a status effect: milk does nothing, and it survives saving, logging out and
-changing dimension. Death or a cure ends it, unless a Cognitohazard Blocker is at work. The numbers for this and the next few sections are in `Tuning.java`. Class F is the mildest, then class E:
+changing dimension. Death or a cure ends it, unless a Cognitohazard Blocker is at work. The numbers for this and the next few sections are in `Tuning.java`, but for Split Vision's. Class F is the mildest, then class E:
 
 | Hazard | What it does |
 |---|---|
@@ -524,12 +524,13 @@ changing dimension. Death or a cure ends it, unless a Cognitohazard Blocker is a
 | Speed Increase | 20% faster, as Speed I |
 | Tunneled | the left and right keys do nothing, as with No Backwards Movement |
 | Blind Spot | a black blot over the middle of the screen, crosshair included, 18% of the screen's height in each direction, in first person only. From an orange mote only (Thaumaturgy Experiment 2); it has no glyph |
+| Split Vision | the view of a prey animal: each half of the screen is its own eye, turned 33 degrees outward, and one of them is lazy. In first person only; see below |
 
 - A player sees theirs as icons at the top right, under the status effects, and by name at the left edge of the inventory.
 - Mobs can have only Overheating and Speed Increase (`Cognitohazard.mobs`), from glyphs too, and keep them until they die. A mob is any `MobEntity`, so no armor stands. Wardens have no eyes for glyphs
   (`#paratech:sees_no_glyphs`), and Overheating doesn't hurt mobs that fire can't. It runs from the mob's own tick (`mixin/MobEntityMixin`), so no list of mobs is kept.
 - **Cures**: getting into a bed (all class F ones, with no need to sleep; never a class E one), Amnesia Worm Essence and amnestics.
-- The fog, the blot, the icons and the back and side keys are up to the client (`client/HazardView`, `mixin/client`), which is told only of its own player's hazards.
+- The fog, the blot, the split view, the icons and the back and side keys are up to the client (`client/HazardView`, `client/SplitView`, `mixin/client`), which is told only of its own player's hazards.
 
 **Glyphs** (`memetic/GlyphBlock`), one per hazard but Blind Spot (`Cognitohazard.glyph`), each its own symbol, in a gray for class F and an orange for class E, hang flat on a wall. A glance is enough: a player who has one in view gets its hazard at once, creative players
 too, from up to 32 blocks away (20 with the Blindness cognitohazard; the Blindness *effect* keeps out every glyph) and up to 35 degrees from the crosshair, which is about the top and bottom edge of the screen. Walls and doors hide a glyph if they hide all of it;
@@ -539,10 +540,26 @@ Mobs look once a second, each at its own moment, and share one lookup per chunk 
 Nothing breaks a glyph (pistons, explosions, water), but it goes with the block behind it. `world/GlyphFeature` scatters them on cave walls of plain
 stone and deepslate only, ten times as likely at the bottom of the world as from y 128 up, and never within 6 blocks of the surface. Those are class F only: class E glyphs are found in structures and come from the Glyph Experiment.
 
+### Split Vision
+
+The geometry and its numbers are in `memetic/SplitVision`, which knows nothing of the client, so the self test can check it; `client/SplitView` draws it.
+
+- On a 16:9 screen each eye sees 70 degrees, so together 136 (an ordinary view has 102 at a field of view of 70). They overlap by 4 degrees, right at the bridge of the nose, a dark line down the middle:
+  what is straight ahead is at each half's inner edge, partly behind that line and less than half as sharp as usual. Your own field of view setting makes no difference.
+- Each eye has its own crosshair, at what you truly look at: blows, digging and shots still go there. An eye that has strayed so far that it can't see that has none.
+- The lazy eye (left or right, by player) drifts off now and then, in the first 4 seconds and then in three of every four stretches of 16 seconds: up to 8 degrees toward the nose, 1 away from it and 3 up or down, 3.5 seconds each way,
+  so under 4 degrees a second. Vanilla's Distortion Effects option scales that; at 0 the eyes stand still, and the view splits and mends at once instead of in a second.
+- Aiming takes one eye, so the view mends while it is zoomed in to three quarters or less: a raised gun, a scope, a spyglass, Zoomify. A drawn bow doesn't do it.
+- It is class E because it is always in the way of whatever you do and a bed would be too easy a cure, as for Blind Spot; class F ones are a nuisance.
+
+The world is still drawn only once a frame. Drawing it twice would mean two cameras for Sodium's list of visible chunks and for all that Iris keeps from frame to frame. `mixin/client/GameRendererMixin` widens the projection instead, for the picture (140 by 129 degrees)
+and for culling, and after the world, but before the hand and the HUD, the post effect `split_vision` bends that picture into the two halves: two passes over the screen. `SplitVision.View.source` and the shader `post/split_vision.fsh` are the same mapping: change both.
+With an Iris shader pack on, or if the effect won't load, the view stays whole and just gets a dark strip down the middle: shader packs draw the hand into the picture, and it would be bent too. Fabulous graphics needs nothing of its own, since it is done by the time the world is.
+
 ### Sealed Chamber
 
 A tomb of deepslate bricks in the Deep Dark (`world/ChamberLayout`, a pure function of the seed): walls two blocks thick, no way in, six coffins along the sides and a bigger one in the middle, soul
-lanterns, and 14 class E glyphs with all four kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot with solid rock all round, each as likely. Chambers are about twice as common as ancient cities and keep
+lanterns, and 14 class E glyphs with all five kinds among them. The coffins hold nothing. Its height is anywhere the Deep Dark is at that spot with solid rock all round, each as likely. Chambers are about twice as common as ancient cities and keep
 5 chunks from them (`structure_set/sealed_chambers.json`). Whoever gets inside its bounds is told at the bottom of the screen, for 6 seconds: "There are dangerous things in this chamber that cannot be unseen."
 (`world/SealedChamber`); the names of the hazards they get meanwhile wait behind that.
 Sculk never touches it: it spreads during worldgen into the chunks beside its own, bricks included, so every chunk next to a chamber builds it again as its last step (`BuiltPiece.generate`), before any player can be there.

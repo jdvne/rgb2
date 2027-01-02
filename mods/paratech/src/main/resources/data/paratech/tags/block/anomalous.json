@@ -149,6 +149,10 @@
       "required": false
     },
     {
+      "id": "paratech:split_vision_glyph",
+      "required": false
+    },
+    {
       "id": "paratech:glitched_residue",
       "required": false
     },

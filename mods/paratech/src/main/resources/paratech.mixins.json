@@ -20,7 +20,9 @@
 	],
 	"client": [
 		"client.BackgroundRendererMixin",
+		"client.GameRendererMixin",
 		"client.HeartPullMixin",
+		"client.InGameHudMixin",
 		"client.KeyboardInputMixin",
 		"client.StairFrameMixin",
 		"client.StairLiftMixin",

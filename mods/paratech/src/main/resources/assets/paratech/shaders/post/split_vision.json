@@ -1,0 +1,21 @@
+{
+    "vertex": "minecraft:post/blit",
+    "fragment": "paratech:post/split_vision",
+    "samplers": [
+        { "name": "InSampler" }
+    ],
+    "uniforms": [
+        { "name": "ProjMat",    "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "OutSize",    "type": "float",     "count": 2,  "values": [ 1.0, 1.0 ] },
+        { "name": "Inner",      "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "Outer",      "type": "float",     "count": 1,  "values": [ 1.0 ] },
+        { "name": "Rise",       "type": "float",     "count": 1,  "values": [ 1.0 ] },
+        { "name": "Wide",       "type": "float",     "count": 1,  "values": [ 1.0 ] },
+        { "name": "High",       "type": "float",     "count": 1,  "values": [ 1.0 ] },
+        { "name": "LeftYaw",    "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "LeftPitch",  "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "RightYaw",   "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "RightPitch", "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "Split",      "type": "float",     "count": 1,  "values": [ 0.0 ] }
+    ]
+}

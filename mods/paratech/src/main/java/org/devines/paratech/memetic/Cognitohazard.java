@@ -17,7 +17,9 @@ public enum Cognitohazard implements StringIdentifiable {
 	SPEED_REDUCTION('F', false), HUNGER('F', false), BLINDNESS('F', false), NO_BACKWARDS('F', false),
 	OVERHEATING('E', true), GROUNDED('E', false), SPEED_INCREASE('E', true), TUNNELED('E', false),
 	/** From the orange mote of a thaumic blast; there is no glyph of it. */
-	BLIND_SPOT('E', false, false);
+	BLIND_SPOT('E', false, false),
+	/** What it does to the view is {@link SplitVision}. */
+	SPLIT_VISION('E', false);
 
 	public static final Codec<Cognitohazard> CODEC = StringIdentifiable.createCodec(Cognitohazard::values);
 	/** F is the mildest, then E. New ones go at the end: their order is what clients are told. */

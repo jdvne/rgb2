@@ -293,13 +293,14 @@ public final class Rigs {
 			case "blocker" -> {   // glyphs of both classes to look at, and everything that would clear them
 				rig.clear(1, 7, -7, 7, 5);
 				rig.fill(7, 7, -7, 7, 0, 3, Blocks.DEEPSLATE_BRICKS);
-				for (int i = 0; i < GLYPH_SPOTS.length; i++) { rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.glyphs('F').get(i)); rig.set(6, GLYPH_SPOTS[i], 2, ModBlocks.glyphs('E').get(i)); }
+				for (int i = 0; i < GLYPH_SPOTS.length; i++) rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.glyphs('F').get(i));
+				for (int i = 0; i < GLYPH_SPOTS_E.length; i++) rig.set(6, GLYPH_SPOTS_E[i], 2, ModBlocks.glyphs('E').get(i));
 				return List.of(stack(ModItems.COGNITOHAZARD_BLOCKER, 1), stack(ModItems.CREATIVE_AMNESTICS, 1), stack(ModItems.CLASS_E_AMNESTICS, 4), stack(ModItems.AMNESIA_WORM_ESSENCE, 16), stack(Items.RED_BED, 1));
 			}
 			case "glyphs_e" -> {   // the class E ones, and ways to cool down: a pool, powder snow and a cauldron
 				rig.clear(1, 7, -7, 7, 5);
 				rig.fill(7, 7, -7, 7, 0, 3, Blocks.DEEPSLATE_BRICKS);
-				for (int i = 0; i < GLYPH_SPOTS.length; i++) rig.set(6, GLYPH_SPOTS[i], 1, ModBlocks.glyphs('E').get(i));
+				for (int i = 0; i < GLYPH_SPOTS_E.length; i++) rig.set(6, GLYPH_SPOTS_E[i], 1, ModBlocks.glyphs('E').get(i));
 				rig.set(2, -7, -1, Blocks.WATER);
 				rig.set(3, -7, 0, Blocks.POWDER_SNOW);
 				rig.set(4, -7, 0, Blocks.WATER_CAULDRON.getDefaultState().with(net.minecraft.block.LeveledCauldronBlock.LEVEL, 3));
@@ -601,6 +602,8 @@ public final class Rigs {
 
 	/** How far right each glyph hangs. */
 	static final int[] GLYPH_SPOTS = {-6, -3, 3, 6};
+	/** The same for class E. */
+	static final int[] GLYPH_SPOTS_E = {-6, -3, 0, 3, 6};
 
 	/** Layouts that go into z, turned to go the rig's way. */
 	static BlockRotation turn(Rig rig) { return switch (rig.forward) { case WEST -> BlockRotation.CLOCKWISE_90; case NORTH -> BlockRotation.CLOCKWISE_180; case EAST -> BlockRotation.COUNTERCLOCKWISE_90; default -> BlockRotation.NONE; }; }
