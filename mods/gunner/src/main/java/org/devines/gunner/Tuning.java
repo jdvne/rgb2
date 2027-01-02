@@ -185,6 +185,30 @@ public final class Tuning {
 	/** How much of the way to where its target is now a mob's aim moves in a tick: whoever runs across its line is missed. */
 	public static final double MOB_TRACKING = 0.3;
 
+	/** An Iron Golem with a shotgun punches whoever is nearer than {@code GOLEM_PUNCH}, and shoots again at whoever is farther than {@code GOLEM_SHOOT}. */
+	public static final double GOLEM_PUNCH = 3, GOLEM_SHOOT = 4;
+	/** An Allay never runs dry, so it waits this many times as long as other mobs between bursts. */
+	public static final int ALLAY_REST = 2;
+	/** An Allay looks for its player's enemies this far off, or as far as its gun reaches if that is less. */
+	public static final int ALLAY_WATCH = 24;
+	/** How fast a Vex flies to its next spot, and how far above its target's eyes those are at most. */
+	public static final double VEX_SPEED = 0.5, VEX_HEIGHT = 3;
+
+	// ---- the Ender Dragon's miniguns --------------------------------------------------------------------------------------------
+
+	/** Each of its two, which fire by turns: {@code interval} is from one's shot to the other's. Players take all of this damage, unlike a mob's. */
+	public static final Stats DRAGON = new Stats(     3.5f, 1,  1,     1,   1, false, 4.0f, 0.0f, 200, 201, 1f, 112, 0.00, 0.0f,    1, 128);
+	/** As far from the middle of the island as its boss bar is shown, a player is in the fight. */
+	public static final double DRAGON_FIGHT = 192;
+	/** How far off it shoots at somebody. */
+	public static final double DRAGON_REACH = 72;
+	/** Ticks the barrels spin before the first bullet, bullets in a burst, one a tick, and ticks from one burst to the next spin, and at most this many more. */
+	public static final int DRAGON_SPIN = 30, DRAGON_BURST = 40, DRAGON_REST = 110, DRAGON_REST_MORE = 40;
+	/** How far a gun turns out to its own side, across the dragon's back, up and down, and how fast in a tick. */
+	public static final double DRAGON_OUT = 110, DRAGON_IN = 40, DRAGON_UP = 35, DRAGON_DOWN = 70, DRAGON_TURN = 6;
+	/** How much of the way to where its target is now its aim goes in a tick: less than a mob's, so running across it helps. */
+	public static final double DRAGON_TRACKING = 0.15;
+
 	public static float mobSpread(Gun gun, Difficulty d, boolean atPlayer) { return gun.stats.spread() + MOB_SPREAD[d.getId()] * (atPlayer ? 1 : MOB_SPREAD_MOBS) * (gun == Gun.SNIPER_RIFLE ? 0.25f : gun == Gun.HUNTING_RIFLE ? 0.5f : 1); }
 
 	public static int mobAim(Gun gun, Difficulty d) { return Math.round(gun.use.aim() * MOB_AIM[d.getId()]); }

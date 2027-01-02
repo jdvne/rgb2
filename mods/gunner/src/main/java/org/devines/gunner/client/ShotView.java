@@ -11,6 +11,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
@@ -93,6 +94,8 @@ final class ShotView {
 	private static Vec3d muzzle(MinecraftClient client, LivingEntity who, boolean left, float delta) {
 		Vec3d way = who.getRotationVec(delta), side = Vec3d.fromPolar(0, who.getYaw(delta) + (left ? -90 : 90)), up = side.crossProduct(way).multiply(left ? -1 : 1);
 		Vec3d eye = who.getCameraPosVec(delta).add(Lean.offset(who, delta));
+		if (who instanceof EnderDragonEntity dragon) return DragonGunView.muzzle(dragon, left, delta);
+		if (Holders.muzzle(who, delta) instanceof Vec3d end) return end;
 		boolean own = who == client.player && client.options.getPerspective().isFirstPerson();
 		if (own && Scope.isUp()) return eye.add(up.multiply(-0.25)).add(way.multiply(0.8));
 		if (own && Scope.isAimed()) return eye.add(way.multiply(1.5)).add(up.multiply(-0.07));
@@ -119,7 +122,7 @@ final class ShotView {
 		for (Flash f : flashes) {
 			if (f.who == client.player && Scope.isUp()) continue;
 			Vec3d m = muzzle(client, f.who, f.left, delta).subtract(eye);
-			double size = (f.age == 0 ? 0.16 : 0.1) * (f.who == client.player ? 0.8 : 1.6);
+			double size = (f.age == 0 ? 0.16 : 0.1) * (f.who == client.player ? 0.8 : f.who instanceof EnderDragonEntity ? 5 : 1.6);
 			for (int i = 0; i < 3; i++) spike(quads, at, m, right, up, f.turn + i * Math.PI / 3, size, FLASH, 190);
 			for (int i = 0; i < 2; i++) spike(quads, at, m.multiply(0.99), right, up, f.turn + 0.5 + i * Math.PI / 2, size * 0.5, CORE, 230);
 		}

@@ -360,7 +360,8 @@ class Picture:
                     if z <= self.depth[y][x]: continue
                     w = a * aw + b * bw + c * cw
                     u, v = (a * au * aw + b * bu * bw + c * cu * cw) / w, (a * av * aw + b * bv * bw + c * cv * cw) / w
-                    p = tile[min(15, max(0, int(v)))][min(15, max(0, int(u)))] if isinstance(tile, list) else tile
+                    p = tile[min(len(tile) - 1, max(0, int(v)))][min(len(tile[0]) - 1, max(0, int(u)))] if isinstance(tile, list) else tile
+                    if not p[3]: continue
                     self.depth[y][x] = z
                     self.px[y][x] = (*(min(255, int(k * light)) for k in p[:3]), 255)
 

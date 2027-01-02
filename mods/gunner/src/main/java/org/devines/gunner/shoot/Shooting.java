@@ -5,6 +5,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ProjectileDeflection;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,6 +35,7 @@ import org.devines.gunner.ModSounds;
 import org.devines.gunner.Tuning;
 import org.devines.gunner.item.GunItem;
 import org.devines.gunner.mixin.FloatingTicksAccessor;
+import org.devines.gunner.mob.MobGuns;
 import org.devines.gunner.move.Lean;
 import org.devines.gunner.net.Net;
 import org.jetbrains.annotations.Nullable;
@@ -81,10 +83,16 @@ public final class Shooting {
 	 * @param charge 0 to 1 through a scope, where heads count if it is a player's shot; {@link #UNSCOPED} otherwise
 	 */
 	public static Result fire(LivingEntity shooter, ItemStack stack, Hand hand, Vec3d aim, float spread, float charge) {
+		return fire(shooter, stack, Gun.of(stack).stats, hand, Lean.eye(shooter), aim, spread, charge);
+	}
+
+	/** A shot that doesn't start at the eyes, of a weapon with numbers of its own: the gun gives only its sound. */
+	public static Result fireFrom(LivingEntity shooter, ItemStack gun, Tuning.Stats stats, Hand hand, Vec3d muzzle, Vec3d aim, float spread) { return fire(shooter, gun, stats, hand, muzzle, aim, spread, UNSCOPED); }
+
+	private static Result fire(LivingEntity shooter, ItemStack stack, Tuning.Stats stats, Hand hand, Vec3d from, Vec3d aim, float spread, float charge) {
 		ServerWorld world = (ServerWorld) shooter.getWorld();
 		Gun gun = Gun.of(stack);
-		Tuning.Stats stats = gun.stats;
-		Vec3d from = Lean.eye(shooter), way = aim.normalize();
+		Vec3d way = aim.normalize();
 		int rewind = Rewind.of(shooter), pierce = Enchants.level(stack, Enchantments.PIERCING);
 
 		List<Vec3d> ways = pattern(way, stats.pellets(), spread, world.getRandom());
@@ -190,6 +198,12 @@ public final class Shooting {
 		return world.isChunkLoaded(ChunkSectionPos.getSectionCoordFloored(end.x), ChunkSectionPos.getSectionCoordFloored(end.z)) ? range : range - 4;
 	}
 
+	/** Whether a bullet would get from here to there, as far as blocks go. Loads nothing. */
+	public static boolean clear(ServerWorld world, Entity shooter, Vec3d from, Vec3d to) {
+		double far = from.distanceTo(to);
+		return reach(world, from, to.subtract(from).normalize(), far) >= far && world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, shooter)).getType() == HitResult.Type.MISS;
+	}
+
 	private record Crossing(Entity target, double distance, boolean head) {}
 
 	/** @param leaned where the body is as well, if it leans round a corner; the head is only there */
@@ -208,7 +222,7 @@ public final class Shooting {
 	private static List<Target> targets(ServerWorld world, LivingEntity shooter, Box around, int rewind) {
 		List<Target> out = new ArrayList<>();
 		for (Entity e : world.getOtherEntities(shooter, around, e -> e.canBeHitByProjectile() && !e.isSpectator() && !(e instanceof AbstractDecorationEntity) && !e.isConnectedThroughVehicle(shooter)
-			&& (shooter instanceof PlayerEntity || !shooter.isTeammate(e)))) { // Doglins shoot past each other
+			&& (shooter instanceof PlayerEntity || !shooter.isTeammate(e) && !MobGuns.spares(shooter, e)))) { // Doglins shoot past each other
 			Vec3d back = Rewind.back(world, e, rewind), lean = Rewind.lean(world, e, rewind);
 			Box body = Hitbox.body(e).offset(back), head = Hitbox.head(e);
 			out.add(new Target(e, body, lean == Vec3d.ZERO ? null : body.offset(lean), head == null ? null : head.offset(back.add(lean))));
@@ -237,7 +251,7 @@ public final class Shooting {
 		LivingEntity body = target instanceof LivingEntity l ? l : target instanceof EnderDragonPart part ? part.owner : null;
 		float before = body == null ? 0 : body.getHealth() + body.getAbsorptionAmount();
 		boolean wasAlive = body != null && body.isAlive();
-		float damage = shooter instanceof PlayerEntity || !(target instanceof PlayerEntity) ? wound.damage : softened(wound.damage);
+		float damage = shooter instanceof PlayerEntity || !(target instanceof PlayerEntity) || shooter instanceof EnderDragonEntity ? wound.damage : softened(wound.damage);
 		if (!target.damage(world, new GunDamage(world, shooter, bullet, stack, wound.head), damage)) return null;
 		if (body == null) return new Struck(target, wound.pellets, wound.head, wound.damage, target.isRemoved());
 		float now = Math.max(0, body.getHealth()) + body.getAbsorptionAmount();

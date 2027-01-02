@@ -18,7 +18,7 @@ import org.devines.gunner.item.GunItem;
 public final class GunPoses {
 	public enum Pose { NONE, RIGHT, LEFT, BOTH, AIMED_RIGHT, AIMED_LEFT }
 
-	/** Every biped's render state ({@code mixin/client/BipedStateMixin}). */
+	/** The render state of everybody with arms ({@code mixin/client/ArmedStateMixin}). */
 	public interface Holder {
 		Pose gunner$pose();
 		void gunner$setPose(Pose pose);

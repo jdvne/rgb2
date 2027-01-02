@@ -16,6 +16,7 @@ public class GunnerClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModItems.GRENADE, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(ModItems.BULLET, EmptyEntityRenderer::new);
 		DoglinRenderer.register();
+		Holders.register();
 		BombSuitRenderer.register();
 		SatchelRenderer.register();
 		HandledScreens.register(SatchelScreenHandler.TYPE, SatchelScreen::new);

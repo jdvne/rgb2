@@ -100,7 +100,7 @@ follow the same rules. Nothing hurt means no hit sound, no mark, no number and n
 | Projectile Protection | Works: 8% a level. |
 | Shield, raised | Stops it from the front; not with Piercing, as crossbows. |
 | Wither from half health down, or still forming | Bounces off. |
-| Ender dragon, perched | Bounces off. In flight it is hurt. |
+| Ender dragon, perched | Bounces off. In flight it is hurt. Its own bullets: see [its miniguns](#the-ender-dragons-miniguns). |
 | Shulker, closed | Bounces off. Open, it is hurt. |
 | Breeze (`#deflects_projectiles`) | Deflects it, harmlessly. |
 | Enderman | Teleports away unhurt, and the bullet hits whoever is behind. An ender turtle dodges too, but the bullet ends there. |
@@ -197,6 +197,8 @@ Once the **nearest player** has had a gun, 1 in 100 of these spawns with one. Th
 | Drowned | Pistol, Judge Shotgun |
 | Piglin | AK Rifle, Submachine Gun, Clip Shotgun |
 | Zombified Piglin | AK Rifle, Revolver, Shotgun |
+| Pillager | Assault Rifle, Hunting Rifle, Clip Shotgun |
+| Vex | Pistol, Revolver |
 
 - **Drops**: killed by a player, 1 time in 100, whatever Looting says, with less than a tenth of its durability. A gun a mob *picked up* always drops, as it was (vanilla's rule).
 - **Picking up**: a mob that can pick things up takes any gun over any other weapon, and never gives a gun up for one. `mobGriefing` off stops that, as in vanilla.
@@ -204,6 +206,23 @@ Once the **nearest player** has had a gun, 1 in 100 of these spawns with one. Th
   seconds. Breaking the line of sight makes them start over, and their aim lags behind whoever runs across it. On Hard they aim faster and straighter.
 - **Damage**: half a player's to players and at most 10 a shot, before difficulty and armor; no headshots. Other mobs take all of it, and a stray bullet starts a fight as an arrow does.
 - Neutral mobs stay neutral: a gun changes how they fight, not whom.
+- **Pillagers** have one wherever they come from: Pillager Outposts, patrols and raids, whose later waves don't swap it for a crossbow. They aim it as they do a crossbow and never pick one up.
+- **Vexes** have one when an evoker calls them too. They fly about their target instead of charging through it, 6 to 10 blocks off, and come out of the walls to shoot. Farming them for guns is no use: 1 in 100 has one, of which 1 in 100 drops it.
+- Illagers, witches, ravagers and vexes shoot past each other.
+
+### Given by players
+
+A right click hands over one gun from the stack (a creative player keeps theirs). None of them needs ammunition or wears the gun, which always drops as it was given when they die.
+
+| Who | Takes | Shoots | Give it back |
+|---|---|---|---|
+| Allay | any gun | monsters that are after the player who gave it, or that this player hit in the last 5 seconds, within 24 blocks | empty hand, as ever |
+| Iron Golem, a village's too | Shotgun, Clip Shotgun, Judge Shotgun | whom it would punch; it still punches whoever is nearer than 3 blocks | sneak, empty hand |
+| Snow Golem | Submachine Gun | whom it would throw snowballs at, and throws none meanwhile | sneak, empty hand |
+
+- An allay follows its player and fetches as before: with a gun in its hand, guns of that kind. It rests twice as long between bursts as other mobs (`Tuning.ALLAY_REST`). It leaves endermen and the Ender Dragon alone.
+- Their bullets go past villagers, players, pets, golems, crystals and boats, unless that is their target (`MobGuns.spares`).
+- Iron ingots still mend an iron golem and shears still take a snow golem's pumpkin. Copper Golems aren't in Minecraft 1.21.4.
 
 ## Doglins
 
@@ -211,6 +230,27 @@ To a dog what a piglin is to a pig: a grunt in one of three outfits, with 20 hea
 shoot past each other. They always drop some of what their gun fires, and the gun 1 time in 10 if a player killed them, a quarter to three quarters worn. They never spawn in the wild: only at Outposts and in Grunt Waves. Spawn egg in the creative tab.
 
 Model and texture: `client/DoglinModel` and `tools/gen_gunner_doglin.py` (the same boxes in both; `--preview doglin.png` draws all three). Sounds are vanilla's wolf, deeper, in `sounds.json`.
+
+## The Ender Dragon's miniguns
+
+The moment a player in its fight has a gun in either hand, the Ender Dragon grows two miniguns on its shoulders, with a growl and smoke. It keeps them until it dies, whatever anybody puts away, and through a restart; the next dragon starts
+without. In the fight is whoever is in the End, alive, in neither Creative nor Spectator and within 192 blocks of the middle of the island, as far as its boss bar is shown (`DragonGuns.called`, the one rule). A dragon without a fight, from `/summon`, never gets any.
+
+- **When**: while it circles, strafes, approaches its perch and takes off. Not while it charges, lands, perches or dies, so the time to hit it stays.
+- **How**: the barrels whirl for 1.5 seconds, then 40 bullets come in 2 seconds, and 5.5 to 7.5 seconds of rest follow. It aims at the nearest player in the fight, with a gun or without, whom a gun can turn to and sees within 72 blocks. Each turns
+  110 degrees out to its side but only 40 across its back, so from the side one fires, which halves it. They follow slowly: running across their aim helps, and any block is cover.
+- **Damage**: 3.5 a bullet, 4 degrees of spread. Players take all of it, not half as from mobs. A whole burst at somebody who stands still in the open, on Normal (Hard half as much again), with both guns; for damage a second over time, divide by 10:
+
+| From | No armor | Iron | Netherite |
+|---|---|---|---|
+| 23 blocks | 37 | 16 | 8 |
+| 42 blocks | 10.5 | 4 | 2.6 |
+| 61 blocks | 4.5 | 2.7 | 1.2 |
+
+- Its bullets go past endermen, who don't mind, and can't hurt the dragon. End crystals stop them unharmed. Anything else is hit as by any bullet.
+
+`dragon/DragonGuns` has all of it for both sides: `back` is where the dragon's renderer puts its back, so bullets leave from the barrels you see. `client/DragonGunView` has the model; `tools/gen_gunner_dragon.py` reads its boxes, paints the
+texture and draws it on a dragon (`--preview dragon.png`).
 
 ## Outposts
 
@@ -248,24 +288,27 @@ counts as the time it skips. It is saved with the player, through death.
 - `GunItem.loaded(gun)` is a gun with a full magazine.
 - `Arsenal.hasHadGun(player)`, `since(player)` and `anyoneHasHadGun(server)`: whether a gun was ever in that player's inventory, by any route. Saved, kept through death.
 - Loot tables `gunner:supplies/gun` (a worn gun, empty), `gunner:supplies/fine_gun` (a better one) and `gunner:supplies/ammo` (some rounds) can be named in other loot tables. Tags: `#gunner:guns`, `#gunner:ammo`.
-- `client/GunPoses`: every biped holding a gun in its main hand aims it. A model that moves its arms after `BipedEntityModel.setAngles` (zombies, illagers) has to call `GunPoses.apply` again at the end.
+- `client/GunPoses`: every biped holding a gun in its main hand aims it. A model that moves its arms after `BipedEntityModel.setAngles` (zombies, illagers) has to call `GunPoses.apply` again at the end. `client/Holders` has the poses of those who are no bipeds: vex, allay and golems.
 - `#gunner:headless` mobs can't be shot in the head.
 
 ## Looks and sounds
 
 `tools/gen_gunner_models.py` makes the gun models (boxes, with the grip always in the same place, which the display transforms are worked out from) and their materials;
-`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gen_gunner_textures.py` makes all flat textures,
+`--preview build/guns` draws each as the inventory, your own hands (aimed too, `<gun>_aimed.png`), other players and the ground show it. `tools/gunner_holders_sheet.py <dir>` draws pillager, vex, allay and golems with theirs, by the numbers in `client/Holders`. `tools/gen_gunner_textures.py` makes all flat textures,
 and `tools/gen_gunner_armor.py` the armor's (`--preview armor.png` draws it worn).
 `tools/gen_gunner_sounds.py` synthesizes every sound but the Doglins' and writes `sounds.json`; it needs GStreamer or oggenc, and the `.ogg` files are committed.
 
 ## Commands (op)
 
-`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|satchel|movement|makers|models|doglins|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
+`/gunner rig range|sniper|shotgun|akimbo|silencer|enchants|recoil|grenades|aim|projectiles|endermen|armor|satchel|movement|makers|models|doglins|golems|allay|dragon|armed_<mob>` builds a place to try that ahead of you (it clears the way) and gives you what it takes; targets have 200 health and no armor.
 `projectiles` has withers with and without their armor, an enderman, a breeze, shulkers, Projectile Protection and a perched dragon.
 `armor` has four targets in nothing, a vest, SWAT Gear and a Bomb Suit, gives you all of it with guns, grenades and creepers, and puts a wither skeleton with an AK Rifle at the far end to shoot at you in Survival.
 `movement` has a wall to lean out from behind with two targets hiding, on the left a tunnel to crawl into with one far beyond it, and on the right a pit to slide up to.
+`golems` has an iron and a snow golem with empty hands and a villager to keep safe, `allay` an allay; both give you guns for them and husk eggs for them to shoot at.
+`dragon` has one with its miniguns held still in the air, 30 blocks off: it shoots at a player in Survival, otherwise at the husk. `/kill @e[type=ender_dragon]` ends it.
 `satchel` gives you three empty guns, a full satchel, an empty one and a few loose rounds.
 `kit` gives every gun and ammunition. `numbers` prints what each of your shots did, and how far off. `hear <gun> <distance> [silenced]` has somebody that far ahead fire past you. `ore` takes you to lead.
+`dragon` (without `rig`) takes you to the End in Survival, near the fountain, with a rifle put away in your inventory, and four end crystals if the dragon is dead: take the rifle in hand and the dragon gets its guns.
 `doglin` puts one ahead of you, `outpost radio|checkpoint|depot` builds one ahead, `find outpost` takes you beside the nearest. `wave` says when your next is due;
 `wave in <seconds>` sets that (150 or more for the whole warning), `wave now` and `wave size <n>` skip the warning.
 `armed [forget]` shows whether you, and anyone, had a gun. `selftest`, `worldgen`.

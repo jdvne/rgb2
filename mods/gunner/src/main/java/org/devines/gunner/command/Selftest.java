@@ -119,7 +119,9 @@ final class Selftest {
 			for (var part : List.<Map.Entry<String, Runnable>>of(Map.entry("damage", this::damage), Map.entry("walls", this::walls), Map.entry("heads", this::heads), Map.entry("pellets and spread", this::spread),
 				Map.entry("rate of fire", this::rate), Map.entry("reloading", this::reloading), Map.entry("satchel", () -> new SatchelChecks(world, player, here, check).run()), Map.entry("movement", () -> new MovementChecks(world, player, here, check).run()), Map.entry("scope", this::scope), Map.entry("aiming", this::aiming), Map.entry("as projectiles", () -> new ProjectileChecks(world, player, here, check).run()), Map.entry("keys", this::keys), Map.entry("armor", () -> new ArmorChecks(world, here, check).run()), Map.entry("akimbo", this::akimbo), Map.entry("silencer", this::silencer),
 				Map.entry("enchantments", this::enchantments), Map.entry("heavy recoil", this::recoil), Map.entry("grenades", this::grenades), Map.entry("mobs", this::mobs), Map.entry("first gun", this::firstGun),
-				Map.entry("armed mobs", () -> new MobChecks(world, player, here, check).armed()), Map.entry("armed mobs fighting", () -> new MobChecks(world, player, here, check).fights()), Map.entry("doglins", () -> new MobChecks(world, player, here, check).doglins()),
+				Map.entry("armed mobs", () -> new MobChecks(world, player, here, check).armed()), Map.entry("armed mobs fighting", () -> new MobChecks(world, player, here, check).fights()), Map.entry("pillagers, vexes, allays and golems", () -> new HolderChecks(world, player, here, check).run()),
+				Map.entry("the dragon's guns", () -> new DragonChecks(world, player, here, check).run()),
+				Map.entry("doglins", () -> new MobChecks(world, player, here, check).doglins()),
 				Map.entry("outposts", () -> new OutpostChecks(world, here, check).run()),
 				Map.entry("grunt waves", () -> new WaveChecks(world, player, here, check).run()),
 				Map.entry("recipes", this::recipes), Map.entry("lead", this::lead), Map.entry("loot", this::loot), Map.entry("rigs", this::rigs), Map.entry("names and models", this::assets)))
@@ -669,6 +671,7 @@ final class Selftest {
 		husks.put("armor", 4);
 		husks.put("satchel", 1);
 		husks.put("movement", 3);
+		husks.put("dragon", 1);
 		for (String name : Rigs.NAMES) {
 			ready();
 			try {
@@ -698,6 +701,7 @@ final class Selftest {
 	/** What only a client would complain of. */
 	private void assets() {
 		JsonObject lang = json("lang/en_us.json"), sounds = json("sounds.json");
+		check.accept(lang.get("death.attack.gunner.bullet").getAsString().contains("%2$s"), "whoever is shot is told by whom");
 		for (Item i : Registries.ITEM) {
 			var id = Registries.ITEM.getId(i);
 			if (!id.getNamespace().equals(Gunner.MOD_ID)) continue;

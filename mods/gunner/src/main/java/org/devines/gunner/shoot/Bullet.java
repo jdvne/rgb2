@@ -6,6 +6,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.boss.WitherEntity;
+import net.minecraft.entity.decoration.EndCrystalEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.boss.dragon.phase.AbstractSittingPhase;
 import net.minecraft.entity.mob.EndermanEntity;
@@ -58,6 +60,7 @@ public final class Bullet extends PersistentProjectileEntity {
 		return e.getProjectileDeflection(this) != ProjectileDeflection.NONE || switch (e) {
 			case WitherEntity w -> w.shouldRenderOverlay() || w.getInvulnerableTimer() > 0;
 			case ShulkerEntity s -> ((ShulkerClosedInvoker) s).gunner$isClosed();
+			case EndCrystalEntity c -> getOwner() instanceof EnderDragonEntity; // they mend it: it doesn't blow them up
 			case EnderDragonPart p -> p.owner.getPhaseManager().getCurrent() instanceof AbstractSittingPhase;
 			default -> false;
 		};

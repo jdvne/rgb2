@@ -8,19 +8,27 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.CommandSource;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.TeleportTarget;
+import net.minecraft.world.World;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import org.devines.gunner.Ammo;
 import org.devines.gunner.Arsenal;
 import org.devines.gunner.Gun;
 import org.devines.gunner.Gunner;
@@ -54,6 +62,7 @@ public final class GunnerCommand {
 			.then(literal("ore").executes(GunnerCommand::ore))
 			.then(literal("outpost").then(argument("variant", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Variant.values()).map(Variant::asString), b)).executes(GunnerCommand::outpost)))
 			.then(literal("find").then(literal("outpost").executes(GunnerCommand::find)))
+			.then(literal("dragon").executes(GunnerCommand::dragon))
 			.then(literal("doglin").executes(GunnerCommand::doglin))
 			.then(literal("wave").executes(c -> wave(c, false))
 				.then(literal("now").executes(c -> attack(c, 0)))
@@ -139,6 +148,34 @@ public final class GunnerCommand {
 		var entry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOrThrow(ModStructures.OUTPOST_KEY);
 		var found = world.getChunkManager().getChunkGenerator().locateStructure(world, RegistryEntryList.of(entry), from, 100, false);
 		return found == null ? null : found.getFirst();
+	}
+
+	/** To the End, beside the fountain, in Survival, with a rifle put away: taking it in hand gives the dragon its guns. Crystals to bring it back if it is dead. */
+	private static int dragon(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+		ServerPlayerEntity player = c.getSource().getPlayerOrThrow();
+		ServerWorld end = player.server.getWorld(World.END);
+		if (end == null || end.getEnderDragonFight() == null) { c.getSource().sendError(Text.translatable("command.gunner.dragon.none")); return 0; }
+		for (Hand hand : Hand.values()) if (Gun.of(player.getStackInHand(hand)) != null) {
+			stow(player, player.getStackInHand(hand));
+			player.setStackInHand(hand, ItemStack.EMPTY);
+		}
+		stow(player, GunItem.loaded(Gun.ASSAULT_RIFLE));
+		stow(player, new ItemStack(Ammo.RIFLE.item(), 64));
+		if (end.getEnderDragonFight().hasPreviouslyKilled() && end.getAliveEnderDragons().isEmpty()) stow(player, new ItemStack(Items.END_CRYSTAL, 4));
+		player.changeGameMode(GameMode.SURVIVAL);
+		end.getChunk(25 >> 4, 0);
+		int y = end.getTopY(Heightmap.Type.MOTION_BLOCKING, 25, 0);
+		player.teleportTo(new TeleportTarget(end, new Vec3d(25.5, y, 0.5), Vec3d.ZERO, 90, 0, TeleportTarget.NO_OP));
+		return 1;
+	}
+
+	/** Into the inventory, not the hotbar. */
+	private static void stow(ServerPlayerEntity player, ItemStack stack) {
+		for (int i = PlayerInventory.getHotbarSize(); i < PlayerInventory.MAIN_SIZE; i++) if (player.getInventory().getStack(i).isEmpty()) {
+			player.getInventory().setStack(i, stack.copy());
+			return;
+		}
+		player.dropItem(stack.copy(), false);
 	}
 
 	/** A Doglin ten blocks ahead, left alone until it sees you. */

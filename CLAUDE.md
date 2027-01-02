@@ -103,6 +103,8 @@ Fabric 1.21.4 multi-mod monorepo for a friend group. Java 21, Gradle (wrapper), 
 - `client/GunKey` may share a button with a vanilla key (`mixin/client/KeyBindingMixin`). The scope is vanilla's spyglass view: `client/Scope` makes `isUsingSpyglass` true.
 - Models, textures and sounds are generated (`tools/gen_gunner_{models,textures,armor,sounds}.py`); look at `--preview` after changing a model.
 - Mobs: `mob/MobGuns` (who has which gun, drops; its own guns have vanilla drop chance 0, picked-up ones 2), `mob/GunGoal` (any mob with a gun and a target). A new vanilla shooter needs `suiting`, the goal (`mixin/GunGoalMixin`), and its model in `mixin/client/MobPoseMixin` if it moves its arms after `BipedEntityModel`.
+- Those who aren't bipeds (vex, allay, golems) hold guns by the numbers in `client/Holders`, which `tools/gunner_holders_sheet.py` reads and draws: look at it after a change. Whom a mob's bullets pass is `MobGuns.spares`; what golems take is `mob/GolemGuns`.
+- The Ender Dragon's miniguns: `dragon/DragonGuns` (who calls them, aim, fire; `back` must match vanilla's renderer) and `client/DragonGunView`, whose boxes `tools/gen_gunner_dragon.py` reads: run it after a change. `tickMovement` returns in several places: inject at `RETURN`, not `TAIL`.
 - `client/DoglinModel`'s boxes and `BOXES` in `tools/gen_gunner_doglin.py` must match. `world/OutpostLayout` is a pure function of variant and seed: keep the yard free of `#dirt`, or trees grow in it. `wave/Waves` holds a player's clock (`ModData.WAVES`); `wave/WaveSpots` must never load a chunk.
 - Test setups: `command/Rigs`; self-test: `command/Selftest` (`MobChecks`, `OutpostChecks`, `WaveChecks`); natural lead and Outposts: `command/WorldgenChecks`.
 
